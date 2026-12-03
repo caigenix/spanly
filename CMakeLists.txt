@@ -169,6 +169,10 @@ enable_testing()
 include(GoogleTest)
 add_executable(spanly_tests tests/protocol_test.cpp tests/crypto_test.cpp tests/flow_test.cpp tests/link_test.cpp)
 target_link_libraries(spanly_tests PRIVATE spanly_core GTest::gtest_main)
+if(MSVC AND SPANLY_MSVC_ANALYZE)
+  # GoogleTest's EXPECT_EQ with a constant on each side reads as C6326 to the analyzer.
+  target_compile_options(spanly_tests PRIVATE /wd6326)
+endif()
 gtest_discover_tests(spanly_tests DISCOVERY_MODE PRE_TEST)
 # The same tests under Valgrind memcheck (linux-valgrind preset): leaks, reads of uninitialised
 # memory and invalid accesses, with no sanitizer build. Suppressions: tests/valgrind.supp.

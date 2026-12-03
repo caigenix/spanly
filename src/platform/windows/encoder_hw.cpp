@@ -5,7 +5,7 @@
 // asynchronous encoders, fed NV12 textures straight from the GPU converter: no
 // copy through the CPU.
 #include <codecapi.h>
-#include <d3d10.h>
+#include <d3d10_1.h>  // ID3D10Multithread; it includes d3d10.h itself
 #include <dxgi.h>
 #include <initguid.h>  // defines the CODECAPI_* GUIDs used below
 #include <mfapi.h>

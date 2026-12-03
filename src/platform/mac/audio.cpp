@@ -80,7 +80,7 @@ constexpr const char* kMutedKey = "mutedMacSpeakers";
 void MuteSpeakers() {
   auto& store = Store::Shared();
   if (store.Boolean(kMutedKey).value_or(false) || Muted()) return;
-  store.set(kMutedKey, true);
+  store.Set(kMutedKey, true);
   SetMuted(true);
   Log("speakers muted: sound plays on the tablet only");
 }
@@ -88,7 +88,7 @@ void MuteSpeakers() {
 void RestoreSpeakers() {
   auto& store = Store::Shared();
   if (!store.Boolean(kMutedKey).value_or(false)) return;
-  store.set(kMutedKey, false);
+  store.Set(kMutedKey, false);
   SetMuted(false);
   Log("speakers restored");
 }
@@ -151,7 +151,7 @@ class MacPcmPlayer : public PcmPlayer {
 
  private:
   static void Callback(void* self, AudioQueueRef, AudioQueueBufferRef b) {
-    static_cast<MacPcmPlayer*>(self)->fill(b);
+    static_cast<MacPcmPlayer*>(self)->Fill(b);
   }
 
   /// Next 10 ms: queued sound, then silence if the tablet is behind.

@@ -136,7 +136,7 @@ class MacTray : public Tray {
                 }
               },
               "v@:@")
-          .build();
+          .Build();
     }();
     return c;
   }

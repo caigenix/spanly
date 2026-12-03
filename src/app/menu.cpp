@@ -5,8 +5,10 @@
 
 #include <algorithm>
 #include <format>
+#include <iterator>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "app/controller.hpp"
@@ -29,8 +31,9 @@ std::vector<MenuItem> Choices(
   for (const auto& [value, title] : options) {
     // Std::function owns it (analyzer false positive)
     // NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDeleteLeaks)
-    items.push_back(MenuItem::Item(
-        title, [choose, value] { choose(value); }, value == current));
+    std::function<void()> pick = [choose, value] { choose(value); };
+    // NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDeleteLeaks)
+    items.push_back(MenuItem::Item(title, std::move(pick), value == current));
   }
   return items;
 }
@@ -264,9 +267,8 @@ std::vector<MenuItem> Menu::Build() {
 /// none connected, the mode new tablets start in: the one chosen last.
 std::vector<MenuItem> Menu::ModeItems() {
   std::vector<std::shared_ptr<TabletSession>> tablets;
-  for (const auto& s : c_.Sessions()) {
-    if (s->link()->Connected()) tablets.push_back(s);
-  }
+  std::ranges::copy_if(c_.Sessions(), std::back_inserter(tablets),
+                       [](const auto& s) { return s->link()->Connected(); });
   if (tablets.empty()) {
     return Choices(
         Modes(), ModeValue(c_.settings().mode()),

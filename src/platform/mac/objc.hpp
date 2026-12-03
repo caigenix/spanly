@@ -17,7 +17,10 @@
 #include <type_traits>
 #include <utility>
 
+// The Objective-C runtime's own names.
+// NOLINTNEXTLINE(readability-identifier-naming)
 extern "C" void* objc_autoreleasePoolPush(void);
+// NOLINTNEXTLINE(readability-identifier-naming)
 extern "C" void objc_autoreleasePoolPop(void* pool);
 
 namespace spanly::mac {

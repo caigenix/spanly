@@ -21,7 +21,9 @@
 #include "platform/mac/objc.hpp"
 #include "platform/platform.hpp"
 
-extern "C" id SCStreamFrameInfoStatus;  // NSString key in ScreenCaptureKit
+// NSString key in ScreenCaptureKit (Apple's name).
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern "C" id SCStreamFrameInfoStatus;
 
 namespace spanly::platform {
 

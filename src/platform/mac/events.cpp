@@ -108,7 +108,7 @@ bool OnBattery() {
 // approval.
 bool LoginItemEnabled() {
   Pool pool;
-  int64_t status =
+  auto status =
       Send<int64_t>(Send(Cls("SMAppService"), "mainAppService"), "status");
   return status == 1 || status == 2;
 }

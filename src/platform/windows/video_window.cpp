@@ -200,7 +200,7 @@ class WinVideoWindow : public VideoWindow {
 
   std::pair<float, float> Position(LPARAM l) const {
     RECT r = VideoRect();
-    if (r.right <= r.left || r.bottom <= r.top) return {0, 0};
+    if (r.right <= r.left || r.bottom <= r.top) return {0.0F, 0.0F};
     auto x = static_cast<float>(static_cast<double>(GET_X_LPARAM(l) - r.left) /
                                 (r.right - r.left));
     auto y = static_cast<float>(static_cast<double>(GET_Y_LPARAM(l) - r.top) /

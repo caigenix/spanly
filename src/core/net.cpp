@@ -5,6 +5,7 @@
 
 #include <cstring>
 #include <set>
+#include <utility>
 
 #ifdef _WIN32
 #include <winsock2.h>
@@ -307,11 +308,12 @@ int64_t ReceiveFrom(const Socket& s, uint8_t* buf, size_t size, Address& from,
 }
 
 bool SendTo(const Socket& s, const Address& to, ByteView data) {
-  return ::sendto(s.handle(), reinterpret_cast<const char*>(data.data()),
-                  static_cast<int>(data.size()), 0,
-                  reinterpret_cast<const sockaddr*>(to.raw.data()),
-                  static_cast<Socklen>(to.length)) ==
-         static_cast<int64_t>(data.size());
+  return std::cmp_equal(
+      ::sendto(s.handle(), reinterpret_cast<const char*>(data.data()),
+               static_cast<int>(data.size()), 0,
+               reinterpret_cast<const sockaddr*>(to.raw.data()),
+               static_cast<Socklen>(to.length)),
+      data.size());
 }
 
 void SendBroadcast(const Socket& s, const std::array<uint8_t, 4>& address,
