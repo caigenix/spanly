@@ -5,7 +5,8 @@ on:
     branches: [main]
   pull_request:
 
-# sccache keeps compiled objects in the GitHub Actions cache (not used on Windows: see CMakeLists.txt).
+# sccache keeps compiled objects in the GitHub Actions cache (not used on Windows: see CMakeLists.txt),
+# and .github/actions/vcpkg-cache the third-party libraries vcpkg builds (vcpkg.json).
 env:
   SCCACHE_GHA_ENABLED: "true"
 
@@ -15,32 +16,50 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # windows-2022: it has the Windows Driver Kit (Inf2Cat, for the USB driver's catalog).
+        os: [ubuntu-latest, windows-2022, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
       - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
         with:
           cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/vcpkg-cache
       - uses: mozilla-actions/sccache-action@v0.0.11
         if: runner.os != 'Windows'
-      - name: Install GStreamer and GLib (Linux)
+      - name: Install GStreamer, GLib and GTK (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev
+          sudo apt-get install -y --no-install-recommends libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev libgtk-3-dev \
+            dpkg-dev # dpkg-shlibdeps, for the .deb's dependencies
       - name: Configure, build, test and package
         shell: bash
         run: |
           os=$(echo "$RUNNER_OS" | tr '[:upper:]' '[:lower:]')
           cmake --workflow "$os-release"
+      # The Linux .deb and .tar.gz, kept with the run.
+      - uses: actions/upload-artifact@v5
+        if: runner.os == 'Linux'
+        with:
+          name: spanly-linux
+          path: dist/spanly-linux-x86_64.*
+      # The Windows setup program, MSI and ZIP, unsigned (releases sign them), kept with the run.
+      - uses: ./.github/actions/windows-downloads
+        if: runner.os == 'Windows'
+      - uses: actions/upload-artifact@v5
+        if: runner.os == 'Windows'
+        with:
+          name: spanly-windows
+          path: dist/spanly-windows-*
       - name: Build the microphone driver (Mac)
         if: runner.os == 'macOS'
         run: |
           clang++ -std=c++23 -bundle -Wall -Wextra -Werror -Wno-unused-parameter -arch arm64 -arch x86_64 \
-            -framework CoreAudio -framework CoreFoundation src/driver/*.cpp -o /tmp/SpanlyMicrophone
+            -framework CoreAudio -framework CoreFoundation -Isrc src/driver/*.cpp -o /tmp/SpanlyMicrophone
 
-  # clang-format and clang-tidy (pinned versions, so results match on every machine).
+  # The Google C++ Style Guide (clang-format, cpplint, clang-tidy's google-* and naming checks)
+  # and static analysis; pinned versions, so results match on every machine.
   lint:
     runs-on: ubuntu-latest
     steps:
@@ -48,21 +67,41 @@ jobs:
       - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
         with:
           cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/vcpkg-cache
       - uses: mozilla-actions/sccache-action@v0.0.11
       - name: Install tools and libraries
         run: |
-          pip install clang-format==23.1.1 clang-tidy==22.1.8
+          pip install clang-format==23.1.1 clang-tidy==22.1.8 cpplint==2.0.2
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev
+          sudo apt-get install -y --no-install-recommends libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev libgtk-3-dev
       - name: clang-format
-        run: clang-format --dry-run --Werror $(git ls-files 'src/*.cpp' 'src/*.hpp' 'tests/*.cpp' 'tests/*.hpp' 'fuzz/*.cpp' 'fuzz/*.hpp')
+        run: clang-format --dry-run --Werror $(git ls-files 'src/*.[ch]pp' 'tests/*.[ch]pp' 'fuzz/*.[ch]pp' 'bench/*.[ch]pp')
+      - name: cpplint (settings in CPPLINT.cfg)
+        run: cpplint --quiet $(git ls-files 'src/*.[ch]pp' 'tests/*.[ch]pp' 'fuzz/*.[ch]pp' 'bench/*.[ch]pp')
       - name: Build with clang (for compile_commands.json)
         run: cmake --preset linux-tidy && cmake --build --preset linux-tidy --parallel
       - name: clang-tidy (the code built on Linux)
         run: |
           clang-tidy -p build/linux-tidy --quiet $(git ls-files 'src/core/*.cpp' 'src/app/*.cpp' 'src/platform/common/*.cpp' \
-            'src/platform/linux/*.cpp' 'src/platform/posix/*.cpp' 'tests/*.cpp') 2>&1 | tee tidy.log
+            'src/platform/linux/*.cpp' 'src/platform/posix/*.cpp' 'tests/*.cpp' 'bench/*.cpp') 2>&1 | tee tidy.log
           ! grep -E "(warning|error):" tidy.log
+
+  # Cppcheck on the code built on Linux. The container pins Cppcheck (its findings change between
+  # versions) to what scripts/cppcheck.sh runs locally on the same Ubuntu release.
+  cppcheck:
+    runs-on: ubuntu-latest
+    container: ubuntu:26.04
+    steps:
+      - name: Install tools and libraries
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates cmake ninja-build clang g++ pkg-config cppcheck \
+            curl zip unzip tar libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev libgtk-3-dev
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/vcpkg-cache
+      - name: Configure (for compile_commands.json)
+        run: cmake -S . -B build/linux-tidy -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DSPANLY_BENCHMARKS=ON
+      - run: scripts/cppcheck.sh build/linux-tidy
 
   # clang-tidy on the Mac code too (and the shared code as the Mac compiles it).
   lint-mac:
@@ -72,6 +111,7 @@ jobs:
       - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
         with:
           cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/vcpkg-cache
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
@@ -92,6 +132,7 @@ jobs:
       - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
         with:
           cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/vcpkg-cache
       - run: cmake --preset windows-analyze
       - run: cmake --build --preset windows-analyze --parallel
 
@@ -103,6 +144,7 @@ jobs:
       - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
         with:
           cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/vcpkg-cache
       - uses: mozilla-actions/sccache-action@v0.0.11
       # Newer kernels randomise mmap more than the sanitizers' fixed memory layout allows.
       - run: sudo sysctl vm.mmap_rnd_bits=28
@@ -116,9 +158,24 @@ jobs:
       - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
         with:
           cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/vcpkg-cache
       - uses: mozilla-actions/sccache-action@v0.0.11
       - run: sudo sysctl vm.mmap_rnd_bits=28
       - run: cmake --workflow linux-tsan
+
+  # The tests under Valgrind memcheck too: leaks, uninitialised reads and invalid accesses, without
+  # a sanitizer build (it sees what the sanitizers' instrumentation can hide, and the reverse).
+  valgrind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
+        with:
+          cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/vcpkg-cache
+      - uses: mozilla-actions/sccache-action@v0.0.11
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends valgrind
+      - run: cmake --workflow linux-valgrind
 
   # libFuzzer on everything that parses bytes from other devices, 30 s per fuzzer. The corpus it
   # grows is kept between runs, so each run starts where the last one stopped.
@@ -129,6 +186,7 @@ jobs:
       - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
         with:
           cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/vcpkg-cache
       - uses: mozilla-actions/sccache-action@v0.0.11
       - run: sudo sysctl vm.mmap_rnd_bits=28
       - uses: actions/cache@v4
@@ -143,12 +201,93 @@ jobs:
           name: fuzz-crashes
           path: build/linux-fuzz/fuzz-crashes
 
+  # The benchmarks (bench/, Google Benchmark): built and run once as a test, then measured. A pull
+  # request is compared with the latest results from main in the job summary; benchmark-pages adds
+  # each commit on main to the charts on GitHub Pages. CI machines differ: read them as trends.
+  benchmarks:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
+        with:
+          cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/vcpkg-cache
+      - uses: mozilla-actions/sccache-action@v0.0.11
+      - run: cmake --workflow linux-bench
+      - name: Measure
+        run: |
+          build/linux-bench/spanly_benchmarks --benchmark_repetitions=5 --benchmark_report_aggregates_only=true \
+            --benchmark_out=bench.json --benchmark_out_format=json
+          # The charts take one value per benchmark: the median of the five runs.
+          jq '.benchmarks |= map(select(.aggregate_name == "median") | .name = .run_name)' bench.json > bench-median.json
+      - uses: actions/upload-artifact@v5
+        with:
+          name: benchmarks
+          path: bench*.json
+      - name: Is there a gh-pages branch to compare with?
+        id: pages
+        if: github.event_name == 'pull_request'
+        run: |
+          if git ls-remote --exit-code --heads origin gh-pages > /dev/null; then echo "ready=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: benchmark-action/github-action-benchmark@v1
+        if: steps.pages.outputs.ready == 'true'
+        with:
+          name: Spanly core
+          tool: googlecpp
+          output-file-path: bench-median.json
+          benchmark-data-dir-path: benchmarks
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          summary-always: true
+          alert-threshold: "200%"
+
+  # Each commit on main: its benchmark results are added to the gh-pages branch, which GitHub Pages
+  # shows as charts (https://caigenix.github.io/spanly/benchmarks/). Only this job can push, and it
+  # runs no code from the repository.
+  benchmark-pages:
+    needs: benchmarks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: benchmarks
+      - name: Make the gh-pages branch (first run only)
+        run: |
+          if ! git ls-remote --exit-code --heads origin gh-pages > /dev/null; then
+            # One page that leads to the charts.
+            blob=$(printf '<!doctype html>\n<meta http-equiv="refresh" content="0; url=benchmarks/">\n<a href="benchmarks/">Spanly benchmarks</a>\n' |
+                   git hash-object -w --stdin)
+            tree=$(printf '100644 blob %s\tindex.html\n' "$blob" | git mktree)
+            commit=$(git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+                     commit-tree "$tree" -m "GitHub Pages: benchmark results (benchmarks/)")
+            git push origin "$commit:refs/heads/gh-pages"
+          fi
+      - uses: benchmark-action/github-action-benchmark@v1
+        with:
+          name: Spanly core
+          tool: googlecpp
+          output-file-path: bench-median.json
+          benchmark-data-dir-path: benchmarks
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          auto-push: true
+          summary-always: true
+          # Shared CI machines vary a lot: only a benchmark twice as slow as last time is flagged,
+          # with a comment on the commit, and nothing fails.
+          alert-threshold: "200%"
+          comment-on-alert: true
+          fail-on-alert: false
+
   file-length:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - name: No source file over 500 lines
         run: |
-          long=$(find src tests fuzz scripts -type f \( -name '*.cpp' -o -name '*.hpp' -o -name '*.sh' -o -name '*.py' \) \
+          long=$(find src tests fuzz bench scripts -type f \( -name '*.cpp' -o -name '*.hpp' -o -name '*.sh' -o -name '*.py' \) \
                  -exec awk 'END { if (NR > 500) print FILENAME ": " NR " lines" }' {} \;)
           if [ -n "$long" ]; then echo "$long"; exit 1; fi

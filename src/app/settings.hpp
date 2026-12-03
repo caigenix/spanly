@@ -1,43 +1,53 @@
-#pragma once
-// Settings chosen in the menu, persisted in the platform store. Command-line options (Options)
-// override them for one run without being saved.
+// Copyright 2026 The Spanly Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "core/protocol.hpp"
+#ifndef SRC_APP_SETTINGS_HPP_
+#define SRC_APP_SETTINGS_HPP_
+// Settings chosen in the menu, persisted in the platform store. Command-line
+// options (Options) override them for one run without being saved.
 
 #include <optional>
 #include <string>
 
+#include "core/protocol.hpp"
+
 namespace spanly {
 
-enum class Mode { Extend, Mirror };
-enum class Quality { Auto, Retina, Standard };
-enum class Sound { Mac, Both, Tablet };
+enum class Mode { kExtend, kMirror };
+enum class Quality { kAuto, kRetina, kStandard };
+enum class Sound { kMac, kBoth, kTablet };
 
 class Settings {
-public:
-    Mode mode() const;
-    void setMode(Mode m);
-    Quality quality() const;
-    void setQuality(Quality q);
-    /// right, left, above, below or keep
-    std::string position() const;
-    void setPosition(const std::string& p);
-    /// Accept paired tablets over Wi-Fi (on unless turned off).
-    bool wifi() const;
-    void setWifi(bool on);
-    /// Secret handed to tablets over USB so they can connect over Wi-Fi.
-    Bytes wifiSecret();
-    Bytes resetWifiSecret();
-    Sound sound() const;
-    void setSound(Sound s);
-    bool tabletMicrophone() const;
-    void setTabletMicrophone(bool on);
-    bool restoreCursor() const;
-    void setRestoreCursor(bool on);
-    /// USB serial number of the tablet to use; other devices are never touched.
-    std::optional<std::string> deviceSerial() const;
-    std::optional<std::string> deviceName() const;
-    void setDevice(const std::string& serial, const std::string& name);
+ public:
+  Mode mode() const;
+  void set_mode(Mode m);
+  Quality quality() const;
+  void set_quality(Quality q);
+  /// right, left, above, below or keep
+  std::string position() const;
+  void set_position(const std::string& p);
+  /// Accept paired tablets over Wi-Fi (on unless turned off).
+  bool wifi() const;
+  void set_wifi(bool on);
+  /// Secret handed to tablets over USB so they can connect over Wi-Fi.
+  Bytes wifi_secret();
+  Bytes ResetWifiSecret();
+  /// This computer's 16-byte ID for tablets (made once; "Forget Paired Tablets"
+  /// keeps it, so a re-paired tablet replaces its old pairing rather than
+  /// adding one).
+  Bytes computer_id();
+  Sound sound() const;
+  void set_sound(Sound s);
+  bool tablet_microphone() const;
+  void set_tablet_microphone(bool on);
+  bool restore_cursor() const;
+  void set_restore_cursor(bool on);
+  /// USB serial number of the tablet to use; other devices are never touched.
+  std::optional<std::string> device_serial() const;
+  std::optional<std::string> device_name() const;
+  void SetDevice(const std::string& serial, const std::string& name);
 };
 
-} // namespace spanly
+}  // namespace spanly
+
+#endif  // SRC_APP_SETTINGS_HPP_

@@ -1,29 +1,37 @@
-#pragma once
-// The menu bar / tray menu: status, which tablet to use, and settings. First launch: open at
-// login, and a guide to the permissions the app needs.
+// Copyright 2026 The Spanly Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "platform/platform.hpp"
+#ifndef SRC_APP_MENU_HPP_
+#define SRC_APP_MENU_HPP_
+// The menu bar / tray menu: status, which tablet to use, and settings. First
+// launch: open at login, and a guide to the permissions the app needs.
 
+#include <memory>
 #include <set>
 #include <string>
+#include <vector>
+
+#include "platform/platform.hpp"
 
 namespace spanly {
 
 class Controller;
 
 class Menu {
-public:
-    explicit Menu(Controller& controller);
-    void onboardIfNeeded();
+ public:
+  explicit Menu(Controller& controller);
+  static void OnboardIfNeeded();
 
-private:
-    std::vector<platform::MenuItem> build();
-    std::vector<platform::MenuItem> tabletItems();
-    void tick();
+ private:
+  std::vector<platform::MenuItem> Build();
+  std::vector<platform::MenuItem> TabletItems();
+  void Tick();
 
-    Controller& c_;
-    std::unique_ptr<platform::Tray> tray_;
-    std::set<std::string> offered_; // tablets already offered this session
+  Controller& c_;
+  std::unique_ptr<platform::Tray> tray_;
+  std::set<std::string> offered_;  // tablets already offered this session
 };
 
-} // namespace spanly
+}  // namespace spanly
+
+#endif  // SRC_APP_MENU_HPP_

@@ -1,0 +1,15 @@
+PropertyId	Value
+i2	l255
+_SummaryInformation	PropertyId
+1	1252
+2	Installation Database
+3	Spanly
+4	caigenix
+5	Installer, MSI
+6	Spanly @VERSION@: use an Android tablet as a second screen
+7	x64;1033
+9	@PACKAGE_CODE@
+14	200
+15	2
+18	Spanly make-msi.ps1
+19	2

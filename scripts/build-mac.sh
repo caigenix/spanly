@@ -33,7 +33,7 @@ DRIVER="$APP/Contents/Resources/SpanlyMicrophone.driver"
 mkdir -p "$DRIVER/Contents/MacOS"
 cp "$ROOT/src/driver/Info.plist" "$DRIVER/Contents/"
 clang++ -std=c++23 -bundle -O2 -Wall -Wextra -Wno-unused-parameter -arch arm64 -arch x86_64 -mmacosx-version-min=$MIN_MACOS \
-    -framework CoreAudio -framework CoreFoundation "$ROOT"/src/driver/*.cpp -o "$DRIVER/Contents/MacOS/SpanlyMicrophone"
+    -framework CoreAudio -framework CoreFoundation -I"$ROOT/src" "$ROOT"/src/driver/*.cpp -o "$DRIVER/Contents/MacOS/SpanlyMicrophone"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

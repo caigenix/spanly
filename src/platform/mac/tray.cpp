@@ -1,140 +1,178 @@
-// The menu bar item on macOS (NSStatusItem + NSMenu), built from the app's MenuItem model each
-// time it opens; and the modal alert.
+// Copyright 2026 The Spanly Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// The menu bar item on macOS (NSStatusItem + NSMenu), built from the app's
+// MenuItem model each time it opens; and the modal alert.
+#include <CoreGraphics/CoreGraphics.h>
+
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+
 #include "platform/mac/objc.hpp"
 #include "platform/platform.hpp"
 
-#include <CoreGraphics/CoreGraphics.h>
-
 namespace spanly::platform {
 
-using namespace mac;
+using mac::ClassBuilder;
+using mac::Cls;
+using mac::Instance;
+using mac::Make;
+using mac::NsString;
+using mac::Obj;
+using mac::Owner;
+using mac::Pool;
+using mac::Ref;
+using mac::Retain;
+using mac::Sel;
+using mac::Send;
 
 namespace {
 
 class MacTray : public Tray {
-public:
-    explicit MacTray(std::function<std::vector<MenuItem>()> build) : build_(std::move(build)) {
-        Pool pool;
-        target_ = Ref(instance(targetClass(), this));
-        item_ = Ref(retain(send(send(cls("NSStatusBar"), "systemStatusBar"), "statusItemWithLength:", -2.0)));
-        menu_ = Ref(make("NSMenu"));
-        send<void>(menu_.get(), "setAutoenablesItems:", NO);
-        send<void>(menu_.get(), "setDelegate:", target_.get());
-        send<void>(item_.get(), "setMenu:", menu_.get());
-        MacTray::setState(TrayState::Idle); // no subclass exists yet while constructing
+ public:
+  explicit MacTray(std::function<std::vector<MenuItem>()> build)
+      : build_(std::move(build)) {
+    Pool pool;
+    target_ = Ref(Instance(TargetClass(), this));
+    item_ = Ref(Retain(Send(Send(Cls("NSStatusBar"), "systemStatusBar"),
+                            "statusItemWithLength:", -2.0)));
+    menu_ = Ref(Make("NSMenu"));
+    Send<void>(menu_.get(), "setAutoenablesItems:", NO);
+    Send<void>(menu_.get(), "setDelegate:", target_.get());
+    Send<void>(item_.get(), "setMenu:", menu_.get());
+    // No subclass exists yet while constructing.
+    MacTray::SetState(TrayState::kIdle);
+  }
+
+  ~MacTray() override {
+    Send<void>(Send(Cls("NSStatusBar"), "systemStatusBar"),
+               "removeStatusItem:", item_.get());
+  }
+
+  void SetState(TrayState state) override {
+    if (state == state_ && has_icon_) return;
+    Pool pool;
+    state_ = state;
+    has_icon_ = true;
+    const char* symbol =
+        state == TrayState::kWarning     ? "exclamationmark.triangle"
+        : state == TrayState::kStreaming ? "rectangle.fill.on.rectangle.fill"
+                                         : "rectangle.on.rectangle";
+    Obj image = Send(Cls("NSImage"),
+                     "imageWithSystemSymbolName:accessibilityDescription:",
+                     NsString(symbol), NsString("Spanly"));
+    Send<void>(image, "setTemplate:", YES);
+    Send<void>(Send(item_.get(), "button"), "setImage:", image);
+  }
+
+ private:
+  void Rebuild() {
+    Pool pool;
+    Send<void>(menu_.get(), "removeAllItems");
+    actions_.clear();
+    Fill(menu_.get(), build_());
+  }
+
+  void Fill(Obj menu, const std::vector<MenuItem>& items) {
+    for (const auto& it : items) {
+      if (it.kind == MenuItem::Kind::kSeparator) {
+        Send<void>(menu, "addItem:", Send(Cls("NSMenuItem"), "separatorItem"));
+        continue;
+      }
+      bool action = it.kind == MenuItem::Kind::kAction;
+      Obj item =
+          Send(Send(Send(Cls("NSMenuItem"), "alloc"),
+                    "initWithTitle:action:keyEquivalent:", NsString(it.title),
+                    action ? Sel("fire:") : nullptr, NsString(it.key)),
+               "autorelease");
+      if (action) {
+        Send<void>(item, "setTarget:", target_.get());
+        Send<void>(item, "setTag:", static_cast<int64_t>(actions_.size()));
+        actions_.push_back(it.action);
+      }
+      Send<void>(item, "setState:", static_cast<int64_t>(it.checked ? 1 : 0));
+      Send<void>(item, "setEnabled:", static_cast<BOOL>(action && it.enabled));
+      if (it.bold) {
+        Obj font = Send(Cls("NSFont"), "boldSystemFontOfSize:", 13.0);
+        Obj attrs =
+            Send(Cls("NSDictionary"), "dictionaryWithObject:forKey:", font,
+                 NsString("NSFont"));
+        Obj title =
+            Send(Send(Send(Cls("NSAttributedString"), "alloc"),
+                      "initWithString:attributes:", NsString(it.title), attrs),
+                 "autorelease");
+        Send<void>(item, "setAttributedTitle:", title);
+      }
+      if (it.kind == MenuItem::Kind::kSubmenu) {
+        Obj sub = Send(Make("NSMenu"), "autorelease");
+        Send<void>(sub, "setAutoenablesItems:", NO);
+        Fill(sub, it.children);
+        Send<void>(item, "setSubmenu:", sub);
+        Send<void>(item, "setEnabled:", YES);
+      }
+      Send<void>(menu, "addItem:", item);
     }
+  }
 
-    ~MacTray() override { send<void>(send(cls("NSStatusBar"), "systemStatusBar"), "removeStatusItem:", item_.get()); }
+  static Class TargetClass() {
+    static Class c = [] {
+      return ClassBuilder("SpanlyMenuTarget")
+          .AddProtocol("NSMenuDelegate")
+          .AddMethod(
+              "menuNeedsUpdate:",
+              +[](Obj self, SEL, Obj) { Owner<MacTray>(self)->Rebuild(); },
+              "v@:@")
+          .AddMethod(
+              "fire:",
+              +[](Obj self, SEL, Obj sender) {
+                auto* t = Owner<MacTray>(self);
+                auto tag = static_cast<size_t>(Send<int64_t>(sender, "tag"));
+                if (tag < t->actions_.size() && t->actions_[tag]) {
+                  // The menu may be rebuilt by the action.
+                  auto action = t->actions_[tag];
+                  action();
+                }
+              },
+              "v@:@")
+          .build();
+    }();
+    return c;
+  }
 
-    void setState(TrayState state) override {
-        if (state == state_ && hasIcon_) return;
-        Pool pool;
-        state_ = state;
-        hasIcon_ = true;
-        const char* symbol = state == TrayState::Warning     ? "exclamationmark.triangle"
-                             : state == TrayState::Streaming ? "rectangle.fill.on.rectangle.fill"
-                                                             : "rectangle.on.rectangle";
-        Obj image = send(cls("NSImage"), "imageWithSystemSymbolName:accessibilityDescription:", nsString(symbol),
-                         nsString("Spanly"));
-        send<void>(image, "setTemplate:", YES);
-        send<void>(send(item_.get(), "button"), "setImage:", image);
-    }
-
-private:
-    void rebuild() {
-        Pool pool;
-        send<void>(menu_.get(), "removeAllItems");
-        actions_.clear();
-        fill(menu_.get(), build_());
-    }
-
-    void fill(Obj menu, const std::vector<MenuItem>& items) {
-        for (const auto& it : items) {
-            if (it.kind == MenuItem::Kind::Separator) {
-                send<void>(menu, "addItem:", send(cls("NSMenuItem"), "separatorItem"));
-                continue;
-            }
-            bool action = it.kind == MenuItem::Kind::Action;
-            Obj item =
-                send(send(send(cls("NSMenuItem"), "alloc"), "initWithTitle:action:keyEquivalent:", nsString(it.title),
-                          action ? sel("fire:") : nullptr, nsString(it.key)),
-                     "autorelease");
-            if (action) {
-                send<void>(item, "setTarget:", target_.get());
-                send<void>(item, "setTag:", long(actions_.size()));
-                actions_.push_back(it.action);
-            }
-            send<void>(item, "setState:", long(it.checked ? 1 : 0));
-            send<void>(item, "setEnabled:", BOOL(action && it.enabled));
-            if (it.bold) {
-                Obj font = send(cls("NSFont"), "boldSystemFontOfSize:", 13.0);
-                Obj attrs = send(cls("NSDictionary"), "dictionaryWithObject:forKey:", font, nsString("NSFont"));
-                Obj title = send(send(send(cls("NSAttributedString"), "alloc"),
-                                      "initWithString:attributes:", nsString(it.title), attrs),
-                                 "autorelease");
-                send<void>(item, "setAttributedTitle:", title);
-            }
-            if (it.kind == MenuItem::Kind::Submenu) {
-                Obj sub = send(make("NSMenu"), "autorelease");
-                send<void>(sub, "setAutoenablesItems:", NO);
-                fill(sub, it.children);
-                send<void>(item, "setSubmenu:", sub);
-                send<void>(item, "setEnabled:", YES);
-            }
-            send<void>(menu, "addItem:", item);
-        }
-    }
-
-    static Class targetClass() {
-        static Class c = [] {
-            return ClassBuilder("SpanlyMenuTarget")
-                .protocol("NSMenuDelegate")
-                .method(
-                    "menuNeedsUpdate:", +[](Obj self, SEL, Obj) { owner<MacTray>(self)->rebuild(); }, "v@:@")
-                .method(
-                    "fire:",
-                    +[](Obj self, SEL, Obj sender) {
-                        auto* t = owner<MacTray>(self);
-                        auto tag = size_t(send<long>(sender, "tag"));
-                        if (tag < t->actions_.size() && t->actions_[tag]) {
-                            auto action = t->actions_[tag]; // the menu may be rebuilt by the action
-                            action();
-                        }
-                    },
-                    "v@:@")
-                .build();
-        }();
-        return c;
-    }
-
-    std::function<std::vector<MenuItem>()> build_;
-    std::vector<std::function<void()>> actions_;
-    Ref target_, item_, menu_;
-    TrayState state_ = TrayState::Idle;
-    bool hasIcon_ = false;
+  std::function<std::vector<MenuItem>()> build_;
+  std::vector<std::function<void()>> actions_;
+  Ref target_, item_, menu_;
+  TrayState state_ = TrayState::kIdle;
+  bool has_icon_ = false;
 };
 
-} // namespace
+}  // namespace
 
-std::unique_ptr<Tray> Tray::create(std::function<std::vector<MenuItem>()> build) {
-    return std::make_unique<MacTray>(std::move(build));
+std::unique_ptr<Tray> Tray::Create(
+    std::function<std::vector<MenuItem>()> build) {
+  return std::make_unique<MacTray>(std::move(build));
 }
 
-bool ask(const std::string& title, const std::string& message, const std::string& ok, const std::string& cancel) {
-    Pool pool;
-    send<void>(send(cls("NSApplication"), "sharedApplication"), "activateIgnoringOtherApps:", YES);
-    Ref alert(make("NSAlert"));
-    send<void>(alert.get(), "setMessageText:", nsString(title));
-    send<void>(alert.get(), "setInformativeText:", nsString(message));
-    send(alert.get(), "addButtonWithTitle:", nsString(ok));
-    send(alert.get(), "addButtonWithTitle:", nsString(cancel));
-    return send<long>(alert.get(), "runModal") == 1000; // NSAlertFirstButtonReturn
+bool Ask(const std::string& title, const std::string& message,
+         const std::string& ok, const std::string& cancel) {
+  Pool pool;
+  Send<void>(Send(Cls("NSApplication"), "sharedApplication"),
+             "activateIgnoringOtherApps:", YES);
+  Ref alert(Make("NSAlert"));
+  Send<void>(alert.get(), "setMessageText:", NsString(title));
+  Send<void>(alert.get(), "setInformativeText:", NsString(message));
+  Send(alert.get(), "addButtonWithTitle:", NsString(ok));
+  Send(alert.get(), "addButtonWithTitle:", NsString(cancel));
+  // NSAlertFirstButtonReturn.
+  return Send<int64_t>(alert.get(), "runModal") == 1000;
 }
 
-void openFile(const std::string& path) {
-    Pool pool;
-    Obj url = send(cls("NSURL"), "fileURLWithPath:", nsString(path));
-    send<BOOL>(send(cls("NSWorkspace"), "sharedWorkspace"), "openURL:", url);
+void OpenFile(const std::string& path) {
+  Pool pool;
+  Obj url = Send(Cls("NSURL"), "fileURLWithPath:", NsString(path));
+  Send<BOOL>(Send(Cls("NSWorkspace"), "sharedWorkspace"), "openURL:", url);
 }
 
-} // namespace spanly::platform
+}  // namespace spanly::platform

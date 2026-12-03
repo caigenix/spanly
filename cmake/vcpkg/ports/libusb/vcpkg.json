@@ -1,0 +1,12 @@
+{
+  "name": "libusb",
+  "version": "1.0.30",
+  "description": "libusb built with libusb-cmake, the libusb project's CMake build",
+  "homepage": "https://github.com/libusb/libusb-cmake",
+  "license": "LGPL-2.1-or-later",
+  "supports": "!uwp",
+  "dependencies": [
+    { "name": "vcpkg-cmake", "host": true },
+    { "name": "vcpkg-cmake-config", "host": true }
+  ]
+}

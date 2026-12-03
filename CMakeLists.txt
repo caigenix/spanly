@@ -1,5 +1,11 @@
 cmake_minimum_required(VERSION 3.24)
 include(cmake/Version.cmake)
+# Third-party libraries come from vcpkg (vcpkg.json); the benchmarks need its "benchmarks" feature.
+option(SPANLY_BENCHMARKS "Build the Google Benchmark programs in bench/" OFF)
+if(SPANLY_BENCHMARKS)
+  list(APPEND VCPKG_MANIFEST_FEATURES benchmarks)
+endif()
+include(cmake/Vcpkg.cmake)
 project(spanly VERSION ${SPANLY_VERSION_NUMBER} LANGUAGES C CXX)
 
 # Spanly for Mac, Windows and Linux: one C++ codebase. The shared core (protocol, crypto,
@@ -48,7 +54,7 @@ add_library(spanly_core STATIC
   src/core/records.cpp
 )
 target_include_directories(spanly_core PUBLIC src "${PROJECT_BINARY_DIR}/generated")
-configure_file(cmake/version.hpp.in generated/spanly_version.hpp @ONLY)
+configure_file(cmake/version.hpp.in generated/spanly/version.hpp @ONLY)
 file(WRITE "${PROJECT_BINARY_DIR}/version.txt" "${SPANLY_VERSION}\n") # read by scripts/build-mac.sh
 target_link_libraries(spanly_core PUBLIC spanly::mbedcrypto spanly::libusb)
 if(WIN32)
@@ -90,47 +96,53 @@ endif()
 if(WIN32)
   add_library(spanly_platform STATIC
     src/platform/common/file_store.cpp
-    src/platform/common/unsupported.cpp
+    src/platform/windows/audio.cpp
     src/platform/windows/capture.cpp
     src/platform/windows/display.cpp
     src/platform/windows/encoder.cpp
     src/platform/windows/encoder_hw.cpp
     src/platform/windows/gpu_convert.cpp
+    src/platform/windows/h264_decoder.cpp
+    src/platform/windows/instance.cpp
     src/platform/windows/pointer.cpp
     src/platform/windows/system.cpp
     src/platform/windows/tray.cpp
+    src/platform/windows/video_window.cpp
   )
-  target_link_libraries(spanly_platform PUBLIC spanly_core d3d11 dxgi mf mfplat mfuuid ole32 oleaut32 shell32 user32 advapi32)
+  target_link_libraries(spanly_platform PUBLIC spanly_core d3d11 dxgi mf mfplat mfuuid ole32 oleaut32 shell32 user32 gdi32
+                        advapi32)
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   find_package(PkgConfig)
   if(PKG_CONFIG_FOUND)
-    pkg_check_modules(SPANLY_LINUX IMPORTED_TARGET gstreamer-1.0 gstreamer-app-1.0 gstreamer-video-1.0 gio-2.0 gio-unix-2.0)
+    pkg_check_modules(SPANLY_LINUX IMPORTED_TARGET gstreamer-1.0 gstreamer-app-1.0 gstreamer-video-1.0 gio-2.0 gio-unix-2.0
+                      gtk+-3.0)
   endif()
   if(SPANLY_LINUX_FOUND)
     add_library(spanly_platform STATIC
       src/platform/common/file_store.cpp
-      src/platform/common/unsupported.cpp
+      src/platform/linux/audio.cpp
       src/platform/linux/capture.cpp
       src/platform/linux/display.cpp
       src/platform/linux/encoder.cpp
       src/platform/linux/pointer.cpp
       src/platform/linux/portal.cpp
       src/platform/linux/system.cpp
+      src/platform/linux/tray.cpp
       src/platform/linux/va.cpp
+      src/platform/linux/video_window.cpp
       src/platform/posix/process.cpp
     )
     target_link_libraries(spanly_platform PUBLIC spanly_core PkgConfig::SPANLY_LINUX)
   else()
-    message(STATUS "GStreamer/GLib development files not found: building the core and tests only")
+    message(STATUS "GStreamer/GLib/GTK development files not found: building the core and tests only")
   endif()
 endif()
 
 if(TARGET spanly_platform)
   add_executable(spanly
     src/app/main.cpp
-    src/app/adb.cpp
     src/app/controller.cpp
     src/app/controller_share.cpp
     src/app/menu.cpp
@@ -151,13 +163,33 @@ if(TARGET spanly_platform)
   endif()
 endif()
 
-# Tests: the shared protocol, crypto and flow-control rules (same vectors as the Android app).
+# Tests (GoogleTest): the shared protocol, crypto and flow-control rules (same vectors as the
+# Android app) and the links end to end. CTest runs each test on its own.
 enable_testing()
-add_executable(spanly_tests tests/main.cpp tests/protocol_test.cpp tests/crypto_test.cpp tests/flow_test.cpp tests/link_test.cpp)
-target_link_libraries(spanly_tests PRIVATE spanly_core)
-add_test(NAME spanly_tests COMMAND spanly_tests)
+include(GoogleTest)
+add_executable(spanly_tests tests/protocol_test.cpp tests/crypto_test.cpp tests/flow_test.cpp tests/link_test.cpp)
+target_link_libraries(spanly_tests PRIVATE spanly_core GTest::gtest_main)
+gtest_discover_tests(spanly_tests DISCOVERY_MODE PRE_TEST)
+# The same tests under Valgrind memcheck (linux-valgrind preset): leaks, reads of uninitialised
+# memory and invalid accesses, with no sanitizer build. Suppressions: tests/valgrind.supp.
+option(SPANLY_VALGRIND "Also run the tests under Valgrind memcheck" OFF)
+if(SPANLY_VALGRIND)
+  find_program(SPANLY_VALGRIND_COMMAND valgrind REQUIRED)
+  add_test(NAME spanly_tests_valgrind
+           COMMAND ${SPANLY_VALGRIND_COMMAND} --error-exitcode=1 --leak-check=full
+                   --show-leak-kinds=definite,indirect,possible --errors-for-leak-kinds=definite,indirect,possible
+                   --track-origins=yes --suppressions=${PROJECT_SOURCE_DIR}/tests/valgrind.supp $<TARGET_FILE:spanly_tests>)
+endif()
 if(SPANLY_FUZZ)
   add_subdirectory(fuzz)
+endif()
+
+# Benchmarks (Google Benchmark): the work done for every frame. Run build/<preset>/spanly_benchmarks;
+# the CTest entry only checks that each one runs.
+if(SPANLY_BENCHMARKS)
+  add_executable(spanly_benchmarks bench/core_bench.cpp)
+  target_link_libraries(spanly_benchmarks PRIVATE spanly_core benchmark::benchmark_main)
+  add_test(NAME spanly_benchmarks COMMAND spanly_benchmarks --benchmark_min_time=1x)
 endif()
 
 include(cmake/Packaging.cmake)

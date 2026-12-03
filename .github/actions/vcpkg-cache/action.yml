@@ -1,0 +1,21 @@
+name: vcpkg binary cache
+description: >
+  Keeps the libraries vcpkg builds for Spanly (vcpkg.json) in the Actions cache, so CI compiles
+  each version once per runner image and job instead of on every run. Release builds don't use it.
+runs:
+  using: composite
+  steps:
+    - id: setup
+      shell: bash
+      run: |
+        dir="$RUNNER_TEMP/vcpkg-archives"
+        mkdir -p "$dir"
+        echo "VCPKG_DEFAULT_BINARY_CACHE=$dir" >> "$GITHUB_ENV"
+        echo "dir=$dir" >> "$GITHUB_OUTPUT"
+        # A new runner image may bring a new compiler, which vcpkg treats as a different build.
+        echo "image=${ImageOS:-container}-${ImageVersion:-none}" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@v4
+      with:
+        path: ${{ steps.setup.outputs.dir }}
+        key: vcpkg-${{ runner.os }}-${{ steps.setup.outputs.image }}-${{ github.job }}-${{ hashFiles('vcpkg.json', 'cmake/vcpkg/**') }}
+        restore-keys: vcpkg-${{ runner.os }}-${{ steps.setup.outputs.image }}-${{ github.job }}-

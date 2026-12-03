@@ -1,4 +1,9 @@
+// Copyright 2026 The Spanly Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 #include "app/settings.hpp"
+
+#include <string>
 
 #include "core/crypto.hpp"
 #include "platform/platform.hpp"
@@ -6,84 +11,99 @@
 namespace spanly {
 
 namespace {
-platform::Store& store() {
-    return platform::Store::shared();
-}
-} // namespace
+platform::Store& SharedStore() { return platform::Store::Shared(); }
+}  // namespace
 
 Mode Settings::mode() const {
-    return store().string("mode") == "mirror" ? Mode::Mirror : Mode::Extend;
+  return SharedStore().String("mode") == "mirror" ? Mode::kMirror
+                                                  : Mode::kExtend;
 }
-void Settings::setMode(Mode m) {
-    store().set("mode", std::string(m == Mode::Mirror ? "mirror" : "extend"));
+void Settings::set_mode(Mode m) {
+  SharedStore().Set("mode",
+                    std::string(m == Mode::kMirror ? "mirror" : "extend"));
 }
 
 Quality Settings::quality() const {
-    auto q = store().string("quality");
-    return q == "retina" ? Quality::Retina : q == "standard" ? Quality::Standard : Quality::Auto;
+  auto q = SharedStore().String("quality");
+  return q == "retina"     ? Quality::kRetina
+         : q == "standard" ? Quality::kStandard
+                           : Quality::kAuto;
 }
-void Settings::setQuality(Quality q) {
-    store().set("quality", std::string(q == Quality::Retina ? "retina" : q == Quality::Standard ? "standard" : "auto"));
+void Settings::set_quality(Quality q) {
+  SharedStore().Set("quality",
+                    std::string(q == Quality::kRetina     ? "retina"
+                                : q == Quality::kStandard ? "standard"
+                                                          : "auto"));
 }
 
 std::string Settings::position() const {
-    return store().string("position").value_or("right");
+  return SharedStore().String("position").value_or("right");
 }
-void Settings::setPosition(const std::string& p) {
-    store().set("position", p);
+void Settings::set_position(const std::string& p) {
+  SharedStore().Set("position", p);
 }
 
 bool Settings::wifi() const {
-    return store().boolean("wifi").value_or(true);
+  return SharedStore().Boolean("wifi").value_or(true);
 }
-void Settings::setWifi(bool on) {
-    store().set("wifi", on);
-}
+void Settings::set_wifi(bool on) { SharedStore().Set("wifi", on); }
 
-Bytes Settings::wifiSecret() {
-    if (auto s = store().data("wifiSecret"); s && s->size() == 32) return *s;
-    return resetWifiSecret();
+Bytes Settings::wifi_secret() {
+  if (auto s = SharedStore().Data("wifiSecret"); s && s->size() == 32)
+    return *s;
+  return ResetWifiSecret();
 }
-Bytes Settings::resetWifiSecret() {
-    Bytes s = crypto::random(32);
-    store().set("wifiSecret", s);
-    return s;
+Bytes Settings::ResetWifiSecret() {
+  Bytes s = crypto::Random(32);
+  SharedStore().Set("wifiSecret", s);
+  return s;
+}
+Bytes Settings::computer_id() {
+  if (auto s = SharedStore().Data("computerId"); s && s->size() == 16)
+    return *s;
+  Bytes id = crypto::Random(16);
+  SharedStore().Set("computerId", id);
+  return id;
 }
 
 Sound Settings::sound() const {
-    auto s = store().string("sound");
-    if (s == "tablet") return Sound::Tablet;
-    if (s == "both") return Sound::Both;
-    if (s == "mac") return Sound::Mac;
-    return store().boolean("audio").value_or(false) ? Sound::Both : Sound::Mac; // earlier on/off setting
+  auto s = SharedStore().String("sound");
+  if (s == "tablet") return Sound::kTablet;
+  if (s == "both") return Sound::kBoth;
+  if (s == "mac") return Sound::kMac;
+  return SharedStore().Boolean("audio").value_or(false)
+             ? Sound::kBoth
+             : Sound::kMac;  // earlier on/off setting
 }
-void Settings::setSound(Sound s) {
-    store().set("sound", std::string(s == Sound::Tablet ? "tablet" : s == Sound::Both ? "both" : "mac"));
-}
-
-bool Settings::tabletMicrophone() const {
-    return store().boolean("tabletMicrophone").value_or(false);
-}
-void Settings::setTabletMicrophone(bool on) {
-    store().set("tabletMicrophone", on);
+void Settings::set_sound(Sound s) {
+  SharedStore().Set("sound", std::string(s == Sound::kTablet ? "tablet"
+                                         : s == Sound::kBoth ? "both"
+                                                             : "mac"));
 }
 
-bool Settings::restoreCursor() const {
-    return store().boolean("restoreCursor").value_or(true);
+bool Settings::tablet_microphone() const {
+  return SharedStore().Boolean("tabletMicrophone").value_or(false);
 }
-void Settings::setRestoreCursor(bool on) {
-    store().set("restoreCursor", on);
-}
-
-std::optional<std::string> Settings::deviceSerial() const {
-    return store().string("deviceSerial");
-}
-std::optional<std::string> Settings::deviceName() const {
-    return store().string("deviceName");
-}
-void Settings::setDevice(const std::string& serial, const std::string& name) {
-    store().set("deviceSerial", serial);
-    store().set("deviceName", name);
+void Settings::set_tablet_microphone(bool on) {
+  SharedStore().Set("tabletMicrophone", on);
 }
 
-} // namespace spanly
+bool Settings::restore_cursor() const {
+  return SharedStore().Boolean("restoreCursor").value_or(true);
+}
+void Settings::set_restore_cursor(bool on) {
+  SharedStore().Set("restoreCursor", on);
+}
+
+std::optional<std::string> Settings::device_serial() const {
+  return SharedStore().String("deviceSerial");
+}
+std::optional<std::string> Settings::device_name() const {
+  return SharedStore().String("deviceName");
+}
+void Settings::SetDevice(const std::string& serial, const std::string& name) {
+  SharedStore().Set("deviceSerial", serial);
+  SharedStore().Set("deviceName", name);
+}
+
+}  // namespace spanly

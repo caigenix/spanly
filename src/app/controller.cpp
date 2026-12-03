@@ -1,324 +1,376 @@
-#include "app/controller.hpp"
+// Copyright 2026 The Spanly Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "core/log.hpp"
-#include "spanly_version.hpp"
+#include "app/controller.hpp"
 
 #include <algorithm>
 #include <format>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "core/env.hpp"
+#include "core/log.hpp"
+#include "spanly/version.hpp"
 
 namespace spanly {
 
-Controller::Controller(Options opts) : opts_(std::move(opts)), pointer_(platform::Pointer::create()) {
-    if (opts_.usb) usb_ = UsbLink::create([this] { return chosenSerial(); });
-    UdpEndpoint::shared().setEnabled(opts_.udp);
-    adb_ = std::make_unique<TcpListener>(TcpListener::kAdbPort, Link::Kind::Adb);
-    wifi_ = std::make_unique<TcpListener>(TcpListener::kWifiPort, Link::Kind::Wifi,
-                                          [this] { return settings_.wifiSecret(); });
-    beacon_ = std::make_unique<Beacon>(platform::computerName(), TcpListener::kWifiPort);
-    if (opts_.manageAdb) {
-        adbTool_ = Adb::find(TcpListener::kAdbPort);
-        if (!adbTool_) log("adb not found (set ADB=/path/to/adb); the USB accessory and Wi-Fi links work without it");
-    }
+Controller::Controller(Options opts)
+    : opts_(std::move(opts)), pointer_(platform::Pointer::Create()) {
+  if (opts_.usb) {
+    usb_ = UsbLink::Create([this] { return ChosenSerial(); }, PairingName(),
+                           ToHex(settings_.computer_id()));
+  }
+  UdpEndpoint::Shared().SetEnabled(opts_.udp);
+  wifi_ = std::make_unique<TcpListener>(
+      TcpListener::kWifiPort, [this] { return settings_.wifi_secret(); });
+  beacon_ = std::make_unique<Beacon>(PairingName(), settings_.computer_id(),
+                                     TcpListener::kWifiPort);
 }
 
 Controller::~Controller() = default;
 
-void Controller::start() {
-    log("Spanly {} starting", kVersion);
-    if (!platform::accessibilityAllowed())
-        log("touch input disabled until Spanly has Accessibility permission "
-            "(System Settings > Privacy & Security > Accessibility)");
-    pointer_->restoreCursor = opts_.restoreCursor.value_or(settings_.restoreCursor());
-    if (usb_) wire(usb_);
-    adb_->onConnection = [this](const std::shared_ptr<TcpLink>& l) { wire(l); };
-    adb_->setEnabled(true);
-    wifi_->onConnection = [this](const std::shared_ptr<TcpLink>& l) { wire(l); };
-    setWifi(settings_.wifi());
+void Controller::Start() {
+  Log("Spanly {} starting", kVersion);
+  if (!platform::AccessibilityAllowed()) {
+    Log("touch input disabled until Spanly has Accessibility permission "
+        "(System Settings > Privacy & Security > Accessibility)");
+  }
+  pointer_->restore_cursor =
+      opts_.restore_cursor.value_or(settings_.restore_cursor());
+  if (usb_) {
+    Wire(usb_);
+    // Only now: a tablet that is already waiting answers at once.
+    usb_->Start();
+  }
+  wifi_->on_connection = [this](const std::shared_ptr<TcpLink>& l) { Wire(l); };
+  SetWifi(settings_.wifi());
 
-    every(0.1, [this] {
-        auto here = platform::cursorLocation();
-        for (auto& s : sessions_)
-            s->updateCursorVisibility(here, pointer_->touchActive());
+  Every(0.1, [this] {
+    auto here = platform::CursorLocation();
+    for (auto& s : sessions_)
+      s->UpdateCursorVisibility(here, pointer_->TouchActive());
+  });
+  Every(1, [this] {
+    for (auto& s : sessions_) s->AdaptBitrate();
+  });
+  if (opts_.stats) {
+    Every(5, [this] {
+      for (auto& s : sessions_) {
+        if (auto line = s->stats().Report(5)) Log("{}: {}", s->Name(), *line);
+      }
     });
-    every(1, [this] {
-        for (auto& s : sessions_)
-            s->adaptBitrate();
-    });
-    if (opts_.stats) {
-        every(5, [this] {
+  }
+  platform::WatchSystem({
+      .display_power = [this](bool awake) { SetDisplayAwake(awake); },
+      .screens_changed =
+          [this] {
             for (auto& s : sessions_) {
-                if (auto line = s->stats().report(5)) log("{}: {}", s->name(), *line);
+              if (opts_.display_name || s->VirtualDisplayId() ||
+                  (Mirroring() && s->Streaming())) {
+                s->ScheduleRestart();
+              }
             }
-        });
-    }
-    platform::watchSystem({
-        .displayPower = [this](bool awake) { setDisplayAwake(awake); },
-        .screensChanged =
-            [this] {
-                for (auto& s : sessions_) {
-                    if (opts_.displayName || s->virtualDisplayId() || (mirroring() && s->streaming()))
-                        s->scheduleRestart();
-                }
-            },
-        .willQuit = [] { platform::restoreSpeakers(); },
-    });
-    onBattery_ = platform::onBattery();
-    every(5, [this] { checkPower(); });
-    if (adbTool_) adbTool_->startWatching();
-    log("listening on 127.0.0.1:{}; a virtual display appears when a tablet connects", TcpListener::kAdbPort);
+          },
+      .will_quit = [] { platform::RestoreSpeakers(); },
+  });
+  on_battery_ = platform::OnBattery();
+  Every(5, [this] { CheckPower(); });
+  Log("waiting for tablets (USB{}); a virtual display appears when one "
+      "connects",
+      settings_.wifi() ? ", Wi-Fi" : "");
 }
 
-void Controller::every(double seconds, std::function<void()> fn) {
-    auto tick = std::make_shared<std::function<void()>>();
-    *tick = [seconds, fn = std::move(fn), weak = std::weak_ptr(tick)] {
-        fn();
-        if (auto t = weak.lock()) platform::runAfter(seconds, [t] { (*t)(); });
-    };
-    static std::vector<std::shared_ptr<std::function<void()>>> timers; // live as long as the app
-    timers.push_back(tick);
-    platform::runAfter(seconds, [tick] { (*tick)(); });
+void Controller::Every(double seconds, std::function<void()> fn) {
+  auto tick = std::make_shared<std::function<void()>>();
+  *tick = [seconds, fn = std::move(fn), weak = std::weak_ptr(tick)] {
+    fn();
+    if (auto t = weak.lock()) platform::RunAfter(seconds, [t] { (*t)(); });
+  };
+  // Live as long as the app.
+  static std::vector<std::shared_ptr<std::function<void()>>> timers;
+  timers.push_back(tick);
+  platform::RunAfter(seconds, [tick] { (*tick)(); });
 }
 
-std::string Controller::chosenSerial() const {
-    if (auto s = settings_.deviceSerial()) return *s;
-    return adbTool_ ? adbTool_->serial().value_or("") : "";
+std::string Controller::PairingName() {
+  // SPANLY_COMPUTER_NAME pretends to be another computer, e.g. to try a tablet
+  // paired with two.
+  return Env("SPANLY_COMPUTER_NAME")
+      .value_or(platform::ComputerName())
+      .substr(0, 200);
 }
 
-std::vector<UsbTablet> Controller::tablets() const {
-    return usb_ ? usb_->tablets() : std::vector<UsbTablet>{};
+std::string Controller::ChosenSerial() const {
+  return settings_.device_serial().value_or("");
 }
 
-std::vector<std::pair<std::string, std::string>> Controller::streamStatus() const {
-    std::vector<std::pair<std::string, std::string>> out;
-    for (const auto& s : sessions_) {
-        auto [w, h] = s->size();
-        if (!s->streaming() || w == 0) continue;
-        const char* via = s->onUsb() ? "USB" : s->onWifi() ? "Wi-Fi" : "adb (slower)";
-        out.emplace_back(s->name(), std::format("{}×{} · {} · {}", w, h,
-                                                s->codec() == platform::Codec::Hevc ? "HEVC" : "H.264", via));
-    }
-    return out;
+std::vector<UsbTablet> Controller::Tablets() const {
+  return usb_ ? usb_->Tablets() : std::vector<UsbTablet>{};
 }
 
-void Controller::applySettings(bool recreateDisplay) {
-    pointer_->restoreCursor = opts_.restoreCursor.value_or(settings_.restoreCursor());
-    if (recreateDisplay) {
-        for (auto& s : sessions_)
-            s->recreateDisplay();
-        return;
-    }
-    for (auto& s : sessions_)
-        s->placeDisplay(position(), virtualDisplays());
+std::vector<std::pair<std::string, std::string>> Controller::StreamStatus()
+    const {
+  std::vector<std::pair<std::string, std::string>> out;
+  for (const auto& s : sessions_) {
+    auto [w, h] = s->Size();
+    if (!s->Streaming() || w == 0) continue;
+    const char* via = s->OnUsb() ? "USB" : "Wi-Fi";
+    out.emplace_back(
+        s->Name(),
+        std::format("{}×{} · {} · {}", w, h,
+                    s->codec() == platform::Codec::kHevc ? "HEVC" : "H.264",
+                    via));
+  }
+  return out;
 }
 
-void Controller::restartCapture() {
-    for (auto& s : sessions_)
-        s->restartCapture();
+void Controller::ApplySettings(bool recreate_display) {
+  pointer_->restore_cursor =
+      opts_.restore_cursor.value_or(settings_.restore_cursor());
+  if (recreate_display) {
+    for (auto& s : sessions_) s->RecreateDisplay();
+    return;
+  }
+  for (auto& s : sessions_) s->PlaceDisplay(Position(), VirtualDisplays());
 }
 
-void Controller::checkPower() {
-    bool now = platform::onBattery();
-    if (now == onBattery_) return;
-    onBattery_ = now;
-    if (opts_.batteryFps <= 0 || opts_.batteryFps >= opts_.fps) return;
-    log("{}",
-        now ? std::format("on battery -> {} fps", opts_.batteryFps) : std::format("on power -> {} fps", opts_.fps));
-    for (auto& s : sessions_) {
-        if (s->streaming()) s->scheduleRestart(0.2);
-    }
+void Controller::RestartCapture() {
+  for (auto& s : sessions_) s->RestartCapture();
 }
 
-void Controller::chooseTablet(const UsbTablet& t) {
-    settings_.setDevice(t.serial, t.name);
-    log("using {} ({}) as the second screen", t.name, t.serial);
+void Controller::CheckPower() {
+  bool now = platform::OnBattery();
+  if (now == on_battery_) return;
+  on_battery_ = now;
+  if (opts_.battery_fps <= 0 || opts_.battery_fps >= opts_.fps) return;
+  Log("{}", now ? std::format("on battery -> {} fps", opts_.battery_fps)
+                : std::format("on power -> {} fps", opts_.fps));
+  for (auto& s : sessions_) {
+    if (s->Streaming()) s->ScheduleRestart(0.2);
+  }
+}
+
+void Controller::ChooseTablet(const UsbTablet& t) {
+  settings_.SetDevice(t.serial, t.name);
+  Log("using {} ({}) as the second screen", t.name, t.serial);
 }
 
 // MARK: Links
 
-/// Route a connection's messages to the tablet it belongs to. Callbacks arrive on the link's thread.
-void Controller::wire(const std::shared_ptr<Link>& l) {
-    std::weak_ptr<Link> weak = l;
-    l->onHello = [this, weak](const Hello& h) {
-        platform::runOnMain([this, weak, h] {
-            if (auto l = weak.lock()) hello(h, l);
-        });
-    };
-    l->onDisconnect = [this, weak] {
-        platform::runOnMain([this, weak] {
-            if (auto l = weak.lock()) closed(l);
-        });
-    };
-    l->onKeyframeRequest = [weak] {
-        auto l = weak.lock();
-        if (auto s = l ? l->session() : nullptr) s->requestKeyframe();
-    };
-    l->onAck = [weak](uint32_t frameId) {
-        auto l = weak.lock();
-        if (auto s = l ? l->session() : nullptr) s->acked(frameId);
-    };
-    // Input goes to the display of the tablet it came from.
-    auto input = [this, weak](std::function<void(platform::Pointer&)> event) {
-        auto l = weak.lock();
-        auto s = l ? l->session() : nullptr;
-        if (!s) return;
-        // NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDeleteLeaks): std::function owns it (analyzer false positive)
-        platform::runOnMain([this, s, event = std::move(event)] {
-            if (!platform::accessibilityAllowed()) return;
-            pointer_->display = s->displayId();
-            event(*pointer_);
-        });
-    };
-    l->onTouch = [input](uint8_t a, float x, float y) { input([=](platform::Pointer& p) { p.touch(a, x, y); }); };
-    l->onScroll = [input](uint8_t kind, uint8_t phase, bool last, float x, float y, float dx, float dy) {
-        input([=](platform::Pointer& p) { p.scroll(kind, phase, last, x, y, dx, dy); });
-    };
-    l->onPen = [input](uint8_t a, uint8_t b, float x, float y, float pressure) {
-        input([=](platform::Pointer& p) { p.pen(a, b, x, y, pressure); });
-    };
-    l->onZoom = [input](int8_t dir, float x, float y) { input([=](platform::Pointer& p) { p.zoom(dir, x, y); }); };
-    l->onMicAudio = [this, weak](const Bytes& pcm) {
-        auto l = weak.lock();
-        auto s = l ? l->session() : nullptr;
-        std::scoped_lock lock(micLock_);
-        if (s && s == micSession_.lock() && micPlayer_) micPlayer_->play(pcm);
-    };
-    wireShare(l);
-    l->onViewing = [weak](bool viewing) {
-        platform::runOnMain([weak, viewing] {
-            auto l = weak.lock();
-            if (auto s = l ? l->session() : nullptr) s->setViewing(viewing);
-        });
-    };
-}
-
-void Controller::hello(const Hello& h, const std::shared_ptr<Link>& l) {
-    std::string tabletId = h.id.empty() ? kAnonymousTablet : h.id;
-    auto it = std::ranges::find_if(sessions_, [&](auto& s) { return s->id() == tabletId; });
-    std::shared_ptr<TabletSession> s;
-    if (it != sessions_.end()) {
-        s = *it;
-    } else {
-        s = std::make_shared<TabletSession>(tabletId, *this);
-        sessions_.push_back(s);
-    }
-    l->setSession(s);
-    s->activate(l);
-    if (l == usb_) rememberTablet();
-    s->hello(h);
-}
-
-void Controller::closed(const std::shared_ptr<Link>& l) {
-    auto s = l->session();
+/// Route a connection's messages to the tablet it belongs to. Callbacks arrive
+/// on the link's thread.
+void Controller::Wire(const std::shared_ptr<Link>& l) {
+  std::weak_ptr<Link> weak = l;
+  l->on_hello = [this, weak](const Hello& h) {
+    platform::RunOnMain([this, weak, h] {
+      if (auto l = weak.lock()) OnHello(h, l);
+    });
+  };
+  l->on_disconnect = [this, weak] {
+    platform::RunOnMain([this, weak] {
+      if (auto l = weak.lock()) Closed(l);
+    });
+  };
+  l->on_keyframe_request = [weak] {
+    auto l = weak.lock();
+    if (auto s = l ? l->Session() : nullptr) s->RequestKeyframe();
+  };
+  l->on_ack = [weak](uint32_t frame_id) {
+    auto l = weak.lock();
+    if (auto s = l ? l->Session() : nullptr) s->Acked(frame_id);
+  };
+  // Input goes to the display of the tablet it came from.
+  auto input = [this, weak](std::function<void(platform::Pointer&)> event) {
+    auto l = weak.lock();
+    auto s = l ? l->Session() : nullptr;
     if (!s) return;
-    l->setSession(nullptr);             // a reconnect binds again with its HELLO
-    if (s->link()->connected()) return; // already moved to another link
-    s->setViewing(true);
-    {
-        std::unique_lock lock(shareLock_);
-        bool shown = s == shareSession_.lock();
-        lock.unlock();
-        if (shown) hideTabletScreen();
-    }
-    updateSpeakers();
-    updateMicrophone();
-    s->scheduleTeardown();
+    // Std::function owns it (analyzer false positive)
+    // NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDeleteLeaks)
+    platform::RunOnMain([this, s, event = std::move(event)] {
+      if (!platform::AccessibilityAllowed()) return;
+      pointer_->display = s->display_id();
+      event(*pointer_);
+    });
+  };
+  l->on_touch = [input](uint8_t a, float x, float y) {
+    input([=](platform::Pointer& p) { p.Touch(a, x, y); });
+  };
+  l->on_scroll = [input](uint8_t kind, uint8_t phase, bool last, float x,
+                         float y, float dx, float dy) {
+    input([=](platform::Pointer& p) {
+      p.Scroll(kind, phase, last, x, y, dx, dy);
+    });
+  };
+  l->on_pen = [input](uint8_t a, uint8_t b, float x, float y, float pressure) {
+    input([=](platform::Pointer& p) { p.Pen(a, b, x, y, pressure); });
+  };
+  l->on_zoom = [input](int8_t dir, float x, float y) {
+    input([=](platform::Pointer& p) { p.Zoom(dir, x, y); });
+  };
+  l->on_mic_audio = [this, weak](const Bytes& pcm) {
+    auto l = weak.lock();
+    auto s = l ? l->Session() : nullptr;
+    std::scoped_lock lock(mic_lock_);
+    if (s && s == mic_session_.lock() && mic_player_) mic_player_->Play(pcm);
+  };
+  WireShare(l);
+  l->on_viewing = [weak](bool viewing) {
+    platform::RunOnMain([weak, viewing] {
+      auto l = weak.lock();
+      if (auto s = l ? l->Session() : nullptr) s->SetViewing(viewing);
+    });
+  };
 }
 
-void Controller::remove(const std::shared_ptr<TabletSession>& s) {
-    std::erase(sessions_, s);
-    if (settings_.sound() != Sound::Mac) { // the next tablet now plays the sound
-        if (auto p = primary()) p->restartCapture();
-    }
-    updateSpeakers();
-    updateMicrophone();
+void Controller::OnHello(const Hello& h, const std::shared_ptr<Link>& l) {
+  std::string tablet_id = h.id.empty() ? kAnonymousTablet : h.id;
+  auto it = std::ranges::find_if(sessions_,
+                                 [&](auto& s) { return s->Id() == tablet_id; });
+  std::shared_ptr<TabletSession> s;
+  if (it != sessions_.end()) {
+    s = *it;
+  } else {
+    s = std::make_shared<TabletSession>(tablet_id, *this);
+    sessions_.push_back(s);
+  }
+  l->SetSession(s);
+  s->Activate(l);
+  // Who this computer is, for tablets that tell computers apart by ID (before
+  // PAIR, which it names).
+  if ((h.caps & 4U) != 0) {
+    Bytes identity = settings_.computer_id();
+    std::string name = PairingName();
+    identity.insert(identity.end(), name.begin(), name.end());
+    l->Send(Msg::kIdentity, identity);
+  }
+  if (l == usb_) RememberTablet();
+  s->OnHello(h);
 }
 
-std::shared_ptr<TabletSession> Controller::primary() const {
-    for (auto& s : sessions_) {
-        if (s->link()->connected()) return s;
-    }
-    return sessions_.empty() ? nullptr : sessions_.front();
+void Controller::Closed(const std::shared_ptr<Link>& l) {
+  auto s = l->Session();
+  if (!s) return;
+  l->SetSession(nullptr);              // a reconnect binds again with its HELLO
+  if (s->link()->Connected()) return;  // already moved to another link
+  s->SetViewing(true);
+  {
+    std::unique_lock lock(share_lock_);
+    bool shown = s == share_session_.lock();
+    lock.unlock();
+    if (shown) HideTabletScreen();
+  }
+  UpdateSpeakers();
+  UpdateMicrophone();
+  s->ScheduleTeardown();
 }
 
-std::vector<platform::DisplayId> Controller::virtualDisplays() const {
-    std::vector<platform::DisplayId> ids;
-    for (auto& s : sessions_) {
-        if (auto id = s->virtualDisplayId()) ids.push_back(*id);
-    }
-    return ids;
+void Controller::Remove(const std::shared_ptr<TabletSession>& s) {
+  std::erase(sessions_, s);
+  // The next tablet now plays the sound.
+  if (settings_.sound() != Sound::kMac) {
+    if (auto p = Primary()) p->RestartCapture();
+  }
+  UpdateSpeakers();
+  UpdateMicrophone();
 }
 
-/// Plugged in = trusted: hand over the Wi-Fi secret so the tablet can connect wirelessly later.
-void Controller::rememberTablet() {
-    auto t = usb_ ? usb_->tablet() : std::nullopt;
-    if (!t || t->serial.empty()) return;
-    Bytes pair = settings_.wifiSecret();
-    std::string name = platform::computerName().substr(0, 200);
-    pair.insert(pair.end(), name.begin(), name.end());
-    usb_->send(Msg::Pair, pair);
-    if (settings_.deviceSerial() != t->serial || settings_.deviceName() != t->name)
-        settings_.setDevice(t->serial, t->name);
+std::shared_ptr<TabletSession> Controller::Primary() const {
+  auto it = std::ranges::find_if(
+      sessions_, [](const auto& s) { return s->link()->Connected(); });
+  if (it != sessions_.end()) return *it;
+  return sessions_.empty() ? nullptr : sessions_.front();
 }
 
-void Controller::setWifi(bool enabled) {
-    settings_.setWifi(enabled);
-    wifi_->setEnabled(enabled);
-    if (enabled) {
-        beacon_->start(); // for tablets Bonjour doesn't reach (e.g. on the tablet's hotspot)
-        log("accepting paired tablets over Wi-Fi on port {}", TcpListener::kWifiPort);
-    } else {
-        beacon_->stop();
-    }
+std::vector<platform::DisplayId> Controller::VirtualDisplays() const {
+  std::vector<platform::DisplayId> ids;
+  for (const auto& s : sessions_) {
+    if (auto id = s->VirtualDisplayId()) ids.push_back(*id);
+  }
+  return ids;
 }
 
-/// New Wi-Fi secret: every paired tablet must be plugged in again before using Wi-Fi.
-void Controller::forgetPairedTablets() {
-    settings_.resetWifiSecret();
-    wifi_->setEnabled(false);
-    wifi_->setEnabled(settings_.wifi());
-    log("Wi-Fi pairing reset");
+/// Plugged in = trusted: hand over the Wi-Fi secret so the tablet can connect
+/// wirelessly later.
+void Controller::RememberTablet() {
+  auto t = usb_ ? usb_->Tablet() : std::nullopt;
+  if (!t || t->serial.empty()) return;
+  Bytes pair = settings_.wifi_secret();
+  std::string name = PairingName();
+  pair.insert(pair.end(), name.begin(), name.end());
+  usb_->Send(Msg::kPair, pair);
+  if (settings_.device_serial() != t->serial ||
+      settings_.device_name() != t->name) {
+    settings_.SetDevice(t->serial, t->name);
+  }
 }
 
-void Controller::setDisplayAwake(bool on) {
-    if (on == displayOn_) return;
-    displayOn_ = on;
-    log("{}", on ? "display awake -> waking tablets" : "display asleep -> sleeping tablets");
-    for (auto& s : sessions_)
-        s->setDisplayAwake(on);
-    if (adbTool_) on ? adbTool_->wakeTablet() : adbTool_->sleepTablet();
+void Controller::SetWifi(bool enabled) {
+  settings_.set_wifi(enabled);
+  wifi_->SetEnabled(enabled);
+  if (enabled) {
+    // For tablets Bonjour doesn't reach (e.g. on the tablet's hotspot)
+    beacon_->Start();
+    Log("accepting paired tablets over Wi-Fi on port {}",
+        TcpListener::kWifiPort);
+  } else {
+    beacon_->Stop();
+  }
+}
+
+/// New Wi-Fi secret: every paired tablet must be plugged in again before using
+/// Wi-Fi.
+void Controller::ForgetPairedTablets() {
+  settings_.ResetWifiSecret();
+  wifi_->SetEnabled(false);
+  wifi_->SetEnabled(settings_.wifi());
+  Log("Wi-Fi pairing reset");
+}
+
+void Controller::SetDisplayAwake(bool on) {
+  if (on == display_on_) return;
+  display_on_ = on;
+  Log("{}", on ? "display awake -> waking tablets"
+               : "display asleep -> sleeping tablets");
+  for (auto& s : sessions_) s->SetDisplayAwake(on);
 }
 
 /// "Tablet Only" sound mutes the computer while it streams to a tablet.
-void Controller::updateSpeakers() {
-    bool streaming = std::ranges::any_of(sessions_, [](auto& s) { return s->streaming(); });
-    if (settings_.sound() == Sound::Tablet && streaming) {
-        platform::muteSpeakers();
-    } else {
-        platform::restoreSpeakers();
-    }
+void Controller::UpdateSpeakers() {
+  bool streaming =
+      std::ranges::any_of(sessions_, [](auto& s) { return s->Streaming(); });
+  if (settings_.sound() == Sound::kTablet && streaming) {
+    platform::MuteSpeakers();
+  } else {
+    platform::RestoreSpeakers();
+  }
 }
 
-/// The first tablet's microphone as "Spanly Microphone", to match the setting and the connections.
-void Controller::updateMicrophone() {
-    std::shared_ptr<TabletSession> target;
-    if (settings_.tabletMicrophone() && platform::microphoneInstalled()) {
-        if (auto p = primary(); p && p->link()->connected()) target = p;
-    }
-    std::scoped_lock l(micLock_);
-    auto current = micSession_.lock();
-    if (target == current && (target != nullptr) == (micPlayer_ != nullptr)) return;
-    if (current) current->link()->send(Msg::MicStop);
-    micSession_.reset();
-    micPlayer_.reset();
-    if (!target) return;
-    micPlayer_ = platform::PcmPlayer::create(1, platform::kMicrophoneUid);
-    if (!micPlayer_) {
-        log("could not open Spanly Microphone");
-        return;
-    }
-    micSession_ = target;
-    target->link()->send(Msg::MicStart);
-    log("using {}'s microphone as Spanly Microphone", target->name());
+/// The first tablet's microphone as "Spanly Microphone", to match the setting
+/// and the connections.
+void Controller::UpdateMicrophone() {
+  std::shared_ptr<TabletSession> target;
+  if (settings_.tablet_microphone() && platform::MicrophoneInstalled()) {
+    auto p = Primary();
+    if (p && p->link()->Connected()) target = p;
+  }
+  std::scoped_lock l(mic_lock_);
+  auto current = mic_session_.lock();
+  if (target == current && (target != nullptr) == (mic_player_ != nullptr))
+    return;
+  if (current) current->link()->Send(Msg::kMicStop);
+  mic_session_.reset();
+  mic_player_.reset();
+  if (!target) return;
+  mic_player_ = platform::PcmPlayer::Create(1, platform::kMicrophoneUid);
+  if (!mic_player_) {
+    Log("could not open Spanly Microphone");
+    return;
+  }
+  mic_session_ = target;
+  target->link()->Send(Msg::kMicStart);
+  Log("using {}'s microphone as Spanly Microphone", target->Name());
 }
 
-} // namespace spanly
+}  // namespace spanly

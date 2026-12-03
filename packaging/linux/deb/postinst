@@ -1,0 +1,8 @@
+#!/bin/sh
+# Spanly's udev rule (/usr/lib/udev/rules.d/70-spanly.rules) lets the logged-in user switch Android
+# tablets into USB accessory mode: apply it now, also to a tablet already plugged in.
+set -e
+if [ "$1" = configure ] && command -v udevadm >/dev/null 2>&1; then
+  udevadm control --reload-rules || true
+  udevadm trigger --subsystem-match=usb --action=change || true
+fi

@@ -1,7 +1,5 @@
-# Tests: the registration macros run at start-up and CHECK() expands to negated conditions.
+# The tests use the project's checks (../.clang-tidy) with one exception: the tests read optionals
+# right after ASSERT_TRUE(x.has_value()), which ends the test if x is empty, but
+# bugprone-unchecked-optional-access can't see through GoogleTest's macro.
 InheritParentConfig: true
-Checks: >
-  -bugprone-throwing-static-initialization,
-  -bugprone-exception-escape,
-  -readability-simplify-boolean-expr,
-  -cert-err58-cpp
+Checks: -bugprone-unchecked-optional-access

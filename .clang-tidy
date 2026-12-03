@@ -1,4 +1,6 @@
 # Static analysis for src/ and tests/ (checked in CI). Every warning is an error.
+# google-* and the naming rules below are the Google C++ Style Guide
+# (https://google.github.io/styleguide/cppguide.html); clang-format and cpplint check the rest.
 Checks: >
   -*,
   clang-analyzer-*,
@@ -28,12 +30,57 @@ Checks: >
   readability-simplify-boolean-expr,
   readability-inconsistent-declaration-parameter-name,
   readability-make-member-function-const,
-  readability-static-accessed-through-instance
+  readability-static-accessed-through-instance,
+  readability-identifier-naming,
+  google-*,
+  -google-objc-*
 CheckOptions:
   # Running out of memory (or asking for absurd sizes) ends the app anyway; every copy of a
   # string or vector could otherwise "escape" from a lambda.
   bugprone-exception-escape.IgnoredExceptions: 'bad_alloc,bad_array_new_length,length_error'
   bugprone-signed-bitwise.IgnorePositiveIntegerLiterals: true
+  # The guide lets a statement skip braces when it fits on one line, or on two with the break
+  # after the condition.
+  google-readability-braces-around-statements.ShortStatementLines: 2
+  # Google C++ Style Guide naming: https://google.github.io/styleguide/cppguide.html#Naming
+  readability-identifier-naming.NamespaceCase: lower_case
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.UnionCase: CamelCase
+  readability-identifier-naming.EnumCase: CamelCase
+  readability-identifier-naming.TypeAliasCase: CamelCase
+  readability-identifier-naming.TypedefCase: CamelCase
+  readability-identifier-naming.TemplateParameterCase: CamelCase
+  readability-identifier-naming.ConceptCase: CamelCase
+  readability-identifier-naming.FunctionCase: CamelCase
+  readability-identifier-naming.MethodCase: CamelCase
+  # Accessors and mutators may be named like variables: kind(), set_kind() (the guide allows it).
+  readability-identifier-naming.MethodIgnoredRegexp: '^(set_)?[a-z][a-z0-9_]*$'
+  # Names other code looks up: main, libFuzzer's entry points, the Mac driver's factory (Info.plist).
+  readability-identifier-naming.FunctionIgnoredRegexp: '^(main|LLVMFuzzer[A-Za-z]+|Spanly_Create)$'
+  readability-identifier-naming.VariableCase: lower_case
+  readability-identifier-naming.ParameterCase: lower_case
+  readability-identifier-naming.MemberCase: lower_case
+  readability-identifier-naming.PublicMemberCase: lower_case
+  readability-identifier-naming.PrivateMemberCase: lower_case
+  readability-identifier-naming.PrivateMemberSuffix: _
+  readability-identifier-naming.ProtectedMemberCase: lower_case
+  readability-identifier-naming.ProtectedMemberSuffix: _
+  readability-identifier-naming.ClassMemberCase: lower_case
+  readability-identifier-naming.ClassMemberSuffix: _
+  readability-identifier-naming.ConstexprVariableCase: CamelCase
+  readability-identifier-naming.ConstexprVariablePrefix: k
+  readability-identifier-naming.GlobalConstantCase: CamelCase
+  readability-identifier-naming.GlobalConstantPrefix: k
+  readability-identifier-naming.StaticConstantCase: CamelCase
+  readability-identifier-naming.StaticConstantPrefix: k
+  readability-identifier-naming.ClassConstantCase: CamelCase
+  readability-identifier-naming.ClassConstantPrefix: k
+  readability-identifier-naming.EnumConstantCase: CamelCase
+  readability-identifier-naming.EnumConstantPrefix: k
+  readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
+  # Header guards end in an underscore (SRC_CORE_PROTOCOL_HPP_), as cpplint expects.
+  readability-identifier-naming.MacroDefinitionIgnoredRegexp: '^[A-Z][A-Z0-9_]*_HPP_$'
 WarningsAsErrors: '*'
 HeaderFilterRegex: '.*/src/.*'
 FormatStyle: file

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the macOS app icon from assets/icon-source.jpeg.
+"""Generate the app icons from assets/icon-source.jpeg.
 
 The source is a white rounded tile on an off-white background, so the artwork
 (laptop, tablet, arrow) is cut out and placed on clean, correctly proportioned
@@ -7,6 +7,7 @@ tiles for each platform:
 
   assets/AppIcon.icns          macOS app icon (824/1024 tile + shadow)
   assets/mac-icon-1024.png     the same, as a PNG (README, website)
+  assets/linux-icon-256.png    the same at 256 px, for the Linux desktop entry
 
 Usage: python3 scripts/make-icons.py   (needs Pillow and macOS iconutil)
 """
@@ -77,6 +78,7 @@ def mac_icon(art):
     subprocess.run(["iconutil", "-c", "icns", iconset, "-o", out], check=True)
     shutil.rmtree(iconset)
     base.save(os.path.join(ROOT, "assets", "mac-icon-1024.png"))
+    base.resize((256, 256), Image.LANCZOS).save(os.path.join(ROOT, "assets", "linux-icon-256.png"))
     print("wrote", out)
 
 

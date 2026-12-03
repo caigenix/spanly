@@ -1,0 +1,13 @@
+# Valgrind suppressions for the tests (linux-valgrind preset). Only patterns that are not leaks.
+
+# A thread still finishing when the test program exits (links close their detached threads
+# asynchronously): its thread-local storage is reported as "possibly lost".
+{
+   thread-still-running-at-exit
+   Memcheck:Leak
+   match-leak-kinds: possible
+   fun:calloc
+   ...
+   fun:_dl_allocate_tls
+   ...
+}

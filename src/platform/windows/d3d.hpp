@@ -1,53 +1,67 @@
-#pragma once
-// The Windows GPU path: frames stay on the GPU from capture to the hardware encoder.
+// Copyright 2026 The Spanly Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "core/protocol.hpp"
-#include "platform/platform.hpp"
+#ifndef SRC_PLATFORM_WINDOWS_D3D_HPP_
+#define SRC_PLATFORM_WINDOWS_D3D_HPP_
+// The Windows GPU path: frames stay on the GPU from capture to the hardware
+// encoder.
 
 #include <d3d11.h>
 #include <wrl/client.h>
 
 #include <array>
+#include <memory>
+
+#include "core/protocol.hpp"
+#include "platform/platform.hpp"
 
 namespace spanly::platform::win {
 
 using Microsoft::WRL::ComPtr;
 
-/// What Frame::image holds on Windows: an NV12 texture (GPU path) or NV12 bytes (CPU path).
+/// What Frame::image holds on Windows: an NV12 texture (GPU path) or NV12 bytes
+/// (CPU path).
 struct WinFrame {
-    ComPtr<ID3D11Texture2D> texture;
-    Bytes nv12;
+  ComPtr<ID3D11Texture2D> texture;
+  Bytes nv12;
 };
 
-/// BGRA -> NV12 with scaling, on the GPU (the D3D11 video processor). Capture thread only.
+/// BGRA -> NV12 with scaling, on the GPU (the D3D11 video processor). Capture
+/// thread only.
 class GpuConverter {
-public:
-    /// Null if the GPU has no video processor for this conversion.
-    static std::unique_ptr<GpuConverter> create(ID3D11Device* device, int srcW, int srcH, int dstW, int dstH);
-    /// Convert into the next texture of a small pool (the encoder may still read the previous ones).
-    ComPtr<ID3D11Texture2D> convert(ID3D11Texture2D* bgra);
-    int srcW() const { return srcW_; }
-    int srcH() const { return srcH_; }
-    int dstW() const { return dstW_; }
-    int dstH() const { return dstH_; }
+ public:
+  /// Null if the GPU has no video processor for this conversion.
+  static std::unique_ptr<GpuConverter> Create(ID3D11Device* device, int src_w,
+                                              int src_h, int dst_w, int dst_h);
+  /// Convert into the next texture of a small pool (the encoder may still read
+  /// the previous ones).
+  ComPtr<ID3D11Texture2D> Convert(ID3D11Texture2D* bgra);
+  int SrcW() const { return src_w_; }
+  int SrcH() const { return src_h_; }
+  int DstW() const { return dst_w_; }
+  int DstH() const { return dst_h_; }
 
-private:
-    GpuConverter() = default;
-    ComPtr<ID3D11Device> device_;
-    ComPtr<ID3D11DeviceContext> context_;
-    ComPtr<ID3D11VideoDevice> video_;
-    ComPtr<ID3D11VideoContext> videoContext_;
-    ComPtr<ID3D11VideoProcessorEnumerator> enumerator_;
-    ComPtr<ID3D11VideoProcessor> processor_;
-    ComPtr<ID3D11Texture2D> input_; // our copy of the captured picture (the duplication's is released at once)
-    std::array<ComPtr<ID3D11Texture2D>, 6> pool_;
-    size_t next_ = 0;
-    int srcW_ = 0, srcH_ = 0, dstW_ = 0, dstH_ = 0;
+ private:
+  GpuConverter() = default;
+  ComPtr<ID3D11Device> device_;
+  ComPtr<ID3D11DeviceContext> context_;
+  ComPtr<ID3D11VideoDevice> video_;
+  ComPtr<ID3D11VideoContext> video_context_;
+  ComPtr<ID3D11VideoProcessorEnumerator> enumerator_;
+  ComPtr<ID3D11VideoProcessor> processor_;
+  // Our copy of the captured picture (the duplication's is released at once)
+  ComPtr<ID3D11Texture2D> input_;
+  std::array<ComPtr<ID3D11Texture2D>, 6> pool_;
+  size_t next_ = 0;
+  int src_w_ = 0, src_h_ = 0, dst_w_ = 0, dst_h_ = 0;
 };
 
 /// Whether a hardware H.264 encoder (Media Foundation) exists on this adapter.
-bool hardwareEncoderAvailable(IDXGIAdapter* adapter);
+bool HardwareEncoderAvailable(IDXGIAdapter* adapter);
 /// A hardware encoder on `device`'s GPU, or null.
-std::unique_ptr<Encoder> makeHardwareEncoder(ID3D11Device* device, int w, int h, int fps, int bitrate);
+std::unique_ptr<Encoder> MakeHardwareEncoder(ID3D11Device* device, int w, int h,
+                                             int fps, int bitrate);
 
-} // namespace spanly::platform::win
+}  // namespace spanly::platform::win
+
+#endif  // SRC_PLATFORM_WINDOWS_D3D_HPP_

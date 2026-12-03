@@ -1,0 +1,5 @@
+Action	Type	Source	Target
+s72	i2	S72	S0
+CustomAction	Action
+SpanlyInstallDriver	3170	INSTALLFOLDER	"[System64Folder]WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "[DRIVERFOLDER]driver.ps1" install
+SpanlyUninstallDriver	3170	INSTALLFOLDER	"[System64Folder]WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "[DRIVERFOLDER]driver.ps1" uninstall

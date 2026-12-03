@@ -1,0 +1,177 @@
+// Copyright 2026 The Spanly Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// Google Benchmark for the work the host does for every video frame and audio
+// packet: framing messages, reading them back, sealing them for Wi-Fi (records
+// over TCP, or datagrams over UDP) and finding the parts of an encoded frame.
+// Each reports bytes per second, to compare with what the links carry (USB
+// about 55 Mbit/s, Wi-Fi less). Run build/<preset>/spanly_benchmarks; see
+// README.md.
+#include <benchmark/benchmark.h>
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+#include "core/crypto.hpp"
+#include "core/protocol.hpp"
+#include "core/records.hpp"
+#include "core/udp_video.hpp"
+
+namespace spanly {
+namespace {
+
+// Payload sizes: 10 ms of 48 kHz stereo audio, a typical encoded frame (40
+// Mbit/s at 60 fps) and a large keyframe.
+constexpr int64_t kAudio = 1920;
+constexpr int64_t kFrame = 83'000;
+constexpr int64_t kKeyframe = 1 << 20;
+
+/// Bytes with no two zeros in a row, so they hold no Annex-B start code (as an
+/// encoder's output, which escapes them).
+Bytes Payload(int64_t size) {
+  Bytes out(static_cast<size_t>(size));
+  uint32_t x = 2463534242U;  // xorshift32
+  for (auto& b : out) {
+    x ^= x << 13U;
+    x ^= x >> 17U;
+    x ^= x << 5U;
+    b = static_cast<uint8_t>(1 + x % 255);
+  }
+  return out;
+}
+
+crypto::Key TestKey() {
+  crypto::Key key{};
+  for (size_t i = 0; i < key.size(); ++i) key[i] = static_cast<uint8_t>(i);
+  return key;
+}
+
+void SetThroughput(benchmark::State& state) {
+  state.SetBytesProcessed(state.iterations() * state.range(0));
+}
+
+/// A message as written to the USB link.
+void EncodeMessage(benchmark::State& state) {
+  Bytes payload = Payload(state.range(0));
+  for ([[maybe_unused]] auto iteration : state) {
+    Bytes message = Encode(Msg::kFrame, payload);
+    benchmark::DoNotOptimize(message.data());
+  }
+  SetThroughput(state);
+}
+BENCHMARK(EncodeMessage)->Arg(kAudio)->Arg(kFrame)->Arg(kKeyframe);
+
+/// Messages from the tablet read back in 16 KiB pieces, as a link delivers
+/// them.
+void ReadMessages(benchmark::State& state) {
+  Bytes stream;
+  for (int i = 0; i < 8; ++i) {
+    Bytes message = Encode(Msg::kShareFrame, Payload(state.range(0)));
+    stream.insert(stream.end(), message.begin(), message.end());
+  }
+  constexpr size_t kPiece = 16 * 1024;
+  for ([[maybe_unused]] auto iteration : state) {
+    Reader reader;
+    for (size_t off = 0; off < stream.size(); off += kPiece) {
+      reader.Push(ByteView(stream).subspan(off).first(
+          std::min(kPiece, stream.size() - off)));
+      while (auto message = reader.Next()) {
+        benchmark::DoNotOptimize(message->payload.data());
+      }
+    }
+  }
+  state.SetBytesProcessed(state.iterations() *
+                          static_cast<int64_t>(stream.size()));
+}
+BENCHMARK(ReadMessages)->Arg(kAudio)->Arg(kFrame)->Arg(kKeyframe);
+
+/// AES-256-GCM on one payload, the Wi-Fi link's encryption.
+void SealPayload(benchmark::State& state) {
+  Bytes payload = Payload(state.range(0));
+  crypto::Key key = TestKey();
+  uint64_t counter = 0;
+  for ([[maybe_unused]] auto iteration : state) {
+    Bytes sealed = crypto::Seal(payload, key, counter++);
+    benchmark::DoNotOptimize(sealed.data());
+  }
+  SetThroughput(state);
+}
+BENCHMARK(SealPayload)->Arg(kAudio)->Arg(kFrame)->Arg(kKeyframe);
+
+void OpenPayload(benchmark::State& state) {
+  crypto::Key key = TestKey();
+  Bytes sealed = crypto::Seal(Payload(state.range(0)), key, 1);
+  for ([[maybe_unused]] auto iteration : state) {
+    auto plain = crypto::Open(sealed, key, 1);
+    benchmark::DoNotOptimize(plain);
+  }
+  SetThroughput(state);
+}
+BENCHMARK(OpenPayload)->Arg(kAudio)->Arg(kFrame)->Arg(kKeyframe);
+
+/// A framed message sealed into a record, for the Wi-Fi TCP link.
+void SealRecord(benchmark::State& state) {
+  Bytes message = Encode(Msg::kFrame, Payload(state.range(0)));
+  RecordSealer sealer(TestKey());
+  for ([[maybe_unused]] auto iteration : state) {
+    Bytes record = sealer.Seal(message);
+    benchmark::DoNotOptimize(record.data());
+  }
+  SetThroughput(state);
+}
+BENCHMARK(SealRecord)->Arg(kAudio)->Arg(kFrame)->Arg(kKeyframe);
+
+/// A frame split into sealed datagrams, for video over UDP.
+void PacketizeForUdp(benchmark::State& state) {
+  Bytes payload = Payload(state.range(0));
+  UdpPacketizer packetizer(TestKey());
+  uint32_t id = 0;
+  for ([[maybe_unused]] auto iteration : state) {
+    auto datagrams =
+        packetizer.Packetize(static_cast<uint8_t>(Msg::kFrame), id++, payload);
+    benchmark::DoNotOptimize(datagrams.data());
+  }
+  SetThroughput(state);
+}
+BENCHMARK(PacketizeForUdp)->Arg(kFrame)->Arg(kKeyframe);
+
+/// An H.264 keyframe as the encoder hands it over: SPS, PPS and IDR slices.
+Bytes Keyframe(int64_t size) {
+  Bytes out;
+  auto add = [&out](uint8_t type, int64_t length) {
+    out.insert(out.end(), {0, 0, 0, 1, type});
+    Bytes body = Payload(length);
+    out.insert(out.end(), body.begin(), body.end());
+  };
+  add(0x67, 20);  // SPS
+  add(0x68, 4);   // PPS
+  for (int slice = 0; slice < 4; ++slice) add(0x65, size / 4);
+  return out;
+}
+
+/// Finding the NAL units of a frame (start-code scan).
+void FindNalUnits(benchmark::State& state) {
+  Bytes frame = Keyframe(state.range(0));
+  for ([[maybe_unused]] auto iteration : state) {
+    auto units = NalUnits(frame);
+    benchmark::DoNotOptimize(units.data());
+  }
+  SetThroughput(state);
+}
+BENCHMARK(FindNalUnits)->Arg(kFrame)->Arg(kKeyframe);
+
+/// Moving a keyframe's parameter sets to the decoder configuration.
+void SplitKeyframe(benchmark::State& state) {
+  Bytes frame = Keyframe(state.range(0));
+  for ([[maybe_unused]] auto iteration : state) {
+    auto split = SplitParameterSets(frame);
+    benchmark::DoNotOptimize(split.picture.data());
+  }
+  SetThroughput(state);
+}
+BENCHMARK(SplitKeyframe)->Arg(kFrame)->Arg(kKeyframe);
+
+}  // namespace
+}  // namespace spanly

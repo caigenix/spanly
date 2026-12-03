@@ -65,41 +65,74 @@ jobs:
           name: Spanly-mac.zip
           path: dist/Spanly-mac.zip
 
-  # Windows and Linux (beta).
+  # Linux (beta).
   desktop:
     strategy:
       matrix:
         include:
           - os: ubuntu-latest
             preset: linux-release
-            archive: spanly-linux-x86_64.tar.gz
-          - os: windows-latest
-            preset: windows-release
-            archive: spanly-windows-x86_64.zip
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
       - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
         with:
           cmakeVersion: "~4.4.0"
-      - name: Install GStreamer and GLib
+      - name: Install GStreamer, GLib and GTK
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev
+          sudo apt-get install -y --no-install-recommends libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev libgtk-3-dev \
+            dpkg-dev # dpkg-shlibdeps, for the .deb's dependencies
+      # The third-party libraries are built from source here (vcpkg.json), never taken from a cache.
       - name: Build, test and package (CPack)
         run: cmake --workflow ${{ matrix.preset }}
       - uses: actions/upload-artifact@v5
         with:
-          name: ${{ matrix.archive }}
-          path: dist/${{ matrix.archive }}
+          name: spanly-linux
+          path: dist/spanly-linux-x86_64.*
+
+  # Windows: built, tested and packaged on the 2022 image (it has the Windows Driver Kit, for the USB
+  # driver's catalog). Every file is signed with Azure Artifact Signing once the repository has it
+  # set up (README.md, Windows releases); until then the downloads are unsigned.
+  windows:
+    runs-on: windows-2022
+    environment: release # Azure trusts this repository's sign-ins from here (tags vary)
+    permissions:
+      contents: read
+      id-token: write # the Azure sign-in for signing
+    steps:
+      - uses: actions/checkout@v5
+      - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
+        with:
+          cmakeVersion: "~4.4.0"
+      # The third-party libraries are built from source here (vcpkg.json), never taken from a cache.
+      - name: Build and test
+        run: cmake --workflow windows-release
+      - name: Sign in to Azure
+        if: vars.ARTIFACT_SIGNING_ACCOUNT != ''
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: ./.github/actions/windows-downloads
+        with:
+          signing-endpoint: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
+          signing-account: ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
+          signing-profile: ${{ vars.ARTIFACT_SIGNING_PROFILE }}
+      - uses: actions/upload-artifact@v5
+        with:
+          name: spanly-windows
+          path: dist/spanly-windows-*
 
   publish:
-    needs: [mac, desktop]
+    needs: [mac, desktop, windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v5
         with:
+          pattern: "[Ss]panly-*"
           merge-multiple: true
       - name: Create the GitHub release
         env:

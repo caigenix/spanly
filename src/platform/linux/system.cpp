@@ -1,146 +1,319 @@
-// Linux: the GLib main loop, paths, autostart, power, and no tray yet (settings live in
-// ~/.config/spanly/settings and the command line).
-#include "core/env.hpp"
-#include "core/log.hpp"
-#include "platform/platform.hpp"
+// Copyright 2026 The Spanly Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
 
+// Linux: the GLib main loop (GTK runs on it when there is a display), paths,
+// autostart, power, the screens locking or the computer suspending, quitting on
+// a signal, and one running copy per user that also receives spanly:// links,
+// over D-Bus.
+#include <glib-unix.h>
 #include <glib.h>
+#include <gst/gst.h>
+#include <gtk/gtk.h>
+#include <unistd.h>
 
+#include <csignal>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
-#include <unistd.h>
+#include <memory>
+#include <string>
+#include <utility>
+
+#include "core/env.hpp"
+#include "core/log.hpp"
+#include "platform/linux/desktop.hpp"
+#include "platform/platform.hpp"
 
 namespace spanly::platform {
 
 namespace fs = std::filesystem;
 
-bool supports(Feature) {
-    return false;
+namespace desktop {
+
+namespace {
+bool g_gtk = false;
+}  // namespace
+
+bool GtkReady() { return g_gtk; }
+
+std::string FindProgram(const char* name) {
+  gchar* path = g_find_program_in_path(name);
+  std::string p = path ? path : "";
+  g_free(path);
+  return p;
+}
+
+bool HasElement(const char* name) {
+  gst_init(nullptr, nullptr);
+  GstElementFactory* f = gst_element_factory_find(name);
+  if (f) gst_object_unref(f);
+  return f != nullptr;
+}
+
+GDBusConnection* SessionBus() {
+  static GDBusConnection* bus =
+      g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, nullptr);
+  return bus;
+}
+
+}  // namespace desktop
+
+bool Supports(Feature f) {
+  switch (f) {
+    case Feature::kSound:
+      return desktop::HasElement("pulsesrc");
+    case Feature::kMicrophone:
+      return desktop::HasElement("pulsesink") &&
+             !desktop::FindProgram("pw-loopback").empty();
+    case Feature::kTabletWindow:
+      return desktop::GtkReady() && desktop::HasElement("gtksink");
+    case Feature::kTray:
+      return desktop::SessionBus() != nullptr;
+  }
+  return false;
 }
 
 namespace {
 
-GMainLoop* gLoop = nullptr;
+GMainLoop* g_loop = nullptr;
 
-gboolean runFunction(gpointer p) {
-    std::unique_ptr<std::function<void()>> fn(static_cast<std::function<void()>*>(p));
-    (*fn)();
-    return G_SOURCE_REMOVE;
+gboolean RunFunction(gpointer p) {
+  std::unique_ptr<std::function<void()>> fn(
+      static_cast<std::function<void()>*>(p));
+  (*fn)();
+  return G_SOURCE_REMOVE;
 }
 
-std::string xdg(const char* var, const char* fallback) {
-    return env(var).value_or(homeDirectory() + fallback);
+std::string Xdg(const char* var, const char* fallback) {
+  return Env(var).value_or(HomeDirectory() + fallback);
 }
 
-} // namespace
+}  // namespace
 
-int runApp(const std::function<void()>& start) {
-    gLoop = g_main_loop_new(nullptr, FALSE);
-    runOnMain(start);
-    g_main_loop_run(gLoop);
-    return 0;
+int RunApp(const std::function<void()>& start) {
+  // Without a display (e.g. over ssh) Spanly still streams; it just can't show
+  // dialogs or windows.
+  desktop::g_gtk = gtk_init_check(nullptr, nullptr);
+  if (desktop::g_gtk) {
+    g_set_application_name("Spanly");
+    gtk_window_set_default_icon_name("spanly");
+  } else {
+    Log("no display: running without dialogs or the tablet window");
+  }
+  g_loop = g_main_loop_new(nullptr, FALSE);
+  RunOnMain(start);
+  g_main_loop_run(g_loop);
+  return 0;
 }
 
-void quit() {
-    runOnMain([] { g_main_loop_quit(gLoop); });
+void Quit() {
+  RunOnMain([] { g_main_loop_quit(g_loop); });
 }
 
-void runOnMain(std::function<void()> fn) {
-    g_idle_add(runFunction, new std::function<void()>(std::move(fn)));
+void RunOnMain(std::function<void()> fn) {
+  g_idle_add(RunFunction, new std::function<void()>(std::move(fn)));
 }
 
-void runAfter(double seconds, std::function<void()> fn) {
-    g_timeout_add(guint(seconds * 1000), runFunction, new std::function<void()>(std::move(fn)));
+void RunAfter(double seconds, std::function<void()> fn) {
+  g_timeout_add(static_cast<guint>(seconds * 1000), RunFunction,
+                new std::function<void()>(std::move(fn)));
 }
 
-bool screenRecordingAllowed() {
-    return true; // asked by the desktop portal when the stream starts
+bool ScreenRecordingAllowed() {
+  return true;  // asked by the desktop portal when the stream starts
 }
-void requestScreenRecording() {}
-bool accessibilityAllowed() {
-    return true;
-}
-void requestAccessibility() {}
+void RequestScreenRecording() {}
+bool AccessibilityAllowed() { return true; }
+void RequestAccessibility() {}
 
-std::string computerName() {
-    char name[256] = {};
-    gethostname(name, sizeof name - 1);
-    return name;
+std::string ComputerName() {
+  char name[256] = {};
+  gethostname(name, sizeof name - 1);
+  return name;
 }
 
-std::string configDirectory() {
-    return xdg("XDG_CONFIG_HOME", "/.config") + "/spanly";
+std::string ConfigDirectory() {
+  return Xdg("XDG_CONFIG_HOME", "/.config") + "/spanly";
 }
 
-std::string logFilePath() {
-    std::string dir = xdg("XDG_STATE_HOME", "/.local/state") + "/spanly";
-    std::error_code ec;
-    fs::create_directories(dir, ec);
-    return dir + "/spanly.log";
+std::string LogFilePath() {
+  std::string dir = Xdg("XDG_STATE_HOME", "/.local/state") + "/spanly";
+  std::error_code ec;
+  fs::create_directories(dir, ec);
+  return dir + "/spanly.log";
 }
 
-// MARK: Menu (no tray on Linux yet)
+void OpenFile(const std::string& path) {
+  gchar* uri = g_filename_to_uri(path.c_str(), nullptr, nullptr);
+  if (!uri) return;
+  GError* error = nullptr;
+  if (!g_app_info_launch_default_for_uri(uri, nullptr, &error)) {
+    Log("could not open {}: {}", path, error ? error->message : "?");
+    if (error) g_error_free(error);
+  }
+  g_free(uri);
+}
+
+// MARK: System events
 
 namespace {
-class NoTray : public Tray {
-public:
-    void setState(TrayState) override {}
-};
-} // namespace
 
-// NOLINTNEXTLINE(performance-unnecessary-value-param): the interface takes ownership
-std::unique_ptr<Tray> Tray::create(std::function<std::vector<MenuItem>()>) {
-    log("settings: {}/settings (or command-line options, see --help)", configDirectory());
-    return std::make_unique<NoTray>();
+SystemEvents g_events;  // main thread
+
+/// The screensaver turns on when the screens blank or lock (GNOME, KDE Plasma
+/// and others).
+void OnScreenSaver(GDBusConnection*, const gchar*, const gchar*, const gchar*,
+                   const gchar*, GVariant* p, gpointer) {
+  gboolean active = FALSE;
+  g_variant_get(p, "(b)", &active);
+  if (g_events.display_power) g_events.display_power(!active);
 }
 
-bool ask(const std::string& title, const std::string&, const std::string& ok, const std::string&) {
-    log("{} -> {}", title, ok); // no dialog without a tray: go ahead
-    return true;
+/// logind: the computer is about to suspend (true), or has just woken up
+/// (false).
+void OnSleep(GDBusConnection*, const gchar*, const gchar*, const gchar*,
+             const gchar*, GVariant* p, gpointer) {
+  gboolean sleeping = FALSE;
+  g_variant_get(p, "(b)", &sleeping);
+  if (g_events.display_power) g_events.display_power(!sleeping);
 }
 
-void openFile(const std::string& path) {
-    runProcess("/usr/bin/xdg-open", {path});
-}
+}  // namespace
 
-// MARK: System
-
-// Nothing to watch: display sleep follows the desktop's own screen blanking.
-// NOLINTNEXTLINE(performance-unnecessary-value-param): the interface takes ownership
-void watchSystem(SystemEvents) {}
-
-bool onBattery() {
-    std::error_code ec;
-    for (const auto& e : fs::directory_iterator("/sys/class/power_supply", ec)) {
-        std::ifstream type(e.path() / "type"), online(e.path() / "online");
-        std::string t;
-        int on = 1;
-        if (type >> t && t == "Mains" && online >> on) return on == 0;
+// Displays being added or rearranged aren't watched: on Wayland only the
+// compositor knows, and each stream follows its own monitor through the desktop
+// portal anyway.
+void WatchSystem(SystemEvents events) {
+  g_events = std::move(events);
+  if (GDBusConnection* bus = desktop::SessionBus()) {
+    for (const char* iface :
+         {"org.gnome.ScreenSaver", "org.freedesktop.ScreenSaver"}) {
+      g_dbus_connection_signal_subscribe(
+          bus, nullptr, iface, "ActiveChanged", nullptr, nullptr,
+          G_DBUS_SIGNAL_FLAGS_NONE, OnScreenSaver, nullptr, nullptr);
     }
-    return false;
+  }
+  if (GDBusConnection* system =
+          g_bus_get_sync(G_BUS_TYPE_SYSTEM, nullptr, nullptr)) {
+    g_dbus_connection_signal_subscribe(
+        system, "org.freedesktop.login1", "org.freedesktop.login1.Manager",
+        "PrepareForSleep", "/org/freedesktop/login1", nullptr,
+        G_DBUS_SIGNAL_FLAGS_NONE, OnSleep, nullptr, nullptr);
+  }
+  // Ctrl-C, logging out (SIGTERM) and closing the terminal (SIGHUP) quit like
+  // the menu does, so the speakers get unmuted and the virtual monitor goes
+  // away. A second signal doesn't wait.
+  for (int sig : {SIGINT, SIGTERM, SIGHUP}) {
+    g_unix_signal_add(
+        sig,
+        [](gpointer) -> gboolean {
+          static bool quitting = false;
+          if (quitting) _exit(1);
+          quitting = true;
+          if (g_events.will_quit) g_events.will_quit();
+          Quit();
+          return G_SOURCE_CONTINUE;
+        },
+        nullptr);
+  }
+}
+
+bool OnBattery() {
+  std::error_code ec;
+  for (const auto& e : fs::directory_iterator("/sys/class/power_supply", ec)) {
+    std::ifstream type(e.path() / "type"), online(e.path() / "online");
+    std::string t;
+    int on = 1;
+    if (type >> t && t == "Mains" && online >> on) return on == 0;
+  }
+  return false;
 }
 
 namespace {
-std::string autostartFile() {
-    return configDirectory() + "/../autostart/spanly.desktop";
+std::string AutostartFile() {
+  return ConfigDirectory() + "/../autostart/spanly.desktop";
 }
-} // namespace
+}  // namespace
 
-bool loginItemEnabled() {
-    return fs::exists(autostartFile());
+bool LoginItemEnabled() { return fs::exists(AutostartFile()); }
+
+void SetLoginItem(bool enabled) {
+  std::error_code ec;
+  if (!enabled) {
+    fs::remove(AutostartFile(), ec);
+    return;
+  }
+  fs::create_directories(fs::path(AutostartFile()).parent_path(), ec);
+  std::ofstream(AutostartFile())
+      << "[Desktop Entry]\nType=Application\nName=Spanly\nIcon=spanly\nExec="
+      << fs::read_symlink("/proc/self/exe", ec).string()
+      << "\nX-GNOME-Autostart-enabled=true\n";
 }
 
-void setLoginItem(bool enabled) {
-    std::error_code ec;
-    if (!enabled) {
-        fs::remove(autostartFile(), ec);
-        return;
-    }
-    fs::create_directories(fs::path(autostartFile()).parent_path(), ec);
-    std::ofstream(autostartFile()) << "[Desktop Entry]\nType=Application\nName=Spanly\nExec="
-                                   << fs::read_symlink("/proc/self/exe", ec).string()
-                                   << "\nX-GNOME-Autostart-enabled=true\n";
+// MARK: One copy per user, and spanly:// links
+
+namespace {
+
+constexpr const char* kBusName = "com.caigenix.Spanly";
+constexpr const char* kObjectPath = "/com/caigenix/Spanly";
+constexpr const char* kInterfaceXml =
+    "<node><interface name='com.caigenix.Spanly'>"
+    "<method name='OpenUrl'><arg type='s' name='url' direction='in'/></method>"
+    "</interface></node>";
+
+std::function<void(const std::string&)> g_open_url;  // main thread
+
+}  // namespace
+
+/// The first copy owns com.caigenix.Spanly on the session bus; a later one
+/// (e.g. started by a spanly:// link through its .desktop file) passes the link
+/// to it and exits.
+bool HandOffToRunningApp(const std::string& url) {
+  GDBusConnection* bus = desktop::SessionBus();
+  if (!bus) return false;
+  GVariant* reply = g_dbus_connection_call_sync(
+      bus, "org.freedesktop.DBus", "/org/freedesktop/DBus",
+      "org.freedesktop.DBus", "RequestName",
+      g_variant_new("(su)", kBusName, 4U /* do not queue */),
+      G_VARIANT_TYPE("(u)"), G_DBUS_CALL_FLAGS_NONE, -1, nullptr, nullptr);
+  if (!reply) return false;
+  guint32 result = 0;
+  g_variant_get(reply, "(u)", &result);
+  g_variant_unref(reply);
+  if (result != 3) return false;  // 1 or 4: ours now; 3: another copy has it
+  GError* error = nullptr;
+  GVariant* done = g_dbus_connection_call_sync(
+      bus, kBusName, kObjectPath, kBusName, "OpenUrl",
+      g_variant_new("(s)", url.c_str()), nullptr, G_DBUS_CALL_FLAGS_NONE, 5000,
+      nullptr, &error);
+  if (done) g_variant_unref(done);
+  if (error) g_error_free(error);
+  Log("Spanly is already running{}", url.empty() ? "" : "; passed it " + url);
+  return true;
 }
 
-} // namespace spanly::platform
+void OnOpenUrl(std::function<void(const std::string&)> handler) {
+  g_open_url = std::move(handler);
+  GDBusConnection* bus = desktop::SessionBus();
+  if (!bus) return;
+  static GDBusInterfaceVTable vtable = [] {
+    GDBusInterfaceVTable v{};
+    v.method_call = [](GDBusConnection*, const gchar*, const gchar*,
+                       const gchar*, const gchar*, GVariant* params,
+                       GDBusMethodInvocation* invocation, gpointer) {
+      const gchar* url = nullptr;
+      g_variant_get(params, "(&s)", &url);
+      std::string u = url ? url : "";
+      g_dbus_method_invocation_return_value(invocation, nullptr);
+      if (g_open_url && !u.empty()) g_open_url(u);
+    };
+    return v;
+  }();
+  GDBusNodeInfo* info = g_dbus_node_info_new_for_xml(kInterfaceXml, nullptr);
+  if (!info) return;
+  g_dbus_connection_register_object(bus, kObjectPath, info->interfaces[0],
+                                    &vtable, nullptr, nullptr, nullptr);
+  g_dbus_node_info_unref(info);
+}
+
+}  // namespace spanly::platform

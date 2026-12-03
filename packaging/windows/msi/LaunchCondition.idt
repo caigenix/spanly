@@ -1,0 +1,5 @@
+Condition	Description
+s255	l255
+LaunchCondition	Condition
+NOT NEWERVERSIONFOUND	A newer version of Spanly is already installed.
+VersionNT64	Spanly needs 64-bit Windows 10 or 11.

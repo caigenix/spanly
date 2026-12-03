@@ -1,33 +1,54 @@
-#include "core/beacon.hpp"
+// Copyright 2026 The Spanly Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "core/net.hpp"
+#include "core/beacon.hpp"
 
 #include <algorithm>
 #include <chrono>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "core/net.hpp"
 
 namespace spanly {
 
-void Beacon::start() {
-    if (running_.exchange(true)) return;
-    thread_ = std::thread([this] {
-        Bytes payload{'S', 'P', 'B', '1'};
-        payload.insert(payload.end(), name_.begin(),
-                       name_.begin() + std::ptrdiff_t(std::min<size_t>(name_.size(), 200)));
-        net::Socket v4 = net::udp(false), v6 = net::udp(true);
-        while (running_) {
-            for (const auto& i : net::interfaces()) {
-                if (!i.ipv6 && i.hasBroadcast && v4.valid()) net::sendBroadcast(v4, i.broadcast, port_, payload);
-                if (i.ipv6 && v6.valid()) net::sendAllNodes(v6, i.index, port_, payload);
-            }
-            for (int i = 0; i < 10 && running_; ++i)
-                std::this_thread::sleep_for(std::chrono::milliseconds(100));
+std::vector<Bytes> Beacon::Packets(const std::string& name, ByteView id) {
+  auto cut = name.substr(0, 200);
+  Bytes v1{'S', 'P', 'B', '1'};
+  v1.insert(v1.end(), cut.begin(), cut.end());
+  std::vector<Bytes> out{v1};
+  if (id.size() == 16) {
+    Bytes v2{'S', 'P', 'B', '2'};
+    v2.insert(v2.end(), id.begin(), id.end());
+    v2.insert(v2.end(), cut.begin(), cut.end());
+    out.push_back(std::move(v2));
+  }
+  return out;
+}
+
+void Beacon::Start() {
+  if (running_.exchange(true)) return;
+  thread_ = std::thread([this] {
+    net::Socket v4 = net::Udp(false), v6 = net::Udp(true);
+    while (running_) {
+      for (const auto& i : net::Interfaces()) {
+        for (const Bytes& payload : packets_) {
+          if (!i.ipv6 && i.has_broadcast && v4.Valid())
+            net::SendBroadcast(v4, i.broadcast, port_, payload);
+          if (i.ipv6 && v6.Valid())
+            net::SendAllNodes(v6, i.index, port_, payload);
         }
-    });
+      }
+      for (int i = 0; i < 10 && running_; ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    }
+  });
 }
 
-void Beacon::stop() {
-    if (!running_.exchange(false)) return;
-    if (thread_.joinable()) thread_.join();
+void Beacon::Stop() {
+  if (!running_.exchange(false)) return;
+  if (thread_.joinable()) thread_.join();
 }
 
-} // namespace spanly
+}  // namespace spanly

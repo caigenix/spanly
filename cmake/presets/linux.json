@@ -9,8 +9,12 @@
     { "name": "linux-asan", "displayName": "Linux debug with AddressSanitizer and UBSan",
       "inherits": ["linux", "ninja-debug", "clang", "sanitize"] },
     { "name": "linux-tidy", "displayName": "Linux debug with clang, for clang-tidy",
-      "inherits": ["linux", "ninja-debug", "clang"] },
+      "inherits": ["linux", "ninja-debug", "clang"], "cacheVariables": { "SPANLY_BENCHMARKS": "ON" } },
+    { "name": "linux-bench", "displayName": "Linux release with the benchmarks (bench/)", "inherits": ["linux", "ninja-release"],
+      "cacheVariables": { "SPANLY_BENCHMARKS": "ON" } },
     { "name": "linux-tsan", "displayName": "Linux debug with ThreadSanitizer", "inherits": ["linux", "ninja-debug", "clang", "tsan"] },
+    { "name": "linux-valgrind", "displayName": "Linux debug, tests also under Valgrind memcheck", "inherits": ["linux", "ninja-debug"],
+      "cacheVariables": { "SPANLY_VALGRIND": "ON" } },
     { "name": "linux-fuzz", "displayName": "Linux fuzzers (libFuzzer, AddressSanitizer, UBSan)", "inherits": ["linux", "fuzz", "clang"] }
   ],
   "buildPresets": [
@@ -20,19 +24,25 @@
     { "name": "linux-asan", "inherits": "linux-only-build", "configurePreset": "linux-asan" },
     { "name": "linux-tidy", "inherits": "linux-only-build", "configurePreset": "linux-tidy" },
     { "name": "linux-tsan", "inherits": "linux-only-build", "configurePreset": "linux-tsan" },
-    { "name": "linux-fuzz", "inherits": "linux-only-build", "configurePreset": "linux-fuzz" }
+    { "name": "linux-valgrind", "inherits": "linux-only-build", "configurePreset": "linux-valgrind" },
+    { "name": "linux-fuzz", "inherits": "linux-only-build", "configurePreset": "linux-fuzz" },
+    { "name": "linux-bench", "inherits": "linux-only-build", "configurePreset": "linux-bench" }
   ],
   "testPresets": [
     { "name": "linux-only-test", "hidden": true, "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" } },
     { "name": "linux-release", "inherits": "linux-only-test", "configurePreset": "linux-release", "output": { "outputOnFailure": true } },
     { "name": "linux-debug", "inherits": "linux-only-test", "configurePreset": "linux-debug", "output": { "outputOnFailure": true } },
-    { "name": "linux-asan", "inherits": "linux-only-test", "configurePreset": "linux-asan", "output": { "outputOnFailure": true } },
+    { "name": "linux-asan", "inherits": "linux-only-test", "configurePreset": "linux-asan", "output": { "outputOnFailure": true },
+      "environment": { "ASAN_OPTIONS": "detect_leaks=1:detect_stack_use_after_return=1:check_initialization_order=1:strict_string_checks=1",
+                       "LSAN_OPTIONS": "suppressions=${sourceDir}/tools/lsan.supp:print_suppressions=0" } },
     { "name": "linux-tsan", "inherits": "linux-only-test", "configurePreset": "linux-tsan", "output": { "outputOnFailure": true } },
-    { "name": "linux-fuzz", "inherits": "linux-only-test", "configurePreset": "linux-fuzz", "output": { "outputOnFailure": true } }
+    { "name": "linux-valgrind", "inherits": "linux-only-test", "configurePreset": "linux-valgrind", "output": { "outputOnFailure": true } },
+    { "name": "linux-fuzz", "inherits": "linux-only-test", "configurePreset": "linux-fuzz", "output": { "outputOnFailure": true } },
+    { "name": "linux-bench", "inherits": "linux-only-test", "configurePreset": "linux-bench", "output": { "outputOnFailure": true } }
   ],
   "packagePresets": [
     { "name": "linux-only-package", "hidden": true, "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" } },
-    { "name": "linux-release", "inherits": "linux-only-package", "configurePreset": "linux-release", "generators": ["TGZ"],
+    { "name": "linux-release", "inherits": "linux-only-package", "configurePreset": "linux-release", "generators": ["DEB", "TGZ"],
       "packageDirectory": "${sourceDir}/dist" }
   ],
   "workflowPresets": [
@@ -42,11 +52,17 @@
     { "name": "linux-asan", "displayName": "Linux: tests under AddressSanitizer and UBSan", "steps": [
       { "type": "configure", "name": "linux-asan" }, { "type": "build", "name": "linux-asan" },
       { "type": "test", "name": "linux-asan" } ] },
+    { "name": "linux-valgrind", "displayName": "Linux: tests, also under Valgrind memcheck", "steps": [
+      { "type": "configure", "name": "linux-valgrind" }, { "type": "build", "name": "linux-valgrind" },
+      { "type": "test", "name": "linux-valgrind" } ] },
     { "name": "linux-tsan", "displayName": "Linux: tests under ThreadSanitizer", "steps": [
       { "type": "configure", "name": "linux-tsan" }, { "type": "build", "name": "linux-tsan" },
       { "type": "test", "name": "linux-tsan" } ] },
     { "name": "linux-fuzz", "displayName": "Linux: build the fuzzers and run each for 30 s", "steps": [
       { "type": "configure", "name": "linux-fuzz" }, { "type": "build", "name": "linux-fuzz" },
-      { "type": "test", "name": "linux-fuzz" } ] }
+      { "type": "test", "name": "linux-fuzz" } ] },
+    { "name": "linux-bench", "displayName": "Linux: build the benchmarks and the tests, and run them once", "steps": [
+      { "type": "configure", "name": "linux-bench" }, { "type": "build", "name": "linux-bench" },
+      { "type": "test", "name": "linux-bench" } ] }
   ]
 }

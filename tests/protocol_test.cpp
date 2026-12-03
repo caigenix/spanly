@@ -1,78 +1,134 @@
+// Copyright 2026 The Spanly Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 #include "core/protocol.hpp"
-#include "test.hpp"
 
-using namespace spanly;
+#include <gtest/gtest.h>
 
-static Bytes ack(uint32_t id) {
-    Bytes p;
-    putU32(p, id);
-    return encode(Msg::Ack, p);
+#include <string>
+
+#include "core/beacon.hpp"
+
+namespace spanly {
+namespace {
+
+Bytes Ack(uint32_t id) {
+  Bytes p;
+  PutU32(p, id);
+  return Encode(Msg::kAck, p);
 }
 
-TEST(encodesMarkerTypeAndLength) {
-    Bytes one{1};
-    CHECK((encode(Msg::Display, one) == Bytes{0x5A, 4, 0, 0, 0, 1, 1}));
+TEST(ProtocolTest, EncodesMarkerTypeAndLength) {
+  Bytes one{1};
+  EXPECT_EQ(Encode(Msg::kDisplay, one), (Bytes{0x5A, 4, 0, 0, 0, 1, 1}));
 }
 
-TEST(readsConsecutiveAndSplitMessages) {
-    Reader r;
-    Bytes whole = ack(7);
-    Bytes second = ack(8);
-    whole.insert(whole.end(), second.begin(), second.end());
-    r.push(ByteView(whole.data(), 13)); // the first message plus part of the second
-    auto a = r.next();
-    CHECK(a && a->type == uint8_t(Msg::Ack) && u32At(a->payload, 0) == 7);
-    CHECK(!r.next());
-    r.push(ByteView(whole.data() + 13, whole.size() - 13));
-    auto b = r.next();
-    CHECK(b && u32At(b->payload, 0) == 8);
+TEST(ProtocolTest, ReadsConsecutiveAndSplitMessages) {
+  Reader r;
+  Bytes whole = Ack(7);
+  Bytes second = Ack(8);
+  whole.insert(whole.end(), second.begin(), second.end());
+  // The first message plus part of the second.
+  r.Push(ByteView(whole.data(), 13));
+  auto a = r.Next();
+  ASSERT_TRUE(a.has_value());
+  EXPECT_EQ(a->type, static_cast<uint8_t>(Msg::kAck));
+  EXPECT_EQ(U32At(a->payload, 0), 7U);
+  EXPECT_FALSE(r.Next().has_value());
+  r.Push(ByteView(whole.data() + 13, whole.size() - 13));
+  auto b = r.Next();
+  ASSERT_TRUE(b.has_value());
+  EXPECT_EQ(U32At(b->payload, 0), 8U);
 }
 
-TEST(resynchronisesPastGarbage) {
-    Reader r;
-    Bytes junk{0x01, 0x5A, 0x0C, 0xFF, 0xFF, 0xFF, 0xFF, 0x33};
-    r.push(junk);
-    r.push(ack(5));
-    auto m = r.next();
-    CHECK(m && u32At(m->payload, 0) == 5);
-    CHECK(r.skipped == 8);
+TEST(ProtocolTest, ResynchronisesPastGarbage) {
+  Reader r;
+  Bytes junk{0x01, 0x5A, 0x0C, 0xFF, 0xFF, 0xFF, 0xFF, 0x33};
+  r.Push(junk);
+  r.Push(Ack(5));
+  auto m = r.Next();
+  ASSERT_TRUE(m.has_value());
+  EXPECT_EQ(U32At(m->payload, 0), 5U);
+  EXPECT_EQ(r.skipped, 8U);
 }
 
-TEST(rejectsImplausibleHeaders) {
-    CHECK(plausible(uint8_t(Msg::Ack), 4));
-    CHECK(!plausible(uint8_t(Msg::Ack), 5));
-    CHECK(!plausible(uint8_t(Msg::Frame), 100)); // host -> tablet only
-    CHECK(plausible(uint8_t(Msg::Standby), 16));
-    CHECK(!plausible(uint8_t(Msg::MicAudio), 3));
+TEST(ProtocolTest, RejectsImplausibleHeaders) {
+  EXPECT_TRUE(Plausible(static_cast<uint8_t>(Msg::kAck), 4));
+  EXPECT_FALSE(Plausible(static_cast<uint8_t>(Msg::kAck), 5));
+  // Host -> tablet only.
+  EXPECT_FALSE(Plausible(static_cast<uint8_t>(Msg::kFrame), 100));
+  EXPECT_TRUE(Plausible(static_cast<uint8_t>(Msg::kStandby), 16));
+  EXPECT_FALSE(Plausible(static_cast<uint8_t>(Msg::kMicAudio), 3));
 }
 
-TEST(parsesHelloWithTabletIdAndName) {
-    Bytes p;
-    for (uint32_t v : {1600u, 2560u, 360u, 1u, 2304u, 1440u})
-        putU32(p, v);
-    for (uint8_t i = 0; i < 16; ++i)
-        p.push_back(i);
-    for (char c : std::string("Redmi Pad 2"))
-        p.push_back(uint8_t(c));
-    Hello h = Hello::parse(p);
-    CHECK(h.w == 1600 && h.h == 2560 && h.dpi == 360 && h.caps == 1 && h.maxW == 2304);
-    CHECK(h.id == "000102030405060708090a0b0c0d0e0f");
-    CHECK(h.name == "Redmi Pad 2");
+TEST(ProtocolTest, ParsesHelloWithTabletIdAndName) {
+  Bytes p;
+  for (uint32_t v : {1600U, 2560U, 360U, 1U, 2304U, 1440U}) PutU32(p, v);
+  for (uint8_t i = 0; i < 16; ++i) p.push_back(i);
+  std::string name = "Redmi Pad 2";
+  p.insert(p.end(), name.begin(), name.end());
+  Hello h = Hello::Parse(p);
+  EXPECT_EQ(h.w, 1600);
+  EXPECT_EQ(h.h, 2560);
+  EXPECT_EQ(h.dpi, 360);
+  EXPECT_EQ(h.caps, 1U);
+  EXPECT_EQ(h.max_w, 2304);
+  EXPECT_EQ(h.id, "000102030405060708090a0b0c0d0e0f");
+  EXPECT_EQ(h.name, "Redmi Pad 2");
 }
 
-TEST(splitsAnnexB) {
-    Bytes s{0, 0, 0, 1, 0x67, 1, 2, 0, 0, 1, 0x68, 3, 0, 0, 0, 1, 0x65, 4, 5};
-    auto nals = nalUnits(s);
-    CHECK(nals.size() == 3);
-    CHECK(nals[0].size() == 3 && nals[0][0] == 0x67);
-    CHECK(nals[1].size() == 2 && nals[2][2] == 5);
+TEST(ProtocolTest, SplitsAnnexB) {
+  Bytes s{0, 0, 0, 1, 0x67, 1, 2, 0, 0, 1, 0x68, 3, 0, 0, 0, 1, 0x65, 4, 5};
+  auto nals = NalUnits(s);
+  ASSERT_EQ(nals.size(), 3U);
+  EXPECT_EQ(nals[0].size(), 3U);
+  EXPECT_EQ(nals[0][0], 0x67);
+  EXPECT_EQ(nals[1].size(), 2U);
+  EXPECT_EQ(nals[2][2], 5);
 }
 
-TEST(movesParameterSetsToConfig) {
-    Bytes s{0, 0, 0, 1, 0x09, 0x10, 0, 0, 0, 1, 0x67, 1, 0, 0, 0, 1, 0x68, 2, 0, 0, 0, 1, 0x65, 3};
-    auto split = splitParameterSets(s);
-    CHECK((split.config == Bytes{0, 0, 0, 1, 0x67, 1, 0, 0, 0, 1, 0x68, 2}));
-    CHECK((split.picture == Bytes{0, 0, 0, 1, 0x65, 3}));
-    Bytes p{0, 0, 0, 1, 0x41, 7};
-    CHECK(!splitParameterSets(p).config);
+TEST(ProtocolTest, MovesParameterSetsToConfig) {
+  Bytes s{0, 0, 0, 1, 0x09, 0x10, 0, 0, 0, 1, 0x67, 1,
+          0, 0, 0, 1, 0x68, 2,    0, 0, 0, 1, 0x65, 3};
+  auto split = SplitParameterSets(s);
+  EXPECT_EQ(split.config, (Bytes{0, 0, 0, 1, 0x67, 1, 0, 0, 0, 1, 0x68, 2}));
+  EXPECT_EQ(split.picture, (Bytes{0, 0, 0, 1, 0x65, 3}));
+  Bytes p{0, 0, 0, 1, 0x41, 7};
+  EXPECT_FALSE(SplitParameterSets(p).config.has_value());
 }
+
+TEST(ProtocolTest, MovesHevcParameterSetsToConfig) {
+  // Delimiter (35), VPS (32), SPS (33), PPS (34), IDR slice (19): the type is
+  // bits 1-6 of byte 0.
+  Bytes s{0,    0, 0, 1, 0x46, 1, 0, 0,    0, 1, 0x40, 1, 2, 0, 0,    0, 1,
+          0x42, 1, 3, 0, 0,    0, 1, 0x44, 1, 4, 0,    0, 0, 1, 0x26, 1, 5};
+  auto split = SplitParameterSets(s, true);
+  EXPECT_EQ(split.config, (Bytes{0,    0, 0, 1, 0x40, 1, 2, 0,    0, 0, 1,
+                                 0x42, 1, 3, 0, 0,    0, 1, 0x44, 1, 4}));
+  EXPECT_EQ(split.picture, (Bytes{0, 0, 0, 1, 0x26, 1, 5}));
+  Bytes p{0, 0, 0, 1, 0x02, 1, 6};  // a P slice (1)
+  EXPECT_FALSE(SplitParameterSets(p, true).config.has_value());
+}
+
+TEST(ProtocolTest, WritesHex) {
+  Bytes b{0x00, 0x0f, 0xa5, 0xff};
+  EXPECT_EQ(ToHex(b), "000fa5ff");
+}
+
+TEST(BeaconTest, SaysNameAndId) {
+  Bytes id(16, 0xab);
+  auto packets = Beacon::Packets("studio", id);
+  ASSERT_EQ(packets.size(), 2U);
+  EXPECT_EQ(packets[0],
+            (Bytes{'S', 'P', 'B', '1', 's', 't', 'u', 'd', 'i', 'o'}));
+  ASSERT_EQ(packets[1].size(), 4U + 16 + 6);
+  EXPECT_EQ(packets[1][3], '2');
+  EXPECT_EQ(packets[1][4], 0xab);
+  EXPECT_EQ(packets[1][20], 's');
+  // No ID: only what older tablets read.
+  EXPECT_EQ(Beacon::Packets("x", {}).size(), 1U);
+  EXPECT_EQ(Beacon::Packets(std::string(300, 'n'), id)[0].size(), 4U + 200);
+}
+
+}  // namespace
+}  // namespace spanly

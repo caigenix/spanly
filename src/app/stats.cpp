@@ -1,56 +1,63 @@
+// Copyright 2026 The Spanly Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 #include "app/stats.hpp"
 
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
 #include <format>
+#include <string>
 
 namespace spanly {
 
-void Stats::frame(size_t bytes) {
-    std::scoped_lock l(m_);
-    ++frames_;
-    bytes_ += bytes;
+void Stats::CountFrame(size_t bytes) {
+  std::scoped_lock l(m_);
+  ++frames_;
+  bytes_ += bytes;
 }
 
-void Stats::drop() {
-    std::scoped_lock l(m_);
-    ++dropped_;
+void Stats::Drop() {
+  std::scoped_lock l(m_);
+  ++dropped_;
 }
 
-void Stats::latency(double ms) {
-    std::scoped_lock l(m_);
-    ++acks_;
-    latencyMs_ += ms;
-    maxLatencyMs_ = std::max(maxLatencyMs_, ms);
+void Stats::Latency(double ms) {
+  std::scoped_lock l(m_);
+  ++acks_;
+  latency_ms_ += ms;
+  max_latency_ms_ = std::max(max_latency_ms_, ms);
 }
 
-void Stats::audio(const Bytes& pcm) {
-    int peak = 0;
-    for (size_t i = 0; i + 1 < pcm.size(); i += 2) {
-        int16_t s;
-        std::memcpy(&s, pcm.data() + i, 2);
-        peak = std::max(peak, std::abs(int(s)));
-    }
-    std::scoped_lock l(m_);
-    audioPeak_ = std::max(audioPeak_, peak);
+void Stats::Audio(const Bytes& pcm) {
+  int peak = 0;
+  for (size_t i = 0; i + 1 < pcm.size(); i += 2) {
+    int16_t s;
+    std::memcpy(&s, pcm.data() + i, 2);
+    peak = std::max(peak, std::abs(static_cast<int>(s)));
+  }
+  std::scoped_lock l(m_);
+  audio_peak_ = std::max(audio_peak_, peak);
 }
 
-std::optional<std::string> Stats::report(double seconds) {
-    std::scoped_lock l(m_);
-    std::optional<std::string> line;
-    if (frames_ > 0) {
-        line = std::format("{:.0f} fps, glass-to-decoded avg {:.1f} ms / max {:.1f} ms, {:.1f} Mbit/s, {} skipped",
-                           double(frames_) / seconds, acks_ ? latencyMs_ / double(acks_) : 0.0, maxLatencyMs_,
-                           double(bytes_) * 8 / seconds / 1e6, dropped_);
-        if (audioPeak_ > 0) *line += std::format(", audio peak {}", audioPeak_);
-    } else if (audioPeak_ > 0) {
-        line = std::format("audio peak {}", audioPeak_);
-    }
-    frames_ = bytes_ = dropped_ = acks_ = 0;
-    latencyMs_ = maxLatencyMs_ = 0;
-    audioPeak_ = 0;
-    return line;
+std::optional<std::string> Stats::Report(double seconds) {
+  std::scoped_lock l(m_);
+  std::optional<std::string> line;
+  if (frames_ > 0) {
+    line = std::format(
+        "{:.0f} fps, glass-to-decoded avg {:.1f} ms / max {:.1f} ms, {:.1f} "
+        "Mbit/s, {} skipped",
+        static_cast<double>(frames_) / seconds,
+        acks_ ? latency_ms_ / static_cast<double>(acks_) : 0.0, max_latency_ms_,
+        static_cast<double>(bytes_) * 8 / seconds / 1e6, dropped_);
+    if (audio_peak_ > 0) *line += std::format(", audio peak {}", audio_peak_);
+  } else if (audio_peak_ > 0) {
+    line = std::format("audio peak {}", audio_peak_);
+  }
+  frames_ = bytes_ = dropped_ = acks_ = 0;
+  latency_ms_ = max_latency_ms_ = 0;
+  audio_peak_ = 0;
+  return line;
 }
 
-} // namespace spanly
+}  // namespace spanly

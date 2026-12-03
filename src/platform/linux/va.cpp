@@ -1,44 +1,52 @@
+// Copyright 2026 The Spanly Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 #include "platform/linux/va.hpp"
 
-#include "core/env.hpp"
-
+#include <algorithm>
+#include <array>
 #include <cstdlib>
 #include <mutex>
+
+#include "core/env.hpp"
 
 namespace spanly::platform::va {
 
 namespace {
-std::mutex gLock;
-GstContext* gContext = nullptr;
+std::mutex g_lock;
+GstContext* g_context = nullptr;
 
-bool has(const char* element) {
-    GstElementFactory* f = gst_element_factory_find(element);
-    if (f) gst_object_unref(f);
-    return f != nullptr;
+/// Made, not just listed: the registry can list an element whose plugin no
+/// longer loads.
+bool Has(const char* element) {
+  GstElement* e = gst_element_factory_make(element, nullptr);
+  if (e) gst_object_unref(e);
+  return e != nullptr;
 }
-} // namespace
+}  // namespace
 
-bool available() {
-    gst_init(nullptr, nullptr);
-    return !env("SPANLY_NO_VA") && has("vapostproc") && encoderName() != nullptr;
-}
-
-const char* encoderName() {
-    for (const char* e : {"vah264lpenc", "vah264enc"}) {
-        if (has(e)) return e;
-    }
-    return nullptr;
+bool Available() {
+  gst_init(nullptr, nullptr);
+  return !Env("SPANLY_NO_VA") && Has("vapostproc") && EncoderName() != nullptr;
 }
 
-void setDisplayContext(GstContext* context) {
-    std::scoped_lock l(gLock);
-    if (gContext) gst_context_unref(gContext);
-    gContext = context ? gst_context_ref(context) : nullptr;
+const char* EncoderName(bool hevc) {
+  static constexpr std::array kH264 = {"vah264lpenc", "vah264enc"};
+  static constexpr std::array kHevc = {"vah265lpenc", "vah265enc"};
+  const auto& names = hevc ? kHevc : kH264;
+  const auto* it = std::ranges::find_if(names, Has);
+  return it == names.end() ? nullptr : *it;
 }
 
-GstContext* displayContext() {
-    std::scoped_lock l(gLock);
-    return gContext ? gst_context_ref(gContext) : nullptr;
+void SetDisplayContext(GstContext* context) {
+  std::scoped_lock l(g_lock);
+  if (g_context) gst_context_unref(g_context);
+  g_context = context ? gst_context_ref(context) : nullptr;
 }
 
-} // namespace spanly::platform::va
+GstContext* DisplayContext() {
+  std::scoped_lock l(g_lock);
+  return g_context ? gst_context_ref(g_context) : nullptr;
+}
+
+}  // namespace spanly::platform::va

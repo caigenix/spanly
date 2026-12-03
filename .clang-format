@@ -1,17 +1,5 @@
-# C++ style for src/ and tests/ (checked in CI: clang-format 23).
-BasedOnStyle: LLVM
+# C++ style for src/, tests/ and fuzz/: the Google C++ Style Guide
+# (https://google.github.io/styleguide/cppguide.html), checked in CI with clang-format 23.
+BasedOnStyle: Google
 Language: Cpp
 Standard: Latest
-IndentWidth: 4
-ColumnLimit: 120
-AccessModifierOffset: -4
-PointerAlignment: Left
-AllowShortFunctionsOnASingleLine: Inline
-AllowShortIfStatementsOnASingleLine: WithoutElse
-AllowShortCaseLabelsOnASingleLine: true
-AllowShortLambdasOnASingleLine: All
-FixNamespaceComments: true
-NamespaceIndentation: None
-IncludeBlocks: Preserve
-SortIncludes: CaseSensitive
-BreakTemplateDeclarations: Yes

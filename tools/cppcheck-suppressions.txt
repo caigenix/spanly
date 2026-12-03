@@ -1,0 +1,12 @@
+# Cppcheck suppressions (scripts/cppcheck.sh). Each says why; a finding in Spanly's own logic is
+# fixed instead. Inline ones (// cppcheck-suppress id ; reason) sit next to the code.
+
+# GLib/GTK's type macros (G_OBJECT, GTK_WINDOW, G_VARIANT_TYPE, GINT_TO_POINTER, ...) expand to
+# C-style casts inside the library's headers. Spanly's own casts are C++ casts (clang-tidy's
+# google-readability-casting checks them).
+dangerousTypeCast:*src/platform/linux/*
+cstyleCast:*src/platform/linux/*
+
+# Settings is the app's view of the shared settings store, handed around as an object; its getters
+# and setters reach the store, not members, so Cppcheck would make every one static.
+functionStatic:*src/app/settings.cpp

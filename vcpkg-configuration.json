@@ -1,0 +1,6 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg-configuration.schema.json",
+  "$comment": "Where vcpkg finds Spanly's own ports and triplets, for CMake and for vcpkg run directly.",
+  "overlay-ports": ["./cmake/vcpkg/ports"],
+  "overlay-triplets": ["./cmake/vcpkg/triplets"]
+}

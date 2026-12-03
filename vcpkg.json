@@ -1,0 +1,23 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "$comment": [
+    "Spanly's third-party libraries, built by vcpkg as static libraries (cmake/Vcpkg.cmake).",
+    "builtin-baseline is the vcpkg commit whose versions are used. vcpkg-configuration.json points",
+    "vcpkg at cmake/vcpkg: Spanly's triplets and its ports (mbedTLS 3.6.7; libusb's CMake build)."
+  ],
+  "name": "spanly",
+  "dependencies": [
+    "mbedtls",
+    "libusb",
+    "gtest"
+  ],
+  "features": {
+    "benchmarks": {
+      "description": "Google Benchmark, for bench/ (SPANLY_BENCHMARKS)",
+      "dependencies": [
+        "benchmark"
+      ]
+    }
+  },
+  "builtin-baseline": "aa51188912cc6622d21fef9663697914f94e2855"
+}

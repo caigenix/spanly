@@ -1,17 +1,26 @@
-// Bytes from a tablet (USB, adb, or decrypted Wi-Fi records) through the Reader and every message
-// handler. The first byte picks how the rest is split into pushes, as a network would split it.
-#include "fuzz_link.hpp"
+// Copyright 2026 The Spanly Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
 
-using namespace spanly;
+// Bytes from a tablet (USB, or decrypted Wi-Fi records) through the Reader
+// and every message handler. The first byte picks how the rest is split into
+// pushes, as a network would split it.
+#include <algorithm>
+#include <memory>
+
+#include "fuzz/fuzz_link.hpp"
+
+namespace spanly {
 
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
-    static auto link = std::make_shared<fuzz::FuzzLink>();
-    if (size == 0) return 0;
-    size_t step = size_t(data[0]) + 1;
-    Reader reader;
-    for (size_t off = 1; off < size; off += step) {
-        reader.push(ByteView(data + off, std::min(step, size - off)));
-        link->drainAll(reader);
-    }
-    return 0;
+  static auto link = std::make_shared<fuzz::FuzzLink>();
+  if (size == 0) return 0;
+  size_t step = static_cast<size_t>(data[0]) + 1;
+  Reader reader;
+  for (size_t off = 1; off < size; off += step) {
+    reader.Push(ByteView(data + off, std::min(step, size - off)));
+    link->DrainAll(reader);
+  }
+  return 0;
 }
+
+}  // namespace spanly

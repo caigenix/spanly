@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Spanly
+GenericName=Second Display
+Comment=Use an Android tablet as a second screen
+Exec=spanly %u
+Icon=spanly
+Terminal=false
+Categories=Utility;
+Keywords=tablet;display;monitor;screen;android;
+MimeType=x-scheme-handler/spanly;

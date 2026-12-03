@@ -16,16 +16,24 @@ Android app.
 - **Touch like a tablet**: swipe to scroll with momentum, tap to click, hold-and-move to drag, hold
   or two-finger tap to right-click, pinch to zoom, pen with pressure.
 - **Two tablets at once**: one on USB and one on Wi-Fi (or both on Wi-Fi), each with its own display.
-- **On the Mac, also**: the Mac's sound on the tablet (or the tablet only), the tablet's own screen
-  in a Mac window controlled with mouse and keyboard, and the tablet's microphone as a Mac
-  microphone.
+- **Several computers**: a tablet remembers every computer it was plugged into, shows which one it
+  is connected to, lets you pick when more than one is around, and asks before another computer on
+  the cable takes it over.
+- **Sound, microphone, and the other way round**: the computer's sound on the tablet (or the tablet
+  only), the tablet's microphone as a microphone on the computer, and the tablet's own screen in a
+  window on the computer, controlled with mouse and keyboard.
+- **One at a time**: starting Spanly again, or opening a `spanly://show-tablet` /
+  `spanly://hide-tablet` link, goes to the copy already running.
 
 | | macOS 14+ | Windows 10/11 (beta) | Linux (beta) |
 |---|---|---|---|
 | Extend (virtual display) | built in | [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) | GNOME 46+ / KDE Plasma 6 |
-| USB, Wi-Fi, adb | ✓ | ✓ (USB: WinUSB driver, see below) | ✓ |
-| Menu | menu bar | tray icon | command line and settings file |
-| Sound, microphone, tablet screen window | ✓ | not yet | not yet |
+| USB, Wi-Fi | ✓ | ✓ (USB: WinUSB driver, see below) | ✓ |
+| Menu | menu bar | tray icon | tray icon (KDE; GNOME with the AppIndicator extension) |
+| Sound on the tablet, Tablet Only | ✓ | ✓ | ✓ (PipeWire or PulseAudio) |
+| Tablet as microphone | Spanly Microphone (installed from the menu) | [VB-Audio Virtual Cable](https://vb-audio.com/Cable/) | Spanly Microphone (PipeWire, nothing to install) |
+| Tablet screen in a window | ✓ | ✓ | ✓ |
+| `spanly://` links | ✓ | ✓ | ✓ |
 
 ## Mac
 
@@ -38,7 +46,7 @@ and the tablet whether to open Spanly for the USB accessory (tick **Always**).
 
 | Menu | |
 |---|---|
-| Show Tablet Screen on Computer | the tablet's own screen in a window (Esc = Back); controlling it needs **Spanly: control from Mac** on in the tablet's Accessibility settings |
+| Show Tablet Screen on Computer | the tablet's own screen in a window (Esc = Back); controlling it needs **Spanly: control from computer** on in the tablet's Accessibility settings |
 | Tablet | which connected Android device to use (only that device is ever touched) |
 | Mode, Resolution, Position | extend or mirror; Automatic, Retina or Standard; where the display sits |
 | Allow Wi-Fi Connection | on by default; *Forget Paired Tablets* revokes every pairing |
@@ -54,59 +62,103 @@ screens.
 
 ## Windows (beta)
 
-1. **Extend** needs a virtual monitor: install the free, signed
+1. **Install** with `spanly-windows-x86_64-setup.exe` from the releases page (or the `.msi` on
+   its own, e.g. for `msiexec /i spanly-windows-x86_64.msi /qn`). It installs Spanly for all users
+   with a Start menu entry, and the USB driver the cable needs (Microsoft's WinUSB, for the tablet
+   in USB accessory mode). Uninstall from Settings › Apps; that removes the driver too. The `.zip`
+   has just the program, to run without installing.
+2. **Connecting with the cable**: turn on **USB debugging** on the tablet (Settings › Developer
+   options): Windows only lets Spanly reach a tablet in its normal mode through that, to switch
+   it to accessory mode. The first USB session also pairs the tablet; Wi-Fi works after that.
+   Windows installs only signed drivers, so for unsigned releases the installer signs the driver
+   package on the PC itself, as [Zadig](https://zadig.akeo.ie) does: a certificate made there
+   ("Spanly USB driver (this PC only)") signs it and is trusted by that PC, and its private key
+   is deleted at once, so it can't sign anything else. Uninstalling removes both. (With just the
+   `.zip`, use Zadig to install **WinUSB** for the "Spanly" device's interface 0.)
+3. **Extend** needs a virtual monitor: install the free, signed
    [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver). Spanly finds
    it and sets it to the tablet's resolution. **Mirror** needs nothing extra.
-2. **Connecting**: Wi-Fi works once the tablet is paired (one wired session); adb works with the
-   Android platform-tools and USB debugging on. For raw USB (fastest), after Spanly has switched
-   the tablet once (it then appears as "Spanly"), use [Zadig](https://zadig.akeo.ie) to install
-   **WinUSB** for that device's interface 0.
-3. Run `spanly.exe`; the settings are in the tray icon's menu (and `%APPDATA%\Spanly\settings`).
+4. **Tablet as microphone** needs a virtual audio cable: install the free
+   [VB-Audio Virtual Cable](https://vb-audio.com/Cable/) (the menu offers the link), then pick
+   **CABLE Output** as the microphone in your apps.
+5. The settings are in the tray icon's menu (and `%APPDATA%\Spanly\settings`). Spanly registers
+   `spanly://` links for your user the first time it runs.
 
 ## Linux (beta)
 
 Needs the xdg-desktop-portal **RemoteDesktop** and **ScreenCast** portals (GNOME, KDE Plasma; Wayland
 or X11). Extend mode needs virtual monitors (GNOME 46+, KDE Plasma 6); otherwise use Mirror.
 
+**Ubuntu 24.04 or later**: download `spanly-linux-x86_64.deb` from the releases page and install it
+with apt, which brings what it needs (GStreamer plugins, PipeWire tools, and x264 for computers
+without a hardware encoder), the app menu entry and `spanly://` links, and the udev rule for USB:
+
 ```sh
-sudo apt install gstreamer1.0-pipewire gstreamer1.0-plugins-good gstreamer1.0-plugins-bad \
-  gstreamer1.0-vaapi                                   # plus gstreamer1.0-plugins-ugly for x264
-sudo cp packaging/linux/70-spanly.rules /etc/udev/rules.d/ && sudo udevadm control --reload
-./spanly
+sudo apt install ./spanly-linux-x86_64.deb       # sudo apt remove spanly to remove it
 ```
 
-The desktop asks once to allow the screen and input; Spanly remembers the answer. Encoders are
-tried in this order: VA-API (Intel, AMD), NVENC (NVIDIA), x264, OpenH264. Settings are in
-`~/.config/spanly/settings`, the log in `~/.local/state/spanly/spanly.log`.
+**Other distributions**: unpack `spanly-linux-x86_64.tar.gz`, install the same things (Ubuntu's names
+below), and run its `install-linux.sh` (for this user: `~/.local/bin`, menu entry, `spanly://` links,
+udev rule; `install-linux.sh --uninstall` removes it again):
+
+```sh
+sudo apt install gstreamer1.0-pipewire gstreamer1.0-plugins-good gstreamer1.0-plugins-bad \
+  gstreamer1.0-gtk3 gstreamer1.0-libav pipewire-bin gstreamer1.0-plugins-ugly gstreamer1.0-vaapi
+./install-linux.sh
+```
+
+The desktop asks once to allow the screen and input; Spanly remembers the answer. The video is HEVC when the tablet can decode it and the computer can
+encode it in hardware (VA-API or NVENC), else H.264 (VA-API, NVENC, x264, OpenH264, in that order):
+without a hardware encoder it still streams, using about one CPU core for 1080p at 60 fps.
+With VA-API the frames never leave the GPU; with NVENC the GPU also does the colour conversion. The menu is a tray icon (StatusNotifierItem): built into KDE Plasma, and on GNOME
+shown by the AppIndicator extension (on by default in Ubuntu). The computer's sound comes from the
+output's monitor, so **Tablet Only** can mute the speakers and still stream; **Use Tablet as
+Microphone** adds a *Spanly Microphone* input while it's on (PipeWire's `pw-loopback`). Settings are
+in `~/.config/spanly/settings`, the log in `~/.local/state/spanly/spanly.log`.
 
 ## Command line
 
 Options override the settings for one run (`spanly --help`), for example `--stats` to log frame
 rate, latency and bitrate, `--standard` / `--hidpi`, `--position left`, `--bitrate 20`,
-`--no-usb`, `--no-adb`.
+`--no-usb`. `spanly spanly://show-tablet` (or `hide-tablet`) passes the link to the
+running copy. On Linux, `SPANLY_TEST_PATTERN=1 spanly --stats` streams a moving test card instead of
+the screen, to measure latency and bandwidth with every frame changing. `SPANLY_COMPUTER_NAME=...` makes
+this computer introduce itself to tablets under another name, e.g. to try a tablet with two computers.
 
 ## How it works
 
 ```
 virtual display → capture → hardware encoder ─┐          ┌─ MediaCodec → screen
-                                             USB accessory / Wi-Fi / adb
+                                             USB accessory / Wi-Fi
 mouse, scroll, keys ◀── touch / pen / zoom ───┘          └─ gesture recognition
 ```
 
 | Folder | |
 |---|---|
-| `src/core` | the protocol ([PROTOCOL.md](PROTOCOL.md)), Wi-Fi crypto (mbedTLS), flow control, USB accessory (libusb), adb and Wi-Fi links, the beacon |
-| `src/app` | one session per tablet (display, capture, encoder, adaptive bitrate), the controller matching connections to tablets, the menu, settings, adb |
+| `src/core` | the protocol ([PROTOCOL.md](PROTOCOL.md)), Wi-Fi crypto (mbedTLS), flow control, USB accessory (libusb) and Wi-Fi links, the beacon |
+| `src/app` | one session per tablet (display, capture, encoder, adaptive bitrate), the controller matching connections to tablets, the menu, settings |
 | `src/platform/mac` | CGVirtualDisplay, ScreenCaptureKit, VideoToolbox, CGEvent, AppKit menu bar, CoreAudio: Apple's APIs from C++ through the Objective-C runtime |
-| `src/platform/windows` | DXGI Desktop Duplication, Media Foundation H.264, SendInput, tray icon |
-| `src/platform/linux` | xdg-desktop-portal (screen, virtual monitor, input) over D-Bus, GStreamer/PipeWire |
+| `src/platform/windows` | DXGI Desktop Duplication, Media Foundation H.264 (encoding, and decoding for the tablet window), SendInput, WASAPI sound, tray icon |
+| `src/platform/linux` | xdg-desktop-portal (screen, virtual monitor, input) over D-Bus, GStreamer/PipeWire, PulseAudio/PipeWire sound, the tray (StatusNotifierItem over D-Bus), GTK dialogs and tablet window |
 | `src/driver` | the Mac's "Spanly Microphone" audio driver (an AudioServerPlugIn loopback device) |
 
 ## Build
 
-C++23 with CMake 4.4 or later (presets format 12); mbedTLS and libusb are fetched and linked
-statically. The presets for each OS are in `cmake/presets/`; `cmake --list-presets` shows the
-ones for your computer.
+C++23 with CMake 4.4 or later (presets format 12), and git. The presets for each OS are in
+`cmake/presets/`; `cmake --list-presets` shows the ones for your computer.
+
+The third-party libraries (mbedTLS, libusb, GoogleTest and Google Benchmark) come from
+[vcpkg](https://vcpkg.io) in manifest mode, as static libraries: `vcpkg.json` lists them and pins
+their versions (`builtin-baseline`, a vcpkg commit), and `vcpkg-configuration.json` adds Spanly's
+own triplets and ports from `cmake/vcpkg/` (static libraries for macOS 14 and later; mbedTLS
+3.6.7, newer than vcpkg's; libusb's CMake build, which needs no autotools). Running vcpkg directly
+(`vcpkg install` here) reads the same files.
+
+Nothing has to be installed for them. If `VCPKG_ROOT` names a vcpkg that has the baseline commit
+(`git pull` it if it is older), the build uses it; otherwise the first configure fetches vcpkg at
+that commit into `build/vcpkg`, with its telemetry off. Either way the libraries are built once
+and later builds take them from vcpkg's binary cache. To update them, set `builtin-baseline` to a
+newer vcpkg commit.
 
 ```sh
 cmake --workflow linux-release        # configure, build, test (CTest), package (CPack) -> dist/
@@ -120,17 +172,60 @@ cmake --preset linux-debug && cmake --build --preset linux-debug && ctest --pres
 
 cmake --workflow linux-fuzz           # libFuzzer on the parsers (fuzz/), 30 s each; macos-fuzz
                                       # needs Homebrew llvm
+cmake --workflow linux-bench          # the benchmarks (bench/), then measure:
+build/linux-bench/spanly_benchmarks   #   bytes per second for framing, encryption, parsing
 scripts/build-mac.sh                  # universal Spanly.app -> dist/ (signed; see the script)
+scripts/install-linux.sh              # after linux-release: install for this user and start
 python3 scripts/make-icons.py         # regenerate the icon from assets/icon-source.jpeg
 ```
 
-Linux needs `libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev`. CI builds and
-tests on all three systems, checks `clang-format` and `clang-tidy`, runs the tests under
-AddressSanitizer + UBSan and ThreadSanitizer, and fuzzes everything that reads bytes from another
-device (`fuzz/`) for a few minutes, keeping the corpus between runs. clang-tidy (with the Clang
-static analyzer and the CERT and concurrency checks) covers the Linux and Mac code, MSVC's
-`/analyze` the Windows code (`windows-analyze` preset), and CodeQL scans for security issues.
-Compiler warnings are errors.
+Linux needs `libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev libgtk-3-dev`. The tests
+(`tests/`) use GoogleTest, and CTest runs each one on its own (`ctest --preset <preset> -R Crypto`
+picks some). CI builds and tests on all three systems, runs the tests under AddressSanitizer + UBSan (with LeakSanitizer),
+ThreadSanitizer and Valgrind, and fuzzes everything that reads bytes from another device (`fuzz/`)
+for a few minutes, keeping the corpus between runs. Compiler warnings are errors.
+
+CI also runs the benchmarks. Each commit on `main` adds its results to the charts at
+<https://caigenix.github.io/spanly/benchmarks/> (kept in the `gh-pages` branch, which the first
+run creates; GitHub Pages has to be turned on once, under Settings › Pages › Deploy from a branch
+› `gh-pages`). A pull request's job summary compares it with the latest results from `main`, and
+a commit that makes a benchmark twice as slow gets a comment. The runners vary from run to run,
+so read the charts as trends.
+
+### Code style and checks
+
+The C++ follows the [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html)
+(one exception: `std::filesystem` is used, see `CPPLINT.cfg`). CI checks it, and everything
+below runs the same locally with the pinned versions:
+
+```sh
+pip install clang-format==23.1.1 clang-tidy==22.1.8 cpplint==2.0.2
+FILES=$(git ls-files 'src/*.[ch]pp' 'tests/*.[ch]pp' 'fuzz/*.[ch]pp' 'bench/*.[ch]pp')
+clang-format -i $FILES                 # layout (.clang-format: Google)
+cpplint --quiet $FILES                 # the guide's other rules (CPPLINT.cfg)
+cmake --preset linux-tidy && cmake --build --preset linux-tidy
+clang-tidy -p build/linux-tidy $(git ls-files 'src/core/*.cpp' 'src/app/*.cpp' 'tests/*.cpp' 'bench/*.cpp')
+scripts/cppcheck.sh                    # Cppcheck (2.19, as on Ubuntu 26.04) on the same build
+```
+
+- **clang-tidy** (`.clang-tidy`): Google's checks and naming rules, the Clang static analyzer,
+  and the bugprone, CERT, concurrency, performance and modernize checks, on the Linux and Mac
+  code. MSVC's `/analyze` covers the Windows code (`windows-analyze` preset), and CodeQL scans
+  for security issues.
+- **Cppcheck**: a second static analyzer. Suppressions, each with its reason, are in
+  `tools/cppcheck-suppressions.txt`.
+- **Memory errors and leaks**: the `<os>-asan` presets build with AddressSanitizer, UBSan and
+  LeakSanitizer, and their tests fail on any leak. `cmake --workflow linux-valgrind` runs the
+  tests under Valgrind memcheck (suppressions in `tests/valgrind.supp`). To check the whole
+  app for leaks while you use it, run the ASan build:
+
+  ```sh
+  cmake --preset linux-asan && cmake --build --preset linux-asan
+  ASAN_OPTIONS=detect_leaks=1 LSAN_OPTIONS=suppressions=tools/lsan.supp build/linux-asan/spanly
+  ```
+
+  Leaks are reported when it quits. `tools/lsan.supp` only lists one-time allocations inside
+  system libraries.
 
 The version comes from the git tag (`v1.2.3` → 1.2.3; between tags, e.g. `1.2.3-4-gabc1234`), and
 `spanly --version` prints it. Pushing a tag like `v0.2.0` (or `v0.2.0-beta.1` for a pre-release)
@@ -140,6 +235,31 @@ the head of the branch with the next version after the latest release tag (v0.0.
 when there is none) and starts the release. With these repository secrets, the Mac app is also signed with a Developer ID and
 notarized: `MACOS_CERTIFICATE_P12` (base64 .p12), `MACOS_CERTIFICATE_PASSWORD`,
 `MACOS_SIGN_IDENTITY`, `NOTARY_KEY_P8`, `NOTARY_KEY_ID`, `NOTARY_ISSUER_ID`.
+
+### Windows releases
+
+The Windows downloads are made on the Windows CI runner (`.github/actions/windows-downloads`) with
+what Windows has built in, plus NSIS: `scripts/windows/make-payload.ps1` collects the build and
+catalogs the USB driver package (Inf2Cat, from the Windows Driver Kit); `make-msi.ps1` writes the
+MSI from scratch (its tables are in `packaging/windows/msi`, in Windows Installer's own `.idt`
+format; makecab and Windows Installer's scripting interface put it together; no WiX); and
+`make-setup.ps1` builds the setup program (`packaging/windows/setup.nsi`) and the ZIP. CI makes
+them unsigned for every change, kept with the run as `spanly-windows`.
+
+Releases sign `spanly.exe`, the driver catalog, the MSI and the setup program with
+[Azure Artifact Signing](https://learn.microsoft.com/azure/artifact-signing/) (about $10 a
+month; see Microsoft's page for who can sign up), through Microsoft's
+`Azure/artifact-signing-action`. Signed releases also sign the driver catalog, so the installer
+doesn't need to make a certificate for it on each PC (`packaging/windows/driver/driver.ps1`).
+To turn signing on:
+
+1. Create an Artifact Signing account, its identity validation and a Public Trust certificate
+   profile. Create an Entra app registration with a federated credential for this repository's
+   `release` environment (GitHub Actions; the release job runs in it), and give it the
+   *Artifact Signing Certificate Profile Signer* role on the certificate profile.
+2. Repository secrets: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`.
+3. Repository variables: `ARTIFACT_SIGNING_ENDPOINT` (the account's endpoint URL, e.g.
+   `https://weu.codesigning.azure.net/`), `ARTIFACT_SIGNING_ACCOUNT`, `ARTIFACT_SIGNING_PROFILE`.
 
 ## License
 

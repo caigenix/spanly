@@ -1,0 +1,16 @@
+Property	Value
+s72	l0
+Property	Property
+ProductCode	@PRODUCT_CODE@
+ProductName	Spanly
+ProductVersion	@VERSION@
+ProductLanguage	1033
+Manufacturer	caigenix
+UpgradeCode	{606EBA56-688C-47E4-809C-5E3E8D07DF5C}
+ALLUSERS	1
+LIMITUI	1
+ARPNOMODIFY	1
+ARPCOMMENTS	Use an Android tablet as a second screen
+ARPURLINFOABOUT	https://github.com/caigenix/spanly
+ARPHELPLINK	https://github.com/caigenix/spanly#readme
+SecureCustomProperties	OLDERVERSIONSFOUND;NEWERVERSIONFOUND

@@ -1,108 +1,124 @@
-#pragma once
-// One tablet: the connection it is using (the one it last said HELLO on), its virtual display,
-// and the capture -> encode -> send pipeline for it. Main thread, except for the capture and
-// encoder callbacks.
+// Copyright 2026 The Spanly Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#ifndef SRC_APP_SESSION_HPP_
+#define SRC_APP_SESSION_HPP_
+// One tablet: the connection it is using (the one it last said HELLO on), its
+// virtual display, and the capture -> encode -> send pipeline for it. Main
+// thread, except for the capture and encoder callbacks.
+
+#include <atomic>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <utility>
+#include <vector>
 
 #include "app/stats.hpp"
 #include "core/flow.hpp"
 #include "core/link.hpp"
 #include "platform/platform.hpp"
 
-#include <atomic>
-#include <memory>
-#include <mutex>
-
 namespace spanly {
 
 class Controller;
 
 class TabletSession : public std::enable_shared_from_this<TabletSession> {
-public:
-    TabletSession(std::string id, Controller& controller);
-    ~TabletSession();
+ public:
+  TabletSession(std::string id, Controller& controller);
+  ~TabletSession();
 
-    const std::string& id() const { return id_; }
+  const std::string& Id() const { return id_; }
 
-    /// The tablet said HELLO on `l`: that is where it listens now.
-    void activate(const std::shared_ptr<Link>& l);
-    /// Its current connection (Link::none() when it has none).
-    std::shared_ptr<Link> link() const;
-    bool onUsb() const { return link()->kind() == Link::Kind::Usb; }
-    bool onWifi() const { return link()->kind() == Link::Kind::Wifi; }
-    bool streaming() const;
-    /// The user stopped sharing (from the system): no display or stream until resume().
-    bool paused() const { return paused_; }
-    void pause();
-    void resume();
-    std::string name() const;
-    /// Serial number of its virtual display: the OS keeps each tablet's arrangement.
-    uint32_t serial() const;
+  /// The tablet said HELLO on `l`: that is where it listens now.
+  void Activate(const std::shared_ptr<Link>& l);
+  /// Its current connection (Link::none() when it has none).
+  std::shared_ptr<Link> link() const;
+  bool OnUsb() const { return link()->kind() == Link::Kind::kUsb; }
+  bool OnWifi() const { return link()->kind() == Link::Kind::kWifi; }
+  bool Streaming() const;
+  /// The user stopped sharing (from the system): no display or stream until
+  /// resume().
+  bool Paused() const { return paused_; }
+  void Pause();
+  void Resume();
+  std::string Name() const;
+  /// Serial number of its virtual display: the OS keeps each tablet's
+  /// arrangement.
+  uint32_t Serial() const;
 
-    void hello(const Hello& h);
-    void setViewing(bool on);
-    void acked(uint32_t frameId);
-    /// The tablet lost a frame (video over UDP).
-    void requestKeyframe();
-    /// Make the display again (e.g. Retina switched on), keeping the tablet connected.
-    void recreateDisplay();
-    /// Restart capture with the current settings (e.g. sound on/off), keeping the display.
-    void restartCapture();
-    void scheduleRestart(double delay = 1);
-    void scheduleTeardown();
-    /// Stop streaming and remove the display; `done` runs on the main thread.
-    void stop(std::function<void()> done);
+  void OnHello(const Hello& h);
+  void SetViewing(bool on);
+  void Acked(uint32_t frame_id);
+  /// The tablet lost a frame (video over UDP).
+  void RequestKeyframe();
+  /// Make the display again (e.g. Retina switched on), keeping the tablet
+  /// connected.
+  void RecreateDisplay();
+  /// Restart capture with the current settings (e.g. sound on/off), keeping the
+  /// display.
+  void RestartCapture();
+  void ScheduleRestart(double delay = 1);
+  void ScheduleTeardown();
+  /// Stop streaming and remove the display; `done` runs on the main thread.
+  void Stop(std::function<void()> done);
 
-    void adaptBitrate();
-    void updateCursorVisibility(platform::Point cursor, bool touchActive);
-    void setDisplayAwake(bool on);
-    void placeDisplay(const std::string& position, const std::vector<platform::DisplayId>& others);
+  void AdaptBitrate();
+  void UpdateCursorVisibility(platform::Point cursor, bool touch_active);
+  void SetDisplayAwake(bool on);
+  void PlaceDisplay(const std::string& position,
+                    const std::vector<platform::DisplayId>& others);
 
-    platform::DisplayId displayId() const { return displayId_; }
-    std::optional<platform::DisplayId> virtualDisplayId() const;
-    std::pair<int, int> size() const { return size_; }
-    platform::Codec codec() const;
-    Stats& stats() { return stats_; }
+  platform::DisplayId display_id() const { return display_id_; }
+  std::optional<platform::DisplayId> VirtualDisplayId() const;
+  std::pair<int, int> Size() const { return size_; }
+  platform::Codec codec() const;
+  Stats& stats() { return stats_; }
 
-private:
-    void startPipeline();
-    void followLink();
-    void startStream();
-    void sendSize() const;
-    void send(Bytes au, bool key, std::optional<Bytes> config, Clock::time_point captured);
-    void onCapturedFrame(const platform::Frame& f);
-    std::optional<std::tuple<platform::DisplayId, int, int>> findDisplay() const;
-    std::pair<int, int> streamSize() const;
-    std::shared_ptr<platform::Encoder> makeEncoder(int w, int h, double bitrateMbps);
-    std::shared_ptr<platform::Encoder> encoder() const;
-    bool wantHiDPI() const;
-    double bitrateMbps() const;
-    double maxBitrateMbps() const;
-    int currentFps() const;
-    platform::Codec wantedCodec() const;
+ private:
+  void StartPipeline();
+  void FollowLink();
+  void StartStream();
+  void SendSize() const;
+  void Send(Bytes au, bool key, std::optional<Bytes> config,
+            Clock::time_point captured);
+  void OnCapturedFrame(const platform::Frame& f);
+  std::optional<std::tuple<platform::DisplayId, int, int>> FindDisplay() const;
+  std::pair<int, int> StreamSize() const;
+  std::shared_ptr<platform::Encoder> MakeEncoder(int w, int h,
+                                                 double bitrate_mbps);
+  std::shared_ptr<platform::Encoder> encoder() const;
+  bool WantHiDpi() const;
+  double BitrateMbps() const;
+  double MaxBitrateMbps() const;
+  int CurrentFps() const;
+  platform::Codec WantedCodec() const;
 
-    const std::string id_;
-    Controller& c_;
-    std::unique_ptr<platform::Capture> capture_;
-    std::unique_ptr<platform::VirtualDisplay> virtual_;
-    FlowControl flow_;
-    Stats stats_;
+  const std::string id_;
+  Controller& c_;
+  std::unique_ptr<platform::Capture> capture_;
+  std::unique_ptr<platform::VirtualDisplay> virtual_;
+  FlowControl flow_;
+  Stats stats_;
 
-    mutable std::mutex m_; // guards the fields other threads read
-    std::weak_ptr<Link> active_;
-    std::shared_ptr<platform::Encoder> encoder_;
+  mutable std::mutex m_;  // guards the fields other threads read
+  std::weak_ptr<Link> active_;
+  std::shared_ptr<platform::Encoder> encoder_;
 
-    std::optional<Hello> lastHello_;
-    std::pair<int, int> size_{0, 0};
-    std::pair<int, int> pixels_{0, 0}; // the captured display's size in pixels
-    platform::DisplayId displayId_ = 0;
-    bool tabletHEVC_ = false;
-    double activeBitrate_ = 0;
-    double currentBitrate_ = 0;
-    uint64_t restartGeneration_ = 0;
-    uint64_t teardownGeneration_ = 0;
-    std::atomic<bool> viewing_{true};
-    std::atomic<bool> paused_{false};
-    std::atomic<bool> waitingForKey_{false};
+  std::optional<Hello> last_hello_;
+  std::pair<int, int> size_{0, 0};
+  std::pair<int, int> pixels_{0, 0};  // the captured display's size in pixels
+  platform::DisplayId display_id_ = 0;
+  bool tablet_hevc_ = false;
+  double active_bitrate_ = 0;
+  double current_bitrate_ = 0;
+  uint64_t restart_generation_ = 0;
+  uint64_t teardown_generation_ = 0;
+  std::atomic<bool> viewing_{true};
+  std::atomic<bool> paused_{false};
+  std::atomic<bool> waiting_for_key_{false};
 };
 
-} // namespace spanly
+}  // namespace spanly
+
+#endif  // SRC_APP_SESSION_HPP_

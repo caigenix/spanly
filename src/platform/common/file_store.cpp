@@ -1,96 +1,109 @@
-// Settings in a small text file (Windows and Linux): one "key=value" per line; data values are
-// hex. Kept in memory and written back on every change.
-#include "core/log.hpp"
-#include "platform/platform.hpp"
+// Copyright 2026 The Spanly Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
 
+// Settings in a small text file (Windows and Linux): one "key=value" per line;
+// data values are hex. Kept in memory and written back on every change.
 #include <filesystem>
 #include <fstream>
 #include <map>
 #include <mutex>
+#include <string>
+
+#include "core/log.hpp"
+#include "platform/platform.hpp"
 
 namespace spanly::platform {
 
 namespace {
 
 class FileStore : public Store {
-public:
-    FileStore() : path_(configDirectory() + "/settings") {
-        std::ifstream in(path_);
-        for (std::string line; std::getline(in, line);) {
-            auto eq = line.find('=');
-            if (eq != std::string::npos) values_[line.substr(0, eq)] = line.substr(eq + 1);
-        }
+ public:
+  FileStore() : path_(ConfigDirectory() + "/settings") {
+    std::ifstream in(path_);
+    for (std::string line; std::getline(in, line);) {
+      auto eq = line.find('=');
+      if (eq != std::string::npos)
+        values_[line.substr(0, eq)] = line.substr(eq + 1);
     }
+  }
 
-    std::optional<std::string> string(const std::string& key) override { return get(key); }
+  std::optional<std::string> String(const std::string& key) override {
+    return Get(key);
+  }
 
-    std::optional<Bytes> data(const std::string& key) override {
-        auto v = get(key);
-        if (!v || v->size() % 2) return std::nullopt;
-        Bytes b;
-        for (size_t i = 0; i < v->size(); i += 2)
-            b.push_back(uint8_t(std::stoi(v->substr(i, 2), nullptr, 16)));
-        return b;
+  std::optional<Bytes> Data(const std::string& key) override {
+    auto v = Get(key);
+    if (!v || v->size() % 2) return std::nullopt;
+    Bytes b;
+    for (size_t i = 0; i < v->size(); i += 2) {
+      b.push_back(
+          static_cast<uint8_t>(std::stoi(v->substr(i, 2), nullptr, 16)));
     }
+    return b;
+  }
 
-    std::optional<bool> boolean(const std::string& key) override {
-        auto v = get(key);
-        if (!v) return std::nullopt;
-        return *v == "1" || *v == "true";
+  std::optional<bool> Boolean(const std::string& key) override {
+    auto v = Get(key);
+    if (!v) return std::nullopt;
+    return *v == "1" || *v == "true";
+  }
+
+  void Set(const std::string& key, const std::string& value) override {
+    Put(key, value);
+  }
+
+  void Set(const std::string& key, const Bytes& value) override {
+    static const char* hex = "0123456789abcdef";
+    std::string s;
+    for (uint8_t b : value) {
+      s += hex[b >> 4U];
+      s += hex[b & 15U];
     }
+    Put(key, s);
+  }
 
-    void set(const std::string& key, const std::string& value) override { put(key, value); }
+  void Set(const std::string& key, bool value) override {
+    Put(key, value ? "1" : "0");
+  }
 
-    void set(const std::string& key, const Bytes& value) override {
-        static const char* hex = "0123456789abcdef";
-        std::string s;
-        for (uint8_t b : value) {
-            s += hex[b >> 4U];
-            s += hex[b & 15U];
-        }
-        put(key, s);
-    }
+  void Remove(const std::string& key) override {
+    std::scoped_lock l(m_);
+    values_.erase(key);
+    Save();
+  }
 
-    void set(const std::string& key, bool value) override { put(key, value ? "1" : "0"); }
+ private:
+  std::optional<std::string> Get(const std::string& key) {
+    std::scoped_lock l(m_);
+    auto it = values_.find(key);
+    return it == values_.end() ? std::nullopt : std::optional(it->second);
+  }
 
-    void remove(const std::string& key) override {
-        std::scoped_lock l(m_);
-        values_.erase(key);
-        save();
-    }
+  void Put(const std::string& key, const std::string& value) {
+    std::scoped_lock l(m_);
+    values_[key] = value;
+    Save();
+  }
 
-private:
-    std::optional<std::string> get(const std::string& key) {
-        std::scoped_lock l(m_);
-        auto it = values_.find(key);
-        return it == values_.end() ? std::nullopt : std::optional(it->second);
-    }
+  void Save() {
+    std::error_code ec;
+    std::filesystem::create_directories(
+        std::filesystem::path(path_).parent_path(), ec);
+    std::ofstream out(path_, std::ios::trunc);
+    for (const auto& [k, v] : values_) out << k << '=' << v << '\n';
+    if (!out) Log("could not save settings to {}", path_);
+  }
 
-    void put(const std::string& key, const std::string& value) {
-        std::scoped_lock l(m_);
-        values_[key] = value;
-        save();
-    }
-
-    void save() {
-        std::error_code ec;
-        std::filesystem::create_directories(std::filesystem::path(path_).parent_path(), ec);
-        std::ofstream out(path_, std::ios::trunc);
-        for (const auto& [k, v] : values_)
-            out << k << '=' << v << '\n';
-        if (!out) log("could not save settings to {}", path_);
-    }
-
-    std::string path_;
-    std::mutex m_;
-    std::map<std::string, std::string> values_;
+  std::string path_;
+  std::mutex m_;
+  std::map<std::string, std::string> values_;
 };
 
-} // namespace
+}  // namespace
 
-Store& Store::shared() {
-    static FileStore store;
-    return store;
+Store& Store::Shared() {
+  static FileStore store;
+  return store;
 }
 
-} // namespace spanly::platform
+}  // namespace spanly::platform
