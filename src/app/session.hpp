@@ -48,6 +48,10 @@ class TabletSession : public std::enable_shared_from_this<TabletSession> {
   uint32_t Serial() const;
 
   void OnHello(const Hello& h);
+  /// Mirror mode shows the main screen instead of a virtual display of its own.
+  bool Mirroring() const;
+  /// Tell the tablet its mode and the choices (tablets that understand MODE).
+  void SendMode() const;
   void SetViewing(bool on);
   void Acked(uint32_t frame_id);
   /// The tablet lost a frame (video over UDP).

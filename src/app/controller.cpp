@@ -68,7 +68,7 @@ void Controller::Start() {
           [this] {
             for (auto& s : sessions_) {
               if (opts_.display_name || s->VirtualDisplayId() ||
-                  (Mirroring() && s->Streaming())) {
+                  (s->Mirroring() && s->Streaming())) {
                 s->ScheduleRestart();
               }
             }
@@ -134,6 +134,17 @@ void Controller::ApplySettings(bool recreate_display) {
     return;
   }
   for (auto& s : sessions_) s->PlaceDisplay(Position(), VirtualDisplays());
+}
+
+void Controller::SetMode(const std::shared_ptr<TabletSession>& s, Mode m) {
+  bool changed = settings_.ModeFor(s->Id()) != m;
+  settings_.SetModeFor(s->Id(), m);
+  if (changed) {
+    Log("{} now {}", s->Name(),
+        m == Mode::kMirror ? "mirrors the main screen" : "extends the desktop");
+    s->RecreateDisplay();
+  }
+  s->SendMode();
 }
 
 void Controller::RestartCapture() {
@@ -216,6 +227,13 @@ void Controller::Wire(const std::shared_ptr<Link>& l) {
     if (s && s == mic_session_.lock() && mic_player_) mic_player_->Play(pcm);
   };
   WireShare(l);
+  l->on_set_mode = [this, weak](uint8_t mode) {
+    platform::RunOnMain([this, weak, mode] {
+      auto l = weak.lock();
+      if (auto s = l ? l->Session() : nullptr)
+        SetMode(s, mode == 1 ? Mode::kMirror : Mode::kExtend);
+    });
+  };
   l->on_viewing = [weak](bool viewing) {
     platform::RunOnMain([weak, viewing] {
       auto l = weak.lock();
@@ -247,6 +265,7 @@ void Controller::OnHello(const Hello& h, const std::shared_ptr<Link>& l) {
   }
   if (l == usb_) RememberTablet();
   s->OnHello(h);
+  s->SendMode();
 }
 
 void Controller::Closed(const std::shared_ptr<Link>& l) {

@@ -156,13 +156,18 @@ std::unique_ptr<PortalSession> PortalSession::Open(bool virtual_monitor) {
   if (!created || !g_variant_lookup(created, "session_handle", "&s", &handle))
     return nullptr;
   s->session_ = handle;
+  s->virtual_monitor_ = virtual_monitor;
   g_variant_unref(created);
 
+  // One remembered answer per kind of screen: a token from a virtual monitor
+  // session makes a main-screen request come back with no stream.
+  const char* token_key =
+      virtual_monitor ? "portalRestoreToken" : "portalRestoreTokenMain";
   struct Ctx {
     PortalSession* s;
     std::string restore;
     uint32_t sources;
-  } ctx{s.get(), Store::Shared().String("portalRestoreToken").value_or(""),
+  } ctx{s.get(), Store::Shared().String(token_key).value_or(""),
         virtual_monitor ? 4U : 1U};
   GVariant* devices = SendRequest(
       bus, kRemoteDesktop, "SelectDevices",
@@ -227,17 +232,21 @@ std::unique_ptr<PortalSession> PortalSession::Open(bool virtual_monitor) {
     Log("desktop portal: screen sharing was not allowed");
     return nullptr;
   }
-  if (const char* restore = nullptr;
-      g_variant_lookup(started, "restore_token", "&s", &restore)) {
-    Store::Shared().Set("portalRestoreToken", std::string(restore));
-  }
   GVariant* streams =
       g_variant_lookup_value(started, "streams", G_VARIANT_TYPE("a(ua{sv})"));
   if (!streams || g_variant_n_children(streams) == 0) {
-    Log("desktop portal: the desktop didn't share a screen");
+    // A remembered answer that gives no screen (e.g. saved for the other kind
+    // of screen) is dropped, so the next try asks again.
+    Log("desktop portal: the desktop didn't share a screen{}",
+        ctx.restore.empty() ? "" : "; asking again next time");
+    Store::Shared().Remove(token_key);
     if (streams) g_variant_unref(streams);
     g_variant_unref(started);
     return nullptr;
+  }
+  if (const char* restore = nullptr;
+      g_variant_lookup(started, "restore_token", "&s", &restore)) {
+    Store::Shared().Set(token_key, std::string(restore));
   }
   GVariant* props = nullptr;
   g_variant_get_child(streams, 0, "(u@a{sv})", &s->node_, &props);

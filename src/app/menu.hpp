@@ -25,6 +25,7 @@ class Menu {
  private:
   std::vector<platform::MenuItem> Build();
   std::vector<platform::MenuItem> TabletItems();
+  std::vector<platform::MenuItem> ModeItems();
   void Tick();
 
   Controller& c_;

@@ -1,7 +1,9 @@
 # Spanly protocol
 
 How Spanly on the computer (macOS, Windows or Linux) and the tablet app talk. The same messages
-are used on every transport:
+are used on every transport. The side whose screen is shown is the **host** (the main device):
+normally the computer, but an Android device can be one too, sharing its own screen with other
+Android devices (see *Android to Android*). The tablet app on the other end is the **viewer**.
 
 - **USB accessory** (preferred). The computer switches the tablet into Android Open Accessory mode
   (manufacturer `caigenix`, model `Spanly`, description: the computer's name as in PAIR, serial:
@@ -54,6 +56,7 @@ message instead of a zero-length packet.
 | 30 | UDP_READY | 0 | from now on FRAME and CONFIG come over UDP |
 | 32 | STREAM_STOP | 0 | the user stopped sharing on the computer: drop the picture and show a "stopped" screen until the next SIZE |
 | 33 | IDENTITY | 17–216 | the computer's ID (16 bytes) + its name (UTF-8, as in PAIR); sent right after HELLO, before PAIR, only when HELLO has capability bit 2 (older apps would take it for a damaged stream) |
+| 34 | MODE | 3 | mode u8 (0 = extend, 1 = mirror), choices u8 (bit 0 = extend possible, bit 1 = mirror possible), flags u8 (bit 0 = the host is a touch screen: send touches as they are); sent after HELLO and whenever the mode changes, only when HELLO has capability bit 3 |
 | 26 | MIC_START | 0 | send your microphone (MIC_AUDIO) — the computer plays it into its microphone device ("Spanly Microphone"; on Windows, a virtual audio cable) |
 | 27 | MIC_STOP | 0 | stop sending your microphone |
 | 20 | REMOTE_POINTER | 9 | action u8 (0 down, 1 move, 2 up, 3 long press), x f32, y f32 |
@@ -66,7 +69,7 @@ message instead of a zero-length packet.
 |---|---|---|---|
 | 0 | NOP | 0 | heartbeat every 0.5 s; on USB, silence for 3 s means the app is gone |
 | 10 | TOUCH | 9 | action u8 (0 down, 1 move, 2 up, 3 right-click), x f32, y f32 |
-| 11 | HELLO | 12–64 | screen width u32, height u32, dpi u32, capabilities u32 (bit 0 = hardware HEVC, bit 1 = can take video over UDP, bit 2 = understands IDENTITY), max decode width u32, max decode height u32, tablet ID (16 random bytes, kept by the app), tablet name (UTF-8, ≤ 24 bytes) |
+| 11 | HELLO | 12–64 | screen width u32, height u32, dpi u32, capabilities u32 (bit 0 = hardware HEVC, bit 1 = can take video over UDP, bit 2 = understands IDENTITY, bit 3 = understands MODE), max decode width u32, max decode height u32, tablet ID (16 random bytes, kept by the app), tablet name (UTF-8, ≤ 24 bytes) |
 | 12 | ACK | 4 | id of the frame just decoded (implies all earlier frames) |
 | 13 | SCROLL | 19 | kind u8 (0 fingers, 1 momentum), phase u8 (1 began, 2 changed, 4 ended), last u8 (1 = gesture over), x f32, y f32, dx f32, dy f32 |
 | 14 | ZOOM | 9 | direction i8 (+1 in, −1 out), x f32, y f32 |
@@ -80,6 +83,8 @@ message instead of a zero-length packet.
 | 31 | KEYFRAME_REQUEST | 0 | a video frame sent over UDP was lost: send a keyframe |
 | 28 | STANDBY | 16 | tablet ID: this Wi-Fi connection is kept idle while the tablet is on USB (see below) |
 | 23 | SHARE_STATUS | 2 | state u8 (0 stopped, 1 sharing, 2 declined), control u8 (1 = the tablet's control service is on) |
+| 35 | SET_MODE | 1 | mode u8 (0 = extend, 1 = mirror): the tablet's own choice; the host answers with MODE |
+| 36 | KEY | 2–258 | as REMOTE_KEY, to a host that is a touch screen (Back, Home, Recents); computers ignore it |
 
 Positions (`x`, `y`) and scroll deltas are fractions of the tablet's video view (0–1). Scroll deltas
 are positive when the fingers move right/down.
@@ -104,11 +109,19 @@ own virtual display, capture and encoder; a tablet that moves from USB to Wi-Fi 
 The computer's sound, the microphone and "Show Tablet Screen" go to the first tablet connected. A
 HELLO without an ID (older apps) counts as one shared tablet.
 
-## Rotation and mirroring
+## Rotation
 
 The tablet sends a new **HELLO** when it turns. The computer reshapes the same virtual display
-(portrait or landscape), so its windows stay put, and then sends SIZE and a keyframe. In mirror
-mode, the computer streams its main display instead of a virtual one.
+(portrait or landscape), so its windows stay put, and then sends SIZE and a keyframe.
+
+## Extend or mirror
+
+Each tablet has its own mode, kept by the computer under the tablet's ID: **extend** (a virtual
+display of its own) or **mirror** (the computer's main display). Either side can change it: the
+computer's Mode menu, or the tablet with **SET_MODE**. The host then makes the display again and
+sends **MODE**, which also tells the tablet which modes it offers. A tablet seen for the first time
+starts in the mode last chosen in the computer's menu. An Android host only mirrors (an app can't
+give other apps a second display on Android), so its MODE offers mirror alone.
 
 ## Wi-Fi
 
@@ -151,6 +164,47 @@ answer), shows the address next to names that repeat, and waits 10 s before tryi
 again whose Wi-Fi session ended before anything arrived (e.g. a secret it no longer knows).
 Pairings with computer apps that send no ID are kept and found by name (`SPB1`, Bonjour), and take
 the ID once that computer sends one.
+
+## Android to Android
+
+An Android device can be the host: "Share this screen" in the app. It speaks the host side of
+everything above, with these differences:
+
+- **The picture** is its whole screen (MediaProjection, after the user agrees), H.264, encoded once
+  for every viewer, at most 1920 pixels on the long side and within each viewer's decoder limits.
+  It sends MODE with mirror only and flag bit 0: the viewer then sends the first finger (or the pen)
+  as it is, TOUCH down, move, up, and the host plays it as a real swipe through its accessibility
+  service; KEY carries Back, Home and Recents. Older viewers' mouse-style gestures (SCROLL, a right
+  click as a long press) work too.
+- **USB**: the host is the USB host (USB-C to USB-C, or OTG; on the host choose *USB controlled by:
+  This device*). It switches the viewer into accessory mode with the same strings a computer sends
+  (manufacturer `caigenix`, model `Spanly`, its name and ID), and sends PAIR as a computer does.
+  Its transfers that end on a packet boundary get a trailing NOP, as the computer's do.
+- **Wi-Fi**: it listens on TCP 27184 (`SPW1`, as above, with one secret for every viewer) and sends
+  the `SPB2` beacon. While its sharing screen is open it also sends `SPB3` + ID (16 bytes) + name:
+  open to **pairing by code**, for viewers that were never plugged in.
+
+### Pairing by code
+
+The viewer connects to TCP 27184 and sends `"SPP1"`; then, with no encryption yet (u16 and u8
+lengths, big-endian):
+
+| From | Bytes |
+|---|---|
+| viewer | u16 length + its P-256 public key (X.509), its ID (16), u8 length + its name |
+| host | commitment: SHA-256 of `"spanly commit"`, the host's public key and a 16-byte nonce |
+| viewer | its 16-byte nonce |
+| host | u16 length + its public key, its nonce (16), its ID (16), u8 length + its name |
+| viewer | u8 answer: 1 = the user saw the same code and agreed |
+| host | u8 0, or u8 1 + AES-256-GCM(key, nonce 0, the host's 32-byte secret), 48 bytes |
+
+Each SHA-256 here hashes its parts each preceded by its length as u16. Both sides show a 6-digit
+code: the first 4 bytes of SHA-256(`"spanly code"`, viewer key, host key, viewer nonce, host
+nonce, viewer ID, viewer name, host ID, host name), as a big-endian u32, modulo 1 000 000. The key
+is HKDF-SHA256(ECDH shared secret, viewer nonce ‖ host nonce, `"spanly pair"`). The user checks
+the codes match and agrees on both devices. Because the host commits before it sees the viewer's
+nonce, a device in the middle gets one guess in a million. The viewer keeps the secret like a
+computer's pairing (by the host's ID) and connects with `SPW1`.
 
 ## Showing the tablet on the computer
 

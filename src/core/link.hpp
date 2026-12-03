@@ -53,6 +53,8 @@ class Link : public std::enable_shared_from_this<Link> {
   std::function<void(const Bytes&)> on_share_audio;
   std::function<void(const Bytes&)> on_mic_audio;
   std::function<void()> on_keyframe_request;
+  /// The tablet chose extend (0) or mirror (1) for itself.
+  std::function<void(uint8_t mode)> on_set_mode;
 
   /// The tablet this connection belongs to (known from its HELLO).
   std::shared_ptr<TabletSession> Session() const;

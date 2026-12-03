@@ -19,8 +19,13 @@ enum class Sound { kMac, kBoth, kTablet };
 
 class Settings {
  public:
+  /// The mode for tablets that have none of their own yet: the one last chosen
+  /// in the menu.
   Mode mode() const;
   void set_mode(Mode m);
+  /// Each tablet's own mode (by its ID), chosen in the menu or on the tablet.
+  Mode ModeFor(const std::string& tablet) const;
+  void SetModeFor(const std::string& tablet, Mode m);
   Quality quality() const;
   void set_quality(Quality q);
   /// right, left, above, below or keep

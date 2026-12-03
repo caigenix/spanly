@@ -35,6 +35,21 @@ std::vector<MenuItem> Choices(
   return items;
 }
 
+const char* ModeValue(Mode m) {
+  return m == Mode::kMirror ? "mirror" : "extend";
+}
+
+Mode ModeOf(const std::string& value) {
+  return value == "mirror" ? Mode::kMirror : Mode::kExtend;
+}
+
+const std::vector<std::pair<std::string, std::string>>& Modes() {
+  static const std::vector<std::pair<std::string, std::string>> kModes = {
+      {"extend", "Extend (separate second screen)"},
+      {"mirror", "Mirror (same as the main screen)"}};
+  return kModes;
+}
+
 }  // namespace
 
 Menu::Menu(Controller& controller) : c_(controller) {
@@ -154,17 +169,7 @@ std::vector<MenuItem> Menu::Build() {
   }
   m.push_back(MenuItem::Separator());
   m.push_back(MenuItem::Submenu("Tablet", TabletItems()));
-  m.push_back(MenuItem::Submenu(
-      "Mode", Choices({{"extend", "Extend (separate second screen)"},
-                       {"mirror", "Mirror (same as the main screen)"}},
-                      s.mode() == Mode::kMirror ? "mirror" : "extend",
-                      [this](const std::string& v) {
-                        Mode mode =
-                            v == "mirror" ? Mode::kMirror : Mode::kExtend;
-                        if (mode == c_.settings().mode()) return;
-                        c_.settings().set_mode(mode);
-                        c_.ApplySettings(true);
-                      })));
+  m.push_back(MenuItem::Submenu("Mode", ModeItems()));
   std::string quality = s.quality() == Quality::kRetina     ? "retina"
                         : s.quality() == Quality::kStandard ? "standard"
                                                             : "auto";
@@ -253,6 +258,35 @@ std::vector<MenuItem> Menu::Build() {
   quit.key = "q";
   m.push_back(quit);
   return m;
+}
+
+/// Each connected tablet's mode (it can also choose on the tablet), or with
+/// none connected, the mode new tablets start in: the one chosen last.
+std::vector<MenuItem> Menu::ModeItems() {
+  std::vector<std::shared_ptr<TabletSession>> tablets;
+  for (const auto& s : c_.Sessions()) {
+    if (s->link()->Connected()) tablets.push_back(s);
+  }
+  if (tablets.empty()) {
+    return Choices(
+        Modes(), ModeValue(c_.settings().mode()),
+        [this](const std::string& v) { c_.settings().set_mode(ModeOf(v)); });
+  }
+  std::vector<MenuItem> items;
+  for (const auto& s : tablets) {
+    if (tablets.size() > 1) items.push_back(MenuItem::Label(s->Name(), true));
+    std::weak_ptr<TabletSession> weak = s;
+    auto choices = Choices(
+        Modes(), ModeValue(c_.settings().ModeFor(s->Id())),
+        [this, weak](const std::string& v) {
+          auto s = weak.lock();
+          if (!s) return;
+          c_.settings().set_mode(ModeOf(v));  // and for the next new tablet
+          c_.SetMode(s, ModeOf(v));
+        });
+    items.insert(items.end(), choices.begin(), choices.end());
+  }
+  return items;
 }
 
 std::vector<MenuItem> Menu::TabletItems() {

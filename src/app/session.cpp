@@ -120,7 +120,7 @@ std::optional<platform::DisplayId> TabletSession::VirtualDisplayId() const {
 std::optional<std::tuple<platform::DisplayId, int, int>>
 TabletSession::FindDisplay() const {
   platform::DisplayId id = 0;
-  if (c_.Mirroring()) {
+  if (Mirroring()) {
     id = platform::MainDisplay();
   } else if (c_.Opts().display_name) {
     auto named = platform::DisplayNamed(*c_.Opts().display_name);

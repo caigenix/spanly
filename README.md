@@ -16,6 +16,11 @@ Android app.
 - **Touch like a tablet**: swipe to scroll with momentum, tap to click, hold-and-move to drag, hold
   or two-finger tap to right-click, pinch to zoom, pen with pressure.
 - **Two tablets at once**: one on USB and one on Wi-Fi (or both on Wi-Fi), each with its own display.
+- **Extend or mirror, per tablet**: choose in the computer's menu or on the tablet itself (its ⋮
+  button); each tablet remembers its own.
+- **Android to Android**: a phone or tablet can share its own screen with another one running
+  Spanly ("Share this screen" in the app), over a USB-C cable or Wi-Fi, and be controlled from
+  there. That is mirroring only: Android doesn't let an app give other apps a second screen.
 - **Several computers**: a tablet remembers every computer it was plugged into, shows which one it
   is connected to, lets you pick when more than one is around, and asks before another computer on
   the cable takes it over.
@@ -48,7 +53,8 @@ and the tablet whether to open Spanly for the USB accessory (tick **Always**).
 |---|---|
 | Show Tablet Screen on Computer | the tablet's own screen in a window (Esc = Back); controlling it needs **Spanly: control from computer** on in the tablet's Accessibility settings |
 | Tablet | which connected Android device to use (only that device is ever touched) |
-| Mode, Resolution, Position | extend or mirror; Automatic, Retina or Standard; where the display sits |
+| Mode | extend or mirror, for each connected tablet (a tablet can also choose on its own screen); with none connected, the mode new tablets start in |
+| Resolution, Position | Automatic, Retina or Standard; where the display sits |
 | Allow Wi-Fi Connection | on by default; *Forget Paired Tablets* revokes every pairing |
 | Sound | Computer Only, Computer and Tablet, or Tablet Only (mutes the computer while connected) |
 | Use Tablet as Microphone | the tablet's mic as **Spanly Microphone** (*Install Spanly Microphone…* adds a small audio driver the first time) |

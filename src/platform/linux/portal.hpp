@@ -33,6 +33,8 @@ class PortalSession {
   uint32_t Node() const { return node_; }
   int Width() const { return width_; }
   int Height() const { return height_; }
+  /// A virtual monitor (extend) takes any size; a real one has its own.
+  bool VirtualMonitor() const { return virtual_monitor_; }
 
   // Input, positions in the stream's logical pixels. Fire and forget.
   void PointerTo(double x, double y) const;
@@ -47,6 +49,7 @@ class PortalSession {
   int fd_ = -1;
   uint32_t node_ = 0;
   int width_ = 1920, height_ = 1080;
+  bool virtual_monitor_ = false;
 };
 
 /// The session that made display `id` (its PipeWire node), if any.

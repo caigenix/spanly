@@ -91,10 +91,13 @@ void Link::HandleMessage(const Message& m) {
     case Msg::kAck:
       if (on_ack) on_ack(U32At(p, 0));
       break;
+    case Msg::kSetMode:
+      if (on_set_mode) on_set_mode(p[0]);
+      break;
     case Msg::kHello:
       if (on_hello) on_hello(Hello::Parse(p));
       break;
-    default:  // NOP, STANDBY (handled by the Wi-Fi link)
+    default:  // NOP, STANDBY (handled by the Wi-Fi link), KEY
       break;
   }
 }

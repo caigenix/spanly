@@ -3,6 +3,7 @@
 
 #include "app/settings.hpp"
 
+#include <optional>
 #include <string>
 
 #include "core/crypto.hpp"
@@ -14,13 +15,25 @@ namespace {
 platform::Store& SharedStore() { return platform::Store::Shared(); }
 }  // namespace
 
-Mode Settings::mode() const {
-  return SharedStore().String("mode") == "mirror" ? Mode::kMirror
-                                                  : Mode::kExtend;
+namespace {
+std::optional<Mode> ModeAt(const std::string& key) {
+  auto v = SharedStore().String(key);
+  if (!v) return std::nullopt;
+  return *v == "mirror" ? Mode::kMirror : Mode::kExtend;
 }
-void Settings::set_mode(Mode m) {
-  SharedStore().Set("mode",
-                    std::string(m == Mode::kMirror ? "mirror" : "extend"));
+void SetModeAt(const std::string& key, Mode m) {
+  SharedStore().Set(key, std::string(m == Mode::kMirror ? "mirror" : "extend"));
+}
+}  // namespace
+
+Mode Settings::mode() const { return ModeAt("mode").value_or(Mode::kExtend); }
+void Settings::set_mode(Mode m) { SetModeAt("mode", m); }
+
+Mode Settings::ModeFor(const std::string& tablet) const {
+  return ModeAt("mode." + tablet).value_or(mode());
+}
+void Settings::SetModeFor(const std::string& tablet, Mode m) {
+  SetModeAt("mode." + tablet, m);
 }
 
 Quality Settings::quality() const {

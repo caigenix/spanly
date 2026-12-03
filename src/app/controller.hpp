@@ -43,10 +43,6 @@ class Controller {
   std::string Position() const {
     return opts_.position.value_or(settings_.position());
   }
-  /// Mirror mode shows the main screen instead of a separate virtual display.
-  bool Mirroring() const {
-    return !opts_.display_name && settings_.mode() == Mode::kMirror;
-  }
   bool OnBattery() const { return on_battery_; }
   bool DisplayOn() const { return display_on_; }
   std::vector<platform::DisplayId> VirtualDisplays() const;
@@ -70,6 +66,8 @@ class Controller {
   std::vector<std::pair<std::string, std::string>> StreamStatus() const;
   /// Re-apply menu settings to running streams.
   void ApplySettings(bool recreate_display);
+  /// Extend or mirror for one tablet (from the menu or the tablet itself).
+  void SetMode(const std::shared_ptr<TabletSession>& s, Mode m);
   void RestartCapture();
 
   // The tablet's own screen in a window (controller_share.cpp).

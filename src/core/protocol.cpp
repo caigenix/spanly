@@ -81,6 +81,10 @@ bool Plausible(uint8_t type, size_t len) {
       return len == 16;
     case Msg::kKeyframeRequest:
       return len == 0;
+    case Msg::kSetMode:
+      return len == 1;
+    case Msg::kKey:
+      return len >= 2 && len <= 258;
     default:
       return false;
   }

@@ -23,7 +23,6 @@ using ByteView = std::span<const uint8_t>;
 enum class Msg : uint8_t {
   kNop = 0,  // heartbeat / padding, both directions
   // Host -> tablet
-  // This computer's ID (16) + name; only to tablets whose HELLO has caps bit 2.
   kSize = 1,
   kConfig = 2,
   kFrame = 3,
@@ -43,7 +42,11 @@ enum class Msg : uint8_t {
   kUdpReady = 30,  // video now comes over UDP
   kStreamStop =
       32,  // sharing stopped (paused): drop the picture until the next SIZE
+  // This computer's ID (16) + name; only to tablets whose HELLO has caps bit 2.
   kIdentity = 33,
+  // Mode u8 (0 extend, 1 mirror), choices u8 (bit 0 extend, bit 1 mirror),
+  // flags u8 (bit 0: the host is a touch screen); caps bit 3 tablets only.
+  kMode = 34,
   // Tablet -> host
   kTouch = 10,
   kHello = 11,
@@ -60,6 +63,8 @@ enum class Msg : uint8_t {
   kMicAudio = 25,
   kStandby = 28,
   kKeyframeRequest = 31,  // a frame was lost (video over UDP): send a keyframe
+  kSetMode = 35,  // mode u8: the tablet's own choice of extend or mirror
+  kKey = 36,  // as kRemoteKey, for hosts that are touch screens (ignored here)
 };
 
 constexpr uint8_t kMarker = 0x5A;
@@ -98,7 +103,8 @@ class Reader {
 /// tablets apart.
 struct Hello {
   int w = 0, h = 0, dpi = 0;
-  // Bit 0: hardware HEVC; 1: video over UDP; 2: understands IDENTITY.
+  // Bit 0: hardware HEVC; 1: video over UDP; 2: understands IDENTITY;
+  // 3: understands MODE (and can ask for one with SET_MODE).
   uint32_t caps = 0;
   // Largest size its hardware decoder handles at 60 fps (0 = unknown)
   int max_w = 0, max_h = 0;

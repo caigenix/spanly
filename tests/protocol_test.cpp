@@ -59,6 +59,13 @@ TEST(ProtocolTest, RejectsImplausibleHeaders) {
   EXPECT_FALSE(Plausible(static_cast<uint8_t>(Msg::kFrame), 100));
   EXPECT_TRUE(Plausible(static_cast<uint8_t>(Msg::kStandby), 16));
   EXPECT_FALSE(Plausible(static_cast<uint8_t>(Msg::kMicAudio), 3));
+  // The tablet's choice of mode, and keys meant for touch-screen hosts.
+  EXPECT_TRUE(Plausible(static_cast<uint8_t>(Msg::kSetMode), 1));
+  EXPECT_FALSE(Plausible(static_cast<uint8_t>(Msg::kSetMode), 2));
+  EXPECT_TRUE(Plausible(static_cast<uint8_t>(Msg::kKey), 2));
+  EXPECT_FALSE(Plausible(static_cast<uint8_t>(Msg::kKey), 1));
+  // MODE goes the other way.
+  EXPECT_FALSE(Plausible(static_cast<uint8_t>(Msg::kMode), 3));
 }
 
 TEST(ProtocolTest, ParsesHelloWithTabletIdAndName) {

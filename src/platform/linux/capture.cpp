@@ -69,6 +69,7 @@ class GstCapture : public Capture {
     auto* s = portal::SessionFor(id);
     if (!s) return "no desktop portal stream for this display";
     gpu_ = va::Available();
+    resizes_ = s->VirtualMonitor();
     context_saved_ = false;
     // SPANLY_TEST_PATTERN streams a scrolling test card instead of the screen:
     // every frame changes, as when scrolling a page, for measuring latency and
@@ -141,8 +142,11 @@ class GstCapture : public Capture {
 
   void SetSize(int width, int height) {
     if (!pipeline_) return;
+    // A virtual monitor takes the size asked for; the main screen (mirror) has
+    // its own, and the scaler after it makes it fit.
     std::string want =
-        std::format("video/x-raw,width={},height={}", width, height);
+        resizes_ ? std::format("video/x-raw,width={},height={}", width, height)
+                 : std::string("video/x-raw");
     std::string raw =
         gpu_
             ? std::format(
@@ -262,6 +266,7 @@ class GstCapture : public Capture {
   GstElement* audio_ = nullptr;
   guint bus_watch_ = 0;
   bool gpu_ = false;
+  bool resizes_ = true;  // the stream is a virtual monitor, sized as asked
   bool context_saved_ = false;  // capture thread
   std::mutex m_;
   std::optional<Frame> last_;

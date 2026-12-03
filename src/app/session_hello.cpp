@@ -30,7 +30,7 @@ void TabletSession::OnHello(const Hello& h) {
       return;
     }
   }
-  if (c_.Opts().display_name || c_.Mirroring()) {
+  if (c_.Opts().display_name || Mirroring()) {
     virtual_.reset();
     if (size_.first > 0) {
       FollowLink();
@@ -93,6 +93,18 @@ void TabletSession::OnHello(const Hello& h) {
     s->virtual_->Place(s->c_.Position(), s->c_.VirtualDisplays());
     s->ScheduleRestart(0.5);
   });
+}
+
+bool TabletSession::Mirroring() const {
+  return !c_.Opts().display_name && c_.settings().ModeFor(id_) == Mode::kMirror;
+}
+
+void TabletSession::SendMode() const {
+  if (!last_hello_ || (last_hello_->caps & 8U) == 0) return;
+  // A display named on the command line leaves nothing to choose.
+  uint8_t choices = c_.Opts().display_name ? 0 : 3;
+  Bytes mode{static_cast<uint8_t>(Mirroring() ? 1 : 0), choices, 0};
+  link()->Send(Msg::kMode, mode);
 }
 
 void TabletSession::RecreateDisplay() {
