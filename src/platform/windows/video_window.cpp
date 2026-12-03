@@ -253,7 +253,10 @@ class WinVideoWindow : public VideoWindow {
   bool KeyDown(WPARAM vk) {
     if (!input_.key || GetKeyState(VK_CONTROL) < 0 || GetKeyState(VK_MENU) < 0)
       return false;  // shortcuts stay
-    if (vk == VK_ESCAPE) return Action(1), true;
+    if (vk == VK_ESCAPE) {
+      Action(1);  // Back
+      return true;
+    }
     const auto* it =
         std::ranges::find(kKeys, vk, &std::pair<WPARAM, uint16_t>::first);
     // Typed characters come as WM_CHAR.
