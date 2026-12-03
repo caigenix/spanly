@@ -7,7 +7,7 @@
 // GPU path). Otherwise they're copied to the CPU and converted there for the
 // software encoder. The computer's sound comes from WASAPI loopback (see
 // audio.cpp).
-#include <d3d10.h>
+#include <d3d10_1.h>  // ID3D10Multithread; it includes d3d10.h itself
 #include <d3d11.h>
 #include <dxgi1_2.h>
 #include <wrl/client.h>
