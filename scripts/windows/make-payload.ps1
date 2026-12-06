@@ -2,7 +2,7 @@
 # Release build, version.txt, the docs, and the USB driver package with its catalog. The catalog
 # comes from Inf2Cat (Windows Driver Kit), unsigned: CI signs it with the rest.
 #
-# Usage: scripts/windows/make-payload.ps1 -Build build\windows -Out payload
+# Usage: scripts/windows/make-payload.ps1 -Build out\build\windows -Out payload
 param(
   [Parameter(Mandatory)][string]$Build,
   [Parameter(Mandatory)][string]$Out

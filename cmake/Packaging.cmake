@@ -1,7 +1,30 @@
-# CPack: the downloads on the releases page (cpack --preset <os>-release): on Linux a .deb and a
-# .tar.gz, on Windows a .zip (the installers come from scripts/windows). The Mac app is assembled,
-# signed and notarized by scripts/build-mac.sh instead.
-if(APPLE OR NOT TARGET spanly)
+# What `cmake --install` installs (into out/install/<preset> with the presets; --prefix elsewhere),
+# and CPack's downloads for the releases page, made from the same install (into out/package):
+#   Mac      Spanly.app, signed (cmake/MacSign.cmake); Spanly-mac.zip (cpack --preset macos-universal;
+#            release.yml notarizes it)
+#   Linux    a .deb and a .tar.gz (cpack --preset linux-release)
+#   Windows  a .zip (cpack --preset windows-release; the installers come from scripts/windows)
+if(NOT TARGET spanly)
+  return()
+endif()
+
+set(CPACK_PACKAGE_NAME spanly)
+set(CPACK_PACKAGE_VENDOR caigenix)
+set(CPACK_PACKAGE_VERSION ${SPANLY_VERSION})
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Use an Android tablet as a second screen")
+set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/caigenix/spanly")
+set(CPACK_STRIP_FILES ${UNIX})
+
+if(APPLE)
+  # The app is signed once it is in place: any change after that would break the signature. In the
+  # zip, Spanly.app is at the top.
+  install(TARGETS spanly BUNDLE DESTINATION .)
+  install(CODE "set(spanly_strip \"${CMAKE_STRIP}\")")
+  install(SCRIPT "${CMAKE_CURRENT_LIST_DIR}/MacSign.cmake")
+  set(CPACK_GENERATOR ZIP)
+  set(CPACK_PACKAGE_FILE_NAME Spanly-mac)
+  set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY OFF)
+  include(CPack)
   return()
 endif()
 
@@ -10,13 +33,7 @@ if(arch STREQUAL "amd64")
   set(arch x86_64)
 endif()
 string(TOLOWER "${CMAKE_SYSTEM_NAME}" os)
-set(CPACK_PACKAGE_NAME spanly)
-set(CPACK_PACKAGE_VENDOR caigenix)
-set(CPACK_PACKAGE_VERSION ${SPANLY_VERSION})
-set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Use an Android tablet as a second screen")
-set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/caigenix/spanly")
 set(CPACK_PACKAGE_FILE_NAME "spanly-${os}-${arch}")
-set(CPACK_STRIP_FILES ${UNIX})
 
 if(WIN32)
   install(TARGETS spanly RUNTIME DESTINATION .)

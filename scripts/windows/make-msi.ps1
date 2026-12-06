@@ -11,7 +11,7 @@
 # version replaces an older one (same UpgradeCode); an older one doesn't install over a newer one.
 # The MSI shows only a progress bar (LIMITUI); the setup program (make-setup.ps1) adds the pages.
 #
-# Usage: scripts\windows\make-msi.ps1 -Payload payload -Out dist\spanly-windows-x86_64.msi
+# Usage: scripts\windows\make-msi.ps1 -Payload payload -Out out\package\spanly-windows-x86_64.msi
 #   payload: from make-payload.ps1 (spanly.exe, version.txt, README.md, LICENSE, driver\)
 param(
   [Parameter(Mandatory)][string]$Payload,

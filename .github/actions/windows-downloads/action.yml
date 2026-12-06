@@ -1,13 +1,13 @@
 name: Windows downloads
 description: >
-  Makes Spanly's Windows downloads in dist/ from a Release build: the setup program, the MSI and the
+  Makes Spanly's Windows downloads in out/package/ from a Release build: the setup program, the MSI and the
   ZIP (scripts/windows, with what Windows has built in plus NSIS). With the signing inputs, each file
   is signed with Azure Artifact Signing before it goes into the next; sign in to Azure first
   (azure/login). Needs a runner with the Windows Driver Kit (windows-2022), for Inf2Cat.
 inputs:
   build:
     description: The CMake build folder (Visual Studio generator, Release configuration)
-    default: build/windows
+    default: out/build/windows
   signing-endpoint:
     description: The Artifact Signing account's endpoint, e.g. https://weu.codesigning.azure.net/
     default: ""
@@ -35,7 +35,7 @@ runs:
           ${{ github.workspace }}\payload\driver\spanly-winusb.cat
     - name: Make the MSI
       shell: pwsh
-      run: scripts/windows/make-msi.ps1 -Payload payload -Out dist/spanly-windows-x86_64.msi
+      run: scripts/windows/make-msi.ps1 -Payload payload -Out out/package/spanly-windows-x86_64.msi
     - name: Sign the MSI
       if: inputs.signing-account != ''
       uses: Azure/artifact-signing-action@v2
@@ -43,10 +43,10 @@ runs:
         endpoint: ${{ inputs.signing-endpoint }}
         signing-account-name: ${{ inputs.signing-account }}
         certificate-profile-name: ${{ inputs.signing-profile }}
-        files: ${{ github.workspace }}\dist\spanly-windows-x86_64.msi
+        files: ${{ github.workspace }}\out\package\spanly-windows-x86_64.msi
     - name: Make the setup program and the ZIP
       shell: pwsh
-      run: scripts/windows/make-setup.ps1 -Payload payload -Msi dist/spanly-windows-x86_64.msi -OutDir dist
+      run: scripts/windows/make-setup.ps1 -Payload payload -Msi out/package/spanly-windows-x86_64.msi -OutDir out/package
     - name: Sign the setup program
       if: inputs.signing-account != ''
       uses: Azure/artifact-signing-action@v2
@@ -54,4 +54,4 @@ runs:
         endpoint: ${{ inputs.signing-endpoint }}
         signing-account-name: ${{ inputs.signing-account }}
         certificate-profile-name: ${{ inputs.signing-profile }}
-        files: ${{ github.workspace }}\dist\spanly-windows-x86_64-setup.exe
+        files: ${{ github.workspace }}\out\package\spanly-windows-x86_64-setup.exe

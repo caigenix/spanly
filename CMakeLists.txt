@@ -55,7 +55,7 @@ add_library(spanly_core STATIC
 )
 target_include_directories(spanly_core PUBLIC src "${PROJECT_BINARY_DIR}/generated")
 configure_file(cmake/version.hpp.in generated/spanly/version.hpp @ONLY)
-file(WRITE "${PROJECT_BINARY_DIR}/version.txt" "${SPANLY_VERSION}\n") # read by scripts/build-mac.sh
+file(WRITE "${PROJECT_BINARY_DIR}/version.txt" "${SPANLY_VERSION}\n") # read by scripts/windows/make-payload.ps1
 target_link_libraries(spanly_core PUBLIC spanly::mbedcrypto spanly::libusb)
 if(WIN32)
   target_link_libraries(spanly_core PUBLIC ws2_32 iphlpapi bcrypt)
@@ -162,6 +162,27 @@ if(TARGET spanly_platform)
       target_link_options(spanly PRIVATE /ENTRY:mainCRTStartup)
     endif()
   endif()
+  if(APPLE)
+    # Spanly.app (packaging/macos/Info.plist.in), with its icon and, in its Resources, the
+    # "Spanly Microphone" audio driver (src/driver) that the menu installs when first needed.
+    # Installing it signs it (cmake/MacSign.cmake).
+    set_target_properties(spanly PROPERTIES MACOSX_BUNDLE ON OUTPUT_NAME Spanly
+                          MACOSX_BUNDLE_INFO_PLIST "${PROJECT_SOURCE_DIR}/packaging/macos/Info.plist.in")
+    target_sources(spanly PRIVATE assets/AppIcon.icns)
+    set_source_files_properties(assets/AppIcon.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+
+    add_library(spanly_microphone MODULE src/driver/io.cpp src/driver/plugin.cpp src/driver/properties.cpp)
+    target_include_directories(spanly_microphone PRIVATE src)
+    target_compile_options(spanly_microphone PRIVATE -Wall -Wextra -Wno-unused-parameter)
+    target_link_libraries(spanly_microphone PRIVATE "-framework CoreAudio" "-framework CoreFoundation")
+    set_target_properties(spanly_microphone PROPERTIES BUNDLE ON BUNDLE_EXTENSION driver OUTPUT_NAME SpanlyMicrophone
+                          MACOSX_BUNDLE_INFO_PLIST "${PROJECT_SOURCE_DIR}/src/driver/Info.plist"
+                          LIBRARY_OUTPUT_DIRECTORY "$<TARGET_BUNDLE_CONTENT_DIR:spanly>/Resources")
+    # coreaudiod loads only signed drivers: ad-hoc here, for the app run from the build folder.
+    add_custom_command(TARGET spanly_microphone POST_BUILD
+                       COMMAND codesign --force --sign - "$<TARGET_BUNDLE_DIR:spanly_microphone>" VERBATIM)
+    add_dependencies(spanly spanly_microphone)
+  endif()
 endif()
 
 # Tests (GoogleTest): the shared protocol, crypto and flow-control rules (same vectors as the
@@ -189,7 +210,7 @@ if(SPANLY_FUZZ)
   add_subdirectory(fuzz)
 endif()
 
-# Benchmarks (Google Benchmark): the work done for every frame. Run build/<preset>/spanly_benchmarks;
+# Benchmarks (Google Benchmark): the work done for every frame. Run out/build/<preset>/spanly_benchmarks;
 # the CTest entry only checks that each one runs.
 if(SPANLY_BENCHMARKS)
   add_executable(spanly_benchmarks bench/core_bench.cpp)

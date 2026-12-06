@@ -45,25 +45,30 @@ jobs:
           security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
           rm "$RUNNER_TEMP/cert.p12"
 
-      - name: Build Spanly.app
-        run: |
-          export SPANLY_SIGN_IDENTITY="$MACOS_SIGN_IDENTITY"
-          scripts/build-mac.sh
+      # Universal (Apple silicon + Intel), signed as it is installed (cmake/MacSign.cmake), zipped by
+      # CPack into out/package/Spanly-mac.zip.
+      - name: Build, test and package Spanly.app
+        env:
+          SPANLY_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+        run: cmake --workflow macos-universal
 
       - name: Notarize
         if: env.NOTARY_KEY_P8 != '' && env.MACOS_CERTIFICATE_P12 != ''
         run: |
           echo "$NOTARY_KEY_P8" > "$RUNNER_TEMP/notary.p8"
-          xcrun notarytool submit dist/Spanly-mac.zip --wait \
+          xcrun notarytool submit out/package/Spanly-mac.zip --wait \
             --key "$RUNNER_TEMP/notary.p8" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID"
-          xcrun stapler staple dist/Spanly.app
-          (cd dist && rm Spanly-mac.zip && ditto -c -k --keepParent Spanly.app Spanly-mac.zip)
+          # The ticket is stapled to the app, which is then zipped again.
+          ditto -x -k out/package/Spanly-mac.zip "$RUNNER_TEMP/notarized"
+          xcrun stapler staple "$RUNNER_TEMP/notarized/Spanly.app"
+          rm out/package/Spanly-mac.zip
+          ditto -c -k --keepParent "$RUNNER_TEMP/notarized/Spanly.app" out/package/Spanly-mac.zip
           rm "$RUNNER_TEMP/notary.p8"
 
       - uses: actions/upload-artifact@v5
         with:
           name: Spanly-mac.zip
-          path: dist/Spanly-mac.zip
+          path: out/package/Spanly-mac.zip
 
   # Linux (beta).
   desktop:
@@ -90,7 +95,7 @@ jobs:
       - uses: actions/upload-artifact@v5
         with:
           name: spanly-linux
-          path: dist/spanly-linux-x86_64.*
+          path: out/package/spanly-linux-x86_64.*
 
   # Windows: built, tested and packaged on the 2022 image (it has the Windows Driver Kit, for the USB
   # driver's catalog). Every file is signed with Azure Artifact Signing once the repository has it
@@ -124,7 +129,7 @@ jobs:
       - uses: actions/upload-artifact@v5
         with:
           name: spanly-windows
-          path: dist/spanly-windows-*
+          path: out/package/spanly-windows-*
 
   publish:
     needs: [mac, desktop, windows]

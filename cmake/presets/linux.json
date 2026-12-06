@@ -43,7 +43,7 @@
   "packagePresets": [
     { "name": "linux-only-package", "hidden": true, "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" } },
     { "name": "linux-release", "inherits": "linux-only-package", "configurePreset": "linux-release", "generators": ["DEB", "TGZ"],
-      "packageDirectory": "${sourceDir}/dist" }
+      "packageDirectory": "${sourceDir}/out/package" }
   ],
   "workflowPresets": [
     { "name": "linux-release", "displayName": "Linux: configure, build, test and package", "steps": [

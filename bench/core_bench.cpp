@@ -5,7 +5,7 @@
 // packet: framing messages, reading them back, sealing them for Wi-Fi (records
 // over TCP, or datagrams over UDP) and finding the parts of an encoded frame.
 // Each reports bytes per second, to compare with what the links carry (USB
-// about 55 Mbit/s, Wi-Fi less). Run build/<preset>/spanly_benchmarks; see
+// about 55 Mbit/s, Wi-Fi less). Run out/build/<preset>/spanly_benchmarks; see
 // README.md.
 #include <benchmark/benchmark.h>
 

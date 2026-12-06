@@ -5,7 +5,7 @@
 #
 # A vcpkg of your own is used when VCPKG_ROOT names one that has that commit (git pull it if it is
 # older), or when CMAKE_TOOLCHAIN_FILE points at one. Otherwise nothing has to be installed: the
-# first configure fetches vcpkg at that commit into build/vcpkg (shared by every build folder) and
+# first configure fetches vcpkg at that commit into out/vcpkg (shared by every build folder) and
 # bootstraps it, with its telemetry off. Each build folder gets its own vcpkg_installed/, filled
 # from vcpkg's binary cache (~/.cache/vcpkg/archives, or %LOCALAPPDATA%\vcpkg\archives on
 # Windows), so a library is only compiled once per version and computer.
@@ -15,7 +15,7 @@ include_guard(GLOBAL)
 
 file(READ "${CMAKE_CURRENT_LIST_DIR}/../vcpkg.json" spanly_manifest)
 string(JSON spanly_vcpkg_baseline GET "${spanly_manifest}" builtin-baseline)
-set(spanly_vcpkg_root "${CMAKE_CURRENT_LIST_DIR}/../build/vcpkg")
+set(spanly_vcpkg_root "${CMAKE_CURRENT_LIST_DIR}/../out/vcpkg")
 cmake_path(NORMAL_PATH spanly_vcpkg_root)
 set(spanly_vcpkg_toolchain "${spanly_vcpkg_root}/scripts/buildsystems/vcpkg.cmake")
 

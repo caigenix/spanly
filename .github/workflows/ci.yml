@@ -11,7 +11,8 @@ env:
   SCCACHE_GHA_ENABLED: "true"
 
 jobs:
-  # Build and test on each OS (Mac, Windows, Linux), and the microphone driver on the Mac.
+  # Build and test on each OS (Mac, Windows, Linux); on the Mac that includes Spanly.app and its
+  # microphone driver.
   build:
     strategy:
       fail-fast: false
@@ -43,7 +44,7 @@ jobs:
         if: runner.os == 'Linux'
         with:
           name: spanly-linux
-          path: dist/spanly-linux-x86_64.*
+          path: out/package/spanly-linux-x86_64.*
       # The Windows setup program, MSI and ZIP, unsigned (releases sign them), kept with the run.
       - uses: ./.github/actions/windows-downloads
         if: runner.os == 'Windows'
@@ -51,12 +52,7 @@ jobs:
         if: runner.os == 'Windows'
         with:
           name: spanly-windows
-          path: dist/spanly-windows-*
-      - name: Build the microphone driver (Mac)
-        if: runner.os == 'macOS'
-        run: |
-          clang++ -std=c++23 -bundle -Wall -Wextra -Werror -Wno-unused-parameter -arch arm64 -arch x86_64 \
-            -framework CoreAudio -framework CoreFoundation -Isrc src/driver/*.cpp -o /tmp/SpanlyMicrophone
+          path: out/package/spanly-windows-*
 
   # The Google C++ Style Guide (clang-format, cpplint, clang-tidy's google-* and naming checks)
   # and static analysis; pinned versions, so results match on every machine.
@@ -82,12 +78,12 @@ jobs:
         run: cmake --preset linux-tidy && cmake --build --preset linux-tidy --parallel
       - name: clang-tidy (the code built on Linux)
         run: |
-          clang-tidy -p build/linux-tidy --quiet $(git ls-files 'src/core/*.cpp' 'src/app/*.cpp' 'src/platform/common/*.cpp' \
+          clang-tidy -p out/build/linux-tidy --quiet $(git ls-files 'src/core/*.cpp' 'src/app/*.cpp' 'src/platform/common/*.cpp' \
             'src/platform/linux/*.cpp' 'src/platform/posix/*.cpp' 'tests/*.cpp' 'bench/*.cpp') 2>&1 | tee tidy.log
           ! grep -E "(warning|error):" tidy.log
 
   # Cppcheck on the code built on Linux. The container pins Cppcheck (its findings change between
-  # versions) to what scripts/cppcheck.sh runs locally on the same Ubuntu release.
+  # versions) to what the cppcheck target (cmake/Checks.cmake) runs locally on the same Ubuntu release.
   cppcheck:
     runs-on: ubuntu-latest
     container: ubuntu:26.04
@@ -100,8 +96,8 @@ jobs:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/vcpkg-cache
       - name: Configure (for compile_commands.json)
-        run: cmake -S . -B build/linux-tidy -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DSPANLY_BENCHMARKS=ON
-      - run: scripts/cppcheck.sh build/linux-tidy
+        run: cmake -S . -B out/build/linux-tidy -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DSPANLY_BENCHMARKS=ON
+      - run: cmake --build out/build/linux-tidy --target cppcheck
 
   # clang-tidy on the Mac code too (and the shared code as the Mac compiles it).
   lint-mac:
@@ -121,7 +117,7 @@ jobs:
       - name: clang-tidy (the code built on the Mac)
         run: |
           git ls-files 'src/core/*.cpp' 'src/app/*.cpp' 'src/platform/mac/*.cpp' 'src/platform/posix/*.cpp' 'tests/*.cpp' |
-            xargs -P 4 -n 4 clang-tidy -p build/macos-release --quiet --extra-arg=-isysroot"$(xcrun --show-sdk-path)" 2>&1 | tee tidy.log
+            xargs -P 4 -n 4 clang-tidy -p out/build/macos-release --quiet --extra-arg=-isysroot"$(xcrun --show-sdk-path)" 2>&1 | tee tidy.log
           ! grep -E "(warning|error):" tidy.log
 
   # Microsoft's code analysis on the Windows code (the other jobs can't see it).
@@ -191,7 +187,7 @@ jobs:
       - run: sudo sysctl vm.mmap_rnd_bits=28
       - uses: actions/cache@v4
         with:
-          path: build/linux-fuzz/corpus
+          path: out/build/linux-fuzz/corpus
           key: fuzz-corpus-${{ github.run_id }}
           restore-keys: fuzz-corpus-
       - run: cmake --workflow linux-fuzz
@@ -199,7 +195,7 @@ jobs:
         if: failure()
         with:
           name: fuzz-crashes
-          path: build/linux-fuzz/fuzz-crashes
+          path: out/build/linux-fuzz/fuzz-crashes
 
   # The benchmarks (bench/, Google Benchmark): built and run once as a test, then measured. A pull
   # request is compared with the latest results from main in the job summary; benchmark-pages adds
@@ -218,7 +214,7 @@ jobs:
       - run: cmake --workflow linux-bench
       - name: Measure
         run: |
-          build/linux-bench/spanly_benchmarks --benchmark_repetitions=5 --benchmark_report_aggregates_only=true \
+          out/build/linux-bench/spanly_benchmarks --benchmark_repetitions=5 --benchmark_report_aggregates_only=true \
             --benchmark_out=bench.json --benchmark_out_format=json
           # The charts take one value per benchmark: the median of the five runs.
           jq '.benchmarks |= map(select(.aggregate_name == "median") | .name = .run_name)' bench.json > bench-median.json

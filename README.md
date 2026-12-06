@@ -45,8 +45,17 @@ Android app.
 ## Mac
 
 Download `Spanly-mac.zip` from [Releases](../../releases), unzip it and move **Spanly** to
-Applications, or build and install it yourself with `scripts/install-mac.sh`
-(`--uninstall` removes it). Spanly lives in the menu bar and opens at login. On first launch it
+Applications, or build and install it yourself ([Build](#build); quit Spanly first if it is running):
+
+```sh
+cmake --workflow macos-release && cmake --install out/build/macos-release --prefix ~/Applications
+```
+
+To remove it, quit it and move it to the Trash; if you installed the *Spanly Microphone* from its
+menu, `sudo rm -rf /Library/Audio/Plug-Ins/HAL/SpanlyMicrophone.driver && sudo killall coreaudiod`
+removes that too.
+
+Spanly lives in the menu bar and opens at login. On first launch it
 asks for **Screen Recording** (to show your screen on the device) and **Accessibility** (to turn
 touches into clicks). Then connect the device: the Mac asks whether to use it as a second screen,
 and the device whether to open Spanly for the USB accessory (tick **Always**). With Sound set to
@@ -169,28 +178,46 @@ own triplets and ports from `cmake/vcpkg/` (static libraries for macOS 14 and la
 
 Nothing has to be installed for them. If `VCPKG_ROOT` names a vcpkg that has the baseline commit
 (`git pull` it if it is older), the build uses it; otherwise the first configure fetches vcpkg at
-that commit into `build/vcpkg`, with its telemetry off. Either way the libraries are built once
+that commit into `out/vcpkg`, with its telemetry off. Either way the libraries are built once
 and later builds take them from vcpkg's binary cache. To update them, set `builtin-baseline` to a
 newer vcpkg commit.
 
 ```sh
-cmake --workflow linux-release        # configure, build, test (CTest), package (CPack) -> dist/
-cmake --workflow windows-release      # same on Windows (Visual Studio) -> dist/*.zip
-cmake --workflow macos-release        # configure, build, test on the Mac
+cmake --workflow linux-release        # configure, build, test (CTest), package (CPack) -> out/package/
+cmake --workflow windows-release      # same on Windows (Visual Studio) -> out/package/*.zip
+cmake --workflow macos-release        # configure, build, test on the Mac (Spanly.app, this Mac's architecture)
+cmake --workflow macos-universal      # Apple silicon + Intel, and package -> out/package/Spanly-mac.zip
 
 # or step by step, e.g. a debug build:
 cmake --preset linux-debug && cmake --build --preset linux-debug && ctest --preset linux-debug
 # more: <os>-asan (AddressSanitizer + UBSan), <os>-tsan (ThreadSanitizer), linux-tidy (clang,
-# for clang-tidy), macos-universal (Apple silicon + Intel), windows-debug
+# for clang-tidy), windows-debug
+
+cmake --install out/build/linux-release   # -> out/install/linux-release; --prefix to install elsewhere
+cmake --install out/build/windows --config Release
 
 cmake --workflow linux-fuzz           # libFuzzer on the parsers (fuzz/), 30 s each; macos-fuzz
                                       # needs Homebrew llvm
 cmake --workflow linux-bench          # the benchmarks (bench/), then measure:
-build/linux-bench/spanly_benchmarks   #   bytes per second for framing, encryption, parsing
-scripts/build-mac.sh                  # universal Spanly.app -> dist/ (signed; see the script)
+out/build/linux-bench/spanly_benchmarks   # bytes per second for framing, encryption, parsing
 scripts/install-linux.sh              # after linux-release: install for this user and start
 python3 scripts/make-icons.py         # regenerate the icon from assets/icon-source.jpeg
 ```
+
+Everything the build makes is in `out/`: the build folders in `out/build/<preset>`, what
+`cmake --install` installs in `out/install/<preset>` (unless `--prefix` says where), CPack's
+downloads in `out/package`, and vcpkg in `out/vcpkg`. What gets installed is what the downloads
+contain (`cmake/Packaging.cmake`):
+
+- **Mac**: `Spanly.app` (`packaging/macos/Info.plist.in`, with the microphone driver from
+  `src/driver` in its Resources). Installing signs it (`cmake/MacSign.cmake`) with
+  `$SPANLY_SIGN_IDENTITY` if set, else a self-signed "Spanly Local Signing" identity from your
+  keychain (Screen Recording and Accessibility then stay granted from one install to the next),
+  else ad-hoc.
+- **Linux**: the program, menu entry, icon, udev rule and docs, as the `.deb` lays them out under
+  `/usr`. udev only reads rules from `/usr/lib/udev/rules.d` and `/etc/udev/rules.d`, so with
+  another prefix USB needs the rule put there (`install-linux.sh` does that for you).
+- **Windows**: `spanly.exe`, `README.md` and `LICENSE`, as in the `.zip`.
 
 Linux needs `libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev libgtk-3-dev`. The tests
 (`tests/`) use GoogleTest, and CTest runs each one on its own (`ctest --preset <preset> -R Crypto`
@@ -217,8 +244,8 @@ FILES=$(git ls-files 'src/*.[ch]pp' 'tests/*.[ch]pp' 'fuzz/*.[ch]pp' 'bench/*.[c
 clang-format -i $FILES                 # layout (.clang-format: Google)
 cpplint --quiet $FILES                 # the guide's other rules (CPPLINT.cfg)
 cmake --preset linux-tidy && cmake --build --preset linux-tidy
-clang-tidy -p build/linux-tidy $(git ls-files 'src/core/*.cpp' 'src/app/*.cpp' 'tests/*.cpp' 'bench/*.cpp')
-scripts/cppcheck.sh                    # Cppcheck (2.19, as on Ubuntu 26.04) on the same build
+clang-tidy -p out/build/linux-tidy $(git ls-files 'src/core/*.cpp' 'src/app/*.cpp' 'tests/*.cpp' 'bench/*.cpp')
+cmake --build --preset linux-tidy --target cppcheck   # Cppcheck (2.19, as on Ubuntu 26.04) on the same build
 ```
 
 - **clang-tidy** (`.clang-tidy`): Google's checks and naming rules, the Clang static analyzer,
@@ -234,7 +261,7 @@ scripts/cppcheck.sh                    # Cppcheck (2.19, as on Ubuntu 26.04) on 
 
   ```sh
   cmake --preset linux-asan && cmake --build --preset linux-asan
-  ASAN_OPTIONS=detect_leaks=1 LSAN_OPTIONS=suppressions=tools/lsan.supp build/linux-asan/spanly
+  ASAN_OPTIONS=detect_leaks=1 LSAN_OPTIONS=suppressions=tools/lsan.supp out/build/linux-asan/spanly
   ```
 
   Leaks are reported when it quits. `tools/lsan.supp` only lists one-time allocations inside

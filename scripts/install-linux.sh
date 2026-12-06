@@ -47,7 +47,7 @@ if [[ "${1:-}" == "--uninstall" ]]; then
     exit 0
 fi
 
-BIN="${1:-$(find_file "$HERE/spanly" "$HERE/../build/linux-release/spanly")}"
+BIN="${1:-$(find_file "$HERE/spanly" "$HERE/../out/build/linux-release/spanly")}"
 DESKTOP="$(find_file "$HERE/spanly.desktop" "$HERE/../packaging/linux/spanly.desktop")"
 ICON="$(find_file "$HERE/spanly.png" "$HERE/../assets/linux-icon-256.png")"
 RULES="$(find_file "$HERE/70-spanly.rules" "$HERE/../packaging/linux/70-spanly.rules")"

@@ -2,7 +2,7 @@
 # the program, to run without installing. NSIS comes with GitHub's Windows images; elsewhere install
 # it (https://nsis.sourceforge.io) or put makensis on PATH.
 #
-# Usage: scripts\windows\make-setup.ps1 -Payload payload -Msi dist\spanly-windows-x86_64.msi -OutDir dist
+# Usage: scripts\windows\make-setup.ps1 -Payload payload -Msi out\package\spanly-windows-x86_64.msi -OutDir out\package
 param(
   [Parameter(Mandatory)][string]$Payload,
   [Parameter(Mandatory)][string]$Msi,

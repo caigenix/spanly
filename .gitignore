@@ -2,7 +2,5 @@
 .vscode/
 *.p12
 *.p8
-/build
-/build-*
+/out
 /target
-/dist

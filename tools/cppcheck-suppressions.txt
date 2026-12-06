@@ -1,5 +1,6 @@
-# Cppcheck suppressions (scripts/cppcheck.sh). Each says why; a finding in Spanly's own logic is
-# fixed instead. Inline ones (// cppcheck-suppress id ; reason) sit next to the code.
+# Cppcheck suppressions (the cppcheck target: cmake/Checks.cmake). Each says why; a finding in
+# Spanly's own logic is fixed instead. Inline ones (// cppcheck-suppress id ; reason) sit next to
+# the code.
 
 # GLib/GTK's type macros (G_OBJECT, GTK_WINDOW, G_VARIANT_TYPE, GINT_TO_POINTER, ...) expand to
 # C-style casts inside the library's headers. Spanly's own casts are C++ casts (clang-tidy's

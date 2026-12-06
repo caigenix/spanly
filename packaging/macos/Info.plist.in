@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Spanly.app's Info.plist (CMakeLists.txt). CMake fills in the executable's name, the version
+     (MAJOR.MINOR.PATCH of the git tag: cmake/Version.cmake) and the oldest macOS it runs on. -->
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>com.caigenix.spanly</string>
+    <key>CFBundleName</key><string>Spanly</string>
+    <key>CFBundleDisplayName</key><string>Spanly</string>
+    <key>CFBundleExecutable</key><string>@MACOSX_BUNDLE_EXECUTABLE_NAME@</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>@SPANLY_VERSION_NUMBER@</string>
+    <key>CFBundleVersion</key><string>@SPANLY_VERSION_NUMBER@</string>
+    <key>LSUIElement</key><true/>
+    <key>LSMinimumSystemVersion</key><string>@CMAKE_OSX_DEPLOYMENT_TARGET@</string>
+    <key>NSHumanReadableCopyright</key><string>Spanly</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Spanly lets your paired Android devices connect over Wi-Fi when "Allow Wi-Fi Connection" is on.</string>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>With Sound set to Automatic, Spanly plays the sound of the apps on your Android device's screen there instead of on this Mac.</string>
+    <key>CFBundleURLTypes</key>
+    <array><dict>
+        <key>CFBundleURLName</key><string>com.caigenix.spanly</string>
+        <key>CFBundleURLSchemes</key><array><string>spanly</string></array>
+    </dict></array>
+    <key>NSBonjourServices</key>
+    <array><string>_spanly._tcp</string></array>
+</dict>
+</plist>
