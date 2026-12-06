@@ -63,8 +63,8 @@ template <class T>
 bool Get(AudioObjectID object, AudioObjectPropertySelector selector, T* out) {
   auto a = Global(selector);
   UInt32 size = sizeof(T);
-  return AudioObjectGetPropertyData(object, &a, 0, nullptr, &size, out) ==
-             noErr &&
+  return AudioObjectGetPropertyData(object, &a, 0, nullptr, &size,
+                                    static_cast<void*>(out)) == noErr &&
          size == sizeof(T);
 }
 
@@ -136,11 +136,11 @@ std::string DefaultOutputUid() {
 }
 
 /// An NSArray of NSNumbers (toll-free bridged), owned.
-CFArrayRef Numbers(const std::vector<AudioObjectID>& ids) {
+CFArrayRef CreateNumbers(const std::vector<AudioObjectID>& ids) {
   CFMutableArrayRef array =
       CFArrayCreateMutable(nullptr, 0, &kCFTypeArrayCallBacks);
   for (AudioObjectID id : ids) {
-    SInt32 v = static_cast<SInt32>(id);
+    auto v = static_cast<SInt32>(id);
     CFNumberRef n = CFNumberCreate(nullptr, kCFNumberSInt32Type, &v);
     CFArrayAppendValue(array, n);
     CFRelease(n);
@@ -148,7 +148,7 @@ CFArrayRef Numbers(const std::vector<AudioObjectID>& ids) {
   return array;
 }
 
-CFMutableDictionaryRef Dictionary(
+CFMutableDictionaryRef CreateDictionary(
     std::initializer_list<std::pair<const char*, CFTypeRef>> entries) {
   CFMutableDictionaryRef d =
       CFDictionaryCreateMutable(nullptr, 0, &kCFTypeDictionaryKeyCallBacks,
@@ -162,7 +162,7 @@ CFMutableDictionaryRef Dictionary(
   return d;
 }
 
-CFStringRef CfString(const std::string& s) {
+CFStringRef CreateString(const std::string& s) {
   return CFStringCreateWithCString(nullptr, s.c_str(), kCFStringEncodingUTF8);
 }
 
@@ -230,13 +230,13 @@ class MacAppSound : public AppSound {
 
   /// A stereo tap of these processes that mutes them while it is read.
   static Ref Description(const std::vector<AudioObjectID>& processes) {
-    CFArrayRef numbers = Numbers(processes);
+    CFArrayRef numbers = CreateNumbers(processes);
     Ref d(Send(Send(Cls("CATapDescription"), "alloc"),
                "initStereoMixdownOfProcesses:", Ns(numbers)));
     CFRelease(numbers);
     if (!d.get()) return d;
     Send<void>(d.get(), "setName:", NsString("Spanly"));
-    Send<void>(d.get(), "setPrivate:", static_cast<BOOL>(YES));
+    Send<void>(d.get(), "setPrivate:", YES);
     Send<void>(d.get(), "setMuteBehavior:", kMutedWhenTapped);
     return d;
   }
@@ -289,17 +289,18 @@ class MacAppSound : public AppSound {
     CFStringRef device_uid = CFUUIDCreateString(nullptr, uuid);
     CFRelease(uuid);
     CFDictionaryRef tap =
-        Dictionary({{kAudioSubTapUIDKey, tap_uid},
-                    {kAudioSubTapDriftCompensationKey, kCFBooleanTrue}});
+        CreateDictionary({{kAudioSubTapUIDKey, tap_uid},
+                          {kAudioSubTapDriftCompensationKey, kCFBooleanTrue}});
     CFArrayRef taps =
         CFArrayCreate(nullptr, reinterpret_cast<const void**>(&tap), 1,
                       &kCFTypeArrayCallBacks);
-    CFStringRef output_uid = CfString(output);
-    CFDictionaryRef sub = Dictionary({{kAudioSubDeviceUIDKey, output_uid}});
+    CFStringRef output_uid = CreateString(output);
+    CFDictionaryRef sub =
+        CreateDictionary({{kAudioSubDeviceUIDKey, output_uid}});
     CFArrayRef subs =
         CFArrayCreate(nullptr, reinterpret_cast<const void**>(&sub),
                       output.empty() ? 0 : 1, &kCFTypeArrayCallBacks);
-    CFMutableDictionaryRef description = Dictionary({
+    CFMutableDictionaryRef description = CreateDictionary({
         {kAudioAggregateDeviceNameKey, CFSTR("Spanly App Sound")},
         {kAudioAggregateDeviceUIDKey, device_uid},
         {kAudioAggregateDeviceIsPrivateKey, kCFBooleanTrue},
@@ -314,10 +315,13 @@ class MacAppSound : public AppSound {
                            output_uid);
     }
     OSStatus s = AudioHardwareCreateAggregateDevice(description, &device_);
-    for (CFTypeRef o : std::initializer_list<CFTypeRef>{
-             description, subs, sub, output_uid, taps, tap, device_uid}) {
-      CFRelease(o);
-    }
+    CFRelease(description);
+    CFRelease(subs);
+    CFRelease(sub);
+    CFRelease(output_uid);
+    CFRelease(taps);
+    CFRelease(tap);
+    CFRelease(device_uid);
     if (s != noErr) {
       Log("could not take apps' sound (device error {})", s);
       device_ = kAudioObjectUnknown;
@@ -340,8 +344,9 @@ class MacAppSound : public AppSound {
     mac::Release(uuid);
     Obj d = description.get();
     auto a = Global(kAudioTapPropertyDescription);
-    if (!d || AudioObjectSetPropertyData(tap_, &a, 0, nullptr, sizeof d, &d) !=
-                  noErr) {
+    if (!d ||
+        AudioObjectSetPropertyData(tap_, &a, 0, nullptr, sizeof(Obj),
+                                   static_cast<const void*>(&d)) != noErr) {
       return false;
     }
     processes_ = processes;
