@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796321572300,
+  "lastUpdate": 1796575635606,
   "repoUrl": "https://github.com/caigenix/spanly",
   "entries": {
     "Spanly core": [
@@ -150,6 +150,156 @@ window.BENCHMARK_DATA = {
             "value": 794745.0216400677,
             "unit": "ns/iter",
             "extra": "iterations: 5\ncpu: 794625.6776765451 ns\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "blackb1rd.mov@gmail.com",
+            "name": "blackb1rd",
+            "username": "blackb1rd"
+          },
+          "committer": {
+            "email": "blackb1rd.mov@gmail.com",
+            "name": "blackb1rd",
+            "username": "blackb1rd"
+          },
+          "distinct": true,
+          "id": "f0abc9a39f92428bcd286787a963df398924adae",
+          "message": "Say device, not tablet, in the rest of the log and windows\n\nPhones and Android hosts run Spanly too. The log lines, the hint in the\nwindow showing the device's screen, the Linux tray's tooltips and the\nWindows microphone dialog now say device. Internal names and the\nspanly://show-tablet and hide-tablet links stay as they are.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-06T23:44:49+07:00",
+          "tree_id": "78b0954680d10c5de6776eb1e3e22d5765248e08",
+          "url": "https://github.com/caigenix/spanly/commit/f0abc9a39f92428bcd286787a963df398924adae"
+        },
+        "date": 1796575635126,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "EncodeMessage/1920",
+            "value": 53.58160407622819,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 53.566710072822445 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/83000",
+            "value": 1682.617463207999,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 1682.4618577901201 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/1048576",
+            "value": 36129.202068537204,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 36125.61346094474 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1920",
+            "value": 689.4385230075306,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 689.3905392844589 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/83000",
+            "value": 35589.354665314706,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 35584.83280933062 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1048576",
+            "value": 659008.2972719215,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 658975.431796802 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1920",
+            "value": 6153.157723893544,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 6152.270311990068 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/83000",
+            "value": 254480.36549705343,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 254468.43603801093 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1048576",
+            "value": 3227650.898617892,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3227449.6543778833 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1920",
+            "value": 5840.579306439033,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5840.240614092827 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/83000",
+            "value": 242489.3795847833,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 242476.7134948087 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1048576",
+            "value": 3078066.8722467264,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3077779.991189416 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1920",
+            "value": 6271.053490040651,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 6270.742006100843 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/83000",
+            "value": 256780.71323801478,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 256775.28786212095 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1048576",
+            "value": 3274601.2757013747,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3274335.878504686 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/83000",
+            "value": 286007.32011445856,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 285994.87530662504 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/1048576",
+            "value": 3670279.539267145,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3670085.2774869255 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/83000",
+            "value": 51957.81834398121,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 51956.156013081745 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/1048576",
+            "value": 657282.2427637157,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 657249.9775910437 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/83000",
+            "value": 55277.760883273404,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 55275.810094637694 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/1048576",
+            "value": 715308.7334024587,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 715291.3080912951 ns\nthreads: 1"
           }
         ]
       }
