@@ -69,6 +69,8 @@ bool Supports(Feature f) {
       return desktop::GtkReady() && desktop::HasElement("gtksink");
     case Feature::kTray:
       return desktop::SessionBus() != nullptr;
+    case Feature::kAppSound:
+      return false;  // not yet
   }
   return false;
 }
@@ -98,7 +100,7 @@ int RunApp(const std::function<void()>& start) {
     g_set_application_name("Spanly");
     gtk_window_set_default_icon_name("spanly");
   } else {
-    Log("no display: running without dialogs or the tablet window");
+    Log("no display: running without dialogs or the device window");
   }
   g_loop = g_main_loop_new(nullptr, FALSE);
   RunOnMain(start);

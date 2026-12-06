@@ -52,7 +52,9 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>LSMinimumSystemVersion</key><string>$MIN_MACOS</string>
     <key>NSHumanReadableCopyright</key><string>Spanly</string>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>Spanly lets your paired tablet connect over Wi-Fi when "Allow Wi-Fi Connection" is on.</string>
+    <string>Spanly lets your paired Android devices connect over Wi-Fi when "Allow Wi-Fi Connection" is on.</string>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>With Sound set to Automatic, Spanly plays the sound of the apps on your Android device's screen there instead of on this Mac.</string>
     <key>CFBundleURLTypes</key>
     <array><dict>
         <key>CFBundleURLName</key><string>com.caigenix.spanly</string>

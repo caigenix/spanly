@@ -75,6 +75,7 @@ include(cmake/Checks.cmake) # sanitizers and fuzzing
 # The app: the shared session logic (src/app) on top of a platform backend.
 if(APPLE)
   add_library(spanly_platform STATIC
+    src/platform/mac/app_sound.cpp
     src/platform/mac/audio.cpp
     src/platform/mac/capture.cpp
     src/platform/mac/display.cpp

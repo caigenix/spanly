@@ -82,6 +82,7 @@ Bytes Settings::computer_id() {
 Sound Settings::sound() const {
   auto s = SharedStore().String("sound");
   if (s == "tablet") return Sound::kTablet;
+  if (s == "auto") return Sound::kAuto;
   if (s == "both") return Sound::kBoth;
   if (s == "mac") return Sound::kMac;
   return SharedStore().Boolean("audio").value_or(false)
@@ -91,6 +92,7 @@ Sound Settings::sound() const {
 void Settings::set_sound(Sound s) {
   SharedStore().Set("sound", std::string(s == Sound::kTablet ? "tablet"
                                          : s == Sound::kBoth ? "both"
+                                         : s == Sound::kAuto ? "auto"
                                                              : "mac"));
 }
 

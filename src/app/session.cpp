@@ -30,15 +30,11 @@ TabletSession::TabletSession(std::string id, Controller& controller)
       ScheduleRestart();
     }
   };
-  capture_->on_audio = [this](const Bytes& pcm) {
-    auto l = link();
-    if (!l->Connected()) return;
-    if (c_.Opts().stats) stats_.Audio(pcm);
-    l->Send(Msg::kAudio, pcm);
-  };
+  capture_->on_audio = [this](const Bytes& pcm) { SendAudio(pcm); };
 }
 
 TabletSession::~TabletSession() {
+  app_sound_.reset();  // waits for the sound it is still sending
   capture_->on_frame = nullptr;
   capture_->on_audio = nullptr;
   capture_->on_stop = nullptr;
@@ -94,7 +90,7 @@ std::string TabletSession::Name() const {
     if (auto t = c_.Usb()->Tablet()) return t->name;
   }
   if (last_hello_ && !last_hello_->name.empty()) return last_hello_->name;
-  return c_.settings().device_name().value_or("tablet");
+  return c_.settings().device_name().value_or("Android device");
 }
 
 uint32_t TabletSession::Serial() const {
@@ -198,16 +194,16 @@ void TabletSession::StartPipeline() {
   }
   display_id_ = id;
   size_ = {w, h};
-  // Only the first tablet plays the Mac's sound: two would echo.
-  bool audio =
-      c_.settings().sound() != Sound::kMac && c_.Primary().get() == this;
+  // Only the first device plays the computer's sound: two would echo.
+  bool audio = CapturesSound() && c_.Primary().get() == this;
   int fps = CurrentFps();
   std::weak_ptr<TabletSession> weak = weak_from_this();
   capture_->Start(
       id, w, h, fps, audio,
-      [weak, id, w, h, fps, mbps, size_changed, enc](const std::string& error) {
+      [weak, id, w, h, fps, mbps, size_changed, enc,
+       audio](const std::string& error) {
         platform::RunOnMain(
-            [weak, id, w, h, fps, mbps, size_changed, enc, error] {
+            [weak, id, w, h, fps, mbps, size_changed, enc, audio, error] {
               auto s = weak.lock();
               if (!s) return;
               if (!error.empty()) {
@@ -218,9 +214,10 @@ void TabletSession::StartPipeline() {
                 s->ScheduleRestart(3);
                 return;
               }
-              Log("capturing display {} at {}x{} @ {} fps{}, {}, {} Mbit/s", id,
-                  w, h, fps, s->c_.OnBattery() ? " (on battery)" : "",
-                  enc->codec() == Codec::kHevc ? "hevc" : "h264", mbps);
+              Log("capturing display {} at {}x{} @ {} fps{}, {}, {} Mbit/s{}",
+                  id, w, h, fps, s->c_.OnBattery() ? " (on battery)" : "",
+                  enc->codec() == Codec::kHevc ? "hevc" : "h264", mbps,
+                  audio ? ", with the computer's sound" : "");
               if (s->link()->Connected()) {
                 s->flow_.SetMaxInFlight(s->OnWifi() ? 6 : 3);
                 // Streaming again (e.g. after "Resume Sharing"): the tablet
@@ -259,6 +256,58 @@ void TabletSession::RestartCapture() {
   if (!encoder()) return;
   size_ = {0, 0};  // re-send SIZE and a keyframe once capture restarts
   ScheduleRestart(0.1);
+}
+
+/// "Automatic" takes each app's sound instead (FollowApps), except when
+/// mirroring: the picture is on both screens, and so is the sound.
+bool TabletSession::CapturesSound() const {
+  switch (c_.settings().sound()) {
+    case Sound::kMac:
+      return false;
+    case Sound::kBoth:
+    case Sound::kTablet:
+      return true;
+    case Sound::kAuto:
+      return Mirroring() || !platform::Supports(platform::Feature::kAppSound);
+  }
+  return false;
+}
+
+void TabletSession::SendAudio(const Bytes& pcm) {
+  auto l = link();
+  if (!l->Connected()) return;
+  if (c_.Opts().stats) stats_.Audio(pcm);
+  l->Send(Msg::kAudio, pcm);
+}
+
+void TabletSession::FollowApps(
+    const std::optional<std::vector<platform::App>>& apps) {
+  if (!apps) {
+    if (app_sound_) Log("{} no longer plays apps' sound", Name());
+    app_sound_.reset();
+    app_names_.clear();
+    return;
+  }
+  if (!app_sound_) {
+    app_sound_ = platform::AppSound::Create();
+    if (!app_sound_) return;
+    app_sound_->on_audio = [this](const Bytes& pcm) { SendAudio(pcm); };
+  }
+  std::vector<int> pids;
+  std::vector<std::string> names;
+  for (const auto& app : *apps) {
+    pids.push_back(app.pid);
+    names.push_back(app.name);
+  }
+  std::ranges::sort(names);
+  if (names != app_names_) {
+    std::string list;
+    for (const auto& n : names) list += (list.empty() ? "" : ", ") + n;
+    Log("{} plays the sound of {}", Name(),
+        list.empty() ? "no app (its display has no windows)" : list);
+    app_names_ = std::move(names);
+  }
+  app_sound_->SetApps(pids);
 }
 
 /// The tablet moved to another link (e.g. the cable came out): new bitrate, and

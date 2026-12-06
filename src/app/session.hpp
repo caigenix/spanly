@@ -10,6 +10,7 @@
 #include <atomic>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -62,6 +63,10 @@ class TabletSession : public std::enable_shared_from_this<TabletSession> {
   /// Restart capture with the current settings (e.g. sound on/off), keeping the
   /// display.
   void RestartCapture();
+  /// "Automatic" sound: play these apps' sound here (those with their frontmost
+  /// window on this device's display) instead of on the computer; nullopt
+  /// gives all sound back to the computer.
+  void FollowApps(const std::optional<std::vector<platform::App>>& apps);
   void ScheduleRestart(double delay = 1);
   void ScheduleTeardown();
   /// Stop streaming and remove the display; `done` runs on the main thread.
@@ -81,6 +86,9 @@ class TabletSession : public std::enable_shared_from_this<TabletSession> {
 
  private:
   void StartPipeline();
+  /// Capture the computer's whole sound with the screen (not "Automatic").
+  bool CapturesSound() const;
+  void SendAudio(const Bytes& pcm);
   void FollowLink();
   void StartStream();
   void SendSize() const;
@@ -101,6 +109,8 @@ class TabletSession : public std::enable_shared_from_this<TabletSession> {
   const std::string id_;
   Controller& c_;
   std::unique_ptr<platform::Capture> capture_;
+  std::unique_ptr<platform::AppSound> app_sound_;
+  std::vector<std::string> app_names_;  // whose sound plays here, for the log
   std::unique_ptr<platform::VirtualDisplay> virtual_;
   FlowControl flow_;
   Stats stats_;

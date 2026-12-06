@@ -26,6 +26,7 @@
 #include <string>
 #include <thread>
 #include <utility>
+#include <vector>
 
 #include "core/log.hpp"
 #include "platform/platform.hpp"
@@ -313,7 +314,7 @@ void MuteSpeakers() {
   if (!volume || FAILED(volume->GetMute(&muted)) || muted) return;
   store.Set(kMutedKey, true);
   (void)volume->SetMute(TRUE, nullptr);
-  Log("speakers muted: sound plays on the tablet only");
+  Log("speakers muted: sound plays on the device only");
 }
 
 void RestoreSpeakers() {
@@ -345,7 +346,7 @@ bool MicrophoneInstalled() {
 
 void InstallMicrophone() {
   if (Ask("Install a virtual microphone",
-          "Windows needs a virtual audio cable to use the tablet as a "
+          "Windows needs a virtual audio cable to use your device as a "
           "microphone. Install the free VB-Audio "
           "Virtual Cable, then choose “CABLE Output” as the microphone in your "
           "apps.",
@@ -354,5 +355,9 @@ void InstallMicrophone() {
                   nullptr, SW_SHOWNORMAL);
   }
 }
+
+// "Automatic" sound isn't available here yet (Supports(Feature::kAppSound)).
+std::vector<App> AppsOnDisplay(DisplayId) { return {}; }
+std::unique_ptr<AppSound> AppSound::Create() { return nullptr; }
 
 }  // namespace spanly::platform

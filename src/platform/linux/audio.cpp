@@ -19,6 +19,7 @@
 #include <memory>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "core/log.hpp"
 #include "platform/linux/desktop.hpp"
@@ -67,7 +68,7 @@ void MuteSpeakers() {
   if (SpeakersMuted().value_or(true)) return;
   store.Set(kMutedKey, true);
   SetSpeakersMuted(true);
-  Log("speakers muted: sound plays on the tablet only");
+  Log("speakers muted: sound plays on the device only");
 }
 
 void RestoreSpeakers() {
@@ -90,7 +91,7 @@ class Loopback {
     if (program.empty()) return nullptr;
     std::string capture = std::format(
         "media.class=Audio/Sink node.name={} node.description=\"Spanly "
-        "Microphone (playback from the tablet)\" audio.position=[MONO] "
+        "Microphone (playback from the device)\" audio.position=[MONO] "
         "priority.session=1 priority.driver=1",
         kMicrophoneSink);
     std::string playback = std::format(
@@ -221,5 +222,9 @@ void InstallMicrophone() {
   Log("Spanly Microphone needs PipeWire's pw-loopback (package pipewire-bin or "
       "pipewire-utils)");
 }
+
+// "Automatic" sound isn't available here yet (Supports(Feature::kAppSound)).
+std::vector<App> AppsOnDisplay(DisplayId) { return {}; }
+std::unique_ptr<AppSound> AppSound::Create() { return nullptr; }
 
 }  // namespace spanly::platform

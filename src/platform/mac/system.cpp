@@ -13,6 +13,7 @@
 #include <utility>
 
 #include "core/env.hpp"
+#include "platform/mac/app_sound.hpp"
 #include "platform/mac/objc.hpp"
 #include "platform/platform.hpp"
 
@@ -24,7 +25,9 @@ using mac::Obj;
 using mac::Pool;
 using mac::Send;
 
-bool Supports(Feature) { return true; }
+bool Supports(Feature f) {
+  return f != Feature::kAppSound || AppSoundAvailable();
+}
 
 // MARK: Main thread
 

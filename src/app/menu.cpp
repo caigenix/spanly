@@ -46,6 +46,13 @@ Mode ModeOf(const std::string& value) {
   return value == "mirror" ? Mode::kMirror : Mode::kExtend;
 }
 
+/// The device a choice is about: the one that plays the sound and lends its
+/// microphone (the first connected), else the one chosen last.
+std::string DeviceName(const Controller& c) {
+  if (auto p = c.Primary()) return p->Name();
+  return c.settings().device_name().value_or("Android Device");
+}
+
 const std::vector<std::pair<std::string, std::string>>& Modes() {
   static const std::vector<std::pair<std::string, std::string>> kModes = {
       {"extend", "Extend (separate second screen)"},
@@ -96,11 +103,13 @@ void Menu::OnboardIfNeeded() {
        access = platform::AccessibilityAllowed();
   if (screen && access) return;
   std::string missing;
-  if (!screen)
-    missing += "• Screen Recording: to show your screen on the tablet\n";
+  if (!screen) {
+    missing +=
+        "• Screen Recording: to show your screen on your Android device\n";
+  }
   if (!access) {
     missing +=
-        "• Accessibility: to turn touches on the tablet into clicks and "
+        "• Accessibility: to turn touches on the device into clicks and "
         "scrolls\n";
   }
   platform::RunAfter(0.5, [missing, screen, access] {
@@ -140,12 +149,12 @@ std::vector<MenuItem> Menu::Build() {
                                     [](const auto& s) { return s->Paused(); });
   if (streams.empty() && !paused && !c_.ChosenSerial().empty()) {
     m.push_back(MenuItem::Label(
-        "Waiting for " + s.device_name().value_or("the tablet"), true));
+        "Waiting for " + s.device_name().value_or("your device"), true));
     m.push_back(
         MenuItem::Label("Connect it with USB; Spanly opens on it by itself"));
   } else if (streams.empty() && !paused) {
-    m.push_back(MenuItem::Label("No tablet chosen", true));
-    m.push_back(MenuItem::Label("Connect an Android tablet with USB"));
+    m.push_back(MenuItem::Label("No device chosen", true));
+    m.push_back(MenuItem::Label("Connect an Android tablet or phone with USB"));
   }
 
   // Permissions
@@ -164,14 +173,15 @@ std::vector<MenuItem> Menu::Build() {
       p && p->link()->Connected() &&
       platform::Supports(platform::Feature::kTabletWindow)) {
     m.push_back(MenuItem::Separator());
-    m.push_back(c_.Sharing()
-                    ? MenuItem::Item("Hide Tablet Screen",
-                                     [this] { c_.HideTabletScreen(); })
-                    : MenuItem::Item("Show Tablet Screen on Computer…",
-                                     [this] { c_.ShowTabletScreen(); }));
+    m.push_back(
+        c_.Sharing()
+            ? MenuItem::Item("Hide " + p->Name() + "’s Screen",
+                             [this] { c_.HideTabletScreen(); })
+            : MenuItem::Item("Show " + p->Name() + "’s Screen on Computer…",
+                             [this] { c_.ShowTabletScreen(); }));
   }
   m.push_back(MenuItem::Separator());
-  m.push_back(MenuItem::Submenu("Tablet", TabletItems()));
+  m.push_back(MenuItem::Submenu("Device", TabletItems()));
   m.push_back(MenuItem::Submenu("Mode", ModeItems()));
   std::string quality = s.quality() == Quality::kRetina     ? "retina"
                         : s.quality() == Quality::kStandard ? "standard"
@@ -203,33 +213,18 @@ std::vector<MenuItem> Menu::Build() {
       s.wifi()));
   if (s.wifi()) {
     m.push_back(MenuItem::Label(
-        "  Tablets plugged in once can then connect wirelessly"));
-    m.push_back(MenuItem::Item("  Forget Paired Tablets",
+        "  Devices plugged in once can then connect wirelessly"));
+    m.push_back(MenuItem::Item("  Forget Paired Devices",
                                [this] { c_.ForgetPairedTablets(); }));
   }
-  std::string sound = s.sound() == Sound::kTablet ? "tablet"
-                      : s.sound() == Sound::kBoth ? "both"
-                                                  : "mac";
+  std::string device = DeviceName(c_);
   if (platform::Supports(platform::Feature::kSound)) {
-    m.push_back(MenuItem::Submenu(
-        "Sound", Choices({{"mac", "Computer Only"},
-                          {"both", "Computer and Tablet"},
-                          {"tablet", "Tablet Only (mutes the computer)"}},
-                         sound, [this, sound](const std::string& v) {
-                           // Sound capture on/off.
-                           bool capture = (sound == "mac") != (v == "mac");
-                           c_.settings().set_sound(v == "tablet"
-                                                       ? Sound::kTablet
-                                                   : v == "both" ? Sound::kBoth
-                                                                 : Sound::kMac);
-                           c_.UpdateSpeakers();
-                           if (capture) c_.RestartCapture();
-                         })));
+    m.push_back(MenuItem::Submenu("Sound", SoundItems(device)));
   }
   if (!platform::Supports(platform::Feature::kMicrophone)) {
   } else if (platform::MicrophoneInstalled()) {
     m.push_back(MenuItem::Item(
-        "Use Tablet as Microphone",
+        "Use " + device + " as Microphone",
         [this] {
           c_.settings().set_tablet_microphone(
               !c_.settings().tablet_microphone());
@@ -263,7 +258,31 @@ std::vector<MenuItem> Menu::Build() {
   return m;
 }
 
-/// Each connected tablet's mode (it can also choose on the tablet), or with
+std::vector<MenuItem> Menu::SoundItems(const std::string& device) {
+  const auto& s = c_.settings();
+  std::string sound = s.sound() == Sound::kTablet ? "tablet"
+                      : s.sound() == Sound::kBoth ? "both"
+                      : s.sound() == Sound::kAuto ? "auto"
+                                                  : "mac";
+  std::vector<std::pair<std::string, std::string>> choices = {
+      {"mac", "Computer Only"},
+      {"both", "Computer and " + device},
+      {"tablet", device + " Only (mutes the computer)"}};
+  if (platform::Supports(platform::Feature::kAppSound))
+    choices.emplace_back("auto", "Automatic (where each app’s window is)");
+  return Choices(choices, sound, [this, sound](const std::string& v) {
+    if (v == sound) return;
+    c_.settings().set_sound(v == "tablet" ? Sound::kTablet
+                            : v == "both" ? Sound::kBoth
+                            : v == "auto" ? Sound::kAuto
+                                          : Sound::kMac);
+    c_.UpdateSpeakers();
+    c_.RouteAppSound();
+    c_.RestartCapture();  // with or without the computer's whole sound
+  });
+}
+
+/// Each connected device's mode (it can also choose on its own screen), or with
 /// none connected, the mode new tablets start in: the one chosen last.
 std::vector<MenuItem> Menu::ModeItems() {
   std::vector<std::shared_ptr<TabletSession>> tablets;

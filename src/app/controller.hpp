@@ -32,6 +32,7 @@ class Controller {
 
   const Options& Opts() const { return opts_; }
   Settings& settings() { return settings_; }
+  const Settings& settings() const { return settings_; }
   platform::Pointer& pointer() { return *pointer_; }
   const std::vector<std::shared_ptr<TabletSession>>& Sessions() const {
     return sessions_;
@@ -49,6 +50,8 @@ class Controller {
 
   void Remove(const std::shared_ptr<TabletSession>& s);
   void UpdateSpeakers();
+  /// "Automatic" sound: each app's sound where its frontmost window is.
+  void RouteAppSound();
   void UpdateMicrophone();
   void SetDisplayAwake(bool on);
 

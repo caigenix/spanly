@@ -3,29 +3,30 @@
 # Spanly
 
 Use an Android tablet or phone as a second display for your computer, over a USB cable or Wi-Fi,
-with touch. One C++ app for **macOS**, **Windows** and **Linux**; the tablet needs the **Spanly**
+with touch. One C++ app for **macOS**, **Windows** and **Linux**; the device needs the **Spanly**
 Android app.
 
-- **Real extended display**: a virtual display sized to the tablet (Retina on the Mac), or mirror
-  the main screen. Turn the tablet and the display turns with it, keeping its windows.
-- **Fast, wired**: hardware video encoding on the computer and hardware decoding on the tablet,
+- **Real extended display**: a virtual display sized to the device (Retina on the Mac), or mirror
+  the main screen. Turn the device and the display turns with it, keeping its windows.
+- **Fast, wired**: hardware video encoding on the computer and hardware decoding on the device,
   over raw USB (Android Open Accessory mode), with the bitrate adapting to the connection.
 - **Wi-Fi too**: plug in once to pair, then connect wirelessly (encrypted, AES-256-GCM). With the
-  cable in, the tablet keeps Wi-Fi ready and carries on over it the moment you unplug. No router?
-  Join the tablet's hotspot: Spanly finds it by itself.
+  cable in, the device keeps Wi-Fi ready and carries on over it the moment you unplug. No router?
+  Join the device's hotspot: Spanly finds it by itself.
 - **Touch like a tablet**: swipe to scroll with momentum, tap to click, hold-and-move to drag, hold
   or two-finger tap to right-click, pinch to zoom, pen with pressure.
-- **Two tablets at once**: one on USB and one on Wi-Fi (or both on Wi-Fi), each with its own display.
-- **Extend or mirror, per tablet**: choose in the computer's menu or on the tablet itself (its ⋮
-  button); each tablet remembers its own.
+- **Two devices at once**: one on USB and one on Wi-Fi (or both on Wi-Fi), each with its own display.
+- **Extend or mirror, per device**: choose in the computer's menu or on the device itself (its ⋮
+  button); each device remembers its own.
 - **Android to Android**: a phone or tablet can share its own screen with another one running
   Spanly ("Share this screen" in the app), over a USB-C cable or Wi-Fi, and be controlled from
   there. That is mirroring only: Android doesn't let an app give other apps a second screen.
-- **Several computers**: a tablet remembers every computer it was plugged into, shows which one it
+- **Several computers**: a device remembers every computer it was plugged into, shows which one it
   is connected to, lets you pick when more than one is around, and asks before another computer on
   the cable takes it over.
-- **Sound, microphone, and the other way round**: the computer's sound on the tablet (or the tablet
-  only), the tablet's microphone as a microphone on the computer, and the tablet's own screen in a
+- **Sound, microphone, and the other way round**: the computer's sound on the device (or the device
+  only, or **Automatic**: each app's sound where its window is), the device's microphone as a
+  microphone on the computer, and the device's own screen in a
   window on the computer, controlled with mouse and keyboard.
 - **One at a time**: starting Spanly again, or opening a `spanly://show-tablet` /
   `spanly://hide-tablet` link, goes to the copy already running.
@@ -35,9 +36,10 @@ Android app.
 | Extend (virtual display) | built in | [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) | GNOME 46+ / KDE Plasma 6 |
 | USB, Wi-Fi | ✓ | ✓ (USB: WinUSB driver, see below) | ✓ |
 | Menu | menu bar | tray icon | tray icon (KDE; GNOME with the AppIndicator extension) |
-| Sound on the tablet, Tablet Only | ✓ | ✓ | ✓ (PipeWire or PulseAudio) |
-| Tablet as microphone | Spanly Microphone (installed from the menu) | [VB-Audio Virtual Cable](https://vb-audio.com/Cable/) | Spanly Microphone (PipeWire, nothing to install) |
-| Tablet screen in a window | ✓ | ✓ | ✓ |
+| Sound on the device, Device Only | ✓ | ✓ | ✓ (PipeWire or PulseAudio) |
+| Automatic sound (each app's sound where its window is) | macOS 14.2+ | not yet | not yet |
+| Device as microphone | Spanly Microphone (installed from the menu) | [VB-Audio Virtual Cable](https://vb-audio.com/Cable/) | Spanly Microphone (PipeWire, nothing to install) |
+| Device's screen in a window | ✓ | ✓ | ✓ |
 | `spanly://` links | ✓ | ✓ | ✓ |
 
 ## Mac
@@ -45,37 +47,42 @@ Android app.
 Download `Spanly-mac.zip` from [Releases](../../releases), unzip it and move **Spanly** to
 Applications, or build and install it yourself with `scripts/install-mac.sh`
 (`--uninstall` removes it). Spanly lives in the menu bar and opens at login. On first launch it
-asks for **Screen Recording** (to show your screen on the tablet) and **Accessibility** (to turn
-touches into clicks). Then connect the tablet: the Mac asks whether to use it as a second screen,
-and the tablet whether to open Spanly for the USB accessory (tick **Always**).
+asks for **Screen Recording** (to show your screen on the device) and **Accessibility** (to turn
+touches into clicks). Then connect the device: the Mac asks whether to use it as a second screen,
+and the device whether to open Spanly for the USB accessory (tick **Always**). With Sound set to
+**Automatic**, macOS also asks once to let Spanly record other apps' sound (*System Audio Recording
+Only*); if that is turned off, every app's sound stays on the Mac.
+
+The menu says the device's own name where *device* is written below: the one connected (the first,
+with two), else the one chosen last.
 
 | Menu | |
 |---|---|
-| Show Tablet Screen on Computer | the tablet's own screen in a window (Esc = Back); controlling it needs **Spanly: control from computer** on in the tablet's Accessibility settings |
-| Tablet | which connected Android device to use (only that device is ever touched) |
-| Mode | extend or mirror, for each connected tablet (a tablet can also choose on its own screen); with none connected, the mode new tablets start in |
+| Show *device*'s Screen on Computer | the device's own screen in a window (Esc = Back); controlling it needs **Spanly: control from computer** on in the device's Accessibility settings |
+| Device | which connected Android device to use (only that device is ever touched) |
+| Mode | extend or mirror, for each connected device (a device can also choose on its own screen); with none connected, the mode new devices start in |
 | Resolution, Position | Automatic, Retina or Standard; where the display sits |
-| Allow Wi-Fi Connection | on by default; *Forget Paired Tablets* revokes every pairing |
-| Sound | Computer Only, Computer and Tablet, or Tablet Only (mutes the computer while connected) |
-| Use Tablet as Microphone | the tablet's mic as **Spanly Microphone** (*Install Spanly Microphone…* adds a small audio driver the first time) |
+| Allow Wi-Fi Connection | on by default; *Forget Paired Devices* revokes every pairing |
+| Sound | Computer Only, Computer and *device*, *device* Only (mutes the computer while connected), or Automatic: each app's sound plays where its frontmost window is, on the Mac or on the device (by app, not by tab: a browser's sound follows its front window; when mirroring, both play everything) |
+| Use *device* as Microphone | the device's mic as **Spanly Microphone** (*Install Spanly Microphone…* adds a small audio driver the first time) |
 | Return Pointer After Touch, Open at Login, Show Log, Quit | |
 
 The log is at `~/Library/Logs/Spanly.log`. `open spanly://show-tablet` and
 `open spanly://hide-tablet` work from Shortcuts. Tip: in System Settings → Desktop & Dock, set
 *Click wallpaper to reveal desktop* to *Only in Stage Manager*, or a tap on an empty part of the
-tablet hides your windows; turn off *Displays have separate Spaces* to let a window span both
+device's screen hides your windows; turn off *Displays have separate Spaces* to let a window span both
 screens.
 
 ## Windows (beta)
 
 1. **Install** with `spanly-windows-x86_64-setup.exe` from the releases page (or the `.msi` on
    its own, e.g. for `msiexec /i spanly-windows-x86_64.msi /qn`). It installs Spanly for all users
-   with a Start menu entry, and the USB driver the cable needs (Microsoft's WinUSB, for the tablet
+   with a Start menu entry, and the USB driver the cable needs (Microsoft's WinUSB, for the device
    in USB accessory mode). Uninstall from Settings › Apps; that removes the driver too. The `.zip`
    has just the program, to run without installing.
-2. **Connecting with the cable**: turn on **USB debugging** on the tablet (Settings › Developer
-   options): Windows only lets Spanly reach a tablet in its normal mode through that, to switch
-   it to accessory mode. The first USB session also pairs the tablet; Wi-Fi works after that.
+2. **Connecting with the cable**: turn on **USB debugging** on the device (Settings › Developer
+   options): Windows only lets Spanly reach a device in its normal mode through that, to switch
+   it to accessory mode. The first USB session also pairs the device; Wi-Fi works after that.
    Windows installs only signed drivers, so for unsigned releases the installer signs the driver
    package on the PC itself, as [Zadig](https://zadig.akeo.ie) does: a certificate made there
    ("Spanly USB driver (this PC only)") signs it and is trusted by that PC, and its private key
@@ -83,8 +90,8 @@ screens.
    `.zip`, use Zadig to install **WinUSB** for the "Spanly" device's interface 0.)
 3. **Extend** needs a virtual monitor: install the free, signed
    [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver). Spanly finds
-   it and sets it to the tablet's resolution. **Mirror** needs nothing extra.
-4. **Tablet as microphone** needs a virtual audio cable: install the free
+   it and sets it to the device's resolution. **Mirror** needs nothing extra.
+4. **Device as microphone** needs a virtual audio cable: install the free
    [VB-Audio Virtual Cable](https://vb-audio.com/Cable/) (the menu offers the link), then pick
    **CABLE Output** as the microphone in your apps.
 5. The settings are in the tray icon's menu (and `%APPDATA%\Spanly\settings`). Spanly registers
@@ -113,12 +120,12 @@ sudo apt install gstreamer1.0-pipewire gstreamer1.0-plugins-good gstreamer1.0-pl
 ./install-linux.sh
 ```
 
-The desktop asks once to allow the screen and input; Spanly remembers the answer. The video is HEVC when the tablet can decode it and the computer can
+The desktop asks once to allow the screen and input; Spanly remembers the answer. The video is HEVC when the device can decode it and the computer can
 encode it in hardware (VA-API or NVENC), else H.264 (VA-API, NVENC, x264, OpenH264, in that order):
 without a hardware encoder it still streams, using about one CPU core for 1080p at 60 fps.
 With VA-API the frames never leave the GPU; with NVENC the GPU also does the colour conversion. The menu is a tray icon (StatusNotifierItem): built into KDE Plasma, and on GNOME
 shown by the AppIndicator extension (on by default in Ubuntu). The computer's sound comes from the
-output's monitor, so **Tablet Only** can mute the speakers and still stream; **Use Tablet as
+output's monitor, so ***device* Only** can mute the speakers and still stream; **Use *device* as
 Microphone** adds a *Spanly Microphone* input while it's on (PipeWire's `pw-loopback`). Settings are
 in `~/.config/spanly/settings`, the log in `~/.local/state/spanly/spanly.log`.
 
@@ -129,7 +136,7 @@ rate, latency and bitrate, `--standard` / `--hidpi`, `--position left`, `--bitra
 `--no-usb`. `spanly spanly://show-tablet` (or `hide-tablet`) passes the link to the
 running copy. On Linux, `SPANLY_TEST_PATTERN=1 spanly --stats` streams a moving test card instead of
 the screen, to measure latency and bandwidth with every frame changing. `SPANLY_COMPUTER_NAME=...` makes
-this computer introduce itself to tablets under another name, e.g. to try a tablet with two computers.
+this computer introduce itself to devices under another name, e.g. to try a device with two computers.
 
 ## How it works
 
@@ -142,10 +149,10 @@ mouse, scroll, keys ◀── touch / pen / zoom ───┘          └─ ge
 | Folder | |
 |---|---|
 | `src/core` | the protocol ([PROTOCOL.md](PROTOCOL.md)), Wi-Fi crypto (mbedTLS), flow control, USB accessory (libusb) and Wi-Fi links, the beacon |
-| `src/app` | one session per tablet (display, capture, encoder, adaptive bitrate), the controller matching connections to tablets, the menu, settings |
-| `src/platform/mac` | CGVirtualDisplay, ScreenCaptureKit, VideoToolbox, CGEvent, AppKit menu bar, CoreAudio: Apple's APIs from C++ through the Objective-C runtime |
-| `src/platform/windows` | DXGI Desktop Duplication, Media Foundation H.264 (encoding, and decoding for the tablet window), SendInput, WASAPI sound, tray icon |
-| `src/platform/linux` | xdg-desktop-portal (screen, virtual monitor, input) over D-Bus, GStreamer/PipeWire, PulseAudio/PipeWire sound, the tray (StatusNotifierItem over D-Bus), GTK dialogs and tablet window |
+| `src/app` | one session per device (display, capture, encoder, adaptive bitrate), the controller matching connections to devices, the menu, settings, Automatic sound's routing |
+| `src/platform/mac` | CGVirtualDisplay, ScreenCaptureKit, VideoToolbox, CGEvent, AppKit menu bar, CoreAudio (and its process taps for Automatic sound): Apple's APIs from C++ through the Objective-C runtime |
+| `src/platform/windows` | DXGI Desktop Duplication, Media Foundation H.264 (encoding, and decoding for the device's screen window), SendInput, WASAPI sound, tray icon |
+| `src/platform/linux` | xdg-desktop-portal (screen, virtual monitor, input) over D-Bus, GStreamer/PipeWire, PulseAudio/PipeWire sound, the tray (StatusNotifierItem over D-Bus), GTK dialogs and the device's screen window |
 | `src/driver` | the Mac's "Spanly Microphone" audio driver (an AudioServerPlugIn loopback device) |
 
 ## Build

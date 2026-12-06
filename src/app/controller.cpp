@@ -54,6 +54,7 @@ void Controller::Start() {
   });
   Every(1, [this] {
     for (auto& s : sessions_) s->AdaptBitrate();
+    RouteAppSound();
   });
   if (opts_.stats) {
     Every(5, [this] {
@@ -77,7 +78,7 @@ void Controller::Start() {
   });
   on_battery_ = platform::OnBattery();
   Every(5, [this] { CheckPower(); });
-  Log("waiting for tablets (USB{}); a virtual display appears when one "
+  Log("waiting for devices (USB{}); a virtual display appears when one "
       "connects",
       settings_.wifi() ? ", Wi-Fi" : "");
 }
@@ -331,7 +332,7 @@ void Controller::SetWifi(bool enabled) {
   if (enabled) {
     // For tablets Bonjour doesn't reach (e.g. on the tablet's hotspot)
     beacon_->Start();
-    Log("accepting paired tablets over Wi-Fi on port {}",
+    Log("accepting paired devices over Wi-Fi on port {}",
         TcpListener::kWifiPort);
   } else {
     beacon_->Stop();
@@ -350,8 +351,8 @@ void Controller::ForgetPairedTablets() {
 void Controller::SetDisplayAwake(bool on) {
   if (on == display_on_) return;
   display_on_ = on;
-  Log("{}", on ? "display awake -> waking tablets"
-               : "display asleep -> sleeping tablets");
+  Log("{}", on ? "display awake -> waking devices"
+               : "display asleep -> sleeping devices");
   for (auto& s : sessions_) s->SetDisplayAwake(on);
 }
 
@@ -363,6 +364,19 @@ void Controller::UpdateSpeakers() {
     platform::MuteSpeakers();
   } else {
     platform::RestoreSpeakers();
+  }
+}
+
+void Controller::RouteAppSound() {
+  bool on = settings_.sound() == Sound::kAuto &&
+            platform::Supports(platform::Feature::kAppSound);
+  for (auto& s : sessions_) {
+    auto display = s->VirtualDisplayId();
+    if (on && display && s->Streaming() && !s->Mirroring()) {
+      s->FollowApps(platform::AppsOnDisplay(*display));
+    } else {
+      s->FollowApps(std::nullopt);
+    }
   }
 }
 

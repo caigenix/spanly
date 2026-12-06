@@ -26,7 +26,8 @@ namespace spanly::platform {
 
 namespace fs = std::filesystem;
 
-bool Supports(Feature) { return true; }
+// kAppSound: not yet (it needs taking one app's sound off the speakers).
+bool Supports(Feature f) { return f != Feature::kAppSound; }
 
 namespace win {
 

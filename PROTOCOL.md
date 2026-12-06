@@ -106,8 +106,10 @@ are positive when the fingers move right/down.
 
 The tablet ID in HELLO tells the computer which tablet a connection belongs to. Each tablet gets its
 own virtual display, capture and encoder; a tablet that moves from USB to Wi-Fi keeps its display.
-The computer's sound, the microphone and "Show Tablet Screen" go to the first tablet connected. A
-HELLO without an ID (older apps) counts as one shared tablet.
+The computer's sound, the microphone and "Show …'s Screen on Computer" go to the first tablet
+connected; with Sound set to Automatic, each tablet gets the sound of the apps whose frontmost window
+is on its display instead (still AUDIO). A HELLO without an ID (older apps) counts as one shared
+tablet.
 
 ## Rotation
 

@@ -15,7 +15,9 @@ namespace spanly {
 
 enum class Mode { kExtend, kMirror };
 enum class Quality { kAuto, kRetina, kStandard };
-enum class Sound { kMac, kBoth, kTablet };
+/// kAuto: each app's sound where its frontmost window is (on the computer, or
+/// on the device whose display it is on).
+enum class Sound { kMac, kBoth, kTablet, kAuto };
 
 class Settings {
  public:

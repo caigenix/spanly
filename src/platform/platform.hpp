@@ -34,7 +34,8 @@ struct Rect {
 };
 
 /// What this platform can do beyond streaming (the menu leaves out the rest).
-enum class Feature { kSound, kMicrophone, kTabletWindow, kTray };
+/// kAppSound: "Automatic" sound, each app's sound where its window is.
+enum class Feature { kSound, kMicrophone, kTabletWindow, kTray, kAppSound };
 bool Supports(Feature f);
 
 // MARK: Main thread
@@ -181,6 +182,29 @@ class PcmPlayer {
                                            const std::string& device_uid = {});
   virtual ~PcmPlayer() = default;
   virtual void Play(const Bytes& pcm) = 0;
+};
+
+/// An app with its frontmost window on a display.
+struct App {
+  int pid = 0;
+  std::string name;
+};
+/// "Automatic" sound: the apps whose frontmost window is on `display`.
+std::vector<App> AppsOnDisplay(DisplayId display);
+
+/// The sound of some apps, taken off the computer's speakers to be played on a
+/// device instead (macOS 14.2+: a Core Audio tap that mutes them while it
+/// reads). Null where unsupported (Supports(Feature::kAppSound)).
+class AppSound {
+ public:
+  static std::unique_ptr<AppSound> Create();
+  virtual ~AppSound() = default;
+  // 48 kHz 16-bit stereo PCM, on a thread of its own.
+  std::function<void(const Bytes&)> on_audio;
+  /// Take the sound of these apps (by process ID, with their helper processes,
+  /// e.g. a browser's audio service); none: everything plays on the computer
+  /// again.
+  virtual void SetApps(const std::vector<int>& pids) = 0;
 };
 
 /// The "Spanly Microphone" virtual device (an audio driver installed once, with
