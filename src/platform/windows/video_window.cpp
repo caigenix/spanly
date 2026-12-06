@@ -39,7 +39,7 @@ constexpr UINT kBack = 1, kHome = 2, kRecents = 3;
 constexpr double kWheelStep = 40;
 constexpr const char* kControlHint =
     " — to control it from here, turn on “Spanly: control from computer” in "
-    "the tablet's Settings › Accessibility";
+    "the device's Settings › Accessibility";
 
 // Virtual keys that map to Android key codes.
 constexpr std::pair<WPARAM, uint16_t> kKeys[] = {
@@ -161,7 +161,7 @@ class WinVideoWindow : public VideoWindow {
         if (!decoder && !failed) {
           decoder = std::make_unique<win::H264Decoder>();
           if (!decoder->Open()) {
-            Log("tablet window: no H.264 decoder (Media Foundation)");
+            Log("device window: no H.264 decoder (Media Foundation)");
             decoder.reset();
             failed = true;
           }

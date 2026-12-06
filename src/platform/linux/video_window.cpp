@@ -41,7 +41,7 @@ constexpr double kTouchpadStep = 4;  // touchpads report finer steps
 
 constexpr const char* kControlHint =
     "To control it from here, turn on “Spanly: control from computer” in the "
-    "tablet's Settings › Accessibility";
+    "device's Settings › Accessibility";
 
 class GtkVideoWindow : public VideoWindow {
  public:
@@ -58,7 +58,7 @@ class GtkVideoWindow : public VideoWindow {
         "gtksink name=sink sync=false",
         &error);
     if (!pipeline) {
-      Log("tablet window: {}", error ? error->message : "pipeline failed");
+      Log("device window: {}", error ? error->message : "pipeline failed");
       if (error) g_error_free(error);
       return nullptr;
     }
@@ -158,7 +158,7 @@ class GtkVideoWindow : public VideoWindow {
             gst_structure_get_int(st, "height", &h);
           }
           if (caps) gst_caps_unref(caps);
-          Log("tablet window: showing the tablet's screen, {}x{}", w, h);
+          Log("device window: showing the device's screen, {}x{}", w, h);
           return GST_PAD_PROBE_REMOVE;  // only the first picture
         },
         nullptr, nullptr);
@@ -171,7 +171,7 @@ class GtkVideoWindow : public VideoWindow {
           if (GST_MESSAGE_TYPE(m) == GST_MESSAGE_ERROR) {
             GError* e = nullptr;
             gst_message_parse_error(m, &e, nullptr);
-            Log("tablet window: {}", e ? e->message : "decoding failed");
+            Log("device window: {}", e ? e->message : "decoding failed");
             if (e) g_error_free(e);
           }
           return TRUE;

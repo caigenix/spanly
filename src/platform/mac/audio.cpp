@@ -82,7 +82,7 @@ void MuteSpeakers() {
   if (store.Boolean(kMutedKey).value_or(false) || Muted()) return;
   store.Set(kMutedKey, true);
   SetMuted(true);
-  Log("speakers muted: sound plays on the tablet only");
+  Log("speakers muted: sound plays on the device only");
 }
 
 void RestoreSpeakers() {

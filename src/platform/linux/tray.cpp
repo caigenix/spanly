@@ -142,9 +142,9 @@ class SniTray : public Tray {
     return state_ == TrayState::kWarning ? "NeedsAttention" : "Active";
   }
   const char* Tip() const {
-    return state_ == TrayState::kStreaming ? "Streaming to the tablet"
+    return state_ == TrayState::kStreaming ? "Streaming to your device"
            : state_ == TrayState::kWarning ? "Spanly needs attention"
-                                           : "Connect a tablet";
+                                           : "Connect an Android device";
   }
 
   void Emit(const char* path, const char* iface, const char* signal,

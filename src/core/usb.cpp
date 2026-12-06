@@ -96,13 +96,13 @@ void ExplainUnreachable(const libusb_device_descriptor& d) {
   std::scoped_lock l(m);
   if (!told.insert((uint32_t{d.idVendor} << 16U) | d.idProduct).second) return;
   if (IsAccessory(d)) {
-    Log("can't open the tablet's USB accessory link: it needs the WinUSB "
+    Log("can't open the device's USB accessory link: it needs the WinUSB "
         "driver "
         "(install Spanly with its setup program, or use Zadig)");
   } else {
     Log("an Android device ({:04x}:{:04x}) is plugged in, but Windows doesn't "
         "let "
-        "Spanly reach it: turn on USB debugging on the tablet (Settings > "
+        "Spanly reach it: turn on USB debugging on the device (Settings > "
         "Developer options)",
         d.idVendor, d.idProduct);
   }
@@ -204,7 +204,7 @@ void UsbLink::Scan() {
       // Android keeps the accessory it has until it sees a disconnect: reset
       // the port, and set accessory mode up again once the tablet is back in
       // its normal mode.
-      Log("the tablet doesn't answer on its accessory link; resetting it");
+      Log("the device doesn't answer on its accessory link; resetting it");
       libusb_device_handle* r = nullptr;
       if (libusb_open(list[i], &r) == 0) {
         libusb_reset_device(r);
@@ -259,7 +259,7 @@ void UsbLink::SwitchToAccessory(libusb_device* dev, const std::string& serial) {
   unsigned char version[2] = {};
   if (libusb_control_transfer(h, 0xC0, 51, 0, 0, version, 2, 1000) != 2 ||
       version[0] < 1) {
-    Log("tablet does not support USB accessory mode");
+    Log("the device does not support USB accessory mode");
     last_switch_[serial] = std::chrono::steady_clock::now() + 24h;
     libusb_close(h);
     return;
@@ -282,7 +282,7 @@ void UsbLink::SwitchToAccessory(libusb_device* dev, const std::string& serial) {
   libusb_control_transfer(h, 0x40, 53, 0, 0, nullptr, 0, 1000);
   libusb_close(h);
   last_switch_[serial] = std::chrono::steady_clock::now();
-  Log("asked the tablet to switch to USB accessory mode");
+  Log("asked the device to switch to USB accessory mode");
 }
 
 void UsbLink::Open(libusb_device* dev) {
@@ -314,7 +314,7 @@ void UsbLink::Open(libusb_device* dev) {
   int claimed =
       in && out ? libusb_claim_interface(h, 0) : LIBUSB_ERROR_NOT_FOUND;
   if (claimed != 0) {
-    Log("could not claim the tablet's accessory interface: {}{}",
+    Log("could not claim the device's accessory interface: {}{}",
         libusb_error_name(claimed),
 #ifdef _WIN32
         " (it needs the WinUSB driver: install Spanly with its setup program, "

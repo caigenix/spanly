@@ -103,7 +103,7 @@ class MacVideoWindow : public VideoWindow {
                NsString(available ? ""
                                   : "To control it from here, turn on “Spanly: "
                                     "control from computer” in the "
-                                    "tablet's Settings › Accessibility"));
+                                    "device's Settings › Accessibility"));
   }
 
   /// New stream geometry: shape the window like the tablet's screen.

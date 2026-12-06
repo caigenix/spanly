@@ -44,7 +44,7 @@ void Controller::ShowTabletScreen() {
   };
   window_ = platform::VideoWindow::Create(s->Name(), std::move(input));
   if (!window_) {
-    Log("showing the tablet's screen isn't available on this system yet");
+    Log("showing the device's screen isn't available on this system yet");
     return;
   }
   {
@@ -53,7 +53,7 @@ void Controller::ShowTabletScreen() {
     share_sound_.reset();
   }
   s->link()->Send(Msg::kShareStart);
-  Log("asked the tablet to share its screen");
+  Log("asked the device to share its screen");
 }
 
 void Controller::HideTabletScreen() {
@@ -119,7 +119,7 @@ void Controller::WireShare(const std::shared_ptr<Link>& l) {
     platform::RunOnMain([this, state, control] {
       if (!window_) return;
       if (state == 1) return window_->SetControlAvailable(control);
-      if (state == 2) Log("the tablet declined to share its screen");
+      if (state == 2) Log("the device declined to share its screen");
       HideTabletScreen();
     });
   };

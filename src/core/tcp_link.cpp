@@ -147,7 +147,7 @@ void TcpLink::HandleMessage(const Message& m) {
       first = !hello_seen_;
       hello_seen_ = established_ = true;
     }
-    if (first) Log("tablet connected over Wi-Fi");
+    if (first) Log("device connected over Wi-Fi");
     // Caps bit 1: the tablet can take its video over UDP.
     if (first && m.payload.size() >= 16 && (U32At(m.payload, 12) & 2U)) {
       OfferUdp();
@@ -159,7 +159,7 @@ void TcpLink::HandleMessage(const Message& m) {
       first = !established_;
       established_ = true;
     }
-    if (first) Log("tablet keeps Wi-Fi ready while on USB");
+    if (first) Log("device keeps Wi-Fi ready while on USB");
   }
   Link::HandleMessage(m);
 }

@@ -25,7 +25,7 @@ void UsbLink::HandleMessage(const Message& m) {
       hello_seen_ = true;
       if (open_) answered_.insert(open_->serial);
     }
-    if (first) Log("tablet connected over USB accessory");
+    if (first) Log("device connected over USB accessory");
   }
   Link::HandleMessage(m);
 }
