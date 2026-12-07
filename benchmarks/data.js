@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796576970500,
+  "lastUpdate": 1796653651376,
   "repoUrl": "https://github.com/caigenix/spanly",
   "entries": {
     "Spanly core": [
@@ -600,6 +600,156 @@ window.BENCHMARK_DATA = {
             "value": 442262.1677215152,
             "unit": "ns/iter",
             "extra": "iterations: 5\ncpu: 442234.601265825 ns\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "blackb1rd.mov@gmail.com",
+            "name": "blackb1rd",
+            "username": "blackb1rd"
+          },
+          "committer": {
+            "email": "blackb1rd.mov@gmail.com",
+            "name": "blackb1rd",
+            "username": "blackb1rd"
+          },
+          "distinct": false,
+          "id": "8eb2b02d3e843426c3fb58f86a9aad7b484c0a97",
+          "message": "Release downloads: a Mac .dmg and a Fedora .rpm\n\nThe release page now has what popular apps offer on each system:\n\n- Mac: Spanly-mac.dmg instead of the zip, made by CPack's DragNDrop\n  generator: Spanly.app beside a link to Applications, the app's icon\n  on the disk, LZMA-compressed (1.3 MB). The release signs, notarizes\n  and staples the image itself, so unzipping and zipping again around\n  the stapling is gone.\n- Linux: spanly-linux-x86_64.rpm beside the .deb, with the same\n  \"system\" layout and udev rule, and Fedora's names for what Spanly\n  loads at run time. Fedora's FFmpeg has no H.264, so it requires\n  OpenH264 (Cisco's repository, on by default) as the software encoder\n  and the decoder; x264 is only in RPM Fusion.\n- Windows: CPack no longer makes a ZIP of the unsigned spanly.exe that\n  make-setup.ps1 then overwrote; the ZIP comes from the scripts after\n  signing, like the setup program and the MSI.\n\nubuntu-latest is now Ubuntu 26.04, and packages built there would need\nits glibc. The jobs that make the Linux packages are pinned to\nubuntu-24.04, so the .deb keeps installing on Ubuntu 24.04 and the\n.rpm on Fedora 40 and later.\n\nTested: the universal .dmg built, mounted and verified on a Mac; the\nLinux packages built in an Ubuntu 24.04 container with the tests\npassing, and the .rpm installed, ran and uninstalled on Fedora 45.\nNotarizing the .dmg runs only in a release.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T18:34:25+07:00",
+          "tree_id": "b8ea9bc6182623a3780c6215ca0a807fa8e37d4a",
+          "url": "https://github.com/caigenix/spanly/commit/8eb2b02d3e843426c3fb58f86a9aad7b484c0a97"
+        },
+        "date": 1796653650755,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "EncodeMessage/1920",
+            "value": 52.75004560646713,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 52.74764617512871 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/83000",
+            "value": 1678.2675259066339,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 1678.1331901799335 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/1048576",
+            "value": 35530.84773683408,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 35530.51761366519 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1920",
+            "value": 704.65754702379,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 704.606096759343 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/83000",
+            "value": 35185.20576710572,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 35183.48327137552 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1048576",
+            "value": 649900.1287313415,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 649877.8694029843 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1920",
+            "value": 6158.697119905883,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 6158.316370923097 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/83000",
+            "value": 254708.63233137922,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 254688.58064516098 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1048576",
+            "value": 3225112.963133658,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3224935.009216585 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1920",
+            "value": 5843.5908685615905,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5843.239269018256 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/83000",
+            "value": 242627.59764542856,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 242620.47887811577 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1048576",
+            "value": 3072622.12719307,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3072460.228070159 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1920",
+            "value": 6278.868419164041,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 6278.497828817539 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/83000",
+            "value": 256712.29357797513,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 256701.34935779744 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1048576",
+            "value": 3282721.60465113,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3282569.8279069774 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/83000",
+            "value": 286486.4560327149,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 286466.57096114417 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/1048576",
+            "value": 3663273.6178011163,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3663053.738219908 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/83000",
+            "value": 54416.63777595993,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 54414.86605218134 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/1048576",
+            "value": 683413.8152686188,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 683370.1083883138 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/83000",
+            "value": 56541.54288240493,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 56539.03367896469 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/1048576",
+            "value": 719822.4321503212,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 719781.6022964517 ns\nthreads: 1"
           }
         ]
       }
