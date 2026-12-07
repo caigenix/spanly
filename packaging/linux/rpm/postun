@@ -1,0 +1,6 @@
+#!/bin/sh
+# The udev rule is gone with the package: stop applying it. (The .rpm's %postun; $1 is 0 on removal,
+# 1 on upgrade.)
+if [ "$1" = 0 ] && command -v udevadm >/dev/null 2>&1; then
+  udevadm control --reload-rules || true
+fi

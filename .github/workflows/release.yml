@@ -45,37 +45,37 @@ jobs:
           security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
           rm "$RUNNER_TEMP/cert.p12"
 
-      # Universal (Apple silicon + Intel), signed as it is installed (cmake/MacSign.cmake), zipped by
-      # CPack into out/package/Spanly-mac.zip.
+      # Universal (Apple silicon + Intel), signed as it is installed (cmake/MacSign.cmake), in a disk
+      # image made by CPack: out/package/Spanly-mac.dmg.
       - name: Build, test and package Spanly.app
         env:
           SPANLY_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
         run: cmake --workflow macos-universal
 
-      - name: Notarize
+      # The disk image is signed too, then notarized (with the app in it), and the ticket is stapled
+      # to it, so macOS can check it without going online.
+      - name: Sign and notarize the disk image
         if: env.NOTARY_KEY_P8 != '' && env.MACOS_CERTIFICATE_P12 != ''
         run: |
+          codesign --sign "$MACOS_SIGN_IDENTITY" --timestamp out/package/Spanly-mac.dmg
           echo "$NOTARY_KEY_P8" > "$RUNNER_TEMP/notary.p8"
-          xcrun notarytool submit out/package/Spanly-mac.zip --wait \
+          xcrun notarytool submit out/package/Spanly-mac.dmg --wait \
             --key "$RUNNER_TEMP/notary.p8" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID"
-          # The ticket is stapled to the app, which is then zipped again.
-          ditto -x -k out/package/Spanly-mac.zip "$RUNNER_TEMP/notarized"
-          xcrun stapler staple "$RUNNER_TEMP/notarized/Spanly.app"
-          rm out/package/Spanly-mac.zip
-          ditto -c -k --keepParent "$RUNNER_TEMP/notarized/Spanly.app" out/package/Spanly-mac.zip
           rm "$RUNNER_TEMP/notary.p8"
+          xcrun stapler staple out/package/Spanly-mac.dmg
 
       - uses: actions/upload-artifact@v5
         with:
-          name: Spanly-mac.zip
-          path: out/package/Spanly-mac.zip
+          name: spanly-mac
+          path: out/package/Spanly-mac.dmg
 
-  # Linux (beta).
+  # Linux (beta). Built on the oldest Ubuntu the packages are for: they need its glibc or newer
+  # (Ubuntu 24.04 and later, Fedora 40 and later; cmake/Packaging.cmake).
   desktop:
     strategy:
       matrix:
         include:
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             preset: linux-release
     runs-on: ${{ matrix.os }}
     steps:
@@ -88,7 +88,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev libgtk-3-dev \
-            dpkg-dev # dpkg-shlibdeps, for the .deb's dependencies
+            dpkg-dev rpm # dpkg-shlibdeps and rpmbuild, for the .deb and the .rpm
       # The third-party libraries are built from source here (vcpkg.json), never taken from a cache.
       - name: Build, test and package (CPack)
         run: cmake --workflow ${{ matrix.preset }}
@@ -137,7 +137,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v5
         with:
-          pattern: "[Ss]panly-*"
+          pattern: "spanly-*"
           merge-multiple: true
       - name: Create the GitHub release
         env:
@@ -145,4 +145,4 @@ jobs:
         run: |
           flags=(--title "Spanly ${GITHUB_REF_NAME#v}" --generate-notes --verify-tag)
           [[ "$GITHUB_REF_NAME" == *-* ]] && flags+=(--prerelease) # e.g. v1.2.0-beta.1
-          gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" "${flags[@]}" Spanly-mac.zip spanly-*
+          gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" "${flags[@]}" Spanly-mac.dmg spanly-*

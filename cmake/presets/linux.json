@@ -42,7 +42,7 @@
   ],
   "packagePresets": [
     { "name": "linux-only-package", "hidden": true, "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" } },
-    { "name": "linux-release", "inherits": "linux-only-package", "configurePreset": "linux-release", "generators": ["DEB", "TGZ"],
+    { "name": "linux-release", "inherits": "linux-only-package", "configurePreset": "linux-release", "generators": ["DEB", "RPM", "TGZ"],
       "packageDirectory": "${sourceDir}/out/package" }
   ],
   "workflowPresets": [

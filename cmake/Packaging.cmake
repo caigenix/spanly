@@ -1,9 +1,10 @@
 # What `cmake --install` installs (into out/install/<preset> with the presets; --prefix elsewhere),
 # and CPack's downloads for the releases page, made from the same install (into out/package):
-#   Mac      Spanly.app, signed (cmake/MacSign.cmake); Spanly-mac.zip (cpack --preset macos-universal;
-#            release.yml notarizes it)
-#   Linux    a .deb and a .tar.gz (cpack --preset linux-release)
-#   Windows  a .zip (cpack --preset windows-release; the installers come from scripts/windows)
+#   Mac      Spanly.app, signed (cmake/MacSign.cmake); the disk image Spanly-mac.dmg
+#            (cpack --preset macos-universal; release.yml notarizes it)
+#   Linux    a .deb, an .rpm and a .tar.gz (cpack --preset linux-release)
+#   Windows  spanly.exe and the docs. No CPack: the downloads (setup program, MSI and ZIP) come from
+#            scripts/windows, after CI has signed spanly.exe (.github/actions/windows-downloads)
 if(NOT TARGET spanly)
   return()
 endif()
@@ -16,35 +17,33 @@ set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/caigenix/spanly")
 set(CPACK_STRIP_FILES ${UNIX})
 
 if(APPLE)
-  # The app is signed once it is in place: any change after that would break the signature. In the
-  # zip, Spanly.app is at the top.
+  # The app is signed once it is in place: any change after that would break the signature. The disk
+  # image opens to Spanly.app beside a link to Applications, to drag it onto; the disk has the app's
+  # icon. LZMA (ULMO) makes the smallest image; every macOS Spanly runs on opens it.
   install(TARGETS spanly BUNDLE DESTINATION .)
   install(CODE "set(spanly_strip \"${CMAKE_STRIP}\")")
   install(SCRIPT "${CMAKE_CURRENT_LIST_DIR}/MacSign.cmake")
-  set(CPACK_GENERATOR ZIP)
+  set(CPACK_GENERATOR DragNDrop)
   set(CPACK_PACKAGE_FILE_NAME Spanly-mac)
-  set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY OFF)
+  set(CPACK_DMG_VOLUME_NAME Spanly)
+  set(CPACK_DMG_FORMAT ULMO)
+  set(CPACK_PACKAGE_ICON "${PROJECT_SOURCE_DIR}/assets/AppIcon.icns")
   include(CPack)
   return()
 endif()
-
-string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" arch)
-if(arch STREQUAL "amd64")
-  set(arch x86_64)
-endif()
-string(TOLOWER "${CMAKE_SYSTEM_NAME}" os)
-set(CPACK_PACKAGE_FILE_NAME "spanly-${os}-${arch}")
 
 if(WIN32)
   install(TARGETS spanly RUNTIME DESTINATION .)
   install(FILES README.md LICENSE DESTINATION .)
-  include(CPack)
   return()
 endif()
 
+set(CPACK_PACKAGE_FILE_NAME "spanly-linux-${CMAKE_SYSTEM_PROCESSOR}") # x86_64, aarch64: as uname -m
+
 # Linux. The "system" component puts everything where a package manager does (also what
-# `cmake --install` installs); the "archive" one is the .tar.gz's single folder, which
-# install-linux.sh puts in place for one user. cmake/CPackProject.cmake picks one per package.
+# `cmake --install` installs, and the .deb and .rpm); the "archive" one is the .tar.gz's single
+# folder, which install-linux.sh puts in place for one user. cmake/CPackProject.cmake picks one per
+# package.
 install(TARGETS spanly RUNTIME DESTINATION bin COMPONENT system)
 install(FILES packaging/linux/spanly.desktop DESTINATION share/applications COMPONENT system)
 install(FILES assets/linux-icon-256.png DESTINATION share/icons/hicolor/256x256/apps RENAME spanly.png
@@ -61,6 +60,7 @@ install(PROGRAMS scripts/install-linux.sh DESTINATION . COMPONENT archive EXCLUD
 
 set(CPACK_ARCHIVE_COMPONENT_INSTALL ON)
 set(CPACK_DEB_COMPONENT_INSTALL ON)
+set(CPACK_RPM_COMPONENT_INSTALL ON)
 set(CPACK_COMPONENTS_GROUPING ALL_COMPONENTS_IN_ONE)
 # Folders made by the packages are rwxr-xr-x, whatever the umask of the computer that builds them.
 set(dir_permissions OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
@@ -68,19 +68,23 @@ set(CPACK_INSTALL_DEFAULT_DIRECTORY_PERMISSIONS ${dir_permissions})
 set(CMAKE_INSTALL_DEFAULT_DIRECTORY_PERMISSIONS ${dir_permissions})
 set(CPACK_PROJECT_CONFIG_FILE "${CMAKE_CURRENT_LIST_DIR}/CPackProject.cmake")
 
-# The .deb, for Ubuntu and Debian (built on Ubuntu 24.04 in CI, so for 24.04 and later): apt
-# installs what it needs with it, and the udev rule comes with it (packaging/linux/deb).
-# Debian versions: v1.2.0-beta.1 -> 1.2.0~beta.1 (before 1.2.0); 1.2.3-4-gabc1234 -> 1.2.3+4.gabc1234.
-string(REGEX REPLACE "^([0-9]+\\.[0-9]+\\.[0-9]+)-([0-9]+)-g" "\\1+\\2.g" deb_version "${SPANLY_VERSION}")
-string(REPLACE "-" "~" deb_version "${deb_version}")
-set(CPACK_DEBIAN_PACKAGE_VERSION "${deb_version}")
-set(CPACK_DEBIAN_FILE_NAME "${CPACK_PACKAGE_FILE_NAME}.deb")
-set(CPACK_DEBIAN_PACKAGE_MAINTAINER "The Spanly Authors <https://github.com/caigenix/spanly/issues>")
-set(CPACK_DEBIAN_PACKAGE_SECTION utils)
-set(CPACK_DEBIAN_PACKAGE_DESCRIPTION
+# Both packages are built on Ubuntu 24.04 in CI, so they need its glibc (2.39) or newer: Ubuntu
+# 24.04 and later, Fedora 40 and later. Their versions, which dpkg and rpm both put in this order:
+# v1.2.0-beta.1 -> 1.2.0~beta.1 (before 1.2.0); 1.2.3-4-gabc1234 -> 1.2.3+4.gabc1234 (after it).
+string(REGEX REPLACE "^([0-9]+\\.[0-9]+\\.[0-9]+)-([0-9]+)-g" "\\1+\\2.g" package_version "${SPANLY_VERSION}")
+string(REPLACE "-" "~" package_version "${package_version}")
+set(description
     "Spanly streams a screen of this computer to the Spanly app on an
 Android tablet, over USB or Wi-Fi, and turns touches and pen strokes on
 the tablet into mouse and keyboard input here.")
+
+# The .deb, for Ubuntu and Debian: apt installs what it needs with it, and the udev rule comes with
+# it (packaging/linux/deb).
+set(CPACK_DEBIAN_PACKAGE_VERSION "${package_version}")
+set(CPACK_DEBIAN_FILE_NAME "${CPACK_PACKAGE_FILE_NAME}.deb")
+set(CPACK_DEBIAN_PACKAGE_MAINTAINER "The Spanly Authors <https://github.com/caigenix/spanly/issues>")
+set(CPACK_DEBIAN_PACKAGE_SECTION utils)
+set(CPACK_DEBIAN_PACKAGE_DESCRIPTION "${description}")
 # The libraries it links come from dpkg-shlibdeps; these it loads by name at run time: the
 # GStreamer elements for capture (PipeWire), encoding, sound and the tablet's own screen, the
 # desktop portals, and PipeWire's tools for the speakers and the microphone. (The PulseAudio
@@ -92,5 +96,25 @@ set(CPACK_DEBIAN_PACKAGE_DEPENDS
 set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "gstreamer1.0-plugins-ugly, gstreamer1.0-vaapi")
 set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA "${PROJECT_SOURCE_DIR}/packaging/linux/deb/postinst;${PROJECT_SOURCE_DIR}/packaging/linux/deb/postrm")
 set(CPACK_DEBIAN_PACKAGE_CONTROL_STRICT_PERMISSION ON)
+
+# The .rpm, for Fedora: dnf installs what it needs with it, and the udev rule comes with it
+# (packaging/linux/rpm). rpmbuild finds the libraries it links; the rest are the .deb's, by Fedora's
+# names. Fedora's FFmpeg has no H.264, so there OpenH264 (from Cisco's repository, which Fedora
+# turns on) is the software encoder, and the decoder for the tablet's screen; x264 is only in RPM
+# Fusion. The older VA-API plugin is left out: plugins-bad-free's va plugin does its work, and on
+# Fedora 45 (GStreamer 1.28) it no longer installs.
+set(CPACK_RPM_PACKAGE_VERSION "${package_version}")
+set(CPACK_RPM_FILE_NAME "${CPACK_PACKAGE_FILE_NAME}.rpm")
+set(CPACK_RPM_PACKAGE_LICENSE GPL-3.0-or-later)
+set(CPACK_RPM_PACKAGE_GROUP Applications/System)
+set(CPACK_RPM_PACKAGE_DESCRIPTION "${description}")
+set(CPACK_RPM_PACKAGE_REQUIRES
+    "gstreamer1-plugins-base, gstreamer1-plugins-good, gstreamer1-plugins-good-gtk, gstreamer1-plugins-bad-free, pipewire-gstreamer, gstreamer1-plugin-openh264, pipewire-utils, xdg-desktop-portal")
+set(CPACK_RPM_POST_INSTALL_SCRIPT_FILE "${PROJECT_SOURCE_DIR}/packaging/linux/rpm/post")
+set(CPACK_RPM_POST_UNINSTALL_SCRIPT_FILE "${PROJECT_SOURCE_DIR}/packaging/linux/rpm/postun")
+# The folders it installs into belong to other packages (filesystem, hicolor-icon-theme, systemd).
+set(CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION
+    /usr/lib/udev /usr/lib/udev/rules.d /usr/share/applications /usr/share/icons /usr/share/icons/hicolor
+    /usr/share/icons/hicolor/256x256 /usr/share/icons/hicolor/256x256/apps)
 
 include(CPack)

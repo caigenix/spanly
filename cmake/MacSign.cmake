@@ -1,4 +1,4 @@
-# Signs Spanly.app where `cmake --install` or CPack (Spanly-mac.zip) has just put it: an install
+# Signs Spanly.app where `cmake --install` or CPack (Spanly-mac.dmg) has just put it: an install
 # script (cmake/Packaging.cmake), run once the app is copied. CMake copies an app bundle as it is,
 # so its executable is stripped here first (cmake --install --strip; CPack always). The identity,
 # in order of preference:

@@ -38,14 +38,14 @@
   ],
   "packagePresets": [
     { "name": "macos-only-package", "hidden": true, "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" } },
-    { "name": "macos-universal", "inherits": "macos-only-package", "configurePreset": "macos-universal", "generators": ["ZIP"],
+    { "name": "macos-universal", "inherits": "macos-only-package", "configurePreset": "macos-universal", "generators": ["DragNDrop"],
       "packageDirectory": "${sourceDir}/out/package" }
   ],
   "workflowPresets": [
     { "name": "macos-release", "displayName": "macOS: configure, build and test (Spanly.app for this Mac's architecture)",
       "steps": [ { "type": "configure", "name": "macos-release" }, { "type": "build", "name": "macos-release" },
         { "type": "test", "name": "macos-release" } ] },
-    { "name": "macos-universal", "displayName": "macOS: configure, build, test and package (signed Spanly.app, Apple silicon + Intel -> Spanly-mac.zip)",
+    { "name": "macos-universal", "displayName": "macOS: configure, build, test and package (signed Spanly.app, Apple silicon + Intel -> Spanly-mac.dmg)",
       "steps": [ { "type": "configure", "name": "macos-universal" }, { "type": "build", "name": "macos-universal" },
         { "type": "test", "name": "macos-universal" }, { "type": "package", "name": "macos-universal" } ] },
     { "name": "macos-tsan", "displayName": "macOS: tests under ThreadSanitizer", "steps": [

@@ -18,7 +18,8 @@ jobs:
       fail-fast: false
       matrix:
         # windows-2022: it has the Windows Driver Kit (Inf2Cat, for the USB driver's catalog).
-        os: [ubuntu-latest, windows-2022, macos-latest]
+        # ubuntu-24.04: the oldest Ubuntu the Linux packages are for (release.yml builds them there).
+        os: [ubuntu-24.04, windows-2022, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
@@ -33,13 +34,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev libgtk-3-dev \
-            dpkg-dev # dpkg-shlibdeps, for the .deb's dependencies
+            dpkg-dev rpm # dpkg-shlibdeps and rpmbuild, for the .deb and the .rpm
       - name: Configure, build, test and package
         shell: bash
         run: |
           os=$(echo "$RUNNER_OS" | tr '[:upper:]' '[:lower:]')
           cmake --workflow "$os-release"
-      # The Linux .deb and .tar.gz, kept with the run.
+      # The Linux .deb, .rpm and .tar.gz, kept with the run.
       - uses: actions/upload-artifact@v5
         if: runner.os == 'Linux'
         with:

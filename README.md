@@ -44,7 +44,7 @@ Android app.
 
 ## Mac
 
-Download `Spanly-mac.zip` from [Releases](../../releases), unzip it and move **Spanly** to
+Download `Spanly-mac.dmg` from [Releases](../../releases), open it and drag **Spanly** onto
 Applications, or build and install it yourself ([Build](#build); quit Spanly first if it is running):
 
 ```sh
@@ -119,6 +119,13 @@ without a hardware encoder), the app menu entry and `spanly://` links, and the u
 sudo apt install ./spanly-linux-x86_64.deb       # sudo apt remove spanly to remove it
 ```
 
+**Fedora 40 or later**: download `spanly-linux-x86_64.rpm` and install it with dnf, which brings the
+same things by Fedora's names (OpenH264 instead of x264, which Fedora doesn't have):
+
+```sh
+sudo dnf install ./spanly-linux-x86_64.rpm       # sudo dnf remove spanly to remove it
+```
+
 **Other distributions**: unpack `spanly-linux-x86_64.tar.gz`, install the same things (Ubuntu's names
 below), and run its `install-linux.sh` (for this user: `~/.local/bin`, menu entry, `spanly://` links,
 udev rule; `install-linux.sh --uninstall` removes it again):
@@ -184,9 +191,10 @@ newer vcpkg commit.
 
 ```sh
 cmake --workflow linux-release        # configure, build, test (CTest), package (CPack) -> out/package/
-cmake --workflow windows-release      # same on Windows (Visual Studio) -> out/package/*.zip
+cmake --workflow windows-release      # configure, build, test on Windows (Visual Studio); downloads:
+                                      # scripts/windows (Windows releases, below)
 cmake --workflow macos-release        # configure, build, test on the Mac (Spanly.app, this Mac's architecture)
-cmake --workflow macos-universal      # Apple silicon + Intel, and package -> out/package/Spanly-mac.zip
+cmake --workflow macos-universal      # Apple silicon + Intel, and package -> out/package/Spanly-mac.dmg
 
 # or step by step, e.g. a debug build:
 cmake --preset linux-debug && cmake --build --preset linux-debug && ctest --preset linux-debug
@@ -205,7 +213,7 @@ python3 scripts/make-icons.py         # regenerate the icon from assets/icon-sou
 ```
 
 Everything the build makes is in `out/`: the build folders in `out/build/<preset>`, what
-`cmake --install` installs in `out/install/<preset>` (unless `--prefix` says where), CPack's
+`cmake --install` installs in `out/install/<preset>` (unless `--prefix` says where), the
 downloads in `out/package`, and vcpkg in `out/vcpkg`. What gets installed is what the downloads
 contain (`cmake/Packaging.cmake`):
 
@@ -219,7 +227,8 @@ contain (`cmake/Packaging.cmake`):
   another prefix USB needs the rule put there (`install-linux.sh` does that for you).
 - **Windows**: `spanly.exe`, `README.md` and `LICENSE`, as in the `.zip`.
 
-Linux needs `libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev libgtk-3-dev`. The tests
+Linux needs `libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev libgtk-3-dev`, and
+`dpkg-dev rpm` to make the packages (`linux-release`). The tests
 (`tests/`) use GoogleTest, and CTest runs each one on its own (`ctest --preset <preset> -R Crypto`
 picks some). CI builds and tests on all three systems, runs the tests under AddressSanitizer + UBSan (with LeakSanitizer),
 ThreadSanitizer and Valgrind, and fuzzes everything that reads bytes from another device (`fuzz/`)
@@ -269,7 +278,7 @@ cmake --build --preset linux-tidy --target cppcheck   # Cppcheck (2.19, as on Ub
 
 The version comes from the git tag (`v1.2.3` → 1.2.3; between tags, e.g. `1.2.3-4-gabc1234`), and
 `spanly --version` prints it. Pushing a tag like `v0.2.0` (or `v0.2.0-beta.1` for a pre-release)
-builds everything with that version and publishes a GitHub release with `Spanly-mac.zip` and the
+builds everything with that version and publishes a GitHub release with `Spanly-mac.dmg` and the
 Windows and Linux downloads. Or run **Actions → Bump version** with major, minor or patch: it tags
 the head of the branch with the next version after the latest release tag (v0.0.1, v0.1.0 or v1.0.0
 when there is none) and starts the release. With these repository secrets, the Mac app is also signed with a Developer ID and
@@ -284,7 +293,9 @@ catalogs the USB driver package (Inf2Cat, from the Windows Driver Kit); `make-ms
 MSI from scratch (its tables are in `packaging/windows/msi`, in Windows Installer's own `.idt`
 format; makecab and Windows Installer's scripting interface put it together; no WiX); and
 `make-setup.ps1` builds the setup program (`packaging/windows/setup.nsi`) and the ZIP. CI makes
-them unsigned for every change, kept with the run as `spanly-windows`.
+them unsigned for every change, kept with the run as `spanly-windows`. To make them on a PC with
+the Windows Driver Kit and NSIS, run the three scripts in that order after
+`cmake --workflow windows-release` (each one's usage is at its top).
 
 Releases sign `spanly.exe`, the driver catalog, the MSI and the setup program with
 [Azure Artifact Signing](https://learn.microsoft.com/azure/artifact-signing/) (about $10 a
