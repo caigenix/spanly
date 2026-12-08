@@ -157,9 +157,10 @@ void Convert(const uint8_t* src, int sw, int sh, int pitch, int w, int h,
   std::vector<uint32_t> xmap, row0, row1;
   if (scaled) {
     xmap.resize(static_cast<size_t>(w));
-    for (int x = 0; x < w; ++x)
+    for (int x = 0; x < w; ++x) {
       xmap[static_cast<size_t>(x)] =
           static_cast<uint32_t>(static_cast<int64_t>(x) * sw / w);
+    }
     row0.resize(static_cast<size_t>(w));
     row1.resize(static_cast<size_t>(w));
   }
@@ -201,8 +202,8 @@ bool HasSsse3() {
 
 bool BgraToNv12UsesSimd() {
 #ifdef SPANLY_NV12_SSSE3
-  static const bool has = HasSsse3();
-  return has;
+  static const bool kHas = HasSsse3();
+  return kHas;
 #else
   return false;  // ARM64 and 32-bit x86: the plain code
 #endif

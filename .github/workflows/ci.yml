@@ -9,6 +9,9 @@ on:
 # and .github/actions/vcpkg-cache the third-party libraries vcpkg builds (vcpkg.json).
 env:
   SCCACHE_GHA_ENABLED: "true"
+  # When the cache service fails (e.g. "Egress is over the account limit"), compile without it
+  # instead of failing the build.
+  SCCACHE_IGNORE_SERVER_IO_ERROR: "1"
 
 jobs:
   # Build and test on each OS (Mac, Windows, Linux); on the Mac that includes Spanly.app and its
