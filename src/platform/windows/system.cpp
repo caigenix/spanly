@@ -27,7 +27,13 @@ namespace spanly::platform {
 namespace fs = std::filesystem;
 
 // kAppSound: not yet (it needs taking one app's sound off the speakers).
-bool Supports(Feature f) { return f != Feature::kAppSound; }
+// kMicrophone: only with a virtual audio cable the user installed (VB-Audio's
+// VB-CABLE): Spanly has no audio driver of its own on Windows (one would need
+// Microsoft's signature), so the menu offers nothing without it.
+bool Supports(Feature f) {
+  if (f == Feature::kMicrophone) return MicrophoneInstalled();
+  return f != Feature::kAppSound;
+}
 
 namespace win {
 

@@ -40,7 +40,7 @@ Android app.
 | Menu | menu bar | tray icon | tray icon (KDE; GNOME with the AppIndicator extension) |
 | Sound on the device, Device Only | ✓ | ✓ | ✓ (PipeWire or PulseAudio) |
 | Automatic sound (each app's sound where its window is) | macOS 14.2+ | not yet | not yet |
-| Device as microphone | Spanly Microphone (installed from the menu) | [VB-Audio Virtual Cable](https://vb-audio.com/Cable/) | Spanly Microphone (PipeWire, nothing to install) |
+| Device as microphone | Spanly Microphone (installed from the menu) | only with [VB-Audio Virtual Cable](https://vb-audio.com/Cable/), installed by you | Spanly Microphone (PipeWire, nothing to install) |
 | Device's screen in a window | ✓ | ✓ | ✓ |
 | `spanly://` links | ✓ | ✓ | ✓ |
 
@@ -102,12 +102,14 @@ screens.
    ("Spanly USB driver (this PC only)") signs it and is trusted by that PC, and its private key
    is deleted at once, so it can't sign anything else. Uninstalling removes both. (With just the
    `.zip`, use Zadig to install **WinUSB** for the "Spanly" device's interface 0.)
-3. **Extend** needs a virtual monitor: install the free, signed
-   [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver). Spanly finds
-   it and sets it to the device's resolution. **Mirror** needs nothing extra.
-4. **Device as microphone** needs a virtual audio cable: install the free
-   [VB-Audio Virtual Cable](https://vb-audio.com/Cable/) (the menu offers the link), then pick
-   **CABLE Output** as the microphone in your apps.
+3. **Extend** uses a virtual monitor: the installer adds the signed
+   [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver), and Spanly
+   sets it to the device's resolution while the device extends the desktop. **Mirror** needs
+   nothing extra.
+4. **Device as microphone** isn't offered by Spanly on Windows (it would need an audio driver of
+   its own, signed by Microsoft). If you install the
+   [VB-Audio Virtual Cable](https://vb-audio.com/Cable/) yourself, the menu shows *Use … as
+   Microphone*; then pick **CABLE Output** as the microphone in your apps.
 5. The settings are in the tray icon's menu (and `%APPDATA%\Spanly\settings`). Spanly registers
    `spanly://` links for your user the first time it runs.
 
