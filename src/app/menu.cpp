@@ -116,6 +116,10 @@ void Menu::OnboardIfNeeded() {
     store.Set("onboarded", true);
     // Open at login by default; toggle in the menu.
     platform::SetLoginItem(true);
+  } else if (platform::LoginItemEnabled()) {
+    // Again, so it opens this copy of Spanly (the one installed now, not an
+    // older or moved one) the way this version does it.
+    platform::SetLoginItem(true);
   }
   bool screen = platform::ScreenRecordingAllowed(),
        access = platform::AccessibilityAllowed();

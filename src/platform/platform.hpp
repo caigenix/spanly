@@ -337,8 +337,16 @@ struct SystemEvents {
 void WatchSystem(SystemEvents events);
 bool OnBattery();
 
+/// Opening at login, for this user, and started again if it crashes (Windows:
+/// the Run key, with --keep-running; macOS: a launchd agent with KeepAlive;
+/// Linux: a systemd user service with Restart=on-failure, or XDG autostart
+/// without systemd). Quitting from the menu stays quit.
 bool LoginItemEnabled();
 void SetLoginItem(bool enabled);
+/// --keep-running, where nothing else restarts Spanly (Windows): runs Spanly
+/// as a child, again after each crash, and returns the exit code once it ends
+/// otherwise. Nothing where the system does it: Spanly then runs as usual.
+std::optional<int> KeepRunning();
 
 #ifndef _WIN32
 /// Run a program and return what it printed (stdout and stderr); empty if it

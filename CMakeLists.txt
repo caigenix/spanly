@@ -173,6 +173,10 @@ if(TARGET spanly_platform)
                           MACOSX_BUNDLE_INFO_PLIST "${PROJECT_SOURCE_DIR}/packaging/macos/Info.plist.in")
     target_sources(spanly PRIVATE assets/AppIcon.icns)
     set_source_files_properties(assets/AppIcon.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    # The login item: a launchd agent that also reopens Spanly after a crash (src/platform/mac/events.cpp).
+    target_sources(spanly PRIVATE packaging/macos/com.caigenix.spanly.agent.plist)
+    set_source_files_properties(packaging/macos/com.caigenix.spanly.agent.plist
+                                PROPERTIES MACOSX_PACKAGE_LOCATION Library/LaunchAgents)
 
     add_library(spanly_microphone MODULE src/driver/io.cpp src/driver/plugin.cpp src/driver/properties.cpp)
     target_include_directories(spanly_microphone PRIVATE src)

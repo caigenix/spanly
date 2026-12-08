@@ -9,10 +9,12 @@
 #include <shellapi.h>
 // clang-format on
 
+#include <chrono>
 #include <cstdlib>
 #include <filesystem>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -212,11 +214,53 @@ bool OnBattery() {
   return GetSystemPowerStatus(&s) && s.ACLineStatus == 0;
 }
 
-// MARK: Login item (HKCU\...\Run)
+// MARK: Login item (HKCU\...\Run), kept running
 
 namespace {
 constexpr const wchar_t* kRunKey =
     L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+
+std::wstring ThisExe() {
+  wchar_t exe[MAX_PATH] = {};
+  GetModuleFileNameW(nullptr, exe, MAX_PATH);
+  return exe;
+}
+
+/// How a crashed Spanly ends: an exception (0xC0000005 and the like), or
+/// abort() (3). A quit, a hand-off to a running copy (0) or the end of the
+/// session doesn't count.
+bool Crashed(DWORD code) { return code == 3 || code >= 0xC0000000u; }
+}  // namespace
+
+/// The login item runs Spanly with --keep-running: this process starts Spanly
+/// (without the option) and starts it again after a crash, 3 s later, giving
+/// up after 5 crashes in 10 minutes. It has no window, and ends when Spanly
+/// ends any other way. (Windows' own application restart only happens after
+/// its crash dialog, so it isn't relied on.)
+std::optional<int> KeepRunning() {
+  std::wstring exe = ThisExe();
+  std::vector<std::chrono::steady_clock::time_point> crashes;
+  for (;;) {
+    STARTUPINFOW si = {};
+    si.cb = sizeof si;
+    PROCESS_INFORMATION pi = {};
+    std::wstring command = L"\"" + exe + L"\"";
+    if (!CreateProcessW(exe.c_str(), command.data(), nullptr, nullptr, FALSE,
+                        0, nullptr, nullptr, &si, &pi)) {
+      return 1;
+    }
+    CloseHandle(pi.hThread);
+    WaitForSingleObject(pi.hProcess, INFINITE);
+    DWORD code = 0;
+    GetExitCodeProcess(pi.hProcess, &code);
+    CloseHandle(pi.hProcess);
+    if (!Crashed(code)) return 0;
+    auto now = std::chrono::steady_clock::now();
+    std::erase_if(crashes, [&](auto t) { return now - t > std::chrono::minutes(10); });
+    crashes.push_back(now);
+    if (crashes.size() >= 5) return 1;
+    Sleep(3000);
+  }
 }
 
 bool LoginItemEnabled() {
@@ -231,9 +275,7 @@ void SetLoginItem(bool enabled) {
     return;
   }
   if (enabled) {
-    wchar_t exe[MAX_PATH] = {};
-    GetModuleFileNameW(nullptr, exe, MAX_PATH);
-    std::wstring value = L"\"" + std::wstring(exe) + L"\"";
+    std::wstring value = L"\"" + ThisExe() + L"\" --keep-running";
     RegSetValueExW(key, L"Spanly", 0, REG_SZ,
                    reinterpret_cast<const BYTE*>(value.c_str()),
                    static_cast<DWORD>((value.size() + 1) * sizeof(wchar_t)));

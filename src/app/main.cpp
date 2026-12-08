@@ -18,6 +18,9 @@ int Main(int argc, char** argv) {
   int exit_code = 0;
   std::optional<Options> opts = Options::Parse(argc, argv, exit_code);
   if (!opts) return exit_code;
+  if (opts->keep_running) {
+    if (auto code = platform::KeepRunning()) return *code;
+  }
   // One Spanly per user.
   if (platform::HandOffToRunningApp(opts->url.value_or(""))) return 0;
   SetLogFile(platform::LogFilePath());

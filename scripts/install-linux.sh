@@ -12,6 +12,7 @@ BIN_DIR="$HOME/.local/bin"
 APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 ICONS="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/256x256/apps"
 AUTOSTART="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/spanly.desktop"
+SERVICE="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/spanly.service" # written by Spanly (Open at Login)
 RULE=/etc/udev/rules.d/70-spanly.rules
 
 # The first of these files that exists: the release archive's layout, then the repository's.
@@ -37,7 +38,9 @@ quit_running() {
 
 if [[ "${1:-}" == "--uninstall" ]]; then
     quit_running
-    rm -f "$BIN_DIR/spanly" "$APPS/spanly.desktop" "$ICONS/spanly.png" "$AUTOSTART"
+    systemctl --user stop spanly.service 2>/dev/null || true
+    rm -f "$BIN_DIR/spanly" "$APPS/spanly.desktop" "$ICONS/spanly.png" "$AUTOSTART" "$SERVICE"
+    systemctl --user daemon-reload 2>/dev/null || true
     update-desktop-database "$APPS" 2>/dev/null || true
     if [[ -f "$RULE" ]]; then
         echo "Removing the udev rule (needs your password)"

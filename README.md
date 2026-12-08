@@ -43,7 +43,13 @@ Android app.
 | Device as microphone | Spanly Microphone (installed from the menu) | only with [VB-Audio Virtual Cable](https://vb-audio.com/Cable/), installed by you | Spanly Microphone (PipeWire, nothing to install) |
 | Device's screen in a window | ✓ | ✓ | ✓ |
 | `spanly://` links | ✓ | ✓ | ✓ |
+| Opens at login, again after a crash | launchd agent | login entry with `--keep-running` | systemd user service (autostart entry without systemd: login only) |
 | Processors | Apple silicon and Intel (one app) | x64; ARM64 [experimental](#arm-pcs-experimental) | x86_64; aarch64 [experimental](#arm-pcs-experimental) |
+
+**Always running.** Spanly opens when you log in (*Open at Login* in its menu, on unless you turn
+it off) and is opened again a few seconds after a crash; *Quit* in its menu, or logging out, stops it
+until the next login. It runs as your own program, not as a system service: those can't reach
+your screen, so Spanly can't run before you log in.
 
 ### ARM PCs (experimental)
 

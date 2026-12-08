@@ -26,6 +26,8 @@ struct Options {
   std::optional<bool> restore_cursor;
   bool usb = true;
   bool udp = true;  // Wi-Fi video over UDP when the tablet can take it
+  // Started at login: open Spanly again if it crashes (platform::KeepRunning).
+  bool keep_running = false;
   // A spanly:// link to open (handed to the running app, if any)
   std::optional<std::string> url;
 

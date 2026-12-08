@@ -104,20 +104,43 @@ bool OnBattery() {
   return battery;
 }
 
-// The login item (SMAppService, macOS 13+): status 1 = enabled, 2 = waiting for
-// approval.
-bool LoginItemEnabled() {
-  Pool pool;
-  auto status =
-      Send<int64_t>(Send(Cls("SMAppService"), "mainAppService"), "status");
+// The login item (SMAppService, macOS 13+): a launchd agent in the app
+// (packaging/macos/com.caigenix.spanly.agent.plist), which also opens Spanly
+// again if it crashes. Earlier versions registered the app itself
+// (mainAppService); SetLoginItem moves that over. Status 1 = enabled, 2 =
+// waiting for approval.
+namespace {
+
+Obj AgentService() {
+  return Send(Cls("SMAppService"), "agentServiceWithPlistName:",
+              NsString("com.caigenix.spanly.agent.plist"));
+}
+
+Obj AppService() { return Send(Cls("SMAppService"), "mainAppService"); }
+
+bool On(Obj service) {
+  auto status = Send<int64_t>(service, "status");
   return status == 1 || status == 2;
 }
 
+}  // namespace
+
+bool LoginItemEnabled() {
+  Pool pool;
+  return On(AgentService()) || On(AppService());
+}
+
+std::optional<int> KeepRunning() { return std::nullopt; }  // launchd does
+
 void SetLoginItem(bool enabled) {
   Pool pool;
-  Obj service = Send(Cls("SMAppService"), "mainAppService");
   Obj error = nullptr;
-  Send<BOOL>(service,
+  if (On(AppService())) {
+    Send<BOOL>(AppService(), "unregisterAndReturnError:", &error);
+  }
+  Obj agent = AgentService();
+  if (enabled == On(agent)) return;  // registering again would start a copy
+  Send<BOOL>(agent,
              enabled ? "registerAndReturnError:" : "unregisterAndReturnError:",
              &error);
 }

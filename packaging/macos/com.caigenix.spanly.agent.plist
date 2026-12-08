@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Spanly's login item (Contents/Library/LaunchAgents; registered with SMAppService by
+     src/platform/mac/events.cpp): launchd opens Spanly at login and opens it again if it crashes
+     (exits unsuccessfully); quitting from the menu exits successfully and stays quit. -->
+<plist version="1.0">
+<dict>
+    <key>Label</key><string>com.caigenix.spanly.agent</string>
+    <key>BundleProgram</key><string>Contents/MacOS/Spanly</string>
+    <key>AssociatedBundleIdentifiers</key><array><string>com.caigenix.spanly</string></array>
+    <key>RunAtLoad</key><true/>
+    <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
+    <key>ThrottleInterval</key><integer>10</integer>
+    <key>LimitLoadToSessionType</key><string>Aqua</string>
+    <key>ProcessType</key><string>Interactive</string>
+</dict>
+</plist>

@@ -18,7 +18,7 @@ namespace {
 constexpr const char* kUsage =
     R"(usage: spanly [--hidpi | --standard] [--codec hevc|h264] [--position right|left|above|below|keep]
               [--display NAME] [--fps N] [--battery-fps N] [--bitrate MBPS] [--max-width PX] [--stats]
-              [--no-usb] [--no-udp] [--no-restore-cursor] [--version] [spanly://LINK]
+              [--no-usb] [--no-udp] [--no-restore-cursor] [--keep-running] [--version] [spanly://LINK]
 Options override the menu settings for this run only. A spanly:// link (show-tablet, hide-tablet)
 goes to Spanly if it is already running.
   --hidpi        always use a Retina virtual display (Automatic: Retina over USB)
@@ -34,6 +34,7 @@ goes to Spanly if it is already running.
   --no-usb       don't use USB accessory mode
   --no-udp       keep Wi-Fi video on TCP (by default it goes over UDP when the tablet can take it)
   --no-restore-cursor  leave the cursor on the tablet after a touch
+  --keep-running open Spanly again if it crashes (how it opens at login on Windows)
 )";
 
 double Number(const char* s) { return s ? std::strtod(s, nullptr) : 0; }
@@ -73,6 +74,8 @@ std::optional<Options> Options::Parse(int argc, char** argv, int& exit_code) {
       o.restore_cursor = false;
     } else if (a == "--no-usb") {
       o.usb = false;
+    } else if (a == "--keep-running") {
+      o.keep_running = true;
     } else if (a == "--no-udp") {
       o.udp = false;
     } else if (a == "--version") {

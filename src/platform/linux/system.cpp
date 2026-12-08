@@ -235,25 +235,64 @@ bool OnBattery() {
   return false;
 }
 
+// Opening at login: an XDG autostart entry, which every desktop runs. With a
+// systemd user manager it starts Spanly as a user service (spanly.service,
+// Restart=on-failure), so a crash is followed by a restart; a quit from the
+// menu (a successful exit) or logging out isn't. Without systemd it runs
+// Spanly itself.
 namespace {
 std::string AutostartFile() {
   return ConfigDirectory() + "/../autostart/spanly.desktop";
+}
+std::string ServiceFile() {
+  return ConfigDirectory() + "/../systemd/user/spanly.service";
+}
+bool HasSystemdUser() {
+  auto runtime = Env("XDG_RUNTIME_DIR");
+  return runtime && fs::exists(*runtime + "/systemd/private");
 }
 }  // namespace
 
 bool LoginItemEnabled() { return fs::exists(AutostartFile()); }
 
+std::optional<int> KeepRunning() { return std::nullopt; }  // systemd does
+
 void SetLoginItem(bool enabled) {
   std::error_code ec;
   if (!enabled) {
     fs::remove(AutostartFile(), ec);
+    if (fs::remove(ServiceFile(), ec)) {
+      g_spawn_command_line_async("systemctl --user daemon-reload", nullptr);
+    }
     return;
+  }
+  std::string exe = fs::read_symlink("/proc/self/exe", ec).string();
+  std::string exec = exe;
+  if (HasSystemdUser()) {
+    fs::create_directories(fs::path(ServiceFile()).parent_path(), ec);
+    std::ofstream(ServiceFile())
+        << "# Spanly, started at login by its autostart entry (Open at Login "
+           "in its menu).\n"
+           "[Unit]\nDescription=Spanly (an Android tablet as a second "
+           "screen)\nPartOf=graphical-session.target\n"
+           "After=graphical-session.target\n\n"
+           "[Service]\nExecStart=\""
+        << exe
+        << "\"\nRestart=on-failure\nRestartSec=3\n";
+    g_spawn_command_line_async("systemctl --user daemon-reload", nullptr);
+    // The service needs the session's display, which not every desktop gives
+    // systemd itself.
+    exec =
+        "sh -c \"systemctl --user import-environment DISPLAY WAYLAND_DISPLAY "
+        "XAUTHORITY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE; exec systemctl "
+        "--user start spanly.service\"";
+  } else {
+    fs::remove(ServiceFile(), ec);
   }
   fs::create_directories(fs::path(AutostartFile()).parent_path(), ec);
   std::ofstream(AutostartFile())
       << "[Desktop Entry]\nType=Application\nName=Spanly\nIcon=spanly\nExec="
-      << fs::read_symlink("/proc/self/exe", ec).string()
-      << "\nX-GNOME-Autostart-enabled=true\n";
+      << exec << "\nX-GNOME-Autostart-enabled=true\n";
 }
 
 // MARK: One copy per user, and spanly:// links
