@@ -20,10 +20,10 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Collect spanly.exe and the USB driver package (its catalog from Inf2Cat)
+    - name: Collect spanly.exe, libusb-1.0.dll and the USB driver package (its catalog from Inf2Cat)
       shell: pwsh
       run: scripts/windows/make-payload.ps1 -Build "${{ inputs.build }}" -Out payload
-    - name: Sign spanly.exe and the driver catalog
+    - name: Sign spanly.exe, libusb-1.0.dll and the driver catalog
       if: inputs.signing-account != ''
       uses: Azure/artifact-signing-action@v2
       with:
@@ -32,6 +32,7 @@ runs:
         certificate-profile-name: ${{ inputs.signing-profile }}
         files: |
           ${{ github.workspace }}\payload\spanly.exe
+          ${{ github.workspace }}\payload\libusb-1.0.dll
           ${{ github.workspace }}\payload\driver\spanly-winusb.cat
     - name: Make the MSI
       shell: pwsh

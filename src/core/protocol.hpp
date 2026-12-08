@@ -47,6 +47,10 @@ enum class Msg : uint8_t {
   // Mode u8 (0 extend, 1 mirror), choices u8 (bit 0 extend, bit 1 mirror),
   // flags u8 (bit 0: the host is a touch screen); caps bit 3 tablets only.
   kMode = 34,
+  // Resolution u8 (0 auto, 1 sharpest, 2 lightest), text size u16 (percent,
+  // 0 = the system's choice), choices u8 (bit 0 resolution, bit 1 text size);
+  // caps bit 4 tablets only.
+  kDisplayOptions = 38,
   // Tablet -> host
   kTouch = 10,
   kHello = 11,
@@ -65,6 +69,8 @@ enum class Msg : uint8_t {
   kKeyframeRequest = 31,  // a frame was lost (video over UDP): send a keyframe
   kSetMode = 35,  // mode u8: the tablet's own choice of extend or mirror
   kKey = 36,  // as kRemoteKey, for hosts that are touch screens (ignored here)
+  // Resolution u8 + text size u16, as in DISPLAY_OPTIONS: the tablet's choice.
+  kSetDisplayOptions = 39,
 };
 
 constexpr uint8_t kMarker = 0x5A;
@@ -104,7 +110,8 @@ class Reader {
 struct Hello {
   int w = 0, h = 0, dpi = 0;
   // Bit 0: hardware HEVC; 1: video over UDP; 2: understands IDENTITY;
-  // 3: understands MODE (and can ask for one with SET_MODE).
+  // 3: understands MODE (and can ask for one with SET_MODE); 4: understands
+  // DISPLAY_OPTIONS (and can choose with SET_DISPLAY_OPTIONS).
   uint32_t caps = 0;
   // Largest size its hardware decoder handles at 60 fps (0 = unknown)
   int max_w = 0, max_h = 0;

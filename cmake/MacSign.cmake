@@ -38,6 +38,11 @@ if(identity MATCHES "^Developer ID")
   set(driver_identity "${identity}")
 endif()
 execute_process(COMMAND codesign --force --sign "${driver_identity}" ${runtime} "${driver}" COMMAND_ERROR_IS_FATAL ANY)
+# The libraries in Contents/Frameworks (libusb) are signed before the app that holds them.
+file(GLOB libraries "${app}/Contents/Frameworks/*.dylib")
+foreach(library IN LISTS libraries)
+  execute_process(COMMAND codesign --force --sign "${identity}" ${runtime} "${library}" COMMAND_ERROR_IS_FATAL ANY)
+endforeach()
 execute_process(COMMAND codesign --force --sign "${identity}" ${runtime} --identifier com.caigenix.spanly "${app}"
                 COMMAND_ERROR_IS_FATAL ANY)
 execute_process(COMMAND codesign --verify --strict "${app}" COMMAND_ERROR_IS_FATAL ANY)

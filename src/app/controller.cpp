@@ -162,6 +162,22 @@ void Controller::SetMode(const std::shared_ptr<TabletSession>& s, Mode m) {
     s->RecreateDisplay();
   }
   s->SendMode();
+  s->SendDisplayOptions();  // what it can choose depends on the mode
+}
+
+void Controller::SetDisplayOptions(const std::shared_ptr<TabletSession>& s,
+                                   Quality q, int text_size) {
+  bool resolution = settings_.QualityFor(s->Id()) != q;
+  bool text = settings_.TextSizeFor(s->Id()) != text_size;
+  settings_.SetQualityFor(s->Id(), q);
+  settings_.SetTextSizeFor(s->Id(), text_size);
+  if (resolution) {
+    Log("{}: resolution {}", s->Name(), QualityValue(q));
+    s->RecreateDisplay();  // its text size comes with the new display
+  } else if (text) {
+    s->ApplyTextSize();
+  }
+  s->SendDisplayOptions();
 }
 
 void Controller::RestartCapture() {
@@ -251,6 +267,20 @@ void Controller::Wire(const std::shared_ptr<Link>& l) {
         SetMode(s, mode == 1 ? Mode::kMirror : Mode::kExtend);
     });
   };
+  l->on_set_display_options = [this, weak](uint8_t resolution, int text) {
+    platform::RunOnMain([this, weak, resolution, text] {
+      auto l = weak.lock();
+      auto s = l ? l->Session() : nullptr;
+      if (!s) return;
+      int size =
+          std::ranges::find(kTextSizes, text) == std::end(kTextSizes) ? 0 : text;
+      Quality q = resolution == 1   ? Quality::kRetina
+                  : resolution == 2 ? Quality::kStandard
+                                    : Quality::kAuto;
+      settings_.set_quality(q);  // and for the next new tablet
+      SetDisplayOptions(s, q, size);
+    });
+  };
   l->on_viewing = [weak](bool viewing) {
     platform::RunOnMain([weak, viewing] {
       auto l = weak.lock();
@@ -287,6 +317,7 @@ void Controller::OnHello(const Hello& h, const std::shared_ptr<Link>& l) {
   if (l == usb_) RememberTablet(h);
   s->OnHello(h);
   s->SendMode();
+  s->SendDisplayOptions();
 }
 
 void Controller::Closed(const std::shared_ptr<Link>& l) {

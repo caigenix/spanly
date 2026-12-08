@@ -182,9 +182,11 @@ C++23 with CMake 4.4 or later (presets format 12), and git. The presets for each
 `cmake/presets/`; `cmake --list-presets` shows the ones for your computer.
 
 The third-party libraries (mbedTLS, libusb, GoogleTest and Google Benchmark) come from
-[vcpkg](https://vcpkg.io) in manifest mode, as static libraries: `vcpkg.json` lists them and pins
+[vcpkg](https://vcpkg.io) in manifest mode, as static libraries except libusb (LGPL-2.1): that one is
+a shared library that ships beside the app (in its folder on Windows, in `Contents/Frameworks` on
+the Mac, in `lib/spanly` on Linux), so it can be replaced on its own. `vcpkg.json` lists them and pins
 their versions (`builtin-baseline`, a vcpkg commit), and `vcpkg-configuration.json` adds Spanly's
-own triplets and ports from `cmake/vcpkg/` (static libraries for macOS 14 and later; mbedTLS
+own triplets and ports from `cmake/vcpkg/` (libusb shared; macOS 14 and later; mbedTLS
 3.6.7, newer than vcpkg's; libusb's CMake build, which needs no autotools). Running vcpkg directly
 (`vcpkg install` here) reads the same files.
 

@@ -94,6 +94,10 @@ void Link::HandleMessage(const Message& m) {
     case Msg::kSetMode:
       if (on_set_mode) on_set_mode(p[0]);
       break;
+    case Msg::kSetDisplayOptions:
+      if (on_set_display_options)
+        on_set_display_options(p[0], (p[1] << 8) | p[2]);
+      break;
     case Msg::kHello:
       if (on_hello) on_hello(Hello::Parse(p));
       break;

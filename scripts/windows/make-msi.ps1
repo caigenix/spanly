@@ -4,15 +4,16 @@
 # interface (WindowsInstaller.Installer) puts the package together. No WiX or other tools.
 #
 # What the package installs, for all users (64-bit Windows 10 or 11): Program Files\Spanly\spanly.exe,
-# README.md, LICENSE and a Start menu shortcut; and Program Files\Spanly\driver\, the USB driver
-# package (Microsoft's WinUSB for tablets in USB accessory mode), which driver.ps1 adds to Windows
-# after the files are copied (signing it on the PC if the build isn't signed) and removes before
-# they go. A newer
+# libusb-1.0.dll, README.md, LICENSE and a Start menu shortcut; and Program Files\Spanly\driver\:
+# the USB driver package (Microsoft's WinUSB for tablets in USB accessory mode) and, in vdd\, the
+# Virtual Display Driver for Extend mode. driver.ps1 adds both to Windows after the files are copied
+# (signing the USB one on the PC if the build isn't signed) and removes them before they go. A newer
 # version replaces an older one (same UpgradeCode); an older one doesn't install over a newer one.
 # The MSI shows only a progress bar (LIMITUI); the setup program (make-setup.ps1) adds the pages.
 #
 # Usage: scripts\windows\make-msi.ps1 -Payload payload -Out out\package\spanly-windows-x86_64.msi
-#   payload: from make-payload.ps1 (spanly.exe, version.txt, README.md, LICENSE, driver\)
+#   payload: from make-payload.ps1 (spanly.exe, libusb-1.0.dll, version.txt, README.md, LICENSE,
+#   driver\ with driver\vdd\)
 param(
   [Parameter(Mandatory)][string]$Payload,
   [Parameter(Mandatory)][string]$Out
@@ -28,6 +29,12 @@ $files = [ordered]@{
   'driver.ps1'        = 'driver\driver.ps1'
   'spanly_winusb.inf' = 'driver\spanly-winusb.inf'
   'spanly_winusb.cat' = 'driver\spanly-winusb.cat'
+  'libusb_1.0.dll'    = 'libusb-1.0.dll'
+  'vdd_MttVDD.inf'    = 'driver\vdd\MttVDD.inf'
+  'vdd_MttVDD.dll'    = 'driver\vdd\MttVDD.dll'
+  'vdd_MttVDD.cat'    = 'driver\vdd\MttVDD.cat'
+  'vdd_settings.xml'  = 'driver\vdd\vdd_settings.xml'
+  'vdd_LICENSE'       = 'driver\vdd\LICENSE'
 }
 
 # Windows Installer versions are numbers only: 1.2.3-4-gabc1234 -> 1.2.3.

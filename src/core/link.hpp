@@ -58,6 +58,10 @@ class Link : public std::enable_shared_from_this<Link> {
   std::function<void()> on_keyframe_request;
   /// The tablet chose extend (0) or mirror (1) for itself.
   std::function<void(uint8_t mode)> on_set_mode;
+  /// The tablet chose its resolution (0 auto, 1 sharpest, 2 lightest) and text
+  /// size (percent; 0 the system's choice).
+  std::function<void(uint8_t resolution, int text_size)>
+      on_set_display_options;
 
   /// The tablet this connection belongs to (known from its HELLO).
   std::shared_ptr<TabletSession> Session() const;

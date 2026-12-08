@@ -1,6 +1,9 @@
-# Collects what the Windows downloads are made from (make-msi.ps1, make-setup.ps1): spanly.exe from a
+# Collects what the Windows downloads are made from (make-msi.ps1, make-setup.ps1): spanly.exe and
+# libusb-1.0.dll (vcpkg copies it beside spanly.exe) from a
 # Release build, version.txt, the docs, and the USB driver package with its catalog. The catalog
-# comes from Inf2Cat (Windows Driver Kit), unsigned: CI signs it with the rest.
+# comes from Inf2Cat (Windows Driver Kit), unsigned: CI signs it with the rest. Also driver\vdd\,
+# the Virtual Display Driver for Extend mode: a release of it, as published (already signed), checked
+# against the SHA-256 below; to move to a newer one, change $vddVersion and both hashes.
 #
 # Usage: scripts/windows/make-payload.ps1 -Build out\build\windows -Out payload
 param(
@@ -11,7 +14,7 @@ $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 
 New-Item -ItemType Directory -Force -Path (Join-Path $Out 'driver') | Out-Null
-Copy-Item (Join-Path $Build 'Release\spanly.exe'), (Join-Path $Build 'version.txt') $Out
+Copy-Item (Join-Path $Build 'Release\spanly.exe'), (Join-Path $Build 'Release\libusb-1.0.dll'), (Join-Path $Build 'version.txt') $Out
 Copy-Item (Join-Path $root 'README.md'), (Join-Path $root 'LICENSE') $Out
 Copy-Item (Join-Path $root 'packaging\windows\driver\driver.ps1') (Join-Path $Out 'driver')
 
@@ -26,4 +29,34 @@ if (-not $inf2cat) { throw 'Inf2Cat not found: it comes with the Windows Driver 
 if ($LASTEXITCODE -ne 0) { throw "Inf2Cat failed ($LASTEXITCODE)" }
 Copy-Item (Join-Path $package 'spanly-winusb.inf'), (Join-Path $package 'spanly-winusb.cat') (Join-Path $Out 'driver')
 Remove-Item -Recurse -Force $package
+
+# The Virtual Display Driver (github.com/VirtualDrivers/Virtual-Display-Driver, MIT): its x64
+# driver-only release, and its license.
+$vddVersion = '26.12.3'
+$vddZipHash = '9238068C6288E05445381E7BFB111D71E1A554D44F5F9293D5156D181C83C066'
+$vddLicenseHash = 'C2285C867DDC9B88F43B4F8FA2C77A9EEC66207166C1217B37353A2CCD62AC03'
+$vddRepo = 'https://github.com/VirtualDrivers/Virtual-Display-Driver'
+$vdd = Join-Path $Out 'driver\vdd'
+$download = Join-Path ([IO.Path]::GetTempPath()) "spanly-vdd-$PID"
+New-Item -ItemType Directory -Force -Path $vdd, $download | Out-Null
+try {
+  $zip = Join-Path $download 'vdd.zip'
+  $license = Join-Path $download 'LICENSE'
+  $ProgressPreference = 'SilentlyContinue' # much faster downloads in Windows PowerShell
+  Invoke-WebRequest -UseBasicParsing -OutFile $zip "$vddRepo/releases/download/$vddVersion/VirtualDisplayDriver-x64.Driver.Only.zip"
+  Invoke-WebRequest -UseBasicParsing -OutFile $license "https://raw.githubusercontent.com/VirtualDrivers/Virtual-Display-Driver/$vddVersion/LICENSE"
+  foreach ($check in @(@($zip, $vddZipHash), @($license, $vddLicenseHash))) {
+    $sha = [Security.Cryptography.SHA256]::Create()
+    $actual = -join ($sha.ComputeHash([IO.File]::ReadAllBytes($check[0])) | ForEach-Object { $_.ToString('X2') })
+    $sha.Dispose()
+    if ($actual -ne $check[1]) { throw "Virtual Display Driver ${vddVersion}: $($check[0]) has SHA-256 $actual, not $($check[1])" }
+  }
+  Expand-Archive -Path $zip -DestinationPath (Join-Path $download 'x')
+  foreach ($name in 'MttVDD.inf', 'MttVDD.dll', 'MttVDD.cat', 'vdd_settings.xml') {
+    Copy-Item (Join-Path $download "x\$name") $vdd
+  }
+  Copy-Item $license $vdd
+} finally {
+  Remove-Item -Recurse -Force $download -ErrorAction SilentlyContinue
+}
 Get-ChildItem -Recurse $Out | ForEach-Object { $_.FullName }

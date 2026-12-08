@@ -60,6 +60,22 @@ const std::vector<std::pair<std::string, std::string>>& Modes() {
   return kModes;
 }
 
+const std::vector<std::pair<std::string, std::string>>& Resolutions() {
+#ifdef _WIN32
+  // Windows scales by text size instead: Standard is half the pixels each way.
+  static const std::vector<std::pair<std::string, std::string>> kResolutions =
+      {{"auto", "Automatic"},
+       {"retina", "Full (sharpest)"},
+       {"standard", "Half (larger, lightest)"}};
+#else
+  static const std::vector<std::pair<std::string, std::string>> kResolutions =
+      {{"auto", "Automatic"},
+       {"retina", "Retina (sharpest)"},
+       {"standard", "Standard (lightest)"}};
+#endif
+  return kResolutions;
+}
+
 }  // namespace
 
 Menu::Menu(Controller& controller) : c_(controller) {
@@ -185,21 +201,9 @@ std::vector<MenuItem> Menu::Build() {
   m.push_back(MenuItem::Separator());
   m.push_back(MenuItem::Submenu("Device", TabletItems()));
   m.push_back(MenuItem::Submenu("Mode", ModeItems()));
-  std::string quality = s.quality() == Quality::kRetina     ? "retina"
-                        : s.quality() == Quality::kStandard ? "standard"
-                                                            : "auto";
-  m.push_back(MenuItem::Submenu(
-      "Resolution", Choices({{"auto", "Automatic"},
-                             {"retina", "Retina (sharpest)"},
-                             {"standard", "Standard (lightest)"}},
-                            quality, [this, quality](const std::string& v) {
-                              if (v == quality) return;
-                              c_.settings().set_quality(
-                                  v == "retina"     ? Quality::kRetina
-                                  : v == "standard" ? Quality::kStandard
-                                                    : Quality::kAuto);
-                              c_.ApplySettings(true);
-                            })));
+  m.push_back(MenuItem::Submenu("Resolution", ResolutionItems()));
+  if (platform::Supports(platform::Feature::kTextSize))
+    m.push_back(MenuItem::Submenu("Text Size", TextSizeItems()));
   m.push_back(MenuItem::Submenu(
       "Position", Choices({{"right", "Right"},
                            {"left", "Left"},
@@ -301,6 +305,71 @@ std::vector<MenuItem> Menu::ModeItems() {
           if (!s) return;
           c_.settings().set_mode(ModeOf(v));  // and for the next new tablet
           c_.SetMode(s, ModeOf(v));
+        });
+    items.insert(items.end(), choices.begin(), choices.end());
+  }
+  return items;
+}
+
+/// Resolution, for each connected tablet (and for the next new one), or with
+/// none connected, for new tablets.
+std::vector<MenuItem> Menu::ResolutionItems() {
+  std::vector<std::shared_ptr<TabletSession>> tablets;
+  std::ranges::copy_if(c_.Sessions(), std::back_inserter(tablets),
+                       [](const auto& s) { return s->link()->Connected(); });
+  if (tablets.empty()) {
+    return Choices(Resolutions(), QualityValue(c_.settings().quality()),
+                   [this](const std::string& v) {
+                     c_.settings().set_quality(QualityOf(v));
+                   });
+  }
+  std::vector<MenuItem> items;
+  for (const auto& s : tablets) {
+    if (tablets.size() > 1) items.push_back(MenuItem::Label(s->Name(), true));
+    std::weak_ptr<TabletSession> weak = s;
+    auto choices = Choices(
+        Resolutions(), QualityValue(c_.settings().QualityFor(s->Id())),
+        [this, weak](const std::string& v) {
+          auto s = weak.lock();
+          if (!s) return;
+          c_.settings().set_quality(QualityOf(v));  // and for the next one
+          c_.SetDisplayOptions(s, QualityOf(v),
+                               c_.settings().TextSizeFor(s->Id()));
+        });
+    items.insert(items.end(), choices.begin(), choices.end());
+  }
+  return items;
+}
+
+/// Text size of each connected tablet's screen (they keep it for next time).
+std::vector<MenuItem> Menu::TextSizeItems() {
+  std::vector<std::shared_ptr<TabletSession>> tablets;
+  std::ranges::copy_if(c_.Sessions(), std::back_inserter(tablets),
+                       [](const auto& s) {
+                         return s->link()->Connected() && !s->Mirroring();
+                       });
+  std::vector<MenuItem> items;
+  if (tablets.empty()) {
+    items.push_back(
+        MenuItem::Label("Connect a device in Extend mode to choose"));
+    return items;
+  }
+  std::vector<std::pair<std::string, std::string>> sizes;
+  for (int percent : kTextSizes) {
+    sizes.emplace_back(std::to_string(percent),
+                       percent == 0 ? std::string("Automatic")
+                                    : std::format("{}%", percent));
+  }
+  for (const auto& s : tablets) {
+    if (tablets.size() > 1) items.push_back(MenuItem::Label(s->Name(), true));
+    std::weak_ptr<TabletSession> weak = s;
+    auto choices = Choices(
+        sizes, std::to_string(c_.settings().TextSizeFor(s->Id())),
+        [this, weak](const std::string& v) {
+          auto s = weak.lock();
+          if (!s) return;
+          c_.SetDisplayOptions(s, c_.settings().QualityFor(s->Id()),
+                               std::stoi(v));
         });
     items.insert(items.end(), choices.begin(), choices.end());
   }

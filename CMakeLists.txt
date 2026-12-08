@@ -184,6 +184,25 @@ if(TARGET spanly_platform)
     add_custom_command(TARGET spanly_microphone POST_BUILD
                        COMMAND codesign --force --sign - "$<TARGET_BUNDLE_DIR:spanly_microphone>" VERBATIM)
     add_dependencies(spanly spanly_microphone)
+
+    # libusb is a shared library (cmake/vcpkg/triplets), in Contents/Frameworks, where the app
+    # finds it (@rpath), both in the build folder and installed. Named by its install name.
+    get_target_property(libusb_soname libusb::usb-1.0 IMPORTED_SONAME_RELEASE)
+    if(NOT libusb_soname)
+      get_target_property(libusb_soname libusb::usb-1.0 IMPORTED_LOCATION_RELEASE)
+    endif()
+    get_filename_component(libusb_name "${libusb_soname}" NAME)
+    add_custom_command(TARGET spanly POST_BUILD
+                       COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_BUNDLE_CONTENT_DIR:spanly>/Frameworks"
+                       COMMAND "${CMAKE_COMMAND}" -E copy "$<TARGET_FILE:libusb::usb-1.0>"
+                               "$<TARGET_BUNDLE_CONTENT_DIR:spanly>/Frameworks/${libusb_name}"
+                       VERBATIM)
+    set_target_properties(spanly PROPERTIES BUILD_WITH_INSTALL_RPATH ON
+                          INSTALL_RPATH "@executable_path/../Frameworks")
+  elseif(UNIX)
+    # libusb is a shared library (cmake/vcpkg/triplets): installed in lib/spanly, or beside spanly
+    # in the .tar.gz (cmake/Packaging.cmake).
+    set_target_properties(spanly PROPERTIES INSTALL_RPATH "$ORIGIN/../lib/spanly;$ORIGIN")
   endif()
 endif()
 

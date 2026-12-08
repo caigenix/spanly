@@ -3,6 +3,7 @@
 
 #include "app/settings.hpp"
 
+#include <exception>
 #include <optional>
 #include <string>
 
@@ -37,16 +38,42 @@ void Settings::SetModeFor(const std::string& tablet, Mode m) {
 }
 
 Quality Settings::quality() const {
-  auto q = SharedStore().String("quality");
-  return q == "retina"     ? Quality::kRetina
-         : q == "standard" ? Quality::kStandard
-                           : Quality::kAuto;
+  return QualityOf(SharedStore().String("quality").value_or("auto"));
 }
 void Settings::set_quality(Quality q) {
-  SharedStore().Set("quality",
-                    std::string(q == Quality::kRetina     ? "retina"
-                                : q == Quality::kStandard ? "standard"
-                                                          : "auto"));
+  SharedStore().Set("quality", std::string(QualityValue(q)));
+}
+
+Quality Settings::QualityFor(const std::string& tablet) const {
+  auto q = SharedStore().String("quality." + tablet);
+  return q ? QualityOf(*q) : quality();
+}
+void Settings::SetQualityFor(const std::string& tablet, Quality q) {
+  SharedStore().Set("quality." + tablet, std::string(QualityValue(q)));
+}
+
+int Settings::TextSizeFor(const std::string& tablet) const {
+  auto v = SharedStore().String("textSize." + tablet);
+  if (!v) return 0;
+  try {
+    return std::stoi(*v);
+  } catch (const std::exception&) {
+    return 0;
+  }
+}
+void Settings::SetTextSizeFor(const std::string& tablet, int percent) {
+  SharedStore().Set("textSize." + tablet, std::to_string(percent));
+}
+
+const char* QualityValue(Quality q) {
+  return q == Quality::kRetina     ? "retina"
+         : q == Quality::kStandard ? "standard"
+                                   : "auto";
+}
+Quality QualityOf(const std::string& value) {
+  return value == "retina"     ? Quality::kRetina
+         : value == "standard" ? Quality::kStandard
+                               : Quality::kAuto;
 }
 
 std::string Settings::position() const {

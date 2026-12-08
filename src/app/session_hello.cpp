@@ -91,6 +91,7 @@ void TabletSession::OnHello(const Hello& h) {
     if (!s || !s->virtual_) return;
     s->virtual_->SelectMode();
     s->virtual_->Place(s->c_.Position(), s->c_.VirtualDisplays());
+    s->ApplyTextSize();
     s->ScheduleRestart(0.5);
   });
 }
@@ -105,6 +106,28 @@ void TabletSession::SendMode() const {
   uint8_t choices = c_.Opts().display_name ? 0 : 3;
   Bytes mode{static_cast<uint8_t>(Mirroring() ? 1 : 0), choices, 0};
   link()->Send(Msg::kMode, mode);
+}
+
+void TabletSession::SendDisplayOptions() const {
+  if (!last_hello_ || (last_hello_->caps & 16U) == 0) return;
+  Quality q = c_.settings().QualityFor(id_);
+  int text = c_.settings().TextSizeFor(id_);
+  // Mirror shows the main screen as it is; command-line options override.
+  bool own = !Mirroring() && !c_.Opts().display_name;
+  uint8_t choices = 0;
+  if (own && !c_.Opts().hi_dpi) choices |= 1;
+  if (own && platform::Supports(platform::Feature::kTextSize)) choices |= 2;
+  Bytes options{static_cast<uint8_t>(q == Quality::kRetina     ? 1
+                                     : q == Quality::kStandard ? 2
+                                                               : 0),
+                static_cast<uint8_t>(text >> 8), static_cast<uint8_t>(text),
+                choices};
+  link()->Send(Msg::kDisplayOptions, options);
+}
+
+void TabletSession::ApplyTextSize() {
+  if (virtual_ && platform::Supports(platform::Feature::kTextSize))
+    virtual_->SetTextSize(c_.settings().TextSizeFor(id_));
 }
 
 void TabletSession::RecreateDisplay() {

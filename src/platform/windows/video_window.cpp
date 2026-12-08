@@ -56,6 +56,7 @@ class WinVideoWindow : public VideoWindow {
       c.lpfnWndProc = Proc;
       c.hInstance = GetModuleHandleW(nullptr);
       c.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+      c.hIcon = win::AppIcon(false);
       c.lpszClassName = kClass;
       return RegisterClassW(&c) != 0;
     }();

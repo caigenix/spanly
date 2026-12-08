@@ -34,6 +34,7 @@ endif()
 
 if(WIN32)
   install(TARGETS spanly RUNTIME DESTINATION .)
+  install(IMPORTED_RUNTIME_ARTIFACTS libusb::usb-1.0 RUNTIME DESTINATION .) # the libusb DLL, beside it
   install(FILES README.md LICENSE DESTINATION .)
   return()
 endif()
@@ -45,6 +46,8 @@ set(CPACK_PACKAGE_FILE_NAME "spanly-linux-${CMAKE_SYSTEM_PROCESSOR}") # x86_64, 
 # folder, which install-linux.sh puts in place for one user. cmake/CPackProject.cmake picks one per
 # package.
 install(TARGETS spanly RUNTIME DESTINATION bin COMPONENT system)
+# libusb, a shared library (LGPL-2.1), private to Spanly: spanly finds it there by its RPATH.
+install(IMPORTED_RUNTIME_ARTIFACTS libusb::usb-1.0 LIBRARY DESTINATION lib/spanly COMPONENT system)
 install(FILES packaging/linux/spanly.desktop DESTINATION share/applications COMPONENT system)
 install(FILES assets/linux-icon-256.png DESTINATION share/icons/hicolor/256x256/apps RENAME spanly.png
         COMPONENT system)
@@ -53,6 +56,7 @@ install(FILES README.md DESTINATION share/doc/spanly COMPONENT system)
 install(FILES LICENSE DESTINATION share/doc/spanly RENAME copyright COMPONENT system)
 
 install(TARGETS spanly RUNTIME DESTINATION . COMPONENT archive EXCLUDE_FROM_ALL)
+install(IMPORTED_RUNTIME_ARTIFACTS libusb::usb-1.0 LIBRARY DESTINATION . COMPONENT archive EXCLUDE_FROM_ALL)
 install(FILES README.md LICENSE packaging/linux/70-spanly.rules packaging/linux/spanly.desktop
         DESTINATION . COMPONENT archive EXCLUDE_FROM_ALL)
 install(FILES assets/linux-icon-256.png DESTINATION . RENAME spanly.png COMPONENT archive EXCLUDE_FROM_ALL)
@@ -110,6 +114,10 @@ set(CPACK_RPM_PACKAGE_GROUP Applications/System)
 set(CPACK_RPM_PACKAGE_DESCRIPTION "${description}")
 set(CPACK_RPM_PACKAGE_REQUIRES
     "gstreamer1-plugins-base, gstreamer1-plugins-good, gstreamer1-plugins-good-gtk, gstreamer1-plugins-bad-free, pipewire-gstreamer, gstreamer1-plugin-openh264, pipewire-utils, xdg-desktop-portal")
+# Spanly's own libusb (/usr/lib/spanly) is private: the package neither offers it to others nor
+# asks for another one.
+set(CPACK_RPM_SPEC_MORE_DEFINE "%global __provides_exclude_from ^/usr/lib/spanly/.*$
+%global __requires_exclude ^libusb-1\\.0\\.so.*$")
 set(CPACK_RPM_POST_INSTALL_SCRIPT_FILE "${PROJECT_SOURCE_DIR}/packaging/linux/rpm/post")
 set(CPACK_RPM_POST_UNINSTALL_SCRIPT_FILE "${PROJECT_SOURCE_DIR}/packaging/linux/rpm/postun")
 # The folders it installs into belong to other packages (filesystem, hicolor-icon-theme, systemd).

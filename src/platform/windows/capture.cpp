@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Capture on Windows: DXGI Desktop Duplication. Frames arrive only when the
-// screen changes, already on the GPU. With a hardware encoder on that GPU they
+// screen (or, while it is shown, the mouse pointer, which is drawn in here)
+// changes, already on the GPU. With a hardware encoder on that GPU they
 // stay there: the video processor converts them to NV12 at the stream size (the
 // GPU path). Otherwise they're copied to the CPU and converted there for the
 // software encoder. The computer's sound comes from WASAPI loopback (see
@@ -19,6 +20,7 @@
 #include <string>
 #include <thread>
 #include <utility>
+#include <vector>
 
 #include "core/log.hpp"
 #include "platform/platform.hpp"
@@ -107,20 +109,62 @@ struct Duplicator {
     return false;
   }
 
-  /// Wait up to `ms` for a changed picture: 1 = new picture in `out`, 0 =
-  /// nothing changed, -1 = lost.
-  int Next(UINT ms, int w, int h, win::WinFrame& out) {
+  // The mouse pointer: Desktop Duplication leaves it out of the picture and
+  // reports its shape and position instead, so it is drawn in here (on a copy
+  // of the picture: `desktop` stays clean for the pointer's next position).
+  ComPtr<ID3D11Texture2D> desktop, composed, patch;
+  UINT patch_w = 0, patch_h = 0;
+  std::vector<uint8_t> shape;
+  DXGI_OUTDUPL_POINTER_SHAPE_INFO shape_info{};
+  POINT pointer{};
+  bool pointer_visible = false;
+  bool drawn = false;  // the last picture sent has the pointer in it
+
+  /// Wait up to `ms` for a changed picture (or pointer, when it is shown):
+  /// 1 = new picture in `out`, 0 = nothing changed, -1 = lost.
+  int Next(UINT ms, int w, int h, bool show_pointer, win::WinFrame& out) {
     DXGI_OUTDUPL_FRAME_INFO info{};
     ComPtr<IDXGIResource> resource;
     HRESULT hr = dup->AcquireNextFrame(ms, &info, &resource);
-    if (hr == DXGI_ERROR_WAIT_TIMEOUT) return 0;
-    if (FAILED(hr)) return -1;
-    if (info.LastPresentTime.QuadPart == 0) {  // only the mouse moved
+    bool picture = false, pointer_moved = false;
+    if (hr == DXGI_ERROR_WAIT_TIMEOUT) {
+      // Nothing new, but the pointer may have to come or go.
+    } else if (FAILED(hr)) {
+      return -1;
+    } else {
+      if (info.LastMouseUpdateTime.QuadPart != 0) {
+        pointer_visible = info.PointerPosition.Visible != 0;
+        pointer = info.PointerPosition.Position;
+        pointer_moved = true;
+      }
+      if (info.PointerShapeBufferSize > 0) {
+        shape.resize(info.PointerShapeBufferSize);
+        UINT needed = 0;
+        if (FAILED(dup->GetFramePointerShape(
+                static_cast<UINT>(shape.size()), shape.data(), &needed,
+                &shape_info))) {
+          shape.clear();
+        }
+        pointer_moved = true;
+      }
+      if (info.LastPresentTime.QuadPart != 0) {
+        ComPtr<ID3D11Texture2D> tex;
+        resource.As(&tex);
+        picture = tex && Keep(tex.Get());
+      }
       dup->ReleaseFrame();
-      return 0;
     }
-    ComPtr<ID3D11Texture2D> tex;
-    resource.As(&tex);
+    if (!desktop) return 0;
+    bool with_pointer = show_pointer && pointer_visible && !shape.empty();
+    if (!picture && with_pointer == drawn && !(pointer_moved && with_pointer))
+      return 0;
+    ID3D11Texture2D* tex = desktop.Get();
+    if (with_pointer) {
+      context->CopyResource(composed.Get(), desktop.Get());
+      DrawPointer(composed.Get());
+      tex = composed.Get();
+    }
+    drawn = with_pointer;
     D3D11_TEXTURE2D_DESC d{};
     tex->GetDesc(&d);
     if (gpu) {
@@ -132,8 +176,7 @@ struct Duplicator {
                                       static_cast<int>(d.Height), w, h);
       }
       if (converter) {
-        out.texture = converter->Convert(tex.Get());
-        dup->ReleaseFrame();
+        out.texture = converter->Convert(tex);
         return out.texture ? 1 : 0;
       }
       gpu = false;  // no video processor for this: the CPU path from now on
@@ -149,15 +192,11 @@ struct Duplicator {
       sd.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
       sd.MiscFlags = 0;
       staging.Reset();
-      if (FAILED(device->CreateTexture2D(&sd, nullptr, &staging))) {
-        dup->ReleaseFrame();
-        return -1;
-      }
+      if (FAILED(device->CreateTexture2D(&sd, nullptr, &staging))) return -1;
       staging_w = d.Width;
       staging_h = d.Height;
     }
-    context->CopyResource(staging.Get(), tex.Get());
-    dup->ReleaseFrame();
+    context->CopyResource(staging.Get(), tex);
     D3D11_MAPPED_SUBRESOURCE mapped{};
     if (FAILED(context->Map(staging.Get(), 0, D3D11_MAP_READ, 0, &mapped)))
       return -1;
@@ -166,6 +205,107 @@ struct Duplicator {
                static_cast<int>(mapped.RowPitch), w, h, out.nv12);
     context->Unmap(staging.Get(), 0);
     return 1;
+  }
+
+  /// Copies the duplication's picture into `desktop` (it must be released at
+  /// once), making `desktop` and `composed` to match it if needed.
+  bool Keep(ID3D11Texture2D* tex) {
+    D3D11_TEXTURE2D_DESC d{};
+    tex->GetDesc(&d);
+    D3D11_TEXTURE2D_DESC have{};
+    if (desktop) desktop->GetDesc(&have);
+    if (!desktop || have.Width != d.Width || have.Height != d.Height ||
+        have.Format != d.Format) {
+      D3D11_TEXTURE2D_DESC nd = d;
+      nd.MipLevels = nd.ArraySize = 1;
+      nd.SampleDesc = {1, 0};
+      nd.Usage = D3D11_USAGE_DEFAULT;
+      nd.CPUAccessFlags = 0;
+      nd.MiscFlags = 0;
+      desktop.Reset();
+      composed.Reset();
+      if (FAILED(device->CreateTexture2D(&nd, nullptr, &desktop)) ||
+          FAILED(device->CreateTexture2D(&nd, nullptr, &composed))) {
+        desktop.Reset();
+        return false;
+      }
+    }
+    context->CopyResource(desktop.Get(), tex);
+    return true;
+  }
+
+  /// Draws the pointer's shape into `target` at its position: the few pixels
+  /// under it go through the CPU and back.
+  void DrawPointer(ID3D11Texture2D* target) {
+    D3D11_TEXTURE2D_DESC d{};
+    target->GetDesc(&d);
+    bool mono = shape_info.Type == DXGI_OUTDUPL_POINTER_SHAPE_TYPE_MONOCHROME;
+    int sw = static_cast<int>(shape_info.Width);
+    int sh = static_cast<int>(mono ? shape_info.Height / 2 : shape_info.Height);
+    int left = std::max<int>(pointer.x, 0), top = std::max<int>(pointer.y, 0);
+    int right = std::min<int>(pointer.x + sw, static_cast<int>(d.Width));
+    int bottom = std::min<int>(pointer.y + sh, static_cast<int>(d.Height));
+    if (right <= left || bottom <= top) return;
+    auto pw = static_cast<UINT>(right - left);
+    auto ph = static_cast<UINT>(bottom - top);
+    if (!patch || patch_w < pw || patch_h < ph) {
+      D3D11_TEXTURE2D_DESC pd = d;
+      pd.Width = patch_w = std::max(pw, 64U);
+      pd.Height = patch_h = std::max(ph, 64U);
+      pd.MipLevels = pd.ArraySize = 1;
+      pd.SampleDesc = {1, 0};
+      pd.Usage = D3D11_USAGE_STAGING;
+      pd.BindFlags = 0;
+      pd.CPUAccessFlags = D3D11_CPU_ACCESS_READ | D3D11_CPU_ACCESS_WRITE;
+      pd.MiscFlags = 0;
+      patch.Reset();
+      if (FAILED(device->CreateTexture2D(&pd, nullptr, &patch))) return;
+    }
+    D3D11_BOX box{static_cast<UINT>(left), static_cast<UINT>(top), 0,
+                  static_cast<UINT>(right), static_cast<UINT>(bottom), 1};
+    context->CopySubresourceRegion(patch.Get(), 0, 0, 0, 0, target, 0, &box);
+    D3D11_MAPPED_SUBRESOURCE m{};
+    if (FAILED(context->Map(patch.Get(), 0, D3D11_MAP_READ_WRITE, 0, &m)))
+      return;
+    const UINT pitch = shape_info.Pitch;
+    for (int y = top; y < bottom; ++y) {
+      auto* row = static_cast<uint8_t*>(m.pData) +
+                  static_cast<size_t>(y - top) * m.RowPitch;
+      int sy = y - pointer.y;
+      for (int x = left; x < right; ++x) {
+        uint8_t* p = row + static_cast<size_t>(x - left) * 4;  // BGRA
+        int sx = x - pointer.x;
+        if (mono) {
+          // AND mask above the XOR mask, a bit a pixel.
+          size_t byte = static_cast<size_t>(sx / 8);
+          int bit = 7 - sx % 8;
+          bool and_bit = (shape[static_cast<size_t>(sy) * pitch + byte] >> bit) & 1;
+          bool xor_bit =
+              (shape[static_cast<size_t>(sy + sh) * pitch + byte] >> bit) & 1;
+          for (int c = 0; c < 3; ++c) {
+            uint8_t v = and_bit ? p[c] : 0;
+            p[c] = xor_bit ? static_cast<uint8_t>(~v) : v;
+          }
+          continue;
+        }
+        const uint8_t* s =
+            shape.data() + static_cast<size_t>(sy) * pitch + static_cast<size_t>(sx) * 4;
+        if (shape_info.Type == DXGI_OUTDUPL_POINTER_SHAPE_TYPE_MASKED_COLOR) {
+          // Alpha 0: the shape's colour; 0xFF: XOR with the screen.
+          for (int c = 0; c < 3; ++c)
+            p[c] = s[3] ? static_cast<uint8_t>(p[c] ^ s[c]) : s[c];
+        } else {  // colour, with alpha
+          int a = s[3];
+          for (int c = 0; c < 3; ++c)
+            p[c] = static_cast<uint8_t>((s[c] * a + p[c] * (255 - a) + 127) / 255);
+        }
+      }
+    }
+    context->Unmap(patch.Get(), 0);
+    D3D11_BOX from{0, 0, 0, pw, ph, 1};
+    context->CopySubresourceRegion(target, 0, static_cast<UINT>(left),
+                                   static_cast<UINT>(top), 0, patch.Get(), 0,
+                                   &from);
   }
 };
 
@@ -195,8 +335,8 @@ class DxgiCapture : public Capture {
     w_ = width;
     h_ = height;
   }
-  void SetShowsCursor(bool) override {
-  }  // Desktop Duplication leaves the cursor out
+  /// The pointer goes into the picture (Duplicator::DrawPointer) while shown.
+  void SetShowsCursor(bool show) override { show_pointer_ = show; }
 
   void Stop(std::function<void()> done) override {
     Halt();
@@ -236,18 +376,43 @@ class DxgiCapture : public Capture {
     done("");
     auto interval = std::chrono::microseconds(1'000'000 / std::max(fps, 1));
     auto last = Clock::now() - interval;
+    // A picture that came too soon after the last one: sent when its turn
+    // comes, unless a newer one replaces it (the last of a burst, e.g. where
+    // the pointer stopped, must not be lost).
+    std::shared_ptr<win::WinFrame> pending;
+    int pending_w = 0, pending_h = 0;
     while (running_) {
       int w = w_, h = h_;
       auto buffer = std::make_shared<win::WinFrame>();
-      int r = dup.Next(100, w, h, *buffer);
+      UINT wait = 100;
+      if (pending) {
+        auto left = std::chrono::duration_cast<std::chrono::milliseconds>(
+            last + interval - Clock::now());
+        wait = static_cast<UINT>(std::clamp<int64_t>(left.count(), 0, 100));
+      }
+      int r = dup.Next(wait, w, h, show_pointer_, *buffer);
+      if (r == 0 && pending && Clock::now() - last >= interval) {
+        buffer = std::move(pending);
+        w = pending_w;
+        h = pending_h;
+        r = 1;
+      }
       // Lost, e.g. the resolution changed or a full-screen app took over.
       if (r < 0) {
         std::this_thread::sleep_for(std::chrono::milliseconds(200));
+        pending.reset();
         dup = Duplicator{};
         if (!dup.Open(device)) Log("screen capture interrupted; retrying");
         continue;
       }
-      if (r == 0 || Clock::now() - last < interval) continue;
+      if (r == 0) continue;
+      if (Clock::now() - last < interval) {
+        pending = std::move(buffer);
+        pending_w = w;
+        pending_h = h;
+        continue;
+      }
+      pending.reset();
       last = Clock::now();
       Frame f{std::static_pointer_cast<void>(buffer), w, h, last};
       {
@@ -262,6 +427,7 @@ class DxgiCapture : public Capture {
   std::unique_ptr<win::SoundCapture> sound_;
   std::atomic<bool> running_{false};
   std::atomic<int> w_{0}, h_{0};
+  std::atomic<bool> show_pointer_{false};
   std::mutex m_;
   std::optional<Frame> last_;
 };

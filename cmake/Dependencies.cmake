@@ -1,11 +1,13 @@
-# Third-party libraries, built by vcpkg (cmake/Vcpkg.cmake, vcpkg.json) as static libraries, so
-# the app needs nothing installed beside it.
+# Third-party libraries, built by vcpkg (cmake/Vcpkg.cmake, vcpkg.json) as static libraries, except
+# libusb: LGPL-2.1, so it is a shared library that ships beside the app and can be replaced on its
+# own (cmake/vcpkg/triplets; cmake/Packaging.cmake installs it).
 
 # mbedTLS 3.6 LTS: HKDF-SHA256 and AES-256-GCM for the encrypted Wi-Fi link.
 find_package(MbedTLS CONFIG REQUIRED)
 add_library(spanly::mbedcrypto ALIAS MbedTLS::mbedcrypto)
 
-# libusb: the raw USB accessory link (cmake/vcpkg/ports/libusb: libusb-cmake, without udev).
+# libusb: the raw USB accessory link (cmake/vcpkg/ports/libusb: libusb-cmake, without udev), a
+# shared library.
 find_package(libusb CONFIG REQUIRED)
 add_library(spanly::libusb ALIAS libusb::usb-1.0)
 

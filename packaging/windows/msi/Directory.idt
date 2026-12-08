@@ -6,3 +6,4 @@ ProgramFiles64Folder	TARGETDIR	PFiles64
 INSTALLFOLDER	ProgramFiles64Folder	Spanly
 DRIVERFOLDER	INSTALLFOLDER	driver
 ProgramMenuFolder	TARGETDIR	Programs
+VDDFOLDER	DRIVERFOLDER	vdd

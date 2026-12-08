@@ -53,6 +53,11 @@ class TabletSession : public std::enable_shared_from_this<TabletSession> {
   bool Mirroring() const;
   /// Tell the tablet its mode and the choices (tablets that understand MODE).
   void SendMode() const;
+  /// Tell the tablet its resolution and text size and which it can choose
+  /// (tablets that understand DISPLAY_OPTIONS).
+  void SendDisplayOptions() const;
+  /// Give its display the text size chosen for it.
+  void ApplyTextSize();
   void SetViewing(bool on);
   void Acked(uint32_t frame_id);
   /// The tablet lost a frame (video over UDP).

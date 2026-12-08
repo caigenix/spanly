@@ -26,6 +26,7 @@ using mac::Pool;
 using mac::Send;
 
 bool Supports(Feature f) {
+  if (f == Feature::kTextSize) return false;  // Retina or Standard instead
   return f != Feature::kAppSound || AppSoundAvailable();
 }
 

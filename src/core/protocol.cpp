@@ -83,6 +83,8 @@ bool Plausible(uint8_t type, size_t len) {
       return len == 0;
     case Msg::kSetMode:
       return len == 1;
+    case Msg::kSetDisplayOptions:
+      return len == 3;
     case Msg::kKey:
       return len >= 2 && len <= 258;
     default:

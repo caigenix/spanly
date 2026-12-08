@@ -23,6 +23,15 @@ void OnMessage(UINT message, std::function<void(WPARAM, LPARAM)> handler);
 constexpr UINT kRunMessage = WM_APP + 1;
 constexpr UINT kTrayMessage = WM_APP + 2;
 
+/// Spanly's icon (assets/spanly.ico, resource 1 in packaging/windows/spanly.rc.in),
+/// at the size Windows uses for small icons (the tray) or large ones (Alt-Tab),
+/// for the current display scaling. Loaded once per size; never destroyed.
+HICON AppIcon(bool small_size);
+
+/// Takes the Virtual Display Driver's monitor off the desktop, if it is on it
+/// (display.cpp): it is there only while a tablet extends it.
+void DetachVirtualMonitor();
+
 /// COM on this thread for as long as it lives (multithreaded apartment).
 /// Declare it before any COM object in the scope, so those are released first.
 class ComScope {

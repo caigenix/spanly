@@ -59,6 +59,7 @@ message instead of a zero-length packet.
 | 33 | IDENTITY | 17–216 | the computer's ID (16 bytes) + its name (UTF-8, as in PAIR); sent right after HELLO, before PAIR, only when HELLO has capability bit 2 (older apps would take it for a damaged stream) |
 | 37 | DENIED | 0 | the host's user didn't allow this tablet (USB, Android hosts): the host closes the link and leaves the device alone until it is unplugged |
 | 34 | MODE | 3 | mode u8 (0 = extend, 1 = mirror), choices u8 (bit 0 = extend possible, bit 1 = mirror possible), flags u8 (bit 0 = the host is a touch screen: send touches as they are); sent after HELLO and whenever the mode changes, only when HELLO has capability bit 3 |
+| 38 | DISPLAY_OPTIONS | 4 | resolution u8 (0 = automatic, 1 = sharpest: all the tablet's pixels, 2 = lightest: half each way), text size u16 (percent: 100, 125, 150, 175 or 200; 0 = the computer's own choice), choices u8 (bit 0 = resolution can be chosen, bit 1 = text size can be chosen); sent after HELLO and whenever they change, only when HELLO has capability bit 4 |
 | 26 | MIC_START | 0 | send your microphone (MIC_AUDIO) — the computer plays it into its microphone device ("Spanly Microphone"; on Windows, a virtual audio cable) |
 | 27 | MIC_STOP | 0 | stop sending your microphone |
 | 20 | REMOTE_POINTER | 9 | action u8 (0 down, 1 move, 2 up, 3 long press), x f32, y f32 |
@@ -71,7 +72,7 @@ message instead of a zero-length packet.
 |---|---|---|---|
 | 0 | NOP | 0 | heartbeat every 0.5 s; on USB, silence for 3 s means the app is gone |
 | 10 | TOUCH | 9 | action u8 (0 down, 1 move, 2 up, 3 right-click), x f32, y f32 |
-| 11 | HELLO | 12–64 | screen width u32, height u32, dpi u32, capabilities u32 (bit 0 = hardware HEVC, bit 1 = can take video over UDP, bit 2 = understands IDENTITY, bit 3 = understands MODE), max decode width u32, max decode height u32, tablet ID (16 random bytes, kept by the app), tablet name (UTF-8, ≤ 24 bytes) |
+| 11 | HELLO | 12–64 | screen width u32, height u32, dpi u32, capabilities u32 (bit 0 = hardware HEVC, bit 1 = can take video over UDP, bit 2 = understands IDENTITY, bit 3 = understands MODE, bit 4 = understands DISPLAY_OPTIONS), max decode width u32, max decode height u32, tablet ID (16 random bytes, kept by the app), tablet name (UTF-8, ≤ 24 bytes) |
 | 12 | ACK | 4 | id of the frame just decoded (implies all earlier frames) |
 | 13 | SCROLL | 19 | kind u8 (0 fingers, 1 momentum), phase u8 (1 began, 2 changed, 4 ended), last u8 (1 = gesture over), x f32, y f32, dx f32, dy f32 |
 | 14 | ZOOM | 9 | direction i8 (+1 in, −1 out), x f32, y f32 |
@@ -86,6 +87,7 @@ message instead of a zero-length packet.
 | 28 | STANDBY | 16 | tablet ID: this Wi-Fi connection is kept idle while the tablet is on USB (see below) |
 | 23 | SHARE_STATUS | 2 | state u8 (0 stopped, 1 sharing, 2 declined), control u8 (1 = the tablet's control service is on) |
 | 35 | SET_MODE | 1 | mode u8 (0 = extend, 1 = mirror): the tablet's own choice; the host answers with MODE |
+| 39 | SET_DISPLAY_OPTIONS | 3 | resolution u8 + text size u16, as in DISPLAY_OPTIONS: the tablet's own choice; the host answers with DISPLAY_OPTIONS |
 | 36 | KEY | 2–258 | as REMOTE_KEY, to a host that is a touch screen (Back, Home, Recents); computers ignore it |
 
 Positions (`x`, `y`) and scroll deltas are fractions of the tablet's video view (0–1). Scroll deltas

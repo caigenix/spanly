@@ -70,6 +70,7 @@ bool Supports(Feature f) {
     case Feature::kTray:
       return desktop::SessionBus() != nullptr;
     case Feature::kAppSound:
+    case Feature::kTextSize:
       return false;  // not yet
   }
   return false;

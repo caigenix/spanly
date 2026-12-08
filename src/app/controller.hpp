@@ -90,6 +90,10 @@ class Controller {
   void ApplySettings(bool recreate_display);
   /// Extend or mirror for one tablet (from the menu or the tablet itself).
   void SetMode(const std::shared_ptr<TabletSession>& s, Mode m);
+  /// One tablet's resolution and text size (percent, 0 = the system's), from
+  /// the menu or the tablet itself.
+  void SetDisplayOptions(const std::shared_ptr<TabletSession>& s, Quality q,
+                         int text_size);
   void RestartCapture();
 
   // The tablet's own screen in a window (controller_share.cpp).

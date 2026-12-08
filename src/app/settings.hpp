@@ -19,6 +19,13 @@ enum class Quality { kAuto, kRetina, kStandard };
 /// on the device whose display it is on).
 enum class Sound { kMac, kBoth, kTablet, kAuto };
 
+/// The text sizes on offer, in percent (0: the system's own choice).
+inline constexpr int kTextSizes[] = {0, 100, 125, 150, 175, 200};
+
+/// "auto", "retina", "standard" (as stored, and in the menu).
+const char* QualityValue(Quality q);
+Quality QualityOf(const std::string& value);
+
 class Settings {
  public:
   /// The mode for tablets that have none of their own yet: the one last chosen
@@ -28,8 +35,16 @@ class Settings {
   /// Each tablet's own mode (by its ID), chosen in the menu or on the tablet.
   Mode ModeFor(const std::string& tablet) const;
   void SetModeFor(const std::string& tablet, Mode m);
+  /// The resolution for tablets that have none of their own yet: the one last
+  /// chosen in the menu.
   Quality quality() const;
   void set_quality(Quality q);
+  /// Each tablet's own resolution, chosen in the menu or on the tablet.
+  Quality QualityFor(const std::string& tablet) const;
+  void SetQualityFor(const std::string& tablet, Quality q);
+  /// Each tablet's text size in percent; 0 (unset): the system's own choice.
+  int TextSizeFor(const std::string& tablet) const;
+  void SetTextSizeFor(const std::string& tablet, int percent);
   /// right, left, above, below or keep
   std::string position() const;
   void set_position(const std::string& p);

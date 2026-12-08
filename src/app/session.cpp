@@ -422,7 +422,7 @@ void TabletSession::Send(Bytes au, bool key, std::optional<Bytes> config,
 
 bool TabletSession::WantHiDpi() const {
   if (c_.Opts().hi_dpi) return *c_.Opts().hi_dpi;
-  switch (c_.settings().quality()) {
+  switch (c_.settings().QualityFor(id_)) {
     case Quality::kRetina:
       return true;
     case Quality::kStandard:
@@ -431,6 +431,10 @@ bool TabletSession::WantHiDpi() const {
       // Keep an existing display when the link changes (rebuilding it would
       // scatter its windows).
       if (virtual_) return virtual_->HiDpi();
+      // Where text size is set on its own (Windows), all the pixels: Wi-Fi
+      // streams are scaled down anyway (StreamSize), and the tablet's first
+      // link is often Wi-Fi for a moment before USB.
+      if (platform::Supports(platform::Feature::kTextSize)) return true;
       return OnUsb();  // Retina needs the bandwidth of the raw USB link
   }
   return false;

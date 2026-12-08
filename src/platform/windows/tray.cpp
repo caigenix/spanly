@@ -29,7 +29,7 @@ class WinTray : public Tray {
     icon_.uID = 1;
     icon_.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
     icon_.uCallbackMessage = win::kTrayMessage;
-    icon_.hIcon = LoadIconW(nullptr, IDI_APPLICATION);
+    icon_.hIcon = win::AppIcon(true);
     wcscpy_s(icon_.szTip, L"Spanly");
     Shell_NotifyIconW(NIM_ADD, &icon_);
     win::OnMessage(win::kTrayMessage, [this](WPARAM, LPARAM l) {
@@ -40,8 +40,8 @@ class WinTray : public Tray {
   ~WinTray() override { Shell_NotifyIconW(NIM_DELETE, &icon_); }
 
   void SetState(TrayState state) override {
-    icon_.hIcon = LoadIconW(
-        nullptr, state == TrayState::kWarning ? IDI_WARNING : IDI_APPLICATION);
+    icon_.hIcon = state == TrayState::kWarning ? LoadIconW(nullptr, IDI_WARNING)
+                                               : win::AppIcon(true);
     const wchar_t* tip =
         state == TrayState::kStreaming ? L"Spanly: streaming" : L"Spanly";
     wcscpy_s(icon_.szTip, tip);

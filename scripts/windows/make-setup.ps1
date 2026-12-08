@@ -26,7 +26,7 @@ if ($LASTEXITCODE -ne 0) { throw "makensis failed ($LASTEXITCODE)" }
 $work = Join-Path ([IO.Path]::GetTempPath()) ('spanly-zip-' + [guid]::NewGuid())
 $folder = New-Item -ItemType Directory -Path (Join-Path $work 'spanly-windows-x86_64')
 try {
-  Copy-Item (Join-Path $Payload 'spanly.exe'), (Join-Path $Payload 'README.md'), (Join-Path $Payload 'LICENSE') $folder
+  Copy-Item (Join-Path $Payload 'spanly.exe'), (Join-Path $Payload 'libusb-1.0.dll'), (Join-Path $Payload 'README.md'), (Join-Path $Payload 'LICENSE') $folder
   Compress-Archive -Path $folder.FullName -DestinationPath "$out\spanly-windows-x86_64.zip" -Force
 } finally {
   Remove-Item -Recurse -Force -Path $work -ErrorAction SilentlyContinue

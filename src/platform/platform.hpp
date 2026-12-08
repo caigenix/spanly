@@ -35,7 +35,16 @@ struct Rect {
 
 /// What this platform can do beyond streaming (the menu leaves out the rest).
 /// kAppSound: "Automatic" sound, each app's sound where its window is.
-enum class Feature { kSound, kMicrophone, kTabletWindow, kTray, kAppSound };
+/// kTextSize: a text size (scale) of Spanly's choosing for its displays
+/// (VirtualDisplay::SetTextSize).
+enum class Feature {
+  kSound,
+  kMicrophone,
+  kTabletWindow,
+  kTray,
+  kAppSound,
+  kTextSize
+};
 bool Supports(Feature f);
 
 // MARK: Main thread
@@ -77,6 +86,9 @@ class VirtualDisplay {
   /// displays).
   virtual void Place(const std::string& position,
                      const std::vector<DisplayId>& others) = 0;
+  /// Its text size in percent (100, 125, ...; 0: the system's own choice),
+  /// where Supports(Feature::kTextSize).
+  virtual void SetTextSize(int /*percent*/) {}
 };
 
 // MARK: Capture and encoding

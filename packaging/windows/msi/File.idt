@@ -7,3 +7,9 @@ LICENSE	Docs	LICENSE	@SIZE:LICENSE@			16384	3
 driver.ps1	Driver	driver.ps1	@SIZE:driver.ps1@			16384	4
 spanly_winusb.inf	Driver	SPWINUSB.INF|spanly-winusb.inf	@SIZE:spanly_winusb.inf@			16384	5
 spanly_winusb.cat	Driver	SPWINUSB.CAT|spanly-winusb.cat	@SIZE:spanly_winusb.cat@			16384	6
+libusb_1.0.dll	Main	LIBUSB10.DLL|libusb-1.0.dll	@SIZE:libusb_1.0.dll@			16384	7
+vdd_MttVDD.inf	Vdd	MTTVDD.INF|MttVDD.inf	@SIZE:vdd_MttVDD.inf@			16384	8
+vdd_MttVDD.dll	Vdd	MTTVDD.DLL|MttVDD.dll	@SIZE:vdd_MttVDD.dll@			16384	9
+vdd_MttVDD.cat	Vdd	MTTVDD.CAT|MttVDD.cat	@SIZE:vdd_MttVDD.cat@			16384	10
+vdd_settings.xml	Vdd	VDDSETTS.XML|vdd_settings.xml	@SIZE:vdd_settings.xml@			16384	11
+vdd_LICENSE	Vdd	LICENSE	@SIZE:vdd_LICENSE@			16384	12

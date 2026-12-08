@@ -62,11 +62,26 @@ LRESULT CALLBACK Proc(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
 }
 }  // namespace
 
+HICON AppIcon(bool small_size) {
+  static HICON icons[2] = {};
+  HICON& icon = icons[small_size ? 1 : 0];
+  if (icon) return icon;
+  // LoadImageW picks the .ico's image closest to the size asked for. (Not
+  // LoadIconMetric: it is only in Common Controls 6, which needs a manifest.)
+  int side = GetSystemMetrics(small_size ? SM_CXSMICON : SM_CXICON);
+  icon = static_cast<HICON>(LoadImageW(GetModuleHandleW(nullptr),
+                                       MAKEINTRESOURCEW(1), IMAGE_ICON, side,
+                                       side, LR_DEFAULTCOLOR));
+  if (!icon) icon = LoadIconW(nullptr, IDI_APPLICATION);
+  return icon;
+}
+
 HWND MainWindow() {
   if (!g_window) {
     WNDCLASSW c{};
     c.lpfnWndProc = Proc;
     c.hInstance = GetModuleHandleW(nullptr);
+    c.hIcon = AppIcon(false);
     c.lpszClassName = L"SpanlyMain";
     RegisterClassW(&c);
     g_window = CreateWindowExW(0, c.lpszClassName, L"Spanly", WS_OVERLAPPED, 0,
@@ -112,6 +127,8 @@ int RunApp(const std::function<void()>& start) {
   // Pixels, not scaled points.
   SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
   win::MainWindow();
+  // A run that stopped mid-session (a crash, a restart) left it on.
+  win::DetachVirtualMonitor();
   RunOnMain(start);
   MSG msg;
   while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
