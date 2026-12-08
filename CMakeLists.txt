@@ -148,6 +148,7 @@ if(TARGET spanly_platform)
   add_executable(spanly
     src/app/main.cpp
     src/app/controller.cpp
+    src/app/controller_pairing.cpp
     src/app/controller_share.cpp
     src/app/menu.cpp
     src/app/options.cpp

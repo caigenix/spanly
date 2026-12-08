@@ -18,8 +18,7 @@ namespace {
 std::vector<uint8_t> Noise(int h, int pitch, uint32_t seed) {
   std::vector<uint8_t> px(static_cast<size_t>(pitch) * static_cast<size_t>(h));
   std::mt19937 rng(seed);
-  std::generate(px.begin(), px.end(),
-                [&] { return static_cast<uint8_t>(rng()); });
+  std::ranges::generate(px, [&] { return static_cast<uint8_t>(rng()); });
   return px;
 }
 

@@ -179,15 +179,15 @@ BENCHMARK(SplitKeyframe)->Arg(kFrame)->Arg(kKeyframe);
 
 // A captured 2560x1600 screen to the 2304x1440 stream (Windows' CPU path), with
 // SIMD and without.
-template <void (*kConvert)(const uint8_t*, int, int, int, int, int,
-                           spanly::Bytes&)>
+template <void (*Convert)(const uint8_t*, int, int, int, int, int,
+                          spanly::Bytes&)>
 static void ConvertNv12(benchmark::State& state) {
   const int sw = 2560, sh = 1600, w = 2304, h = 1440;
   std::vector<uint8_t> src(static_cast<size_t>(sw) * sh * 4);
   for (size_t i = 0; i < src.size(); ++i) src[i] = static_cast<uint8_t>(i * 31);
   spanly::Bytes out;
   for (auto _ : state) {
-    kConvert(src.data(), sw, sh, sw * 4, w, h, out);
+    Convert(src.data(), sw, sh, sw * 4, w, h, out);
     benchmark::DoNotOptimize(out.data());
   }
 }
