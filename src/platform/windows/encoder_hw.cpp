@@ -16,6 +16,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <condition_variable>
 #include <deque>
 #include <memory>
@@ -77,6 +78,10 @@ class HwEncoder : public Encoder {
   HwEncoder(int w, int h, int fps, int bitrate)
       : w_(w), h_(h), fps_(fps), bitrate_(bitrate) {}
 
+  /// In order: no more pictures in; the encoder finishes the work it has
+  /// queued (an asynchronous encoder runs it on its own threads, which crash
+  /// if it is released with work still pending, as NVIDIA's does); then it is
+  /// shut down and released before the device manager it uses.
   ~HwEncoder() override {
     {
       std::scoped_lock l(m_);
@@ -84,10 +89,22 @@ class HwEncoder : public Encoder {
     }
     wake_.notify_all();
     if (feeder_.joinable()) feeder_.join();
-    if (transform_) transform_->ProcessMessage(MFT_MESSAGE_COMMAND_FLUSH, 0);
+    if (transform_ && thread_.joinable()) {
+      transform_->ProcessMessage(MFT_MESSAGE_NOTIFY_END_OF_STREAM, 0);
+      if (SUCCEEDED(transform_->ProcessMessage(MFT_MESSAGE_COMMAND_DRAIN, 0))) {
+        std::unique_lock l(m_);
+        drained_cv_.wait_for(l, std::chrono::seconds(2),
+                             [&] { return drained_; });
+      }
+      transform_->ProcessMessage(MFT_MESSAGE_NOTIFY_END_STREAMING, 0);
+    }
     if (ComPtr<IMFShutdown> s; transform_ && SUCCEEDED(transform_.As(&s)))
       s->Shutdown();  // ends GetEvent
     if (thread_.joinable()) thread_.join();
+    events_.Reset();
+    codec_.Reset();
+    transform_.Reset();
+    manager_.Reset();
   }
 
   bool Open(ID3D11Device* device) {
@@ -195,6 +212,13 @@ class HwEncoder : public Encoder {
         wake_.notify_all();
       }
       if (type == METransformHaveOutput) Drain();
+      if (type == METransformDrainComplete) {
+        {
+          std::scoped_lock l(m_);
+          drained_ = true;
+        }
+        drained_cv_.notify_all();
+      }
     }
   }
 
@@ -268,15 +292,17 @@ class HwEncoder : public Encoder {
     auto split = SplitParameterSets(ByteView(p, len));
     contiguous->Unlock();
     Clock::time_point captured = Clock::now();
+    bool closing = false;
     {
       std::scoped_lock l(m_);
+      closing = stop_;  // the last ones out while closing go nowhere
       if (!captured_.empty()) {
         captured = captured_.front();
         captured_.pop_front();
       }
     }
     bool key = clean != 0;
-    if (on_frame && !split.picture.empty()) {
+    if (on_frame && !closing && !split.picture.empty()) {
       on_frame(std::move(split.picture), key,
                key ? std::move(split.config) : std::nullopt, captured);
     }
@@ -296,6 +322,8 @@ class HwEncoder : public Encoder {
   std::thread thread_;  // the encoder's events (Run)
   std::thread feeder_;  // pictures in (FeedLoop)
   int wanted_ = 0;      // inputs the encoder asked for and hasn't had
+  bool drained_ = false;  // its queued work is done (closing)
+  std::condition_variable drained_cv_;
   std::mutex m_;
   std::condition_variable wake_;
   bool stop_ = false;
