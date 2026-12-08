@@ -70,13 +70,18 @@ jobs:
           path: out/package/Spanly-mac.dmg
 
   # Linux (beta). Built on the oldest Ubuntu the packages are for: they need its glibc or newer
-  # (Ubuntu 24.04 and later, Fedora 40 and later; cmake/Packaging.cmake).
+  # (Ubuntu 24.04 and later, Fedora 40 and later; cmake/Packaging.cmake). x86_64, and aarch64 (ARM,
+  # experimental) on GitHub's ARM runner: built and tested natively.
   desktop:
     strategy:
       matrix:
         include:
           - os: ubuntu-24.04
             preset: linux-release
+            arch: x86_64
+          - os: ubuntu-24.04-arm
+            preset: linux-release
+            arch: aarch64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
@@ -94,13 +99,23 @@ jobs:
         run: cmake --workflow ${{ matrix.preset }}
       - uses: actions/upload-artifact@v5
         with:
-          name: spanly-linux
-          path: out/package/spanly-linux-x86_64.*
+          name: spanly-linux-${{ matrix.arch }}
+          path: out/package/spanly-linux-${{ matrix.arch }}.*
 
   # Windows: built, tested and packaged on the 2022 image (it has the Windows Driver Kit, for the USB
   # driver's catalog). Every file is signed with Azure Artifact Signing once the repository has it
-  # set up (README.md, Windows releases); until then the downloads are unsigned.
+  # set up (README.md, Windows releases); until then the downloads are unsigned. Windows on ARM
+  # (experimental) is cross-compiled there too: built and packaged, but its tests can't run on x64.
   windows:
+    strategy:
+      matrix:
+        include:
+          - arch: x64
+            workflow: windows-release
+            build: out/build/windows
+          - arch: arm64
+            workflow: windows-arm64-release
+            build: out/build/windows-arm64
     runs-on: windows-2022
     environment: release # Azure trusts this repository's sign-ins from here (tags vary)
     permissions:
@@ -112,8 +127,8 @@ jobs:
         with:
           cmakeVersion: "~4.4.0"
       # The third-party libraries are built from source here (vcpkg.json), never taken from a cache.
-      - name: Build and test
-        run: cmake --workflow windows-release
+      - name: Build (and test, on x64)
+        run: cmake --workflow ${{ matrix.workflow }}
       - name: Sign in to Azure
         if: vars.ARTIFACT_SIGNING_ACCOUNT != ''
         uses: azure/login@v2
@@ -123,18 +138,24 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - uses: ./.github/actions/windows-downloads
         with:
+          arch: ${{ matrix.arch }}
+          build: ${{ matrix.build }}
           signing-endpoint: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
           signing-account: ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
           signing-profile: ${{ vars.ARTIFACT_SIGNING_PROFILE }}
       - uses: actions/upload-artifact@v5
         with:
-          name: spanly-windows
+          name: spanly-windows-${{ matrix.arch }}
           path: out/package/spanly-windows-*
 
   publish:
     needs: [mac, desktop, windows]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v5 # just the release notes
+        with:
+          sparse-checkout: packaging/release-notes.md
+          sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v5
         with:
           pattern: "spanly-*"
@@ -142,7 +163,9 @@ jobs:
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+        # The notes: packaging/release-notes.md (which download is which; the ARM ones are
+        # experimental), then GitHub's list of changes.
         run: |
-          flags=(--title "Spanly ${GITHUB_REF_NAME#v}" --generate-notes --verify-tag)
+          flags=(--title "Spanly ${GITHUB_REF_NAME#v}" --notes-file packaging/release-notes.md --generate-notes --verify-tag)
           [[ "$GITHUB_REF_NAME" == *-* ]] && flags+=(--prerelease) # e.g. v1.2.0-beta.1
           gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" "${flags[@]}" Spanly-mac.dmg spanly-*

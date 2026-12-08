@@ -19,7 +19,8 @@ jobs:
       matrix:
         # windows-2022: it has the Windows Driver Kit (Inf2Cat, for the USB driver's catalog).
         # ubuntu-24.04: the oldest Ubuntu the Linux packages are for (release.yml builds them there).
-        os: [ubuntu-24.04, windows-2022, macos-latest]
+        # ubuntu-24.04-arm: the same on ARM (aarch64, experimental).
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2022, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
@@ -44,8 +45,8 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: runner.os == 'Linux'
         with:
-          name: spanly-linux
-          path: out/package/spanly-linux-x86_64.*
+          name: spanly-linux-${{ runner.arch }}
+          path: out/package/spanly-linux-*
       # The Windows setup program, MSI and ZIP, unsigned (releases sign them), kept with the run.
       - uses: ./.github/actions/windows-downloads
         if: runner.os == 'Windows'
@@ -54,6 +55,25 @@ jobs:
         with:
           name: spanly-windows
           path: out/package/spanly-windows-*
+
+  # Windows on ARM (experimental): cross-compiled on x64 and packaged; the tests can't run here.
+  build-windows-arm64:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v5
+      - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
+        with:
+          cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/vcpkg-cache
+      - run: cmake --workflow windows-arm64-release
+      - uses: ./.github/actions/windows-downloads
+        with:
+          arch: arm64
+          build: out/build/windows-arm64
+      - uses: actions/upload-artifact@v5
+        with:
+          name: spanly-windows-arm64
+          path: out/package/spanly-windows-arm64*
 
   # The Google C++ Style Guide (clang-format, cpplint, clang-tidy's google-* and naming checks)
   # and static analysis; pinned versions, so results match on every machine.

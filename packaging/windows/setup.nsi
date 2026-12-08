@@ -2,6 +2,8 @@
 ; the actual install (and so the uninstall, from Settings > Apps). Built with NSIS by
 ; scripts/windows/make-setup.ps1:
 ;   makensis -DVERSION=1.2.3 -DMSI=spanly.msi -DLICENSE=LICENSE -DOUTFILE=Spanly-Setup.exe setup.nsi
+; With -DARM64: the setup for Windows on ARM (experimental), around the ARM64 MSI. Each one refuses
+; the other kind of PC: the drivers in it are for one kind only.
 Unicode true
 ManifestDPIAware true
 SetCompressor /SOLID lzma
@@ -14,7 +16,11 @@ RequestExecutionLevel admin
 
 Name "Spanly"
 OutFile "${OUTFILE}"
+!ifdef ARM64
+BrandingText "Spanly ${VERSION} for Windows on ARM (experimental)"
+!else
 BrandingText "Spanly ${VERSION}"
+!endif
 VIProductVersion "${VERSION}.0"
 VIAddVersionKey "ProductName" "Spanly"
 VIAddVersionKey "CompanyName" "caigenix"
@@ -40,6 +46,17 @@ Function .onInit
     MessageBox MB_ICONSTOP "Spanly needs 64-bit Windows 10 or 11."
     Abort
   ${EndIf}
+!ifdef ARM64
+  ${IfNot} ${IsNativeARM64}
+    MessageBox MB_ICONSTOP "This is Spanly for Windows on ARM. This PC needs spanly-windows-x86_64-setup.exe instead."
+    Abort
+  ${EndIf}
+!else
+  ${If} ${IsNativeARM64}
+    MessageBox MB_ICONSTOP "This PC has an ARM processor: it needs Spanly for Windows on ARM (spanly-windows-arm64-setup.exe, experimental)."
+    Abort
+  ${EndIf}
+!endif
 FunctionEnd
 
 Section "Spanly"

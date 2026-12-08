@@ -7,13 +7,18 @@
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
       "cacheVariables": { "VCPKG_TARGET_TRIPLET": "x64-windows-static-md" } },
     { "name": "windows-analyze", "displayName": "Windows with MSVC code analysis (/analyze)", "inherits": "windows",
-      "cacheVariables": { "SPANLY_MSVC_ANALYZE": "ON" } }
+      "cacheVariables": { "SPANLY_MSVC_ANALYZE": "ON" } },
+    { "name": "windows-arm64", "displayName": "Windows on ARM (experimental; cross-compiled on x64)", "inherits": "base",
+      "architecture": "ARM64",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "cacheVariables": { "VCPKG_TARGET_TRIPLET": "arm64-windows-static-md" } }
   ],
   "buildPresets": [
     { "name": "windows-only-build", "hidden": true, "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" } },
     { "name": "windows-release", "inherits": "windows-only-build", "configurePreset": "windows", "configuration": "Release" },
     { "name": "windows-debug", "inherits": "windows-only-build", "configurePreset": "windows", "configuration": "Debug" },
-    { "name": "windows-analyze", "inherits": "windows-only-build", "configurePreset": "windows-analyze", "configuration": "Debug" }
+    { "name": "windows-analyze", "inherits": "windows-only-build", "configurePreset": "windows-analyze", "configuration": "Debug" },
+    { "name": "windows-arm64-release", "inherits": "windows-only-build", "configurePreset": "windows-arm64", "configuration": "Release" }
   ],
   "testPresets": [
     { "name": "windows-only-test", "hidden": true, "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" } },
@@ -25,6 +30,8 @@
   "workflowPresets": [
     { "name": "windows-release", "displayName": "Windows: configure, build and test", "steps": [
       { "type": "configure", "name": "windows" }, { "type": "build", "name": "windows-release" },
-      { "type": "test", "name": "windows-release" } ] }
+      { "type": "test", "name": "windows-release" } ] },
+    { "name": "windows-arm64-release", "displayName": "Windows on ARM: configure and build (the tests need an ARM PC)",
+      "steps": [ { "type": "configure", "name": "windows-arm64" }, { "type": "build", "name": "windows-arm64-release" } ] }
   ]
 }

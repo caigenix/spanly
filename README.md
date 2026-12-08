@@ -43,6 +43,17 @@ Android app.
 | Device as microphone | Spanly Microphone (installed from the menu) | only with [VB-Audio Virtual Cable](https://vb-audio.com/Cable/), installed by you | Spanly Microphone (PipeWire, nothing to install) |
 | Device's screen in a window | ✓ | ✓ | ✓ |
 | `spanly://` links | ✓ | ✓ | ✓ |
+| Processors | Apple silicon and Intel (one app) | x64; ARM64 [experimental](#arm-pcs-experimental) | x86_64; aarch64 [experimental](#arm-pcs-experimental) |
+
+### ARM PCs (experimental)
+
+Windows on ARM (Snapdragon PCs) and 64-bit ARM Linux have their own downloads:
+`spanly-windows-arm64-setup.exe` (also `.msi`, `.zip`) and `spanly-linux-aarch64.deb` (also
+`.rpm`, `.tar.gz`). They are **experimental**: built by every release, but not yet tried on real
+hardware by the developers. Windows on ARM builds aren't tested automatically either: they are
+compiled on an x64 machine, which can't run them. Expect problems, and please report what works
+and what doesn't in [Issues](../../issues). The x64 Windows setup refuses ARM PCs: its drivers can't
+run there. Macs with Apple silicon are fully supported.
 
 ## Mac
 
@@ -92,7 +103,8 @@ screens.
    its own, e.g. for `msiexec /i spanly-windows-x86_64.msi /qn`). It installs Spanly for all users
    with a Start menu entry, and the USB driver the cable needs (Microsoft's WinUSB, for the device
    in USB accessory mode). Uninstall from Settings › Apps; that removes the driver too. The `.zip`
-   has just the program, to run without installing.
+   has just the program, to run without installing. On an ARM PC, use the `spanly-windows-arm64`
+   downloads instead ([experimental](#arm-pcs-experimental)).
 2. **Connecting with the cable**: turn on **USB debugging** on the device (Settings › Developer
    options): Windows only lets Spanly reach a device in its normal mode through that, to switch
    it to accessory mode. The first USB session also pairs the device (or pair it over Wi-Fi from
@@ -202,6 +214,8 @@ newer vcpkg commit.
 cmake --workflow linux-release        # configure, build, test (CTest), package (CPack) -> out/package/
 cmake --workflow windows-release      # configure, build, test on Windows (Visual Studio); downloads:
                                       # scripts/windows (Windows releases, below)
+cmake --workflow windows-arm64-release  # Windows on ARM (experimental), cross-compiled; no tests;
+                                      # downloads: the same scripts with -Arch arm64
 cmake --workflow macos-release        # configure, build, test on the Mac (Spanly.app, this Mac's architecture)
 cmake --workflow macos-universal      # Apple silicon + Intel, and package -> out/package/Spanly-mac.dmg
 

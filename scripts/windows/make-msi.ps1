@@ -11,12 +11,15 @@
 # version replaces an older one (same UpgradeCode); an older one doesn't install over a newer one.
 # The MSI shows only a progress bar (LIMITUI); the setup program (make-setup.ps1) adds the pages.
 #
-# Usage: scripts\windows\make-msi.ps1 -Payload payload -Out out\package\spanly-windows-x86_64.msi
+# Usage: scripts\windows\make-msi.ps1 -Payload payload -Out out\package\spanly-windows-x86_64.msi [-Arch arm64]
 #   payload: from make-payload.ps1 (spanly.exe, libusb-1.0.dll, version.txt, README.md, LICENSE,
 #   driver\ with driver\vdd\)
+#   -Arch arm64: for a payload made with -Arch arm64 (Windows on ARM, experimental); the package is
+#   marked for ARM64 PCs.
 param(
   [Parameter(Mandatory)][string]$Payload,
-  [Parameter(Mandatory)][string]$Out
+  [Parameter(Mandatory)][string]$Out,
+  [ValidateSet('x64', 'arm64')][string]$Arch = 'x64'
 )
 $ErrorActionPreference = 'Stop'
 $templates = Join-Path $PSScriptRoot '..\..\packaging\windows\msi'
@@ -47,6 +50,7 @@ $version = '{0}.{1}.{2}' -f $Matches[1], $Matches[2], $Matches[3]
 
 $values = @{
   'VERSION'      = $version
+  'PLATFORM'     = @{ 'x64' = 'x64'; 'arm64' = 'Arm64' }[$Arch]  # the summary's Template
   'PRODUCT_CODE' = '{' + [guid]::NewGuid().ToString().ToUpper() + '}'  # new for every build
   'PACKAGE_CODE' = '{' + [guid]::NewGuid().ToString().ToUpper() + '}'
 }

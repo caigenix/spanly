@@ -5,6 +5,9 @@ description: >
   is signed with Azure Artifact Signing before it goes into the next; sign in to Azure first
   (azure/login). Needs a runner with the Windows Driver Kit (windows-2022), for Inf2Cat.
 inputs:
+  arch:
+    description: x64, or arm64 for Windows on ARM (experimental; build from the windows-arm64 preset)
+    default: x64
   build:
     description: The CMake build folder (Visual Studio generator, Release configuration)
     default: out/build/windows
@@ -20,9 +23,17 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Name the downloads (spanly-windows-x86_64 or spanly-windows-arm64)
+      shell: pwsh
+      env:
+        ARCH: ${{ inputs.arch }}
+      run: |
+        $name = @{ 'x64' = 'spanly-windows-x86_64'; 'arm64' = 'spanly-windows-arm64' }[$env:ARCH]
+        if (-not $name) { throw "arch must be x64 or arm64, not '$env:ARCH'" }
+        "SPANLY_DOWNLOAD=$name" >> $env:GITHUB_ENV
     - name: Collect spanly.exe, libusb-1.0.dll and the USB driver package (its catalog from Inf2Cat)
       shell: pwsh
-      run: scripts/windows/make-payload.ps1 -Build "${{ inputs.build }}" -Out payload
+      run: scripts/windows/make-payload.ps1 -Build "${{ inputs.build }}" -Out payload -Arch ${{ inputs.arch }}
     - name: Sign spanly.exe, libusb-1.0.dll and the driver catalog
       if: inputs.signing-account != ''
       uses: Azure/artifact-signing-action@v2
@@ -36,7 +47,7 @@ runs:
           ${{ github.workspace }}\payload\driver\spanly-winusb.cat
     - name: Make the MSI
       shell: pwsh
-      run: scripts/windows/make-msi.ps1 -Payload payload -Out out/package/spanly-windows-x86_64.msi
+      run: scripts/windows/make-msi.ps1 -Payload payload -Out out/package/${{ env.SPANLY_DOWNLOAD }}.msi -Arch ${{ inputs.arch }}
     - name: Sign the MSI
       if: inputs.signing-account != ''
       uses: Azure/artifact-signing-action@v2
@@ -44,10 +55,10 @@ runs:
         endpoint: ${{ inputs.signing-endpoint }}
         signing-account-name: ${{ inputs.signing-account }}
         certificate-profile-name: ${{ inputs.signing-profile }}
-        files: ${{ github.workspace }}\out\package\spanly-windows-x86_64.msi
+        files: ${{ github.workspace }}\out\package\${{ env.SPANLY_DOWNLOAD }}.msi
     - name: Make the setup program and the ZIP
       shell: pwsh
-      run: scripts/windows/make-setup.ps1 -Payload payload -Msi out/package/spanly-windows-x86_64.msi -OutDir out/package
+      run: scripts/windows/make-setup.ps1 -Payload payload -Msi out/package/${{ env.SPANLY_DOWNLOAD }}.msi -OutDir out/package -Arch ${{ inputs.arch }}
     - name: Sign the setup program
       if: inputs.signing-account != ''
       uses: Azure/artifact-signing-action@v2
@@ -55,4 +66,4 @@ runs:
         endpoint: ${{ inputs.signing-endpoint }}
         signing-account-name: ${{ inputs.signing-account }}
         certificate-profile-name: ${{ inputs.signing-profile }}
-        files: ${{ github.workspace }}\out\package\spanly-windows-x86_64-setup.exe
+        files: ${{ github.workspace }}\out\package\${{ env.SPANLY_DOWNLOAD }}-setup.exe
