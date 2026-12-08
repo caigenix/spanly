@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796653651376,
+  "lastUpdate": 1796734769202,
   "repoUrl": "https://github.com/caigenix/spanly",
   "entries": {
     "Spanly core": [
@@ -750,6 +750,156 @@ window.BENCHMARK_DATA = {
             "value": 719822.4321503212,
             "unit": "ns/iter",
             "extra": "iterations: 5\ncpu: 719781.6022964517 ns\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "blackb1rd.mov@gmail.com",
+            "name": "blackb1rd",
+            "username": "blackb1rd"
+          },
+          "committer": {
+            "email": "blackb1rd.mov@gmail.com",
+            "name": "blackb1rd",
+            "username": "blackb1rd"
+          },
+          "distinct": true,
+          "id": "82709e6dda6f7f7ab592b0fe012255c3cab865a1",
+          "message": "Implement device pairing by code and manage paired devices\n\n- Added code pairing functionality to facilitate secure device pairing over Wi-Fi.\n- Introduced `Host` class for handling the host side of the pairing process.\n- Implemented `Peer` and `Agreement` structures to manage pairing details.\n- Created `PairedDevices` class to manage a list of paired devices, including methods for pairing, forgetting, and listing devices.\n- Enhanced existing USB link functionality with a `Disconnect` method to manage tablet connections.\n- Updated platform-specific tray implementations to utilize a unified question/confirmation dialog.\n- Added unit tests for pairing functionality and paired device management to ensure reliability.\n\nSigned-off-by: blackb1rd <blackb1rd.mov@gmail.com>",
+          "timestamp": "2026-12-08T19:57:08+07:00",
+          "tree_id": "00b33dfc41a734e2e1a0af66b4a36280c018c1c6",
+          "url": "https://github.com/caigenix/spanly/commit/82709e6dda6f7f7ab592b0fe012255c3cab865a1"
+        },
+        "date": 1796734768326,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "EncodeMessage/1920",
+            "value": 25.027263996527115,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 25.01548013640565 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/83000",
+            "value": 895.6547397302569,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 895.3378445881696 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/1048576",
+            "value": 16859.874485891964,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 16858.565351506455 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1920",
+            "value": 390.8006632109656,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 390.78315209581797 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/83000",
+            "value": 17102.6063512258,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 17098.95928952392 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1048576",
+            "value": 333358.49304555974,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 333343.57841726544 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1920",
+            "value": 4881.462551948621,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 4880.4066313751755 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/83000",
+            "value": 203713.36158940243,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 203701.3917218552 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1048576",
+            "value": 2580789.7638376653,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2580099.309963091 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1920",
+            "value": 4616.02774170616,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 4615.645262783857 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/83000",
+            "value": 193237.7432208063,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 193228.4983397889 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1048576",
+            "value": 2422961.9094076967,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2422783.3344947724 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1920",
+            "value": 4956.699231016178,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 4956.369356481916 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/83000",
+            "value": 205091.69487554725,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 205084.1543191817 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1048576",
+            "value": 2591628.758364296,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2590928.223048328 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/83000",
+            "value": 225927.17046936238,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 225919.04921773006 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/1048576",
+            "value": 2856953.4416666543,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2856777.3708333634 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/83000",
+            "value": 24576.27051431715,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 24575.58143926376 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/1048576",
+            "value": 250307.92035713437,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 250285.97892856956 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/83000",
+            "value": 22611.31289816287,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 22610.68433200976 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/1048576",
+            "value": 295788.9877118724,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 295759.398728815 ns\nthreads: 1"
           }
         ]
       }
