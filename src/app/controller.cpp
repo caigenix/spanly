@@ -62,6 +62,7 @@ void Controller::Start() {
     PairByCode(std::move(s), peer);
   };
   SetWifi(settings_.wifi());
+  platform::SetCpuEncoding(settings_.cpu_encoding());
 
   Every(0.1, [this] {
     auto here = platform::CursorLocation();

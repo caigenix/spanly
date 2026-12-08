@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "core/crypto.hpp"
+#include "core/nv12.hpp"
 #include "core/protocol.hpp"
 #include "core/records.hpp"
 #include "core/udp_video.hpp"
@@ -139,7 +140,7 @@ BENCHMARK(PacketizeForUdp)->Arg(kFrame)->Arg(kKeyframe);
 
 /// An H.264 keyframe as the encoder hands it over: SPS, PPS and IDR slices.
 Bytes Keyframe(int64_t size) {
-  Bytes out;
+  spanly::Bytes out;
   auto add = [&out](uint8_t type, int64_t length) {
     out.insert(out.end(), {0, 0, 0, 1, type});
     Bytes body = Payload(length);
@@ -175,3 +176,20 @@ BENCHMARK(SplitKeyframe)->Arg(kFrame)->Arg(kKeyframe);
 
 }  // namespace
 }  // namespace spanly
+
+// A captured 2560x1600 screen to the 2304x1440 stream (Windows' CPU path), with
+// SIMD and without.
+template <void (*kConvert)(const uint8_t*, int, int, int, int, int,
+                           spanly::Bytes&)>
+static void ConvertNv12(benchmark::State& state) {
+  const int sw = 2560, sh = 1600, w = 2304, h = 1440;
+  std::vector<uint8_t> src(static_cast<size_t>(sw) * sh * 4);
+  for (size_t i = 0; i < src.size(); ++i) src[i] = static_cast<uint8_t>(i * 31);
+  spanly::Bytes out;
+  for (auto _ : state) {
+    kConvert(src.data(), sw, sh, sw * 4, w, h, out);
+    benchmark::DoNotOptimize(out.data());
+  }
+}
+BENCHMARK(ConvertNv12<spanly::BgraToNv12>)->Name("BgraToNv12/simd");
+BENCHMARK(ConvertNv12<spanly::BgraToNv12Plain>)->Name("BgraToNv12/plain");

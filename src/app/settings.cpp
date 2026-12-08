@@ -126,6 +126,13 @@ void Settings::set_tablet_microphone(bool on) {
   SharedStore().Set("tabletMicrophone", on);
 }
 
+bool Settings::cpu_encoding() const {
+  return SharedStore().String("encoder") == "cpu";
+}
+void Settings::set_cpu_encoding(bool on) {
+  SharedStore().Set("encoder", std::string(on ? "cpu" : "auto"));
+}
+
 bool Settings::restore_cursor() const {
   return SharedStore().Boolean("restoreCursor").value_or(true);
 }

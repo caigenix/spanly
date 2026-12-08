@@ -37,15 +37,20 @@ struct Rect {
 /// kAppSound: "Automatic" sound, each app's sound where its window is.
 /// kTextSize: a text size (scale) of Spanly's choosing for its displays
 /// (VirtualDisplay::SetTextSize).
+/// kEncoderChoice: encoding on the CPU instead of the GPU (SetCpuEncoding).
 enum class Feature {
   kSound,
   kMicrophone,
   kTabletWindow,
   kTray,
   kAppSound,
-  kTextSize
+  kTextSize,
+  kEncoderChoice
 };
 bool Supports(Feature f);
+/// Encode on the CPU (software encoder) even where the GPU could: from the
+/// next capture started. Where Supports(Feature::kEncoderChoice); else ignored.
+void SetCpuEncoding(bool on);
 
 // MARK: Main thread
 

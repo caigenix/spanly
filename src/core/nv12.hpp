@@ -1,0 +1,30 @@
+// Copyright 2026 The Spanly Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#ifndef SRC_CORE_NV12_HPP_
+#define SRC_CORE_NV12_HPP_
+// A captured picture (BGRA) to what video encoders take (NV12), on the CPU:
+// for software encoding, when the GPU doesn't do it (Windows' CPU path).
+
+#include <cstdint>
+
+#include "core/protocol.hpp"
+
+namespace spanly {
+
+/// BGRA (bytes B, G, R, A) of sw x sh, rows `pitch` bytes apart, to NV12 at
+/// w x h (even; nearest-neighbour scaled): BT.601 limited range, the colour
+/// of each 2x2 block averaged. SIMD (SSSE3) where the CPU has it.
+void BgraToNv12(const uint8_t* src, int sw, int sh, int pitch, int w, int h,
+                Bytes& out);
+
+/// Whether BgraToNv12 uses SIMD on this CPU (checked once).
+bool BgraToNv12UsesSimd();
+
+/// The same without SIMD: what BgraToNv12 must match byte for byte (tests).
+void BgraToNv12Plain(const uint8_t* src, int sw, int sh, int pitch, int w,
+                     int h, Bytes& out);
+
+}  // namespace spanly
+
+#endif  // SRC_CORE_NV12_HPP_

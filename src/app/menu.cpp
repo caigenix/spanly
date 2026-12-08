@@ -236,6 +236,20 @@ std::vector<MenuItem> Menu::Build() {
     m.push_back(MenuItem::Item("Install Spanly Microphone…",
                                [] { platform::InstallMicrophone(); }));
   }
+  if (platform::Supports(platform::Feature::kEncoderChoice)) {
+    m.push_back(MenuItem::Submenu(
+        "Encoder",
+        Choices({{"auto", "Automatic (graphics card when it can)"},
+                 {"cpu", "Processor (CPU)"}},
+                s.cpu_encoding() ? "cpu" : "auto",
+                [this](const std::string& v) {
+                  bool cpu = v == "cpu";
+                  if (cpu == c_.settings().cpu_encoding()) return;
+                  c_.settings().set_cpu_encoding(cpu);
+                  platform::SetCpuEncoding(cpu);
+                  c_.RestartCapture();  // the display stays
+                })));
+  }
   m.push_back(MenuItem::Item(
       "Return Pointer After Touch",
       [this] {

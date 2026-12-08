@@ -63,6 +63,9 @@ class Settings {
   void set_sound(Sound s);
   bool tablet_microphone() const;
   void set_tablet_microphone(bool on);
+  /// Encode on the CPU even where the GPU could (off: the GPU when it can).
+  bool cpu_encoding() const;
+  void set_cpu_encoding(bool on);
   bool restore_cursor() const;
   void set_restore_cursor(bool on);
   /// USB serial number of the tablet to use; other devices are never touched.

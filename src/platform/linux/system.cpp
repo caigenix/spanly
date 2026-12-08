@@ -71,10 +71,13 @@ bool Supports(Feature f) {
       return desktop::SessionBus() != nullptr;
     case Feature::kAppSound:
     case Feature::kTextSize:
+    case Feature::kEncoderChoice:
       return false;  // not yet
   }
   return false;
 }
+
+void SetCpuEncoding(bool) {}
 
 namespace {
 

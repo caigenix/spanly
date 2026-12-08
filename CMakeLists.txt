@@ -54,6 +54,7 @@ add_library(spanly_core STATIC
   src/core/usb_io.cpp
   src/core/udp_video.cpp
   src/core/records.cpp
+  src/core/nv12.cpp
 )
 target_include_directories(spanly_core PUBLIC src "${PROJECT_BINARY_DIR}/generated")
 configure_file(cmake/version.hpp.in generated/spanly/version.hpp @ONLY)
@@ -211,7 +212,7 @@ endif()
 enable_testing()
 include(GoogleTest)
 add_executable(spanly_tests tests/protocol_test.cpp tests/crypto_test.cpp tests/flow_test.cpp tests/link_test.cpp
-  tests/pairing_test.cpp)
+  tests/pairing_test.cpp tests/nv12_test.cpp)
 target_link_libraries(spanly_tests PRIVATE spanly_core GTest::gtest_main)
 if(MSVC AND SPANLY_MSVC_ANALYZE)
   # GoogleTest's EXPECT_EQ with a constant on each side reads as C6326 to the analyzer.

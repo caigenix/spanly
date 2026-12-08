@@ -23,6 +23,7 @@
 #include <vector>
 
 #include "core/log.hpp"
+#include "core/nv12.hpp"
 #include "platform/platform.hpp"
 #include "platform/windows/audio.hpp"
 #include "platform/windows/d3d.hpp"
@@ -34,41 +35,9 @@ using Microsoft::WRL::ComPtr;
 
 namespace {
 
-/// BGRA -> NV12 (BT.601 limited range), nearest-neighbour scaled to w x h.
-void BgraToNv12(const uint8_t* src, int sw, int sh, int pitch, int w, int h,
-                Bytes& out) {
-  out.resize(static_cast<size_t>(w) * static_cast<size_t>(h) * 3 / 2);
-  uint8_t* y_plane = out.data();
-  uint8_t* uv = out.data() + static_cast<size_t>(w) * static_cast<size_t>(h);
-  auto px = [&](int x, int y, int& r, int& g, int& b) {
-    const uint8_t* p =
-        src + static_cast<size_t>(y * sh / h) * static_cast<size_t>(pitch) +
-        static_cast<size_t>(x * sw / w) * 4;
-    b = p[0];
-    g = p[1];
-    r = p[2];
-  };
-  int r = 0, g = 0, b = 0;
-  for (int y = 0; y < h; ++y) {
-    for (int x = 0; x < w; ++x) {
-      px(x, y, r, g, b);
-      y_plane[static_cast<size_t>(y) * static_cast<size_t>(w) +
-              static_cast<size_t>(x)] =
-          static_cast<uint8_t>(((66 * r + 129 * g + 25 * b + 128) >> 8) + 16);
-    }
-  }
-  for (int y = 0; y < h; y += 2) {
-    for (int x = 0; x < w; x += 2) {
-      px(x, y, r, g, b);
-      size_t i = static_cast<size_t>(y / 2) * static_cast<size_t>(w) +
-                 static_cast<size_t>(x);
-      uv[i] =
-          static_cast<uint8_t>(((-38 * r - 74 * g + 112 * b + 128) >> 8) + 128);
-      uv[i + 1] =
-          static_cast<uint8_t>(((112 * r - 94 * g - 18 * b + 128) >> 8) + 128);
-    }
-  }
-}
+/// The menu's "Encoder: CPU" (SetCpuEncoding): pictures stay on the CPU, so
+/// the software encoder takes them (WinEncoder goes by where they are).
+std::atomic<bool> g_cpu_encoding{false};
 
 struct Duplicator {
   ComPtr<ID3D11Device> device;
@@ -102,7 +71,12 @@ struct Duplicator {
         }
         if (ComPtr<ID3D10Multithread> mt; SUCCEEDED(device.As(&mt)))
           mt->SetMultithreadProtected(TRUE);
-        gpu = win::HardwareEncoderAvailable(adapter.Get());
+        gpu = !g_cpu_encoding && win::HardwareEncoderAvailable(adapter.Get());
+        if (!gpu) {
+          Log("screen capture: on the CPU ({}; colour conversion {})",
+              g_cpu_encoding ? "chosen in the menu" : "no hardware encoder",
+              BgraToNv12UsesSimd() ? "SSSE3" : "plain");
+        }
         return SUCCEEDED(output1->DuplicateOutput(device.Get(), &dup));
       }
     }
@@ -445,6 +419,8 @@ class DxgiCapture : public Capture {
 };
 
 }  // namespace
+
+void SetCpuEncoding(bool on) { g_cpu_encoding = on; }
 
 std::unique_ptr<Capture> Capture::Create() {
   return std::make_unique<DxgiCapture>();
