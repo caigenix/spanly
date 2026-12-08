@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796734769202,
+  "lastUpdate": 1796744443248,
   "repoUrl": "https://github.com/caigenix/spanly",
   "entries": {
     "Spanly core": [
@@ -900,6 +900,168 @@ window.BENCHMARK_DATA = {
             "value": 295788.9877118724,
             "unit": "ns/iter",
             "extra": "iterations: 5\ncpu: 295759.398728815 ns\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "blackb1rd.mov@gmail.com",
+            "name": "blackb1rd",
+            "username": "blackb1rd"
+          },
+          "committer": {
+            "email": "blackb1rd.mov@gmail.com",
+            "name": "blackb1rd",
+            "username": "blackb1rd"
+          },
+          "distinct": true,
+          "id": "3bd579e15b90d6a5c82b95db31b3626062a6dbc4",
+          "message": "Open at login and again after a crash, on every platform\n\nSpanly runs as the user's own program (a system service can't reach the\nscreen), opened at login and reopened a few seconds after a crash; a quit\nfrom the menu, or logging out, stays quit.\n\n- Windows: the Run entry starts \"spanly.exe --keep-running\", which runs\n  Spanly as a child and starts it again after a crash (an exception or\n  abort), 3 s later, giving up after 5 crashes in 10 minutes. Windows'\n  own application restart was tried: it didn't restart after a crash.\n- macOS: the login item is now a launchd agent in the app\n  (Contents/Library/LaunchAgents, KeepAlive on unsuccessful exit),\n  registered with SMAppService; the old main-app login item moves to it.\n- Linux: with a systemd user manager, the autostart entry starts\n  spanly.service (Restart=on-failure); without one it runs Spanly as\n  before. install-linux.sh --uninstall removes the service too.\n\nAn enabled login item is registered again at every start, so it opens\nthe copy of Spanly running now (it kept the path of the first copy ever\nrun) the way this version does it.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-08T07:23:28-08:00",
+          "tree_id": "8c3bd42819018b28fab0cd804f62d1b3a70af41b",
+          "url": "https://github.com/caigenix/spanly/commit/3bd579e15b90d6a5c82b95db31b3626062a6dbc4"
+        },
+        "date": 1796744442294,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "EncodeMessage/1920",
+            "value": 53.94082354241183,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 53.93800652732036 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/83000",
+            "value": 1495.3658455635193,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 1495.2683152967566 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/1048576",
+            "value": 22338.75418690841,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 22334.601188954242 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1920",
+            "value": 627.9377270848565,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 627.8760381664309 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/83000",
+            "value": 29057.55214723964,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 29056.58588957051 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1048576",
+            "value": 423883.58383594966,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 423846.3829915556 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1920",
+            "value": 5711.4867612793805,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5709.37338080261 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/83000",
+            "value": 237198.84422620796,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 237180.92109718826 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1048576",
+            "value": 3000943.1416308605,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3000520.4592274628 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1920",
+            "value": 5422.876208132284,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5422.642555733098 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/83000",
+            "value": 224171.00993271568,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 224161.099327139 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1048576",
+            "value": 2837897.4089068533,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2837670.182186232 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1920",
+            "value": 5809.903898278322,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5809.597324337102 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/83000",
+            "value": 238685.80190930577,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 238661.28298670234 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1048576",
+            "value": 3024657.7099567237,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3024454.4545454453 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/83000",
+            "value": 262012.50093598053,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 261996.76825159177 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/1048576",
+            "value": 3358273.250000001,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3357851.3942307434 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/83000",
+            "value": 45507.057782404096,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 45503.04138469607 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/1048576",
+            "value": 574233.9348370968,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 574191.5238095269 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/83000",
+            "value": 48502.49575070821,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 48497.379050646356 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/1048576",
+            "value": 617632.8705985832,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 617579.727992962 ns\nthreads: 1"
+          },
+          {
+            "name": "BgraToNv12/simd",
+            "value": 2514951.9895833414,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2514773.2083333395 ns\nthreads: 1"
+          },
+          {
+            "name": "BgraToNv12/plain",
+            "value": 2694869.0337078446,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2694572.3445692556 ns\nthreads: 1"
           }
         ]
       }
