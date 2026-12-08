@@ -273,8 +273,9 @@ void Controller::Wire(const std::shared_ptr<Link>& l) {
       auto l = weak.lock();
       auto s = l ? l->Session() : nullptr;
       if (!s) return;
-      int size =
-          std::ranges::find(kTextSizes, text) == std::end(kTextSizes) ? 0 : text;
+      int size = std::ranges::find(kTextSizes, text) == std::end(kTextSizes)
+                     ? 0
+                     : text;
       Quality q = resolution == 1   ? Quality::kRetina
                   : resolution == 2 ? Quality::kStandard
                                     : Quality::kAuto;

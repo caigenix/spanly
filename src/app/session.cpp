@@ -428,12 +428,10 @@ bool TabletSession::WantHiDpi() const {
     case Quality::kStandard:
       return false;
     case Quality::kAuto:
-      // Keep an existing display when the link changes (rebuilding it would
-      // scatter its windows).
+      // Keep the display (rebuilding it would scatter its windows).
       if (virtual_) return virtual_->HiDpi();
-      // Where text size is set on its own (Windows), all the pixels: Wi-Fi
-      // streams are scaled down anyway (StreamSize), and the tablet's first
-      // link is often Wi-Fi for a moment before USB.
+      // Text size set on its own (Windows): all the pixels, as a first link is
+      // often Wi-Fi for a moment before USB (Wi-Fi scales down: StreamSize).
       if (platform::Supports(platform::Feature::kTextSize)) return true;
       return OnUsb();  // Retina needs the bandwidth of the raw USB link
   }

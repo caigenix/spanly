@@ -63,15 +63,15 @@ const std::vector<std::pair<std::string, std::string>>& Modes() {
 const std::vector<std::pair<std::string, std::string>>& Resolutions() {
 #ifdef _WIN32
   // Windows scales by text size instead: Standard is half the pixels each way.
-  static const std::vector<std::pair<std::string, std::string>> kResolutions =
-      {{"auto", "Automatic"},
-       {"retina", "Full (sharpest)"},
-       {"standard", "Half (larger, lightest)"}};
+  static const std::vector<std::pair<std::string, std::string>> kResolutions = {
+      {"auto", "Automatic"},
+      {"retina", "Full (sharpest)"},
+      {"standard", "Half (larger, lightest)"}};
 #else
-  static const std::vector<std::pair<std::string, std::string>> kResolutions =
-      {{"auto", "Automatic"},
-       {"retina", "Retina (sharpest)"},
-       {"standard", "Standard (lightest)"}};
+  static const std::vector<std::pair<std::string, std::string>> kResolutions = {
+      {"auto", "Automatic"},
+      {"retina", "Retina (sharpest)"},
+      {"standard", "Standard (lightest)"}};
 #endif
   return kResolutions;
 }
@@ -242,17 +242,16 @@ std::vector<MenuItem> Menu::Build() {
   }
   if (platform::Supports(platform::Feature::kEncoderChoice)) {
     m.push_back(MenuItem::Submenu(
-        "Encoder",
-        Choices({{"auto", "Automatic (graphics card when it can)"},
-                 {"cpu", "Processor (CPU)"}},
-                s.cpu_encoding() ? "cpu" : "auto",
-                [this](const std::string& v) {
-                  bool cpu = v == "cpu";
-                  if (cpu == c_.settings().cpu_encoding()) return;
-                  c_.settings().set_cpu_encoding(cpu);
-                  platform::SetCpuEncoding(cpu);
-                  c_.RestartCapture();  // the display stays
-                })));
+        "Encoder", Choices({{"auto", "Automatic (graphics card when it can)"},
+                            {"cpu", "Processor (CPU)"}},
+                           s.cpu_encoding() ? "cpu" : "auto",
+                           [this](const std::string& v) {
+                             bool cpu = v == "cpu";
+                             if (cpu == c_.settings().cpu_encoding()) return;
+                             c_.settings().set_cpu_encoding(cpu);
+                             platform::SetCpuEncoding(cpu);
+                             c_.RestartCapture();  // the display stays
+                           })));
   }
   m.push_back(MenuItem::Item(
       "Return Pointer After Touch",
@@ -362,10 +361,9 @@ std::vector<MenuItem> Menu::ResolutionItems() {
 /// Text size of each connected tablet's screen (they keep it for next time).
 std::vector<MenuItem> Menu::TextSizeItems() {
   std::vector<std::shared_ptr<TabletSession>> tablets;
-  std::ranges::copy_if(c_.Sessions(), std::back_inserter(tablets),
-                       [](const auto& s) {
-                         return s->link()->Connected() && !s->Mirroring();
-                       });
+  std::ranges::copy_if(
+      c_.Sessions(), std::back_inserter(tablets),
+      [](const auto& s) { return s->link()->Connected() && !s->Mirroring(); });
   std::vector<MenuItem> items;
   if (tablets.empty()) {
     items.push_back(
@@ -374,21 +372,21 @@ std::vector<MenuItem> Menu::TextSizeItems() {
   }
   std::vector<std::pair<std::string, std::string>> sizes;
   for (int percent : kTextSizes) {
-    sizes.emplace_back(std::to_string(percent),
-                       percent == 0 ? std::string("Automatic")
-                                    : std::format("{}%", percent));
+    sizes.emplace_back(
+        std::to_string(percent),
+        percent == 0 ? std::string("Automatic") : std::format("{}%", percent));
   }
   for (const auto& s : tablets) {
     if (tablets.size() > 1) items.push_back(MenuItem::Label(s->Name(), true));
     std::weak_ptr<TabletSession> weak = s;
-    auto choices = Choices(
-        sizes, std::to_string(c_.settings().TextSizeFor(s->Id())),
-        [this, weak](const std::string& v) {
-          auto s = weak.lock();
-          if (!s) return;
-          c_.SetDisplayOptions(s, c_.settings().QualityFor(s->Id()),
-                               std::stoi(v));
-        });
+    auto choices =
+        Choices(sizes, std::to_string(c_.settings().TextSizeFor(s->Id())),
+                [this, weak](const std::string& v) {
+                  auto s = weak.lock();
+                  if (!s) return;
+                  c_.SetDisplayOptions(s, c_.settings().QualityFor(s->Id()),
+                                       std::stoi(v));
+                });
     items.insert(items.end(), choices.begin(), choices.end());
   }
   return items;

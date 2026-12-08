@@ -229,9 +229,8 @@ class HwEncoder : public Encoder {
       Frame frame;
       {
         std::unique_lock l(m_);
-        wake_.wait(l, [&] {
-          return stop_ || (wanted_ > 0 && pending_.has_value());
-        });
+        wake_.wait(
+            l, [&] { return stop_ || (wanted_ > 0 && pending_.has_value()); });
         if (stop_) return;
         frame = *pending_;
         pending_.reset();
@@ -319,9 +318,9 @@ class HwEncoder : public Encoder {
   bool provides_samples_ = false;
   DWORD out_size_ = 0;
   LONGLONG frame_index_ = 0;
-  std::thread thread_;  // the encoder's events (Run)
-  std::thread feeder_;  // pictures in (FeedLoop)
-  int wanted_ = 0;      // inputs the encoder asked for and hasn't had
+  std::thread thread_;    // the encoder's events (Run)
+  std::thread feeder_;    // pictures in (FeedLoop)
+  int wanted_ = 0;        // inputs the encoder asked for and hasn't had
   bool drained_ = false;  // its queued work is done (closing)
   std::condition_variable drained_cv_;
   std::mutex m_;

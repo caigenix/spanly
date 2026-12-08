@@ -277,8 +277,7 @@ void SetLoginItem(bool enabled) {
            "screen)\nPartOf=graphical-session.target\n"
            "After=graphical-session.target\n\n"
            "[Service]\nExecStart=\""
-        << exe
-        << "\"\nRestart=on-failure\nRestartSec=3\n";
+        << exe << "\"\nRestart=on-failure\nRestartSec=3\n";
     g_spawn_command_line_async("systemctl --user daemon-reload", nullptr);
     // The service needs the session's display, which not every desktop gives
     // systemd itself.

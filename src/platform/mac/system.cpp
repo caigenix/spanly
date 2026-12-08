@@ -26,7 +26,7 @@ using mac::Pool;
 using mac::Send;
 
 bool Supports(Feature f) {
-  if (f == Feature::kTextSize) return false;  // Retina or Standard instead
+  if (f == Feature::kTextSize) return false;       // Retina or Standard instead
   if (f == Feature::kEncoderChoice) return false;  // VideoToolbox decides
   return f != Feature::kAppSound || AppSoundAvailable();
 }

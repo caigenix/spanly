@@ -122,9 +122,9 @@ struct Duplicator {
       if (info.PointerShapeBufferSize > 0) {
         shape.resize(info.PointerShapeBufferSize);
         UINT needed = 0;
-        if (FAILED(dup->GetFramePointerShape(
-                static_cast<UINT>(shape.size()), shape.data(), &needed,
-                &shape_info))) {
+        if (FAILED(dup->GetFramePointerShape(static_cast<UINT>(shape.size()),
+                                             shape.data(), &needed,
+                                             &shape_info))) {
           shape.clear();
         }
         pointer_moved = true;
@@ -247,7 +247,7 @@ struct Duplicator {
       patch.Reset();
       if (FAILED(device->CreateTexture2D(&pd, nullptr, &patch))) return;
     }
-    D3D11_BOX box{static_cast<UINT>(left), static_cast<UINT>(top), 0,
+    D3D11_BOX box{static_cast<UINT>(left),  static_cast<UINT>(top),    0,
                   static_cast<UINT>(right), static_cast<UINT>(bottom), 1};
     context->CopySubresourceRegion(patch.Get(), 0, 0, 0, 0, target, 0, &box);
     D3D11_MAPPED_SUBRESOURCE m{};
@@ -265,7 +265,8 @@ struct Duplicator {
           // AND mask above the XOR mask, a bit a pixel.
           size_t byte = static_cast<size_t>(sx / 8);
           int bit = 7 - sx % 8;
-          bool and_bit = (shape[static_cast<size_t>(sy) * pitch + byte] >> bit) & 1;
+          bool and_bit =
+              (shape[static_cast<size_t>(sy) * pitch + byte] >> bit) & 1;
           bool xor_bit =
               (shape[static_cast<size_t>(sy + sh) * pitch + byte] >> bit) & 1;
           for (int c = 0; c < 3; ++c) {
@@ -274,8 +275,8 @@ struct Duplicator {
           }
           continue;
         }
-        const uint8_t* s =
-            shape.data() + static_cast<size_t>(sy) * pitch + static_cast<size_t>(sx) * 4;
+        const uint8_t* s = shape.data() + static_cast<size_t>(sy) * pitch +
+                           static_cast<size_t>(sx) * 4;
         if (shape_info.Type == DXGI_OUTDUPL_POINTER_SHAPE_TYPE_MASKED_COLOR) {
           // Alpha 0: the shape's colour; 0xFF: XOR with the screen.
           for (int c = 0; c < 3; ++c)
@@ -283,7 +284,8 @@ struct Duplicator {
         } else {  // colour, with alpha
           int a = s[3];
           for (int c = 0; c < 3; ++c)
-            p[c] = static_cast<uint8_t>((s[c] * a + p[c] * (255 - a) + 127) / 255);
+            p[c] =
+                static_cast<uint8_t>((s[c] * a + p[c] * (255 - a) + 127) / 255);
         }
       }
     }

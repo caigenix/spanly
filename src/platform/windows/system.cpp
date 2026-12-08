@@ -245,8 +245,8 @@ std::optional<int> KeepRunning() {
     si.cb = sizeof si;
     PROCESS_INFORMATION pi = {};
     std::wstring command = L"\"" + exe + L"\"";
-    if (!CreateProcessW(exe.c_str(), command.data(), nullptr, nullptr, FALSE,
-                        0, nullptr, nullptr, &si, &pi)) {
+    if (!CreateProcessW(exe.c_str(), command.data(), nullptr, nullptr, FALSE, 0,
+                        nullptr, nullptr, &si, &pi)) {
       return 1;
     }
     CloseHandle(pi.hThread);
@@ -256,7 +256,8 @@ std::optional<int> KeepRunning() {
     CloseHandle(pi.hProcess);
     if (!Crashed(code)) return 0;
     auto now = std::chrono::steady_clock::now();
-    std::erase_if(crashes, [&](auto t) { return now - t > std::chrono::minutes(10); });
+    std::erase_if(crashes,
+                  [&](auto t) { return now - t > std::chrono::minutes(10); });
     crashes.push_back(now);
     if (crashes.size() >= 5) return 1;
     Sleep(3000);

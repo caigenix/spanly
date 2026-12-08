@@ -7,6 +7,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <random>
 #include <vector>
@@ -14,11 +15,11 @@
 namespace spanly {
 namespace {
 
-std::vector<uint8_t> Noise(int w, int h, int pitch, uint32_t seed) {
+std::vector<uint8_t> Noise(int h, int pitch, uint32_t seed) {
   std::vector<uint8_t> px(static_cast<size_t>(pitch) * static_cast<size_t>(h));
   std::mt19937 rng(seed);
-  for (auto& b : px) b = static_cast<uint8_t>(rng());
-  (void)w;
+  std::generate(px.begin(), px.end(),
+                [&] { return static_cast<uint8_t>(rng()); });
   return px;
 }
 
@@ -28,13 +29,13 @@ struct Case {
 
 TEST(Nv12Test, SimdMatchesPlain) {
   // Same size (widths with and without a 16-pixel tail), scaled down and up.
-  const Case cases[] = {{64, 32, 64, 32},     {70, 18, 70, 18},
-                        {2, 2, 2, 2},         {2560, 16, 2304, 16},
-                        {1920, 1080, 1280, 720}, {100, 60, 160, 96}};
+  const Case cases[] = {
+      {64, 32, 64, 32},     {70, 18, 70, 18},        {2, 2, 2, 2},
+      {2560, 16, 2304, 16}, {1920, 1080, 1280, 720}, {100, 60, 160, 96}};
   uint32_t seed = 1;
   for (const auto& c : cases) {
     int pitch = c.sw * 4 + 12;  // rows padded, as GPU readbacks are
-    auto src = Noise(c.sw, c.sh, pitch, seed++);
+    auto src = Noise(c.sh, pitch, seed++);
     Bytes simd, plain;
     BgraToNv12(src.data(), c.sw, c.sh, pitch, c.w, c.h, simd);
     BgraToNv12Plain(src.data(), c.sw, c.sh, pitch, c.w, c.h, plain);

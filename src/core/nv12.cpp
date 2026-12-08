@@ -22,7 +22,7 @@
 #include <intrin.h>  // __cpuid
 #endif
 #define SPANLY_NV12_SSSE3 1
-#if defined(__GNUC__) && !defined(__SSSE3__)
+#if (defined(__GNUC__) || defined(__clang__)) && !defined(__SSSE3__)
 #define SPANLY_TARGET_SSSE3 __attribute__((target("ssse3")))
 #else
 #define SPANLY_TARGET_SSSE3
@@ -38,8 +38,8 @@ inline uint8_t Avg(uint8_t a, uint8_t b) {
 }
 
 inline uint8_t LumaOf(const uint8_t* p) {
-  return static_cast<uint8_t>(((25 * p[0] + 129 * p[1] + 66 * p[2] + 128) >> 8) +
-                              16);
+  return static_cast<uint8_t>(
+      ((25 * p[0] + 129 * p[1] + 66 * p[2] + 128) >> 8) + 16);
 }
 
 /// U and V of the block whose top pixels start at `a` and bottom at `b`.
@@ -67,36 +67,43 @@ void RowsPlain(const uint8_t* r0, const uint8_t* r1, int x0, int w, uint8_t* y0,
 }
 
 #ifdef SPANLY_NV12_SSSE3
-/// Y of 16 pixels.
-SPANLY_TARGET_SSSE3 inline void Luma16(const uint8_t* p, uint8_t* y) {
+// (Helpers are functions, not lambdas: a lambda doesn't take on its enclosing
+// function's target("ssse3") with GCC and Clang.)
+inline __m128i Load(const uint8_t* p) {
+  return _mm_loadu_si128(reinterpret_cast<const __m128i*>(p));
+}
+
+/// 4 pixels -> their 4 sums (32 bits each, rounded and shifted).
+SPANLY_TARGET_SSSE3 inline __m128i Luma4(const uint8_t* p) {
   const __m128i weights = _mm_setr_epi16(25, 129, 66, 0, 25, 129, 66, 0);
   const __m128i zero = _mm_setzero_si128();
-  const __m128i round = _mm_set1_epi32(128);
-  // 4 pixels -> their 4 sums (32 bits each, rounded and shifted).
-  auto four = [&](int i) {
-    __m128i px = _mm_loadu_si128(reinterpret_cast<const __m128i*>(p + 16 * i));
-    __m128i lo = _mm_madd_epi16(_mm_unpacklo_epi8(px, zero), weights);
-    __m128i hi = _mm_madd_epi16(_mm_unpackhi_epi8(px, zero), weights);
-    return _mm_srli_epi32(_mm_add_epi32(_mm_hadd_epi32(lo, hi), round), 8);
-  };
+  __m128i px = Load(p);
+  __m128i lo = _mm_madd_epi16(_mm_unpacklo_epi8(px, zero), weights);
+  __m128i hi = _mm_madd_epi16(_mm_unpackhi_epi8(px, zero), weights);
+  return _mm_srli_epi32(
+      _mm_add_epi32(_mm_hadd_epi32(lo, hi), _mm_set1_epi32(128)), 8);
+}
+
+/// Y of 16 pixels.
+SPANLY_TARGET_SSSE3 inline void Luma16(const uint8_t* p, uint8_t* y) {
   const __m128i offset = _mm_set1_epi16(16);
-  __m128i lo = _mm_add_epi16(_mm_packs_epi32(four(0), four(1)), offset);
-  __m128i hi = _mm_add_epi16(_mm_packs_epi32(four(2), four(3)), offset);
+  __m128i lo = _mm_add_epi16(_mm_packs_epi32(Luma4(p), Luma4(p + 16)), offset);
+  __m128i hi =
+      _mm_add_epi16(_mm_packs_epi32(Luma4(p + 32), Luma4(p + 48)), offset);
   _mm_storeu_si128(reinterpret_cast<__m128i*>(y), _mm_packus_epi16(lo, hi));
 }
 
 /// U and V of 4 blocks (8 pixels of each row), interleaved.
 SPANLY_TARGET_SSSE3 inline void Chroma8(const uint8_t* a, const uint8_t* b,
                                         uint8_t* uv) {
-  auto at = [](const uint8_t* p) {
-    return _mm_loadu_si128(reinterpret_cast<const __m128i*>(p));
-  };
-  __m128i m0 = _mm_avg_epu8(at(a), at(b));            // pixels 0-3
-  __m128i m1 = _mm_avg_epu8(at(a + 16), at(b + 16));  // 4-7
+  __m128i m0 = _mm_avg_epu8(Load(a), Load(b));            // pixels 0-3
+  __m128i m1 = _mm_avg_epu8(Load(a + 16), Load(b + 16));  // 4-7
   // Even and odd pixels side by side, then averaged: one per block.
   __m128 f0 = _mm_castsi128_ps(m0), f1 = _mm_castsi128_ps(m1);
-  __m128i even = _mm_castps_si128(_mm_shuffle_ps(f0, f1, _MM_SHUFFLE(2, 0, 2, 0)));
-  __m128i odd = _mm_castps_si128(_mm_shuffle_ps(f0, f1, _MM_SHUFFLE(3, 1, 3, 1)));
+  __m128i even =
+      _mm_castps_si128(_mm_shuffle_ps(f0, f1, _MM_SHUFFLE(2, 0, 2, 0)));
+  __m128i odd =
+      _mm_castps_si128(_mm_shuffle_ps(f0, f1, _MM_SHUFFLE(3, 1, 3, 1)));
   __m128i block = _mm_avg_epu8(even, odd);
   const __m128i u_weights = _mm_setr_epi8(112, -74, -38, 0, 112, -74, -38, 0,
                                           112, -74, -38, 0, 112, -74, -38, 0);
@@ -129,8 +136,8 @@ SPANLY_TARGET_SSSE3 void RowsSimd(const uint8_t* r0, const uint8_t* r1, int w,
 }
 #endif
 
-using RowsFn = void (*)(const uint8_t*, const uint8_t*, int, uint8_t*,
-                        uint8_t*, uint8_t*);
+using RowsFn = void (*)(const uint8_t*, const uint8_t*, int, uint8_t*, uint8_t*,
+                        uint8_t*);
 
 void RowsPlainAll(const uint8_t* r0, const uint8_t* r1, int w, uint8_t* y0,
                   uint8_t* y1, uint8_t* uv) {
@@ -142,7 +149,8 @@ void Convert(const uint8_t* src, int sw, int sh, int pitch, int w, int h,
   out.resize(static_cast<size_t>(w) * static_cast<size_t>(h) * 3 / 2);
   if (w <= 0 || h <= 0 || sw <= 0 || sh <= 0) return;
   uint8_t* y_plane = out.data();
-  uint8_t* uv_plane = out.data() + static_cast<size_t>(w) * static_cast<size_t>(h);
+  uint8_t* uv_plane =
+      out.data() + static_cast<size_t>(w) * static_cast<size_t>(h);
   // Scaled: each output row is gathered first (nearest neighbour), then
   // converted like an unscaled one.
   bool scaled = sw != w;
@@ -150,8 +158,8 @@ void Convert(const uint8_t* src, int sw, int sh, int pitch, int w, int h,
   if (scaled) {
     xmap.resize(static_cast<size_t>(w));
     for (int x = 0; x < w; ++x)
-      xmap[static_cast<size_t>(x)] = static_cast<uint32_t>(
-          static_cast<int64_t>(x) * sw / w);
+      xmap[static_cast<size_t>(x)] =
+          static_cast<uint32_t>(static_cast<int64_t>(x) * sw / w);
     row0.resize(static_cast<size_t>(w));
     row1.resize(static_cast<size_t>(w));
   }
