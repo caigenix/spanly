@@ -36,10 +36,11 @@ class Settings {
   /// Accept paired tablets over Wi-Fi (on unless turned off).
   bool wifi() const;
   void set_wifi(bool on);
-  /// Secret handed to tablets over USB so they can connect over Wi-Fi.
-  Bytes wifi_secret();
-  Bytes ResetWifiSecret();
-  /// This computer's 16-byte ID for tablets (made once; "Forget Paired Tablets"
+  /// The devices paired with this computer, each with its own Wi-Fi secret
+  /// (PairedDevices::Encode).
+  std::string paired_devices() const;
+  void set_paired_devices(const std::string& encoded);
+  /// This computer's 16-byte ID for tablets (made once; forgetting devices
   /// keeps it, so a re-paired tablet replaces its old pairing rather than
   /// adding one).
   Bytes computer_id();
@@ -53,6 +54,8 @@ class Settings {
   std::optional<std::string> device_serial() const;
   std::optional<std::string> device_name() const;
   void SetDevice(const std::string& serial, const std::string& name);
+  /// No tablet chosen (it was forgotten): it is used again only once chosen.
+  void ClearDevice();
 };
 
 }  // namespace spanly

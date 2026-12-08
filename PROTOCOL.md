@@ -12,7 +12,8 @@ Android devices (see *Android to Android*). The tablet app on the other end is t
   `Spanly second display` and `spanly` there.
 - **Wi-Fi** (optional). The computer listens on port 27184 when "Allow Wi-Fi Connection" is on,
   sends a UDP beacon, and on macOS also advertises `_spanly._tcp` over Bonjour. Traffic is
-  encrypted, and only tablets paired over USB can connect (see *Wi-Fi* below).
+  encrypted, and only paired tablets can connect, each with its own secret (see *Pairing* and
+  *Wi-Fi* below).
 The tablet tries them in that order (USB, then Wi-Fi) and moves to USB whenever it appears.
 (Computer apps before December 2026 also listened on `127.0.0.1:27183` for a plain TCP link through
 `adb reverse`; current ones don't.)
@@ -49,13 +50,14 @@ message instead of a zero-length packet.
 | 4 | DISPLAY | 1 | 1 = the computer's display awake, 0 = asleep (the tablet may let its screen sleep) |
 | 5 | HELLO_REQUEST | 0 | please send HELLO (sent until HELLO arrives, e.g. after the link reopens) |
 | 6 | AUDIO | 4–65536 | 48 kHz 16-bit little-endian interleaved stereo PCM (when sound is on) |
-| 7 | PAIR | 33–288 | Wi-Fi secret (32 bytes) + the computer's name (UTF-8); **sent only over USB** |
+| 7 | PAIR | 33–288 | this tablet's own Wi-Fi secret (32 bytes) + the computer's name (UTF-8); **sent only over USB**, once the tablet is paired (see *Pairing*) |
 | 8 | SHARE_START | 0 | please show your screen on the computer (the user must agree on the tablet) |
 | 9 | SHARE_STOP | 0 | stop showing your screen |
 | 29 | UDP_OFFER | 18 | Wi-Fi only: token (16 bytes) + UDP port u16; register there to get the video as datagrams |
 | 30 | UDP_READY | 0 | from now on FRAME and CONFIG come over UDP |
 | 32 | STREAM_STOP | 0 | the user stopped sharing on the computer: drop the picture and show a "stopped" screen until the next SIZE |
 | 33 | IDENTITY | 17–216 | the computer's ID (16 bytes) + its name (UTF-8, as in PAIR); sent right after HELLO, before PAIR, only when HELLO has capability bit 2 (older apps would take it for a damaged stream) |
+| 37 | DENIED | 0 | the host's user didn't allow this tablet (USB, Android hosts): the host closes the link and leaves the device alone until it is unplugged |
 | 34 | MODE | 3 | mode u8 (0 = extend, 1 = mirror), choices u8 (bit 0 = extend possible, bit 1 = mirror possible), flags u8 (bit 0 = the host is a touch screen: send touches as they are); sent after HELLO and whenever the mode changes, only when HELLO has capability bit 3 |
 | 26 | MIC_START | 0 | send your microphone (MIC_AUDIO) — the computer plays it into its microphone device ("Spanly Microphone"; on Windows, a virtual audio cable) |
 | 27 | MIC_STOP | 0 | stop sending your microphone |
@@ -125,16 +127,43 @@ sends **MODE**, which also tells the tablet which modes it offers. A tablet seen
 starts in the mode last chosen in the computer's menu. An Android host only mirrors (an app can't
 give other apps a second display on Android), so its MODE offers mirror alone.
 
+## Pairing
+
+As with Bluetooth, a tablet and a host connect only once both users have agreed, and then
+remember each other: neither asks again until one side forgets the other. The host keeps a list
+of its paired tablets, each with **its own** random 32-byte Wi-Fi secret, so one can be forgotten
+without the others and no tablet can pass for the host to another. The tablet keeps each host's
+secret under the host's ID (up to 8 hosts, the least recently used forgotten first).
+
+- **On the USB cable**, the first time:
+  - *the tablet* asks "Connect to …?" before it says HELLO to a host it isn't paired with (known
+    from the accessory's description and serial, see *Several computers*); until then it only
+    answers heartbeats, so the host keeps the link open. "Not now" leaves the cable alone until
+    it is unplugged.
+  - *the computer* only ever touches the USB device the user chose ("Use … as a second screen?"
+    or the Device menu): that choice is its agreement.
+  - *an Android host* asks "Allow …?" when a tablet that isn't paired says HELLO. Until the user
+    answers, the tablet gets heartbeats only; "Don't allow" sends **DENIED**.
+
+  Then the host pairs the tablet (by the ID in its HELLO) and sends **PAIR** with that tablet's
+  secret. A paired tablet gets PAIR again (the same secret) at each HELLO on the cable.
+- **Over Wi-Fi**, with no cable: pairing by code (below). Both users compare a 6-digit code and
+  agree on their own screen; then the host sends the tablet a new secret of its own. A computer is
+  open to it while its menu's *Paired Devices › Pair a Device over Wi-Fi…* message is up; an
+  Android host while its sharing screen is on show.
+- **Forgetting** a tablet on the host (one, or all) removes its secret and ends its connections.
+  It must then pair again; on the computer it must also be chosen again for the cable.
+
 ## Wi-Fi
 
-1. While the tablet is connected over USB, the computer sends **PAIR** with a random 32-byte secret.
-   The tablet stores it under the computer's name, next to those of other computers it was plugged
-   into (up to 8, the least recently used forgotten first). Plugging in is the trust step; "Forget
-   Paired Tablets" on the computer makes a new secret.
-2. The tablet finds the computer (its beacon, or Bonjour) and connects over TCP. It sends `"SPW1"`
-   and a random 16-byte nonce, and the computer answers with its own 16-byte nonce.
-3. Both derive two keys with HKDF-SHA256 (input: the secret; salt: client nonce ‖ server nonce;
-   info `"spanly c2s"` and `"spanly s2c"`, 32 bytes each).
+1. The tablet has its own secret from pairing (above).
+2. The tablet finds the computer (its beacon, or Bonjour) and connects over TCP. It sends `"SPW2"`,
+   its 16-byte ID (as in HELLO) and a random 16-byte nonce. The computer looks up that tablet's
+   secret and answers with its own 16-byte nonce; a tablet that isn't paired gets no answer, and
+   its connection is closed. Over Wi-Fi the tablet's ID is the one it proved here, whatever its
+   HELLO says.
+3. Both derive two keys with HKDF-SHA256 (input: that tablet's secret; salt: client nonce ‖ server
+   nonce; info `"spanly c2s"` and `"spanly s2c"`, 32 bytes each).
 4. Everything else is records: length u32 + AES-256-GCM(ciphertext ‖ 16-byte tag). The nonce is
    4 zero bytes followed by a big-endian u64 counter per direction. Inside the records are the
    normal messages above.
@@ -158,8 +187,8 @@ over at once. The computer adapts the video bitrate to the latency it sees in AC
 
 ### Several computers
 
-Each computer has a random 16-byte **ID**, made once and kept in its settings ("Forget Paired
-Tablets" doesn't change it). It goes out in IDENTITY, the `SPB2` beacon and the USB accessory's
+Each computer has a random 16-byte **ID**, made once and kept in its settings (forgetting devices
+doesn't change it). It goes out in IDENTITY, the `SPB2` beacon and the USB accessory's
 serial, so a tablet tells computers apart even when they share a name: it keeps its pairings by
 ID, finds each computer only by its `SPB2` beacon (by name, another computer of that name could
 answer), shows the address next to names that repeat, and waits 10 s before trying a computer
@@ -180,15 +209,17 @@ everything above, with these differences:
   click as a long press) work too.
 - **USB**: the host is the USB host (USB-C to USB-C, or OTG; on the host choose *USB controlled by:
   This device*). It switches the viewer into accessory mode with the same strings a computer sends
-  (manufacturer `caigenix`, model `Spanly`, its name and ID), and sends PAIR as a computer does.
+  (manufacturer `caigenix`, model `Spanly`, its name and ID), asks its user before a viewer that
+  isn't paired sees anything, and then sends PAIR as a computer does (see *Pairing*).
   Its transfers that end on a packet boundary get a trailing NOP, as the computer's do.
-- **Wi-Fi**: it listens on TCP 27184 (`SPW1`, as above, with one secret for every viewer) and sends
+- **Wi-Fi**: it listens on TCP 27184 (`SPW2`, as above, each viewer with its own secret) and sends
   the `SPB2` beacon. While its sharing screen is open it also sends `SPB3` + ID (16 bytes) + name:
   open to **pairing by code**, for viewers that were never plugged in.
 
 ### Pairing by code
 
-The viewer connects to TCP 27184 and sends `"SPP1"`; then, with no encryption yet (u16 and u8
+Computers pair this way too (*Pair a Device over Wi-Fi…*, which sends `SPB3` while its message is
+up). The viewer connects to TCP 27184 and sends `"SPP1"`; then, with no encryption yet (u16 and u8
 lengths, big-endian):
 
 | From | Bytes |
@@ -198,7 +229,7 @@ lengths, big-endian):
 | viewer | its 16-byte nonce |
 | host | u16 length + its public key, its nonce (16), its ID (16), u8 length + its name |
 | viewer | u8 answer: 1 = the user saw the same code and agreed |
-| host | u8 0, or u8 1 + AES-256-GCM(key, nonce 0, the host's 32-byte secret), 48 bytes |
+| host | u8 0, or u8 1 + AES-256-GCM(key, nonce 0, the viewer's own new 32-byte secret), 48 bytes |
 
 Each SHA-256 here hashes its parts each preceded by its length as u16. Both sides show a 6-digit
 code: the first 4 bytes of SHA-256(`"spanly code"`, viewer key, host key, viewer nonce, host
@@ -206,7 +237,7 @@ nonce, viewer ID, viewer name, host ID, host name), as a big-endian u32, modulo 
 is HKDF-SHA256(ECDH shared secret, viewer nonce ‖ host nonce, `"spanly pair"`). The user checks
 the codes match and agrees on both devices. Because the host commits before it sees the viewer's
 nonce, a device in the middle gets one guess in a million. The viewer keeps the secret like a
-computer's pairing (by the host's ID) and connects with `SPW1`.
+computer's pairing (by the host's ID) and connects with `SPW2`.
 
 ## Showing the tablet on the computer
 

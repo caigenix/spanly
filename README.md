@@ -10,7 +10,9 @@ Android app.
   the main screen. Turn the device and the display turns with it, keeping its windows.
 - **Fast, wired**: hardware video encoding on the computer and hardware decoding on the device,
   over raw USB (Android Open Accessory mode), with the bitrate adapting to the connection.
-- **Wi-Fi too**: plug in once to pair, then connect wirelessly (encrypted, AES-256-GCM). With the
+- **Wi-Fi too**: pair once, then connect wirelessly (encrypted, AES-256-GCM). As with Bluetooth,
+  both sides agree the first time (on the cable, or by comparing a 6-digit code over Wi-Fi) and
+  then remember each other; each device has its own key, and can be forgotten on its own. With the
   cable in, the device keeps Wi-Fi ready and carries on over it the moment you unplug. No router?
   Join the device's hotspot: Spanly finds it by itself.
 - **Touch like a tablet**: swipe to scroll with momentum, tap to click, hold-and-move to drag, hold
@@ -58,7 +60,8 @@ removes that too.
 Spanly lives in the menu bar and opens at login. On first launch it
 asks for **Screen Recording** (to show your screen on the device) and **Accessibility** (to turn
 touches into clicks). Then connect the device: the Mac asks whether to use it as a second screen,
-and the device whether to open Spanly for the USB accessory (tick **Always**). With Sound set to
+the device whether to open Spanly for the USB accessory (tick **Always**), and Spanly on the device
+whether to connect to this Mac. That pairs them: neither asks again. With Sound set to
 **Automatic**, macOS also asks once to let Spanly record other apps' sound (*System Audio Recording
 Only*); if that is turned off, every app's sound stays on the Mac.
 
@@ -71,7 +74,8 @@ with two), else the one chosen last.
 | Device | which connected Android device to use (only that device is ever touched) |
 | Mode | extend or mirror, for each connected device (a device can also choose on its own screen); with none connected, the mode new devices start in |
 | Resolution, Position | Automatic, Retina or Standard; where the display sits |
-| Allow Wi-Fi Connection | on by default; *Forget Paired Devices* revokes every pairing |
+| Allow Wi-Fi Connection | on by default |
+| Paired Devices | the devices paired with this computer, each with *Forget This Device…*; *Pair a Device over Wi-Fi…* (with no cable: both screens show a code to compare); *Forget All Devices…* |
 | Sound | Computer Only, Computer and *device*, *device* Only (mutes the computer while connected), or Automatic: each app's sound plays where its frontmost window is, on the Mac or on the device (by app, not by tab: a browser's sound follows its front window; when mirroring, both play everything) |
 | Use *device* as Microphone | the device's mic as **Spanly Microphone** (*Install Spanly Microphone…* adds a small audio driver the first time) |
 | Return Pointer After Touch, Open at Login, Show Log, Quit | |
@@ -91,7 +95,8 @@ screens.
    has just the program, to run without installing.
 2. **Connecting with the cable**: turn on **USB debugging** on the device (Settings › Developer
    options): Windows only lets Spanly reach a device in its normal mode through that, to switch
-   it to accessory mode. The first USB session also pairs the device; Wi-Fi works after that.
+   it to accessory mode. The first USB session also pairs the device (or pair it over Wi-Fi from
+   *Paired Devices*); Wi-Fi works after that.
    Windows installs only signed drivers, so for unsigned releases the installer signs the driver
    package on the PC itself, as [Zadig](https://zadig.akeo.ie) does: a certificate made there
    ("Spanly USB driver (this PC only)") signs it and is trusted by that PC, and its private key

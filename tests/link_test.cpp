@@ -11,6 +11,7 @@
 #include <condition_variable>
 #include <memory>
 #include <mutex>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -48,11 +49,21 @@ struct Connection {
   net::Socket tablet;
 };
 
+// The paired tablet the tests play.
+Bytes TabletId() {
+  Bytes id(16, 0x5A);  // not {16, 0x5A}: that would be two bytes
+  return id;
+}
+
 Connection Connect(const Bytes& secret, Events& ev) {
   net::Socket listener = net::ListenTcp(0, true);
   net::Socket tablet = net::ConnectLoopback(net::LocalPort(listener));
   net::Socket host = net::Accept(listener, 2000);
-  auto link = std::make_shared<TcpLink>(std::move(host), secret, "test");
+  auto lookup = [secret](const std::string& id) -> std::optional<Bytes> {
+    if (id == ToHex(TabletId())) return secret;
+    return std::nullopt;
+  };
+  auto link = std::make_shared<TcpLink>(std::move(host), lookup, "test");
   link->on_hello = [&ev](const Hello& h) { ev.Apply([&] { ev.hello = h; }); };
   link->on_ack = [&ev](uint32_t id) {
     ev.Apply([&] { ev.acks.push_back(id); });
@@ -112,8 +123,10 @@ Bytes Secret(uint8_t fill) {
 /// The tablet's side of the Wi-Fi handshake: its keys, or none if the host hung
 /// up.
 std::optional<crypto::Keys> Handshake(const net::Socket& tablet,
-                                      const Bytes& key) {
+                                      const Bytes& key,
+                                      const Bytes& id = TabletId()) {
   Bytes first(crypto::kMagic.begin(), crypto::kMagic.end());
+  first.insert(first.end(), id.begin(), id.end());
   Bytes client_nonce = crypto::Random(crypto::kNonceSize);
   first.insert(first.end(), client_nonce.begin(), client_nonce.end());
   if (!net::SendAll(tablet, first)) return std::nullopt;
@@ -143,6 +156,7 @@ TEST(TcpLinkTest, WifiLinkReassemblesSplitRecordsAndNoticesClosing) {
   EXPECT_EQ(ev.hello->w, 2560);
   EXPECT_EQ(ev.hello->dpi, 320);
   EXPECT_TRUE(link->Connected());
+  EXPECT_EQ(link->DeviceId(), ToHex(TabletId()));
 
   link->Send(Msg::kAck, ByteView(Ack(42)).subspan(kHeader));
   EXPECT_EQ(NextAck(tablet, opener), 42U);
@@ -187,11 +201,21 @@ TEST(TcpLinkTest, WifiLinkRejectsAnotherPairing) {
   EXPECT_FALSE(ev.hello.has_value());
 }
 
+TEST(TcpLinkTest, WifiLinkRejectsADeviceThatIsNotPaired) {
+  Events ev;
+  auto [link, tablet] = Connect(Secret(7), ev);
+  // Another device that knows the secret still isn't the paired one: no nonce
+  // comes back.
+  EXPECT_FALSE(Handshake(tablet, Secret(7), Bytes(16, 1)).has_value());
+  ASSERT_TRUE(ev.Wait([&] { return ev.closed; }));
+  EXPECT_EQ(link->DeviceId(), "");
+}
+
 TEST(TcpLinkTest, WifiLinkRejectsAPlainConnection) {
   Events ev;
   auto [link, tablet] = Connect(Secret(7), ev);
   Bytes plain = HelloPayload();
-  plain.resize(crypto::kMagic.size() + crypto::kNonceSize);
+  plain.resize(crypto::kMagic.size() + crypto::kIdSize + crypto::kNonceSize);
   ASSERT_TRUE(net::SendAll(tablet, plain));
   EXPECT_TRUE(ev.Wait([&] { return ev.closed; }));
 }

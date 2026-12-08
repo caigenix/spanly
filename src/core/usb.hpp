@@ -66,6 +66,9 @@ class UsbLink : public Link {
   std::optional<UsbTablet> Tablet() const;
   /// Android devices currently plugged in, for the device menu.
   std::vector<UsbTablet> Tablets();
+  /// Let go of the open tablet now (it was forgotten); it is opened again only
+  /// once it is chosen again.
+  void Disconnect();
 
  protected:
   void Transmit(Msg type, ByteView payload) override;

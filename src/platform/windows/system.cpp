@@ -229,6 +229,46 @@ bool Ask(const std::string& title, const std::string& message,
                      MB_OKCANCEL | MB_ICONQUESTION) == IDOK;
 }
 
+namespace {
+
+// The message box being opened on this thread, found as it is activated so
+// that it can be closed from elsewhere.
+thread_local HWND* g_opening = nullptr;
+
+LRESULT CALLBACK FindMessageBox(int code, WPARAM w, LPARAM l) {
+  if (code == HCBT_ACTIVATE && g_opening && !*g_opening)
+    *g_opening = reinterpret_cast<HWND>(w);
+  return CallNextHookEx(nullptr, code, w, l);
+}
+
+}  // namespace
+
+bool Confirm(const std::string& title, const std::string& message,
+             const std::string& ok, const std::string& cancel,
+             const std::shared_ptr<std::function<void()>>& close) {
+  // A message box's buttons say OK and Cancel: say what OK does.
+  std::string text = message;
+  if (ok != "OK") text += "\n\nOK: " + ok;
+  auto box = std::make_shared<HWND>(nullptr);
+  HWND* outer = g_opening;
+  g_opening = box.get();
+  HHOOK hook =
+      SetWindowsHookExW(WH_CBT, FindMessageBox, nullptr, GetCurrentThreadId());
+  if (close) {
+    *close = [box] {
+      if (*box) PostMessageW(*box, WM_CLOSE, 0, 0);
+    };
+  }
+  int answer =
+      MessageBoxW(nullptr, win::Wide(text).c_str(), win::Wide(title).c_str(),
+                  (cancel.empty() ? MB_OK : MB_OKCANCEL) | MB_ICONQUESTION |
+                      MB_SETFOREGROUND | MB_TOPMOST);
+  if (hook) UnhookWindowsHookEx(hook);
+  g_opening = outer;
+  if (close) *close = nullptr;
+  return answer == IDOK;
+}
+
 void OpenFile(const std::string& path) {
   ShellExecuteW(nullptr, L"open", win::Wide(path).c_str(), nullptr, nullptr,
                 SW_SHOWNORMAL);

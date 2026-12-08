@@ -28,18 +28,25 @@ void LogUnpaired(const std::string& peer) {
   auto& t = last[peer];
   if (t != Clock::time_point{} && Clock::now() - t < 60s) return;
   t = Clock::now();
-  Log("Wi-Fi: a device that isn't paired tried to connect ({}); plug it in "
-      "with USB once to pair it",
+  Log("Wi-Fi: a device that isn't paired tried to connect ({}); pair it "
+      "from the menu (Paired Devices) or plug it in with USB",
       peer);
 }
 
 }  // namespace
 
-TcpLink::TcpLink(net::Socket socket, Bytes secret, std::string peer)
+TcpLink::TcpLink(net::Socket socket, SecretLookup secret, std::string peer,
+                 Bytes preread)
     : socket_(std::move(socket)),
       secret_(std::move(secret)),
-      peer_(std::move(peer)) {
+      peer_(std::move(peer)),
+      preread_(std::move(preread)) {
   net::SetNoDelay(socket_);
+}
+
+std::string TcpLink::DeviceId() const {
+  std::scoped_lock l(m_);
+  return device_id_;
 }
 
 TcpLink::~TcpLink() = default;
@@ -166,7 +173,7 @@ void TcpLink::HandleMessage(const Message& m) {
 
 void TcpLink::ReadLoop() {
   net::SetReceiveTimeout(socket_, 1000);
-  Bytes raw;
+  Bytes raw = std::move(preread_);
   Reader reader;
   Bytes chunk(64 * 1024);
   bool keys_ready = false;
@@ -186,8 +193,14 @@ void TcpLink::ReadLoop() {
     last_receive_ = Clock::now().time_since_epoch().count();
     raw.insert(raw.end(), chunk.begin(), chunk.begin() + n);
     if (!keys_ready) {
-      if (raw.size() < crypto::kMagic.size() + crypto::kNonceSize) continue;
-      if (!Handshake(raw, secret_)) return Close("not paired");
+      if (raw.size() <
+          crypto::kMagic.size() + crypto::kIdSize + crypto::kNonceSize) {
+        continue;
+      }
+      if (!Handshake(raw)) {
+        LogUnpaired(peer_);
+        return Close("not paired");
+      }
       keys_ready = true;
     }
     if (!opener_ || !opener_->Open(raw, reader)) {
@@ -198,25 +211,32 @@ void TcpLink::ReadLoop() {
   }
 }
 
-/// "SPW1" + the tablet's nonce; we answer with ours and derive the session
-/// keys.
-bool TcpLink::Handshake(Bytes& raw, const Bytes& secret) {
+/// "SPW2" + the tablet's ID + its nonce; we answer with ours and derive the
+/// session keys from that tablet's secret. False if it isn't paired.
+bool TcpLink::Handshake(Bytes& raw) {
   if (std::memcmp(raw.data(), crypto::kMagic.data(), crypto::kMagic.size()) !=
       0) {
     return false;
   }
-  ByteView client_nonce(raw.data() + crypto::kMagic.size(), crypto::kNonceSize);
+  std::string id =
+      ToHex(ByteView(raw.data() + crypto::kMagic.size(), crypto::kIdSize));
+  std::optional<Bytes> secret = secret_ ? secret_(id) : std::nullopt;
+  if (!secret) return false;
+  ByteView client_nonce(raw.data() + crypto::kMagic.size() + crypto::kIdSize,
+                        crypto::kNonceSize);
   Bytes server_nonce = crypto::Random(crypto::kNonceSize);
-  crypto::Keys keys = crypto::ServerKeys(secret, client_nonce, server_nonce);
+  crypto::Keys keys = crypto::ServerKeys(*secret, client_nonce, server_nonce);
   {
     std::scoped_lock l(m_);  // the writer thread reads sealer_
     sealer_.emplace(keys.send);
+    device_id_ = id;
   }
   opener_.emplace(keys.receive);
-  udp_key_ = crypto::UdpKey(secret, client_nonce, server_nonce);
+  udp_key_ = crypto::UdpKey(*secret, client_nonce, server_nonce);
   raw.erase(raw.begin(),
-            raw.begin() + static_cast<ptrdiff_t>(crypto::kMagic.size() +
-                                                 crypto::kNonceSize));
+            raw.begin() +
+                static_cast<ptrdiff_t>(crypto::kMagic.size() + crypto::kIdSize +
+                                       crypto::kNonceSize));
   return net::SendAll(socket_, server_nonce);
 }
 

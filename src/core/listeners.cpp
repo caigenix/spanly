@@ -6,14 +6,17 @@
 #include <algorithm>
 #include <memory>
 #include <string>
+#include <string_view>
+#include <thread>
 #include <utility>
 #include <vector>
 
+#include "core/code_pairing.hpp"
 #include "core/log.hpp"
 
 namespace spanly {
 
-TcpListener::TcpListener(uint16_t port, std::function<Bytes()> secret)
+TcpListener::TcpListener(uint16_t port, TcpLink::SecretLookup secret)
     : port_(port), secret_(std::move(secret)) {}
 
 TcpListener::~TcpListener() {
@@ -51,20 +54,55 @@ bool TcpListener::SetEnabled(bool enabled) {
   return true;
 }
 
+void TcpListener::CloseDevice(const std::string& id) {
+  std::vector<std::shared_ptr<TcpLink>> gone;
+  {
+    std::scoped_lock l(m_);
+    for (auto& w : links_) {
+      if (auto link = w.lock(); link && link->DeviceId() == id)
+        gone.push_back(link);
+    }
+  }
+  for (auto& link : gone) link->Close("no longer paired");
+}
+
 void TcpListener::AcceptLoop() {
   while (running_) {
     std::string peer;
     net::Socket s = net::Accept(socket_, 500, &peer);
     if (!s.Valid()) continue;
-    auto link = std::make_shared<TcpLink>(std::move(s), secret_(), peer);
-    {
-      std::scoped_lock l(m_);
-      std::erase_if(links_, [](auto& w) { return w.expired(); });
-      links_.push_back(link);
-    }
-    if (on_connection) on_connection(link);
-    link->Start();
+    // Its first bytes say what it wants: read them on a thread of its own, so
+    // a device that says nothing holds up no other.
+    std::thread([this, s = std::move(s), peer]() mutable {
+      Route(std::move(s), peer);
+    }).detach();
   }
+}
+
+void TcpListener::Route(net::Socket s, const std::string& peer) {
+  net::SetReceiveTimeout(s, 3000);
+  Bytes magic(4);
+  for (size_t got = 0; got < magic.size();) {
+    int64_t n = net::Receive(s, magic.data() + got, magic.size() - got);
+    if (n <= 0) return;
+    got += static_cast<size_t>(n);
+  }
+  std::string_view first(reinterpret_cast<const char*>(magic.data()),
+                         magic.size());
+  if (first == pairing::kMagic) {
+    if (running_ && on_pairing) on_pairing(std::move(s), peer);
+    return;
+  }
+  if (first != crypto::kMagic) return;
+  auto link = std::make_shared<TcpLink>(std::move(s), secret_, peer, magic);
+  {
+    std::scoped_lock l(m_);
+    if (!running_) return;  // stopped meanwhile
+    std::erase_if(links_, [](auto& w) { return w.expired(); });
+    links_.push_back(link);
+  }
+  if (on_connection) on_connection(link);
+  link->Start();
 }
 
 }  // namespace spanly

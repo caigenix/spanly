@@ -4,29 +4,42 @@
 #include "app/controller.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <format>
+#include <future>
 #include <memory>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 
+#include "core/code_pairing.hpp"
 #include "core/env.hpp"
 #include "core/log.hpp"
 #include "spanly/version.hpp"
 
 namespace spanly {
 
+using std::chrono_literals::operator""s;
+
 Controller::Controller(Options opts)
-    : opts_(std::move(opts)), pointer_(platform::Pointer::Create()) {
+    : opts_(std::move(opts)),
+      computer_id_(settings_.computer_id()),
+      name_(PairingName()),
+      paired_(
+          settings_.paired_devices(),
+          [this](const std::string& s) { settings_.set_paired_devices(s); }),
+      pointer_(platform::Pointer::Create()) {
   if (opts_.usb) {
-    usb_ = UsbLink::Create([this] { return ChosenSerial(); }, PairingName(),
-                           ToHex(settings_.computer_id()));
+    usb_ = UsbLink::Create([this] { return ChosenSerial(); }, name_,
+                           ToHex(computer_id_));
   }
   UdpEndpoint::Shared().SetEnabled(opts_.udp);
   wifi_ = std::make_unique<TcpListener>(
-      TcpListener::kWifiPort, [this] { return settings_.wifi_secret(); });
-  beacon_ = std::make_unique<Beacon>(PairingName(), settings_.computer_id(),
-                                     TcpListener::kWifiPort);
+      TcpListener::kWifiPort,
+      [this](const std::string& id) { return paired_.SecretFor(id); });
+  beacon_ =
+      std::make_unique<Beacon>(name_, computer_id_, TcpListener::kWifiPort);
 }
 
 Controller::~Controller() = default;
@@ -45,6 +58,9 @@ void Controller::Start() {
     usb_->Start();
   }
   wifi_->on_connection = [this](const std::shared_ptr<TcpLink>& l) { Wire(l); };
+  wifi_->on_pairing = [this](net::Socket s, const std::string& peer) {
+    PairByCode(std::move(s), peer);
+  };
   SetWifi(settings_.wifi());
 
   Every(0.1, [this] {
@@ -244,7 +260,12 @@ void Controller::Wire(const std::shared_ptr<Link>& l) {
 }
 
 void Controller::OnHello(const Hello& h, const std::shared_ptr<Link>& l) {
-  std::string tablet_id = h.id.empty() ? kAnonymousTablet : h.id;
+  // Over Wi-Fi the tablet proved who it is: that is its ID, whatever its HELLO
+  // says.
+  std::string tablet_id = l->DeviceId();
+  if (tablet_id.empty()) tablet_id = h.id;
+  if (tablet_id.empty()) tablet_id = kAnonymousTablet;
+  if (l->kind() == Link::Kind::kWifi) paired_.Used(tablet_id, h.name);
   auto it = std::ranges::find_if(sessions_,
                                  [&](auto& s) { return s->Id() == tablet_id; });
   std::shared_ptr<TabletSession> s;
@@ -259,12 +280,11 @@ void Controller::OnHello(const Hello& h, const std::shared_ptr<Link>& l) {
   // Who this computer is, for tablets that tell computers apart by ID (before
   // PAIR, which it names).
   if ((h.caps & 4U) != 0) {
-    Bytes identity = settings_.computer_id();
-    std::string name = PairingName();
-    identity.insert(identity.end(), name.begin(), name.end());
+    Bytes identity = computer_id_;
+    identity.insert(identity.end(), name_.begin(), name_.end());
     l->Send(Msg::kIdentity, identity);
   }
-  if (l == usb_) RememberTablet();
+  if (l == usb_) RememberTablet(h);
   s->OnHello(h);
   s->SendMode();
 }
@@ -311,19 +331,25 @@ std::vector<platform::DisplayId> Controller::VirtualDisplays() const {
   return ids;
 }
 
-/// Plugged in = trusted: hand over the Wi-Fi secret so the tablet can connect
-/// wirelessly later.
-void Controller::RememberTablet() {
+/// The tablet on the cable is the one the user chose ("Use … as a second
+/// screen?" or the Device menu; Spanly touches no other), and the tablet asked
+/// its own user before saying HELLO: that pairs it. It gets its own Wi-Fi
+/// secret, so it can connect wirelessly later, and neither side asks again.
+void Controller::RememberTablet(const Hello& h) {
   auto t = usb_ ? usb_->Tablet() : std::nullopt;
-  if (!t || t->serial.empty()) return;
-  Bytes pair = settings_.wifi_secret();
-  std::string name = PairingName();
-  pair.insert(pair.end(), name.begin(), name.end());
-  usb_->Send(Msg::kPair, pair);
-  if (settings_.device_serial() != t->serial ||
-      settings_.device_name() != t->name) {
-    settings_.SetDevice(t->serial, t->name);
+  if (!t || t->serial.empty() || t->serial != ChosenSerial()) return;
+  if (h.id.empty()) {
+    Log("{} didn't say its ID: update Spanly on it to pair it", t->name);
+    return;
   }
+  bool known = paired_.Find(h.id).has_value();
+  std::string name = h.name.empty() ? t->name : h.name;
+  Bytes pair = paired_.Pair(h.id, name, t->serial, false);
+  if (!known) Log("paired with {} over USB", name);
+  pair.insert(pair.end(), name_.begin(), name_.end());
+  usb_->Send(Msg::kPair, pair);
+  if (settings_.device_name() != t->name)
+    settings_.SetDevice(t->serial, t->name);
 }
 
 void Controller::SetWifi(bool enabled) {
@@ -339,13 +365,152 @@ void Controller::SetWifi(bool enabled) {
   }
 }
 
-/// New Wi-Fi secret: every paired tablet must be plugged in again before using
-/// Wi-Fi.
-void Controller::ForgetPairedTablets() {
-  settings_.ResetWifiSecret();
-  wifi_->SetEnabled(false);
-  wifi_->SetEnabled(settings_.wifi());
-  Log("Wi-Fi pairing reset");
+// MARK: Paired devices
+
+void Controller::ForgetDevice(const std::string& id) {
+  if (auto d = paired_.Forget(id)) Unpair(*d);
+}
+
+void Controller::ForgetAllDevices() {
+  for (const auto& d : paired_.ForgetAll()) Unpair(d);
+}
+
+/// Its Wi-Fi connections end; if it is the device chosen for the cable, Spanly
+/// lets go of it there too, until it is chosen again (which pairs it again).
+void Controller::Unpair(const PairedDevice& d) {
+  Log("forgot {}", d.name);
+  wifi_->CloseDevice(d.id);
+  if (!d.usb_serial.empty() && d.usb_serial == ChosenSerial()) {
+    settings_.ClearDevice();
+    if (usb_) usb_->Disconnect();
+  }
+}
+
+namespace {
+
+/// The answer, or false if none came in time.
+bool Answer(std::future<bool>& f, std::chrono::seconds wait) {
+  try {
+    return f.wait_for(wait) == std::future_status::ready && f.get();
+  } catch (const std::future_error&) {
+    return false;  // the question went away unanswered
+  }
+}
+
+}  // namespace
+
+void Controller::OpenPairing() {
+  if (pairable_) return;
+  if (!settings_.wifi()) SetWifi(true);
+  pairable_ = true;
+  beacon_->SetPairable(true);
+  Log("open to pairing by code");
+  auto close = std::make_shared<std::function<void()>>();
+  close_open_message_ = close;
+  platform::Confirm(
+      "Pair a Device over Wi-Fi",
+      std::format("On the Android device, open Spanly and tap “{}” under "
+                  "“Pair with a device nearby”. Both screens then show a "
+                  "code to compare.\n\nDevices nearby can find this computer "
+                  "while this message is open.",
+                  name_),
+      "Stop Pairing", "", close);
+  if (close_open_message_ == close) close_open_message_.reset();
+  if (code_question_) return ShowCode();  // a device asked: its code now
+  // The user stopped: a device still on its way gets no.
+  ClosePairing();
+}
+
+void Controller::ClosePairing() {
+  if (close_open_message_ && *close_open_message_) (*close_open_message_)();
+  if (!pairable_.exchange(false)) return;
+  beacon_->SetPairable(false);
+  Log("closed to pairing by code");
+}
+
+/// The device's code, to compare with the one on its screen.
+void Controller::ShowCode() {
+  auto q = std::exchange(code_question_, std::nullopt);
+  if (!q) return;
+  auto close = std::make_shared<std::function<void()>>();
+  close_code_ = close;
+  bool yes = platform::Confirm(
+      std::format("Pair with “{}”?", q->name),
+      std::format("Code: {} {}\n\nCheck that “{}” shows the same code, then "
+                  "choose Pair here and on the device.",
+                  q->code.substr(0, 3), q->code.substr(3), q->name),
+      "Pair", "Cancel", close);
+  if (close_code_ == close) close_code_.reset();
+  q->answer->set_value(yes);
+}
+
+/// The device's user said no (or nobody answered): the question goes away.
+void Controller::TakeBackCode() {
+  if (auto q = std::exchange(code_question_, std::nullopt))
+    q->answer->set_value(false);
+  if (close_code_ && *close_code_) (*close_code_)();
+}
+
+void Controller::PairByCode(net::Socket s, const std::string& peer) {
+  // Open only while the user has "Pair a Device" open, and for one at a time.
+  if (!pairable_ || pairing_busy_.exchange(true)) return;
+  struct Done {
+    Controller* c;
+    ~Done() {
+      c->pairing_busy_ = false;
+      // Over unless the "Pair a Device" message is still up (the device left
+      // before its code showed: another may try).
+      platform::RunOnMain([c = c] {
+        if (!c->close_open_message_) c->ClosePairing();
+      });
+    }
+  } done{this};
+
+  pairing::Host side(s, {computer_id_, name_});
+  auto agreement = side.Start();
+  if (!agreement) {
+    Log("pairing with {}: it left before both had a code", peer);
+    return;
+  }
+  std::string id = ToHex(agreement->peer.id);
+  std::string name = agreement->peer.name;
+  Log("{} ({}) asks to pair", name, peer);
+  auto asked = std::make_shared<std::promise<bool>>();
+  std::future<bool> user = asked->get_future();
+  platform::RunOnMain(
+      [this, q = CodeQuestion{name, agreement->code, std::move(asked)}] {
+        code_question_ = q;
+        if (close_open_message_) {
+          // OpenPairing shows the code once its message is gone.
+          if (*close_open_message_) (*close_open_message_)();
+        } else {
+          TakeBackCode();  // the user stopped pairing meanwhile
+        }
+      });
+
+  // The device's user may answer first: if they said no, the question here
+  // goes away.
+  net::SetReceiveTimeout(s, 130000);
+  std::promise<bool> viewer;
+  std::future<bool> viewer_said = viewer.get_future();
+  std::thread reader([this, &side, &viewer] {
+    bool yes = side.ViewerAnswer();
+    if (!yes) platform::RunOnMain([this] { TakeBackCode(); });
+    viewer.set_value(yes);
+  });
+  bool here = Answer(user, 120s);
+  if (!here) platform::RunOnMain([this] { TakeBackCode(); });
+  bool both = here && Answer(viewer_said, 120s);
+  std::optional<Bytes> secret;
+  if (both) secret = paired_.Pair(id, name, "", true);
+  side.Finish(secret);
+  s.Shutdown();  // the reader has its answer, or gives up now
+  reader.join();
+  if (both) {
+    Log("paired with {} by code", name);
+  } else {
+    Log("{} wasn't paired", name);
+  }
 }
 
 void Controller::SetDisplayAwake(bool on) {

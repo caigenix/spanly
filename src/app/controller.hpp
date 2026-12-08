@@ -4,11 +4,18 @@
 #ifndef SRC_APP_CONTROLLER_HPP_
 #define SRC_APP_CONTROLLER_HPP_
 // Owns the listeners (raw USB, Wi-Fi) and one TabletSession per connected
-// tablet. Connections are matched to tablets by the ID in their HELLO, so a
-// tablet moving from USB to Wi-Fi keeps its display, and two tablets (e.g. one
-// on USB, one on Wi-Fi) get one each. Main thread only, except where noted.
+// tablet. Connections are matched to tablets by the ID in their HELLO (over
+// Wi-Fi, the ID the tablet proved), so a tablet moving from USB to Wi-Fi keeps
+// its display, and two tablets (e.g. one on USB, one on Wi-Fi) get one each.
+// Also keeps the paired devices: a device is paired once the user has agreed
+// on both sides (chosen in the menu and plugged in, or matching codes), and is
+// not asked about again until it is forgotten. Main thread only, except where
+// noted.
 
+#include <atomic>
+#include <future>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -17,6 +24,7 @@
 #include "app/settings.hpp"
 #include "core/beacon.hpp"
 #include "core/listeners.hpp"
+#include "core/paired.hpp"
 #include "core/usb.hpp"
 
 namespace spanly {
@@ -57,7 +65,18 @@ class Controller {
 
   std::shared_ptr<UsbLink> Usb() const { return usb_; }
   void SetWifi(bool enabled);
-  void ForgetPairedTablets();
+
+  // Paired devices.
+  std::vector<PairedDevice> PairedList() const { return paired_.List(); }
+  /// Its connections end, and it must pair again (or be chosen again for the
+  /// cable) before it is used.
+  void ForgetDevice(const std::string& id);
+  void ForgetAllDevices();
+  /// "Pair a Device over Wi-Fi…": devices nearby can find this computer and
+  /// pair with it by code while the message this shows is open.
+  void OpenPairing();
+  bool PairingOpen() const { return pairable_; }
+
   void ChooseTablet(const UsbTablet& t);
   /// The USB serial of the tablet chosen in the menu ("" until one is chosen).
   std::string ChosenSerial() const;
@@ -83,13 +102,23 @@ class Controller {
   void Wire(const std::shared_ptr<Link>& l);
   void OnHello(const Hello& h, const std::shared_ptr<Link>& l);
   void Closed(const std::shared_ptr<Link>& l);
-  void RememberTablet();
+  void RememberTablet(const Hello& h);
+  void Unpair(const PairedDevice& d);
+  /// A device asking to pair by code (on the listener's thread, for as long as
+  /// it takes).
+  void PairByCode(net::Socket s, const std::string& peer);
+  void ShowCode();
+  void TakeBackCode();
+  void ClosePairing();
   void Every(double seconds, std::function<void()> fn);
   void CheckPower();
   void WireShare(const std::shared_ptr<Link>& l);
 
   Options opts_;
   Settings settings_;
+  const Bytes computer_id_;
+  const std::string name_;  // PairingName(), for other threads
+  PairedDevices paired_;
   std::unique_ptr<platform::Pointer> pointer_;
   std::shared_ptr<UsbLink> usb_;
   std::unique_ptr<TcpListener> wifi_;
@@ -104,6 +133,19 @@ class Controller {
   // Guards share_session_ and share_sound_ for link threads.
   std::mutex share_lock_;
   std::vector<std::shared_ptr<TabletSession>> sessions_;
+
+  // Pairing by code. A device's code waits in code_question_ while the "Pair a
+  // Device" message is being closed.
+  struct CodeQuestion {
+    std::string name, code;
+    std::shared_ptr<std::promise<bool>> answer;
+  };
+  std::atomic<bool> pairable_{false};
+  std::atomic<bool> pairing_busy_{false};
+  std::optional<CodeQuestion> code_question_;
+  std::shared_ptr<std::function<void()>> close_open_message_;
+  std::shared_ptr<std::function<void()>> close_code_;
+
   bool on_battery_ = false;
   bool display_on_ = true;
 };

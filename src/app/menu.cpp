@@ -81,8 +81,10 @@ void Menu::Tick() {
       if (platform::Ask(std::format("Use “{}” as a second screen?", t.name),
                         "Spanly will switch it into USB accessory mode and "
                         "show a second screen on it. Install "
-                        "the Spanly app on the device first. You can change "
-                        "the device later from the menu.",
+                        "the Spanly app on the device first; it asks there "
+                        "too. Both then remember each other, and the device "
+                        "can also connect over Wi-Fi. You can change the "
+                        "device later from the menu.",
                         "Use as Second Screen", "Not Now")) {
         c_.ChooseTablet(t);
       }
@@ -211,12 +213,7 @@ std::vector<MenuItem> Menu::Build() {
   m.push_back(MenuItem::Item(
       "Allow Wi-Fi Connection", [this] { c_.SetWifi(!c_.settings().wifi()); },
       s.wifi()));
-  if (s.wifi()) {
-    m.push_back(MenuItem::Label(
-        "  Devices plugged in once can then connect wirelessly"));
-    m.push_back(MenuItem::Item("  Forget Paired Devices",
-                               [this] { c_.ForgetPairedTablets(); }));
-  }
+  m.push_back(MenuItem::Submenu("Paired Devices", PairedItems()));
   std::string device = DeviceName(c_);
   if (platform::Supports(platform::Feature::kSound)) {
     m.push_back(MenuItem::Submenu("Sound", SoundItems(device)));
@@ -306,6 +303,50 @@ std::vector<MenuItem> Menu::ModeItems() {
           c_.SetMode(s, ModeOf(v));
         });
     items.insert(items.end(), choices.begin(), choices.end());
+  }
+  return items;
+}
+
+/// Each paired device, to forget on its own; pairing one by code; forgetting
+/// them all.
+std::vector<MenuItem> Menu::PairedItems() {
+  std::vector<MenuItem> items;
+  auto devices = c_.PairedList();
+  if (devices.empty()) {
+    items.push_back(MenuItem::Label("No paired devices yet"));
+    items.push_back(
+        MenuItem::Label("Plug one in and choose it, or pair one by code"));
+  }
+  for (const auto& d : devices) {
+    std::string id = d.id;
+    std::string name = d.name.empty() ? "Android device" : d.name;
+    items.push_back(MenuItem::Submenu(
+        name, {MenuItem::Item("Forget This Device…", [this, id, name] {
+          if (platform::Ask(
+                  std::format("Forget “{}”?", name),
+                  std::format("“{}” is disconnected and must pair again "
+                              "before it connects over Wi-Fi, and be chosen "
+                              "again before Spanly uses it on the cable.",
+                              name),
+                  "Forget Device", "Cancel")) {
+            c_.ForgetDevice(id);
+          }
+        })}));
+  }
+  items.push_back(MenuItem::Separator());
+  items.push_back(MenuItem::Item(
+      "Pair a Device over Wi-Fi…", [this] { c_.OpenPairing(); }, false,
+      !c_.PairingOpen()));
+  if (!devices.empty()) {
+    items.push_back(MenuItem::Item("Forget All Devices…", [this] {
+      if (platform::Ask("Forget every paired device?",
+                        "They are disconnected and must each pair again "
+                        "before they connect over Wi-Fi, or be chosen again "
+                        "for the cable.",
+                        "Forget All", "Cancel")) {
+        c_.ForgetAllDevices();
+      }
+    }));
   }
   return items;
 }

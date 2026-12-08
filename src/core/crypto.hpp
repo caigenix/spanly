@@ -3,13 +3,16 @@
 
 #ifndef SRC_CORE_CRYPTO_HPP_
 #define SRC_CORE_CRYPTO_HPP_
-// Encryption for the Wi-Fi link (PROTOCOL.md, "Wi-Fi"). The tablet receives a
-// 32-byte pairing secret over USB. Each Wi-Fi session starts with both sides
-// exchanging a random 16-byte nonce; HKDF-SHA256 turns secret + nonces into one
-// key per direction. Every record is AES-256-GCM with a per-direction counter
-// as the nonce (4 zero bytes + big-endian u64).
+// Encryption for the Wi-Fi link (PROTOCOL.md, "Wi-Fi"). Each paired device has
+// its own 32-byte secret, handed over on USB or when pairing by code. A Wi-Fi
+// session starts with the device saying who it is (its 16-byte ID) and both
+// sides exchanging a random 16-byte nonce; HKDF-SHA256 turns that device's
+// secret + nonces into one key per direction. Every record is AES-256-GCM with
+// a per-direction counter as the nonce (4 zero bytes + big-endian u64).
 
 #include <array>
+#include <initializer_list>
+#include <memory>
 #include <optional>
 #include <string_view>
 
@@ -19,8 +22,9 @@ namespace spanly::crypto {
 
 using Key = std::array<uint8_t, 32>;
 
-// The tablet's first bytes on a Wi-Fi connection.
-constexpr std::string_view kMagic = "SPW1";
+// The tablet's first bytes on a Wi-Fi connection, followed by its ID and nonce.
+constexpr std::string_view kMagic = "SPW2";
+constexpr size_t kIdSize = 16;
 constexpr size_t kNonceSize = 16;
 constexpr size_t kTagSize = 16;
 
@@ -43,6 +47,36 @@ Key UdpKey(ByteView secret, ByteView client_nonce, ByteView server_nonce);
 /// ciphertext || tag
 Bytes Seal(ByteView plain, const Key& key, uint64_t counter);
 std::optional<Bytes> Open(ByteView record, const Key& key, uint64_t counter);
+
+/// SHA-256 of `parts`, each preceded by its length as a big-endian u16, so the
+/// parts can't run into each other (pairing by code).
+Bytes LengthPrefixedSha256(std::initializer_list<ByteView> parts);
+
+/// A P-256 key pair, for agreeing on a key with a device being paired by code.
+class EcKey {
+ public:
+  /// A new random key pair.
+  EcKey();
+  ~EcKey();
+  EcKey(EcKey&&) noexcept;
+  EcKey& operator=(EcKey&&) noexcept;
+
+  /// The key pair with this private scalar (32 bytes, big-endian); for tests.
+  static std::optional<EcKey> FromPrivate(ByteView scalar);
+
+  /// The public key as X.509 SubjectPublicKeyInfo (91 bytes), the form Java's
+  /// PublicKey.getEncoded() gives and X509EncodedKeySpec reads.
+  Bytes PublicKey() const;
+  /// ECDH with another P-256 public key in that form: the shared x-coordinate
+  /// (32 bytes), as Java's KeyAgreement gives it. None if `peer` isn't a valid
+  /// P-256 key.
+  std::optional<Bytes> Agree(ByteView peer) const;
+
+ private:
+  struct State;
+  explicit EcKey(std::unique_ptr<State> s);
+  std::unique_ptr<State> s_;
+};
 
 }  // namespace spanly::crypto
 

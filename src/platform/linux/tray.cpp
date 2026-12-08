@@ -428,27 +428,52 @@ std::unique_ptr<Tray> Tray::Create(
   return std::make_unique<SniTray>(std::move(build));
 }
 
+namespace {
+
 /// A GTK message box; it runs the main loop while it waits, so streaming
 /// carries on.
+bool Question(const std::string& title, const std::string& message,
+              const std::string& ok, const std::string& cancel,
+              const std::shared_ptr<std::function<void()>>& close) {
+  GtkWidget* d =
+      gtk_message_dialog_new(nullptr, GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION,
+                             GTK_BUTTONS_NONE, "%s", title.c_str());
+  gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(d), "%s",
+                                           message.c_str());
+  if (!cancel.empty())
+    gtk_dialog_add_button(GTK_DIALOG(d), cancel.c_str(), GTK_RESPONSE_CANCEL);
+  gtk_dialog_add_button(GTK_DIALOG(d), ok.c_str(), GTK_RESPONSE_OK);
+  gtk_dialog_set_default_response(GTK_DIALOG(d), GTK_RESPONSE_OK);
+  gtk_window_set_title(GTK_WINDOW(d), "Spanly");
+  gtk_window_set_keep_above(GTK_WINDOW(d), TRUE);
+  if (close) {
+    *close = [d] { gtk_dialog_response(GTK_DIALOG(d), GTK_RESPONSE_CANCEL); };
+  }
+  int response = gtk_dialog_run(GTK_DIALOG(d));
+  if (close) *close = nullptr;
+  gtk_widget_destroy(d);
+  return response == GTK_RESPONSE_OK;
+}
+
+}  // namespace
+
 bool Ask(const std::string& title, const std::string& message,
          const std::string& ok, const std::string& cancel) {
   if (!desktop::GtkReady()) {
     Log("{} -> {}", title, ok);  // no display to ask on: go ahead
     return true;
   }
-  GtkWidget* d =
-      gtk_message_dialog_new(nullptr, GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION,
-                             GTK_BUTTONS_NONE, "%s", title.c_str());
-  gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(d), "%s",
-                                           message.c_str());
-  gtk_dialog_add_button(GTK_DIALOG(d), cancel.c_str(), GTK_RESPONSE_CANCEL);
-  gtk_dialog_add_button(GTK_DIALOG(d), ok.c_str(), GTK_RESPONSE_OK);
-  gtk_dialog_set_default_response(GTK_DIALOG(d), GTK_RESPONSE_OK);
-  gtk_window_set_title(GTK_WINDOW(d), "Spanly");
-  gtk_window_set_keep_above(GTK_WINDOW(d), TRUE);
-  int response = gtk_dialog_run(GTK_DIALOG(d));
-  gtk_widget_destroy(d);
-  return response == GTK_RESPONSE_OK;
+  return Question(title, message, ok, cancel, nullptr);
+}
+
+bool Confirm(const std::string& title, const std::string& message,
+             const std::string& ok, const std::string& cancel,
+             const std::shared_ptr<std::function<void()>>& close) {
+  if (!desktop::GtkReady()) {
+    Log("{} -> no (no display to ask on)", title);
+    return false;
+  }
+  return Question(title, message, ok, cancel, close);
 }
 
 }  // namespace spanly::platform

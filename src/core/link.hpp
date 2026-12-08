@@ -30,6 +30,9 @@ class Link : public std::enable_shared_from_this<Link> {
   void Send(Msg type, ByteView payload = {}) { Transmit(type, payload); }
   /// Messages handed to the link but not yet written out.
   virtual size_t Backlog() const { return 0; }
+  /// The paired device this connection proved to be (hex ID), where it must
+  /// prove it (Wi-Fi); "" otherwise.
+  virtual std::string DeviceId() const { return {}; }
 
   static std::shared_ptr<Link> None();
   static const char* KindName(Kind k);

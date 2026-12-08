@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generate the app icons from assets/icon-source.jpeg.
 
-The source is a white rounded tile on an off-white background, so the artwork
-(laptop, tablet, arrow) is cut out and placed on clean, correctly proportioned
-tiles for each platform:
+The source is a white rounded tile on a white background, so the artwork
+(two displays joined by sync arrows) is cut out and placed on clean, correctly
+proportioned tiles for each platform:
 
   assets/AppIcon.icns          macOS app icon (824/1024 tile + shadow)
   assets/mac-icon-1024.png     the same, as a PNG (README, website)
@@ -20,7 +20,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "assets", "icon-source.jpeg")
-ARTWORK_BOX = (330, 575, 1715, 1470)  # artwork bounds in the 2048px source, with a little padding
+ARTWORK_BOX = (244, 343, 1804, 1704)  # artwork bounds in the 2048px source, padded for its soft shadow
 
 
 def artwork():

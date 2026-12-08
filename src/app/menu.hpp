@@ -27,6 +27,7 @@ class Menu {
   std::vector<platform::MenuItem> TabletItems();
   std::vector<platform::MenuItem> SoundItems(const std::string& device);
   std::vector<platform::MenuItem> ModeItems();
+  std::vector<platform::MenuItem> PairedItems();
   void Tick();
 
   Controller& c_;

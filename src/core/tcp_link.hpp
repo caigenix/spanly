@@ -3,11 +3,12 @@
 
 #ifndef SRC_CORE_TCP_LINK_HPP_
 #define SRC_CORE_TCP_LINK_HPP_
-// One tablet connection over Wi-Fi (TCP), encrypted with keys derived from the
-// pairing secret (see crypto.hpp). A reader thread turns bytes into messages; a
-// writer thread sends queued ones, so callers never block on the network.
-// Heartbeats both ways every 0.5 s: 4 s of silence from the tablet means it is
-// gone.
+// One tablet connection over Wi-Fi (TCP), encrypted with keys derived from that
+// tablet's own pairing secret (see crypto.hpp): it says its ID first, and a
+// tablet that isn't paired, or doesn't know the secret, gets nowhere. A reader
+// thread turns bytes into messages; a writer thread sends queued ones, so
+// callers never block on the network. Heartbeats both ways every 0.5 s: 4 s of
+// silence from the tablet means it is gone.
 
 #include <atomic>
 #include <condition_variable>
@@ -27,9 +28,18 @@ namespace spanly {
 
 class TcpLink : public Link {
  public:
-  /// `secret`: the pairing secret the keys come from.
-  TcpLink(net::Socket socket, Bytes secret, std::string peer);
+  /// A paired device's secret by its ID (hex), or none: not paired. Called on
+  /// the link's reader thread.
+  using SecretLookup =
+      std::function<std::optional<Bytes>(const std::string& id)>;
+
+  /// `preread`: the connection's first bytes, already read by the listener.
+  TcpLink(net::Socket socket, SecretLookup secret, std::string peer,
+          Bytes preread = {});
   ~TcpLink() override;
+
+  /// The paired device it proved to be (hex ID), once the handshake is done.
+  std::string DeviceId() const override;
 
   /// Start the reader and writer threads (after the callbacks are set).
   void Start();
@@ -50,14 +60,15 @@ class TcpLink : public Link {
  private:
   void ReadLoop();
   void WriteLoop();
-  bool Handshake(Bytes& raw, const Bytes& secret);
+  bool Handshake(Bytes& raw);
   void Queue(Bytes message);
   void OfferUdp();
   bool SendUdp(Msg type, ByteView payload);
 
   net::Socket socket_;
-  const Bytes secret_;
+  const SecretLookup secret_;
   const std::string peer_;
+  Bytes preread_;
   // Set up by the handshake (reader thread). The writer thread seals with
   // sealer_ (set under m_); the reader thread opens with opener_.
   std::optional<RecordSealer> sealer_;
@@ -67,6 +78,7 @@ class TcpLink : public Link {
   std::condition_variable wake_;
   std::deque<Bytes> queue_;
   size_t pending_ = 0;
+  std::string device_id_;
   bool hello_seen_ = false;
   // HELLO or STANDBY seen: heartbeats and sends may flow.
   bool established_ = false;

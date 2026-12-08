@@ -42,6 +42,8 @@ add_library(spanly_core STATIC
   src/core/log.cpp
   src/core/protocol.cpp
   src/core/crypto.cpp
+  src/core/code_pairing.cpp
+  src/core/paired.cpp
   src/core/flow.cpp
   src/core/link.cpp
   src/core/net.cpp
@@ -189,7 +191,8 @@ endif()
 # Android app) and the links end to end. CTest runs each test on its own.
 enable_testing()
 include(GoogleTest)
-add_executable(spanly_tests tests/protocol_test.cpp tests/crypto_test.cpp tests/flow_test.cpp tests/link_test.cpp)
+add_executable(spanly_tests tests/protocol_test.cpp tests/crypto_test.cpp tests/flow_test.cpp tests/link_test.cpp
+  tests/pairing_test.cpp)
 target_link_libraries(spanly_tests PRIVATE spanly_core GTest::gtest_main)
 if(MSVC AND SPANLY_MSVC_ANALYZE)
   # GoogleTest's EXPECT_EQ with a constant on each side reads as C6326 to the analyzer.

@@ -61,15 +61,11 @@ bool Settings::wifi() const {
 }
 void Settings::set_wifi(bool on) { SharedStore().Set("wifi", on); }
 
-Bytes Settings::wifi_secret() {
-  if (auto s = SharedStore().Data("wifiSecret"); s && s->size() == 32)
-    return *s;
-  return ResetWifiSecret();
+std::string Settings::paired_devices() const {
+  return SharedStore().String("pairedDevices").value_or("");
 }
-Bytes Settings::ResetWifiSecret() {
-  Bytes s = crypto::Random(32);
-  SharedStore().Set("wifiSecret", s);
-  return s;
+void Settings::set_paired_devices(const std::string& encoded) {
+  SharedStore().Set("pairedDevices", encoded);
 }
 Bytes Settings::computer_id() {
   if (auto s = SharedStore().Data("computerId"); s && s->size() == 16)
@@ -119,6 +115,10 @@ std::optional<std::string> Settings::device_name() const {
 void Settings::SetDevice(const std::string& serial, const std::string& name) {
   SharedStore().Set("deviceSerial", serial);
   SharedStore().Set("deviceName", name);
+}
+void Settings::ClearDevice() {
+  SharedStore().Remove("deviceSerial");
+  SharedStore().Remove("deviceName");
 }
 
 }  // namespace spanly

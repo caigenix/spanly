@@ -157,16 +157,28 @@ std::unique_ptr<Tray> Tray::Create(
 
 bool Ask(const std::string& title, const std::string& message,
          const std::string& ok, const std::string& cancel) {
+  return Confirm(title, message, ok, cancel);
+}
+
+bool Confirm(const std::string& title, const std::string& message,
+             const std::string& ok, const std::string& cancel,
+             const std::shared_ptr<std::function<void()>>& close) {
   Pool pool;
-  Send<void>(Send(Cls("NSApplication"), "sharedApplication"),
-             "activateIgnoringOtherApps:", YES);
+  Obj app = Send(Cls("NSApplication"), "sharedApplication");
+  Send<void>(app, "activateIgnoringOtherApps:", YES);
   Ref alert(Make("NSAlert"));
   Send<void>(alert.get(), "setMessageText:", NsString(title));
   Send<void>(alert.get(), "setInformativeText:", NsString(message));
   Send(alert.get(), "addButtonWithTitle:", NsString(ok));
-  Send(alert.get(), "addButtonWithTitle:", NsString(cancel));
+  if (!cancel.empty())
+    Send(alert.get(), "addButtonWithTitle:", NsString(cancel));
+  // Blocks queued for the main thread still run while the alert is up, so one
+  // of them can end it.
+  if (close) *close = [app] { Send<void>(app, "abortModal"); };
   // NSAlertFirstButtonReturn.
-  return Send<int64_t>(alert.get(), "runModal") == 1000;
+  bool yes = Send<int64_t>(alert.get(), "runModal") == 1000;
+  if (close) *close = nullptr;
+  return yes;
 }
 
 void OpenFile(const std::string& path) {

@@ -27,13 +27,24 @@ std::vector<Bytes> Beacon::Packets(const std::string& name, ByteView id) {
   return out;
 }
 
+Bytes Beacon::PairingPacket(const std::string& name, ByteView id) {
+  auto cut = name.substr(0, 200);
+  Bytes v3{'S', 'P', 'B', '3'};
+  v3.insert(v3.end(), id.begin(), id.end());
+  v3.insert(v3.end(), cut.begin(), cut.end());
+  return v3;
+}
+
 void Beacon::Start() {
   if (running_.exchange(true)) return;
   thread_ = std::thread([this] {
     net::Socket v4 = net::Udp(false), v6 = net::Udp(true);
     while (running_) {
+      std::vector<Bytes> packets = packets_;
+      if (pairable_ && pairing_packet_.size() > 4 + 16)
+        packets.push_back(pairing_packet_);
       for (const auto& i : net::Interfaces()) {
-        for (const Bytes& payload : packets_) {
+        for (const Bytes& payload : packets) {
           if (!i.ipv6 && i.has_broadcast && v4.Valid())
             net::SendBroadcast(v4, i.broadcast, port_, payload);
           if (i.ipv6 && v6.Valid())

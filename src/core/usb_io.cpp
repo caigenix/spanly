@@ -135,6 +135,15 @@ void UsbLink::HeartbeatLoop(libusb_device_handle* h) {
   }
 }
 
+void UsbLink::Disconnect() {
+  libusb_device_handle* h;
+  {
+    std::scoped_lock l(m_);
+    h = handle_;
+  }
+  if (h) Close(h, "forgotten");
+}
+
 void UsbLink::Close(libusb_device_handle* h, const std::string& reason) {
   bool was_connected;
   {

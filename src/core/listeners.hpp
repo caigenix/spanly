@@ -4,10 +4,12 @@
 #ifndef SRC_CORE_LISTENERS_HPP_
 #define SRC_CORE_LISTENERS_HPP_
 // Where tablets connect over Wi-Fi: port 27184, paired tablets, several at
-// once, encrypted. Each connection is handed out as its own TcpLink.
+// once, encrypted. Each connection is handed out as its own TcpLink; one that
+// asks to pair by code ("SPP1") goes to on_pairing instead.
 
 #include <functional>
 #include <memory>
+#include <string>
 #include <thread>
 #include <vector>
 
@@ -19,23 +21,30 @@ class TcpListener {
  public:
   static constexpr uint16_t kWifiPort = 27184;
 
-  /// `secret` gives the pairing secret for each new connection.
-  TcpListener(uint16_t port, std::function<Bytes()> secret);
+  /// `secret` gives each paired device's secret by its ID.
+  TcpListener(uint16_t port, TcpLink::SecretLookup secret);
   ~TcpListener();
 
-  /// A new connection, before anything is received on it: wire up its callbacks
-  /// here.
+  /// A new encrypted connection, before its handshake: wire up its callbacks
+  /// here. Any thread.
   std::function<void(const std::shared_ptr<TcpLink>&)> on_connection;
+  /// A device asking to pair by code ("SPP1" already read): the socket and its
+  /// address. Runs on a thread of its own, which it may keep as long as it
+  /// needs.
+  std::function<void(net::Socket, const std::string& peer)> on_pairing;
 
   /// Start or stop listening; stopping closes every connection. False if the
   /// port is taken.
   bool SetEnabled(bool enabled);
+  /// Close the connections of the device `id` (it is no longer paired).
+  void CloseDevice(const std::string& id);
 
  private:
   void AcceptLoop();
+  void Route(net::Socket s, const std::string& peer);
 
   const uint16_t port_;
-  const std::function<Bytes()> secret_;
+  const TcpLink::SecretLookup secret_;
   std::mutex m_;
   net::Socket socket_;
   std::thread thread_;
