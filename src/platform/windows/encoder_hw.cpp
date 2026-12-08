@@ -83,6 +83,7 @@ class HwEncoder : public Encoder {
       stop_ = true;
     }
     wake_.notify_all();
+    if (feeder_.joinable()) feeder_.join();
     if (transform_) transform_->ProcessMessage(MFT_MESSAGE_COMMAND_FLUSH, 0);
     if (ComPtr<IMFShutdown> s; transform_ && SUCCEEDED(transform_.As(&s)))
       s->Shutdown();  // ends GetEvent
@@ -153,6 +154,7 @@ class HwEncoder : public Encoder {
     transform_->ProcessMessage(MFT_MESSAGE_NOTIFY_BEGIN_STREAMING, 0);
     transform_->ProcessMessage(MFT_MESSAGE_NOTIFY_START_OF_STREAM, 0);
     thread_ = std::thread([this] { Run(); });
+    feeder_ = std::thread([this] { FeedLoop(); });
     return true;
   }
 
@@ -175,6 +177,9 @@ class HwEncoder : public Encoder {
   }
 
  private:
+  /// The encoder's events. Never waits for a picture here: the encoder often
+  /// asks for the next input before it reports the last one's output, and
+  /// that output must go out now, not when the screen next changes.
   void Run() {
     win::ComScope com;
     while (true) {
@@ -182,22 +187,39 @@ class HwEncoder : public Encoder {
       if (FAILED(events_->GetEvent(0, &event))) break;  // shut down
       MediaEventType type = MEUnknown;
       event->GetType(&type);
-      if (type == METransformNeedInput && !Feed()) break;
+      if (type == METransformNeedInput) {
+        {
+          std::scoped_lock l(m_);
+          ++wanted_;
+        }
+        wake_.notify_all();
+      }
       if (type == METransformHaveOutput) Drain();
     }
   }
 
-  bool Feed() {
-    Frame frame;
-    {
-      std::unique_lock l(m_);
-      wake_.wait(l, [&] { return stop_ || pending_.has_value(); });
-      if (stop_) return false;
-      frame = *pending_;
-      pending_.reset();
-      captured_.push_back(frame.captured);
-      if (captured_.size() > 16) captured_.pop_front();
+  /// Gives the encoder each new picture once it has asked for one.
+  void FeedLoop() {
+    win::ComScope com;
+    while (true) {
+      Frame frame;
+      {
+        std::unique_lock l(m_);
+        wake_.wait(l, [&] {
+          return stop_ || (wanted_ > 0 && pending_.has_value());
+        });
+        if (stop_) return;
+        frame = *pending_;
+        pending_.reset();
+        --wanted_;
+        captured_.push_back(frame.captured);
+        if (captured_.size() > 16) captured_.pop_front();
+      }
+      Feed(frame);
     }
+  }
+
+  void Feed(const Frame& frame) {
     if (int b = bitrate_; b != applied_bitrate_) {
       SetCodec(codec_.Get(), CODECAPI_AVEncCommonMeanBitRate,
                static_cast<UINT32>(b));
@@ -211,14 +233,13 @@ class HwEncoder : public Encoder {
     if (FAILED(MFCreateDXGISurfaceBuffer(
             __uuidof(ID3D11Texture2D), f->texture.Get(), 0, FALSE, &buffer)) ||
         FAILED(MFCreateSample(&sample))) {
-      return true;
+      return;
     }
     sample->AddBuffer(buffer.Get());
     LONGLONG duration = 10'000'000 / fps_;
     sample->SetSampleTime(frame_index_++ * duration);
     sample->SetSampleDuration(duration);
     transform_->ProcessInput(0, sample.Get(), 0);
-    return true;
   }
 
   void Drain() {
@@ -272,7 +293,9 @@ class HwEncoder : public Encoder {
   bool provides_samples_ = false;
   DWORD out_size_ = 0;
   LONGLONG frame_index_ = 0;
-  std::thread thread_;
+  std::thread thread_;  // the encoder's events (Run)
+  std::thread feeder_;  // pictures in (FeedLoop)
+  int wanted_ = 0;      // inputs the encoder asked for and hasn't had
   std::mutex m_;
   std::condition_variable wake_;
   bool stop_ = false;

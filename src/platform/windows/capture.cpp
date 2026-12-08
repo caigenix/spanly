@@ -125,7 +125,15 @@ struct Duplicator {
   int Next(UINT ms, int w, int h, bool show_pointer, win::WinFrame& out) {
     DXGI_OUTDUPL_FRAME_INFO info{};
     ComPtr<IDXGIResource> resource;
-    HRESULT hr = dup->AcquireNextFrame(ms, &info, &resource);
+    // Asked without waiting, and slept on between: a waiting AcquireNextFrame
+    // holds the device, and the encoder (which shares it) would stall behind
+    // it for as long as the screen is still.
+    HRESULT hr = DXGI_ERROR_WAIT_TIMEOUT;
+    for (auto end = Clock::now() + std::chrono::milliseconds(ms);;) {
+      hr = dup->AcquireNextFrame(0, &info, &resource);
+      if (hr != DXGI_ERROR_WAIT_TIMEOUT || Clock::now() >= end) break;
+      std::this_thread::sleep_for(std::chrono::milliseconds(2));
+    }
     bool picture = false, pointer_moved = false;
     if (hr == DXGI_ERROR_WAIT_TIMEOUT) {
       // Nothing new, but the pointer may have to come or go.
@@ -177,6 +185,10 @@ struct Duplicator {
       }
       if (converter) {
         out.texture = converter->Convert(tex);
+        // Hand the GPU the work now: Direct3D otherwise batches it until more
+        // comes, and the encoder (on the same device) would only get this
+        // picture when the screen next changes.
+        context->Flush();
         return out.texture ? 1 : 0;
       }
       gpu = false;  // no video processor for this: the CPU path from now on
