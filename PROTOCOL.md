@@ -82,7 +82,7 @@ message instead of a zero-length packet.
 | 16 | SHARE_SIZE | 12 | the tablet's shared screen: width u32, height u32, codec u32 (0 = H.264) |
 | 17 | SHARE_CONFIG | 1–4096 | its SPS/PPS, Annex-B |
 | 18 | SHARE_FRAME | ≥ 2 | flags u8 (bit 0 = keyframe) + one Annex-B access unit |
-| 19 | VIEWING | 1 | 1 = the app shows the computer's screen, 0 = it's in the background (the computer stops encoding) |
+| 19 | VIEWING | 1 | 1 = the app shows the computer's screen, 0 = it's in the background or holding the picture back (the computer stops encoding); sent whenever it changes and again after each HELLO. One that comes before the first HELLO counts from that HELLO on |
 | 24 | SHARE_AUDIO | 4–65536 | the tablet's own sound while shared: 48 kHz 16-bit little-endian interleaved stereo PCM |
 | 25 | MIC_AUDIO | 2–65536 | the tablet's microphone: 48 kHz 16-bit little-endian mono PCM |
 | 31 | KEYFRAME_REQUEST | 0 | a video frame sent over UDP was lost: send a keyframe |

@@ -10,6 +10,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -67,6 +68,10 @@ class Link : public std::enable_shared_from_this<Link> {
   /// size (percent; 0 the system's choice) and frame rate (0 automatic).
   std::function<void(uint8_t resolution, int text_size, int fps)>
       on_set_display_options;
+
+  /// VIEWING that came before the tablet's HELLO, for its session once there
+  /// is one. Main thread.
+  std::optional<bool> viewing_before_hello;
 
   /// The tablet this connection belongs to (known from its HELLO).
   std::shared_ptr<TabletSession> Session() const;

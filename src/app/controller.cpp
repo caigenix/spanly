@@ -313,7 +313,11 @@ void Controller::Wire(const std::shared_ptr<Link>& l) {
   l->on_viewing = [weak](bool viewing) {
     platform::RunOnMain([weak, viewing] {
       auto l = weak.lock();
-      if (auto s = l ? l->Session() : nullptr) s->SetViewing(viewing);
+      if (!l) return;
+      auto s = l->Session();
+      // Before HELLO (its user is still asked) there is no session yet.
+      if (!s) l->viewing_before_hello = viewing;
+      if (s) s->SetViewing(viewing);
     });
   };
 }
@@ -341,6 +345,8 @@ void Controller::OnHello(const Hello& h, const std::shared_ptr<Link>& l) {
   }
   l->SetSession(s);
   s->Activate(l);
+  if (auto v = std::exchange(l->viewing_before_hello, std::nullopt))
+    s->SetViewing(*v);
   // Who this computer is, for tablets that tell computers apart by ID (before
   // PAIR, which it names).
   if ((h.caps & 4U) != 0) {
