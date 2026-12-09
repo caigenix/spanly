@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796786488772,
+  "lastUpdate": 1796817525150,
   "repoUrl": "https://github.com/caigenix/spanly",
   "entries": {
     "Spanly core": [
@@ -1386,6 +1386,168 @@ window.BENCHMARK_DATA = {
             "value": 2160453.5181818064,
             "unit": "ns/iter",
             "extra": "iterations: 5\ncpu: 2160147.127272718 ns\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "blackb1rd.mov@gmail.com",
+            "name": "blackb1rd",
+            "username": "blackb1rd"
+          },
+          "committer": {
+            "email": "blackb1rd.mov@gmail.com",
+            "name": "blackb1rd",
+            "username": "blackb1rd"
+          },
+          "distinct": true,
+          "id": "63644e7380c31da3eded5d519b35e0d9b76e42c2",
+          "message": "A VIEWING sent before HELLO counts once the session starts\n\nA device seen for the first time asks its user before it says HELLO,\nand meanwhile tells the computer the picture isn't on show (VIEWING 0,\nwhile the ad before the picture is due). With no session yet that was\ndropped: the computer streamed into the void, and the VIEWING 1 after\nthe ad changed nothing, so no SIZE and keyframe came, and the device\nstayed black until the screen next changed. The link now keeps a VIEWING\nthat comes before HELLO and gives it to the session HELLO starts.\nPROTOCOL.md says so, and that devices send VIEWING again after HELLO.\n\nFound testing on a Redmi Pad 2.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-09T18:55:56+07:00",
+          "tree_id": "8010d7ce03a7a749b188c9ff9849679cf1a3e2b0",
+          "url": "https://github.com/caigenix/spanly/commit/63644e7380c31da3eded5d519b35e0d9b76e42c2"
+        },
+        "date": 1796817524778,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "EncodeMessage/1920",
+            "value": 53.931146622049404,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 53.925983061615476 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/83000",
+            "value": 1493.7839920927663,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 1493.6713458460033 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/1048576",
+            "value": 22302.195631377657,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 22300.447959183675 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1920",
+            "value": 630.020521735387,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 629.9858129308999 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/83000",
+            "value": 28923.812256889563,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 28916.93991558384 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1048576",
+            "value": 424980.213213217,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 424947.58678678813 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1920",
+            "value": 5700.186169520271,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5697.315571902882 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/83000",
+            "value": 237256.04508474708,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 237242.82474576245 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1048576",
+            "value": 3001095.7167381863,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3000860.317596565 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1920",
+            "value": 5403.120595024027,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5402.849043932034 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/83000",
+            "value": 224404.96793844132,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 224373.06540557664 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1048576",
+            "value": 2840226.4574898602,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2839995.251012127 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1920",
+            "value": 5800.010249023002,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5799.82507947547 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/83000",
+            "value": 238734.08898738812,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 238712.78383907178 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1048576",
+            "value": 3023779.160173121,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3023195.6493506683 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/83000",
+            "value": 261899.10138421506,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 261875.72427983495 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/1048576",
+            "value": 3350731.4401913444,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3350537.703349273 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/83000",
+            "value": 45607.19431803345,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 45601.93420881502 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/1048576",
+            "value": 575404.6563011454,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 575369.9067103196 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/83000",
+            "value": 48400.56551533192,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 48394.43178514529 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/1048576",
+            "value": 615409.9699381057,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 615369.1573828384 ns\nthreads: 1"
+          },
+          {
+            "name": "BgraToNv12/simd",
+            "value": 2406963.454861059,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2406735.3993055327 ns\nthreads: 1"
+          },
+          {
+            "name": "BgraToNv12/plain",
+            "value": 2663127.9776119525,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2662656.335820911 ns\nthreads: 1"
           }
         ]
       }
