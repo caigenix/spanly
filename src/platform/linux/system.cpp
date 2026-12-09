@@ -75,9 +75,8 @@ bool Supports(Feature f) {
     case Feature::kEncoderChoice:
     case Feature::kNativeTouch:
     case Feature::kHighFrameRate:
-      return false;  // not yet
-    case Feature::kPenPressure:
-      return false;  // the desktop portal has no pen
+    case Feature::kPenPressure:  // the desktop portal has no pen
+      return false;              // the others: not yet
   }
   return false;
 }

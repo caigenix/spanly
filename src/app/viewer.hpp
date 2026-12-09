@@ -77,7 +77,7 @@ class Viewer {
   std::unique_ptr<Discovery> discovery_;
   std::shared_ptr<ViewerSession> session_;
   std::optional<Target> target_;  // the session's, for reconnecting
-  Clock::time_point lost_at_{};
+  Clock::time_point lost_at_;
   bool connecting_ = false;
   std::atomic<bool> pairing_{false};
   bool full_screen_ = true;

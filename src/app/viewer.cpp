@@ -3,6 +3,7 @@
 
 #include "app/viewer.hpp"
 
+#include <algorithm>
 #include <chrono>
 #include <future>
 #include <memory>
@@ -72,16 +73,15 @@ void Viewer::Start() { discovery_->Start(); }
 
 std::string Viewer::DisplayName(const std::string& host_id) const {
   if (auto h = hosts_->Find(host_id)) return h->name;
-  for (const auto& n : discovery_->Nearby()) {
-    if (n.id == host_id) return n.name;
-  }
-  return Tr("Other computer");
+  auto nearby = discovery_->Nearby();
+  auto n = std::ranges::find(nearby, host_id, &NearbyHost::id);
+  return n != nearby.end() ? n->name : Tr("Other computer");
 }
 
 std::optional<HostAddress> Viewer::AddressOf(const ViewerHost& h) const {
-  for (const auto& n : discovery_->Nearby()) {
-    if (n.id == h.id) return HostAddress{n.address, kPort};
-  }
+  auto nearby = discovery_->Nearby();
+  auto n = std::ranges::find(nearby, h.id, &NearbyHost::id);
+  if (n != nearby.end()) return HostAddress{n->address, kPort};
   if (h.address.empty()) return std::nullopt;
   return ParseAddress(h.address, kPort);
 }
@@ -289,13 +289,10 @@ void Viewer::Pair(const NearbyHost& host) {
 }
 
 void Viewer::ConnectByAddress() {
-  std::string last;
-  for (const auto& h : hosts_->List()) {
-    if (!h.address.empty()) {
-      last = h.address;
-      break;
-    }
-  }
+  auto hosts = hosts_->List();
+  auto h = std::ranges::find_if(
+      hosts, [](const ViewerHost& h) { return !h.address.empty(); });
+  std::string last = h != hosts.end() ? h->address : "";
   auto text = platform::AskText(
       Tr("Connect by Address"),
       Tr("The other computer's name or IP address, as this computer can reach "

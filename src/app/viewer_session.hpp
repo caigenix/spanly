@@ -61,7 +61,7 @@ class ViewerSession : public std::enable_shared_from_this<ViewerSession> {
   void Stop();
 
   const std::string& HostId() const { return host_id_; }
-  std::string HostName() const { return host_name_; }
+  const std::string& HostName() const { return host_name_; }
   bool Connected() const;
   HostChoices Choices() const;
   void SetMode(uint8_t mode);

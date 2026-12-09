@@ -132,8 +132,8 @@ class MacViewerWindow : public ViewerWindow {
     Obj screen = Send(window_.get(), "screen");
     if (!screen) screen = Send(Cls("NSScreen"), "mainScreen");
     if (!screen) return info;
-    CGRect f = Send<CGRect>(screen, "frame");
-    double scale = Send<double>(screen, "backingScaleFactor");
+    auto f = Send<CGRect>(screen, "frame");
+    auto scale = Send<double>(screen, "backingScaleFactor");
     info.width = static_cast<int>(f.size.width * scale);
     info.height = static_cast<int>(f.size.height * scale);
     auto number =
@@ -164,7 +164,7 @@ class MacViewerWindow : public ViewerWindow {
       if (!screen) screen = Send(Cls("NSScreen"), "mainScreen");
       double max_w = 1280, max_h = 800;
       if (screen) {
-        CGRect v = Send<CGRect>(screen, "visibleFrame");
+        auto v = Send<CGRect>(screen, "visibleFrame");
         max_w = v.size.width * 0.8;
         max_h = v.size.height * 0.8;
       }
@@ -329,7 +329,7 @@ class MacViewerWindow : public ViewerWindow {
 
   void KeyDown(Obj event) {
     auto code = Send<uint16_t>(event, "keyCode");
-    uint64_t flags = Send<uint64_t>(event, "modifierFlags");
+    auto flags = Send<uint64_t>(event, "modifierFlags");
     if (code == kKeyF && (flags & (kControl | kOption | kShift)) ==
                              (kControl | kOption | kShift)) {
       if (input_.toggle_full_screen) input_.toggle_full_screen();

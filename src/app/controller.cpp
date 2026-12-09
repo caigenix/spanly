@@ -185,7 +185,7 @@ void Controller::SetDisplayOptions(const std::shared_ptr<TabletSession>& s,
 
 void Controller::SetNativeTouch(bool on) {
   settings_.set_native_touch(on);
-  for (auto& s : sessions_) s->SendMode();
+  for (const auto& s : sessions_) s->SendMode();
 }
 
 void Controller::RestartCapture() {

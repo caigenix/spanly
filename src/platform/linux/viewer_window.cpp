@@ -265,10 +265,12 @@ class GtkViewerWindow : public ViewerWindow {
     return TRUE;
   }
 
-  // cppcheck-suppress constParameterCallback ; GTK's signal signature
+  // GTK's signal signature.
+  // cppcheck-suppress-begin constParameterCallback
   static gboolean OnButton(GtkWidget* widget, GdkEventButton* e,
                            gpointer self) {
-    auto* w = static_cast<GtkViewerWindow*>(self);
+    // cppcheck-suppress-end constParameterCallback
+    const auto* w = static_cast<const GtkViewerWindow*>(self);
     gtk_widget_grab_focus(widget);
     // GDK: 1 left, 2 middle, 3 right, 8 back, 9 forward.
     uint8_t button = 0;

@@ -5,6 +5,7 @@
 // write, the key table, and the menu's translations.
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <format>
 #include <string>
 #include <string_view>
@@ -156,22 +157,21 @@ TEST(I18nTest, PicksTheBestLanguage) {
     EXPECT_EQ(BestCatalog({"xx", tag}), &c);  // skips what it doesn't have
   }
   auto has = [](std::string_view code) {
-    for (const Catalog& c : Catalogs())
-      if (c.language == code) return true;
-    return false;
+    return std::ranges::any_of(
+        Catalogs(), [&](const Catalog& c) { return c.language == code; });
   };
   if (has("zh-Hant")) {
-    EXPECT_EQ(BestCatalog({"zh-TW"})->language, "zh-Hant");
-    EXPECT_EQ(BestCatalog({"zh_HK.UTF-8"})->language, "zh-Hant");
+    EXPECT_STREQ(BestCatalog({"zh-TW"})->language, "zh-Hant");
+    EXPECT_STREQ(BestCatalog({"zh_HK.UTF-8"})->language, "zh-Hant");
   }
   if (has("zh-Hans")) {
-    EXPECT_EQ(BestCatalog({"zh-CN"})->language, "zh-Hans");
+    EXPECT_STREQ(BestCatalog({"zh-CN"})->language, "zh-Hans");
   }
   if (has("de")) {
-    EXPECT_EQ(BestCatalog({"de_AT.UTF-8"})->language, "de");
+    EXPECT_STREQ(BestCatalog({"de_AT.UTF-8"})->language, "de");
   }
   if (has("pt-BR")) {
-    EXPECT_EQ(BestCatalog({"pt-PT"})->language, "pt-BR");
+    EXPECT_STREQ(BestCatalog({"pt-PT"})->language, "pt-BR");
   }
   // Untranslated texts show as they are.
   SetLanguage("de");

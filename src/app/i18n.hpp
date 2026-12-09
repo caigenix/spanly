@@ -25,7 +25,7 @@ struct Translation {
 
 /// A language's translations, by its code ("de", "pt-BR", "zh-Hans", ...).
 struct Catalog {
-  std::string_view language;
+  const char* language;  // not string_view: made before main(), can't throw
   const Translation* entries;
   size_t count;
 };

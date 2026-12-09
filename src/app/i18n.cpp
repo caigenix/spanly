@@ -30,10 +30,10 @@ std::string Normalize(std::string_view tag) {
 }
 
 const Catalog* Find(std::string_view code) {
-  for (const Catalog& c : Catalogs()) {
-    if (Normalize(c.language) == code) return &c;
-  }
-  return nullptr;
+  const auto& all = Catalogs();
+  auto c = std::ranges::find_if(
+      all, [&](const Catalog& c) { return Normalize(c.language) == code; });
+  return c != all.end() ? &*c : nullptr;
 }
 
 /// The catalog for one preferred language: exact, then Chinese by script,

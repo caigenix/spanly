@@ -71,7 +71,7 @@ class UsbMux {
     std::chrono::steady_clock::time_point next_try;
   };
   void Watch();
-  bool Listen(const net::Socket& s);
+  static bool Listen(const net::Socket& s);
   void Event(const std::string& plist);
   void TryDevices();
   /// A connection to `port` on device `id`, or invalid: nothing listens there.

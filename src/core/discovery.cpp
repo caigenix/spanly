@@ -120,9 +120,10 @@ void Discovery::Loop() {
       if (!s->Valid()) continue;
       net::Address from;
       int64_t n = net::ReceiveFrom(*s, buf, sizeof buf, from, 100);
-      if (n > 0)
+      if (n > 0) {
         Hear(ByteView(buf, static_cast<size_t>(n)), AddressText(from),
              s == &v6);
+      }
     }
   }
 }

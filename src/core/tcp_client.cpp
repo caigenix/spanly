@@ -247,6 +247,8 @@ void ViewerLink::Close(const std::string& reason) {
 }
 
 void ViewerLink::ReadLoop() {
+  if (!receive_key_) return Close("no keys");  // Start() follows Handshake()
+  const crypto::Key& key = *receive_key_;
   net::SetReceiveTimeout(socket_, 1000);
   ViewerReader reader;
   Bytes raw, chunk(64 * 1024);
@@ -268,8 +270,8 @@ void ViewerLink::ReadLoop() {
       size_t len = U32At(raw, off);
       if (len > kMaxRecord) return Close("a record too long");
       if (raw.size() - off - 4 < len) break;
-      auto plain = crypto::Open(ByteView(raw.data() + off + 4, len),
-                                *receive_key_, receive_counter_++);
+      auto plain = crypto::Open(ByteView(raw.data() + off + 4, len), key,
+                                receive_counter_++);
       if (!plain) return Close("failed authentication");
       reader.Push(*plain);
       off += 4 + len;
@@ -295,7 +297,7 @@ void ViewerLink::WriteLoop() {
                           [&] { return closed_ || !queue_.empty(); })) {
         queue_.push_back(Encode(Msg::kNop));
       }
-      if (closed_) return;
+      if (closed_ || !sealer_) return;  // Start() needs a sealer
       Bytes next = std::move(queue_.front());
       queue_.pop_front();
       wire = sealer_->Seal(next);

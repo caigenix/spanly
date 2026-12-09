@@ -81,36 +81,33 @@ class MacPointer : public Pointer {
 
   /// The tablet's own mouse: it moves the cursor for good (no borrowing).
   void Mouse(const MouseEvent& m) override {
+    if (m.button > MouseEvent::kForward) return;  // not a button we know
     CGPoint p = ScreenPoint(m.x, m.y);
-    CGMouseButton button = m.button == MouseEvent::kLeft ? kCGMouseButtonLeft
-                           : m.button == MouseEvent::kRight
-                               ? kCGMouseButtonRight
-                           : m.button == MouseEvent::kMiddle
-                               ? kCGMouseButtonCenter
-                               : static_cast<CGMouseButton>(m.button);
-    auto bit = 1U << static_cast<unsigned>(button);
+    // The protocol numbers buttons as macOS does: left, right, middle, ...
+    unsigned button = m.button;
+    auto bit = 1U << button;
     CGEventType type;
     if (m.action == MouseEvent::kDown) {
       buttons_ |= bit;
       CountClick(p);
-      type = button == kCGMouseButtonLeft    ? kCGEventLeftMouseDown
-             : button == kCGMouseButtonRight ? kCGEventRightMouseDown
-                                             : kCGEventOtherMouseDown;
+      type = button == 0   ? kCGEventLeftMouseDown
+             : button == 1 ? kCGEventRightMouseDown
+                           : kCGEventOtherMouseDown;
     } else if (m.action == MouseEvent::kUp) {
       if ((buttons_ & bit) == 0) return;
       buttons_ &= ~bit;
-      type = button == kCGMouseButtonLeft    ? kCGEventLeftMouseUp
-             : button == kCGMouseButtonRight ? kCGEventRightMouseUp
-                                             : kCGEventOtherMouseUp;
+      type = button == 0   ? kCGEventLeftMouseUp
+             : button == 1 ? kCGEventRightMouseUp
+                           : kCGEventOtherMouseUp;
     } else if ((buttons_ & 1U) != 0) {
       type = kCGEventLeftMouseDragged;
-      button = kCGMouseButtonLeft;
+      button = 0;
     } else if ((buttons_ & 2U) != 0) {
       type = kCGEventRightMouseDragged;
-      button = kCGMouseButtonRight;
+      button = 1;
     } else if (buttons_ != 0) {
       type = kCGEventOtherMouseDragged;
-      button = static_cast<CGMouseButton>(std::countr_zero(buttons_));
+      button = static_cast<unsigned>(std::countr_zero(buttons_));
     } else {
       type = kCGEventMouseMoved;
     }
@@ -152,7 +149,7 @@ class MacPointer : public Pointer {
       Mouse(b == 0   ? kCGEventLeftMouseUp
             : b == 1 ? kCGEventRightMouseUp
                      : kCGEventOtherMouseUp,
-            here, static_cast<CGMouseButton>(b));
+            here, b);
     }
     buttons_ = 0;
     if (down_) {
@@ -227,9 +224,17 @@ class MacPointer : public Pointer {
     last_down_point_ = p;
   }
 
-  void Mouse(CGEventType type, CGPoint p, CGMouseButton button) const {
-    CGEventRef e = CGEventCreateMouseEvent(nullptr, type, p, button);
+  /// `button`: 0 left, 1 right, 2 middle, 3 and on the others (back, ...).
+  void Mouse(CGEventType type, CGPoint p, unsigned button) const {
+    // CGMouseButton names only the first three; the rest go by number.
+    CGEventRef e =
+        CGEventCreateMouseEvent(nullptr, type, p,
+                                button == 0   ? kCGMouseButtonLeft
+                                : button == 1 ? kCGMouseButtonRight
+                                              : kCGMouseButtonCenter);
     if (!e) return;
+    if (button > 2)
+      CGEventSetIntegerValueField(e, kCGMouseEventButtonNumber, button);
     CGEventSetIntegerValueField(e, kCGMouseEventClickState,
                                 std::max(clicks_, 1));
     // E.g. Command held on the tablet's keyboard while tapping.
@@ -295,7 +300,7 @@ class MacPointer : public Pointer {
   }
 
   bool down_ = false;
-  unsigned buttons_ = 0;  // the tablet mouse's buttons held, by CGMouseButton
+  unsigned buttons_ = 0;  // the tablet mouse's buttons held, a bit each
   mac::Keyboard keyboard_;
   mac::Pen pen_;
   int clicks_ = 0;

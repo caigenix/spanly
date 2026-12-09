@@ -16,9 +16,6 @@
 #include "core/log.hpp"
 
 namespace spanly {
-
-using std::chrono_literals::operator""s;
-
 namespace usbmux {
 
 namespace {
@@ -132,9 +129,10 @@ std::string Plist(const std::map<std::string, std::string>& strings,
       "<plist version=\"1.0\"><dict>";
   for (const auto& [key, value] : strings)
     out += "<key>" + key + "</key><string>" + Escape(value) + "</string>";
-  for (const auto& [key, value] : integers)
+  for (const auto& [key, value] : integers) {
     out += "<key>" + key + "</key><integer>" + std::to_string(value) +
            "</integer>";
+  }
   return out + "</dict></plist>\n";
 }
 

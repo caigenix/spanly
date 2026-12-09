@@ -58,7 +58,7 @@ bool Controller::TrustCable(const Hello& h,
 
 /// A forgotten device lets go of the cable too (it asks again next time).
 void Controller::CloseCable(const std::string& id) {
-  for (auto& s : sessions_) {
+  for (const auto& s : sessions_) {
     if (s->Id() != id) continue;
     if (auto l = std::dynamic_pointer_cast<PlainLink>(s->link()))
       l->Close("forgotten");

@@ -5,6 +5,7 @@
 // to show (those nearby, and those with an address of their own), the ones
 // open to pairing, and while one is shown, its choices.
 #include <algorithm>
+#include <iterator>
 #include <string>
 #include <utility>
 #include <vector>
@@ -57,12 +58,13 @@ std::vector<MenuItem> Viewer::MenuItems() {
       Tr("Full Screen"), [this] { SetFullScreen(!full_screen_); },
       full_screen_));
   if (!paired.empty()) {
-    std::vector<MenuItem> forget;
-    for (const auto& h : paired) {
+    auto item = [this](const ViewerHost& h) {
       // NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDeleteLeaks)
-      forget.push_back(
-          MenuItem::Item(Trf("{}…", h.name), [this, h] { Forget(h); }));
-    }
+      return MenuItem::Item(Trf("{}…", h.name), [this, h] { Forget(h); });
+    };
+    std::vector<MenuItem> forget;
+    forget.reserve(paired.size());
+    std::ranges::transform(paired, std::back_inserter(forget), item);
     m.push_back(MenuItem::Submenu(Tr("Forget"), std::move(forget)));
   }
   return m;

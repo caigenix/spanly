@@ -11,9 +11,10 @@
 namespace spanly {
 
 const std::vector<Catalog>& Catalogs() {
-  using namespace translations;  // NOLINT(build/namespaces): the list only
+  namespace t = translations;
   static const std::vector<Catalog> kCatalogs = {
-      kDe, kEs, kFr, kIt, kJa, kKo, kPtBr, kRu, kZhHans, kZhHant};
+      t::kDe, t::kEs,   t::kFr, t::kIt,      t::kJa,
+      t::kKo, t::kPtBr, t::kRu, t::kZhHans, t::kZhHant};
   return kCatalogs;
 }
 

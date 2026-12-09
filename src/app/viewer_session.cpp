@@ -97,7 +97,7 @@ void ViewerSession::Stop() {
   std::shared_ptr<ViewerLink> link;
   {
     std::scoped_lock l(m_);
-    link = std::exchange(link_, nullptr);
+    link.swap(link_);
   }
   if (link) link->Close("stopped showing");
   std::unique_ptr<platform::ViewerWindow> window;
