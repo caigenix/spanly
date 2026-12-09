@@ -26,8 +26,8 @@ goes to Spanly if it is already running.
   --codec        hevc (default; h264 if the tablet can't decode HEVC) or h264
   --position     right|left|above|below next to the main display, or keep
   --display      stream an existing display with this name instead of creating a virtual one
-  --fps          capture frame rate (default 60)
-  --battery-fps  frame rate on battery (default 30; 0 = same as --fps)
+  --fps          frame rate for every device (default: each device's, Automatic = 60)
+  --battery-fps  Automatic frame rate on battery (default 30; 0 = same as on power)
   --bitrate      video bitrate in Mbit/s (default 40 over USB, 12 over Wi-Fi)
   --stats        log frame rate, latency and bitrate every 5 seconds
   --max-width    downscale if the display is wider than this many pixels

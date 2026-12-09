@@ -11,6 +11,7 @@
 #include <memory>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "core/env.hpp"
 #include "platform/mac/app_sound.hpp"
@@ -28,6 +29,8 @@ using mac::Send;
 bool Supports(Feature f) {
   if (f == Feature::kTextSize) return false;       // Retina or Standard instead
   if (f == Feature::kEncoderChoice) return false;  // VideoToolbox decides
+  if (f == Feature::kNativeTouch) return false;    // macOS has no touch input
+  if (f == Feature::kHighFrameRate) return true;   // up to 120 Hz
   return f != Feature::kAppSound || AppSoundAvailable();
 }
 
@@ -110,6 +113,20 @@ std::string ComputerName() {
   CFStringGetCString(name, buf, sizeof buf, kCFStringEncodingUTF8);
   CFRelease(name);
   return buf;
+}
+
+std::vector<std::string> PreferredLanguages() {
+  std::vector<std::string> out;
+  CFArrayRef list = CFLocaleCopyPreferredLanguages();
+  if (!list) return out;
+  for (CFIndex i = 0; i < CFArrayGetCount(list); ++i) {
+    auto tag = static_cast<CFStringRef>(CFArrayGetValueAtIndex(list, i));
+    char buf[64] = {};
+    if (CFStringGetCString(tag, buf, sizeof buf, kCFStringEncodingUTF8))
+      out.emplace_back(buf);
+  }
+  CFRelease(list);
+  return out;
 }
 
 std::string LogFilePath() {

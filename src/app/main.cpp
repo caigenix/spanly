@@ -7,7 +7,9 @@
 #include <utility>
 
 #include "app/controller.hpp"
+#include "app/i18n.hpp"
 #include "app/menu.hpp"
+#include "app/viewer.hpp"
 #include "core/log.hpp"
 #include "platform/platform.hpp"
 
@@ -24,15 +26,20 @@ int Main(int argc, char** argv) {
   // One Spanly per user.
   if (platform::HandOffToRunningApp(opts->url.value_or(""))) return 0;
   SetLogFile(platform::LogFilePath());
+  SetLanguages(platform::PreferredLanguages());  // the menu's language
   // In case an earlier run stopped while muting them.
   platform::RestoreSpeakers();
   auto controller = std::make_unique<Controller>(std::move(*opts));
   std::unique_ptr<Menu> menu;
+  std::unique_ptr<Viewer> viewer;  // this computer showing another one
   return platform::RunApp([&] {
     controller->Start();
     platform::OnOpenUrl(
         [&](const std::string& url) { controller->OpenUrl(url); });
     if (auto url = controller->Opts().url) controller->OpenUrl(*url);
+    viewer = std::make_unique<Viewer>(controller->settings().computer_id(),
+                                      Controller::PairingName());
+    viewer->Start();
     menu = std::make_unique<Menu>(*controller);
     Menu::OnboardIfNeeded();
   });

@@ -2,9 +2,10 @@
 
 # Spanly
 
-Use an Android tablet or phone as a second display for your computer, over a USB cable or Wi-Fi,
-with touch. One C++ app for **macOS**, **Windows** and **Linux**; the device needs the **Spanly**
-Android app.
+Use an Android tablet or phone, an iPad or iPhone, or another computer as a second display for
+your computer, over a USB cable or Wi-Fi, with touch, pen, mouse and keyboard. One C++ app for
+**macOS**, **Windows** and **Linux**; the device needs the **Spanly** app (Android, or iPad and
+iPhone), and another computer just Spanly itself.
 
 - **Real extended display**: a virtual display sized to the device (Retina on the Mac), or mirror
   the main screen. Turn the device and the display turns with it, keeping its windows.
@@ -16,7 +17,25 @@ Android app.
   cable in, the device keeps Wi-Fi ready and carries on over it the moment you unplug. No router?
   Join the device's hotspot: Spanly finds it by itself.
 - **Touch like a tablet**: swipe to scroll with momentum, tap to click, hold-and-move to drag, hold
-  or two-finger tap to right-click, pinch to zoom, pen with pressure.
+  or two-finger tap to right-click, pinch to zoom. On Windows, touches can instead be real Windows
+  touches (*Touch Input › Windows Touch*): its own pinch, edge swipes and touch keyboard.
+- **Pen**: pressure, tilt, the barrel button and the eraser, as a real pen on the Mac (tablet
+  events) and on Windows (Windows Ink); a precise mouse on Linux. A hand resting on the screen
+  while drawing clicks nothing (palm rejection).
+- **Its own mouse and keyboard**: a keyboard cover, Bluetooth keyboard or mouse, or a Chromebook's
+  touchpad work as the computer's own; the device's on-screen keyboard types on the computer too.
+- **iPad and iPhone**: on the cable (through Apple's USB service, as Finder or the Apple Devices
+  app use it) or over Wi-Fi, with Apple Pencil.
+- **Another computer as the screen**: *Show Another Computer's Screen* in the menu shows this
+  computer's extended or mirrored desktop in a window there, full screen, controlled with that
+  computer's mouse and keyboard (Control+Alt+Shift+F leaves full screen; Control+Option+Shift+F on
+  a Mac).
+- **From anywhere**: a paired device can connect by address, over a VPN such as Tailscale or a
+  port forwarded to the computer, not only on the same Wi-Fi.
+- **Frame rate**: Automatic (60, 30 on battery) or 30, 60, 90 or 120 frames a second, per device,
+  up to what its screen shows (above 60 on the Mac).
+- **In your language**: English, Chinese (Simplified and Traditional), French, German, Italian,
+  Japanese, Korean, Portuguese, Russian and Spanish.
 - **Two devices at once**: one on USB and one on Wi-Fi (or both on Wi-Fi), each with its own display.
 - **Extend or mirror, per device**: choose in the computer's menu or on the device itself (its ⋮
   button); each device remembers its own.
@@ -42,6 +61,12 @@ Android app.
 | Automatic sound (each app's sound where its window is) | macOS 14.2+ | not yet | not yet |
 | Device as microphone | Spanly Microphone (installed from the menu) | only with [VB-Audio Virtual Cable](https://vb-audio.com/Cable/), installed by you | Spanly Microphone (PipeWire, nothing to install) |
 | Device's screen in a window | ✓ | ✓ | ✓ |
+| Pen pressure and tilt | ✓ | ✓ (Windows 10 1809+) | as a mouse (the portal has no pen) |
+| Touches as the system's own | no (macOS has no touch) | *Touch Input › Windows Touch* | not yet |
+| Frame rates above 60 | up to 120 | 60 (the virtual monitor's rate) | 60 |
+| iPad and iPhone on the cable | built in | with Apple's Apple Devices app (Microsoft Store) or iTunes | the `usbmuxd` package |
+| Video to the device | HEVC or H.264, hardware | HEVC (hardware) or H.264 (hardware, or software with *Encoder › Processor*) | HEVC (VA-API, NVENC) or H.264 |
+| Show another computer's screen | ✓ (H.264, HEVC) | ✓ (H.264) | ✓ (H.264) |
 | `spanly://` links | ✓ | ✓ | ✓ |
 | Opens at login, again after a crash | launchd agent | login entry with `--keep-running` | systemd user service (autostart entry without systemd: login only) |
 | Processors | Apple silicon and Intel (one app) | x64; ARM64 [experimental](#arm-pcs-experimental) | x86_64; aarch64 [experimental](#arm-pcs-experimental) |
@@ -90,9 +115,12 @@ with two), else the one chosen last.
 | Show *device*'s Screen on Computer | the device's own screen in a window (Esc = Back); controlling it needs **Spanly: control from computer** on in the device's Accessibility settings |
 | Device | which connected Android device to use (only that device is ever touched) |
 | Mode | extend or mirror, for each connected device (a device can also choose on its own screen); with none connected, the mode new devices start in |
-| Resolution, Position | Automatic, Retina or Standard; where the display sits |
+| Resolution, Position | Automatic, Retina or Standard; where the display sits (a computer showing this one gets its own screen's size) |
+| Frame Rate | Automatic (60, 30 on battery), 30, 60, 90 or 120, for each device, up to its screen's rate |
+| Touch Input (Windows) | Windows Touch (touches as Windows' own) or Mouse Gestures (scrolling with momentum, as on the Mac) |
 | Allow Wi-Fi Connection | on by default |
 | Paired Devices | the devices paired with this computer, each with *Forget This Device…*; *Pair a Device over Wi-Fi…* (with no cable: both screens show a code to compare); *Forget All Devices…* |
+| Show Another Computer's Screen | this computer as the screen of another one running Spanly: the computers around, *Pair with …*, *Connect by Address…*, *Full Screen* |
 | Sound | Computer Only, Computer and *device*, *device* Only (mutes the computer while connected), or Automatic: each app's sound plays where its frontmost window is, on the Mac or on the device (by app, not by tab: a browser's sound follows its front window; when mirroring, both play everything) |
 | Use *device* as Microphone | the device's mic as **Spanly Microphone** (*Install Spanly Microphone…* adds a small audio driver the first time) |
 | Return Pointer After Touch, Open at Login, Show Log, Quit | |
@@ -124,11 +152,15 @@ screens.
    [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver), and Spanly
    sets it to the device's resolution while the device extends the desktop. **Mirror** needs
    nothing extra.
-4. **Device as microphone** isn't offered by Spanly on Windows (it would need an audio driver of
+4. **Video**: HEVC when the device decodes it in hardware and the graphics card that drives the
+   display encodes it (NVIDIA, AMD and Intel cards from about 2016 on do), else H.264. With
+   *Encoder › Processor (CPU)* it is always H.264 (Windows' software encoder has no HEVC). The
+   menu shows which one each device gets.
+5. **Device as microphone** isn't offered by Spanly on Windows (it would need an audio driver of
    its own, signed by Microsoft). If you install the
    [VB-Audio Virtual Cable](https://vb-audio.com/Cable/) yourself, the menu shows *Use … as
    Microphone*; then pick **CABLE Output** as the microphone in your apps.
-5. The settings are in the tray icon's menu (and `%APPDATA%\Spanly\settings`). Spanly registers
+6. The settings are in the tray icon's menu (and `%APPDATA%\Spanly\settings`). Spanly registers
    `spanly://` links for your user the first time it runs.
 
 ## Linux (beta)
@@ -170,11 +202,19 @@ output's monitor, so ***device* Only** can mute the speakers and still stream; *
 Microphone** adds a *Spanly Microphone* input while it's on (PipeWire's `pw-loopback`). Settings are
 in `~/.config/spanly/settings`, the log in `~/.local/state/spanly/spanly.log`.
 
+## From anywhere
+
+A device paired with this computer can connect from another network too: in its ⋮ menu (or on its
+waiting screen), *Connect by address…* takes this computer's name or address on a VPN such as
+[Tailscale](https://tailscale.com), or the address of a router that forwards TCP port 27184 (and
+UDP 27185, for smoother video) to it. Only paired devices get in, and everything is encrypted as on
+Wi-Fi. The device remembers the address and tries it whenever the computer isn't on its network.
+
 ## Command line
 
 Options override the settings for one run (`spanly --help`), for example `--stats` to log frame
 rate, latency and bitrate, `--standard` / `--hidpi`, `--position left`, `--bitrate 20`,
-`--no-usb`. `spanly spanly://show-tablet` (or `hide-tablet`) passes the link to the
+`--fps 120` (every device), `--no-usb`. `spanly spanly://show-tablet` (or `hide-tablet`) passes the link to the
 running copy. On Linux, `SPANLY_TEST_PATTERN=1 spanly --stats` streams a moving test card instead of
 the screen, to measure latency and bandwidth with every frame changing. `SPANLY_COMPUTER_NAME=...` makes
 this computer introduce itself to devices under another name, e.g. to try a device with two computers.
@@ -189,10 +229,10 @@ mouse, scroll, keys ◀── touch / pen / zoom ───┘          └─ ge
 
 | Folder | |
 |---|---|
-| `src/core` | the protocol ([PROTOCOL.md](PROTOCOL.md)), Wi-Fi crypto (mbedTLS), flow control, USB accessory (libusb) and Wi-Fi links, the beacon |
-| `src/app` | one session per device (display, capture, encoder, adaptive bitrate), the controller matching connections to devices, the menu, settings, Automatic sound's routing |
+| `src/core` | the protocol ([PROTOCOL.md](PROTOCOL.md)), Wi-Fi crypto (mbedTLS), flow control, USB accessory (libusb), iPad and iPhone over usbmuxd, and Wi-Fi links, the beacon, keys as USB HID usages; the viewer's side (`tcp_client`, `discovery`) |
+| `src/app` | one session per device (display, capture, encoder, adaptive bitrate), the controller matching connections to devices, the menu, settings, Automatic sound's routing, the viewer (showing another computer), the translations (`translations/`, made with `scripts/make-translation.py`) |
 | `src/platform/mac` | CGVirtualDisplay, ScreenCaptureKit, VideoToolbox, CGEvent, AppKit menu bar, CoreAudio (and its process taps for Automatic sound): Apple's APIs from C++ through the Objective-C runtime |
-| `src/platform/windows` | DXGI Desktop Duplication, Media Foundation H.264 (encoding, and decoding for the device's screen window), SendInput, WASAPI sound, tray icon |
+| `src/platform/windows` | DXGI Desktop Duplication, Media Foundation HEVC and H.264 encoding (and H.264 decoding for the device's screen window), synthetic pen and touch, SendInput, WASAPI sound, tray icon |
 | `src/platform/linux` | xdg-desktop-portal (screen, virtual monitor, input) over D-Bus, GStreamer/PipeWire, PulseAudio/PipeWire sound, the tray (StatusNotifierItem over D-Bus), GTK dialogs and the device's screen window |
 | `src/driver` | the Mac's "Spanly Microphone" audio driver (an AudioServerPlugIn loopback device) |
 

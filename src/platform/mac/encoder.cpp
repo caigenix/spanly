@@ -191,7 +191,7 @@ void SetNumber(VTCompressionSessionRef s, CFStringRef key, int value) {
 }  // namespace
 
 std::unique_ptr<Encoder> Encoder::Create(int width, int height, int fps,
-                                         int bitrate, Codec codec) {
+                                         int bitrate, Codec codec, DisplayId) {
   const void* keys[] = {
       kVTVideoEncoderSpecification_EnableLowLatencyRateControl};
   const void* values[] = {kCFBooleanTrue};

@@ -99,6 +99,54 @@ std::optional<Agreement> Host::Start() {
       *agreed_, std::move(*viewer)};
 }
 
+Viewer::Viewer(const net::Socket& socket, Peer self)
+    : socket_(socket), self_(std::move(self)) {
+  // The name as it goes out, which is what the host's code covers.
+  if (self_.name.size() > 255) self_.name.resize(255);
+}
+
+std::optional<Agreement> Viewer::Start() {
+  Bytes own_key = key_.PublicKey();
+  // Each step goes out whole, so the host never waits on half of it.
+  Bytes hello(kMagic.begin(), kMagic.end());
+  PutKey(hello, own_key);
+  PutPeer(hello, self_);
+  if (!net::SendAll(socket_, hello)) return std::nullopt;
+  auto promised = Read(socket_, 32);
+  if (!promised) return std::nullopt;
+  Bytes nonce = crypto::Random(crypto::kNonceSize);
+  if (!net::SendAll(socket_, nonce)) return std::nullopt;
+  auto key_size = ReadU16(socket_);
+  if (!key_size || *key_size == 0 || *key_size > kMaxKey) return std::nullopt;
+  auto host_key = Read(socket_, *key_size);
+  auto host_nonce = host_key ? Read(socket_, crypto::kNonceSize) : std::nullopt;
+  auto host = host_nonce ? ReadPeer(socket_) : std::nullopt;
+  // The host promised this key and nonce before it saw ours: holding it to
+  // that leaves a device in the middle one guess at the code.
+  if (!host || *promised != Commitment(*host_key, *host_nonce))
+    return std::nullopt;
+  auto shared = key_.Agree(*host_key);
+  if (!shared) return std::nullopt;
+  Bytes salt = nonce;
+  salt.insert(salt.end(), host_nonce->begin(), host_nonce->end());
+  agreed_ = crypto::Hkdf(*shared, salt, "spanly pair");
+  // Its name as the code covers it: what the host sent, as it was.
+  std::string code = Code(own_key, *host_key, nonce, *host_nonce, self_, *host);
+  return Agreement{std::move(code), *agreed_, std::move(*host)};
+}
+
+std::optional<Bytes> Viewer::Finish(bool accept) {
+  if (!net::SendAll(socket_, Bytes{static_cast<uint8_t>(accept ? 1 : 0)}) ||
+      !accept || !agreed_) {
+    return std::nullopt;
+  }
+  auto result = Read(socket_, 1);
+  if (!result || (*result)[0] != 1) return std::nullopt;
+  auto sealed = Read(socket_, 32 + crypto::kTagSize);
+  if (!sealed) return std::nullopt;
+  return crypto::Open(*sealed, *agreed_, 0);
+}
+
 bool Host::ViewerAnswer() {
   auto answer = Read(socket_, 1);
   return answer && (*answer)[0] == 1;

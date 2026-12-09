@@ -31,7 +31,8 @@ Controller::Controller(Options opts)
   UdpEndpoint::Shared().SetEnabled(opts_.udp);
   wifi_ = std::make_unique<TcpListener>(
       TcpListener::kWifiPort,
-      [this](const std::string& id) { return paired_.SecretFor(id); });
+      [this](const std::string& id) { return paired_.SecretFor(id); },
+      computer_id_);
   beacon_ =
       std::make_unique<Beacon>(name_, computer_id_, TcpListener::kWifiPort);
 }
@@ -51,6 +52,7 @@ void Controller::Start() {
     // Only now: a tablet that is already waiting answers at once.
     usb_->Start();
   }
+  if (opts_.usb) StartMux();
   wifi_->on_connection = [this](const std::shared_ptr<TcpLink>& l) { Wire(l); };
   wifi_->on_pairing = [this](net::Socket s, const std::string& peer) {
     PairByCode(std::move(s), peer);
@@ -161,33 +163,46 @@ void Controller::SetMode(const std::shared_ptr<TabletSession>& s, Mode m) {
 }
 
 void Controller::SetDisplayOptions(const std::shared_ptr<TabletSession>& s,
-                                   Quality q, int text_size) {
+                                   Quality q, int text_size, int fps) {
   bool resolution = settings_.QualityFor(s->Id()) != q;
   bool text = settings_.TextSizeFor(s->Id()) != text_size;
+  bool rate = settings_.FrameRateFor(s->Id()) != fps;
   settings_.SetQualityFor(s->Id(), q);
   settings_.SetTextSizeFor(s->Id(), text_size);
+  settings_.SetFrameRateFor(s->Id(), fps);
   if (resolution) {
     Log("{}: resolution {}", s->Name(), QualityValue(q));
-    s->RecreateDisplay();  // its text size comes with the new display
-  } else if (text) {
-    s->ApplyTextSize();
+    s->RecreateDisplay();  // its text size and frame rate come with it
+  } else {
+    if (text) s->ApplyTextSize();
+    if (rate) {
+      Log("{}: {} fps", s->Name(), s->CurrentFps());
+      s->ApplyFrameRate();
+    }
   }
   s->SendDisplayOptions();
+}
+
+void Controller::SetNativeTouch(bool on) {
+  settings_.set_native_touch(on);
+  for (auto& s : sessions_) s->SendMode();
 }
 
 void Controller::RestartCapture() {
   for (auto& s : sessions_) s->RestartCapture();
 }
 
+/// On battery, Automatic frame rates drop to --battery-fps (30), and come back
+/// on power.
 void Controller::CheckPower() {
   bool now = platform::OnBattery();
   if (now == on_battery_) return;
   on_battery_ = now;
-  if (opts_.battery_fps <= 0 || opts_.battery_fps >= opts_.fps) return;
-  Log("{}", now ? std::format("on battery -> {} fps", opts_.battery_fps)
-                : std::format("on power -> {} fps", opts_.fps));
+  if (opts_.battery_fps <= 0 || opts_.fps) return;
+  Log("{}", now ? "on battery" : "on power");
   for (auto& s : sessions_) {
-    if (s->Streaming()) s->ScheduleRestart(0.2);
+    if (s->Streaming() && settings_.FrameRateFor(s->Id()) == 0)
+      s->ScheduleRestart(0.2);
   }
 }
 
@@ -242,8 +257,24 @@ void Controller::Wire(const std::shared_ptr<Link>& l) {
       p.Scroll(kind, phase, last, x, y, dx, dy);
     });
   };
-  l->on_pen = [input](uint8_t a, uint8_t b, float x, float y, float pressure) {
-    input([=](platform::Pointer& p) { p.Pen(a, b, x, y, pressure); });
+  l->on_pen = [input](const PenEvent& e) {
+    input([=](platform::Pointer& p) { p.Pen(e); });
+  };
+  l->on_mouse = [input](const MouseEvent& e) {
+    input([=](platform::Pointer& p) { p.Mouse(e); });
+  };
+  l->on_wheel = [input](float x, float y, float dx, float dy) {
+    input([=](platform::Pointer& p) { p.Wheel(x, y, dx, dy); });
+  };
+  l->on_key = [input](const KeyEvent& k) {
+    if (k.kind == KeyEvent::kHid) {
+      input([=](platform::Pointer& p) { p.Key(k.usage, k.pressed); });
+    } else if (k.kind == KeyEvent::kText && !k.text.empty()) {
+      input([=](platform::Pointer& p) { p.Text(k.text); });
+    }
+  };
+  l->on_touches = [input](const std::vector<Finger>& fingers) {
+    input([=](platform::Pointer& p) { p.Touches(fingers); });
   };
   l->on_zoom = [input](int8_t dir, float x, float y) {
     input([=](platform::Pointer& p) { p.Zoom(dir, x, y); });
@@ -262,19 +293,21 @@ void Controller::Wire(const std::shared_ptr<Link>& l) {
         SetMode(s, mode == 1 ? Mode::kMirror : Mode::kExtend);
     });
   };
-  l->on_set_display_options = [this, weak](uint8_t resolution, int text) {
-    platform::RunOnMain([this, weak, resolution, text] {
+  l->on_set_display_options = [this, weak](uint8_t resolution, int text,
+                                           int fps) {
+    platform::RunOnMain([this, weak, resolution, text, fps] {
       auto l = weak.lock();
       auto s = l ? l->Session() : nullptr;
       if (!s) return;
-      int size = std::ranges::find(kTextSizes, text) == std::end(kTextSizes)
-                     ? 0
-                     : text;
+      auto offered = [](const auto& list, int v) {
+        return std::ranges::find(list, v) == std::end(list) ? 0 : v;
+      };
       Quality q = resolution == 1   ? Quality::kRetina
                   : resolution == 2 ? Quality::kStandard
                                     : Quality::kAuto;
       settings_.set_quality(q);  // and for the next new tablet
-      SetDisplayOptions(s, q, size);
+      SetDisplayOptions(s, q, offered(kTextSizes, text),
+                        offered(kFrameRates, fps));
     });
   };
   l->on_viewing = [weak](bool viewing) {
@@ -288,6 +321,11 @@ void Controller::Wire(const std::shared_ptr<Link>& l) {
 void Controller::OnHello(const Hello& h, const std::shared_ptr<Link>& l) {
   // Over Wi-Fi the tablet proved who it is: that is its ID, whatever its HELLO
   // says.
+  // An iPad or iPhone on the cable streams once trusted (asked the first time).
+  if (auto cable = std::dynamic_pointer_cast<PlainLink>(l);
+      cable && !TrustCable(h, cable)) {
+    return;
+  }
   std::string tablet_id = l->DeviceId();
   if (tablet_id.empty()) tablet_id = h.id;
   if (tablet_id.empty()) tablet_id = kAnonymousTablet;
@@ -321,6 +359,8 @@ void Controller::Closed(const std::shared_ptr<Link>& l) {
   if (!s) return;
   l->SetSession(nullptr);              // a reconnect binds again with its HELLO
   if (s->link()->Connected()) return;  // already moved to another link
+  // Keys or buttons held when it went would otherwise stay down.
+  pointer_->ReleaseAll();
   s->SetViewing(true);
   {
     std::unique_lock lock(share_lock_);

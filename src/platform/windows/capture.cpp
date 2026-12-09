@@ -424,6 +424,8 @@ class DxgiCapture : public Capture {
 
 void SetCpuEncoding(bool on) { g_cpu_encoding = on; }
 
+bool win::CpuEncodingChosen() { return g_cpu_encoding; }
+
 std::unique_ptr<Capture> Capture::Create() {
   return std::make_unique<DxgiCapture>();
 }

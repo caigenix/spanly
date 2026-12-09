@@ -29,6 +29,8 @@ class Menu {
   std::vector<platform::MenuItem> ModeItems();
   std::vector<platform::MenuItem> ResolutionItems();
   std::vector<platform::MenuItem> TextSizeItems();
+  std::vector<platform::MenuItem> FrameRateItems();
+  std::vector<platform::MenuItem> TouchItems();
   std::vector<platform::MenuItem> PairedItems();
   void Tick();
 

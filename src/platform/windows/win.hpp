@@ -51,6 +51,10 @@ class ComScope {
 std::wstring Wide(const std::string& s);
 std::string Utf8(const std::wstring& s);
 
+/// Windows can play synthetic pen and touch input (InjectSyntheticPointerInput,
+/// Windows 10 1809 and later; input.cpp).
+bool SyntheticPointerAvailable();
+
 }  // namespace spanly::platform::win
 
 namespace spanly::platform {

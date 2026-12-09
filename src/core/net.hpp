@@ -59,6 +59,8 @@ uint16_t LocalPort(const Socket& s);
 /// A TCP connection to `port` on 127.0.0.1 (the tests use it to play the
 /// tablet).
 Socket ConnectLoopback(uint16_t port);
+/// A Unix domain socket connection (macOS and Linux; invalid on Windows).
+Socket ConnectUnix(const std::string& path);
 
 void SetNoDelay(const Socket& s);
 void SetReceiveTimeout(const Socket& s, int ms);

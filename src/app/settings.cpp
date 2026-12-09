@@ -52,8 +52,9 @@ void Settings::SetQualityFor(const std::string& tablet, Quality q) {
   SharedStore().Set("quality." + tablet, std::string(QualityValue(q)));
 }
 
-int Settings::TextSizeFor(const std::string& tablet) const {
-  auto v = SharedStore().String("textSize." + tablet);
+namespace {
+int IntAt(const std::string& key) {
+  auto v = SharedStore().String(key);
   if (!v) return 0;
   try {
     return std::stoi(*v);
@@ -61,8 +62,27 @@ int Settings::TextSizeFor(const std::string& tablet) const {
     return 0;
   }
 }
+}  // namespace
+
+int Settings::TextSizeFor(const std::string& tablet) const {
+  return IntAt("textSize." + tablet);
+}
 void Settings::SetTextSizeFor(const std::string& tablet, int percent) {
   SharedStore().Set("textSize." + tablet, std::to_string(percent));
+}
+
+int Settings::FrameRateFor(const std::string& tablet) const {
+  return IntAt("frameRate." + tablet);
+}
+void Settings::SetFrameRateFor(const std::string& tablet, int fps) {
+  SharedStore().Set("frameRate." + tablet, std::to_string(fps));
+}
+
+bool Settings::native_touch() const {
+  return SharedStore().Boolean("nativeTouch").value_or(true);
+}
+void Settings::set_native_touch(bool on) {
+  SharedStore().Set("nativeTouch", on);
 }
 
 const char* QualityValue(Quality q) {

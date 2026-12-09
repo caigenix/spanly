@@ -34,7 +34,11 @@ namespace fs = std::filesystem;
 // Microsoft's signature), so the menu offers nothing without it.
 bool Supports(Feature f) {
   if (f == Feature::kMicrophone) return MicrophoneInstalled();
-  return f != Feature::kAppSound;
+  // Synthetic pen and touch input: Windows 10 1809 and later.
+  if (f == Feature::kNativeTouch || f == Feature::kPenPressure)
+    return win::SyntheticPointerAvailable();
+  // The Virtual Display Driver's monitor runs at 60 Hz.
+  return f != Feature::kAppSound && f != Feature::kHighFrameRate;
 }
 
 namespace win {
@@ -179,6 +183,21 @@ std::string ComputerName() {
   DWORD size = MAX_COMPUTERNAME_LENGTH + 1;
   GetComputerNameW(name, &size);
   return win::Utf8(name);
+}
+
+std::vector<std::string> PreferredLanguages() {
+  ULONG count = 0, size = 0;
+  if (!GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &count, nullptr, &size))
+    return {};
+  std::wstring names(size, L'\0');
+  if (!GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &count, names.data(),
+                                   &size)) {
+    return {};
+  }
+  std::vector<std::string> out;  // "de-DE\0fr-FR\0\0"
+  for (const wchar_t* p = names.c_str(); *p; p += wcslen(p) + 1)
+    out.push_back(win::Utf8(p));
+  return out;
 }
 
 namespace {

@@ -16,11 +16,11 @@ struct Options {
   // Unset: Retina over USB, standard over Wi-Fi.
   std::optional<bool> hi_dpi;
   std::string codec = "hevc";
-  int battery_fps = 30;  // while on battery (0 = same as fps)
+  int battery_fps = 30;  // while on battery, Automatic (0 = same as on power)
   bool stats = false;
   std::optional<std::string> position;
   double linger_seconds = 10;
-  int fps = 60;
+  std::optional<int> fps;  // instead of each tablet's frame rate
   std::optional<double> bitrate_mbps;
   int max_width = 0;
   std::optional<bool> restore_cursor;

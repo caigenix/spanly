@@ -16,8 +16,9 @@
 
 namespace spanly {
 
-TcpListener::TcpListener(uint16_t port, TcpLink::SecretLookup secret)
-    : port_(port), secret_(std::move(secret)) {}
+TcpListener::TcpListener(uint16_t port, TcpLink::SecretLookup secret,
+                         Bytes host_id)
+    : port_(port), secret_(std::move(secret)), host_id_(std::move(host_id)) {}
 
 TcpListener::~TcpListener() {
   try {
@@ -94,7 +95,8 @@ void TcpListener::Route(net::Socket s, const std::string& peer) {
     return;
   }
   if (first != crypto::kMagic) return;
-  auto link = std::make_shared<TcpLink>(std::move(s), secret_, peer, magic);
+  auto link =
+      std::make_shared<TcpLink>(std::move(s), secret_, peer, host_id_, magic);
   {
     std::scoped_lock l(m_);
     if (!running_) return;  // stopped meanwhile

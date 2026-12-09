@@ -3,6 +3,7 @@
 
 #include "core/protocol.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cstring>
 #include <string>
@@ -56,13 +57,13 @@ bool Plausible(uint8_t type, size_t len) {
     case Msg::kZoom:
       return len == 9;
     case Msg::kHello:
-      return len >= 12 && len <= 64;
+      return len >= kHelloFixed && len <= kHelloFixed + 24;
     case Msg::kAck:
       return len == 4;
     case Msg::kScroll:
       return len == 19;
     case Msg::kPen:
-      return len == 14;
+      return len == kPenSize;
     case Msg::kViewing:
       return len == 1;
     case Msg::kShareSize:
@@ -84,8 +85,57 @@ bool Plausible(uint8_t type, size_t len) {
     case Msg::kSetMode:
       return len == 1;
     case Msg::kSetDisplayOptions:
-      return len == 3;
+      return len == 4;
     case Msg::kKey:
+      return len >= 2 && len <= 258;
+    case Msg::kMouse:
+      return len == 10;
+    case Msg::kWheel:
+      return len == 16;
+    case Msg::kTouches:
+      return len >= 11 && len <= 1 + 10 * kMaxTouches && (len - 1) % 10 == 0;
+    default:
+      return false;
+  }
+}
+
+bool PlausibleToViewer(uint8_t type, size_t len) {
+  switch (static_cast<Msg>(type)) {
+    case Msg::kNop:
+    case Msg::kHelloRequest:
+    case Msg::kShareStart:
+    case Msg::kShareStop:
+    case Msg::kMicStart:
+    case Msg::kMicStop:
+    case Msg::kUdpReady:
+    case Msg::kStreamStop:
+    case Msg::kDenied:
+      return len == 0;
+    case Msg::kSize:
+      return len == 8 || len == 12;
+    case Msg::kConfig:
+      return len >= 1 && len <= 4096;
+    case Msg::kFrame:
+      return len >= 6 && len <= (16u << 20);
+    case Msg::kDisplay:
+      return len == 1;
+    case Msg::kAudio:
+      return len >= 4 && len <= 65536 && len % 4 == 0;
+    case Msg::kPair:
+      return len >= 33 && len <= 32 + 256;
+    case Msg::kUdpOffer:
+      return len == 18;
+    case Msg::kIdentity:
+      return len >= 17 && len <= 16 + 256;
+    case Msg::kMode:
+      return len == 3;
+    case Msg::kDisplayOptions:
+      return len == 5;
+    case Msg::kRemotePointer:
+      return len == 9;
+    case Msg::kRemoteScroll:
+      return len == 16;
+    case Msg::kRemoteKey:
       return len >= 2 && len <= 258;
     default:
       return false;
@@ -120,18 +170,124 @@ std::optional<Message> Reader::Next() {
 
 Hello Hello::Parse(ByteView p) {
   Hello h;
+  if (p.size() < kHelloFixed) return h;
   h.w = static_cast<int>(U32At(p, 0));
   h.h = static_cast<int>(U32At(p, 4));
   h.dpi = static_cast<int>(U32At(p, 8));
-  if (p.size() >= 16) h.caps = U32At(p, 12);
-  if (p.size() >= 24) {
-    h.max_w = static_cast<int>(U32At(p, 16));
-    h.max_h = static_cast<int>(U32At(p, 20));
-  }
-  if (p.size() >= 40) h.id = ToHex(p.subspan(24, 16));
-  if (p.size() > 40)
-    h.name.assign(reinterpret_cast<const char*>(p.data() + 40), p.size() - 40);
+  h.caps = U32At(p, 12);
+  h.max_w = static_cast<int>(U32At(p, 16));
+  h.max_h = static_cast<int>(U32At(p, 20));
+  h.refresh = static_cast<int>(U32At(p, 24));
+  if (h.refresh < 30 || h.refresh > 480) h.refresh = 60;
+  h.id = ToHex(p.subspan(28, 16));
+  h.name.assign(reinterpret_cast<const char*>(p.data() + kHelloFixed),
+                p.size() - kHelloFixed);
   return h;
+}
+
+Bytes Hello::Encode() const {
+  Bytes p;
+  for (int v : {w, h, dpi}) PutU32(p, static_cast<uint32_t>(v));
+  PutU32(p, caps);
+  for (int v : {max_w, max_h, refresh}) PutU32(p, static_cast<uint32_t>(v));
+  // The ID as 16 bytes from its hex (zeros where it has none).
+  for (size_t i = 0; i < 16; ++i) {
+    unsigned byte = 0;
+    if (id.size() >= 2 * i + 2) {
+      auto digit = [](char c) -> unsigned {
+        return c >= 'a' ? static_cast<unsigned>(c - 'a' + 10)
+                        : static_cast<unsigned>(c - '0');
+      };
+      byte = digit(id[2 * i]) << 4U | digit(id[2 * i + 1]);
+    }
+    p.push_back(static_cast<uint8_t>(byte));
+  }
+  std::string n = name.substr(0, 24);
+  p.insert(p.end(), n.begin(), n.end());
+  return p;
+}
+
+namespace {
+
+void PutF32(Bytes& out, float f) {
+  uint32_t bits;
+  std::memcpy(&bits, &f, sizeof bits);
+  PutU32(out, bits);
+}
+
+}  // namespace
+
+PenEvent PenEvent::Parse(ByteView p) {
+  return {p[0],         p[1],         F32At(p, 2), F32At(p, 6),
+          F32At(p, 10), F32At(p, 14), F32At(p, 18)};
+}
+
+Bytes PenEvent::Encode() const {
+  Bytes p{action, buttons};
+  for (float f : {x, y, pressure, tilt_x, tilt_y}) PutF32(p, f);
+  return p;
+}
+
+MouseEvent MouseEvent::Parse(ByteView p) {
+  return {p[0], p[1], F32At(p, 2), F32At(p, 6)};
+}
+
+Bytes MouseEvent::Encode() const {
+  Bytes p{action, button};
+  PutF32(p, x);
+  PutF32(p, y);
+  return p;
+}
+
+std::vector<Finger> ParseTouches(ByteView p) {
+  std::vector<Finger> out;
+  size_t count = std::min<size_t>(p[0], (p.size() - 1) / 10);
+  for (size_t i = 0; i < count; ++i) {
+    size_t at = 1 + 10 * i;
+    out.push_back({p[at], p[at + 1], F32At(p, at + 2), F32At(p, at + 6)});
+  }
+  return out;
+}
+
+Bytes EncodeTouches(const std::vector<Finger>& fingers) {
+  Bytes p{static_cast<uint8_t>(std::min(fingers.size(), kMaxTouches))};
+  for (size_t i = 0; i < p[0]; ++i) {
+    p.push_back(fingers[i].id);
+    p.push_back(fingers[i].action);
+    PutF32(p, fingers[i].x);
+    PutF32(p, fingers[i].y);
+  }
+  return p;
+}
+
+std::optional<KeyEvent> KeyEvent::Parse(ByteView p) {
+  KeyEvent k;
+  k.kind = p[0];
+  switch (k.kind) {
+    case kText:
+      k.text.assign(reinterpret_cast<const char*>(p.data() + 1), p.size() - 1);
+      return k;
+    case kHid:
+      if (p.size() != 4) return std::nullopt;
+      k.pressed = p[1] != 0;
+      k.usage = static_cast<uint16_t>(p[2] << 8U | p[3]);
+      return k;
+    default:
+      return k;  // for touch-screen hosts
+  }
+}
+
+Bytes KeyEvent::Encode() const {
+  Bytes p{kind};
+  if (kind == kText) {
+    size_t n = std::min<size_t>(text.size(), 257);
+    p.insert(p.end(), text.begin(), text.begin() + static_cast<ptrdiff_t>(n));
+  } else if (kind == kHid) {
+    p.push_back(pressed ? 1 : 0);
+    p.push_back(static_cast<uint8_t>(usage >> 8U));
+    p.push_back(static_cast<uint8_t>(usage & 0xFFU));
+  }
+  return p;
 }
 
 std::string ToHex(ByteView b) {

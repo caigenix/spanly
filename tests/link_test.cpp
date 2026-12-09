@@ -49,9 +49,13 @@ struct Connection {
   net::Socket tablet;
 };
 
-// The paired tablet the tests play.
+// The paired tablet the tests play, and the host it connects to.
 Bytes TabletId() {
   Bytes id(16, 0x5A);  // not {16, 0x5A}: that would be two bytes
+  return id;
+}
+Bytes HostId() {
+  Bytes id(16, 0xC0);
   return id;
 }
 
@@ -63,7 +67,8 @@ Connection Connect(const Bytes& secret, Events& ev) {
     if (id == ToHex(TabletId())) return secret;
     return std::nullopt;
   };
-  auto link = std::make_shared<TcpLink>(std::move(host), lookup, "test");
+  auto link =
+      std::make_shared<TcpLink>(std::move(host), lookup, "test", HostId());
   link->on_hello = [&ev](const Hello& h) { ev.Apply([&] { ev.hello = h; }); };
   link->on_ack = [&ev](uint32_t id) {
     ev.Apply([&] { ev.acks.push_back(id); });
@@ -75,9 +80,11 @@ Connection Connect(const Bytes& secret, Events& ev) {
 }
 
 Bytes HelloPayload() {
-  Bytes p;
-  for (uint32_t v : {2560U, 1600U, 320U, 0U}) PutU32(p, v);
-  return Encode(Msg::kHello, p);
+  Hello h;
+  h.w = 2560;
+  h.h = 1600;
+  h.dpi = 320;
+  return Encode(Msg::kHello, h.Encode());
 }
 
 Bytes Ack(uint32_t id) {
@@ -121,7 +128,7 @@ Bytes Secret(uint8_t fill) {
 }
 
 /// The tablet's side of the Wi-Fi handshake: its keys, or none if the host hung
-/// up.
+/// up. The host says its ID before its nonce.
 std::optional<crypto::Keys> Handshake(const net::Socket& tablet,
                                       const Bytes& key,
                                       const Bytes& id = TabletId()) {
@@ -130,12 +137,12 @@ std::optional<crypto::Keys> Handshake(const net::Socket& tablet,
   Bytes client_nonce = crypto::Random(crypto::kNonceSize);
   first.insert(first.end(), client_nonce.begin(), client_nonce.end());
   if (!net::SendAll(tablet, first)) return std::nullopt;
-  Bytes server_nonce(crypto::kNonceSize);
-  if (!ReceiveExactly(tablet, server_nonce.data(), server_nonce.size()))
-    return std::nullopt;
-  crypto::Keys host = crypto::ServerKeys(key, client_nonce, server_nonce);
+  Bytes reply(crypto::kIdSize + crypto::kNonceSize);
+  if (!ReceiveExactly(tablet, reply.data(), reply.size())) return std::nullopt;
+  EXPECT_EQ(Bytes(reply.begin(), reply.begin() + crypto::kIdSize), HostId());
+  Bytes server_nonce(reply.begin() + crypto::kIdSize, reply.end());
   // The tablet's send key is the host's receive key.
-  return {{host.receive, host.send}};
+  return crypto::ClientKeys(key, client_nonce, server_nonce);
 }
 
 TEST(TcpLinkTest, WifiLinkReassemblesSplitRecordsAndNoticesClosing) {

@@ -70,18 +70,30 @@ TEST(ProtocolTest, RejectsImplausibleHeaders) {
 
 TEST(ProtocolTest, ParsesHelloWithTabletIdAndName) {
   Bytes p;
-  for (uint32_t v : {1600U, 2560U, 360U, 1U, 2304U, 1440U}) PutU32(p, v);
+  for (uint32_t v : {1600U, 2560U, 360U, 1U, 2304U, 1440U, 120U}) PutU32(p, v);
   for (uint8_t i = 0; i < 16; ++i) p.push_back(i);
   std::string name = "Redmi Pad 2";
   p.insert(p.end(), name.begin(), name.end());
+  ASSERT_TRUE(Plausible(static_cast<uint8_t>(Msg::kHello), p.size()));
   Hello h = Hello::Parse(p);
   EXPECT_EQ(h.w, 1600);
   EXPECT_EQ(h.h, 2560);
   EXPECT_EQ(h.dpi, 360);
   EXPECT_EQ(h.caps, 1U);
   EXPECT_EQ(h.max_w, 2304);
+  EXPECT_EQ(h.refresh, 120);
   EXPECT_EQ(h.id, "000102030405060708090a0b0c0d0e0f");
   EXPECT_EQ(h.name, "Redmi Pad 2");
+  EXPECT_EQ(h.Encode(), p);  // what a viewer computer sends
+}
+
+TEST(ProtocolTest, HelloWithoutItsFieldsIsNotAHello) {
+  EXPECT_FALSE(Plausible(static_cast<uint8_t>(Msg::kHello), kHelloFixed - 1));
+  EXPECT_FALSE(Plausible(static_cast<uint8_t>(Msg::kHello), kHelloFixed + 25));
+  Bytes p(kHelloFixed, 0);
+  PutU32(p, 0);  // longer, then cut: the refresh rate field reads as 0
+  p.resize(kHelloFixed);
+  EXPECT_EQ(Hello::Parse(p).refresh, 60);  // nonsense: taken as 60
 }
 
 TEST(ProtocolTest, SplitsAnnexB) {

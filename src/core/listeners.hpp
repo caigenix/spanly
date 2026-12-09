@@ -21,8 +21,9 @@ class TcpListener {
  public:
   static constexpr uint16_t kWifiPort = 27184;
 
-  /// `secret` gives each paired device's secret by its ID.
-  TcpListener(uint16_t port, TcpLink::SecretLookup secret);
+  /// `secret` gives each paired device's secret by its ID; `host_id` is this
+  /// computer's ID, which the handshake tells each device.
+  TcpListener(uint16_t port, TcpLink::SecretLookup secret, Bytes host_id);
   ~TcpListener();
 
   /// A new encrypted connection, before its handshake: wire up its callbacks
@@ -45,6 +46,7 @@ class TcpListener {
 
   const uint16_t port_;
   const TcpLink::SecretLookup secret_;
+  const Bytes host_id_;
   std::mutex m_;
   net::Socket socket_;
   std::thread thread_;

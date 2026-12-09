@@ -59,7 +59,22 @@ void Link::HandleMessage(const Message& m) {
       if (on_zoom) on_zoom(static_cast<int8_t>(p[0]), F32At(p, 1), F32At(p, 5));
       break;
     case Msg::kPen:
-      if (on_pen) on_pen(p[0], p[1], F32At(p, 2), F32At(p, 6), F32At(p, 10));
+      if (on_pen) on_pen(PenEvent::Parse(p));
+      break;
+    case Msg::kMouse:
+      if (on_mouse) on_mouse(MouseEvent::Parse(p));
+      break;
+    case Msg::kWheel:
+      if (on_wheel)
+        on_wheel(F32At(p, 0), F32At(p, 4), F32At(p, 8), F32At(p, 12));
+      break;
+    case Msg::kKey: {
+      auto k = KeyEvent::Parse(p);
+      if (k && on_key) on_key(*k);
+      break;
+    }
+    case Msg::kTouches:
+      if (on_touches) on_touches(ParseTouches(p));
       break;
     case Msg::kViewing:
       if (on_viewing) on_viewing(p[0] != 0);
@@ -96,12 +111,12 @@ void Link::HandleMessage(const Message& m) {
       break;
     case Msg::kSetDisplayOptions:
       if (on_set_display_options)
-        on_set_display_options(p[0], (p[1] << 8) | p[2]);
+        on_set_display_options(p[0], (p[1] << 8) | p[2], p[3]);
       break;
     case Msg::kHello:
       if (on_hello) on_hello(Hello::Parse(p));
       break;
-    default:  // NOP, STANDBY (handled by the Wi-Fi link), KEY
+    default:  // NOP, STANDBY (handled by the Wi-Fi link)
       break;
   }
 }

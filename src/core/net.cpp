@@ -20,6 +20,7 @@
 #include <netinet/tcp.h>
 #include <poll.h>
 #include <sys/socket.h>
+#include <sys/un.h>
 #include <unistd.h>
 
 #include <string>
@@ -151,6 +152,27 @@ Socket ConnectLoopback(uint16_t port) {
   if (::connect(s.handle(), reinterpret_cast<sockaddr*>(&a), sizeof a) != 0)
     return {};
   return s;
+}
+
+Socket ConnectUnix(const std::string& path) {
+#ifdef _WIN32
+  (void)path;
+  return {};
+#else
+  sockaddr_un a{};
+  if (path.size() >= sizeof a.sun_path) return {};
+  Socket s(::socket(AF_UNIX, SOCK_STREAM, 0));
+  if (!s.Valid()) return {};
+  a.sun_family = AF_UNIX;
+  std::memcpy(a.sun_path, path.c_str(), path.size() + 1);
+  if (::connect(s.handle(), reinterpret_cast<sockaddr*>(&a), sizeof a) != 0)
+    return {};
+#ifdef SO_NOSIGPIPE
+  int one = 1;
+  setsockopt(s.handle(), SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof one);
+#endif
+  return s;
+#endif
 }
 
 void SetNoDelay(const Socket& s) {

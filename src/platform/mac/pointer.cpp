@@ -8,9 +8,10 @@
 //   tap / drag               -> left click / drag (double-tap = double-click)
 //   long press, 2-finger tap -> right click
 //   2-finger drag            -> continuous (trackpad-style) scrolling, with
-//   momentum pinch                    -> Cmd+= / Cmd+- in the app under the
-//   fingers pen                      -> a precise mouse with pressure (a tablet
-//   event, for drawing apps)
+//                               momentum
+//   pinch                    -> Cmd+= / Cmd+- in the app under the fingers
+//   pen                      -> a tablet: proximity, pressure, tilt (input.cpp)
+//   the tablet's mouse, keys -> a mouse and keyboard (modifiers kept here)
 //
 // macOS has one cursor, so a gesture borrows it and puts it back when it ends.
 // Main thread only.
@@ -18,10 +19,13 @@
 #include <dispatch/dispatch.h>
 
 #include <algorithm>
+#include <bit>
 #include <chrono>
 #include <cmath>
 #include <memory>
+#include <string>
 
+#include "platform/mac/input.hpp"
 #include "platform/mac/objc.hpp"
 #include "platform/platform.hpp"
 
@@ -69,44 +73,92 @@ class MacPointer : public Pointer {
     }
   }
 
-  /// action: 0 hover, 1 down, 2 move, 3 up. The barrel button makes it the
-  /// right button.
-  void Pen(uint8_t action, uint8_t buttons, float x, float y,
-           float pressure) override {
-    CGPoint p = ScreenPoint(x, y);
-    bool right = (buttons & 1U) != 0;
+  void Pen(const PenEvent& e) override {
+    CGPoint p = ScreenPoint(e.x, e.y);
+    if (e.action == PenEvent::kDown) CountClick(p);
+    pen_.Post(e, p, clicks_, keyboard_.Flags());
+  }
+
+  /// The tablet's own mouse: it moves the cursor for good (no borrowing).
+  void Mouse(const MouseEvent& m) override {
+    CGPoint p = ScreenPoint(m.x, m.y);
+    CGMouseButton button = m.button == MouseEvent::kLeft ? kCGMouseButtonLeft
+                           : m.button == MouseEvent::kRight
+                               ? kCGMouseButtonRight
+                           : m.button == MouseEvent::kMiddle
+                               ? kCGMouseButtonCenter
+                               : static_cast<CGMouseButton>(m.button);
+    auto bit = 1U << static_cast<unsigned>(button);
     CGEventType type;
-    switch (action) {
-      case 0:
-        type = kCGEventMouseMoved;
-        break;
-      case 1:
-        down_ = true;
-        CountClick(p);
-        type = right ? kCGEventRightMouseDown : kCGEventLeftMouseDown;
-        break;
-      case 2:
-        type = !down_  ? kCGEventMouseMoved
-               : right ? kCGEventRightMouseDragged
-                       : kCGEventLeftMouseDragged;
-        break;
-      default:
-        if (!down_) return;
-        down_ = false;
-        type = right ? kCGEventRightMouseUp : kCGEventLeftMouseUp;
+    if (m.action == MouseEvent::kDown) {
+      buttons_ |= bit;
+      CountClick(p);
+      type = button == kCGMouseButtonLeft    ? kCGEventLeftMouseDown
+             : button == kCGMouseButtonRight ? kCGEventRightMouseDown
+                                             : kCGEventOtherMouseDown;
+    } else if (m.action == MouseEvent::kUp) {
+      if ((buttons_ & bit) == 0) return;
+      buttons_ &= ~bit;
+      type = button == kCGMouseButtonLeft    ? kCGEventLeftMouseUp
+             : button == kCGMouseButtonRight ? kCGEventRightMouseUp
+                                             : kCGEventOtherMouseUp;
+    } else if ((buttons_ & 1U) != 0) {
+      type = kCGEventLeftMouseDragged;
+      button = kCGMouseButtonLeft;
+    } else if ((buttons_ & 2U) != 0) {
+      type = kCGEventRightMouseDragged;
+      button = kCGMouseButtonRight;
+    } else if (buttons_ != 0) {
+      type = kCGEventOtherMouseDragged;
+      button = static_cast<CGMouseButton>(std::countr_zero(buttons_));
+    } else {
+      type = kCGEventMouseMoved;
     }
-    CGEventRef e = CGEventCreateMouseEvent(
-        nullptr, type, p, right ? kCGMouseButtonRight : kCGMouseButtonLeft);
+    Mouse(type, p, button);
+  }
+
+  /// Notches as pixels (about what a wheel notch scrolls), at (x, y).
+  void Wheel(float x, float y, float dx, float dy) override {
+    constexpr double kPixelsPerNotch = 40;
+    // A wheel turned away from the user scrolls up (positive axis 1); axis 2
+    // is positive to the left.
+    double fy = dy * kPixelsPerNotch + wheel_rest_.y,
+           fx = -dx * kPixelsPerNotch + wheel_rest_.x;
+    auto iy = static_cast<int32_t>(std::trunc(fy)),
+         ix = static_cast<int32_t>(std::trunc(fx));
+    wheel_rest_ = {fy - iy, fx - ix};
+    if (ix == 0 && iy == 0) return;
+    CGEventRef e = CGEventCreateScrollWheelEvent2(
+        nullptr, kCGScrollEventUnitPixel, 2, iy, ix, 0);
     if (!e) return;
-    CGEventSetIntegerValueField(e, kCGMouseEventClickState,
-                                std::max(clicks_, 1));
-    CGEventSetIntegerValueField(e, kCGMouseEventSubtype,
-                                kCGEventMouseSubtypeTabletPoint);
-    double pr = action == 0 ? 0 : pressure;
-    CGEventSetDoubleValueField(e, kCGMouseEventPressure, pr);
-    CGEventSetDoubleValueField(e, kCGTabletEventPointPressure, pr);
+    CGEventSetLocation(e, ScreenPoint(x, y));
+    CGEventSetFlags(e, keyboard_.Flags());
     CGEventPost(kCGHIDEventTap, e);
     CFRelease(e);
+  }
+
+  void Key(uint16_t usage, bool pressed) override {
+    keyboard_.Key(usage, pressed);
+  }
+
+  void Text(const std::string& utf8) override { mac::Keyboard::Text(utf8); }
+
+  void ReleaseAll() override {
+    keyboard_.ReleaseAll();
+    CGPoint here{CursorLocation().x, CursorLocation().y};
+    pen_.Leave(here);
+    for (unsigned b = 0; b < 5; ++b) {
+      if ((buttons_ & (1U << b)) == 0) continue;
+      Mouse(b == 0   ? kCGEventLeftMouseUp
+            : b == 1 ? kCGEventRightMouseUp
+                     : kCGEventOtherMouseUp,
+            here, static_cast<CGMouseButton>(b));
+    }
+    buttons_ = 0;
+    if (down_) {
+      down_ = false;
+      Mouse(kCGEventLeftMouseUp, here, kCGMouseButtonLeft);
+    }
   }
 
   /// kind 0 = fingers, 1 = momentum after they lift; phase 1 began, 2 changed,
@@ -180,6 +232,8 @@ class MacPointer : public Pointer {
     if (!e) return;
     CGEventSetIntegerValueField(e, kCGMouseEventClickState,
                                 std::max(clicks_, 1));
+    // E.g. Command held on the tablet's keyboard while tapping.
+    if (keyboard_.Flags() != 0) CGEventSetFlags(e, keyboard_.Flags());
     CGEventPost(kCGHIDEventTap, e);
     CFRelease(e);
   }
@@ -241,6 +295,9 @@ class MacPointer : public Pointer {
   }
 
   bool down_ = false;
+  unsigned buttons_ = 0;  // the tablet mouse's buttons held, by CGMouseButton
+  mac::Keyboard keyboard_;
+  mac::Pen pen_;
   int clicks_ = 0;
   int borrowed_ = 0;
   Clock::time_point last_down_, last_touch_;
@@ -249,6 +306,9 @@ class MacPointer : public Pointer {
   struct {
     double x = 0, y = 0;
   } remainder_;
+  struct {
+    double y = 0, x = 0;
+  } wheel_rest_;
 };
 
 }  // namespace

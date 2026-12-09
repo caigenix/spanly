@@ -49,7 +49,7 @@ class PortalDisplay : public VirtualDisplay {
 }  // namespace
 
 std::unique_ptr<VirtualDisplay> VirtualDisplay::Create(int w, int h, int, bool,
-                                                       uint32_t) {
+                                                       uint32_t, int) {
   auto s = PortalSession::Open(true);
   if (!s) return nullptr;
   return std::make_unique<PortalDisplay>(std::move(s), w, h);

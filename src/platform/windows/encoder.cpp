@@ -1,10 +1,11 @@
 // Copyright 2026 The Spanly Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// H.264 on Windows. GPU frames go to the GPU's hardware encoder
+// H.264 and HEVC on Windows. GPU frames go to the GPU's hardware encoder
 // (encoder_hw.cpp); CPU frames to Media Foundation's software encoder (licensed
-// with Windows): low-latency mode, constant bitrate, no B-frames, keyframes on
-// request. Both are created on the capture thread with the first frame.
+// with Windows; H.264 only: software HEVC is too slow for a live screen):
+// low-latency mode, constant bitrate, no B-frames, keyframes on request. Both
+// are created on the capture thread with the first frame.
 #include <codecapi.h>
 #include <initguid.h>  // defines the CODECAPI_* GUIDs used below
 #include <mfapi.h>
@@ -183,12 +184,13 @@ class CpuEncoder : public Encoder {
 };
 
 /// Chooses with the first frame: the hardware encoder for GPU frames, else the
-/// software one.
+/// software one. HEVC has only the hardware one: without it, it fails, and the
+/// session asks for H.264 instead.
 class WinEncoder : public Encoder {
  public:
-  WinEncoder(int w, int h, int fps, int bitrate)
-      : w_(w), h_(h), fps_(fps), bitrate_(bitrate) {}
-  Codec codec() const override { return Codec::kH264; }
+  WinEncoder(int w, int h, int fps, int bitrate, Codec codec)
+      : w_(w), h_(h), fps_(fps), bitrate_(bitrate), codec_(codec) {}
+  Codec codec() const override { return codec_; }
   int Width() const override { return w_; }
   int Height() const override { return h_; }
   void RequestKeyframe() override {
@@ -199,12 +201,19 @@ class WinEncoder : public Encoder {
     if (inner_) inner_->SetBitrate(bps);
   }
   void Encode(const Frame& frame) override {
+    if (failed_) return;
     if (!inner_) {
       auto* f = static_cast<win::WinFrame*>(frame.image.get());
       if (f->texture) {
         ComPtr<ID3D11Device> device;
         f->texture->GetDevice(&device);
-        inner_ = win::MakeHardwareEncoder(device.Get(), w_, h_, fps_, bitrate_);
+        inner_ = win::MakeHardwareEncoder(device.Get(), w_, h_, fps_, bitrate_,
+                                          codec_);
+      }
+      if (!inner_ && codec_ != Codec::kH264) {
+        failed_ = true;
+        if (on_failure) on_failure();
+        return;
       }
       if (!inner_)
         inner_ = std::make_unique<CpuEncoder>(w_, h_, fps_, bitrate_);
@@ -218,15 +227,19 @@ class WinEncoder : public Encoder {
 
  private:
   int w_, h_, fps_, bitrate_;
+  const Codec codec_;
   std::unique_ptr<Encoder> inner_;  // capture thread
+  bool failed_ = false;             // capture thread
 };
 
 }  // namespace
 
 std::unique_ptr<Encoder> Encoder::Create(int width, int height, int fps,
-                                         int bitrate, Codec codec) {
-  if (codec != Codec::kH264) return nullptr;
-  return std::make_unique<WinEncoder>(width, height, fps, bitrate);
+                                         int bitrate, Codec codec,
+                                         DisplayId display) {
+  // HEVC where the display's GPU encodes it; else the session asks for H.264.
+  if (codec == Codec::kHevc && !win::HevcEncoderFor(display)) return nullptr;
+  return std::make_unique<WinEncoder>(width, height, fps, bitrate, codec);
 }
 
 }  // namespace spanly::platform

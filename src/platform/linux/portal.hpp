@@ -40,7 +40,11 @@ class PortalSession {
   void PointerTo(double x, double y) const;
   void Button(int evdev_code, bool pressed) const;
   void Axis(double dx, double dy) const;
+  /// Whole wheel notches; axis 0 vertical (positive: down), 1 horizontal.
+  void AxisDiscrete(unsigned axis, int steps) const;
   void SendKey(int evdev_code, bool pressed) const;
+  /// A key by the character it types (an X keysym), whatever the layout.
+  void SendKeysym(int keysym, bool pressed) const;
 
  private:
   PortalSession() = default;

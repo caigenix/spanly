@@ -298,7 +298,7 @@ class LazyEncoder : public Encoder {
 }  // namespace
 
 std::unique_ptr<Encoder> Encoder::Create(int width, int height, int fps,
-                                         int bitrate, Codec codec) {
+                                         int bitrate, Codec codec, DisplayId) {
   gst_init(nullptr, nullptr);
   // The session falls back to H.264.
   if (codec == Codec::kHevc && !HevcAvailable()) return nullptr;

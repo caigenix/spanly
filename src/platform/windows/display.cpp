@@ -391,7 +391,8 @@ class WinVirtualDisplay : public VirtualDisplay {
 
 std::unique_ptr<VirtualDisplay> VirtualDisplay::Create(int tablet_w,
                                                        int tablet_h, int,
-                                                       bool hi_dpi, uint32_t) {
+                                                       bool hi_dpi, uint32_t,
+                                                       int) {
   auto adapter = VirtualAdapter();
   if (!adapter) {
     static bool told = false;

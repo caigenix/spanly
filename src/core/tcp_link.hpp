@@ -34,8 +34,10 @@ class TcpLink : public Link {
       std::function<std::optional<Bytes>(const std::string& id)>;
 
   /// `preread`: the connection's first bytes, already read by the listener.
+  /// `host_id`: this computer's 16-byte ID, told to the tablet in the
+  /// handshake (it picks its pairing by it).
   TcpLink(net::Socket socket, SecretLookup secret, std::string peer,
-          Bytes preread = {});
+          Bytes host_id, Bytes preread = {});
   ~TcpLink() override;
 
   /// The paired device it proved to be (hex ID), once the handshake is done.
@@ -68,6 +70,7 @@ class TcpLink : public Link {
   net::Socket socket_;
   const SecretLookup secret_;
   const std::string peer_;
+  const Bytes host_id_;
   Bytes preread_;
   // Set up by the handshake (reader thread). The writer thread seals with
   // sealer_ (set under m_); the reader thread opens with opener_.

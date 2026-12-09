@@ -88,6 +88,14 @@ class TabletSession : public std::enable_shared_from_this<TabletSession> {
   std::pair<int, int> Size() const { return size_; }
   platform::Codec codec() const;
   Stats& stats() { return stats_; }
+  /// Frames per second now, and the most this tablet can take.
+  int CurrentFps() const;
+  int MaxFps() const;
+  /// Its virtual display refreshes this often, at least the frame rate.
+  int DisplayRefresh() const;
+  /// The frame rate changed: a faster display if it needs one, else capture
+  /// again at the new rate.
+  void ApplyFrameRate();
 
  private:
   void StartPipeline();
@@ -103,12 +111,12 @@ class TabletSession : public std::enable_shared_from_this<TabletSession> {
   std::optional<std::tuple<platform::DisplayId, int, int>> FindDisplay() const;
   std::pair<int, int> StreamSize() const;
   std::shared_ptr<platform::Encoder> MakeEncoder(int w, int h,
-                                                 double bitrate_mbps);
+                                                 double bitrate_mbps,
+                                                 platform::DisplayId display);
   std::shared_ptr<platform::Encoder> encoder() const;
   bool WantHiDpi() const;
   double BitrateMbps() const;
   double MaxBitrateMbps() const;
-  int CurrentFps() const;
   platform::Codec WantedCodec() const;
 
   const std::string id_;
@@ -129,6 +137,7 @@ class TabletSession : public std::enable_shared_from_this<TabletSession> {
   std::pair<int, int> pixels_{0, 0};  // the captured display's size in pixels
   platform::DisplayId display_id_ = 0;
   bool tablet_hevc_ = false;
+  std::atomic<bool> hevc_failed_{false};  // HEVC was tried here and failed
   double active_bitrate_ = 0;
   double current_bitrate_ = 0;
   uint64_t restart_generation_ = 0;

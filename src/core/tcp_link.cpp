@@ -36,10 +36,11 @@ void LogUnpaired(const std::string& peer) {
 }  // namespace
 
 TcpLink::TcpLink(net::Socket socket, SecretLookup secret, std::string peer,
-                 Bytes preread)
+                 Bytes host_id, Bytes preread)
     : socket_(std::move(socket)),
       secret_(std::move(secret)),
       peer_(std::move(peer)),
+      host_id_(std::move(host_id)),
       preread_(std::move(preread)) {
   net::SetNoDelay(socket_);
 }
@@ -211,8 +212,10 @@ void TcpLink::ReadLoop() {
   }
 }
 
-/// "SPW2" + the tablet's ID + its nonce; we answer with ours and derive the
-/// session keys from that tablet's secret. False if it isn't paired.
+/// "SPW3" + the tablet's ID + its nonce; we answer with our ID and nonce (the
+/// tablet picks its pairing by our ID: it may have come by address, not by our
+/// beacon) and derive the session keys from that tablet's secret. False if it
+/// isn't paired.
 bool TcpLink::Handshake(Bytes& raw) {
   if (std::memcmp(raw.data(), crypto::kMagic.data(), crypto::kMagic.size()) !=
       0) {
@@ -237,7 +240,10 @@ bool TcpLink::Handshake(Bytes& raw) {
             raw.begin() +
                 static_cast<ptrdiff_t>(crypto::kMagic.size() + crypto::kIdSize +
                                        crypto::kNonceSize));
-  return net::SendAll(socket_, server_nonce);
+  Bytes reply = host_id_;
+  reply.resize(crypto::kIdSize);
+  reply.insert(reply.end(), server_nonce.begin(), server_nonce.end());
+  return net::SendAll(socket_, reply);
 }
 
 void TcpLink::WriteLoop() {

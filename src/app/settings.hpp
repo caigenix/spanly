@@ -21,6 +21,9 @@ enum class Sound { kMac, kBoth, kTablet, kAuto };
 
 /// The text sizes on offer, in percent (0: the system's own choice).
 inline constexpr int kTextSizes[] = {0, 100, 125, 150, 175, 200};
+/// The frame rates on offer (0: Automatic, 60 or 30 on battery); a tablet is
+/// offered those its screen can show.
+inline constexpr int kFrameRates[] = {0, 30, 60, 90, 120};
 
 /// "auto", "retina", "standard" (as stored, and in the menu).
 const char* QualityValue(Quality q);
@@ -45,6 +48,13 @@ class Settings {
   /// Each tablet's text size in percent; 0 (unset): the system's own choice.
   int TextSizeFor(const std::string& tablet) const;
   void SetTextSizeFor(const std::string& tablet, int percent);
+  /// Each tablet's frame rate; 0 (unset): Automatic.
+  int FrameRateFor(const std::string& tablet) const;
+  void SetFrameRateFor(const std::string& tablet, int fps);
+  /// Touches as the system's own (Windows Touch), where the system can;
+  /// otherwise as mouse gestures. On unless turned off.
+  bool native_touch() const;
+  void set_native_touch(bool on);
   /// right, left, above, below or keep
   std::string position() const;
   void set_position(const std::string& p);

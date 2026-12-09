@@ -18,6 +18,7 @@
 #include <memory>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "core/env.hpp"
 #include "core/log.hpp"
@@ -72,7 +73,11 @@ bool Supports(Feature f) {
     case Feature::kAppSound:
     case Feature::kTextSize:
     case Feature::kEncoderChoice:
+    case Feature::kNativeTouch:
+    case Feature::kHighFrameRate:
       return false;  // not yet
+    case Feature::kPenPressure:
+      return false;  // the desktop portal has no pen
   }
   return false;
 }
@@ -140,6 +145,27 @@ std::string ComputerName() {
 
 std::string ConfigDirectory() {
   return Xdg("XDG_CONFIG_HOME", "/.config") + "/spanly";
+}
+
+/// As gettext reads them: LANGUAGE (a list), else the first of LC_ALL,
+/// LC_MESSAGES and LANG that is set.
+std::vector<std::string> PreferredLanguages() {
+  std::vector<std::string> out;
+  if (auto list = Env("LANGUAGE"); list && !list->empty()) {
+    for (size_t at = 0; at <= list->size();) {
+      size_t end = list->find(':', at);
+      if (end == std::string::npos) end = list->size();
+      if (end > at) out.push_back(list->substr(at, end - at));
+      at = end + 1;
+    }
+  }
+  for (const char* var : {"LC_ALL", "LC_MESSAGES", "LANG"}) {
+    if (auto v = Env(var); v && !v->empty() && *v != "C" && *v != "POSIX") {
+      out.push_back(*v);
+      break;
+    }
+  }
+  return out;
 }
 
 std::string LogFilePath() {

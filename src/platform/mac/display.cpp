@@ -72,10 +72,24 @@ std::optional<DisplayId> DisplayNamed(const std::string& fragment) {
 
 namespace {
 
+/// Below this many dots per inch (a computer's monitor, not a tablet's
+/// screen), the desktop is the screen's own size, one point per pixel.
+constexpr int kLowDpi = 150;
+
 class MacVirtualDisplay : public VirtualDisplay {
  public:
-  MacVirtualDisplay(Ref display, int w, int h, bool hi_dpi)
-      : display_(std::move(display)), w_(w), h_(h), hi_dpi_(hi_dpi) {}
+  MacVirtualDisplay(Ref display, int w, int h, bool hi_dpi, int refresh,
+                    int scale)
+      : display_(std::move(display)),
+        w_(w),
+        h_(h),
+        hi_dpi_(hi_dpi),
+        refresh_(refresh),
+        scale_(scale) {}
+
+  /// Points per pixel of the tablet's screen, each way: 2 for a tablet (its
+  /// screen is dense), 1 for a monitor.
+  static int ScaleFor(int dpi) { return dpi > 0 && dpi < kLowDpi ? 1 : 2; }
 
   DisplayId Id() const override {
     return Send<unsigned>(display_.get(), "displayID");
@@ -83,18 +97,21 @@ class MacVirtualDisplay : public VirtualDisplay {
   int TabletW() const override { return w_; }
   int TabletH() const override { return h_; }
   bool HiDpi() const override { return hi_dpi_; }
+  int Refresh() const override { return refresh_; }
 
-  /// The desktop "looks like" half the tablet's resolution either way; with
+  /// On a tablet the desktop "looks like" half its resolution either way; with
   /// hiDPI macOS renders it at 2x (the tablet's full resolution), which is just
-  /// sharper.
-  static bool Apply(Obj display, int w, int h, bool hi_dpi) {
+  /// sharper. On a monitor (`scale` 1) it is the monitor's own size.
+  static bool Apply(Obj display, int w, int h, bool hi_dpi, int refresh,
+                    int scale) {
     Pool pool;
     Ref settings(Make("CGVirtualDisplaySettings"));
-    Send<void>(settings.get(), "setHiDPI:", hi_dpi ? 1U : 0U);
+    Send<void>(settings.get(), "setHiDPI:", hi_dpi && scale == 2 ? 1U : 0U);
     Obj mode = Send(
         Send(Send(Cls("CGVirtualDisplayMode"), "alloc"),
-             "initWithWidth:height:refreshRate:", static_cast<unsigned>(w / 2),
-             static_cast<unsigned>(h / 2), 60.0),
+             "initWithWidth:height:refreshRate:",
+             static_cast<unsigned>(w / scale), static_cast<unsigned>(h / scale),
+             static_cast<double>(refresh)),
         "autorelease");
     Send<void>(settings.get(),
                "setModes:", Send(Cls("NSArray"), "arrayWithObject:", mode));
@@ -102,7 +119,7 @@ class MacVirtualDisplay : public VirtualDisplay {
   }
 
   bool Resize(int w, int h) override {
-    if (!Apply(display_.get(), w, h, hi_dpi_)) return false;
+    if (!Apply(display_.get(), w, h, hi_dpi_, refresh_, scale_)) return false;
     w_ = w;
     h_ = h;
     return true;
@@ -110,9 +127,11 @@ class MacVirtualDisplay : public VirtualDisplay {
 
   void SelectMode() override {
     // Points.
-    auto w = static_cast<size_t>(w_ / 2), h = static_cast<size_t>(h_ / 2);
-    size_t pw = hi_dpi_ ? static_cast<size_t>(w_) : w,
-           ph = hi_dpi_ ? static_cast<size_t>(h_) : h;  // pixels
+    auto w = static_cast<size_t>(w_ / scale_),
+         h = static_cast<size_t>(h_ / scale_);
+    bool retina = hi_dpi_ && scale_ == 2;
+    size_t pw = retina ? static_cast<size_t>(w_) : w,
+           ph = retina ? static_cast<size_t>(h_) : h;  // pixels
     const void* keys[] = {kCGDisplayShowDuplicateLowResolutionModes};
     const void* values[] = {kCFBooleanTrue};
     CFDictionaryRef opts = CFDictionaryCreate(nullptr, keys, values, 1,
@@ -173,14 +192,17 @@ class MacVirtualDisplay : public VirtualDisplay {
  private:
   Ref display_;
   int w_, h_;
-  bool hi_dpi_;
+  bool hi_dpi_;  // as asked for (a monitor gets 1x either way)
+  int refresh_;  // Hz
+  int scale_;
 };
 
 }  // namespace
 
 std::unique_ptr<VirtualDisplay> VirtualDisplay::Create(int w, int h, int dpi,
                                                        bool hi_dpi,
-                                                       uint32_t serial) {
+                                                       uint32_t serial,
+                                                       int refresh) {
   Pool pool;
   Ref d(Make("CGVirtualDisplayDescriptor"));
   if (!d) return nullptr;
@@ -207,9 +229,20 @@ std::unique_ptr<VirtualDisplay> VirtualDisplay::Create(int w, int h, int dpi,
   Send<void>(d.get(), "setTerminationHandler:", BlockObject(terminated));
   Ref display(Send(Send(Cls("CGVirtualDisplay"), "alloc"),
                    "initWithDescriptor:", d.get()));
-  if (!display || !MacVirtualDisplay::Apply(display.get(), w, h, hi_dpi))
-    return nullptr;
-  return std::make_unique<MacVirtualDisplay>(std::move(display), w, h, hi_dpi);
+  if (!display) return nullptr;
+  int scale = MacVirtualDisplay::ScaleFor(dpi);
+  // A display faster than 60 Hz where macOS takes it; else 60.
+  if (refresh > 60 &&
+      !MacVirtualDisplay::Apply(display.get(), w, h, hi_dpi, refresh, scale)) {
+    refresh = 60;
+  }
+  if (refresh <= 60) {
+    refresh = 60;
+    if (!MacVirtualDisplay::Apply(display.get(), w, h, hi_dpi, refresh, scale))
+      return nullptr;
+  }
+  return std::make_unique<MacVirtualDisplay>(std::move(display), w, h, hi_dpi,
+                                             refresh, scale);
 }
 
 }  // namespace spanly::platform

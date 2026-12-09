@@ -1,0 +1,88 @@
+// Copyright 2026 The Spanly Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#ifndef SRC_PLATFORM_WINDOWS_INPUT_HPP_
+#define SRC_PLATFORM_WINDOWS_INPUT_HPP_
+// Pen and touch as Windows' own (synthetic pointer devices, Windows 10 1809
+// and later), and the tablet's keyboard, for WinPointer (pointer.cpp). Main
+// thread only.
+
+#include <windows.h>
+
+#include <cstdint>
+#include <map>
+#include <set>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "core/protocol.hpp"
+
+namespace spanly::platform::win {
+
+/// A pen with pressure, tilt, barrel button and eraser: Windows Ink, drawing
+/// apps and handwriting see a real pen.
+class SyntheticPen {
+ public:
+  SyntheticPen();
+  ~SyntheticPen();
+  SyntheticPen(const SyntheticPen&) = delete;
+  SyntheticPen& operator=(const SyntheticPen&) = delete;
+  bool Ready() const { return device_ != nullptr; }
+  /// `at`: the point in screen pixels.
+  void Post(const PenEvent& e, POINT at);
+  /// Out of range (or the tablet left): lifts it first if it is down.
+  void Leave();
+
+ private:
+  void Inject(uint32_t flags);
+  HANDLE device_ = nullptr;
+  POINT at_{};
+  PenEvent last_;
+  bool in_range_ = false;
+  bool down_ = false;
+  uint64_t generation_ = 0;  // repeats stop when this changes
+  void Repeat(uint64_t generation);
+};
+
+/// Up to ten fingers as real touches: Windows' own pinch, pan, edge swipes and
+/// touch keyboard work.
+class SyntheticTouch {
+ public:
+  SyntheticTouch();
+  ~SyntheticTouch();
+  SyntheticTouch(const SyntheticTouch&) = delete;
+  SyntheticTouch& operator=(const SyntheticTouch&) = delete;
+  bool Ready() const { return device_ != nullptr; }
+  /// The fingers that changed, with positions in screen pixels. Every finger
+  /// still touching goes out in each frame, as Windows wants.
+  void Post(const std::vector<std::pair<Finger, POINT>>& changed);
+  void CancelAll();
+
+ private:
+  struct Contact {
+    POINT at{};
+    uint32_t flags = 0;
+  };
+  void Inject();
+  void Repeat(uint64_t generation);
+  HANDLE device_ = nullptr;
+  std::map<uint8_t, Contact> contacts_;  // by finger id
+  uint64_t generation_ = 0;
+};
+
+/// Keys by HID usage (scan codes, so the PC's own layout applies), and text as
+/// it is. Windows keeps the modifier state itself.
+class Keyboard {
+ public:
+  void Key(uint16_t usage, bool pressed);
+  static void Text(const std::string& utf8);
+  void ReleaseAll();
+
+ private:
+  std::set<uint16_t> down_;
+};
+
+}  // namespace spanly::platform::win
+
+#endif  // SRC_PLATFORM_WINDOWS_INPUT_HPP_

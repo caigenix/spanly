@@ -16,6 +16,7 @@
 #include <future>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -25,7 +26,9 @@
 #include "core/beacon.hpp"
 #include "core/listeners.hpp"
 #include "core/paired.hpp"
+#include "core/plain_link.hpp"
 #include "core/usb.hpp"
+#include "core/usbmux.hpp"
 
 namespace spanly {
 
@@ -90,10 +93,12 @@ class Controller {
   void ApplySettings(bool recreate_display);
   /// Extend or mirror for one tablet (from the menu or the tablet itself).
   void SetMode(const std::shared_ptr<TabletSession>& s, Mode m);
-  /// One tablet's resolution and text size (percent, 0 = the system's), from
-  /// the menu or the tablet itself.
+  /// One tablet's resolution, text size (percent, 0 = the system's) and frame
+  /// rate (0 = Automatic), from the menu or the tablet itself.
   void SetDisplayOptions(const std::shared_ptr<TabletSession>& s, Quality q,
-                         int text_size);
+                         int text_size, int fps);
+  /// Touch Input: Windows Touch (on) or mouse gestures.
+  void SetNativeTouch(bool on);
   void RestartCapture();
 
   // The tablet's own screen in a window (controller_share.cpp).
@@ -117,6 +122,10 @@ class Controller {
   void Every(double seconds, std::function<void()> fn);
   void CheckPower();
   void WireShare(const std::shared_ptr<Link>& l);
+  // iPads and iPhones on the cable (controller_mux.cpp).
+  void StartMux();
+  bool TrustCable(const Hello& h, const std::shared_ptr<PlainLink>& l);
+  void CloseCable(const std::string& id);
 
   Options opts_;
   Settings settings_;
@@ -125,6 +134,8 @@ class Controller {
   PairedDevices paired_;
   std::unique_ptr<platform::Pointer> pointer_;
   std::shared_ptr<UsbLink> usb_;
+  std::unique_ptr<UsbMux> mux_;
+  std::set<std::string> asking_;  // cable devices being asked about
   std::unique_ptr<TcpListener> wifi_;
   std::unique_ptr<Beacon> beacon_;
   std::shared_ptr<platform::PcmPlayer> mic_player_;  // read on link threads

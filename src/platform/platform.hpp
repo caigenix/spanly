@@ -38,6 +38,11 @@ struct Rect {
 /// kTextSize: a text size (scale) of Spanly's choosing for its displays
 /// (VirtualDisplay::SetTextSize).
 /// kEncoderChoice: encoding on the CPU instead of the GPU (SetCpuEncoding).
+/// kNativeTouch: touches played as the system's own (Pointer::Touches), not as
+/// mouse gestures (Windows).
+/// kPenPressure: pen pressure and tilt reach apps (not on Linux: the desktop
+/// portal has no pen).
+/// kHighFrameRate: virtual displays refresh faster than 60 Hz (the Mac).
 enum class Feature {
   kSound,
   kMicrophone,
@@ -45,7 +50,10 @@ enum class Feature {
   kTray,
   kAppSound,
   kTextSize,
-  kEncoderChoice
+  kEncoderChoice,
+  kNativeTouch,
+  kPenPressure,
+  kHighFrameRate
 };
 bool Supports(Feature f);
 /// Encode on the CPU (software encoder) even where the GPU could: from the
@@ -74,14 +82,16 @@ Point CursorLocation();
 /// fixed serial number per tablet lets the OS remember where it was arranged.
 class VirtualDisplay {
  public:
+  /// `refresh`: in Hz, where Supports(Feature::kHighFrameRate) (else 60).
   static std::unique_ptr<VirtualDisplay> Create(int tablet_w, int tablet_h,
                                                 int dpi, bool hi_dpi,
-                                                uint32_t serial);
+                                                uint32_t serial, int refresh);
   virtual ~VirtualDisplay() = default;
   virtual DisplayId Id() const = 0;
   virtual int TabletW() const = 0;
   virtual int TabletH() const = 0;
   virtual bool HiDpi() const = 0;
+  virtual int Refresh() const { return 60; }
   /// Reshape in place (the tablet turned), keeping its windows.
   virtual bool Resize(int tablet_w, int tablet_h) = 0;
   /// Pick the mode matching the tablet (the OS may choose another generated
@@ -137,16 +147,21 @@ enum class Codec : uint32_t { kH264 = 0, kHevc = 1 };
 
 class Encoder {
  public:
-  /// Hardware encoder tuned for latency; null if this codec/size isn't
-  /// available.
+  /// Hardware encoder tuned for latency, for the pictures of `display`; null
+  /// if this codec/size isn't available there.
   static std::unique_ptr<Encoder> Create(int width, int height, int fps,
-                                         int bitrate, Codec codec);
+                                         int bitrate, Codec codec,
+                                         DisplayId display);
   virtual ~Encoder() = default;
 
   /// (Annex-B access unit, keyframe, Annex-B parameter sets on keyframes,
   /// capture time)
   std::function<void(Bytes, bool, std::optional<Bytes>, Clock::time_point)>
       on_frame;
+  /// This codec can't go on after all (Windows: the pictures didn't come on a
+  /// GPU with an HEVC encoder): make another encoder, in H.264. Once, on the
+  /// capture thread.
+  std::function<void()> on_failure;
 
   virtual Codec codec() const = 0;
   virtual int Width() const = 0;
@@ -160,8 +175,9 @@ class Encoder {
 
 // MARK: Input
 
-/// Touch, pen and gestures from the tablet as mouse, scroll and keyboard
-/// events.
+/// Input from the tablet: touch gestures as mouse, scroll and keyboard events;
+/// a pen as the system's pen where it has one; and the tablet's own mouse and
+/// keyboard as a mouse and keyboard.
 class Pointer {
  public:
   static std::unique_ptr<Pointer> Create();
@@ -173,10 +189,26 @@ class Pointer {
   virtual void Scroll(uint8_t kind, uint8_t phase, bool last, float x, float y,
                       float dx, float dy) = 0;
   virtual void Zoom(int8_t direction, float x, float y) = 0;
-  virtual void Pen(uint8_t action, uint8_t buttons, float x, float y,
-                   float pressure) = 0;
+  /// Pressure and tilt where Supports(Feature::kPenPressure); elsewhere a
+  /// precise mouse (the barrel button: the right button).
+  virtual void Pen(const PenEvent& e) = 0;
+  /// A real mouse: the cursor stays where it is put.
+  virtual void Mouse(const MouseEvent& e) = 0;
+  /// A wheel at (x, y): notches, dy > 0 turned away from the user, dx > 0
+  /// right.
+  virtual void Wheel(float x, float y, float dx, float dy) = 0;
+  /// A key down or up by its USB HID usage; modifiers apply to every key,
+  /// click and wheel until released.
+  virtual void Key(uint16_t usage, bool pressed) = 0;
+  /// Type `utf8` as it is, whatever the keyboard layout.
+  virtual void Text(const std::string& utf8) = 0;
+  /// Every finger as it is, where Supports(Feature::kNativeTouch).
+  virtual void Touches(const std::vector<Finger>& /*fingers*/) {}
+  /// Let go of every key, button and finger still held (the device left).
+  virtual void ReleaseAll() = 0;
   /// A touch gesture is using the cursor (so the stream leaves it out of the
-  /// picture).
+  /// picture). A mouse on the tablet doesn't: the picture shows the cursor, as
+  /// on a monitor, and the tablet hides its own pointer.
   virtual bool TouchActive() const = 0;
 };
 
@@ -365,6 +397,9 @@ void RequestAccessibility();
 
 /// The computer's name as the user sees it (also the Wi-Fi service name).
 std::string ComputerName();
+/// The user's languages for apps, most preferred first (BCP 47 tags, or the
+/// locale names Linux uses).
+std::vector<std::string> PreferredLanguages();
 std::string LogFilePath();
 /// Where settings live on Windows and Linux (macOS keeps them in the app's
 /// preferences).

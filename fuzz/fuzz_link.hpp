@@ -6,6 +6,7 @@
 // A Link whose every callback is set, so fuzzed messages reach every handler.
 
 #include <cstring>
+#include <vector>
 
 #include "core/link.hpp"
 #include "core/log.hpp"
@@ -31,8 +32,24 @@ class FuzzLink : public Link {
     on_zoom = [this](int8_t d, float x, float y) {
       Take(static_cast<uint8_t>(d), x, y);
     };
-    on_pen = [this](uint8_t a, uint8_t b, float x, float y, float p) {
-      Take(a + b, x + p, y);
+    on_pen = [this](const PenEvent& e) {
+      Take(e.action + e.buttons, e.x + e.pressure, e.y + e.tilt_x + e.tilt_y);
+    };
+    on_mouse = [this](const MouseEvent& e) {
+      Take(e.action + e.button, e.x, e.y);
+    };
+    on_wheel = [this](float x, float y, float dx, float dy) {
+      Take(0, x + dx, y + dy);
+    };
+    on_key = [this](const KeyEvent& k) {
+      sink_ += k.kind + k.usage + k.pressed + k.text.size();
+    };
+    on_touches = [this](const std::vector<Finger>& fingers) {
+      for (const Finger& f : fingers) Take(f.id + f.action, f.x, f.y);
+    };
+    on_set_mode = [this](uint8_t m) { sink_ += m; };
+    on_set_display_options = [this](uint8_t r, int t, int f) {
+      sink_ += r + static_cast<size_t>(t + f);
     };
     on_viewing = [this](bool v) { sink_ += v; };
     on_share_size = [this](int w, int h) {

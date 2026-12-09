@@ -22,8 +22,9 @@ namespace spanly::crypto {
 
 using Key = std::array<uint8_t, 32>;
 
-// The tablet's first bytes on a Wi-Fi connection, followed by its ID and nonce.
-constexpr std::string_view kMagic = "SPW2";
+// The tablet's first bytes on a Wi-Fi connection, followed by its ID and nonce;
+// the host answers with its own ID and nonce.
+constexpr std::string_view kMagic = "SPW3";
 constexpr size_t kIdSize = 16;
 constexpr size_t kNonceSize = 16;
 constexpr size_t kTagSize = 16;
@@ -40,6 +41,9 @@ Key Hkdf(ByteView secret, ByteView salt, std::string_view info);
 
 /// Session keys for the host (server) side.
 Keys ServerKeys(ByteView secret, ByteView client_nonce, ByteView server_nonce);
+/// The same session's keys for the viewer (client) side: send and receive
+/// swapped.
+Keys ClientKeys(ByteView secret, ByteView client_nonce, ByteView server_nonce);
 
 /// The key for video datagrams (host to tablet) of one Wi-Fi session.
 Key UdpKey(ByteView secret, ByteView client_nonce, ByteView server_nonce);

@@ -3,20 +3,22 @@
 How Spanly on the computer (macOS, Windows or Linux) and the tablet app talk. The same messages
 are used on every transport. The side whose screen is shown is the **host** (the main device):
 normally the computer, but an Android device can be one too, sharing its own screen with other
-Android devices (see *Android to Android*). The tablet app on the other end is the **viewer**.
+Android devices (see *Android to Android*). The app on the other end is the **viewer**: an Android
+tablet or phone, an iPad or iPhone, or another computer (see *A computer as the viewer*). "Tablet"
+below means any viewer.
 
-- **USB accessory** (preferred). The computer switches the tablet into Android Open Accessory mode
-  (manufacturer `caigenix`, model `Spanly`, description: the computer's name as in PAIR, serial:
-  its ID in hex, see *Several computers*) and exchanges bulk transfers with the app. These let the
-  tablet tell which computer is on the cable before it connects; older computer apps sent
-  `Spanly second display` and `spanly` there.
+- **USB accessory** (Android, preferred). The computer switches the tablet into Android Open
+  Accessory mode (manufacturer `caigenix`, model `Spanly`, description: the computer's name as in
+  PAIR, serial: its ID in hex, see *Several computers*) and exchanges bulk transfers with the app.
+  These let the tablet tell which computer is on the cable before it connects.
+- **USB to an iPad or iPhone** (preferred for them). The computer reaches the Spanly app on the
+  device through Apple's USB multiplexer, `usbmuxd` (see *USB to an iPad or iPhone*).
 - **Wi-Fi** (optional). The computer listens on port 27184 when "Allow Wi-Fi Connection" is on,
   sends a UDP beacon, and on macOS also advertises `_spanly._tcp` over Bonjour. Traffic is
   encrypted, and only paired tablets can connect, each with its own secret (see *Pairing* and
-  *Wi-Fi* below).
+  *Wi-Fi* below). The same connection works across the internet to an address the user enters
+  (see *Connecting by address*).
 The tablet tries them in that order (USB, then Wi-Fi) and moves to USB whenever it appears.
-(Computer apps before December 2026 also listened on `127.0.0.1:27183` for a plain TCP link through
-`adb reverse`; current ones don't.)
 
 ## Framing
 
@@ -58,8 +60,8 @@ message instead of a zero-length packet.
 | 32 | STREAM_STOP | 0 | the user stopped sharing on the computer: drop the picture and show a "stopped" screen until the next SIZE |
 | 33 | IDENTITY | 17–216 | the computer's ID (16 bytes) + its name (UTF-8, as in PAIR); sent right after HELLO, before PAIR, only when HELLO has capability bit 2 (older apps would take it for a damaged stream) |
 | 37 | DENIED | 0 | the host's user didn't allow this tablet (USB, Android hosts): the host closes the link and leaves the device alone until it is unplugged |
-| 34 | MODE | 3 | mode u8 (0 = extend, 1 = mirror), choices u8 (bit 0 = extend possible, bit 1 = mirror possible), flags u8 (bit 0 = the host is a touch screen: send touches as they are); sent after HELLO and whenever the mode changes, only when HELLO has capability bit 3 |
-| 38 | DISPLAY_OPTIONS | 4 | resolution u8 (0 = automatic, 1 = sharpest: all the tablet's pixels, 2 = lightest: half each way), text size u16 (percent: 100, 125, 150, 175 or 200; 0 = the computer's own choice), choices u8 (bit 0 = resolution can be chosen, bit 1 = text size can be chosen); sent after HELLO and whenever they change, only when HELLO has capability bit 4 |
+| 34 | MODE | 3 | mode u8 (0 = extend, 1 = mirror), choices u8 (bit 0 = extend possible, bit 1 = mirror possible), flags u8 (bit 0 = the host is a touch screen: send the first finger as it is, TOUCH; bit 1 = the host takes every finger as it is: send TOUCHES instead of gestures, see *Input*); sent after HELLO and whenever the mode changes, only when HELLO has capability bit 3 |
+| 38 | DISPLAY_OPTIONS | 5 | resolution u8 (0 = automatic, 1 = sharpest: all the tablet's pixels, 2 = lightest: half each way), text size u16 (percent: 100, 125, 150, 175 or 200; 0 = the computer's own choice), frame rate u8 (0 = automatic, else frames per second: 30, 60, 90 or 120; see *Frame rate*), choices u8 (bit 0 = resolution can be chosen, bit 1 = text size can be chosen, bit 2 = frame rate can be chosen); sent after HELLO and whenever they change, only when HELLO has capability bit 4 |
 | 26 | MIC_START | 0 | send your microphone (MIC_AUDIO) — the computer plays it into its microphone device ("Spanly Microphone"; on Windows, a virtual audio cable) |
 | 27 | MIC_STOP | 0 | stop sending your microphone |
 | 20 | REMOTE_POINTER | 9 | action u8 (0 down, 1 move, 2 up, 3 long press), x f32, y f32 |
@@ -72,11 +74,11 @@ message instead of a zero-length packet.
 |---|---|---|---|
 | 0 | NOP | 0 | heartbeat every 0.5 s; on USB, silence for 3 s means the app is gone |
 | 10 | TOUCH | 9 | action u8 (0 down, 1 move, 2 up, 3 right-click), x f32, y f32 |
-| 11 | HELLO | 12–64 | screen width u32, height u32, dpi u32, capabilities u32 (bit 0 = hardware HEVC, bit 1 = can take video over UDP, bit 2 = understands IDENTITY, bit 3 = understands MODE, bit 4 = understands DISPLAY_OPTIONS), max decode width u32, max decode height u32, tablet ID (16 random bytes, kept by the app), tablet name (UTF-8, ≤ 24 bytes) |
+| 11 | HELLO | 44–68 | screen width u32, height u32, dpi u32, capabilities u32 (bit 0 = hardware HEVC, bit 1 = can take video over UDP, bit 2 = understands IDENTITY, bit 3 = understands MODE, bit 4 = understands DISPLAY_OPTIONS), max decode width u32, max decode height u32, refresh rate u32 (the screen's highest, in Hz), tablet ID (16 random bytes, kept by the app), tablet name (UTF-8, ≤ 24 bytes) |
 | 12 | ACK | 4 | id of the frame just decoded (implies all earlier frames) |
 | 13 | SCROLL | 19 | kind u8 (0 fingers, 1 momentum), phase u8 (1 began, 2 changed, 4 ended), last u8 (1 = gesture over), x f32, y f32, dx f32, dy f32 |
 | 14 | ZOOM | 9 | direction i8 (+1 in, −1 out), x f32, y f32 |
-| 15 | PEN | 14 | action u8 (0 hover, 1 down, 2 move, 3 up), buttons u8 (bit 0 = barrel button), x f32, y f32, pressure f32 |
+| 15 | PEN | 22 | action u8 (0 hover, 1 down, 2 move, 3 up, 4 out of range), buttons u8 (bit 0 = barrel button, bit 1 = eraser), x f32, y f32, pressure f32 (0–1), tilt x f32, tilt y f32 (degrees, −90 to 90; see *Input*) |
 | 16 | SHARE_SIZE | 12 | the tablet's shared screen: width u32, height u32, codec u32 (0 = H.264) |
 | 17 | SHARE_CONFIG | 1–4096 | its SPS/PPS, Annex-B |
 | 18 | SHARE_FRAME | ≥ 2 | flags u8 (bit 0 = keyframe) + one Annex-B access unit |
@@ -87,8 +89,11 @@ message instead of a zero-length packet.
 | 28 | STANDBY | 16 | tablet ID: this Wi-Fi connection is kept idle while the tablet is on USB (see below) |
 | 23 | SHARE_STATUS | 2 | state u8 (0 stopped, 1 sharing, 2 declined), control u8 (1 = the tablet's control service is on) |
 | 35 | SET_MODE | 1 | mode u8 (0 = extend, 1 = mirror): the tablet's own choice; the host answers with MODE |
-| 39 | SET_DISPLAY_OPTIONS | 3 | resolution u8 + text size u16, as in DISPLAY_OPTIONS: the tablet's own choice; the host answers with DISPLAY_OPTIONS |
-| 36 | KEY | 2–258 | as REMOTE_KEY, to a host that is a touch screen (Back, Home, Recents); computers ignore it |
+| 39 | SET_DISPLAY_OPTIONS | 4 | resolution u8 + text size u16 + frame rate u8, as in DISPLAY_OPTIONS: the tablet's own choice; the host answers with DISPLAY_OPTIONS |
+| 36 | KEY | 2–258 | kind u8 + data: 0 UTF-8 text to type; 1 Android key code u16 and 2 global action u8 (1 back, 2 home, 3 recents), for a host that is a touch screen; 3 a keyboard key: pressed u8 (1 down, 0 up) + USB HID usage u16 (keyboard page 0x07), for computers (see *Input*) |
+| 40 | MOUSE | 10 | a mouse or touchpad on the tablet: action u8 (0 move, 1 button down, 2 button up), button u8 (0 left, 1 right, 2 middle, 3 back, 4 forward), x f32, y f32 |
+| 41 | WHEEL | 16 | x f32, y f32, dx f32, dy f32: a mouse wheel or touchpad scroll, in notches (fractions for touchpads); dy > 0 = wheel turned away from the user, dx > 0 = to the right |
+| 42 | TOUCHES | 11–101 | every finger as it is, for a host whose MODE has flag bit 1: count u8 (1–10), then per finger: id u8, action u8 (0 down, 1 move, 2 up, 3 cancel), x f32, y f32 |
 
 Positions (`x`, `y`) and scroll deltas are fractions of the tablet's video view (0–1). Scroll deltas
 are positive when the fingers move right/down.
@@ -96,7 +101,8 @@ are positive when the fingers move right/down.
 ## Session
 
 1. The tablet connects and sends **HELLO** with its screen size, pixel density, decoder
-   capabilities and the largest size its hardware decoder handles at 60 fps.
+   capabilities, the largest size its hardware decoder handles at 60 fps and its screen's refresh
+   rate.
 2. The computer creates a virtual display to match. It encodes at a size that fits the decoder limit,
    in HEVC when the tablet can decode it in hardware.
 3. The computer sends **SIZE**, then **CONFIG** and a keyframe **FRAME**; after that, frames as the
@@ -159,11 +165,14 @@ secret under the host's ID (up to 8 hosts, the least recently used forgotten fir
 ## Wi-Fi
 
 1. The tablet has its own secret from pairing (above).
-2. The tablet finds the computer (its beacon, or Bonjour) and connects over TCP. It sends `"SPW2"`,
-   its 16-byte ID (as in HELLO) and a random 16-byte nonce. The computer looks up that tablet's
-   secret and answers with its own 16-byte nonce; a tablet that isn't paired gets no answer, and
-   its connection is closed. Over Wi-Fi the tablet's ID is the one it proved here, whatever its
-   HELLO says.
+2. The tablet finds the computer (its beacon, Bonjour, or an address the user entered) and
+   connects over TCP. It sends `"SPW3"`, its 16-byte ID (as in HELLO) and a random 16-byte nonce.
+   The computer looks up that tablet's secret and answers with its own 16-byte ID and its 16-byte
+   nonce; a tablet that isn't paired gets no answer, and its connection is closed. The tablet
+   takes the secret of the host with that ID (it closes the connection if it isn't paired with
+   it): that is how a tablet connecting to an address learns which of its hosts is there. The ID
+   isn't trusted until the first record opens with keys made from that host's secret. Over Wi-Fi
+   the tablet's ID is the one it proved here, whatever its HELLO says.
 3. Both derive two keys with HKDF-SHA256 (input: that tablet's secret; salt: client nonce ‖ server
    nonce; info `"spanly c2s"` and `"spanly s2c"`, 32 bytes each).
 4. Everything else is records: length u32 + AES-256-GCM(ciphertext ‖ 16-byte tag). The nonce is
@@ -214,7 +223,7 @@ everything above, with these differences:
   (manufacturer `caigenix`, model `Spanly`, its name and ID), asks its user before a viewer that
   isn't paired sees anything, and then sends PAIR as a computer does (see *Pairing*).
   Its transfers that end on a packet boundary get a trailing NOP, as the computer's do.
-- **Wi-Fi**: it listens on TCP 27184 (`SPW2`, as above, each viewer with its own secret) and sends
+- **Wi-Fi**: it listens on TCP 27184 (`SPW3`, as above, each viewer with its own secret) and sends
   the `SPB2` beacon. While its sharing screen is open it also sends `SPB3` + ID (16 bytes) + name:
   open to **pairing by code**, for viewers that were never plugged in.
 
@@ -239,7 +248,7 @@ nonce, viewer ID, viewer name, host ID, host name), as a big-endian u32, modulo 
 is HKDF-SHA256(ECDH shared secret, viewer nonce ‖ host nonce, `"spanly pair"`). The user checks
 the codes match and agrees on both devices. Because the host commits before it sees the viewer's
 nonce, a device in the middle gets one guess in a million. The viewer keeps the secret like a
-computer's pairing (by the host's ID) and connects with `SPW2`.
+computer's pairing (by the host's ID) and connects with `SPW3`.
 
 ## Showing the tablet on the computer
 
@@ -262,3 +271,76 @@ count u16, chunk`), nonce = seq, with the key HKDF-SHA256(secret, client nonce �
 `"spanly udp s2c"`). The tablet reassembles each message from its chunks. When a picture is lost
 it drops the following ones and sends **KEYFRAME_REQUEST** (at most every 300 ms) until a keyframe
 arrives.
+
+## Input
+
+Touches become the gestures in the tables above (TOUCH, SCROLL, ZOOM), unless the host asks for
+fingers as they are: an Android host (MODE flag bit 0) takes the first finger as TOUCH down, move
+and up; a Windows computer with *Touch Input* set to *Windows Touch* (MODE flag bit 1) takes every
+finger as **TOUCHES**, one message per change, with each finger's id kept from its down to its up,
+and plays them as real touches (so Windows' own pinch, edge swipes and touch keyboard work).
+
+**Pen.** A stylus goes as **PEN**, never as fingers. Hover (action 0) moves the pointer; out of
+range (4) tells the host the pen has left, so it can end the tablet-proximity a drawing app expects.
+Tilt follows W3C Pointer Events: tilt x is the angle between the pen and the screen's normal in the
+plane of the x axis, positive when the top of the pen leans right; tilt y likewise for the y axis,
+positive when it leans down (toward the user). Eraser (buttons bit 1) is the pen's eraser end, or
+its eraser button. macOS plays PEN as tablet events with pressure and tilt; Windows as a pen
+(pressure, tilt, barrel button, eraser); Linux as a mouse (the desktop portal has no pen).
+
+**Palm rejection.** While a pen is in range, and for 0.5 s after it leaves, the tablet ignores
+fingers: a hand resting on the screen while drawing clicks and scrolls nothing. Touches the system
+marks as a palm are never sent.
+
+**Mouse and keyboard on the tablet.** A mouse or touchpad on the tablet goes as **MOUSE** and
+**WHEEL**, at the pointer's position on the picture. The host's own cursor shows in the picture,
+as on a monitor (with its text and resize shapes), and the viewer hides its own pointer over it;
+during touch gestures the host leaves the cursor out instead. A keyboard goes as **KEY** kind 3: each key
+down and up as its USB HID usage (keyboard page, e.g. 0x04 = A, 0xE0–0xE7 the modifiers), whatever
+the keyboard's layout: the computer applies its own layout, as for its own keyboard. The computer
+keeps modifiers pressed between a key's down and up. Text from an on-screen keyboard goes as KEY
+kind 0 (the computer types it as it is).
+
+## Frame rate
+
+The host captures and encodes at the frame rate chosen for that tablet (DISPLAY_OPTIONS),
+at most its screen's refresh rate (HELLO). **Automatic** (0) is 60 frames per second, or 30 while
+the computer runs on battery; a chosen rate holds on battery too. The virtual display refreshes at
+least as often as the chosen rate. The tablet offers only the rates its screen can show.
+
+## USB to an iPad or iPhone
+
+The Spanly app on an iPad or iPhone listens on TCP port **27186** on the device while it is open.
+The computer reaches that port through Apple's USB multiplexer (`usbmuxd`: built into macOS; the
+Apple Devices app or iTunes on Windows, which serves it on `127.0.0.1:27015`; the `usbmuxd` package
+on Linux, at `/var/run/usbmuxd`), whose protocol is plist messages (`Listen` for devices arriving
+and leaving, `Connect` to a device's port). The device must trust the computer (iOS asks once).
+
+The connection carries the messages above unencrypted, as the USB accessory does:
+
+1. The computer connects and sends **IDENTITY** at once (its ID and name), so the device knows
+   which computer is on the cable before it says anything.
+2. The device asks its user "Connect to …?" before saying HELLO to a computer it isn't paired with
+   (as on Android). Until then it answers heartbeats only.
+3. The computer asks its own user "Use … as a second screen?" the first time an iPad or iPhone it
+   isn't paired with says HELLO; "Don't allow" sends **DENIED**, and that device is left alone
+   until it is unplugged. Then the computer pairs it and sends **PAIR**, as over the USB
+   accessory, and the device can use Wi-Fi from then on.
+
+## Connecting by address
+
+A tablet can connect to an address the user enters (a host name or IP address, with an optional
+`:port`, 27184 by default) instead of one found nearby: through a VPN such as Tailscale, or a port
+forwarded to the computer. It is the Wi-Fi connection above (`SPW3`), so only a paired tablet gets
+in, and the host's ID in the handshake tells the tablet which of its hosts answered. Video stays on
+TCP unless UDP port 27185 reaches the computer too. The tablet remembers the address for that host
+and tries it again when the host isn't found nearby.
+
+## A computer as the viewer
+
+Spanly on a computer can be the viewer of another computer (its menu's *Show Another Computer's
+Screen*): it speaks the tablet's side of this protocol over Wi-Fi, after pairing by code. Its HELLO
+gives the size of the screen its window opens on (in pixels) and its DPI, capabilities bits 2, 3
+and 4, and bit 0 where it decodes HEVC in hardware. It shows the picture in a window, full screen by
+default, and sends its own mouse and keyboard as **MOUSE**, **WHEEL** and **KEY** kind 3 while the
+window has focus. It keeps its pairings, by host ID, as a tablet does.

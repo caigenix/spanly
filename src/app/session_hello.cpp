@@ -3,6 +3,7 @@
 
 // A tablet announcing itself (HELLO): make or reshape its display, or just
 // resume the stream.
+#include <algorithm>
 #include <memory>
 
 #include "app/controller.hpp"
@@ -67,8 +68,8 @@ void TabletSession::OnHello(const Hello& h) {
   }
   virtual_.reset();
   size_ = {0, 0};
-  virtual_ =
-      platform::VirtualDisplay::Create(tw, th, h.dpi, WantHiDpi(), Serial());
+  virtual_ = platform::VirtualDisplay::Create(tw, th, h.dpi, WantHiDpi(),
+                                              Serial(), DisplayRefresh());
   if (!virtual_) {
     // Usually the previous display (same serial) hasn't finished going away
     // yet.
@@ -104,7 +105,12 @@ void TabletSession::SendMode() const {
   if (!last_hello_ || (last_hello_->caps & 8U) == 0) return;
   // A display named on the command line leaves nothing to choose.
   uint8_t choices = c_.Opts().display_name ? 0 : 3;
-  Bytes mode{static_cast<uint8_t>(Mirroring() ? 1 : 0), choices, 0};
+  // Flag bit 1: every finger as it is (Touch Input: Windows Touch).
+  uint8_t flags = platform::Supports(platform::Feature::kNativeTouch) &&
+                          c_.settings().native_touch()
+                      ? 2
+                      : 0;
+  Bytes mode{static_cast<uint8_t>(Mirroring() ? 1 : 0), choices, flags};
   link()->Send(Msg::kMode, mode);
 }
 
@@ -112,17 +118,29 @@ void TabletSession::SendDisplayOptions() const {
   if (!last_hello_ || (last_hello_->caps & 16U) == 0) return;
   Quality q = c_.settings().QualityFor(id_);
   int text = c_.settings().TextSizeFor(id_);
+  // The rate chosen, as far as this tablet can take it (0: Automatic).
+  int fps = std::min(c_.settings().FrameRateFor(id_), MaxFps());
   // Mirror shows the main screen as it is; command-line options override.
   bool own = !Mirroring() && !c_.Opts().display_name;
   uint8_t choices = 0;
   if (own && !c_.Opts().hi_dpi) choices |= 1;
   if (own && platform::Supports(platform::Feature::kTextSize)) choices |= 2;
+  if (!c_.Opts().fps) choices |= 4;
   Bytes options{static_cast<uint8_t>(q == Quality::kRetina     ? 1
                                      : q == Quality::kStandard ? 2
                                                                : 0),
                 static_cast<uint8_t>(text >> 8), static_cast<uint8_t>(text),
-                choices};
+                static_cast<uint8_t>(fps), choices};
   link()->Send(Msg::kDisplayOptions, options);
+}
+
+void TabletSession::ApplyFrameRate() {
+  if (!encoder()) return;
+  if (virtual_ && virtual_->Refresh() < DisplayRefresh()) {
+    RecreateDisplay();  // a faster display, then capture at the new rate
+  } else {
+    RestartCapture();
+  }
 }
 
 void TabletSession::ApplyTextSize() {

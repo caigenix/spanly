@@ -55,8 +55,25 @@ add_library(spanly_core STATIC
   src/core/udp_video.cpp
   src/core/records.cpp
   src/core/nv12.cpp
+  src/core/hid.cpp
+  src/core/plain_link.cpp
+  src/core/usbmux.cpp
+  src/core/tcp_client.cpp
+  src/core/discovery.cpp
+  src/core/viewer_hosts.cpp
 )
 target_include_directories(spanly_core PUBLIC src "${PROJECT_BINARY_DIR}/generated")
+# The menu's translations (src/app/translations), apart from the platform so
+# the tests can check them.
+add_library(spanly_i18n STATIC src/app/i18n.cpp src/app/translations/catalogs.cpp
+  src/app/translations/de.cpp src/app/translations/es.cpp src/app/translations/fr.cpp
+  src/app/translations/it.cpp src/app/translations/ja.cpp src/app/translations/ko.cpp
+  src/app/translations/pt-BR.cpp src/app/translations/ru.cpp src/app/translations/zh-Hans.cpp
+  src/app/translations/zh-Hant.cpp)
+# Core's compiler settings (warnings, and /utf-8 for the translations' text),
+# without linking core twice.
+target_compile_options(spanly_i18n PRIVATE $<TARGET_PROPERTY:spanly_core,INTERFACE_COMPILE_OPTIONS>)
+target_include_directories(spanly_i18n PUBLIC src)
 configure_file(cmake/version.hpp.in generated/spanly/version.hpp @ONLY)
 file(WRITE "${PROJECT_BINARY_DIR}/version.txt" "${SPANLY_VERSION}\n") # read by scripts/windows/make-payload.ps1
 target_link_libraries(spanly_core PUBLIC spanly::mbedcrypto spanly::libusb)
@@ -81,13 +98,17 @@ if(APPLE)
     src/platform/mac/app_sound.cpp
     src/platform/mac/audio.cpp
     src/platform/mac/capture.cpp
+    src/platform/mac/cursor.cpp
     src/platform/mac/display.cpp
     src/platform/mac/encoder.cpp
     src/platform/mac/events.cpp
+    src/platform/mac/input.cpp
     src/platform/mac/pointer.cpp
     src/platform/mac/system.cpp
     src/platform/mac/tray.cpp
     src/platform/mac/video_window.cpp
+    src/platform/mac/viewer_dialog.cpp
+    src/platform/mac/viewer_window.cpp
     src/platform/posix/process.cpp
   )
   target_link_libraries(spanly_platform PUBLIC spanly_core objc
@@ -107,11 +128,14 @@ if(WIN32)
     src/platform/windows/encoder_hw.cpp
     src/platform/windows/gpu_convert.cpp
     src/platform/windows/h264_decoder.cpp
+    src/platform/windows/input.cpp
     src/platform/windows/instance.cpp
     src/platform/windows/pointer.cpp
     src/platform/windows/system.cpp
     src/platform/windows/tray.cpp
     src/platform/windows/video_window.cpp
+    src/platform/windows/viewer_dialog.cpp
+    src/platform/windows/viewer_window.cpp
   )
   target_link_libraries(spanly_platform PUBLIC spanly_core d3d11 dxgi mf mfplat mfuuid ole32 oleaut32 shell32 user32 gdi32
                         advapi32)
@@ -136,6 +160,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
       src/platform/linux/tray.cpp
       src/platform/linux/va.cpp
       src/platform/linux/video_window.cpp
+      src/platform/linux/viewer_window.cpp
       src/platform/posix/process.cpp
     )
     target_link_libraries(spanly_platform PUBLIC spanly_core PkgConfig::SPANLY_LINUX)
@@ -149,15 +174,21 @@ if(TARGET spanly_platform)
     src/app/main.cpp
     src/app/controller.cpp
     src/app/controller_pairing.cpp
+    src/app/controller_mux.cpp
     src/app/controller_share.cpp
     src/app/menu.cpp
+    src/app/menu_display.cpp
     src/app/options.cpp
     src/app/session.cpp
     src/app/session_hello.cpp
+    src/app/session_tuning.cpp
     src/app/settings.cpp
     src/app/stats.cpp
+    src/app/viewer.cpp
+    src/app/viewer_menu.cpp
+    src/app/viewer_session.cpp
   )
-  target_link_libraries(spanly PRIVATE spanly_platform)
+  target_link_libraries(spanly PRIVATE spanly_platform spanly_i18n)
   if(WIN32)
     set_target_properties(spanly PROPERTIES WIN32_EXECUTABLE ON) # no console window
     configure_file(packaging/windows/spanly.rc.in generated/spanly.rc @ONLY)
@@ -217,8 +248,9 @@ endif()
 enable_testing()
 include(GoogleTest)
 add_executable(spanly_tests tests/protocol_test.cpp tests/crypto_test.cpp tests/flow_test.cpp tests/link_test.cpp
-  tests/pairing_test.cpp tests/nv12_test.cpp)
-target_link_libraries(spanly_tests PRIVATE spanly_core GTest::gtest_main)
+  tests/pairing_test.cpp tests/nv12_test.cpp tests/viewer_test.cpp tests/input_test.cpp
+  tests/usbmux_test.cpp)
+target_link_libraries(spanly_tests PRIVATE spanly_core spanly_i18n GTest::gtest_main)
 if(MSVC AND SPANLY_MSVC_ANALYZE)
   # GoogleTest's EXPECT_EQ with a constant on each side reads as C6326 to the analyzer.
   target_compile_options(spanly_tests PRIVATE /wd6326)

@@ -1,9 +1,9 @@
 // Copyright 2026 The Spanly Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Hardware H.264 on Windows (NVIDIA, Intel, AMD) through Media Foundation's
-// asynchronous encoders, fed NV12 textures straight from the GPU converter: no
-// copy through the CPU.
+// Hardware H.264 and HEVC on Windows (NVIDIA, Intel, AMD) through Media
+// Foundation's asynchronous encoders, fed NV12 textures straight from the GPU
+// converter: no copy through the CPU.
 #include <codecapi.h>
 #include <d3d10_1.h>  // ID3D10Multithread; it includes d3d10.h itself
 #include <dxgi.h>
@@ -21,6 +21,8 @@
 #include <deque>
 #include <memory>
 #include <mutex>
+#include <optional>
+#include <string>
 #include <thread>
 #include <utility>
 
@@ -42,10 +44,18 @@ void SetCodec(ICodecAPI* codec, const GUID& api, UINT32 value) {
   codec->SetValue(&api, &v);
 }
 
-ComPtr<IMFActivate> FindEncoder(const LUID& adapter) {
+const GUID& Subtype(Codec codec) {
+  return codec == Codec::kHevc ? MFVideoFormat_HEVC : MFVideoFormat_H264;
+}
+
+const char* Name(Codec codec) {
+  return codec == Codec::kHevc ? "HEVC" : "H.264";
+}
+
+ComPtr<IMFActivate> FindEncoder(const LUID& adapter, Codec codec) {
   MFStartup(MF_VERSION, MFSTARTUP_FULL);
   MFT_REGISTER_TYPE_INFO in{MFMediaType_Video, MFVideoFormat_NV12},
-      out{MFMediaType_Video, MFVideoFormat_H264};
+      out{MFMediaType_Video, Subtype(codec)};
   ComPtr<IMFAttributes> filter;
   MFCreateAttributes(&filter, 1);
   filter->SetBlob(MFT_ENUM_ADAPTER_LUID,
@@ -73,10 +83,30 @@ LUID AdapterOf(ID3D11Device* device) {
   return desc.AdapterLuid;
 }
 
+/// The adapter that owns the monitor `device` (\\.\DISPLAYn): the one capture
+/// uses for it.
+ComPtr<IDXGIAdapter1> AdapterFor(const std::wstring& device) {
+  ComPtr<IDXGIFactory1> factory;
+  if (device.empty() || FAILED(CreateDXGIFactory1(IID_PPV_ARGS(&factory))))
+    return nullptr;
+  ComPtr<IDXGIAdapter1> adapter;
+  for (UINT a = 0; factory->EnumAdapters1(a, &adapter) != DXGI_ERROR_NOT_FOUND;
+       ++a) {
+    ComPtr<IDXGIOutput> output;
+    for (UINT o = 0; adapter->EnumOutputs(o, &output) != DXGI_ERROR_NOT_FOUND;
+         ++o) {
+      DXGI_OUTPUT_DESC desc{};
+      if (SUCCEEDED(output->GetDesc(&desc)) && device == desc.DeviceName)
+        return adapter;
+    }
+  }
+  return nullptr;
+}
+
 class HwEncoder : public Encoder {
  public:
-  HwEncoder(int w, int h, int fps, int bitrate)
-      : w_(w), h_(h), fps_(fps), bitrate_(bitrate) {}
+  HwEncoder(int w, int h, int fps, int bitrate, Codec codec)
+      : w_(w), h_(h), fps_(fps), codec_type_(codec), bitrate_(bitrate) {}
 
   /// In order: no more pictures in; the encoder finishes the work it has
   /// queued (an asynchronous encoder runs it on its own threads, which crash
@@ -108,7 +138,7 @@ class HwEncoder : public Encoder {
   }
 
   bool Open(ID3D11Device* device) {
-    auto activate = FindEncoder(AdapterOf(device));
+    auto activate = FindEncoder(AdapterOf(device), codec_type_);
     if (!activate ||
         FAILED(activate->ActivateObject(IID_PPV_ARGS(&transform_)))) {
       return false;
@@ -134,13 +164,17 @@ class HwEncoder : public Encoder {
     ComPtr<IMFMediaType> o, i;
     MFCreateMediaType(&o);
     o->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
-    o->SetGUID(MF_MT_SUBTYPE, MFVideoFormat_H264);
+    o->SetGUID(MF_MT_SUBTYPE, Subtype(codec_type_));
     o->SetUINT32(MF_MT_AVG_BITRATE,
                  static_cast<UINT32>(static_cast<int>(bitrate_)));
     o->SetUINT64(MF_MT_FRAME_SIZE, size);
     o->SetUINT64(MF_MT_FRAME_RATE, rate);
     o->SetUINT32(MF_MT_INTERLACE_MODE, MFVideoInterlace_Progressive);
-    o->SetUINT32(MF_MT_MPEG2_PROFILE, eAVEncH264VProfile_Main);
+    // 8-bit 4:2:0, what every device's hardware decoder takes.
+    o->SetUINT32(MF_MT_MPEG2_PROFILE,
+                 codec_type_ == Codec::kHevc
+                     ? static_cast<UINT32>(eAVEncH265VProfile_Main_420_8)
+                     : static_cast<UINT32>(eAVEncH264VProfile_Main));
     MFCreateMediaType(&i);
     i->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
     i->SetGUID(MF_MT_SUBTYPE, MFVideoFormat_NV12);
@@ -175,7 +209,7 @@ class HwEncoder : public Encoder {
     return true;
   }
 
-  Codec codec() const override { return Codec::kH264; }
+  Codec codec() const override { return codec_type_; }
   int Width() const override { return w_; }
   int Height() const override { return h_; }
   void RequestKeyframe() override { force_key_ = true; }
@@ -288,8 +322,12 @@ class HwEncoder : public Encoder {
     BYTE* p = nullptr;
     DWORD len = 0;
     contiguous->Lock(&p, nullptr, &len);
-    auto split = SplitParameterSets(ByteView(p, len));
+    auto split =
+        SplitParameterSets(ByteView(p, len), codec_type_ == Codec::kHevc);
     contiguous->Unlock();
+    // Encoders that keep the parameter sets out of the stream give them with
+    // the output type instead.
+    if (clean != 0 && !split.config) split.config = SequenceHeader();
     Clock::time_point captured = Clock::now();
     bool closing = false;
     {
@@ -307,7 +345,25 @@ class HwEncoder : public Encoder {
     }
   }
 
+  /// The output type's parameter sets (MF_MT_MPEG_SEQUENCE_HEADER, Annex-B),
+  /// if the encoder gives them there.
+  std::optional<Bytes> SequenceHeader() const {
+    ComPtr<IMFMediaType> type;
+    UINT8* blob = nullptr;
+    UINT32 size = 0;
+    if (FAILED(transform_->GetOutputCurrentType(0, &type)) ||
+        FAILED(
+            type->GetAllocatedBlob(MF_MT_MPEG_SEQUENCE_HEADER, &blob, &size))) {
+      return std::nullopt;
+    }
+    Bytes header(blob, blob + size);
+    CoTaskMemFree(blob);
+    if (header.empty()) return std::nullopt;
+    return header;
+  }
+
   int w_, h_, fps_;
+  const Codec codec_type_;
   std::atomic<int> bitrate_;
   int applied_bitrate_ = 0;
   std::atomic<bool> force_key_{true};
@@ -332,19 +388,27 @@ class HwEncoder : public Encoder {
 
 }  // namespace
 
-bool HardwareEncoderAvailable(IDXGIAdapter* adapter) {
+bool HardwareEncoderAvailable(IDXGIAdapter* adapter, Codec codec) {
   DXGI_ADAPTER_DESC desc{};
   return adapter && SUCCEEDED(adapter->GetDesc(&desc)) &&
-         FindEncoder(desc.AdapterLuid) != nullptr;
+         FindEncoder(desc.AdapterLuid, codec) != nullptr;
+}
+
+bool HevcEncoderFor(DisplayId display) {
+  if (CpuEncodingChosen()) return false;  // the software encoder: H.264 only
+  auto adapter = AdapterFor(DisplayDevice(display));
+  return adapter && HardwareEncoderAvailable(adapter.Get(), Codec::kH264) &&
+         HardwareEncoderAvailable(adapter.Get(), Codec::kHevc);
 }
 
 /// A hardware encoder on the frame's GPU, or null (the caller then uses the
-/// software one).
+/// software one for H.264).
 std::unique_ptr<Encoder> MakeHardwareEncoder(ID3D11Device* device, int w, int h,
-                                             int fps, int bitrate) {
-  auto e = std::make_unique<HwEncoder>(w, h, fps, bitrate);
+                                             int fps, int bitrate,
+                                             Codec codec) {
+  auto e = std::make_unique<HwEncoder>(w, h, fps, bitrate, codec);
   if (!e->Open(device)) return nullptr;
-  Log("H.264 encoder: hardware (Media Foundation)");
+  Log("{} encoder: hardware (Media Foundation)", Name(codec));
   return e;
 }
 

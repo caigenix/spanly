@@ -323,6 +323,18 @@ void PortalSession::Axis(double dx, double dy) const {
          g_variant_new("(o@a{sv}dd)", session_.c_str(), NoOptions(), dx, dy));
 }
 
+void PortalSession::AxisDiscrete(unsigned axis, int steps) const {
+  Notify(
+      bus_, "NotifyPointerAxisDiscrete",
+      g_variant_new("(o@a{sv}ui)", session_.c_str(), NoOptions(), axis, steps));
+}
+
+void PortalSession::SendKeysym(int keysym, bool pressed) const {
+  Notify(bus_, "NotifyKeyboardKeysym",
+         g_variant_new("(o@a{sv}iu)", session_.c_str(), NoOptions(), keysym,
+                       pressed ? 1U : 0U));
+}
+
 void PortalSession::SendKey(int code, bool pressed) const {
   Notify(bus_, "NotifyKeyboardKeycode",
          g_variant_new("(o@a{sv}iu)", session_.c_str(), NoOptions(), code,

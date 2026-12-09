@@ -86,8 +86,9 @@ void TabletSession::Resume() {
 }
 
 std::string TabletSession::Name() const {
-  if (OnUsb() && c_.Usb()) {
-    if (auto t = c_.Usb()->Tablet()) return t->name;
+  // On the Android accessory: the name the device has on USB.
+  if (auto usb = c_.Usb(); usb && link() == usb) {
+    if (auto t = usb->Tablet()) return t->name;
   }
   if (last_hello_ && !last_hello_->name.empty()) return last_hello_->name;
   return c_.settings().device_name().value_or("Android device");
@@ -147,17 +148,22 @@ std::pair<int, int> TabletSession::StreamSize() const {
   if (c_.Opts().max_width > 0) fit(c_.Opts().max_width, 1 << 20);
   // The tablet decoder's limit, e.g. 2560x1440 on MediaTek.
   if (last_hello_) fit(last_hello_->max_w, last_hello_->max_h);
-  if (OnWifi()) fit(1280, 1280);
+  // Unless the user asked for every pixel (Retina, or Full: e.g. a computer
+  // viewing this one on a fast network).
+  if (OnWifi() && c_.settings().QualityFor(id_) != Quality::kRetina)
+    fit(1280, 1280);
   return {w & ~15, h & ~15};  // whole macroblocks
 }
 
-std::shared_ptr<platform::Encoder> TabletSession::MakeEncoder(int w, int h,
-                                                              double mbps) {
+std::shared_ptr<platform::Encoder> TabletSession::MakeEncoder(
+    int w, int h, double mbps, platform::DisplayId display) {
   int bps = static_cast<int>(mbps * 1'000'000);
-  std::shared_ptr<platform::Encoder> enc =
-      platform::Encoder::Create(w, h, CurrentFps(), bps, WantedCodec());
-  if (!enc && WantedCodec() != Codec::kH264)
-    enc = platform::Encoder::Create(w, h, CurrentFps(), bps, Codec::kH264);
+  std::shared_ptr<platform::Encoder> enc = platform::Encoder::Create(
+      w, h, CurrentFps(), bps, WantedCodec(), display);
+  if (!enc && WantedCodec() != Codec::kH264) {
+    enc = platform::Encoder::Create(w, h, CurrentFps(), bps, Codec::kH264,
+                                    display);
+  }
   if (!enc) return nullptr;
   active_bitrate_ = current_bitrate_ = mbps;
   std::weak_ptr<TabletSession> weak = weak_from_this();
@@ -165,6 +171,15 @@ std::shared_ptr<platform::Encoder> TabletSession::MakeEncoder(int w, int h,
                          Clock::time_point captured) {
     if (auto s = weak.lock())
       s->Send(std::move(au), key, std::move(config), captured);
+  };
+  // HEVC turned out not to work here: H.264 from now on, for this tablet.
+  enc->on_failure = [weak] {
+    platform::RunOnMain([weak] {
+      auto s = weak.lock();
+      if (!s || s->hevc_failed_.exchange(true)) return;
+      Log("{}: HEVC isn't available for this display; using H.264", s->Name());
+      s->RestartCapture();
+    });
   };
   return enc;
 }
@@ -185,7 +200,7 @@ void TabletSession::StartPipeline() {
   pixels_ = {pw, ph};
   auto [w, h] = StreamSize();
   double mbps = BitrateMbps();
-  auto enc = MakeEncoder(w, h, mbps);
+  auto enc = MakeEncoder(w, h, mbps, id);
   if (!enc) return;
   bool size_changed = size_ != std::pair{w, h};
   {
@@ -316,7 +331,7 @@ void TabletSession::FollowApps(
 void TabletSession::FollowLink() {
   auto [w, h] = StreamSize();
   if (size_ != std::pair{w, h} && pixels_.first > 0) {
-    if (auto enc = MakeEncoder(w, h, BitrateMbps())) {
+    if (auto enc = MakeEncoder(w, h, BitrateMbps(), display_id_)) {
       {
         std::scoped_lock lock(m_);
         encoder_ = enc;
@@ -416,62 +431,6 @@ void TabletSession::Send(Bytes au, bool key, std::optional<Bytes> config,
   p.insert(p.end(), au.begin(), au.end());
   if (c_.Opts().stats) stats_.CountFrame(p.size());
   l->Send(Msg::kFrame, p);
-}
-
-// MARK: Tuning
-
-bool TabletSession::WantHiDpi() const {
-  if (c_.Opts().hi_dpi) return *c_.Opts().hi_dpi;
-  switch (c_.settings().QualityFor(id_)) {
-    case Quality::kRetina:
-      return true;
-    case Quality::kStandard:
-      return false;
-    case Quality::kAuto:
-      // Keep the display (rebuilding it would scatter its windows).
-      if (virtual_) return virtual_->HiDpi();
-      // Text size set on its own (Windows): all the pixels, as a first link is
-      // often Wi-Fi for a moment before USB (Wi-Fi scales down: StreamSize).
-      if (platform::Supports(platform::Feature::kTextSize)) return true;
-      return OnUsb();  // Retina needs the bandwidth of the raw USB link
-  }
-  return false;
-}
-
-/// Starting bitrate. USB carries ~55 Mbit/s before frames back up (Redmi Pad 2,
-/// full-screen noise).
-double TabletSession::BitrateMbps() const {
-  if (c_.Opts().bitrate_mbps) return *c_.Opts().bitrate_mbps;
-  return OnUsb() ? 40 : 12;
-}
-
-/// Wi-Fi varies from a crowded 2.4 GHz channel to fast 5 GHz: it starts low and
-/// finds its level.
-double TabletSession::MaxBitrateMbps() const {
-  if (c_.Opts().bitrate_mbps) return *c_.Opts().bitrate_mbps;
-  return OnWifi() ? 30 : BitrateMbps();
-}
-
-int TabletSession::CurrentFps() const {
-  const auto& o = c_.Opts();
-  return c_.OnBattery() && o.battery_fps > 0 ? std::min(o.battery_fps, o.fps)
-                                             : o.fps;
-}
-
-platform::Codec TabletSession::WantedCodec() const {
-  return c_.Opts().codec == "hevc" && tablet_hevc_ ? Codec::kHevc
-                                                   : Codec::kH264;
-}
-
-void TabletSession::AdaptBitrate() {
-  auto e = encoder();
-  if (!e || !link()->Connected()) return;
-  auto target = spanly::AdaptBitrate(current_bitrate_, MaxBitrateMbps(),
-                                     flow_.TakeWindow());
-  if (!target) return;
-  current_bitrate_ = *target;
-  e->SetBitrate(static_cast<int>(*target * 1'000'000));
-  if (c_.Opts().stats) Log("{}: bitrate -> {:.1f} Mbit/s", Name(), *target);
 }
 
 /// Show the cursor on the tablet only when the computer's own mouse put it

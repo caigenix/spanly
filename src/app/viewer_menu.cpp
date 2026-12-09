@@ -1,0 +1,125 @@
+// Copyright 2026 The Spanly Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// "Show Another Computer's Screen", the viewer's submenu: the paired computers
+// to show (those nearby, and those with an address of their own), the ones
+// open to pairing, and while one is shown, its choices.
+#include <algorithm>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "app/i18n.hpp"
+#include "app/viewer.hpp"
+
+namespace spanly {
+
+using platform::MenuItem;
+
+std::vector<MenuItem> Viewer::MenuItems() {
+  if (session_) return SessionItems();
+  std::vector<MenuItem> m;
+  std::vector<NearbyHost> nearby = discovery_->Nearby();
+  std::vector<ViewerHost> paired = hosts_->List();
+  for (const auto& h : paired) {
+    auto at = AddressOf(h);
+    bool here = std::ranges::any_of(
+        nearby, [&](const NearbyHost& n) { return n.id == h.id; });
+    std::string title =
+        here || !at ? h.name : Trf("{} (at {})", h.name, h.address);
+    // Std::function owns it (analyzer false positive)
+    // NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDeleteLeaks)
+    m.push_back(MenuItem::Item(
+        title,
+        [this, h] {
+          if (auto a = AddressOf(h)) Connect({h.id, *a, false});
+        },
+        false, at.has_value() && !connecting_));
+  }
+  for (const auto& n : nearby) {
+    if (!n.pairable || hosts_->Find(n.id)) continue;
+    // NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDeleteLeaks)
+    m.push_back(MenuItem::Item(
+        Trf("Pair with {}…", n.name), [this, n] { Pair(n); }, false,
+        !pairing_));
+  }
+  if (m.empty()) {
+    m.push_back(MenuItem::Label(Tr("No computers nearby")));
+    m.push_back(MenuItem::Label(
+        Tr("To pair, choose Paired Devices › Pair a Device over Wi-Fi… on "
+           "the other computer")));
+  }
+  m.push_back(MenuItem::Separator());
+  m.push_back(MenuItem::Item(
+      Tr("Connect by Address…"), [this] { ConnectByAddress(); }, false,
+      !connecting_));
+  m.push_back(MenuItem::Item(
+      Tr("Full Screen"), [this] { SetFullScreen(!full_screen_); },
+      full_screen_));
+  if (!paired.empty()) {
+    std::vector<MenuItem> forget;
+    for (const auto& h : paired) {
+      // NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDeleteLeaks)
+      forget.push_back(
+          MenuItem::Item(Trf("{}…", h.name), [this, h] { Forget(h); }));
+    }
+    m.push_back(MenuItem::Submenu(Tr("Forget"), std::move(forget)));
+  }
+  return m;
+}
+
+std::vector<MenuItem> Viewer::SessionItems() {
+  std::vector<MenuItem> m;
+  std::string name = session_->HostName();
+  m.push_back(MenuItem::Label(session_->Connected()
+                                  ? Trf("Showing {}", name)
+                                  : Trf("Reconnecting to {}…", name),
+                              true));
+  m.push_back(
+      MenuItem::Item(Trf("Stop Showing {}", name), [this] { StopShowing(); }));
+  m.push_back(MenuItem::Item(
+      Tr("Full Screen"), [this] { SetFullScreen(!full_screen_); },
+      full_screen_));
+  HostChoices c = session_->Choices();
+  if ((c.modes & 3U) == 3U) {
+    m.push_back(MenuItem::Separator());
+    m.push_back(MenuItem::Item(
+        Tr("Extend (separate second screen)"),
+        [this] {
+          if (session_) session_->SetMode(0);
+        },
+        c.mode == 0));
+    m.push_back(MenuItem::Item(
+        Tr("Mirror (same as the main screen)"),
+        [this] {
+          if (session_) session_->SetMode(1);
+        },
+        c.mode == 1));
+  }
+  if (c.known && (c.can_choose & 1U)) {
+    static constexpr std::pair<uint8_t, const char*> kResolutions[] = {
+        {0, "Automatic"},
+        {1, "Full (sharpest)"},
+        {2, "Half (larger, lightest)"}};  // texts the menu has
+                                          // (scripts/make-translation.py)
+    std::vector<MenuItem> items;
+    for (auto [value, title] : kResolutions) {
+      // NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDeleteLeaks)
+      items.push_back(MenuItem::Item(
+          Tr(title),
+          [this, value] {
+            if (session_) session_->SetResolution(value);
+          },
+          c.resolution == value));
+    }
+    m.push_back(MenuItem::Submenu(Tr("Resolution"), std::move(items)));
+  }
+  return m;
+}
+
+std::vector<MenuItem> ViewerMenu() {
+  Viewer* v = Viewer::Running();
+  return v ? v->MenuItems() : std::vector<MenuItem>{};
+}
+
+}  // namespace spanly

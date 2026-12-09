@@ -9,7 +9,9 @@
 // agrees on both; then the host hands over the device's own Wi-Fi secret,
 // encrypted with the agreed key. The host commits to its key and nonce before
 // it sees the device's nonce, so a device in the middle gets one guess in a
-// million. This is the host's side (the Android app's CodePairing.Host).
+// million. Host is the host's side (the Android app's CodePairing.Host);
+// Viewer the side of a device that pairs with a host (CodePairing.Viewer),
+// which a computer takes when it shows another computer's screen.
 
 #include <optional>
 #include <string>
@@ -60,6 +62,26 @@ class Host {
   /// Tell the device: none (declined), or its secret, sealed with the agreed
   /// key.
   bool Finish(const std::optional<Bytes>& secret);
+
+ private:
+  const net::Socket& socket_;
+  Peer self_;
+  crypto::EcKey key_;
+  std::optional<crypto::Key> agreed_;
+};
+
+/// The viewer's side: it connects to the host's port 27184 and sends "SPP1"
+/// itself. Blocking; the socket's receive timeout bounds each wait.
+class Viewer {
+ public:
+  Viewer(const net::Socket& socket, Peer self);
+
+  /// Keys, nonces and names both ways, the code to show and who the host is.
+  /// None if the host left, sent something else, or broke its commitment.
+  std::optional<Agreement> Start();
+  /// Give the user's answer (true: the codes match and they agreed); the
+  /// host's own secret for this device once both agreed, else none.
+  std::optional<Bytes> Finish(bool accept);
 
  private:
   const net::Socket& socket_;

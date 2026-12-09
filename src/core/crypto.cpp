@@ -66,6 +66,11 @@ Keys ServerKeys(ByteView secret, ByteView client_nonce, ByteView server_nonce) {
   return {Hkdf(secret, salt, "spanly s2c"), Hkdf(secret, salt, "spanly c2s")};
 }
 
+Keys ClientKeys(ByteView secret, ByteView client_nonce, ByteView server_nonce) {
+  Keys k = ServerKeys(secret, client_nonce, server_nonce);
+  return {k.receive, k.send};
+}
+
 Key UdpKey(ByteView secret, ByteView client_nonce, ByteView server_nonce) {
   Bytes salt(client_nonce.begin(), client_nonce.end());
   salt.insert(salt.end(), server_nonce.begin(), server_nonce.end());
