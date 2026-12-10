@@ -104,8 +104,9 @@ jobs:
 
   # Windows: built, tested and packaged on the 2022 image (it has the Windows Driver Kit, for the USB
   # driver's catalog). Every file is signed with Azure Artifact Signing once the repository has it
-  # set up (README.md, Windows releases); until then the downloads are unsigned. Windows on ARM
-  # (experimental) is cross-compiled there too: built and packaged, but its tests can't run on x64.
+  # set up (docs/releasing.md, Windows releases); until then the downloads are unsigned. Windows on
+  # ARM (experimental) is cross-compiled there too: built and packaged, but its tests can't run on
+  # x64.
   windows:
     strategy:
       matrix:

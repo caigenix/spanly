@@ -3,7 +3,7 @@
 
 #ifndef SRC_CORE_UPDATE_HPP_
 #define SRC_CORE_UPDATE_HPP_
-// New versions of Spanly (README.md, "Updates"). Each release has an update
+// New versions of Spanly (docs/usage.md, "Updates"). Each release has an update
 // file, spanly-update.txt, made and signed by the release workflow
 // (scripts/make-update-file.sh) with a P-256 key whose public half is built
 // into the app (packaging/update-key.pem). It is text, one field per line:

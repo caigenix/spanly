@@ -1,6 +1,7 @@
-# LeakSanitizer suppressions for running Spanly itself under AddressSanitizer (see README, "Leak
-# checks"). Only allocations inside system libraries that never free their one-time setup belong
-# here: a leak whose stack reaches Spanly's own code is a bug to fix, not to suppress.
+# LeakSanitizer suppressions for running Spanly itself under AddressSanitizer (see docs/checks.md,
+# "Leak checks while using the app"). Only allocations inside system libraries that never free
+# their one-time setup belong here: a leak whose stack reaches Spanly's own code is a bug to fix,
+# not to suppress.
 
 # fontconfig's configuration, parsed once when GTK first lays out text.
 leak:libfontconfig.so
