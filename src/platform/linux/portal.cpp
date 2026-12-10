@@ -83,9 +83,12 @@ class Request {
   GVariant* results_ = nullptr;
 };
 
+/// Unique among this connection's requests (their paths have its bus name).
 std::string NewToken() {
-  static int n = 0;
-  return "spanly" + std::to_string(getpid()) + "_" + std::to_string(++n);
+  gchar* guid = g_dbus_generate_guid();
+  std::string token = std::string("spanly_") + guid;
+  g_free(guid);
+  return token;
 }
 
 /// Call a portal method that answers through a Request; returns its results

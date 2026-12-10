@@ -19,8 +19,9 @@ bool GtkReady();
 std::string FindProgram(const char* name);
 /// A GStreamer element of this name is installed.
 bool HasElement(const char* name);
-/// The user's session bus (shared, never freed), or null outside a desktop
-/// session.
+/// A new reference to the user's session bus, which the caller unrefs (GLib
+/// shares one connection while any reference is held), or null outside a
+/// desktop session. Keep it for as long as what is registered on it.
 GDBusConnection* SessionBus();
 
 }  // namespace spanly::platform::desktop

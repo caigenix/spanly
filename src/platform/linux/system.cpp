@@ -31,11 +31,8 @@ namespace fs = std::filesystem;
 
 namespace desktop {
 
-namespace {
-bool g_gtk = false;
-}  // namespace
-
-bool GtkReady() { return g_gtk; }
+/// GTK keeps its display: open once gtk_init_check (RunApp) has found one.
+bool GtkReady() { return gdk_display_get_default() != nullptr; }
 
 std::string FindProgram(const char* name) {
   gchar* path = g_find_program_in_path(name);
@@ -52,9 +49,7 @@ bool HasElement(const char* name) {
 }
 
 GDBusConnection* SessionBus() {
-  static GDBusConnection* bus =
-      g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, nullptr);
-  return bus;
+  return g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, nullptr);
 }
 
 }  // namespace desktop
@@ -68,8 +63,12 @@ bool Supports(Feature f) {
              !desktop::FindProgram("pw-loopback").empty();
     case Feature::kTabletWindow:
       return desktop::GtkReady() && desktop::HasElement("gtksink");
-    case Feature::kTray:
-      return desktop::SessionBus() != nullptr;
+    case Feature::kTray: {
+      GDBusConnection* bus = desktop::SessionBus();
+      if (!bus) return false;
+      g_object_unref(bus);
+      return true;
+    }
     case Feature::kAppSound:
     case Feature::kTextSize:
     case Feature::kEncoderChoice:
@@ -85,7 +84,12 @@ void SetCpuEncoding(bool) {}
 
 namespace {
 
-GMainLoop* g_loop = nullptr;
+/// RunApp's loop, which Quit ends: the one thing Quit needs to find, made by
+/// the first call (RunApp's) and kept until the process ends.
+GMainLoop* MainLoop() {
+  static GMainLoop* const kLoop = g_main_loop_new(nullptr, FALSE);
+  return kLoop;
+}
 
 gboolean RunFunction(gpointer p) {
   std::unique_ptr<std::function<void()>> fn(
@@ -103,21 +107,20 @@ std::string Xdg(const char* var, const char* fallback) {
 int RunApp(const std::function<void()>& start) {
   // Without a display (e.g. over ssh) Spanly still streams; it just can't show
   // dialogs or windows.
-  desktop::g_gtk = gtk_init_check(nullptr, nullptr);
-  if (desktop::g_gtk) {
+  if (gtk_init_check(nullptr, nullptr)) {
     g_set_application_name("Spanly");
     gtk_window_set_default_icon_name("spanly");
   } else {
     Log("no display: running without dialogs or the device window");
   }
-  g_loop = g_main_loop_new(nullptr, FALSE);
+  GMainLoop* loop = MainLoop();
   RunOnMain(start);
-  g_main_loop_run(g_loop);
+  g_main_loop_run(loop);
   return 0;
 }
 
 void Quit() {
-  RunOnMain([] { g_main_loop_quit(g_loop); });
+  RunOnMain([] { g_main_loop_quit(MainLoop()); });
 }
 
 void RunOnMain(std::function<void()> fn) {
@@ -189,24 +192,49 @@ void OpenFile(const std::string& path) {
 
 namespace {
 
-SystemEvents g_events;  // main thread
+/// What the system's signals report to (main thread). Each subscription and
+/// signal source keeps a reference, so it lasts as long as they are watched:
+/// the app's whole run.
+struct Watched {
+  SystemEvents events;
+  bool quitting = false;  // a second signal doesn't wait
+};
+using SharedWatched = std::shared_ptr<Watched>;
+
+gpointer Keep(const SharedWatched& watched) {
+  return new SharedWatched(watched);
+}
+void Drop(gpointer kept) { delete static_cast<SharedWatched*>(kept); }
+Watched& Of(gpointer kept) { return **static_cast<SharedWatched*>(kept); }
 
 /// The screensaver turns on when the screens blank or lock (GNOME, KDE Plasma
 /// and others).
 void OnScreenSaver(GDBusConnection*, const gchar*, const gchar*, const gchar*,
-                   const gchar*, GVariant* p, gpointer) {
+                   const gchar*, GVariant* p, gpointer kept) {
   gboolean active = FALSE;
   g_variant_get(p, "(b)", &active);
-  if (g_events.display_power) g_events.display_power(!active);
+  if (const auto& power = Of(kept).events.display_power) power(!active);
 }
 
 /// logind: the computer is about to suspend (true), or has just woken up
 /// (false).
 void OnSleep(GDBusConnection*, const gchar*, const gchar*, const gchar*,
-             const gchar*, GVariant* p, gpointer) {
+             const gchar*, GVariant* p, gpointer kept) {
   gboolean sleeping = FALSE;
   g_variant_get(p, "(b)", &sleeping);
-  if (g_events.display_power) g_events.display_power(!sleeping);
+  if (const auto& power = Of(kept).events.display_power) power(!sleeping);
+}
+
+/// Ctrl-C, logging out (SIGTERM) and closing the terminal (SIGHUP) quit like
+/// the menu does, so the speakers get unmuted and the virtual monitor goes
+/// away. A second signal doesn't wait.
+gboolean OnQuitSignal(gpointer kept) {
+  Watched& watched = Of(kept);
+  if (watched.quitting) _exit(1);
+  watched.quitting = true;
+  if (watched.events.will_quit) watched.events.will_quit();
+  Quit();
+  return G_SOURCE_CONTINUE;
 }
 
 }  // namespace
@@ -214,14 +242,17 @@ void OnSleep(GDBusConnection*, const gchar*, const gchar*, const gchar*,
 // Displays being added or rearranged aren't watched: on Wayland only the
 // compositor knows, and each stream follows its own monitor through the desktop
 // portal anyway.
+// The bus connections stay referenced: the subscriptions are theirs, for as
+// long as the app runs.
 void WatchSystem(SystemEvents events) {
-  g_events = std::move(events);
+  auto watched = std::make_shared<Watched>();
+  watched->events = std::move(events);
   if (GDBusConnection* bus = desktop::SessionBus()) {
     for (const char* iface :
          {"org.gnome.ScreenSaver", "org.freedesktop.ScreenSaver"}) {
       g_dbus_connection_signal_subscribe(
           bus, nullptr, iface, "ActiveChanged", nullptr, nullptr,
-          G_DBUS_SIGNAL_FLAGS_NONE, OnScreenSaver, nullptr, nullptr);
+          G_DBUS_SIGNAL_FLAGS_NONE, OnScreenSaver, Keep(watched), Drop);
     }
   }
   if (GDBusConnection* system =
@@ -229,23 +260,11 @@ void WatchSystem(SystemEvents events) {
     g_dbus_connection_signal_subscribe(
         system, "org.freedesktop.login1", "org.freedesktop.login1.Manager",
         "PrepareForSleep", "/org/freedesktop/login1", nullptr,
-        G_DBUS_SIGNAL_FLAGS_NONE, OnSleep, nullptr, nullptr);
+        G_DBUS_SIGNAL_FLAGS_NONE, OnSleep, Keep(watched), Drop);
   }
-  // Ctrl-C, logging out (SIGTERM) and closing the terminal (SIGHUP) quit like
-  // the menu does, so the speakers get unmuted and the virtual monitor goes
-  // away. A second signal doesn't wait.
   for (int sig : {SIGINT, SIGTERM, SIGHUP}) {
-    g_unix_signal_add(
-        sig,
-        [](gpointer) -> gboolean {
-          static bool quitting = false;
-          if (quitting) _exit(1);
-          quitting = true;
-          if (g_events.will_quit) g_events.will_quit();
-          Quit();
-          return G_SOURCE_CONTINUE;
-        },
-        nullptr);
+    g_unix_signal_add_full(G_PRIORITY_DEFAULT, sig, OnQuitSignal, Keep(watched),
+                           Drop);
   }
 }
 
@@ -330,7 +349,22 @@ constexpr const char* kInterfaceXml =
     "<method name='OpenUrl'><arg type='s' name='url' direction='in'/></method>"
     "</interface></node>";
 
-std::function<void(const std::string&)> g_open_url;  // main thread
+using UrlHandler = std::function<void(const std::string&)>;
+
+/// OpenUrl, from a later copy; `handler` is OnOpenUrl's (main thread).
+/// GDBus's method-call signature.
+// cppcheck-suppress-begin constParameterCallback
+void OpenUrlCall(GDBusConnection*, const gchar*, const gchar*, const gchar*,
+                 const gchar*, GVariant* params,
+                 GDBusMethodInvocation* invocation, gpointer handler) {
+  // cppcheck-suppress-end constParameterCallback
+  const gchar* url = nullptr;
+  g_variant_get(params, "(&s)", &url);
+  std::string u = url ? url : "";
+  g_dbus_method_invocation_return_value(invocation, nullptr);
+  const auto& open = *static_cast<const UrlHandler*>(handler);
+  if (open && !u.empty()) open(u);
+}
 
 }  // namespace
 
@@ -345,11 +379,16 @@ bool HandOffToRunningApp(const std::string& url) {
       "org.freedesktop.DBus", "RequestName",
       g_variant_new("(su)", kBusName, 4U /* do not queue */),
       G_VARIANT_TYPE("(u)"), G_DBUS_CALL_FLAGS_NONE, -1, nullptr, nullptr);
-  if (!reply) return false;
+  if (!reply) {
+    g_object_unref(bus);
+    return false;
+  }
   guint32 result = 0;
   g_variant_get(reply, "(u)", &result);
   g_variant_unref(reply);
-  if (result != 3) return false;  // 1 or 4: ours now; 3: another copy has it
+  // 1 or 4: ours now, for as long as this connection lasts: `bus` stays
+  // referenced until the process ends. 3: another copy has it.
+  if (result != 3) return false;
   GError* error = nullptr;
   GVariant* done = g_dbus_connection_call_sync(
       bus, kBusName, kObjectPath, kBusName, "OpenUrl",
@@ -357,31 +396,26 @@ bool HandOffToRunningApp(const std::string& url) {
       nullptr, &error);
   if (done) g_variant_unref(done);
   if (error) g_error_free(error);
+  g_object_unref(bus);
   Log("Spanly is already running{}", url.empty() ? "" : "; passed it " + url);
   return true;
 }
 
+/// The object keeps `handler` (GLib frees it with the object), and `bus` stays
+/// referenced for the object, as long as the app runs.
 void OnOpenUrl(std::function<void(const std::string&)> handler) {
-  g_open_url = std::move(handler);
   GDBusConnection* bus = desktop::SessionBus();
   if (!bus) return;
-  static GDBusInterfaceVTable vtable = [] {
-    GDBusInterfaceVTable v{};
-    v.method_call = [](GDBusConnection*, const gchar*, const gchar*,
-                       const gchar*, const gchar*, GVariant* params,
-                       GDBusMethodInvocation* invocation, gpointer) {
-      const gchar* url = nullptr;
-      g_variant_get(params, "(&s)", &url);
-      std::string u = url ? url : "";
-      g_dbus_method_invocation_return_value(invocation, nullptr);
-      if (g_open_url && !u.empty()) g_open_url(u);
-    };
-    return v;
-  }();
   GDBusNodeInfo* info = g_dbus_node_info_new_for_xml(kInterfaceXml, nullptr);
-  if (!info) return;
-  g_dbus_connection_register_object(bus, kObjectPath, info->interfaces[0],
-                                    &vtable, nullptr, nullptr, nullptr);
+  if (!info) {
+    g_object_unref(bus);
+    return;
+  }
+  static const GDBusInterfaceVTable kVtable{OpenUrlCall, nullptr, nullptr, {}};
+  g_dbus_connection_register_object(
+      bus, kObjectPath, info->interfaces[0], &kVtable,
+      new UrlHandler(std::move(handler)),
+      [](gpointer kept) { delete static_cast<UrlHandler*>(kept); }, nullptr);
   g_dbus_node_info_unref(info);
 }
 

@@ -108,6 +108,10 @@ class SniTray : public Tray {
     Rebuild();
   }
 
+  // Owns its bus reference and registrations.
+  SniTray(const SniTray&) = delete;
+  SniTray& operator=(const SniTray&) = delete;
+
   ~SniTray() override {
     if (!bus_) return;
     g_bus_unwatch_name(watch_id_);
@@ -116,6 +120,7 @@ class SniTray : public Tray {
     g_dbus_connection_unregister_object(bus_, menu_id_);
     g_dbus_node_info_unref(item_);
     g_dbus_node_info_unref(menu_);
+    g_object_unref(bus_);
   }
 
   /// Called every couple of seconds: also refreshes the menu, which the host
@@ -408,7 +413,7 @@ class SniTray : public Tray {
   }
 
   std::function<std::vector<MenuItem>()> build_;
-  GDBusConnection* bus_ = nullptr;
+  GDBusConnection* bus_ = nullptr;  // a reference of its own
   GDBusNodeInfo* item_ = nullptr;
   GDBusNodeInfo* menu_ = nullptr;
   guint item_id_ = 0, menu_id_ = 0, own_id_ = 0, watch_id_ = 0;
