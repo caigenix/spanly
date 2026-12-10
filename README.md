@@ -299,6 +299,7 @@ cmake --workflow linux-fuzz           # libFuzzer on the parsers (fuzz/), 30 s e
                                       # needs Homebrew llvm
 cmake --workflow linux-bench          # the benchmarks (bench/), then measure:
 out/build/linux-bench/spanly_benchmarks   # bytes per second for framing, encryption, parsing
+                                      # (each commit on main: caigenix.github.io/spanly/benchmarks)
 scripts/install-linux.sh              # after linux-release: install for this user and start
 python3 scripts/make-icons.py         # regenerate the icon from assets/icon-source.jpeg
 ```
@@ -329,12 +330,13 @@ picks some). CI builds and tests on all three systems, runs the tests under Addr
 ThreadSanitizer and Valgrind, and fuzzes everything that reads bytes from another device (`fuzz/`)
 for a few minutes, keeping the corpus between runs. Compiler warnings are errors.
 
-CI also runs the benchmarks. Each commit on `main` adds its results to the charts at
-<https://caigenix.github.io/spanly/benchmarks/> (kept in the `gh-pages` branch, which the first
-run creates; GitHub Pages has to be turned on once, under Settings › Pages › Deploy from a branch
-› `gh-pages`). A pull request's job summary compares it with the latest results from `main`, and
-a commit that makes a benchmark twice as slow gets a comment. The runners vary from run to run,
-so read the charts as trends.
+CI also runs the benchmarks: **<https://caigenix.github.io/spanly/benchmarks/>** charts every
+benchmark across the commits on `main`, each point the median of five runs on CI's Linux x86-64
+runner. GitHub Pages serves the charts from the `gh-pages` branch (`benchmarks/data.js` holds every
+result; a fork turns Pages on once, under Settings › Pages › Deploy from a branch › `gh-pages`). A
+pull request's job summary compares it with the latest results from `main`, and a commit that makes
+a benchmark twice as slow gets a comment. The runners vary from run to run, so read the charts as
+trends.
 
 ### Translations
 
