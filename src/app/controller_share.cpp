@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "app/controller.hpp"
+#include "app/i18n.hpp"
 #include "core/log.hpp"
 
 namespace spanly {
@@ -118,7 +119,16 @@ void Controller::WireShare(const std::shared_ptr<Link>& l) {
     if (!shown()) return;
     platform::RunOnMain([this, state, control] {
       if (!window_) return;
-      if (state == 1) return window_->SetControlAvailable(control);
+      // The tablet asks about control right after its screen-capture consent
+      // (Google Play wants its disclosure before Accessibility settings), and
+      // again each time its screen is shown while control is off.
+      if (state == 1) {
+        return window_->SetControlHint(
+            control ? std::string()
+                    : Tr("View only: to control it from here, tap Agree when "
+                         "the device asks, then turn on “Spanly: remote "
+                         "control”"));
+      }
       if (state == 2) Log("the device declined to share its screen");
       HideTabletScreen();
     });

@@ -256,7 +256,8 @@ The computer sends **SHARE_START**. The tablet asks the user (Android's screen-c
 screen) and answers with **SHARE_STATUS**. It then sends **SHARE_SIZE**, **SHARE_CONFIG** and
 **SHARE_FRAME**s from its hardware encoder. Mouse and keyboard input in the computer's window goes back
 as **REMOTE_*** messages. The tablet performs them through its accessibility service, which the
-user turns on once.
+user turns on once: while it is off, the tablet explains what it does and asks right after the
+screen-capture consent, and only on Agree opens Accessibility settings (Google Play's disclosure).
 
 ## Video over UDP (Wi-Fi)
 

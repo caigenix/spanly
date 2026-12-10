@@ -39,10 +39,6 @@ constexpr std::pair<guint, uint16_t> kKeys[] = {
 constexpr double kWheelStep = 40;
 constexpr double kTouchpadStep = 4;  // touchpads report finer steps
 
-constexpr const char* kControlHint =
-    "To control it from here, turn on “Spanly: control from computer” in the "
-    "device's Settings › Accessibility";
-
 class GtkVideoWindow : public VideoWindow {
  public:
   static std::unique_ptr<VideoWindow> Make(const std::string& title,
@@ -89,9 +85,9 @@ class GtkVideoWindow : public VideoWindow {
     if (input_.closed) input_.closed();
   }
 
-  void SetControlAvailable(bool available) override {
+  void SetControlHint(const std::string& hint) override {
     gtk_header_bar_set_subtitle(GTK_HEADER_BAR(header_),
-                                available ? nullptr : kControlHint);
+                                hint.empty() ? nullptr : hint.c_str());
   }
 
   /// New stream geometry: shape the window like the tablet's screen.

@@ -24,6 +24,7 @@ constexpr Translation kEntries[] = {
     {"Code: {} {}\n\nCheck that “{}” shows the same code, then choose Pair here and on the device.", "Code: {} {}\n\nPrüfen Sie, ob „{}“ denselben Code anzeigt, und wählen Sie dann hier und auf dem Gerät „Koppeln“."},
     {"Pair", "Koppeln"},
     {"Cancel", "Abbrechen"},
+    {"View only: to control it from here, tap Agree when the device asks, then turn on “Spanly: remote control”", "Nur ansehen: Um es von hier aus zu steuern, tippen Sie auf dem Gerät auf „Zustimmen“, wenn es fragt, und aktivieren Sie dann „Spanly: Fernsteuerung“"},
     {"Your Device", "Ihr Gerät"},
     {"Spanly will switch it into USB accessory mode and show a second screen on it. Install the Spanly app on the device first; it asks there too. Both then remember each other, and the device can also connect over Wi-Fi. You can change the device later from the menu.", "Spanly schaltet das Gerät in den USB-Zubehörmodus und zeigt darauf einen zweiten Bildschirm an. Installieren Sie zuerst die Spanly-App auf dem Gerät; dort wird ebenfalls nachgefragt. Beide merken sich danach gegenseitig, und das Gerät kann sich auch über Wi-Fi verbinden. Sie können das Gerät später im Menü wechseln."},
     {"Not Now", "Nicht jetzt"},
