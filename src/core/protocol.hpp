@@ -15,6 +15,8 @@
 #include <string>
 #include <vector>
 
+#include "core/buffer.hpp"
+
 namespace spanly {
 
 using Bytes = std::vector<uint8_t>;
@@ -89,10 +91,18 @@ constexpr size_t kHeader = 6;
 constexpr size_t kMaxRecord = 20u << 20;  // largest encrypted Wi-Fi record
 
 void PutU32(Bytes& out, uint32_t v);
+/// Big-endian, into out[0, 4).
+void PutU32(uint8_t* out, uint32_t v);
 uint32_t U32At(ByteView p, size_t i);
 float F32At(ByteView p, size_t i);
 
 Bytes Encode(Msg type, ByteView payload = {});
+/// Appends one message to `out`, its payload `head` followed by `body`: a
+/// header goes in front of a frame without first copying the two together.
+void EncodeTo(Buffer& out, Msg type, ByteView head = {}, ByteView body = {});
+/// Bytes [off, off + n) of `head` followed by `body`, copied to `out`.
+void CopyJoined(ByteView head, ByteView body, size_t off, size_t n,
+                uint8_t* out);
 
 /// Header sanity for messages the host receives.
 bool Plausible(uint8_t type, size_t length);

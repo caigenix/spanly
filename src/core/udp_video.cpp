@@ -6,7 +6,6 @@
 #include <algorithm>
 #include <cstring>
 #include <utility>
-#include <vector>
 
 #include "core/log.hpp"
 
@@ -75,36 +74,37 @@ void UdpEndpoint::ReceiveLoop() {
   }
 }
 
-std::vector<Bytes> UdpPacketizer::Packetize(uint8_t type, uint32_t id,
-                                            ByteView payload) {
-  size_t count =
-      std::max<size_t>(1, (payload.size() + kUdpChunk - 1) / kUdpChunk);
-  std::vector<Bytes> out;
-  out.reserve(count);
-  for (size_t i = 0; i < count; ++i) {
-    size_t off = i * kUdpChunk, len = std::min(kUdpChunk, payload.size() - off);
-    Bytes plain;
-    plain.reserve(9 + len);
-    plain.push_back(type);
-    PutU32(plain, id);
-    plain.push_back(static_cast<uint8_t>(i >> 8U));
-    plain.push_back(static_cast<uint8_t>(i));
-    plain.push_back(static_cast<uint8_t>(count >> 8U));
-    plain.push_back(static_cast<uint8_t>(count));
-    plain.insert(plain.end(), payload.begin() + static_cast<ptrdiff_t>(off),
-                 payload.begin() + static_cast<ptrdiff_t>(off + len));
-    uint64_t seq = seq_++;
-    Bytes datagram;
-    datagram.reserve(8 + plain.size() + crypto::kTagSize);
-    for (int b = 7; b >= 0; --b) {
-      datagram.push_back(
-          static_cast<uint8_t>(seq >> (8U * static_cast<unsigned>(b))));
-    }
-    Bytes sealed = crypto::Seal(plain, key_, seq);
-    datagram.insert(datagram.end(), sealed.begin(), sealed.end());
-    out.push_back(std::move(datagram));
+void UdpPacketizer::Start(uint8_t type, uint32_t id, ByteView head,
+                          ByteView body) {
+  type_ = type;
+  id_ = id;
+  head_ = head;
+  body_ = body;
+  index_ = 0;
+  count_ = std::max<size_t>(
+      1, (head.size() + body.size() + kUdpChunk - 1) / kUdpChunk);
+}
+
+ByteView UdpPacketizer::Next() {
+  if (index_ >= count_) return {};
+  size_t size = head_.size() + body_.size();
+  size_t off = index_ * kUdpChunk, len = std::min(kUdpChunk, size - off);
+  uint64_t seq = seq_++;
+  uint8_t* d = datagram_.data();
+  for (unsigned b = 0; b < 8; ++b) {
+    d[b] = static_cast<uint8_t>(seq >> (56U - 8U * b));
   }
-  return out;
+  uint8_t* plain = d + 8;
+  plain[0] = type_;
+  PutU32(plain + 1, id_);
+  plain[5] = static_cast<uint8_t>(index_ >> 8U);
+  plain[6] = static_cast<uint8_t>(index_);
+  plain[7] = static_cast<uint8_t>(count_ >> 8U);
+  plain[8] = static_cast<uint8_t>(count_);
+  CopyJoined(head_, body_, off, len, plain + 9);
+  aead_.Seal(plain, 9 + len, plain, seq);
+  ++index_;
+  return {d, 8 + 9 + len + crypto::kTagSize};
 }
 
 }  // namespace spanly

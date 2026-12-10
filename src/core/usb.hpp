@@ -15,8 +15,6 @@
 
 #include <atomic>
 #include <chrono>
-#include <condition_variable>
-#include <deque>
 #include <map>
 #include <memory>
 #include <set>
@@ -26,6 +24,7 @@
 #include <vector>
 
 #include "core/link.hpp"
+#include "core/send_queue.hpp"
 
 struct libusb_context;
 struct libusb_device;
@@ -72,7 +71,7 @@ class UsbLink : public Link {
   void Disconnect();
 
  protected:
-  void Transmit(Msg type, ByteView payload) override;
+  SendCost Transmit(Msg type, ByteView head, ByteView body) override;
   void HandleMessage(const Message& m) override;
 
  private:
@@ -89,7 +88,6 @@ class UsbLink : public Link {
   void WriteLoop(libusb_device_handle* h, uint8_t ep, size_t packet);
   void HeartbeatLoop(libusb_device_handle* h);
   void Close(libusb_device_handle* h, const std::string& reason);
-  void Queue(Msg type, ByteView payload);
 
   libusb_context* ctx_ = nullptr;
   std::function<std::string()> serial_;
@@ -102,10 +100,9 @@ class UsbLink : public Link {
   // Scanner thread only.
   std::map<std::string, std::chrono::steady_clock::time_point> last_switch_;
 
+  // The open session's; reopened for each.
+  SendQueue queue_;
   mutable std::mutex m_;
-  std::condition_variable wake_;
-  std::deque<Bytes> queue_;
-  size_t pending_ = 0;
   libusb_device_handle* handle_ = nullptr;
   bool hello_seen_ = false;
   std::optional<UsbTablet> open_;

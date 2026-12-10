@@ -11,8 +11,6 @@
 // messages and a writer thread sends queued ones, so callers never block.
 
 #include <atomic>
-#include <condition_variable>
-#include <deque>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -20,6 +18,7 @@
 #include "core/flow.hpp"
 #include "core/link.hpp"
 #include "core/net.hpp"
+#include "core/send_queue.hpp"
 
 namespace spanly {
 
@@ -46,7 +45,7 @@ class PlainLink : public Link {
   std::function<void()> on_closed;
 
  protected:
-  void Transmit(Msg type, ByteView payload) override;
+  SendCost Transmit(Msg type, ByteView head, ByteView body) override;
   void HandleMessage(const Message& m) override;
 
  private:
@@ -55,9 +54,8 @@ class PlainLink : public Link {
 
   net::Socket socket_;
   const std::string serial_;
+  SendQueue queue_;
   mutable std::mutex m_;
-  std::condition_variable wake_;
-  std::deque<Bytes> queue_;
   bool hello_seen_ = false;
   bool closed_ = false;
   std::atomic<Clock::rep> last_receive_{

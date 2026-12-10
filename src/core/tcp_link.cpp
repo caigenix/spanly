@@ -3,6 +3,7 @@
 
 #include "core/tcp_link.hpp"
 
+#include <array>
 #include <cstring>
 #include <map>
 #include <memory>
@@ -67,21 +68,26 @@ bool TcpLink::Connected() const {
   return hello_seen_ && !closed_;
 }
 
-void TcpLink::Transmit(Msg type, ByteView payload) {
+SendCost TcpLink::Transmit(Msg type, ByteView head, ByteView body) {
   {
     std::scoped_lock l(m_);
-    if (!established_ || closed_) return;
+    if (!established_ || closed_) return {};
   }
-  if ((type == Msg::kFrame || type == Msg::kConfig) && SendUdp(type, payload))
-    return;
-  Queue(Encode(type, payload));
+  if (type == Msg::kFrame || type == Msg::kConfig) {
+    if (auto cost = SendUdp(type, head, body)) return *cost;
+  }
+  queue_.Push(type, head, body);
+  return {};
 }
 
 void TcpLink::OfferUdp() {
   auto& endpoint = UdpEndpoint::Shared();
   if (!endpoint.Available()) return;
   udp_token_ = crypto::Random(kUdpTokenSize);
-  packetizer_ = std::make_unique<UdpPacketizer>(udp_key_);
+  {
+    std::scoped_lock l(udp_m_);
+    packetizer_ = std::make_unique<UdpPacketizer>(udp_key_);
+  }
   std::weak_ptr<TcpLink> weak =
       std::static_pointer_cast<TcpLink>(shared_from_this());
   endpoint.Expect(udp_token_, [weak](const net::Address& from) {
@@ -94,36 +100,46 @@ void TcpLink::OfferUdp() {
       self->udp_peer_ = from;  // also follows the tablet if its address changes
     }
     if (!first) return;
-    self->Queue(Encode(Msg::kUdpReady));
+    self->queue_.Push(Msg::kUdpReady);
     Log("Wi-Fi video over UDP");
   });
   Bytes offer = udp_token_;
   offer.push_back(static_cast<uint8_t>(kUdpVideoPort >> 8U));
   offer.push_back(static_cast<uint8_t>(kUdpVideoPort & 0xFFU));
-  Queue(Encode(Msg::kUdpOffer, offer));
+  queue_.Push(Msg::kUdpOffer, offer);
 }
 
-/// Encoder thread. False if the tablet isn't on UDP (send over TCP instead).
-bool TcpLink::SendUdp(Msg type, ByteView payload) {
+/// Encoder thread.
+std::optional<SendCost> TcpLink::SendUdp(Msg type, ByteView head,
+                                         ByteView body) {
   std::optional<net::Address> peer;
   {
     std::scoped_lock l(m_);
     peer = udp_peer_;
   }
-  if (!peer || !packetizer_) return false;
-  uint32_t id = type == Msg::kFrame && payload.size() >= 5 ? U32At(payload, 1)
-                                                           : ++config_id_;
-  for (const Bytes& d :
-       packetizer_->Packetize(static_cast<uint8_t>(type), id, payload)) {
-    UdpEndpoint::Shared().Send(*peer, d);
+  if (!peer) return std::nullopt;
+  std::scoped_lock l(udp_m_);
+  if (!packetizer_) return std::nullopt;
+  // A frame's ID: payload bytes 1-4, after its flags.
+  uint32_t id = 0;
+  if (type == Msg::kFrame && head.size() + body.size() >= 5) {
+    std::array<uint8_t, 5> start{};
+    CopyJoined(head, body, 0, start.size(), start.data());
+    id = U32At(start, 1);
+  } else {
+    id = ++config_id_;
   }
-  return true;
-}
-
-void TcpLink::Queue(Bytes message) {
-  std::scoped_lock l(m_);
-  queue_.push_back(std::move(message));
-  wake_.notify_one();
+  const UdpEndpoint& endpoint = UdpEndpoint::Shared();
+  SendCost cost;
+  packetizer_->Start(static_cast<uint8_t>(type), id, head, body);
+  for (ByteView d = packetizer_->Next(); !d.empty(); d = packetizer_->Next()) {
+    auto before = Clock::now();
+    bool sent = endpoint.Send(*peer, d);
+    cost.in_system += Clock::now() - before;
+    ++cost.datagrams;
+    if (!sent) ++cost.refused;
+  }
+  return cost;
 }
 
 void TcpLink::Close(const std::string& reason) {
@@ -133,9 +149,8 @@ void TcpLink::Close(const std::string& reason) {
     if (closed_) return;
     closed_ = true;
     was_up = hello_seen_;
-    queue_.clear();
-    wake_.notify_all();
   }
+  queue_.Close();      // wakes the writer
   socket_.Shutdown();  // wakes the reader
   if (!udp_token_.empty()) UdpEndpoint::Shared().Forget(udp_token_);
   if (on_closed) on_closed();
@@ -243,26 +258,27 @@ bool TcpLink::Handshake(Bytes& raw) {
   return net::SendAll(socket_, reply);
 }
 
+/// Everything queued goes out together, each message in its own record.
 void TcpLink::WriteLoop() {
+  Buffer batch, wire;
   while (true) {
-    Bytes next;
+    SendQueue::Taken taken = queue_.Take(batch, 500ms);
+    if (taken == SendQueue::Taken::kClosed) return;
     RecordSealer* sealer = nullptr;
     {
-      std::unique_lock l(m_);
+      std::scoped_lock l(m_);
+      if (closed_) return;
       // An idle screen sends nothing: heartbeat every 0.5 s so the tablet knows
       // we're here.
-      if (!wake_.wait_for(l, 500ms,
-                          [&] { return closed_ || !queue_.empty(); })) {
+      if (taken == SendQueue::Taken::kTimeout) {
         if (!established_) continue;
-        queue_.push_back(Encode(Msg::kNop));
+        EncodeTo(batch, Msg::kNop);
       }
-      if (closed_) return;
-      next = std::move(queue_.front());
-      queue_.pop_front();
       if (!sealer_) continue;  // nothing goes out before the handshake
       sealer = &*sealer_;
     }
-    Bytes wire = sealer->Seal(next);
+    wire.Clear();
+    sealer->SealMessages(wire, batch);
     if (!net::SendAll(socket_, wire)) return Close("write failed");
   }
 }

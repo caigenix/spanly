@@ -65,50 +65,31 @@ void UsbLink::ReadLoop(libusb_device_handle* h, uint8_t ep) {
   }
 }
 
-void UsbLink::Transmit(Msg type, ByteView payload) {
+SendCost UsbLink::Transmit(Msg type, ByteView head, ByteView body) {
   {
     std::scoped_lock l(m_);
-    if (!handle_ || !hello_seen_) return;
+    if (!handle_ || !hello_seen_) return {};
   }
-  Queue(type, payload);
+  queue_.Push(type, head, body);
+  return {};
 }
 
-void UsbLink::Queue(Msg type, ByteView payload) {
-  std::scoped_lock l(m_);
-  if (!handle_) return;
-  queue_.push_back(Encode(type, payload));
-  ++pending_;
-  wake_.notify_one();
-}
-
+/// Everything queued goes out in one transfer.
 void UsbLink::WriteLoop(libusb_device_handle* h, uint8_t ep, size_t packet) {
-  while (true) {
-    Bytes d;
-    {
-      std::unique_lock l(m_);
-      wake_.wait(l, [&] { return handle_ != h || !queue_.empty(); });
-      if (handle_ != h) return;
-      d = std::move(queue_.front());
-      queue_.pop_front();
-    }
+  Buffer batch;
+  while (queue_.Take(batch) == SendQueue::Taken::kBatch) {
     // A transfer that is an exact multiple of the packet size would need a
     // zero-length packet to complete on the tablet; pad with a NOP message
     // instead.
-    if (d.size() % packet == 0) {
-      Bytes nop = Encode(Msg::kNop);
-      d.insert(d.end(), nop.begin(), nop.end());
-    }
+    if (batch.size() % packet == 0) EncodeTo(batch, Msg::kNop);
     size_t off = 0;
     int r = 0;
-    while (off < d.size() && r == 0) {
+    while (off < batch.size() && r == 0) {
       int sent = 0;
-      r = libusb_bulk_transfer(h, ep, d.data() + off,
-                               static_cast<int>(d.size() - off), &sent, 1000);
+      r = libusb_bulk_transfer(h, ep, batch.data() + off,
+                               static_cast<int>(batch.size() - off), &sent,
+                               1000);
       off += static_cast<size_t>(sent);
-    }
-    {
-      std::scoped_lock l(m_);
-      if (pending_ > 0) --pending_;
     }
     if (r != 0) {
       return Close(h, r == LIBUSB_ERROR_TIMEOUT ? "app stopped reading"
@@ -128,10 +109,10 @@ void UsbLink::HeartbeatLoop(libusb_device_handle* h) {
     {
       std::scoped_lock l(m_);
       if (handle_ != h) return;
-      if (pending_ > 0) continue;
       hello = hello_seen_;
     }
-    Queue(hello ? Msg::kNop : Msg::kHelloRequest, {});
+    if (!queue_.Idle()) continue;  // the writer is busy anyway
+    queue_.Push(hello ? Msg::kNop : Msg::kHelloRequest);
   }
 }
 
@@ -153,10 +134,8 @@ void UsbLink::Close(libusb_device_handle* h, const std::string& reason) {
     if (was_connected && open_) silent_opens_.erase(open_->serial);
     handle_ = nullptr;
     hello_seen_ = false;
-    queue_.clear();
-    pending_ = 0;
-    wake_.notify_all();
   }
+  queue_.Close();  // wakes the writer
   // Before HELLO this just means the app isn't running yet; retry quietly (and
   // count it).
   if (!was_connected) {

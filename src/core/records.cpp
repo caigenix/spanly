@@ -3,15 +3,31 @@
 
 #include "core/records.hpp"
 
+#include <algorithm>
+
 namespace spanly {
 
+void RecordSealer::SealTo(Buffer& out, ByteView plain) {
+  size_t sealed = plain.size() + crypto::kTagSize;
+  uint8_t* p = out.Extend(4 + sealed);
+  PutU32(p, static_cast<uint32_t>(sealed));
+  aead_.Seal(plain.data(), plain.size(), p + 4, counter_++);
+}
+
+void RecordSealer::SealMessages(Buffer& out, ByteView messages) {
+  for (size_t off = 0; messages.size() - off >= kHeader;) {
+    size_t n = std::min<size_t>(kHeader + U32At(messages, off + 2),
+                                messages.size() - off);
+    SealTo(out, messages.subspan(off, n));
+    off += n;
+  }
+}
+
 Bytes RecordSealer::Seal(ByteView plain) {
-  Bytes sealed = crypto::Seal(plain, key_, counter_++);
-  Bytes record;
-  record.reserve(4 + sealed.size());
-  PutU32(record, static_cast<uint32_t>(sealed.size()));
-  record.insert(record.end(), sealed.begin(), sealed.end());
-  return record;
+  Buffer record;
+  SealTo(record, plain);
+  ByteView sealed = record;
+  return {sealed.begin(), sealed.end()};
 }
 
 bool RecordOpener::Open(Bytes& raw, Reader& out) {

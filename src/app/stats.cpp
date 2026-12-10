@@ -4,6 +4,7 @@
 #include "app/stats.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cstdlib>
 #include <cstring>
 #include <format>
@@ -11,10 +12,16 @@
 
 namespace spanly {
 
-void Stats::CountFrame(size_t bytes) {
+void Stats::CountFrame(size_t bytes, std::chrono::nanoseconds send,
+                       const SendCost& cost) {
   std::scoped_lock l(m_);
   ++frames_;
   bytes_ += bytes;
+  send_ += send;
+  max_send_ = std::max(max_send_, send);
+  in_system_ += cost.in_system;
+  datagrams_ += cost.datagrams;
+  refused_ += cost.refused;
 }
 
 void Stats::Drop() {
@@ -50,12 +57,28 @@ std::optional<std::string> Stats::Report(double seconds) {
         static_cast<double>(frames_) / seconds,
         acks_ ? latency_ms_ / static_cast<double>(acks_) : 0.0, max_latency_ms_,
         static_cast<double>(bytes_) * 8 / seconds / 1e6, dropped_);
+    // What sending took the encoder's thread (over UDP, the datagrams go out
+    // right there: so much of it was in the system's send calls).
+    auto us = [](std::chrono::nanoseconds t) {
+      return std::chrono::duration<double, std::micro>(t).count();
+    };
+    auto per_frame = static_cast<double>(frames_);
+    *line += std::format(", sending avg {:.0f} µs / max {:.0f} µs",
+                         us(send_) / per_frame, us(max_send_));
+    if (datagrams_ > 0) {
+      *line += std::format(
+          " ({:.0f} µs in sendto for {:.0f} datagrams a frame, {} refused)",
+          us(in_system_) / per_frame,
+          static_cast<double>(datagrams_) / per_frame, refused_);
+    }
     if (audio_peak_ > 0) *line += std::format(", audio peak {}", audio_peak_);
   } else if (audio_peak_ > 0) {
     line = std::format("audio peak {}", audio_peak_);
   }
   frames_ = bytes_ = dropped_ = acks_ = 0;
   latency_ms_ = max_latency_ms_ = 0;
+  send_ = max_send_ = in_system_ = {};
+  datagrams_ = refused_ = 0;
   audio_peak_ = 0;
   return line;
 }

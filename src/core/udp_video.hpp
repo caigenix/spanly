@@ -20,7 +20,6 @@
 #include <mutex>
 #include <optional>
 #include <thread>
-#include <vector>
 
 #include "core/crypto.hpp"
 #include "core/net.hpp"
@@ -61,15 +60,28 @@ class UdpEndpoint {
   std::thread thread_;
 };
 
-/// Splits a message into encrypted datagrams for one tablet.
+/// Splits a message into encrypted datagrams for one tablet, one at a time in
+/// the same memory. One thread at a time.
 class UdpPacketizer {
  public:
-  explicit UdpPacketizer(const crypto::Key& key) : key_(key) {}
-  std::vector<Bytes> Packetize(uint8_t type, uint32_t id, ByteView payload);
+  /// seq + type, id, index and count + chunk + tag.
+  static constexpr size_t kMaxDatagram = 8 + 9 + kUdpChunk + crypto::kTagSize;
+
+  explicit UdpPacketizer(const crypto::Key& key) : aead_(key) {}
+  /// Starts on a message whose payload is `head` followed by `body` (both kept
+  /// until Next() comes back empty).
+  void Start(uint8_t type, uint32_t id, ByteView head, ByteView body = {});
+  /// Its next datagram, valid until the next call; empty after the last.
+  ByteView Next();
 
  private:
-  crypto::Key key_;
-  std::atomic<uint64_t> seq_{1};
+  crypto::Aead aead_;
+  uint64_t seq_ = 1;
+  uint8_t type_ = 0;
+  uint32_t id_ = 0;
+  ByteView head_, body_;
+  size_t index_ = 0, count_ = 0;
+  std::array<uint8_t, kMaxDatagram> datagram_{};
 };
 
 }  // namespace spanly

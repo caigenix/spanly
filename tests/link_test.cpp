@@ -9,13 +9,16 @@
 #include <algorithm>
 #include <chrono>
 #include <condition_variable>
+#include <initializer_list>
 #include <memory>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 
 #include "core/records.hpp"
+#include "core/send_queue.hpp"
 #include "core/tcp_link.hpp"
 
 namespace spanly {
@@ -122,6 +125,27 @@ std::optional<uint32_t> NextAck(const net::Socket& tablet,
   return std::nullopt;
 }
 
+/// The next `n` ACKs the host sends, in order (fewer if they stop coming).
+std::vector<uint32_t> NextAcks(const net::Socket& tablet, RecordOpener& opener,
+                               size_t n) {
+  Reader reader;
+  Bytes raw;
+  uint8_t buf[4096];
+  std::vector<uint32_t> ids;
+  for (auto deadline = Clock::now() + 5s; Clock::now() < deadline;) {
+    while (auto m = reader.Next()) {
+      if (m->type == static_cast<uint8_t>(Msg::kAck))
+        ids.push_back(U32At(m->payload, 0));
+    }
+    if (ids.size() >= n) break;
+    int64_t got = net::Receive(tablet, buf, sizeof buf);
+    if (got <= 0) break;
+    raw.insert(raw.end(), buf, buf + got);
+    if (!opener.Open(raw, reader)) break;
+  }
+  return ids;
+}
+
 Bytes Secret(uint8_t fill) {
   Bytes key(32, fill);  // not {32, fill}: that would be two bytes
   return key;
@@ -196,6 +220,28 @@ TEST(TcpLinkTest, WifiLinkEncryptsBothWays) {
   EXPECT_EQ(ev.acks.size(), 1U);
 }
 
+TEST(TcpLinkTest, WifiLinkSendsABurstInOrder) {
+  Events ev;
+  auto [link, tablet] = Connect(Secret(7), ev);
+  auto keys = Handshake(tablet, Secret(7));
+  ASSERT_TRUE(keys.has_value());
+  RecordSealer sealer(keys->send);
+  RecordOpener opener(keys->receive);
+  ASSERT_TRUE(net::SendAll(tablet, sealer.Seal(HelloPayload())));
+  ASSERT_TRUE(ev.Wait([&] { return ev.hello.has_value(); }));
+  // Queued faster than the writer sends: they go out together, each in a
+  // record of its own.
+  std::vector<uint32_t> sent;
+  for (uint32_t id = 0; id < 200; ++id) {
+    link->Send(Msg::kAck, ByteView(Ack(id)).subspan(kHeader));
+    sent.push_back(id);
+  }
+  EXPECT_EQ(NextAcks(tablet, opener, sent.size()), sent);
+
+  tablet.Close();  // the link's threads use `ev` until they see it close
+  ASSERT_TRUE(ev.Wait([&] { return ev.closed; }));
+}
+
 TEST(TcpLinkTest, WifiLinkRejectsAnotherPairing) {
   Events ev;
   auto [link, tablet] = Connect(Secret(7), ev);
@@ -250,6 +296,74 @@ TEST(RecordsTest, SealedRecordsSurviveAnySplit) {
     }
     EXPECT_EQ(ids, (std::vector<uint32_t>{0, 1, 2})) << "split every " << step;
   }
+}
+
+TEST(RecordSealerTest, SealsEachMessageOfABatchAsARecordOfItsOwn) {
+  crypto::Key key{};
+  key[0] = 2;
+  Buffer batch;
+  EncodeTo(batch, Msg::kAck, ByteView(Ack(1)).subspan(kHeader));
+  EncodeTo(batch, Msg::kNop);
+  EncodeTo(batch, Msg::kAck, ByteView(Ack(2)).subspan(kHeader));
+  Buffer wire;
+  RecordSealer(key).SealMessages(wire, batch);
+
+  RecordSealer one_by_one(key);
+  Bytes expected;
+  for (const Bytes& m : {Ack(1), Encode(Msg::kNop), Ack(2)}) {
+    Bytes r = one_by_one.Seal(m);
+    expected.insert(expected.end(), r.begin(), r.end());
+  }
+  ByteView sealed = wire;
+  EXPECT_EQ(Bytes(sealed.begin(), sealed.end()), expected);
+}
+
+Bytes Joined(std::initializer_list<Bytes> parts) {
+  Bytes out;
+  for (const Bytes& p : parts) out.insert(out.end(), p.begin(), p.end());
+  return out;
+}
+
+Bytes Copy(ByteView v) { return {v.begin(), v.end()}; }
+
+TEST(SendQueueTest, HandsTheWriterEverythingQueuedInOrder) {
+  using Taken = SendQueue::Taken;
+  using std::chrono_literals::operator""ms;
+  SendQueue q;
+  Buffer batch;
+  EXPECT_EQ(q.Take(batch, 1ms), Taken::kTimeout);
+  EXPECT_TRUE(batch.empty());
+  EXPECT_TRUE(q.Idle());
+
+  q.Push(Msg::kAck, ByteView(Ack(1)).subspan(kHeader));
+  q.Push(Msg::kAck, ByteView(Ack(2)).subspan(kHeader));
+  EXPECT_FALSE(q.Idle());
+  ASSERT_EQ(q.Take(batch, 1ms), Taken::kBatch);
+  EXPECT_EQ(Copy(batch), Joined({Ack(1), Ack(2)}));
+  EXPECT_FALSE(q.Idle());  // until the writer is back for more
+  EXPECT_EQ(q.Take(batch, 1ms), Taken::kTimeout);
+  EXPECT_TRUE(q.Idle());
+
+  q.Push(Msg::kAck, ByteView(Ack(3)).subspan(kHeader));
+  q.Close();  // drops it
+  EXPECT_EQ(q.Take(batch), Taken::kClosed);
+  q.Push(Msg::kAck, ByteView(Ack(4)).subspan(kHeader));  // dropped too
+  q.Reopen();
+  q.Push(Msg::kAck, ByteView(Ack(5)).subspan(kHeader));
+  ASSERT_EQ(q.Take(batch), Taken::kBatch);
+  EXPECT_EQ(Copy(batch), Ack(5));
+}
+
+TEST(SendQueueTest, WakesTheWriter) {
+  SendQueue q;
+  Buffer batch;
+  std::thread writer([&] {
+    while (q.Take(batch) == SendQueue::Taken::kBatch) {
+    }
+  });
+  q.Push(Msg::kNop);
+  q.Close();
+  writer.join();  // a writer that never woke would hang here
 }
 
 }  // namespace

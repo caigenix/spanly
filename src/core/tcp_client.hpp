@@ -12,8 +12,6 @@
 // means it is gone.
 
 #include <atomic>
-#include <condition_variable>
-#include <deque>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -25,6 +23,7 @@
 #include "core/flow.hpp"
 #include "core/net.hpp"
 #include "core/records.hpp"
+#include "core/send_queue.hpp"
 
 namespace spanly {
 
@@ -96,9 +95,8 @@ class ViewerLink : public std::enable_shared_from_this<ViewerLink> {
   std::optional<crypto::Key> receive_key_;  // reader thread
   uint64_t receive_counter_ = 0;
 
+  SendQueue queue_;
   mutable std::mutex m_;
-  std::condition_variable wake_;
-  std::deque<Bytes> queue_;
   std::optional<RecordSealer> sealer_;
   bool started_ = false;
   bool closed_ = false;

@@ -7,6 +7,8 @@
 // (TcpLink). All carry the same messages; received ones arrive
 // through the callbacks below, on the link's own thread.
 
+#include <chrono>
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -20,6 +22,14 @@ namespace spanly {
 
 class TabletSession;
 
+/// What a send cost the calling thread, for --stats. Video over UDP goes out
+/// there and then; everything else is only queued for the link's writer.
+struct SendCost {
+  uint32_t datagrams = 0;
+  uint32_t refused = 0;  // datagrams the system dropped (its queue was full)
+  std::chrono::nanoseconds in_system{};  // in the system's send calls
+};
+
 class Link : public std::enable_shared_from_this<Link> {
  public:
   enum class Kind { kNone, kUsb, kWifi };
@@ -28,8 +38,12 @@ class Link : public std::enable_shared_from_this<Link> {
   virtual Kind kind() const { return Kind::kNone; }
   /// The tablet's app has said HELLO on it and it is still open.
   virtual bool Connected() const { return false; }
-  /// Queue a message for the tablet (dropped if the link isn't open).
-  void Send(Msg type, ByteView payload = {}) { Transmit(type, payload); }
+  /// Queue a message for the tablet (dropped if the link isn't open). Its
+  /// payload is `head` followed by `body`, so a header can go in front of a
+  /// frame without copying the frame.
+  SendCost Send(Msg type, ByteView head = {}, ByteView body = {}) {
+    return Transmit(type, head, body);
+  }
   /// The paired device this connection proved to be (hex ID), where it must
   /// prove it (Wi-Fi); "" otherwise.
   virtual std::string DeviceId() const { return {}; }
@@ -77,7 +91,10 @@ class Link : public std::enable_shared_from_this<Link> {
 
  protected:
   /// What Send does on this kind of link.
-  virtual void Transmit(Msg, ByteView) {}
+  virtual SendCost Transmit(Msg /*type*/, ByteView /*head*/,
+                            ByteView /*body*/) {
+    return {};
+  }
   /// Dispatch every complete message in `reader` to the callbacks.
   void Drain(Reader& reader);
   virtual void HandleMessage(const Message& m);

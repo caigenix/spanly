@@ -33,11 +33,9 @@ bool PlainLink::Connected() const {
   return hello_seen_ && !closed_;
 }
 
-void PlainLink::Transmit(Msg type, ByteView payload) {
-  std::scoped_lock l(m_);
-  if (closed_) return;
-  queue_.push_back(Encode(type, payload));
-  wake_.notify_one();
+SendCost PlainLink::Transmit(Msg type, ByteView head, ByteView body) {
+  queue_.Push(type, head, body);  // dropped once closed
+  return {};
 }
 
 void PlainLink::Close(const std::string& reason) {
@@ -47,9 +45,8 @@ void PlainLink::Close(const std::string& reason) {
     if (closed_) return;
     closed_ = true;
     was_up = hello_seen_;
-    queue_.clear();
-    wake_.notify_all();
   }
+  queue_.Close();      // wakes the writer
   socket_.Shutdown();  // wakes the reader
   if (on_closed) on_closed();
   if (!was_up) return;
@@ -95,20 +92,16 @@ void PlainLink::ReadLoop() {
 
 /// HELLO_REQUEST until the app says HELLO (it waits for its user to agree
 /// first), then a heartbeat whenever nothing else went out for 0.5 s.
+/// Everything queued goes out in one write.
 void PlainLink::WriteLoop() {
+  Buffer batch;
   while (true) {
-    Bytes next;
-    {
-      std::unique_lock l(m_);
-      if (!wake_.wait_for(l, 500ms,
-                          [&] { return closed_ || !queue_.empty(); })) {
-        queue_.push_back(Encode(hello_seen_ ? Msg::kNop : Msg::kHelloRequest));
-      }
-      if (closed_) return;
-      next = std::move(queue_.front());
-      queue_.pop_front();
+    SendQueue::Taken taken = queue_.Take(batch, 500ms);
+    if (taken == SendQueue::Taken::kClosed) return;
+    if (taken == SendQueue::Taken::kTimeout) {
+      EncodeTo(batch, SaidHello() ? Msg::kNop : Msg::kHelloRequest);
     }
-    if (!net::SendAll(socket_, next)) return Close("write failed");
+    if (!net::SendAll(socket_, batch)) return Close("write failed");
   }
 }
 

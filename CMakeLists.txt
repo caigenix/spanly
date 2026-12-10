@@ -54,6 +54,7 @@ add_library(spanly_core STATIC
   src/core/usb_io.cpp
   src/core/udp_video.cpp
   src/core/records.cpp
+  src/core/send_queue.cpp
   src/core/nv12.cpp
   src/core/hid.cpp
   src/core/plain_link.cpp
@@ -286,6 +287,11 @@ if(MSVC AND SPANLY_MSVC_ANALYZE)
   target_compile_options(spanly_tests PRIVATE /wd6326)
 endif()
 gtest_discover_tests(spanly_tests DISCOVERY_MODE PRE_TEST)
+# The work done for every frame allocates nothing once warm. A program of its own: it replaces
+# operator new to count allocations.
+add_executable(spanly_alloc_tests tests/alloc_test.cpp)
+target_link_libraries(spanly_alloc_tests PRIVATE spanly_core GTest::gtest_main)
+gtest_discover_tests(spanly_alloc_tests DISCOVERY_MODE PRE_TEST)
 # The translations are up to date: po/spanly.pot has every text in src/app and
 # each po/*.po has them all (else: run cmake -P cmake/Translations.cmake update).
 add_test(NAME translations_up_to_date
