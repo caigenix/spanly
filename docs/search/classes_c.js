@@ -1,0 +1,19 @@
+var searchData=
+[
+  ['macappsound_0',['MacAppSound',['../classspanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03_1_1MacAppSound.html',1,'spanly::platform::anonymous_namespace{app_sound.cpp}']]],
+  ['maccapture_1',['MacCapture',['../classspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1MacCapture.html',1,'spanly::platform::anonymous_namespace{capture.cpp}']]],
+  ['macencoder_2',['MacEncoder',['../classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1MacEncoder.html',1,'spanly::platform::anonymous_namespace{encoder.cpp}']]],
+  ['macpcmplayer_3',['MacPcmPlayer',['../classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1MacPcmPlayer.html',1,'spanly::platform::anonymous_namespace{audio.cpp}']]],
+  ['macpointer_4',['MacPointer',['../classspanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03_1_1MacPointer.html',1,'spanly::platform::anonymous_namespace{pointer.cpp}']]],
+  ['macstore_5',['MacStore',['../classspanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03_1_1MacStore.html',1,'spanly::platform::anonymous_namespace{system.cpp}']]],
+  ['mactray_6',['MacTray',['../classspanly_1_1platform_1_1anonymous__namespace_02tray_8cpp_03_1_1MacTray.html',1,'spanly::platform::anonymous_namespace{tray.cpp}']]],
+  ['macvideowindow_7',['MacVideoWindow',['../classspanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03_1_1MacVideoWindow.html',1,'spanly::platform::anonymous_namespace{video_window.cpp}']]],
+  ['macviewerwindow_8',['MacViewerWindow',['../classspanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03_1_1MacViewerWindow.html',1,'spanly::platform::anonymous_namespace{viewer_window.cpp}']]],
+  ['macvirtualdisplay_9',['MacVirtualDisplay',['../classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1MacVirtualDisplay.html',1,'spanly::platform::anonymous_namespace{display.cpp}']]],
+  ['mainstate_10',['MainState',['../structspanly_1_1platform_1_1win_1_1anonymous__namespace_02system_8cpp_03_1_1MainState.html',1,'spanly::platform::win::anonymous_namespace{system.cpp}']]],
+  ['menu_11',['Menu',['../classspanly_1_1Menu.html',1,'spanly']]],
+  ['menuitem_12',['MenuItem',['../structspanly_1_1MenuItem.html',1,'spanly::MenuItem'],['../structspanly_1_1platform_1_1MenuItem.html',1,'spanly::platform::MenuItem']]],
+  ['message_13',['Message',['../structspanly_1_1Message.html',1,'spanly']]],
+  ['monitor_14',['Monitor',['../structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1Monitor.html',1,'spanly::platform::anonymous_namespace{display.cpp}']]],
+  ['mouseevent_15',['MouseEvent',['../structspanly_1_1MouseEvent.html',1,'spanly']]]
+];

@@ -1,0 +1,26 @@
+var platform_2mac_2update_8cpp =
+[
+    [ "spanly::platform::Obj", "namespacespanly_1_1platform.html#ab9b4fccab00a61a1d4995f60ec2342c2", null ],
+    [ "spanly::platform::anonymous_namespace{update.cpp}::AppBundle", "namespacespanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03.html#a8fdf145f136a4eda0a4e5455992af6ec", null ],
+    [ "spanly::platform::BlockObject", "namespacespanly_1_1platform.html#a2c051d1d037e8247d8183c5613134d59", null ],
+    [ "spanly::platform::Cls", "namespacespanly_1_1platform.html#a8362e585e4845d7d47f8216eeac07faa", null ],
+    [ "spanly::platform::anonymous_namespace{update.cpp}::Detach", "namespacespanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03.html#a989c4a71b1a4671df732db1c775879c0", null ],
+    [ "spanly::platform::Fetch", "namespacespanly_1_1platform.html#aedbc0b728b0fed4f5956076014c21fd7", null ],
+    [ "spanly::platform::anonymous_namespace{update.cpp}::FromCf", "namespacespanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03.html#ad6ee85335b3f2f6c22cf1d9168e7e562", null ],
+    [ "spanly::platform::InstallUpdate", "namespacespanly_1_1platform.html#aa3f5f5d06a82c384e08547455a6526ff", null ],
+    [ "spanly::platform::NsString", "namespacespanly_1_1platform.html#a3c40cf2303fbb6b4da413dc605db9586", null ],
+    [ "spanly::platform::OpenLink", "namespacespanly_1_1platform.html#a4f50f04123bdb8b42110054906065234", null ],
+    [ "spanly::platform::anonymous_namespace{update.cpp}::OwnTeam", "namespacespanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03.html#a86302901606f8fe538b4044531f41aee", null ],
+    [ "spanly::platform::anonymous_namespace{update.cpp}::Quote", "namespacespanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03.html#a0611e7ff38f2150f6277217be63c0822", null ],
+    [ "spanly::platform::anonymous_namespace{update.cpp}::Relaunch", "namespacespanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03.html#a2779d696d70fda8ccb593e84cae663b5", null ],
+    [ "spanly::platform::anonymous_namespace{update.cpp}::ReplaceAsAdministrator", "namespacespanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03.html#a7580354d5e4f94be6f7e014ee6526f29", null ],
+    [ "spanly::platform::Send", "namespacespanly_1_1platform.html#af199819285aac273887f26c0f5d42577", null ],
+    [ "spanly::platform::anonymous_namespace{update.cpp}::SignedLikeThisCopy", "namespacespanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03.html#a6fa83bca4ff8255737515b45d3857dfc", null ],
+    [ "spanly::platform::ToString", "namespacespanly_1_1platform.html#a3aaabcc512533de5265c266580e77519", null ],
+    [ "spanly::platform::UpdateDirectory", "namespacespanly_1_1platform.html#a0061c7b23a60df7449bc9ad1d3611e41", null ],
+    [ "spanly::platform::UpdateDownload", "namespacespanly_1_1platform.html#a3123cc90c6d4ab85b3210185ddf5c534", null ],
+    [ "spanly::platform::anonymous_namespace{update.cpp}::kAgent", "namespacespanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03.html#aa9f1a2a10bb438701dc68941fb1ccebf", null ],
+    [ "spanly::platform::anonymous_namespace{update.cpp}::kBundleId", "namespacespanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03.html#aeb088849d8c9af7fa4df55b600f7b9d0", null ],
+    [ "spanly::platform::anonymous_namespace{update.cpp}::kDownload", "namespacespanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03.html#a1943d982b14c22a8e1c36ceb820bed8f", null ],
+    [ "spanly::platform::anonymous_namespace{update.cpp}::kReplace", "namespacespanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03.html#aba06b6374cf46e8d7a97585716f0c3b8", null ]
+];

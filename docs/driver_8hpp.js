@@ -1,0 +1,25 @@
+var driver_8hpp =
+[
+    [ "kChannels", "driver_8hpp.html#a5ec6ceb0193c67cb4c8c2bd3e548faef", null ],
+    [ "kDeviceName", "driver_8hpp.html#a2cb0df133487a4d8bea390ba07d2b039", null ],
+    [ "kDeviceUID", "driver_8hpp.html#a867edac5b7b8ec4a9b051aa2c0f93fe9", null ],
+    [ "kManufacturer", "driver_8hpp.html#af15140422815000c9f00586f52d94a95", null ],
+    [ "kModelUID", "driver_8hpp.html#a4c7e142991a563ea4b917ee5b7de1eb1", null ],
+    [ "kRingFrames", "driver_8hpp.html#a6601493482ccfee94c4e99433280e49f", null ],
+    [ "kSampleRate", "driver_8hpp.html#aad25502466ec931a3f490faa58d4329e", null ],
+    [ "SsBeginIoOperation", "driver_8hpp.html#a68a6a02ae61a199742f83f9c41d0f2c7", null ],
+    [ "SsDoIoOperation", "driver_8hpp.html#a80edc27c3a94dbe3531eb5c6aa132cdb", null ],
+    [ "SsEndIoOperation", "driver_8hpp.html#af535cd6addab1fcb8850eb6a72b9f09e", null ],
+    [ "SsGetPropertyData", "driver_8hpp.html#ae2515d04b8925cdf84d896a535076bca", null ],
+    [ "SsGetPropertyDataSize", "driver_8hpp.html#a6369e4c7cbb1c57c7a941bc12431c019", null ],
+    [ "SsGetZeroTimeStamp", "driver_8hpp.html#a3d9ac8c2265b3823a2b908b3754f344f", null ],
+    [ "SsHasProperty", "driver_8hpp.html#ae7aa7b47bf9f6f2c6b908e4936adbbc9", null ],
+    [ "SsIsPropertySettable", "driver_8hpp.html#a5cd5117a05f5f8c9c913964956d8ecf1", null ],
+    [ "SsSetPropertyData", "driver_8hpp.html#a1a6242b92b08ca7efcf086667c02eca8", null ],
+    [ "SsStartIo", "driver_8hpp.html#a9387337c4718939799204a74a495fe20", null ],
+    [ "SsStopIo", "driver_8hpp.html#ae9c3a492e75a1300119bd510956e95ff", null ],
+    [ "SsWillDoIoOperation", "driver_8hpp.html#ac3b2da9111af0b3639052596f4504879", null ],
+    [ "g_host", "driver_8hpp.html#aed334112eb24a4faaed8e9e7cb9d271c", null ],
+    [ "g_interface_ptr", "driver_8hpp.html#a76bb3b3aaac297fd736b46398de63acc", null ],
+    [ "g_io_count", "driver_8hpp.html#aa011c9c73021570114cb958d85fa8307", null ]
+];

@@ -1,0 +1,25 @@
+var structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator =
+[
+    [ "DrawPointer", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a5053d7d21129d4be5f9b56de57ddb4ba", null ],
+    [ "Keep", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#ad38f8877b52cff22dd202fae420294f3", null ],
+    [ "Next", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a4fd329fb2c87df7a2005740c0504a7eb", null ],
+    [ "Open", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#ae3f03b47c88cb6827f626aac409a2b79", null ],
+    [ "composed", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#afeadcec856c61756d4f77fe79eeab617", null ],
+    [ "context", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a0bdd8d54d440513fd204ac5489c12348", null ],
+    [ "converter", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a92dd19386353880bd1c668d0613662d9", null ],
+    [ "desktop", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#aae67748b3df52023746758528a46bbbb", null ],
+    [ "device", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#aeb309385982e7960cb14bbd1614334d4", null ],
+    [ "drawn", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a55be66a41057a5739b2740dc531c1b99", null ],
+    [ "dup", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#ae79157e05ac494071abc935d966a7e19", null ],
+    [ "gpu", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a7b8c569f4471f7a5b87a6f5a85818a30", null ],
+    [ "patch", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a3a8e5f5bb194dd60b63b86aeaa98a9d5", null ],
+    [ "patch_h", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a5abdc09771409110f656ebc754e8da4b", null ],
+    [ "patch_w", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a89c2fd16d063355ca2c13f6cde830c05", null ],
+    [ "pointer", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a78809dfe40ee0fa6ca96fbc799876eb2", null ],
+    [ "pointer_visible", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a37c6a98b32d3fb2df6e6e1ffe05b77e8", null ],
+    [ "shape", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a920e0826b4444e5baead0d9537696d67", null ],
+    [ "shape_info", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a6c35c3d572ddb376d3938efb2abb261f", null ],
+    [ "staging", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#ab2eaa6366175842597d6ae0e9b35c12f", null ],
+    [ "staging_h", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a75a3bac00c10603958b5ed740aebd1e0", null ],
+    [ "staging_w", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a3807e44484f52d7cc22eace2986ebcee", null ]
+];

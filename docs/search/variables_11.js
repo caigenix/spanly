@@ -1,0 +1,24 @@
+var searchData=
+[
+  ['screen_5fchanged_0',['screen_changed',['../structspanly_1_1platform_1_1ViewerWindow_1_1Input.html#a39b7c1db9b6c11ae1bf3e3961a375f08',1,'spanly::platform::ViewerWindow::Input']]],
+  ['screens_5fchanged_1',['screens_changed',['../structspanly_1_1platform_1_1SystemEvents.html#ac69c00bc1d449a521e4606e81848161a',1,'spanly::platform::SystemEvents']]],
+  ['scroll_2',['scroll',['../structspanly_1_1platform_1_1VideoWindow_1_1Input.html#a3fad099b6232b7df5890b7c63e310c84',1,'spanly::platform::VideoWindow::Input']]],
+  ['scstreamframeinfostatus_3',['SCStreamFrameInfoStatus',['../mac_2capture_8cpp.html#afe23a4c20200e2e05174bac466a578a2',1,'capture.cpp']]],
+  ['secret_4',['secret',['../structspanly_1_1PairedDevice.html#acafc21fa2e4cbe3438e3b007674a2216',1,'spanly::PairedDevice::secret'],['../structspanly_1_1ViewerHost.html#a9aad4ac23ae62e1407772bf3ebea830d',1,'spanly::ViewerHost::secret']]],
+  ['send_5',['send',['../structspanly_1_1crypto_1_1Keys.html#ac26a03364844d1a76e00a22dfe4aa719',1,'spanly::crypto::Keys']]],
+  ['serial_6',['serial',['../structspanly_1_1UsbTablet.html#a557e58b3c1844d66bebf4bef9545a6f4',1,'spanly::UsbTablet']]],
+  ['sessions_7',['sessions',['../structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry.html#a56390599ab6f43b1f375d57caf433ae1',1,'spanly::platform::screen::anonymous_namespace{screen.cpp}::Registry']]],
+  ['setopt_8',['setopt',['../classspanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03_1_1Curl.html#a6331142ce9588cbff35ffe5f2f15c0ac',1,'spanly::platform::anonymous_namespace{update.cpp}::Curl']]],
+  ['sha256_9',['sha256',['../structspanly_1_1update_1_1Download.html#a18b6aa4fde4dc90f1c0f67d8d362f0cd',1,'spanly::update::Download']]],
+  ['shape_10',['shape',['../structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a920e0826b4444e5baead0d9537696d67',1,'spanly::platform::anonymous_namespace{capture.cpp}::Duplicator']]],
+  ['shape_5finfo_11',['shape_info',['../structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a6c35c3d572ddb376d3938efb2abb261f',1,'spanly::platform::anonymous_namespace{capture.cpp}::Duplicator']]],
+  ['shift_12',['shift',['../structspanly_1_1platform_1_1x11_1_1anonymous__namespace_02x11_8cpp_03_1_1Typed.html#a3f39e8b3838791cb9f2554f5282e28d4',1,'spanly::platform::x11::anonymous_namespace{x11.cpp}::Typed']]],
+  ['shown_13',['shown',['../structspanly_1_1platform_1_1ViewerWindow_1_1Input.html#a29e8ae8f5ea54f6e612b64f0d383fb91',1,'spanly::platform::ViewerWindow::Input']]],
+  ['signature_14',['signature',['../structspanly_1_1update_1_1anonymous__namespace_02update_8cpp_03_1_1Signed.html#a32624d56ebe030f2cf1a2256dc5a7e4a',1,'spanly::update::anonymous_namespace{update.cpp}::Signed']]],
+  ['size_15',['size',['../structspanly_1_1update_1_1Download.html#a0e04233943a0536d2537078a9a738db2',1,'spanly::update::Download']]],
+  ['skipped_16',['skipped',['../structspanly_1_1FlowControl_1_1Window.html#ace15918cebbf5863c87777aa49593159',1,'spanly::FlowControl::Window::skipped'],['../classspanly_1_1Reader.html#af7e9e5f03500f836ef079b239ac12a0d',1,'spanly::Reader::skipped'],['../classspanly_1_1ViewerReader.html#a3429b1959827cc7bb7f1634e0ee27d19',1,'spanly::ViewerReader::skipped']]],
+  ['staging_17',['staging',['../structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#ab2eaa6366175842597d6ae0e9b35c12f',1,'spanly::platform::anonymous_namespace{capture.cpp}::Duplicator']]],
+  ['staging_5fh_18',['staging_h',['../structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a75a3bac00c10603958b5ed740aebd1e0',1,'spanly::platform::anonymous_namespace{capture.cpp}::Duplicator']]],
+  ['staging_5fw_19',['staging_w',['../structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a3807e44484f52d7cc22eace2986ebcee',1,'spanly::platform::anonymous_namespace{capture.cpp}::Duplicator']]],
+  ['stats_20',['stats',['../structspanly_1_1Options.html#ad450bd633f80e4be2c9974e5422df1b7',1,'spanly::Options']]]
+];

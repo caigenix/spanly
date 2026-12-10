@@ -1,0 +1,25 @@
+var searchData=
+[
+  ['label_0',['Label',['../structspanly_1_1platform_1_1MenuItem.html#ab7742e7a43986bb0a523c97dff01ac7a',1,'spanly::platform::MenuItem::Label()'],['../structspanly_1_1MenuItem.html#ab7742e7a43986bb0a523c97dff01ac7a',1,'spanly::MenuItem::Label()']]],
+  ['latency_1',['Latency',['../classspanly_1_1Stats.html#a92e16f36a9f3d0c22fe1a5b886db76c0',1,'spanly::Stats']]],
+  ['lazyencoder_2',['LazyEncoder',['../classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1LazyEncoder.html#a8b0b5a9ff07fb5e2371ae56881a860e9',1,'spanly::platform::anonymous_namespace{encoder.cpp}::LazyEncoder']]],
+  ['leat_3',['LeAt',['../namespacespanly_1_1usbmux_1_1anonymous__namespace_02usbmux_8cpp_03.html#a67f6b4bd5cdb8f15a70193fed49969b6',1,'spanly::usbmux::anonymous_namespace{usbmux.cpp}']]],
+  ['leave_4',['Leave',['../classspanly_1_1UsbMux.html#aa57f2565ac177996b80a45f015b49c3c',1,'spanly::UsbMux::Leave()'],['../classspanly_1_1mac_1_1Pen.html#aa09d6b31c645c3b221d3530630863f94',1,'spanly::mac::Pen::Leave()'],['../classspanly_1_1platform_1_1win_1_1SyntheticPen.html#a4702d6fec049cefd71e8e54c1c671001',1,'spanly::platform::win::SyntheticPen::Leave()']]],
+  ['lengthprefixedsha256_5',['LengthPrefixedSha256',['../namespacespanly_1_1crypto.html#a8fe0e3944153eee8bc7f558811900fc7',1,'spanly::crypto']]],
+  ['link_6',['link',['../classspanly_1_1TabletSession.html#a65e7b345acf78be1e8c1efdd104d29fe',1,'spanly::TabletSession']]],
+  ['list_7',['List',['../classspanly_1_1PairedDevices.html#a89d8cea5701fbf5e0c51e698fb1fc050',1,'spanly::PairedDevices::List()'],['../classspanly_1_1ViewerHosts.html#a4ffde98e98e1859f0cdab247cb511ce3',1,'spanly::ViewerHosts::List()']]],
+  ['listen_8',['Listen',['../namespacespanly_1_1anonymous__namespace_02discovery_8cpp_03.html#a037616575ab74b5b66264b23ddd98a5e',1,'spanly::anonymous_namespace{discovery.cpp}']]],
+  ['listentcp_9',['ListenTcp',['../namespacespanly_1_1net.html#a5bdaebc4b7d9e01c5ddd4079b50d16b6',1,'spanly::net']]],
+  ['loadappicon_10',['LoadAppIcon',['../namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02system_8cpp_03.html#a90377d51a7565b52fa921bcc5bfde0a7',1,'spanly::platform::win::anonymous_namespace{system.cpp}']]],
+  ['loaded_11',['Loaded',['../classspanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03_1_1Curl.html#ad1f50f7b6fd6e20a1be46c9e02ef4369',1,'spanly::platform::anonymous_namespace{update.cpp}::Curl']]],
+  ['localport_12',['LocalPort',['../namespacespanly_1_1net.html#ab638e24e6ecbf1de6208dc4ea728e152',1,'spanly::net']]],
+  ['log_13',['Log',['../namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac',1,'spanly']]],
+  ['logfilepath_14',['LogFilePath',['../namespacespanly_1_1platform.html#a109a608aca393f30f724d65db5130d47',1,'spanly::platform']]],
+  ['loginitemenabled_15',['LoginItemEnabled',['../namespacespanly_1_1platform.html#a0fd737e7b52d7c2f495a33a7e72e971b',1,'spanly::platform']]],
+  ['logline_16',['LogLine',['../namespacespanly.html#a65ec78a78adf0d3c3e019411615fb096',1,'spanly']]],
+  ['logunpaired_17',['LogUnpaired',['../namespacespanly_1_1anonymous__namespace_02tcp__link_8cpp_03.html#a955d0d92d66106b7f1f0a7f624c4282f',1,'spanly::anonymous_namespace{tcp_link.cpp}']]],
+  ['lookslikeandroid_18',['LooksLikeAndroid',['../namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#adb0b5e4e43624a222d6e83245e3ab402',1,'spanly::anonymous_namespace{usb.cpp}']]],
+  ['loopback_19',['Loopback',['../classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1Loopback.html#a1b6e2259c7e543c1fbf47530738f09a0',1,'spanly::platform::anonymous_namespace{audio.cpp}::Loopback']]],
+  ['lower_20',['Lower',['../namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#add56243e3209ac66a42d331bb69e1089',1,'spanly::anonymous_namespace{usb.cpp}::Lower()'],['../namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#a7e58508abac47afe671c5e369cce6889',1,'spanly::platform::anonymous_namespace{display.cpp}::Lower()']]],
+  ['lumaof_21',['LumaOf',['../namespacespanly_1_1anonymous__namespace_02nv12_8cpp_03.html#ad2b5b4e0913d65ac9f5d48ca7aa9b204',1,'spanly::anonymous_namespace{nv12.cpp}']]]
+];

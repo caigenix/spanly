@@ -1,0 +1,22 @@
+var searchData=
+[
+  ['page_0',['page',['../structspanly_1_1update_1_1Release.html#a0d477e9d4a68e0bcd62c7555c8d73a6c',1,'spanly::update::Release']]],
+  ['pairable_1',['pairable',['../structspanly_1_1Heard.html#abddbe40bd4796e22c93fade8108d1329',1,'spanly::Heard::pairable'],['../structspanly_1_1NearbyHost.html#a553fbef6ff643a4f4814ae1ed0552d45',1,'spanly::NearbyHost::pairable']]],
+  ['patch_2',['patch',['../structspanly_1_1update_1_1Version.html#ae9c7b7717e32bee7b93a31ded52bf39a',1,'spanly::update::Version::patch'],['../structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a3a8e5f5bb194dd60b63b86aeaa98a9d5',1,'spanly::platform::anonymous_namespace{capture.cpp}::Duplicator::patch']]],
+  ['patch_5fh_3',['patch_h',['../structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a5abdc09771409110f656ebc754e8da4b',1,'spanly::platform::anonymous_namespace{capture.cpp}::Duplicator']]],
+  ['patch_5fw_4',['patch_w',['../structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a89c2fd16d063355ca2c13f6cde830c05',1,'spanly::platform::anonymous_namespace{capture.cpp}::Duplicator']]],
+  ['payload_5',['payload',['../structspanly_1_1Message.html#a59c797b25502d4144dfff54293188494',1,'spanly::Message']]],
+  ['peer_6',['peer',['../structspanly_1_1pairing_1_1Agreement.html#a7390b6e0da66afbd79dda0c4c9460ab2',1,'spanly::pairing::Agreement']]],
+  ['pen_7',['pen',['../unionspanly_1_1platform_1_1win_1_1PointerTypeInfo_1_1_0funion_0e_8____unnamed0____.html#a39c6c5e6d935c813de83b57ecbeded1f',1,'spanly::platform::win::PointerTypeInfo::[union].__unnamed0__']]],
+  ['perform_8',['perform',['../classspanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03_1_1Curl.html#ab7b65b58b2e83b9e0d0fd7464072c0e5',1,'spanly::platform::anonymous_namespace{update.cpp}::Curl']]],
+  ['picture_9',['picture',['../structspanly_1_1SplitAccessUnit.html#a2e540de5ff0251044e3620b1af7d02d2',1,'spanly::SplitAccessUnit']]],
+  ['pid_10',['pid',['../structspanly_1_1platform_1_1App.html#adf21e57b446c65eb9dce12c21e4f3134',1,'spanly::platform::App']]],
+  ['pointer_11',['pointer',['../structspanly_1_1platform_1_1VideoWindow_1_1Input.html#a8b612c0fd304464af60c3de4c2080694',1,'spanly::platform::VideoWindow::Input::pointer'],['../structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a78809dfe40ee0fa6ca96fbc799876eb2',1,'spanly::platform::anonymous_namespace{capture.cpp}::Duplicator::pointer']]],
+  ['pointer_5fvisible_12',['pointer_visible',['../structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a37c6a98b32d3fb2df6e6e1ffe05b77e8',1,'spanly::platform::anonymous_namespace{capture.cpp}::Duplicator']]],
+  ['port_13',['port',['../structspanly_1_1HostAddress.html#aceec0eceef2b40fbb88b7a9a40c75930',1,'spanly::HostAddress']]],
+  ['position_14',['position',['../structspanly_1_1Options.html#af0a1f78ed7953b9f99d9058ab147b91e',1,'spanly::Options']]],
+  ['pre_15',['pre',['../structspanly_1_1update_1_1Version.html#ac3c1350f0c5a3edc7e6238ff56fd1960',1,'spanly::update::Version']]],
+  ['pressed_16',['pressed',['../structspanly_1_1KeyEvent.html#a26737c871503ba585cd35d2c51a4521c',1,'spanly::KeyEvent']]],
+  ['pressure_17',['pressure',['../structspanly_1_1PenEvent.html#a8749880a5c631fa2aa88b0357d7fbe5d',1,'spanly::PenEvent']]],
+  ['primary_18',['primary',['../structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1Monitor.html#ab745ac7b147febfcc7f60c306affb7c7',1,'spanly::platform::anonymous_namespace{display.cpp}::Monitor']]]
+];

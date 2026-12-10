@@ -1,0 +1,23 @@
+var searchData=
+[
+  ['g_5fanchor_5fhost_5ftime_0',['g_anchor_host_time',['../io_8cpp.html#afd5ced493b7a9f3b1da4927e436052b1',1,'io.cpp']]],
+  ['g_5fcatalog_1',['g_catalog',['../namespacespanly_1_1anonymous__namespace_02i18n_8cpp_03.html#a0ffaab90b3611527ac0ae05155f0e80d',1,'spanly::anonymous_namespace{i18n.cpp}']]],
+  ['g_5fcontext_2',['g_context',['../namespacespanly_1_1platform_1_1va_1_1anonymous__namespace_02va_8cpp_03.html#ad1629dc639cbca6d312647bfa31ce560',1,'spanly::platform::va::anonymous_namespace{va.cpp}']]],
+  ['g_5fcpu_5fencoding_3',['g_cpu_encoding',['../namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#aac8f3690eb2b6706cfcf13315786fbb6',1,'spanly::platform::anonymous_namespace{capture.cpp}']]],
+  ['g_5fdriver_5fref_4',['g_driver_ref',['../plugin_8cpp.html#a4b9e1618c5551a1a5633ed09fc596b00',1,'plugin.cpp']]],
+  ['g_5fhost_5',['g_host',['../driver_8hpp.html#aed334112eb24a4faaed8e9e7cb9d271c',1,'g_host:&#160;plugin.cpp'],['../plugin_8cpp.html#aed334112eb24a4faaed8e9e7cb9d271c',1,'g_host:&#160;plugin.cpp']]],
+  ['g_5finterface_6',['g_interface',['../plugin_8cpp.html#a4c628584d075da4916fc004c04afab9b',1,'plugin.cpp']]],
+  ['g_5finterface_5fptr_7',['g_interface_ptr',['../driver_8hpp.html#a76bb3b3aaac297fd736b46398de63acc',1,'g_interface_ptr:&#160;plugin.cpp'],['../plugin_8cpp.html#a76bb3b3aaac297fd736b46398de63acc',1,'g_interface_ptr:&#160;plugin.cpp']]],
+  ['g_5fio_5fcount_8',['g_io_count',['../driver_8hpp.html#aa011c9c73021570114cb958d85fa8307',1,'g_io_count:&#160;io.cpp'],['../io_8cpp.html#aa011c9c73021570114cb958d85fa8307',1,'g_io_count:&#160;io.cpp']]],
+  ['g_5flock_9',['g_lock',['../namespacespanly_1_1platform_1_1va_1_1anonymous__namespace_02va_8cpp_03.html#a83aff6aef4081e38d9fe1cd324270df0',1,'spanly::platform::va::anonymous_namespace{va.cpp}']]],
+  ['g_5fmain_10',['g_main',['../namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#ac4f84daadb549880f33d39729ac6123f',1,'spanly::platform::anonymous_namespace{display.cpp}']]],
+  ['g_5fperiods_11',['g_periods',['../io_8cpp.html#a239a3be4df957e2475a1fac6c8e80d5a',1,'io.cpp']]],
+  ['g_5fref_5fcount_12',['g_ref_count',['../plugin_8cpp.html#af8a91ee4de4d2ffd81b3b891fc58ce6e',1,'plugin.cpp']]],
+  ['g_5fring_13',['g_ring',['../io_8cpp.html#a2ca110a6b8e4b5f2501de73a889f9f9f',1,'io.cpp']]],
+  ['g_5frunning_14',['g_running',['../namespacespanly_1_1anonymous__namespace_02viewer_8cpp_03.html#a11d00bcff67aded50393c93e45a2b662',1,'spanly::anonymous_namespace{viewer.cpp}::g_running'],['../properties_8cpp.html#ac04411b3b501f8bb13c3197bf0808097',1,'g_running:&#160;properties.cpp']]],
+  ['g_5fticks_5fper_5fframe_15',['g_ticks_per_frame',['../io_8cpp.html#a62a0eb50b1a59e7ac9c94d7022224299',1,'io.cpp']]],
+  ['gcm_16',['gcm',['../structspanly_1_1crypto_1_1Aead_1_1State.html#ac522a3275885935e71937a1d76ff25e2',1,'spanly::crypto::Aead::State']]],
+  ['getinfo_17',['getinfo',['../classspanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03_1_1Curl.html#ae0e00301dc54e430688a7096aa7acb96',1,'spanly::platform::anonymous_namespace{update.cpp}::Curl']]],
+  ['gpu_18',['gpu',['../structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a7b8c569f4471f7a5b87a6f5a85818a30',1,'spanly::platform::anonymous_namespace{capture.cpp}::Duplicator']]],
+  ['group_19',['group',['../structspanly_1_1crypto_1_1EcKey_1_1State.html#a874f0e94649b3fb52bf440f694a16826',1,'spanly::crypto::EcKey::State']]]
+];

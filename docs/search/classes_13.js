@@ -1,0 +1,10 @@
+var searchData=
+[
+  ['tabletsession_0',['TabletSession',['../classspanly_1_1TabletSession.html',1,'spanly']]],
+  ['tcplink_1',['TcpLink',['../classspanly_1_1TcpLink.html',1,'spanly']]],
+  ['tcplistener_2',['TcpListener',['../classspanly_1_1TcpListener.html',1,'spanly']]],
+  ['template_3',['Template',['../classspanly_1_1platform_1_1anonymous__namespace_02viewer__dialog_8cpp_03_1_1Template.html',1,'spanly::platform::anonymous_namespace{viewer_dialog.cpp}']]],
+  ['translation_4',['Translation',['../structspanly_1_1Translation.html',1,'spanly']]],
+  ['tray_5',['Tray',['../classspanly_1_1platform_1_1Tray.html',1,'spanly::platform']]],
+  ['typed_6',['Typed',['../structspanly_1_1platform_1_1x11_1_1anonymous__namespace_02x11_8cpp_03_1_1Typed.html',1,'spanly::platform::x11::anonymous_namespace{x11.cpp}']]]
+];

@@ -1,0 +1,23 @@
+var searchData=
+[
+  ['scaler_0',['Scaler',['../classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1Scaler.html',1,'spanly::platform::anonymous_namespace{encoder.cpp}']]],
+  ['screeninfo_1',['ScreenInfo',['../structspanly_1_1platform_1_1ScreenInfo.html',1,'spanly::platform']]],
+  ['screenpointer_2',['ScreenPointer',['../classspanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03_1_1ScreenPointer.html',1,'spanly::platform::anonymous_namespace{pointer.cpp}']]],
+  ['sendcost_3',['SendCost',['../structspanly_1_1SendCost.html',1,'spanly']]],
+  ['sendqueue_4',['SendQueue',['../classspanly_1_1SendQueue.html',1,'spanly']]],
+  ['session_5',['Session',['../classspanly_1_1platform_1_1screen_1_1Session.html',1,'spanly::platform::screen']]],
+  ['settings_6',['Settings',['../classspanly_1_1Settings.html',1,'spanly']]],
+  ['signed_7',['Signed',['../structspanly_1_1update_1_1anonymous__namespace_02update_8cpp_03_1_1Signed.html',1,'spanly::update::anonymous_namespace{update.cpp}']]],
+  ['sink_8',['Sink',['../structspanly_1_1anonymous__namespace_02log_8cpp_03_1_1Sink.html',1,'spanly::anonymous_namespace{log.cpp}::Sink'],['../structspanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03_1_1Sink.html',1,'spanly::platform::anonymous_namespace{update.cpp}::Sink']]],
+  ['snitray_9',['SniTray',['../classspanly_1_1platform_1_1anonymous__namespace_02tray_8cpp_03_1_1SniTray.html',1,'spanly::platform::anonymous_namespace{tray.cpp}']]],
+  ['socket_10',['Socket',['../classspanly_1_1net_1_1Socket.html',1,'spanly::net']]],
+  ['soundcapture_11',['SoundCapture',['../classspanly_1_1platform_1_1win_1_1SoundCapture.html',1,'spanly::platform::win']]],
+  ['splitaccessunit_12',['SplitAccessUnit',['../structspanly_1_1SplitAccessUnit.html',1,'spanly']]],
+  ['state_13',['State',['../structspanly_1_1crypto_1_1Aead_1_1State.html',1,'spanly::crypto::Aead::State'],['../structspanly_1_1crypto_1_1EcKey_1_1State.html',1,'spanly::crypto::EcKey::State']]],
+  ['stats_14',['Stats',['../classspanly_1_1Stats.html',1,'spanly']]],
+  ['store_15',['Store',['../classspanly_1_1platform_1_1Store.html',1,'spanly::platform']]],
+  ['syntheticapi_16',['SyntheticApi',['../structspanly_1_1platform_1_1win_1_1SyntheticApi.html',1,'spanly::platform::win']]],
+  ['syntheticpen_17',['SyntheticPen',['../classspanly_1_1platform_1_1win_1_1SyntheticPen.html',1,'spanly::platform::win']]],
+  ['synthetictouch_18',['SyntheticTouch',['../classspanly_1_1platform_1_1win_1_1SyntheticTouch.html',1,'spanly::platform::win']]],
+  ['systemevents_19',['SystemEvents',['../structspanly_1_1platform_1_1SystemEvents.html',1,'spanly::platform']]]
+];
