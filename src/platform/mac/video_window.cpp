@@ -302,73 +302,70 @@ class MacVideoWindow : public VideoWindow {
   }
 
   static Class ViewClass() {
-    static Class c = [] {
-      return ClassBuilder("SpanlyTabletView", "NSView")
-          .AddProtocol("NSWindowDelegate")
-          .AddMethod(
-              "acceptsFirstResponder", +[](Obj, SEL) -> BOOL { return YES; },
-              "c@:")
-          .AddMethod(
-              "mouseDown:",
-              +[](Obj o, SEL, Obj e) {
-                Owner<MacVideoWindow>(o)->SendPointer(0, e);
-              },
-              "v@:@")
-          .AddMethod(
-              "mouseDragged:",
-              +[](Obj o, SEL, Obj e) {
-                Owner<MacVideoWindow>(o)->SendPointer(1, e);
-              },
-              "v@:@")
-          .AddMethod(
-              "mouseUp:",
-              +[](Obj o, SEL, Obj e) {
-                Owner<MacVideoWindow>(o)->SendPointer(2, e);
-              },
-              "v@:@")
-          .AddMethod(
-              "rightMouseDown:",
-              +[](Obj o, SEL, Obj e) {
-                Owner<MacVideoWindow>(o)->SendPointer(3, e);
-              },
-              "v@:@")
-          .AddMethod(
-              "scrollWheel:",
-              +[](Obj o, SEL, Obj e) { Owner<MacVideoWindow>(o)->Scroll(e); },
-              "v@:@")
-          .AddMethod(
-              "keyDown:",
-              +[](Obj o, SEL, Obj e) {
-                if (!Owner<MacVideoWindow>(o)->SendKey(e))
-                  SendSuper(o, "keyDown:", e);
-              },
-              "v@:@")
-          .AddMethod(
-              "navigate:",
-              +[](Obj o, SEL, Obj sender) {
-                Owner<MacVideoWindow>(o)->Action(
-                    static_cast<uint8_t>(Send<int64_t>(sender, "tag")));
-              },
-              "v@:@")
-          .AddMethod(
-              "layout",
-              +[](Obj o, SEL) {
-                SendSuper(o, "layout");
-                auto* w = Owner<MacVideoWindow>(o);
-                Send<void>(w->display_.get(),
-                           "setFrame:", Send<CGRect>(o, "bounds"));
-              },
-              "v@:")
-          .AddMethod(
-              "windowWillClose:",
-              +[](Obj o, SEL, Obj) {
-                auto* w = Owner<MacVideoWindow>(o);
-                if (w->input_.closed) w->input_.closed();
-              },
-              "v@:@")
-          .Build();
-    }();
-    return c;
+    return ClassBuilder("SpanlyTabletView", "NSView")
+        .AddProtocol("NSWindowDelegate")
+        .AddMethod(
+            "acceptsFirstResponder", +[](Obj, SEL) -> BOOL { return YES; },
+            "c@:")
+        .AddMethod(
+            "mouseDown:",
+            +[](Obj o, SEL, Obj e) {
+              Owner<MacVideoWindow>(o)->SendPointer(0, e);
+            },
+            "v@:@")
+        .AddMethod(
+            "mouseDragged:",
+            +[](Obj o, SEL, Obj e) {
+              Owner<MacVideoWindow>(o)->SendPointer(1, e);
+            },
+            "v@:@")
+        .AddMethod(
+            "mouseUp:",
+            +[](Obj o, SEL, Obj e) {
+              Owner<MacVideoWindow>(o)->SendPointer(2, e);
+            },
+            "v@:@")
+        .AddMethod(
+            "rightMouseDown:",
+            +[](Obj o, SEL, Obj e) {
+              Owner<MacVideoWindow>(o)->SendPointer(3, e);
+            },
+            "v@:@")
+        .AddMethod(
+            "scrollWheel:",
+            +[](Obj o, SEL, Obj e) { Owner<MacVideoWindow>(o)->Scroll(e); },
+            "v@:@")
+        .AddMethod(
+            "keyDown:",
+            +[](Obj o, SEL, Obj e) {
+              if (!Owner<MacVideoWindow>(o)->SendKey(e))
+                SendSuper(o, "keyDown:", e);
+            },
+            "v@:@")
+        .AddMethod(
+            "navigate:",
+            +[](Obj o, SEL, Obj sender) {
+              Owner<MacVideoWindow>(o)->Action(
+                  static_cast<uint8_t>(Send<int64_t>(sender, "tag")));
+            },
+            "v@:@")
+        .AddMethod(
+            "layout",
+            +[](Obj o, SEL) {
+              SendSuper(o, "layout");
+              auto* w = Owner<MacVideoWindow>(o);
+              Send<void>(w->display_.get(),
+                         "setFrame:", Send<CGRect>(o, "bounds"));
+            },
+            "v@:")
+        .AddMethod(
+            "windowWillClose:",
+            +[](Obj o, SEL, Obj) {
+              auto* w = Owner<MacVideoWindow>(o);
+              if (w->input_.closed) w->input_.closed();
+            },
+            "v@:@")
+        .Build();
   }
 
   Input input_;

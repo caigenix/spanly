@@ -19,7 +19,6 @@
 #include <vector>
 
 #include "core/hid.hpp"
-#include "platform/mac/cursor.hpp"
 #include "platform/mac/objc.hpp"
 #include "platform/platform.hpp"
 #include "platform/viewer.hpp"
@@ -56,6 +55,18 @@ uint8_t NalType(ByteView nal, bool hevc) {
 /// Parameter sets (VPS, SPS, PPS) and access unit delimiters: not pictures.
 bool NotPicture(uint8_t type, bool hevc) {
   return hevc ? type >= 32 && type <= 35 : type >= 7 && type <= 9;
+}
+
+/// An NSCursor with a transparent image (+1), for the view: the other
+/// computer's own cursor is already in the picture.
+Obj MakeBlankCursor() {
+  Pool pool;
+  Obj image =
+      Send(Send(Cls("NSImage"), "alloc"), "initWithSize:", CGSizeMake(1, 1));
+  Obj cursor = Send(Send(Cls("NSCursor"), "alloc"),
+                    "initWithImage:hotSpot:", image, CGPointMake(0, 0));
+  mac::Release(image);  // the cursor keeps it
+  return cursor;
 }
 
 class MacViewerWindow : public ViewerWindow {
@@ -374,6 +385,7 @@ class MacViewerWindow : public ViewerWindow {
 
   Input input_;
   dispatch_queue_t queue_;
+  Ref blank_cursor_{MakeBlankCursor()};  // outlives the view, which uses it
   Ref window_, view_, display_;
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   std::atomic<int> video_w_{16}, video_h_{10};
@@ -389,100 +401,96 @@ void Forward(Obj o, SEL, Obj e) {
 }
 
 Class MacViewerWindow::ViewClass() {
-  static Class c = [] {
-    using W = MacViewerWindow;
-    return ClassBuilder("SpanlyViewerView", "NSView")
-        .AddProtocol("NSWindowDelegate")
-        .AddMethod(
-            "acceptsFirstResponder", +[](Obj, SEL) -> BOOL { return YES; },
-            "c@:")
-        .AddMethod(
-            "acceptsFirstMouse:", +[](Obj, SEL, Obj) -> BOOL { return YES; },
-            "c@:@")
-        .AddMethod(
-            "mouseMoved:",
-            +[](Obj o, SEL, Obj e) { Owner<W>(o)->Mouse(0, 0, e); }, "v@:@")
-        .AddMethod(
-            "mouseDragged:",
-            +[](Obj o, SEL, Obj e) { Owner<W>(o)->Mouse(0, 0, e); }, "v@:@")
-        .AddMethod(
-            "rightMouseDragged:",
-            +[](Obj o, SEL, Obj e) { Owner<W>(o)->Mouse(0, 1, e); }, "v@:@")
-        .AddMethod(
-            "otherMouseDragged:",
-            +[](Obj o, SEL, Obj e) { Owner<W>(o)->Mouse(0, 2, e); }, "v@:@")
-        .AddMethod(
-            "mouseDown:",
-            +[](Obj o, SEL, Obj e) { Owner<W>(o)->Mouse(1, 0, e); }, "v@:@")
-        .AddMethod(
-            "mouseUp:", +[](Obj o, SEL, Obj e) { Owner<W>(o)->Mouse(2, 0, e); },
-            "v@:@")
-        .AddMethod(
-            "rightMouseDown:",
-            +[](Obj o, SEL, Obj e) { Owner<W>(o)->Mouse(1, 1, e); }, "v@:@")
-        .AddMethod(
-            "rightMouseUp:",
-            +[](Obj o, SEL, Obj e) { Owner<W>(o)->Mouse(2, 1, e); }, "v@:@")
-        .AddMethod(
-            "otherMouseDown:",
-            +[](Obj o, SEL, Obj e) { Owner<W>(o)->Other(1, e); }, "v@:@")
-        .AddMethod(
-            "otherMouseUp:",
-            +[](Obj o, SEL, Obj e) { Owner<W>(o)->Other(2, e); }, "v@:@")
-        .AddMethod(  // the other computer's own cursor is in the picture
-            "resetCursorRects",
-            +[](Obj o, SEL) {
-              Send<void>(o, "addCursorRect:cursor:", Send<CGRect>(o, "bounds"),
-                         mac::BlankCursor());
-            },
-            "v@:")
-        .AddMethod("scrollWheel:", &Forward<&W::Wheel>, "v@:@")
-        .AddMethod("keyDown:", &Forward<&W::KeyDown>, "v@:@")
-        .AddMethod("keyUp:", &Forward<&W::KeyUp>, "v@:@")
-        .AddMethod("flagsChanged:", &Forward<&W::FlagsChanged>, "v@:@")
-        // Command shortcuts come here before keyDown:, and would otherwise go
-        // to this app's menu: they are the other computer's.
-        .AddMethod(
-            "performKeyEquivalent:",
-            +[](Obj o, SEL, Obj e) -> BOOL {
-              Obj window = Send(o, "window");
-              if (!window || !Send<BOOL>(window, "isKeyWindow") ||
-                  Send<uint64_t>(e, "type") != 10 /* NSEventTypeKeyDown */) {
-                return NO;
-              }
-              Owner<W>(o)->KeyDown(e);
-              return YES;
-            },
-            "c@:@")
-        .AddMethod(
-            "layout",
-            +[](Obj o, SEL) {
-              SendSuper(o, "layout");
-              Send<void>(Owner<W>(o)->display_.get(),
-                         "setFrame:", Send<CGRect>(o, "bounds"));
-            },
-            "v@:")
-        .AddMethod(
-            "windowDidResignKey:",
-            +[](Obj o, SEL, Obj) { Owner<W>(o)->ReleaseAll(); }, "v@:@")
-        .AddMethod(
-            "windowDidChangeScreen:",
-            +[](Obj o, SEL, Obj) {
-              auto* w = Owner<W>(o);
-              if (w->input_.screen_changed) w->input_.screen_changed();
-            },
-            "v@:@")
-        .AddMethod(
-            "windowWillClose:",
-            +[](Obj o, SEL, Obj) {
-              auto* w = Owner<W>(o);
-              w->ReleaseAll();
-              if (w->input_.closed) w->input_.closed();
-            },
-            "v@:@")
-        .Build();
-  }();
-  return c;
+  using W = MacViewerWindow;
+  return ClassBuilder("SpanlyViewerView", "NSView")
+      .AddProtocol("NSWindowDelegate")
+      .AddMethod(
+          "acceptsFirstResponder", +[](Obj, SEL) -> BOOL { return YES; }, "c@:")
+      .AddMethod(
+          "acceptsFirstMouse:", +[](Obj, SEL, Obj) -> BOOL { return YES; },
+          "c@:@")
+      .AddMethod(
+          "mouseMoved:",
+          +[](Obj o, SEL, Obj e) { Owner<W>(o)->Mouse(0, 0, e); }, "v@:@")
+      .AddMethod(
+          "mouseDragged:",
+          +[](Obj o, SEL, Obj e) { Owner<W>(o)->Mouse(0, 0, e); }, "v@:@")
+      .AddMethod(
+          "rightMouseDragged:",
+          +[](Obj o, SEL, Obj e) { Owner<W>(o)->Mouse(0, 1, e); }, "v@:@")
+      .AddMethod(
+          "otherMouseDragged:",
+          +[](Obj o, SEL, Obj e) { Owner<W>(o)->Mouse(0, 2, e); }, "v@:@")
+      .AddMethod(
+          "mouseDown:", +[](Obj o, SEL, Obj e) { Owner<W>(o)->Mouse(1, 0, e); },
+          "v@:@")
+      .AddMethod(
+          "mouseUp:", +[](Obj o, SEL, Obj e) { Owner<W>(o)->Mouse(2, 0, e); },
+          "v@:@")
+      .AddMethod(
+          "rightMouseDown:",
+          +[](Obj o, SEL, Obj e) { Owner<W>(o)->Mouse(1, 1, e); }, "v@:@")
+      .AddMethod(
+          "rightMouseUp:",
+          +[](Obj o, SEL, Obj e) { Owner<W>(o)->Mouse(2, 1, e); }, "v@:@")
+      .AddMethod(
+          "otherMouseDown:",
+          +[](Obj o, SEL, Obj e) { Owner<W>(o)->Other(1, e); }, "v@:@")
+      .AddMethod(
+          "otherMouseUp:", +[](Obj o, SEL, Obj e) { Owner<W>(o)->Other(2, e); },
+          "v@:@")
+      .AddMethod(  // the other computer's own cursor is in the picture
+          "resetCursorRects",
+          +[](Obj o, SEL) {
+            Send<void>(o, "addCursorRect:cursor:", Send<CGRect>(o, "bounds"),
+                       Owner<W>(o)->blank_cursor_.get());
+          },
+          "v@:")
+      .AddMethod("scrollWheel:", &Forward<&W::Wheel>, "v@:@")
+      .AddMethod("keyDown:", &Forward<&W::KeyDown>, "v@:@")
+      .AddMethod("keyUp:", &Forward<&W::KeyUp>, "v@:@")
+      .AddMethod("flagsChanged:", &Forward<&W::FlagsChanged>, "v@:@")
+      // Command shortcuts come here before keyDown:, and would otherwise go
+      // to this app's menu: they are the other computer's.
+      .AddMethod(
+          "performKeyEquivalent:",
+          +[](Obj o, SEL, Obj e) -> BOOL {
+            Obj window = Send(o, "window");
+            if (!window || !Send<BOOL>(window, "isKeyWindow") ||
+                Send<uint64_t>(e, "type") != 10 /* NSEventTypeKeyDown */) {
+              return NO;
+            }
+            Owner<W>(o)->KeyDown(e);
+            return YES;
+          },
+          "c@:@")
+      .AddMethod(
+          "layout",
+          +[](Obj o, SEL) {
+            SendSuper(o, "layout");
+            Send<void>(Owner<W>(o)->display_.get(),
+                       "setFrame:", Send<CGRect>(o, "bounds"));
+          },
+          "v@:")
+      .AddMethod(
+          "windowDidResignKey:",
+          +[](Obj o, SEL, Obj) { Owner<W>(o)->ReleaseAll(); }, "v@:@")
+      .AddMethod(
+          "windowDidChangeScreen:",
+          +[](Obj o, SEL, Obj) {
+            auto* w = Owner<W>(o);
+            if (w->input_.screen_changed) w->input_.screen_changed();
+          },
+          "v@:@")
+      .AddMethod(
+          "windowWillClose:",
+          +[](Obj o, SEL, Obj) {
+            auto* w = Owner<W>(o);
+            w->ReleaseAll();
+            if (w->input_.closed) w->input_.closed();
+          },
+          "v@:@")
+      .Build();
 }
 
 }  // namespace

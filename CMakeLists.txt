@@ -101,7 +101,6 @@ if(APPLE)
     src/platform/mac/app_sound.cpp
     src/platform/mac/audio.cpp
     src/platform/mac/capture.cpp
-    src/platform/mac/cursor.cpp
     src/platform/mac/display.cpp
     src/platform/mac/encoder.cpp
     src/platform/mac/events.cpp

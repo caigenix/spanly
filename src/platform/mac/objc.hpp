@@ -118,28 +118,36 @@ class Ref {
 };
 
 /// A new Objective-C class (e.g. a delegate) whose instances point back to a
-/// C++ object.
+/// C++ object. The runtime keeps classes until the process ends: one built
+/// before, by an earlier call, is found there and returned as it is.
 class ClassBuilder {
  public:
   explicit ClassBuilder(const char* name, const char* superclass = "NSObject")
-      : cls_(objc_allocateClassPair(objc_getClass(superclass), name, 0)) {
-    class_addIvar(cls_, "cpp", sizeof(void*), alignof(void*), "^v");
+      : built_(objc_getClass(name)),
+        cls_(built_
+                 ? built_
+                 : objc_allocateClassPair(objc_getClass(superclass), name, 0)) {
+    if (!built_)
+      class_addIvar(cls_, "cpp", sizeof(void*), alignof(void*), "^v");
   }
   template <class Fn>
   ClassBuilder& AddMethod(const char* selector, Fn fn, const char* types) {
-    class_addMethod(cls_, Sel(selector), reinterpret_cast<IMP>(fn), types);
+    if (!built_)
+      class_addMethod(cls_, Sel(selector), reinterpret_cast<IMP>(fn), types);
     return *this;
   }
   ClassBuilder& AddProtocol(const char* name) {
-    if (Protocol* p = objc_getProtocol(name)) class_addProtocol(cls_, p);
+    if (Protocol* p = objc_getProtocol(name); p && !built_)
+      class_addProtocol(cls_, p);
     return *this;
   }
   Class Build() {
-    if (cls_) objc_registerClassPair(cls_);
+    if (cls_ && !built_) objc_registerClassPair(cls_);
     return cls_;
   }
 
  private:
+  Class built_;  // already in the runtime
   Class cls_;
 };
 

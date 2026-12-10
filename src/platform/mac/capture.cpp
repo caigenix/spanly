@@ -269,38 +269,35 @@ class MacCapture : public Capture {
   }
 
   static Class DelegateClass() {
-    static Class c = [] {
-      return ClassBuilder("SpanlyCaptureDelegate")
-          .AddProtocol("SCStreamOutput")
-          .AddProtocol("SCStreamDelegate")
-          .AddMethod(
-              "stream:didOutputSampleBuffer:ofType:",
-              +[](Obj self, SEL, Obj, CMSampleBufferRef sb, int64_t type) {
-                auto* a = Owner<Anchor>(self);
-                // The capture can't go away meanwhile.
-                std::scoped_lock l(a->m);
-                if (a->capture) a->capture->Output(sb, type);
-              },
-              "v@:@^vq")
-          .AddMethod(
-              "stream:didStopWithError:",
-              +[](Obj self, SEL, Obj, Obj error) {
-                // SCStreamErrorUserStopped.
-                constexpr int64_t kUserStopped = -3817;
-                int64_t code = error ? Send<int64_t>(error, "code") : 0;
-                bool by_user = code == kUserStopped;
-                Log("capture stopped: {} ({} {})",
-                    error ? ToString(Send(error, "localizedDescription")) : "",
-                    error ? ToString(Send(error, "domain")) : "", code);
-                auto* a = Owner<Anchor>(self);
-                std::scoped_lock l(a->m);
-                if (a->capture && a->capture->on_stop)
-                  a->capture->on_stop(by_user);
-              },
-              "v@:@@")
-          .Build();
-    }();
-    return c;
+    return ClassBuilder("SpanlyCaptureDelegate")
+        .AddProtocol("SCStreamOutput")
+        .AddProtocol("SCStreamDelegate")
+        .AddMethod(
+            "stream:didOutputSampleBuffer:ofType:",
+            +[](Obj self, SEL, Obj, CMSampleBufferRef sb, int64_t type) {
+              auto* a = Owner<Anchor>(self);
+              // The capture can't go away meanwhile.
+              std::scoped_lock l(a->m);
+              if (a->capture) a->capture->Output(sb, type);
+            },
+            "v@:@^vq")
+        .AddMethod(
+            "stream:didStopWithError:",
+            +[](Obj self, SEL, Obj, Obj error) {
+              // SCStreamErrorUserStopped.
+              constexpr int64_t kUserStopped = -3817;
+              int64_t code = error ? Send<int64_t>(error, "code") : 0;
+              bool by_user = code == kUserStopped;
+              Log("capture stopped: {} ({} {})",
+                  error ? ToString(Send(error, "localizedDescription")) : "",
+                  error ? ToString(Send(error, "domain")) : "", code);
+              auto* a = Owner<Anchor>(self);
+              std::scoped_lock l(a->m);
+              if (a->capture && a->capture->on_stop)
+                a->capture->on_stop(by_user);
+            },
+            "v@:@@")
+        .Build();
   }
 
   dispatch_queue_t video_;

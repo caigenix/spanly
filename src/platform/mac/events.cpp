@@ -10,6 +10,8 @@
 #include <sys/stat.h>
 
 #include <cerrno>
+#include <functional>
+#include <memory>
 #include <string>
 #include <utility>
 
@@ -36,9 +38,6 @@ namespace {
 /// distributed notification, the link as its object.
 constexpr const char* kOpenUrlNotification = "com.caigenix.spanly.open-url";
 
-// Held until the process ends; not inherited by the programs it starts.
-int g_lock = -1;
-
 Obj DistributedCenter() {
   return Send(Cls("NSDistributedNotificationCenter"), "defaultCenter");
 }
@@ -56,30 +55,30 @@ void Observe(Obj center, const char* name, std::function<void()> fn) {
 
 }  // namespace
 
+/// The observers keep the events, for as long as the app runs.
 void WatchSystem(SystemEvents events) {
   Pool pool;
-  static SystemEvents e;  // lives as long as the app
-  e = std::move(events);
+  auto e = std::make_shared<const SystemEvents>(std::move(events));
   Obj workspace =
       Send(Send(Cls("NSWorkspace"), "sharedWorkspace"), "notificationCenter");
   for (const char* n : {"NSWorkspaceScreensDidSleepNotification",
                         "NSWorkspaceWillSleepNotification"}) {
-    Observe(workspace, n, [] {
-      if (e.display_power) e.display_power(false);
+    Observe(workspace, n, [e] {
+      if (e->display_power) e->display_power(false);
     });
   }
   for (const char* n : {"NSWorkspaceScreensDidWakeNotification",
                         "NSWorkspaceDidWakeNotification"}) {
-    Observe(workspace, n, [] {
-      if (e.display_power) e.display_power(true);
+    Observe(workspace, n, [e] {
+      if (e->display_power) e->display_power(true);
     });
   }
   Obj center = Send(Cls("NSNotificationCenter"), "defaultCenter");
-  Observe(center, "NSApplicationDidChangeScreenParametersNotification", [] {
-    if (e.screens_changed) e.screens_changed();
+  Observe(center, "NSApplicationDidChangeScreenParametersNotification", [e] {
+    if (e->screens_changed) e->screens_changed();
   });
-  Observe(center, "NSApplicationWillTerminateNotification", [] {
-    if (e.will_quit) e.will_quit();
+  Observe(center, "NSApplicationWillTerminateNotification", [e] {
+    if (e->will_quit) e->will_quit();
   });
 }
 
@@ -92,10 +91,11 @@ bool HandOffToRunningApp(const std::string& url) {
   std::string dir =
       Env("HOME").value_or("/tmp") + "/Library/Application Support/Spanly";
   mkdir(dir.c_str(), 0700);  // there already after the first run
-  g_lock =
+  // Never closed: the first copy holds the lock until the process ends. Not
+  // inherited by the programs it starts.
+  int lock =
       open((dir + "/running.lock").c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0600);
-  if (g_lock < 0 || flock(g_lock, LOCK_EX | LOCK_NB) == 0 ||
-      errno != EWOULDBLOCK) {
+  if (lock < 0 || flock(lock, LOCK_EX | LOCK_NB) == 0 || errno != EWOULDBLOCK) {
     return false;  // ours (or no lock to be had: run anyway)
   }
   if (!url.empty()) {
@@ -109,31 +109,32 @@ bool HandOffToRunningApp(const std::string& url) {
 }
 
 /// spanly:// links arrive as a "get URL" Apple event, or from a second copy
-/// (see HandOffToRunningApp).
+/// (see HandOffToRunningApp). The Apple event manager doesn't keep its
+/// handler, so the one made here is kept until the process ends, and
+/// `handler` with it.
 void OnOpenUrl(std::function<void(const std::string&)> handler) {
-  static std::function<void(const std::string&)> h;
-  h = std::move(handler);
-  static Class c = ClassBuilder("SpanlyUrlHandler")
-                       .AddMethod(
-                           "handleURL:withReplyEvent:",
-                           +[](Obj, SEL, Obj event, Obj) {
-                             Obj param =
-                                 Send(event, "paramDescriptorForKeyword:",
-                                      static_cast<uint32_t>('----'));
-                             if (h && param)
-                               h(ToString(Send(param, "stringValue")));
-                           },
-                           "v@:@@")
-                       .Build();
-  static Obj target =
-      Send(reinterpret_cast<Obj>(class_createInstance(c, 0)), "init");
+  using UrlHandler = std::function<void(const std::string&)>;
+  auto* open = new UrlHandler(std::move(handler));
+  Class c = ClassBuilder("SpanlyUrlHandler")
+                .AddMethod(
+                    "handleURL:withReplyEvent:",
+                    +[](Obj self, SEL, Obj event, Obj) {
+                      Obj param = Send(event, "paramDescriptorForKeyword:",
+                                       static_cast<uint32_t>('----'));
+                      const UrlHandler* h = mac::Owner<UrlHandler>(self);
+                      if (h && *h && param)
+                        (*h)(ToString(Send(param, "stringValue")));
+                    },
+                    "v@:@@")
+                .Build();
+  Obj target = mac::Instance(c, open);
   Obj manager = Send(Cls("NSAppleEventManager"), "sharedAppleEventManager");
   Send<void>(manager,
              "setEventHandler:andSelector:forEventClass:andEventID:", target,
              Sel("handleURL:withReplyEvent:"), static_cast<uint32_t>('GURL'),
              static_cast<uint32_t>('GURL'));
   void (^from_copy)(Obj) = ^(Obj note) {
-    if (h) h(ToString(Send(note, "object")));
+    if (*open) (*open)(ToString(Send(note, "object")));
   };  // NOLINT(readability/braces): ends a block literal
   Send(DistributedCenter(), "addObserverForName:object:queue:usingBlock:",
        NsString(kOpenUrlNotification), nullptr,

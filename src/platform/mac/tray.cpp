@@ -117,28 +117,25 @@ class MacTray : public Tray {
   }
 
   static Class TargetClass() {
-    static Class c = [] {
-      return ClassBuilder("SpanlyMenuTarget")
-          .AddProtocol("NSMenuDelegate")
-          .AddMethod(
-              "menuNeedsUpdate:",
-              +[](Obj self, SEL, Obj) { Owner<MacTray>(self)->Rebuild(); },
-              "v@:@")
-          .AddMethod(
-              "fire:",
-              +[](Obj self, SEL, Obj sender) {
-                auto* t = Owner<MacTray>(self);
-                auto tag = static_cast<size_t>(Send<int64_t>(sender, "tag"));
-                if (tag < t->actions_.size() && t->actions_[tag]) {
-                  // The menu may be rebuilt by the action.
-                  auto action = t->actions_[tag];
-                  action();
-                }
-              },
-              "v@:@")
-          .Build();
-    }();
-    return c;
+    return ClassBuilder("SpanlyMenuTarget")
+        .AddProtocol("NSMenuDelegate")
+        .AddMethod(
+            "menuNeedsUpdate:",
+            +[](Obj self, SEL, Obj) { Owner<MacTray>(self)->Rebuild(); },
+            "v@:@")
+        .AddMethod(
+            "fire:",
+            +[](Obj self, SEL, Obj sender) {
+              auto* t = Owner<MacTray>(self);
+              auto tag = static_cast<size_t>(Send<int64_t>(sender, "tag"));
+              if (tag < t->actions_.size() && t->actions_[tag]) {
+                // The menu may be rebuilt by the action.
+                auto action = t->actions_[tag];
+                action();
+              }
+            },
+            "v@:@")
+        .Build();
   }
 
   std::function<std::vector<MenuItem>()> build_;

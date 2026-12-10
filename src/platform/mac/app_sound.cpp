@@ -71,12 +71,10 @@ bool Get(AudioObjectID object, AudioObjectPropertySelector selector, T* out) {
 /// The app macOS holds responsible for a process: e.g. Chrome for its audio
 /// service, Safari for WebKit's GPU process. Private but long-standing; without
 /// it, the parent process.
-pid_t Responsible(pid_t pid) {
-  using Fn = pid_t (*)(pid_t);
-  static auto fn = reinterpret_cast<Fn>(
-      dlsym(RTLD_DEFAULT, "responsibility_get_pid_responsible_for_pid"));
-  return fn ? fn(pid) : -1;
-}
+using ResponsibleFn = pid_t (*)(pid_t);
+/// Whether macOS lets Spanly record other apps' sound: 0 yes, 1 no, 2 not
+/// asked yet (TCC, private).
+using PreflightFn = int (*)(CFStringRef, CFDictionaryRef);
 
 pid_t Parent(pid_t pid) {
   proc_bsdshortinfo info{};
@@ -87,8 +85,10 @@ pid_t Parent(pid_t pid) {
   return static_cast<pid_t>(info.pbsi_ppid);
 }
 
-bool BelongsTo(pid_t pid, const std::set<pid_t>& apps) {
-  if (apps.contains(pid) || apps.contains(Responsible(pid))) return true;
+bool BelongsTo(pid_t pid, const std::set<pid_t>& apps,
+               ResponsibleFn responsible) {
+  if (apps.contains(pid) || (responsible && apps.contains(responsible(pid))))
+    return true;
   for (int up = 0; up < 4 && pid > 1; ++up) {
     pid = Parent(pid);
     if (apps.contains(pid)) return true;
@@ -97,7 +97,8 @@ bool BelongsTo(pid_t pid, const std::set<pid_t>& apps) {
 }
 
 /// Core Audio's objects for the processes that play these apps' sound.
-std::vector<AudioObjectID> SoundProcesses(const std::set<pid_t>& apps) {
+std::vector<AudioObjectID> SoundProcesses(const std::set<pid_t>& apps,
+                                          ResponsibleFn responsible) {
   auto a = Global(kAudioHardwarePropertyProcessObjectList);
   UInt32 size = 0;
   if (AudioObjectGetPropertyDataSize(kAudioObjectSystemObject, &a, 0, nullptr,
@@ -114,7 +115,7 @@ std::vector<AudioObjectID> SoundProcesses(const std::set<pid_t>& apps) {
   for (AudioObjectID object : all) {
     pid_t pid = -1;
     if (Get(object, kAudioProcessPropertyPID, &pid) && pid != getpid() &&
-        BelongsTo(pid, apps)) {
+        BelongsTo(pid, apps, responsible)) {
       found.push_back(object);
     }
   }
@@ -166,37 +167,37 @@ CFStringRef CreateString(const std::string& s) {
   return CFStringCreateWithCString(nullptr, s.c_str(), kCFStringEncodingUTF8);
 }
 
-/// Whether macOS lets Spanly record other apps' sound: 0 yes, 1 no, 2 not
-/// asked yet (TCC, private; unknown means try, which asks).
-int AudioCapturePermission() {
-  using Fn = int (*)(CFStringRef, CFDictionaryRef);
-  static auto fn = [] {
-    void* tcc = dlopen("/System/Library/PrivateFrameworks/TCC.framework/TCC",
-                       RTLD_LAZY);
-    return tcc ? reinterpret_cast<Fn>(dlsym(tcc, "TCCAccessPreflight"))
-               : nullptr;
-  }();
-  return fn ? fn(CFSTR("kTCCServiceAudioCapture"), nullptr) : 2;
+/// Unknown (no TCC) means try, which asks.
+int AudioCapturePermission(PreflightFn preflight) {
+  return preflight ? preflight(CFSTR("kTCCServiceAudioCapture"), nullptr) : 2;
 }
 
 class MacAppSound : public AppSound {
  public:
   MacAppSound()
       : queue_(
-            dispatch_queue_create("spanly.app-sound", DISPATCH_QUEUE_SERIAL)) {}
+            dispatch_queue_create("spanly.app-sound", DISPATCH_QUEUE_SERIAL)),
+        responsible_(reinterpret_cast<ResponsibleFn>(
+            dlsym(RTLD_DEFAULT, "responsibility_get_pid_responsible_for_pid"))),
+        tcc_(dlopen("/System/Library/PrivateFrameworks/TCC.framework/TCC",
+                    RTLD_LAZY)),
+        preflight_(tcc_ ? reinterpret_cast<PreflightFn>(
+                              dlsym(tcc_, "TCCAccessPreflight"))
+                        : nullptr) {}
 
   ~MacAppSound() override {
     Stop();
     dispatch_sync_f(queue_, nullptr, [](void*) {});  // the last sound goes out
     dispatch_release(queue_);
+    if (tcc_) dlclose(tcc_);
   }
 
   void SetApps(const std::vector<int>& pids) override {
     std::set<pid_t> apps(pids.begin(), pids.end());
-    auto processes =
-        apps.empty() ? std::vector<AudioObjectID>{} : SoundProcesses(apps);
+    auto processes = apps.empty() ? std::vector<AudioObjectID>{}
+                                  : SoundProcesses(apps, responsible_);
     if (processes.empty()) return Stop();
-    if (AudioCapturePermission() == 1) {
+    if (AudioCapturePermission(preflight_) == 1) {
       if (!told_denied_) {
         told_denied_ = true;
         Log("sound stays on the computer: allow Spanly under System Audio "
@@ -416,6 +417,10 @@ class MacAppSound : public AppSound {
   }
 
   dispatch_queue_t queue_;
+  // Private APIs, found once for as long as this lasts (null if missing).
+  ResponsibleFn responsible_;
+  void* tcc_;  // TCC.framework, open
+  PreflightFn preflight_;
   AudioObjectID tap_ = kAudioObjectUnknown;
   AudioObjectID device_ = kAudioObjectUnknown;
   AudioDeviceIOProcID proc_ = nullptr;
