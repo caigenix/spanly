@@ -156,7 +156,7 @@ std::string UpdateDirectory() {
   return win::Utf8(dir.wstring());
 }
 
-/// Only the copy the setup installed (Program Files\Spanly): another one
+/// Only the copy the setup installed (`Program Files\Spanly`): another one
 /// (the .zip's, a build) would be left as it is by the setup.
 std::string UpdateDownload() {
   std::error_code ec;

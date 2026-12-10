@@ -83,7 +83,7 @@ LUID AdapterOf(ID3D11Device* device) {
   return desc.AdapterLuid;
 }
 
-/// The adapter that owns the monitor `device` (\\.\DISPLAYn): the one capture
+/// The adapter that owns the monitor `device` (`\\.\DISPLAYn`): the one capture
 /// uses for it.
 ComPtr<IDXGIAdapter1> AdapterFor(const std::wstring& device) {
   ComPtr<IDXGIFactory1> factory;

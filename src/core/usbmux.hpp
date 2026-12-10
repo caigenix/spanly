@@ -37,7 +37,7 @@ Bytes Packet(const std::string& plist, uint32_t tag);
 std::string Plist(const std::map<std::string, std::string>& strings,
                   const std::map<std::string, int64_t>& integers);
 /// The value of `key` in a plist (the first one, at any depth): what follows
-/// its <key>, as <string> or <integer>.
+/// its `<key>`, as `<string>` or `<integer>`.
 std::optional<std::string> String(const std::string& plist,
                                   const std::string& key);
 std::optional<int64_t> Integer(const std::string& plist,
