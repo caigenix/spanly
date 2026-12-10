@@ -20,6 +20,30 @@
 
 namespace spanly::platform::win {
 
+/// The synthetic pointer API (Windows 10 1809), found in user32 at run time:
+/// the SDK declares it only for NTDDI_WIN10_RS5 builds, and Spanly still starts
+/// on older Windows 10. Its types are spelled out as winuser.h has them.
+struct PointerTypeInfo {
+  POINTER_INPUT_TYPE type;
+  union {
+    POINTER_TOUCH_INFO touch;
+    POINTER_PEN_INFO pen;
+  };
+};
+struct SyntheticApi {
+  // Function pointer types, not casts.
+  using CreateDevice = HANDLE(WINAPI*)(POINTER_INPUT_TYPE, ULONG,  // NOLINT
+                                       int);
+  using InjectInput = BOOL(WINAPI*)(HANDLE, const PointerTypeInfo*,  // NOLINT
+                                    UINT32);
+  using DestroyDevice = void(WINAPI*)(HANDLE);  // NOLINT
+  /// All three, or none (before Windows 10 1809).
+  static SyntheticApi Find();
+  CreateDevice create = nullptr;
+  InjectInput inject = nullptr;
+  DestroyDevice destroy = nullptr;
+};
+
 /// A pen with pressure, tilt, barrel button and eraser: Windows Ink, drawing
 /// apps and handwriting see a real pen.
 class SyntheticPen {
@@ -36,6 +60,7 @@ class SyntheticPen {
 
  private:
   void Inject(uint32_t flags);
+  SyntheticApi api_ = SyntheticApi::Find();  // kept as long as the pen
   HANDLE device_ = nullptr;
   POINT at_{};
   PenEvent last_;
@@ -66,6 +91,7 @@ class SyntheticTouch {
   };
   void Inject();
   void Repeat(uint64_t generation);
+  SyntheticApi api_ = SyntheticApi::Find();  // kept as long as the device
   HANDLE device_ = nullptr;
   std::map<uint8_t, Contact> contacts_;  // by finger id
   uint64_t generation_ = 0;

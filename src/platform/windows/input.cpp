@@ -19,45 +19,7 @@ namespace win {
 
 namespace {
 
-// The synthetic pointer API (Windows 10 1809). The SDK declares it only for
-// NTDDI_WIN10_RS5 builds, and Spanly still starts on older Windows 10, so it is
-// looked up at run time with its types spelled out here as winuser.h has them.
-struct PointerTypeInfo {
-  POINTER_INPUT_TYPE type;
-  union {
-    POINTER_TOUCH_INFO touch;
-    POINTER_PEN_INFO pen;
-  };
-};
 constexpr int kFeedbackDefault = 1;  // POINTER_FEEDBACK_DEFAULT
-// Function pointer types, not casts.
-using CreateDevice = HANDLE(WINAPI*)(POINTER_INPUT_TYPE, ULONG, int);  // NOLINT
-using InjectInput = BOOL(WINAPI*)(HANDLE, const PointerTypeInfo*,
-                                  UINT32);    // NOLINT
-using DestroyDevice = void(WINAPI*)(HANDLE);  // NOLINT
-
-struct Api {
-  CreateDevice create = nullptr;
-  InjectInput inject = nullptr;
-  DestroyDevice destroy = nullptr;
-};
-
-const Api& Synthetic() {
-  static const Api api = [] {
-    Api a;
-    HMODULE user32 = GetModuleHandleW(L"user32.dll");
-    if (!user32) return a;
-    a.create = reinterpret_cast<CreateDevice>(
-        GetProcAddress(user32, "CreateSyntheticPointerDevice"));
-    a.inject = reinterpret_cast<InjectInput>(
-        GetProcAddress(user32, "InjectSyntheticPointerInput"));
-    a.destroy = reinterpret_cast<DestroyDevice>(
-        GetProcAddress(user32, "DestroySyntheticPointerDevice"));
-    if (!a.create || !a.inject || !a.destroy) a = {};
-    return a;
-  }();
-  return api;
-}
 
 // Windows cancels a pen or touch that hasn't been updated lately, so a finger
 // held still is sent again every so often.
@@ -88,17 +50,32 @@ INPUT ScanCode(uint16_t code, bool up) {
 
 }  // namespace
 
-bool SyntheticPointerAvailable() { return Synthetic().create != nullptr; }
+SyntheticApi SyntheticApi::Find() {
+  SyntheticApi a;
+  HMODULE user32 = GetModuleHandleW(L"user32.dll");
+  if (!user32) return a;
+  a.create = reinterpret_cast<CreateDevice>(
+      GetProcAddress(user32, "CreateSyntheticPointerDevice"));
+  a.inject = reinterpret_cast<InjectInput>(
+      GetProcAddress(user32, "InjectSyntheticPointerInput"));
+  a.destroy = reinterpret_cast<DestroyDevice>(
+      GetProcAddress(user32, "DestroySyntheticPointerDevice"));
+  if (!a.create || !a.inject || !a.destroy) a = {};
+  return a;
+}
+
+bool SyntheticPointerAvailable() {
+  return SyntheticApi::Find().create != nullptr;
+}
 
 // MARK: Pen
 
 SyntheticPen::SyntheticPen() {
-  if (const Api& api = Synthetic(); api.create)
-    device_ = api.create(PT_PEN, 1, kFeedbackDefault);
+  if (api_.create) device_ = api_.create(PT_PEN, 1, kFeedbackDefault);
 }
 
 SyntheticPen::~SyntheticPen() {
-  if (device_) Synthetic().destroy(device_);
+  if (device_) api_.destroy(device_);
 }
 
 void SyntheticPen::Post(const PenEvent& e, POINT at) {
@@ -155,7 +132,7 @@ void SyntheticPen::Inject(uint32_t flags) {
       static_cast<INT32>(std::lround(std::clamp(last_.tilt_x, -90.F, 90.F)));
   p.tiltY =
       static_cast<INT32>(std::lround(std::clamp(last_.tilt_y, -90.F, 90.F)));
-  Synthetic().inject(device_, &info, 1);
+  api_.inject(device_, &info, 1);
 }
 
 void SyntheticPen::Leave() {
@@ -172,13 +149,14 @@ void SyntheticPen::Leave() {
 // MARK: Touch
 
 SyntheticTouch::SyntheticTouch() {
-  if (const Api& api = Synthetic(); api.create)
-    device_ =
-        api.create(PT_TOUCH, static_cast<ULONG>(kMaxTouches), kFeedbackDefault);
+  if (api_.create) {
+    device_ = api_.create(PT_TOUCH, static_cast<ULONG>(kMaxTouches),
+                          kFeedbackDefault);
+  }
 }
 
 SyntheticTouch::~SyntheticTouch() {
-  if (device_) Synthetic().destroy(device_);
+  if (device_) api_.destroy(device_);
 }
 
 void SyntheticTouch::Post(
@@ -244,8 +222,7 @@ void SyntheticTouch::Inject() {
     frame.push_back(info);
   }
   if (!frame.empty())
-    Synthetic().inject(device_, frame.data(),
-                       static_cast<UINT32>(frame.size()));
+    api_.inject(device_, frame.data(), static_cast<UINT32>(frame.size()));
 }
 
 void SyntheticTouch::CancelAll() {

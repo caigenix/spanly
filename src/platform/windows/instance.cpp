@@ -5,6 +5,8 @@
 // registered for this user (no administrator rights) and starts spanly.exe with
 // the link; that second copy hands it to the first one with WM_COPYDATA and
 // exits.
+#include <functional>
+#include <memory>
 #include <string>
 #include <utility>
 
@@ -22,9 +24,6 @@ constexpr ULONG_PTR kUrlTag = 0x53504C59;  // "SPLY": our WM_COPYDATA
 constexpr const wchar_t* kSchemeKey = L"Software\\Classes\\spanly";
 constexpr const wchar_t* kCommandKey =
     L"Software\\Classes\\spanly\\shell\\open\\command";
-
-std::function<void(const std::string&)> g_open_url;  // main thread
-HANDLE g_mutex = nullptr;  // held until the process ends
 
 void SetValue(const wchar_t* key, const wchar_t* name,
               const std::wstring& value) {
@@ -53,8 +52,9 @@ void RegisterScheme() {
 }  // namespace
 
 bool HandOffToRunningApp(const std::string& url) {
-  g_mutex = CreateMutexW(nullptr, FALSE, kMutex);
-  if (!g_mutex || GetLastError() != ERROR_ALREADY_EXISTS) return false;
+  // Never closed: the first copy holds it until the process ends.
+  HANDLE mutex = CreateMutexW(nullptr, FALSE, kMutex);
+  if (!mutex || GetLastError() != ERROR_ALREADY_EXISTS) return false;
   // Its hidden main window (see system.cpp)
   HWND first = FindWindowW(L"SpanlyMain", nullptr);
   if (url.empty()) {
@@ -72,16 +72,18 @@ bool HandOffToRunningApp(const std::string& url) {
   return true;
 }
 
+/// The main window's WM_COPYDATA handler keeps `handler`.
 void OnOpenUrl(std::function<void(const std::string&)> handler) {
-  g_open_url = std::move(handler);
   RegisterScheme();
-  win::OnMessage(WM_COPYDATA, [](WPARAM, LPARAM l) {
+  auto open = std::make_shared<std::function<void(const std::string&)>>(
+      std::move(handler));
+  win::OnMessage(WM_COPYDATA, [open](WPARAM, LPARAM l) {
     const auto* data = reinterpret_cast<const COPYDATASTRUCT*>(l);
     if (!data || data->dwData != kUrlTag || !data->lpData) return;
     // Only valid during the message.
     std::string url(static_cast<const char*>(data->lpData), data->cbData);
-    RunOnMain([url] {
-      if (g_open_url) g_open_url(url);
+    RunOnMain([open, url] {
+      if (*open) (*open)(url);
     });
   });
 }

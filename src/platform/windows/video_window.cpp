@@ -48,16 +48,15 @@ class WinVideoWindow : public VideoWindow {
  public:
   WinVideoWindow(const std::string& title, Input input)
       : input_(std::move(input)), title_(win::Wide(title)) {
-    static bool registered = [] {
-      WNDCLASSW c{};
-      c.lpfnWndProc = Proc;
-      c.hInstance = GetModuleHandleW(nullptr);
-      c.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-      c.hIcon = win::AppIcon(false);
-      c.lpszClassName = kClass;
-      return RegisterClassW(&c) != 0;
-    }();
-    (void)registered;
+    // Windows keeps the class until the process ends: for a later window,
+    // registering it again just fails.
+    WNDCLASSW c{};
+    c.lpfnWndProc = Proc;
+    c.hInstance = GetModuleHandleW(nullptr);
+    c.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+    c.hIcon = win::AppIcon(false);
+    c.lpszClassName = kClass;
+    RegisterClassW(&c);
     HMENU menu = CreateMenu();
     AppendMenuW(menu, MF_STRING, kBack, L"Back");
     AppendMenuW(menu, MF_STRING, kHome, L"Home");
