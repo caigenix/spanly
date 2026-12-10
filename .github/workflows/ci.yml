@@ -302,6 +302,91 @@ jobs:
           comment-on-alert: true
           fail-on-alert: false
 
+  # The documentation (README.md, docs/ and the API reference from src/, by Doxygen: cmake/Docs.cmake)
+  # for every change, with Doxygen's warnings as errors; kept with the run as docs-html. Doxygen
+  # 1.17 is the first to draw Mermaid diagrams, newer than Ubuntu's, so the job takes Doxygen's
+  # own Linux build, checked against its SHA-256. The pages say "main" instead of the version, so
+  # those of an unchanged file stay the same from one commit to the next (see docs-pages).
+  docs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      DOXYGEN_VERSION: "1.18.0"
+      DOXYGEN_SHA256: 14fa81bdc34171edb5f1f02b1d60e74802f0439b77fa44e592565d517d72df90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12)
+        with:
+          cmakeVersion: "~4.4.0"
+      - name: Install Doxygen ${{ env.DOXYGEN_VERSION }}
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/doxygen.tar.gz" \
+            "https://github.com/doxygen/doxygen/releases/download/Release_${DOXYGEN_VERSION//./_}/doxygen-$DOXYGEN_VERSION.linux.bin.tar.gz"
+          echo "$DOXYGEN_SHA256  $RUNNER_TEMP/doxygen.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/doxygen.tar.gz" -C "$RUNNER_TEMP" "doxygen-$DOXYGEN_VERSION/bin/doxygen"
+          echo "$RUNNER_TEMP/doxygen-$DOXYGEN_VERSION/bin" >> "$GITHUB_PATH"
+      - name: Make the documentation (out/build/docs/docs/html)
+        run: |
+          cmake --preset docs -DSPANLY_DOCS_WERROR=ON -DSPANLY_DOCS_VERSION=main
+          cmake --build --preset docs
+      - uses: actions/upload-artifact@v5
+        with:
+          name: docs-html
+          path: out/build/docs/docs/html
+          retention-days: 14
+
+  # Each commit on main: its documentation replaces docs/ on the gh-pages branch, beside the
+  # benchmark charts, and GitHub Pages serves it (https://caigenix.github.io/spanly/docs/). Like
+  # benchmark-pages it runs no code from the repository: it commits the docs job's pages. The
+  # site's front page leads to them, and .nojekyll keeps Pages from dropping Doxygen's files whose
+  # names start with "_". One run at a time, in order: a newer commit's waits for an older one's,
+  # and replaces any still waiting, so the pages never go back. A commit that changes no page
+  # adds nothing to the branch.
+  docs-pages:
+    needs: docs
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: docs-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: docs-html
+          path: ${{ runner.temp }}/docs-html
+      - name: Commit the pages to gh-pages
+        env:
+          HTML: ${{ runner.temp }}/docs-html
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # benchmark-pages may push between our fetch and our push: then start again from its commit.
+          for try in 1 2 3 4 5; do
+            if git fetch --depth=1 origin gh-pages; then
+              git checkout -q -B gh-pages FETCH_HEAD
+            else
+              git checkout -q --orphan gh-pages # the first run on a fork
+              git rm -rq --cached . && git clean -fdxq
+            fi
+            rm -rf docs && cp -R "$HTML" docs
+            printf '<!doctype html>\n<meta charset="utf-8">\n<meta http-equiv="refresh" content="0; url=docs/">\n<a href="docs/">Spanly documentation</a> · <a href="benchmarks/">benchmarks</a>\n' > index.html
+            touch .nojekyll
+            git add -A docs index.html .nojekyll
+            if git diff --cached --quiet; then
+              echo "The documentation hasn't changed"
+              exit 0
+            fi
+            git commit -q -m "GitHub Pages: documentation for ${GITHUB_SHA::7} (docs/)"
+            if git push -q origin gh-pages; then exit 0; fi
+            sleep $((try * 5))
+          done
+          echo "::error::Couldn't push the documentation to gh-pages"
+          exit 1
+
   file-length:
     runs-on: ubuntu-latest
     steps:
