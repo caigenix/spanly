@@ -291,12 +291,12 @@ Bytes KeyEvent::Encode() const {
 }
 
 std::string ToHex(ByteView b) {
-  static const char* hex = "0123456789abcdef";
+  static constexpr char kHex[] = "0123456789abcdef";
   std::string s;
   s.reserve(b.size() * 2);
   for (uint8_t c : b) {
-    s += hex[static_cast<unsigned>(c) >> 4U];
-    s += hex[static_cast<unsigned>(c) & 15U];
+    s += kHex[static_cast<unsigned>(c) >> 4U];
+    s += kHex[static_cast<unsigned>(c) & 15U];
   }
   return s;
 }

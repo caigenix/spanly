@@ -10,6 +10,7 @@
 #include <string>
 
 #include "core/log.hpp"
+#include "core/protocol.hpp"
 #include "platform/platform.hpp"
 
 namespace spanly::platform {
@@ -53,13 +54,7 @@ class FileStore : public Store {
   }
 
   void Set(const std::string& key, const Bytes& value) override {
-    static const char* hex = "0123456789abcdef";
-    std::string s;
-    for (uint8_t b : value) {
-      s += hex[b >> 4U];
-      s += hex[b & 15U];
-    }
-    Put(key, s);
+    Put(key, ToHex(value));
   }
 
   void Set(const std::string& key, bool value) override {

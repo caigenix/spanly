@@ -69,11 +69,11 @@ void Socket::Shutdown() const {
 
 void Init() {
 #ifdef _WIN32
-  static bool done = [] {
+  static const bool kStarted = [] {
     WSADATA d;
     return WSAStartup(MAKEWORD(2, 2), &d) == 0;
   }();
-  (void)done;
+  (void)kStarted;
 #endif
 }
 
