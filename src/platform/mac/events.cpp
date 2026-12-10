@@ -129,6 +129,7 @@ void OnOpenUrl(std::function<void(const std::string&)> handler) {
                 .Build();
   Obj target = mac::Instance(c, open);
   Obj manager = Send(Cls("NSAppleEventManager"), "sharedAppleEventManager");
+  // NOLINTNEXTLINE(readability-suspicious-call-argument): Send's own names
   Send<void>(manager,
              "setEventHandler:andSelector:forEventClass:andEventID:", target,
              Sel("handleURL:withReplyEvent:"), static_cast<uint32_t>('GURL'),

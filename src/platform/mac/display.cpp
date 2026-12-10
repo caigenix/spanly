@@ -62,7 +62,7 @@ std::optional<DisplayId> DisplayNamed(const std::string& fragment) {
     std::string a = name, b = fragment;
     std::ranges::transform(a, a.begin(), ::tolower);
     std::ranges::transform(b, b.begin(), ::tolower);
-    if (a.find(b) == std::string::npos) continue;
+    if (!a.contains(b)) continue;
     Obj number = Send(Send(screen, "deviceDescription"),
                       "objectForKey:", NsString("NSScreenNumber"));
     return Send<unsigned>(number, "unsignedIntValue");
@@ -141,8 +141,10 @@ class MacVirtualDisplay : public VirtualDisplay {
     CFRelease(opts);
     bool found = false;
     for (CFIndex i = 0; modes && i < CFArrayGetCount(modes) && !found; ++i) {
-      auto mode = static_cast<CGDisplayModeRef>(
-          const_cast<void*>(CFArrayGetValueAtIndex(modes, i)));
+      // CFArray hands out const pointers to the objects it holds.
+      const void* value = CFArrayGetValueAtIndex(modes, i);
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
+      auto* mode = static_cast<CGDisplayModeRef>(const_cast<void*>(value));
       if (CGDisplayModeGetWidth(mode) == w &&
           CGDisplayModeGetHeight(mode) == h &&
           CGDisplayModeGetPixelWidth(mode) == pw &&

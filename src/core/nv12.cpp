@@ -200,6 +200,7 @@ bool HasSsse3() {
 
 }  // namespace
 
+// cppcheck-suppress unusedFunction ; Windows' capture calls it
 bool BgraToNv12UsesSimd() {
 #ifdef SPANLY_NV12_SSSE3
   static const bool kHas = HasSsse3();

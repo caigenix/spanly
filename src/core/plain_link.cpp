@@ -47,7 +47,7 @@ void PlainLink::Transmit(Msg type, ByteView payload) {
 }
 
 void PlainLink::Close(const std::string& reason) {
-  bool was_up;
+  bool was_up = false;
   {
     std::scoped_lock l(m_);
     if (closed_) return;
@@ -66,7 +66,7 @@ void PlainLink::Close(const std::string& reason) {
 
 void PlainLink::HandleMessage(const Message& m) {
   if (m.type == static_cast<uint8_t>(Msg::kHello)) {
-    bool first;
+    bool first = false;
     {
       std::scoped_lock l(m_);
       first = !hello_seen_;

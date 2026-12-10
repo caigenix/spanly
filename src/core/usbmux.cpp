@@ -268,7 +268,7 @@ void UsbMux::TryDevices() {
     net::Socket s = Connect(id, usbmux::kAppPort);
     if (!s.Valid()) continue;
     auto link = std::make_shared<PlainLink>(std::move(s), serial);
-    int silent;
+    int silent = 0;
     {
       std::scoped_lock l(m_);
       auto it = devices_.find(id);

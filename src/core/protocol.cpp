@@ -27,7 +27,7 @@ uint32_t U32At(ByteView p, size_t i) {
 
 float F32At(ByteView p, size_t i) {
   uint32_t bits = U32At(p, i);
-  float f;
+  float f = 0;
   std::memcpy(&f, &bits, sizeof f);
   return f;
 }
@@ -49,57 +49,58 @@ Bytes Encode(Msg type, ByteView payload) {
   return d;
 }
 
-bool Plausible(uint8_t type, size_t len) {
+bool Plausible(uint8_t type, size_t length) {
   switch (static_cast<Msg>(type)) {
     case Msg::kNop:
-      return len == 0;
+      return length == 0;
     case Msg::kTouch:
     case Msg::kZoom:
-      return len == 9;
+      return length == 9;
     case Msg::kHello:
-      return len >= kHelloFixed && len <= kHelloFixed + 24;
+      return length >= kHelloFixed && length <= kHelloFixed + 24;
     case Msg::kAck:
-      return len == 4;
+      return length == 4;
     case Msg::kScroll:
-      return len == 19;
+      return length == 19;
     case Msg::kPen:
-      return len == kPenSize;
+      return length == kPenSize;
     case Msg::kViewing:
-      return len == 1;
+      return length == 1;
     case Msg::kShareSize:
-      return len == 12;
+      return length == 12;
     case Msg::kShareConfig:
-      return len >= 1 && len <= 4096;
+      return length >= 1 && length <= 4096;
     case Msg::kShareFrame:
-      return len >= 2 && len <= (16u << 20);
+      return length >= 2 && length <= (16u << 20);
     case Msg::kShareStatus:
-      return len == 2;
+      return length == 2;
     case Msg::kShareAudio:
-      return len >= 4 && len <= 65536 && len % 4 == 0;
+      return length >= 4 && length <= 65536 && length % 4 == 0;
     case Msg::kMicAudio:
-      return len >= 2 && len <= 65536 && len % 2 == 0;
+      return length >= 2 && length <= 65536 && length % 2 == 0;
     case Msg::kStandby:
-      return len == 16;
+      return length == 16;
     case Msg::kKeyframeRequest:
-      return len == 0;
+      return length == 0;
     case Msg::kSetMode:
-      return len == 1;
+      return length == 1;
     case Msg::kSetDisplayOptions:
-      return len == 4;
+      return length == 4;
     case Msg::kKey:
-      return len >= 2 && len <= 258;
+      return length >= 2 && length <= 258;
     case Msg::kMouse:
-      return len == 10;
+      return length == 10;
     case Msg::kWheel:
-      return len == 16;
+      return length == 16;
     case Msg::kTouches:
-      return len >= 11 && len <= 1 + 10 * kMaxTouches && (len - 1) % 10 == 0;
+      return length >= 11 && length <= 1 + 10 * kMaxTouches &&
+             (length - 1) % 10 == 0;
     default:
       return false;
   }
 }
 
-bool PlausibleToViewer(uint8_t type, size_t len) {
+bool PlausibleToViewer(uint8_t type, size_t length) {
   switch (static_cast<Msg>(type)) {
     case Msg::kNop:
     case Msg::kHelloRequest:
@@ -110,33 +111,33 @@ bool PlausibleToViewer(uint8_t type, size_t len) {
     case Msg::kUdpReady:
     case Msg::kStreamStop:
     case Msg::kDenied:
-      return len == 0;
+      return length == 0;
     case Msg::kSize:
-      return len == 8 || len == 12;
+      return length == 8 || length == 12;
     case Msg::kConfig:
-      return len >= 1 && len <= 4096;
+      return length >= 1 && length <= 4096;
     case Msg::kFrame:
-      return len >= 6 && len <= (16u << 20);
+      return length >= 6 && length <= (16u << 20);
     case Msg::kDisplay:
-      return len == 1;
+      return length == 1;
     case Msg::kAudio:
-      return len >= 4 && len <= 65536 && len % 4 == 0;
+      return length >= 4 && length <= 65536 && length % 4 == 0;
     case Msg::kPair:
-      return len >= 33 && len <= 32 + 256;
+      return length >= 33 && length <= 32 + 256;
     case Msg::kUdpOffer:
-      return len == 18;
+      return length == 18;
     case Msg::kIdentity:
-      return len >= 17 && len <= 16 + 256;
+      return length >= 17 && length <= 16 + 256;
     case Msg::kMode:
-      return len == 3;
+      return length == 3;
     case Msg::kDisplayOptions:
-      return len == 5;
+      return length == 5;
     case Msg::kRemotePointer:
-      return len == 9;
+      return length == 9;
     case Msg::kRemoteScroll:
-      return len == 16;
+      return length == 16;
     case Msg::kRemoteKey:
-      return len >= 2 && len <= 258;
+      return length >= 2 && length <= 258;
     default:
       return false;
   }
@@ -210,7 +211,7 @@ Bytes Hello::Encode() const {
 namespace {
 
 void PutF32(Bytes& out, float f) {
-  uint32_t bits;
+  uint32_t bits = 0;
   std::memcpy(&bits, &f, sizeof bits);
   PutU32(out, bits);
 }

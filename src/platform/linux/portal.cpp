@@ -3,6 +3,7 @@
 
 #include "platform/linux/portal.hpp"
 
+#include <fcntl.h>
 #include <gio/gio.h>
 #include <gio/gunixfdlist.h>
 #include <unistd.h>
@@ -294,8 +295,9 @@ std::string PortalSession::Source(int /*fps*/) const {
 }
 
 void PortalSession::SetUpSource(GstElement* src) const {
-  g_object_set(src, "fd", dup(fd_), "path", std::to_string(node_).c_str(),
-               nullptr);
+  // A copy for the source to own, which programs Spanly starts don't inherit.
+  g_object_set(src, "fd", fcntl(fd_, F_DUPFD_CLOEXEC, 0), "path",
+               std::to_string(node_).c_str(), nullptr);
 }
 
 void PortalSession::PointerTo(double x, double y) {
@@ -304,9 +306,9 @@ void PortalSession::PointerTo(double x, double y) {
                        y));
 }
 
-void PortalSession::Button(int code, bool pressed) {
+void PortalSession::Button(int evdev_code, bool pressed) {
   Notify(bus_, "NotifyPointerButton",
-         g_variant_new("(o@a{sv}iu)", session_.c_str(), NoOptions(), code,
+         g_variant_new("(o@a{sv}iu)", session_.c_str(), NoOptions(), evdev_code,
                        pressed ? 1U : 0U));
 }
 
@@ -340,9 +342,9 @@ void PortalSession::SendKeysym(int keysym, bool pressed) {
                        pressed ? 1U : 0U));
 }
 
-void PortalSession::SendKey(int code, bool pressed) {
+void PortalSession::SendKey(int evdev_code, bool pressed) {
   Notify(bus_, "NotifyKeyboardKeycode",
-         g_variant_new("(o@a{sv}iu)", session_.c_str(), NoOptions(), code,
+         g_variant_new("(o@a{sv}iu)", session_.c_str(), NoOptions(), evdev_code,
                        pressed ? 1U : 0U));
 }
 

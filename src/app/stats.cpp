@@ -32,7 +32,7 @@ void Stats::Latency(double ms) {
 void Stats::Audio(const Bytes& pcm) {
   int peak = 0;
   for (size_t i = 0; i + 1 < pcm.size(); i += 2) {
-    int16_t s;
+    int16_t s = 0;
     std::memcpy(&s, pcm.data() + i, 2);
     peak = std::max(peak, std::abs(static_cast<int>(s)));
   }

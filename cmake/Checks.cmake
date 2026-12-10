@@ -32,7 +32,8 @@ if(MSVC AND SPANLY_MSVC_ANALYZE)
   target_compile_options(spanly_core PUBLIC /analyze /analyze:external- /external:anglebrackets /external:W0)
 endif()
 
-# Cppcheck, a second static analyzer, on the code this build compiles (its compile_commands.json):
+# Cppcheck, a second static analyzer, on the code this build compiles (its compile_commands.json),
+# with every check on (unusedFunction, which needs the whole program, keeps it in a build folder):
 # cmake --build --preset linux-tidy --target cppcheck. CI pins Cppcheck 2.19 (Ubuntu 26.04).
 # Suppressions, each with its reason: tools/cppcheck-suppressions.txt (and inline ones).
 find_program(SPANLY_CPPCHECK cppcheck)
@@ -41,9 +42,11 @@ if(SPANLY_CPPCHECK AND CMAKE_GENERATOR MATCHES "Ninja|Makefiles")
   # The project as an absolute path: with a relative one, Cppcheck 2.19 loses include paths such as
   # the project root.
   add_custom_target(cppcheck
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${PROJECT_BINARY_DIR}/cppcheck"
     COMMAND "${SPANLY_CPPCHECK}" "--project=${PROJECT_BINARY_DIR}/compile_commands.json"
             "--file-filter=*/src/*" "--file-filter=*/tests/*" "--file-filter=*/bench/*"
-            --enable=warning,style,performance,portability --std=c++23 --library=gtk --library=posix
+            --enable=all --inconclusive --check-level=exhaustive
+            "--cppcheck-build-dir=${PROJECT_BINARY_DIR}/cppcheck" --std=c++23 --library=gtk --library=posix
             --library=googletest --inline-suppr --suppressions-list=tools/cppcheck-suppressions.txt
             --suppress=missingIncludeSystem --suppress=checkersReport --error-exitcode=1 -j ${cores} --quiet
             "--template={file}:{line}: {severity}: {message} [{id}]"

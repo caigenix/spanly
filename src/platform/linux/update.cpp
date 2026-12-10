@@ -136,7 +136,7 @@ fs::path ThisExe() {
 
 /// The first of these files that exists, or empty.
 std::string First(std::initializer_list<const char*> paths) {
-  auto it = std::ranges::find_if(paths, [](const char* p) {
+  const auto* it = std::ranges::find_if(paths, [](const char* p) {
     std::error_code ec;
     return fs::exists(p, ec);
   });

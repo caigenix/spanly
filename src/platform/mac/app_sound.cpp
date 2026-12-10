@@ -52,7 +52,10 @@ constexpr int64_t kMutedWhenTapped = 2;  // CATapMutedWhenTapped
 constexpr OSStatus kNoMoreInput = 1;     // the converter's input, for now
 
 /// A Core Foundation object as the Objective-C one it is toll-free bridged to.
-Obj Ns(CFTypeRef cf) { return static_cast<Obj>(const_cast<void*>(cf)); }
+Obj Ns(CFTypeRef cf) {
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
+  return static_cast<Obj>(const_cast<void*>(cf));
+}
 
 AudioObjectPropertyAddress Global(AudioObjectPropertySelector selector) {
   return {selector, kAudioObjectPropertyScopeGlobal,
@@ -185,6 +188,8 @@ class MacAppSound : public AppSound {
                               dlsym(tcc_, "TCCAccessPreflight"))
                         : nullptr) {}
 
+  MacAppSound(const MacAppSound&) = delete;
+  MacAppSound& operator=(const MacAppSound&) = delete;
   ~MacAppSound() override {
     Stop();
     dispatch_sync_f(queue_, nullptr, [](void*) {});  // the last sound goes out
@@ -433,7 +438,7 @@ class MacAppSound : public AppSound {
 
 int Int(CFDictionaryRef d, CFStringRef key) {
   int v = -1;
-  auto n = static_cast<CFNumberRef>(CFDictionaryGetValue(d, key));
+  const auto* n = static_cast<CFNumberRef>(CFDictionaryGetValue(d, key));
   if (n) CFNumberGetValue(n, kCFNumberIntType, &v);
   return v;
 }
@@ -461,14 +466,15 @@ std::vector<App> AppsOnDisplay(DisplayId display) {
   std::set<int> seen;
   // Front to back: an app goes where its frontmost window is.
   for (CFIndex i = 0, n = CFArrayGetCount(windows); i < n; ++i) {
-    auto w = static_cast<CFDictionaryRef>(CFArrayGetValueAtIndex(windows, i));
+    const auto* w =
+        static_cast<CFDictionaryRef>(CFArrayGetValueAtIndex(windows, i));
     int pid = Int(w, kCGWindowOwnerPID);
     CGRect r;
-    auto bounds =
+    const auto* bounds =
         static_cast<CFDictionaryRef>(CFDictionaryGetValue(w, kCGWindowBounds));
     // Normal windows only, and not the tiny or invisible ones some apps keep.
     double alpha = 1;
-    if (auto a =
+    if (const auto* a =
             static_cast<CFNumberRef>(CFDictionaryGetValue(w, kCGWindowAlpha)))
       CFNumberGetValue(a, kCFNumberDoubleType, &alpha);
     if (Int(w, kCGWindowLayer) != 0 || pid <= 0 || pid == getpid() ||
@@ -480,7 +486,7 @@ std::vector<App> AppsOnDisplay(DisplayId display) {
     if (!CGRectContainsPoint(screen,
                              CGPointMake(CGRectGetMidX(r), CGRectGetMidY(r))))
       continue;
-    auto owner =
+    const auto* owner =
         static_cast<CFStringRef>(CFDictionaryGetValue(w, kCGWindowOwnerName));
     apps.push_back({pid, owner ? mac::ToString(Ns(owner)) : ""});
   }

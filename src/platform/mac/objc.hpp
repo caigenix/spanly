@@ -39,7 +39,7 @@ inline Obj Cls(const char* name) {
 template <class R = Obj, class... Args>
 R Send(Obj target, const char* selector, Args... args) {
   using Fn = R (*)(Obj, SEL, Args...);
-#if defined(__x86_64__)
+#ifdef __x86_64__
   // Large structs come back through objc_msgSend_stret on Intel.
   if constexpr (std::is_class_v<R>) {
     if constexpr (sizeof(R) > 16) {
@@ -98,8 +98,9 @@ class Pool {
   void* pool_;
 };
 
-/// An owned Objective-C object, released when this goes away.
-class Ref {
+/// An owned Objective-C object, released when this goes away. operator=(Ref)
+/// is both assignments (copy and swap).
+class Ref {  // NOLINT(cppcoreguidelines-special-member-functions)
  public:
   Ref() = default;
   explicit Ref(Obj owned) : o_(owned) {}
@@ -166,7 +167,7 @@ T* Owner(Obj self) {
 /// initializer, e.g. -initWithFrame:).
 template <class T>
 Obj Instance(Class cls, T* cpp_object, bool init = true) {
-  auto o = reinterpret_cast<Obj>(class_createInstance(cls, 0));
+  auto* o = reinterpret_cast<Obj>(class_createInstance(cls, 0));
   Ivar ivar = class_getInstanceVariable(cls, "cpp");
   if (!o || !ivar) return nullptr;
   *reinterpret_cast<T**>(reinterpret_cast<char*>(o) + ivar_getOffset(ivar)) =

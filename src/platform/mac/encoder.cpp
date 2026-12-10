@@ -26,6 +26,9 @@ constexpr uint8_t kStartCode[] = {0, 0, 0, 1};
 /// size are still arriving.
 class Scaler {
  public:
+  Scaler() = default;
+  Scaler(const Scaler&) = delete;
+  Scaler& operator=(const Scaler&) = delete;
   ~Scaler() {
     if (session_)
       VTPixelTransferSessionInvalidate(session_), CFRelease(session_);
@@ -80,6 +83,8 @@ class MacEncoder : public Encoder {
  public:
   MacEncoder(VTCompressionSessionRef s, Codec codec, int w, int h)
       : session_(s), codec_(codec), w_(w), h_(h) {}
+  MacEncoder(const MacEncoder&) = delete;
+  MacEncoder& operator=(const MacEncoder&) = delete;
   ~MacEncoder() override {
     VTCompressionSessionInvalidate(session_);
     CFRelease(session_);
@@ -97,7 +102,7 @@ class MacEncoder : public Encoder {
   }
 
   void Encode(const Frame& frame) override {
-    auto pb = static_cast<CVPixelBufferRef>(frame.image.get());
+    auto* pb = static_cast<CVPixelBufferRef>(frame.image.get());
     CVPixelBufferRef scaled = nullptr;
     if (frame.width != w_ || frame.height != h_) {
       std::scoped_lock l(scaler_lock_);
@@ -129,8 +134,9 @@ class MacEncoder : public Encoder {
     bool key = true;
     if (CFArrayRef atts = CMSampleBufferGetSampleAttachmentsArray(sb, false);
         atts && CFArrayGetCount(atts) > 0) {
-      auto a = static_cast<CFDictionaryRef>(CFArrayGetValueAtIndex(atts, 0));
-      auto not_sync = static_cast<CFBooleanRef>(
+      const auto* a =
+          static_cast<CFDictionaryRef>(CFArrayGetValueAtIndex(atts, 0));
+      const auto* not_sync = static_cast<CFBooleanRef>(
           CFDictionaryGetValue(a, kCMSampleAttachmentKey_NotSync));
       key = !(not_sync && CFBooleanGetValue(not_sync));
     }

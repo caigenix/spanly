@@ -92,7 +92,7 @@ void TcpLink::OfferUdp() {
   endpoint.Expect(udp_token_, [weak](const net::Address& from) {
     auto self = weak.lock();
     if (!self) return;
-    bool first;
+    bool first = false;
     {
       std::scoped_lock l(self->m_);
       first = !self->udp_peer_;
@@ -133,7 +133,7 @@ void TcpLink::Queue(Bytes message) {
 }
 
 void TcpLink::Close(const std::string& reason) {
-  bool was_up;
+  bool was_up = false;
   {
     std::scoped_lock l(m_);
     if (closed_) return;
@@ -153,7 +153,7 @@ void TcpLink::Close(const std::string& reason) {
 
 void TcpLink::HandleMessage(const Message& m) {
   if (m.type == static_cast<uint8_t>(Msg::kHello)) {
-    bool first;
+    bool first = false;
     {
       std::scoped_lock l(m_);
       first = !hello_seen_;
@@ -165,7 +165,7 @@ void TcpLink::HandleMessage(const Message& m) {
       OfferUdp();
     }
   } else if (m.type == static_cast<uint8_t>(Msg::kStandby)) {
-    bool first;
+    bool first = false;
     {
       std::scoped_lock l(m_);
       first = !established_;

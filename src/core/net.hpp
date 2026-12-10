@@ -48,6 +48,10 @@ class Socket {
 
 void Init();  // Winsock start-up; harmless elsewhere
 
+/// A socket (::socket's arguments) that the programs Spanly starts don't
+/// inherit: one that outlived Spanly would keep its ports.
+Socket OpenSocket(int family, int type, int protocol);
+
 /// TCP listener: loopback only (127.0.0.1), or all interfaces, IPv4 and IPv6.
 Socket ListenTcp(uint16_t port, bool loopback_only);
 /// Wait up to `timeout_ms` for a connection; invalid socket on timeout.

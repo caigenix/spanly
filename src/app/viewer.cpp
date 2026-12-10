@@ -26,11 +26,13 @@ constexpr const char* kHostsKey = "viewerHosts";
 constexpr const char* kFullScreenKey = "viewerFullScreen";
 constexpr auto kGiveUpAfter = 30s;  // reconnecting a lost connection
 
+// The viewer the menu reaches (Viewer::Running), main thread.
+// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
 Viewer* g_running = nullptr;
 
 /// As the user would type it back: the port only when it isn't the usual one.
 std::string AddressText(const HostAddress& a) {
-  bool v6 = a.host.find(':') != std::string::npos;
+  bool v6 = a.host.contains(':');
   if (a.port == kPort) return a.host;
   return (v6 ? "[" + a.host + "]" : a.host) + ":" + std::to_string(a.port);
 }

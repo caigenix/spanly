@@ -46,6 +46,8 @@ class MacTray : public Tray {
     MacTray::SetState(TrayState::kIdle);
   }
 
+  MacTray(const MacTray&) = delete;
+  MacTray& operator=(const MacTray&) = delete;
   ~MacTray() override {
     Send<void>(Send(Cls("NSStatusBar"), "systemStatusBar"),
                "removeStatusItem:", item_.get());

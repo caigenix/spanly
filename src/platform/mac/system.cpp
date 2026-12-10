@@ -120,7 +120,7 @@ std::vector<std::string> PreferredLanguages() {
   CFArrayRef list = CFLocaleCopyPreferredLanguages();
   if (!list) return out;
   for (CFIndex i = 0; i < CFArrayGetCount(list); ++i) {
-    auto tag = static_cast<CFStringRef>(CFArrayGetValueAtIndex(list, i));
+    const auto* tag = static_cast<CFStringRef>(CFArrayGetValueAtIndex(list, i));
     char buf[64] = {};
     if (CFStringGetCString(tag, buf, sizeof buf, kCFStringEncodingUTF8))
       out.emplace_back(buf);
@@ -159,7 +159,7 @@ class MacStore : public Store {
     CFTypeRef v = Copy(key);
     std::optional<Bytes> out;
     if (v && CFGetTypeID(v) == CFDataGetTypeID()) {
-      auto d = static_cast<CFDataRef>(v);
+      const auto* d = static_cast<CFDataRef>(v);
       out =
           Bytes(CFDataGetBytePtr(d), CFDataGetBytePtr(d) + CFDataGetLength(d));
     }

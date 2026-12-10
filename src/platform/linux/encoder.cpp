@@ -85,6 +85,8 @@ class GstEncoder : public Encoder {
     gst_element_set_state(pipeline_, GST_STATE_PLAYING);
   }
 
+  GstEncoder(const GstEncoder&) = delete;
+  GstEncoder& operator=(const GstEncoder&) = delete;
   ~GstEncoder() override {
     gst_element_set_state(pipeline_, GST_STATE_NULL);
     gst_object_unref(src_);

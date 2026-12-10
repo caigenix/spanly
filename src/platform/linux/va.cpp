@@ -13,7 +13,10 @@
 namespace spanly::platform::va {
 
 namespace {
+// The VA display, shared by the capture and encoder pipelines.
+// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
 std::mutex g_lock;
+// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
 GstContext* g_context = nullptr;
 
 /// Made, not just listed: the registry can list an element whose plugin no

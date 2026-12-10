@@ -28,6 +28,8 @@ class Beacon {
       : packets_(Packets(name, id)),
         pairing_packet_(PairingPacket(name, id)),
         port_(port) {}
+  Beacon(const Beacon&) = delete;
+  Beacon& operator=(const Beacon&) = delete;
   ~Beacon() { Stop(); }
   void Start();
   void Stop();

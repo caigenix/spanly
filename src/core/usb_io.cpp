@@ -18,7 +18,7 @@ using std::chrono_literals::operator""ms;
 
 void UsbLink::HandleMessage(const Message& m) {
   if (m.type == static_cast<uint8_t>(Msg::kHello)) {
-    bool first;
+    bool first = false;
     {
       std::scoped_lock l(m_);
       first = !hello_seen_;
@@ -124,7 +124,7 @@ void UsbLink::WriteLoop(libusb_device_handle* h, uint8_t ep, size_t packet) {
 void UsbLink::HeartbeatLoop(libusb_device_handle* h) {
   while (true) {
     std::this_thread::sleep_for(500ms);
-    bool hello;
+    bool hello = false;
     {
       std::scoped_lock l(m_);
       if (handle_ != h) return;
@@ -136,7 +136,7 @@ void UsbLink::HeartbeatLoop(libusb_device_handle* h) {
 }
 
 void UsbLink::Disconnect() {
-  libusb_device_handle* h;
+  libusb_device_handle* h = nullptr;
   {
     std::scoped_lock l(m_);
     h = handle_;
@@ -145,7 +145,7 @@ void UsbLink::Disconnect() {
 }
 
 void UsbLink::Close(libusb_device_handle* h, const std::string& reason) {
-  bool was_connected;
+  bool was_connected = false;
   {
     std::scoped_lock l(m_);
     if (handle_ != h) return;

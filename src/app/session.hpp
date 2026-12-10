@@ -27,6 +27,8 @@ class Controller;
 class TabletSession : public std::enable_shared_from_this<TabletSession> {
  public:
   TabletSession(std::string id, Controller& controller);
+  TabletSession(const TabletSession&) = delete;
+  TabletSession& operator=(const TabletSession&) = delete;
   ~TabletSession();
 
   const std::string& Id() const { return id_; }

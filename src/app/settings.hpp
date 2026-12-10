@@ -14,6 +14,10 @@
 
 namespace spanly {
 
+namespace platform {
+class Store;
+}  // namespace platform
+
 enum class Mode { kExtend, kMirror };
 enum class Quality { kAuto, kRetina, kStandard };
 /// kAuto: each app's sound where its frontmost window is (on the computer, or
@@ -32,6 +36,7 @@ Quality QualityOf(const std::string& value);
 
 class Settings {
  public:
+  Settings();
   /// The mode for tablets that have none of their own yet: the one last chosen
   /// in the menu.
   Mode mode() const;
@@ -97,6 +102,9 @@ class Settings {
   /// (the menu still offers it).
   std::string declined_update() const;
   void set_declined_update(const std::string& version);
+
+ private:
+  platform::Store* store_;  // where they are kept
 };
 
 }  // namespace spanly

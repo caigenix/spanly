@@ -40,13 +40,12 @@ std::optional<bool> SpeakersMuted() {
   if (auto wpctl = desktop::FindProgram("wpctl"); !wpctl.empty()) {
     // "Volume: 0.40 [MUTED]".
     std::string out = RunProcess(wpctl, {"get-volume", "@DEFAULT_AUDIO_SINK@"});
-    if (out.starts_with("Volume:"))
-      return out.find("[MUTED]") != std::string::npos;
+    if (out.starts_with("Volume:")) return out.contains("[MUTED]");
   }
   if (auto pactl = desktop::FindProgram("pactl"); !pactl.empty()) {
     // "Mute: yes".
     std::string out = RunProcess(pactl, {"get-sink-mute", "@DEFAULT_SINK@"});
-    if (out.starts_with("Mute:")) return out.find("yes") != std::string::npos;
+    if (out.starts_with("Mute:")) return out.contains("yes");
   }
   return std::nullopt;
 }
@@ -116,6 +115,8 @@ class Loopback {
     auto die_with_parent = [](gpointer) { prctl(PR_SET_PDEATHSIG, SIGTERM); };
     auto flags =
         GSpawnFlags(G_SPAWN_DO_NOT_REAP_CHILD | G_SPAWN_STDOUT_TO_DEV_NULL);
+    // g_spawn_async takes gchar**, but doesn't write through it.
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
     if (!g_spawn_async(nullptr, const_cast<gchar**>(argv), nullptr, flags,
                        die_with_parent, nullptr, &pid, &error)) {
       Log("Spanly Microphone: {}",

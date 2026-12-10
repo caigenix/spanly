@@ -86,7 +86,7 @@ class MacPointer : public Pointer {
     // The protocol numbers buttons as macOS does: left, right, middle, ...
     unsigned button = m.button;
     auto bit = 1U << button;
-    CGEventType type;
+    CGEventType type = kCGEventNull;
     if (m.action == MouseEvent::kDown) {
       buttons_ |= bit;
       CountClick(p);
@@ -195,6 +195,8 @@ class MacPointer : public Pointer {
     ActivateApp(ScreenPoint(x, y));
     CGKeyCode key = direction > 0 ? 24 : 27;  // kVK_ANSI_Equal, kVK_ANSI_Minus
     for (bool down : {true, false}) {
+      // The key, then whether it goes down.
+      // NOLINTNEXTLINE(readability-suspicious-call-argument)
       CGEventRef e = CGEventCreateKeyboardEvent(nullptr, key, down);
       if (!e) continue;
       CGEventSetFlags(e, kCGEventFlagMaskCommand);
@@ -272,14 +274,15 @@ class MacPointer : public Pointer {
         kCGNullWindowID);
     if (!windows) return;
     for (CFIndex i = 0; i < CFArrayGetCount(windows); ++i) {  // front to back
-      auto w = static_cast<CFDictionaryRef>(CFArrayGetValueAtIndex(windows, i));
+      const auto* w =
+          static_cast<CFDictionaryRef>(CFArrayGetValueAtIndex(windows, i));
       int layer = -1, pid = 0;
       CGRect r;
-      auto layer_ref =
+      const auto* layer_ref =
           static_cast<CFNumberRef>(CFDictionaryGetValue(w, kCGWindowLayer));
-      auto bounds = static_cast<CFDictionaryRef>(
+      const auto* bounds = static_cast<CFDictionaryRef>(
           CFDictionaryGetValue(w, kCGWindowBounds));
-      auto pid_ref =
+      const auto* pid_ref =
           static_cast<CFNumberRef>(CFDictionaryGetValue(w, kCGWindowOwnerPID));
       if (!layer_ref || !bounds || !pid_ref ||
           !CFNumberGetValue(layer_ref, kCFNumberIntType, &layer) ||

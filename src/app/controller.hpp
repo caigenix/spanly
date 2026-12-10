@@ -44,7 +44,6 @@ class Controller {
   const Options& Opts() const { return opts_; }
   Settings& settings() { return settings_; }
   const Settings& settings() const { return settings_; }
-  platform::Pointer& pointer() { return *pointer_; }
   const std::vector<std::shared_ptr<TabletSession>>& Sessions() const {
     return sessions_;
   }
@@ -119,7 +118,7 @@ class Controller {
   void ShowCode();
   void TakeBackCode();
   void ClosePairing();
-  void Every(double seconds, std::function<void()> fn);
+  static void Every(double seconds, std::function<void()> fn);
   void CheckPower();
   void WireShare(const std::shared_ptr<Link>& l);
   // iPads and iPhones on the cable (controller_mux.cpp).

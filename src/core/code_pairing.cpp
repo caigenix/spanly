@@ -135,7 +135,7 @@ std::optional<Agreement> Viewer::Start() {
   return Agreement{std::move(code), *agreed_, std::move(*host)};
 }
 
-std::optional<Bytes> Viewer::Finish(bool accept) {
+std::optional<Bytes> Viewer::Finish(bool accept) const {
   if (!net::SendAll(socket_, Bytes{static_cast<uint8_t>(accept ? 1 : 0)}) ||
       !accept || !agreed_) {
     return std::nullopt;
@@ -147,12 +147,12 @@ std::optional<Bytes> Viewer::Finish(bool accept) {
   return crypto::Open(*sealed, *agreed_, 0);
 }
 
-bool Host::ViewerAnswer() {
+bool Host::ViewerAnswer() const {
   auto answer = Read(socket_, 1);
   return answer && (*answer)[0] == 1;
 }
 
-bool Host::Finish(const std::optional<Bytes>& secret) {
+bool Host::Finish(const std::optional<Bytes>& secret) const {
   if (!secret || !agreed_) return net::SendAll(socket_, Bytes{0});
   Bytes out{1};
   Bytes sealed = crypto::Seal(*secret, *agreed_, 0);

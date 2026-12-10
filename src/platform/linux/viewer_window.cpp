@@ -329,7 +329,6 @@ class GtkViewerWindow : public ViewerWindow {
 
   /// Every key goes to the other computer (F10, Alt and all), but the
   /// full-screen chord.
-  // cppcheck-suppress constParameterCallback ; GTK's signal signature
   static gboolean OnKey(GtkWidget*, GdkEventKey* e, gpointer self) {
     auto* w = static_cast<GtkViewerWindow*>(self);
     bool pressed = e->type == GDK_KEY_PRESS;
@@ -363,7 +362,6 @@ class GtkViewerWindow : public ViewerWindow {
     return FALSE;
   }
 
-  // cppcheck-suppress constParameterCallback ; GTK's signal signature
   static gboolean OnState(GtkWidget*, GdkEventWindowState* e, gpointer self) {
     static_cast<GtkViewerWindow*>(self)->full_ =
         (e->new_window_state & GDK_WINDOW_STATE_FULLSCREEN) != 0;

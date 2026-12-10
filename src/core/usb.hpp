@@ -56,6 +56,8 @@ class UsbLink : public Link {
                                          std::string computer_id);
   /// Start looking for the tablet (once).
   void Start();
+  UsbLink(const UsbLink&) = delete;
+  UsbLink& operator=(const UsbLink&) = delete;
   ~UsbLink() override;
 
   Kind kind() const override { return Kind::kUsb; }

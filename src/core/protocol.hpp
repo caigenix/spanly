@@ -148,6 +148,8 @@ struct Hello {
 /// PEN: a stylus. Tilt in degrees (W3C Pointer Events: x positive leaning
 /// right, y positive leaning down).
 struct PenEvent {
+  // A wire value, kept in a uint8_t field; the struct scopes the names.
+  // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
   enum Action : uint8_t { kHover, kDown, kMove, kUp, kOut };
   static constexpr uint8_t kBarrel = 1, kEraser = 2;  // buttons
   uint8_t action = kHover;
@@ -161,7 +163,11 @@ struct PenEvent {
 
 /// MOUSE: a mouse or touchpad on the tablet (or the viewing computer's own).
 struct MouseEvent {
+  // A wire value, kept in a uint8_t field; the struct scopes the names.
+  // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
   enum Action : uint8_t { kMove, kDown, kUp };
+  // A wire value, kept in a uint8_t field; the struct scopes the names.
+  // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
   enum Button : uint8_t { kLeft, kRight, kMiddle, kBack, kForward };
   uint8_t action = kMove;
   uint8_t button = kLeft;
@@ -173,6 +179,8 @@ struct MouseEvent {
 
 /// One finger of TOUCHES.
 struct Finger {
+  // A wire value, kept in a uint8_t field; the struct scopes the names.
+  // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
   enum Action : uint8_t { kDown, kMove, kUp, kCancel };
   uint8_t id = 0;
   uint8_t action = kDown;
@@ -185,6 +193,8 @@ Bytes EncodeTouches(const std::vector<Finger>& fingers);
 /// KEY: text to type (kind 0), or a keyboard key (kind 3) as its HID usage.
 /// Kinds 1 and 2 are for hosts that are touch screens.
 struct KeyEvent {
+  // A wire value, kept in a uint8_t field; the struct scopes the names.
+  // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
   enum Kind : uint8_t { kText = 0, kAndroidKey = 1, kGlobal = 2, kHid = 3 };
   uint8_t kind = kText;
   bool pressed = false;

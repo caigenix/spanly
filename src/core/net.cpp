@@ -14,6 +14,7 @@
 #include <ws2tcpip.h>
 #else
 #include <arpa/inet.h>
+#include <fcntl.h>
 #include <ifaddrs.h>
 #include <net/if.h>
 #include <netinet/in.h>
@@ -77,11 +78,43 @@ void Init() {
 #endif
 }
 
+Socket OpenSocket(int family, int type, int protocol) {
+  Init();
+#ifdef _WIN32
+  // Spanly starts its programs without handing them its handles.
+  return Socket(static_cast<Handle>(::socket(family, type, protocol)));
+#else
+#ifdef SOCK_CLOEXEC
+  return Socket(::socket(family, type | SOCK_CLOEXEC, protocol));
+#else
+  // macOS has no SOCK_CLOEXEC: close-on-exec is set right after.
+  Socket s(::socket(family, type, protocol));  // NOLINT(android-cloexec-socket)
+  if (s.Valid()) fcntl(s.handle(), F_SETFD, FD_CLOEXEC);
+  return s;
+#endif
+#endif
+}
+
+/// ::accept, for a socket the programs Spanly starts don't inherit either.
+static Socket AcceptFrom(Handle listener, sockaddr* a, Socklen* len) {
+#ifdef _WIN32
+  return Socket(static_cast<Handle>(::accept(listener, a, len)));
+#else
+#ifdef SOCK_CLOEXEC
+  return Socket(::accept4(listener, a, len, SOCK_CLOEXEC));
+#else
+  Socket s(::accept(listener, a, len));  // NOLINT(android-cloexec-accept)
+  if (s.Valid()) fcntl(s.handle(), F_SETFD, FD_CLOEXEC);
+  return s;
+#endif
+#endif
+}
+
 Socket ListenTcp(uint16_t port, bool loopback_only) {
   Init();
   int one = 1, zero = 0;
   if (loopback_only) {
-    Socket s(static_cast<Handle>(::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP)));
+    Socket s = OpenSocket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
     if (!s.Valid()) return {};
     setsockopt(s.handle(), SOL_SOCKET, SO_REUSEADDR,
                reinterpret_cast<const char*>(&one), sizeof one);
@@ -95,7 +128,7 @@ Socket ListenTcp(uint16_t port, bool loopback_only) {
     }
     return s;
   }
-  Socket s(static_cast<Handle>(::socket(AF_INET6, SOCK_STREAM, IPPROTO_TCP)));
+  Socket s = OpenSocket(AF_INET6, SOCK_STREAM, IPPROTO_TCP);
   if (!s.Valid()) return {};
   setsockopt(s.handle(), SOL_SOCKET, SO_REUSEADDR,
              reinterpret_cast<const char*>(&one), sizeof one);
@@ -116,8 +149,8 @@ Socket Accept(const Socket& listener, int timeout_ms, std::string* peer) {
   if (PollOne(listener.handle(), timeout_ms) <= 0) return {};
   sockaddr_storage a{};
   Socklen len = sizeof a;
-  Socket s(static_cast<Handle>(
-      ::accept(listener.handle(), reinterpret_cast<sockaddr*>(&a), &len)));
+  Socket s =
+      AcceptFrom(listener.handle(), reinterpret_cast<sockaddr*>(&a), &len);
   if (s.Valid() && peer) {
     char text[INET6_ADDRSTRLEN] = {};
     const void* ip = a.ss_family == AF_INET6
@@ -143,7 +176,7 @@ uint16_t LocalPort(const Socket& s) {
 
 Socket ConnectLoopback(uint16_t port) {
   Init();
-  Socket s(static_cast<Handle>(::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP)));
+  Socket s = OpenSocket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
   if (!s.Valid()) return {};
   sockaddr_in a{};
   a.sin_family = AF_INET;
@@ -161,7 +194,7 @@ Socket ConnectUnix(const std::string& path) {
 #else
   sockaddr_un a{};
   if (path.size() >= sizeof a.sun_path) return {};
-  Socket s(::socket(AF_UNIX, SOCK_STREAM, 0));
+  Socket s = OpenSocket(AF_UNIX, SOCK_STREAM, 0);
   if (!s.Valid()) return {};
   a.sun_family = AF_UNIX;
   std::memcpy(a.sun_path, path.c_str(), path.size() + 1);
@@ -290,8 +323,7 @@ std::vector<Interface> Interfaces() {
 
 Socket Udp(bool ipv6) {
   Init();
-  Socket s(static_cast<Handle>(
-      ::socket(ipv6 ? AF_INET6 : AF_INET, SOCK_DGRAM, IPPROTO_UDP)));
+  Socket s = OpenSocket(ipv6 ? AF_INET6 : AF_INET, SOCK_DGRAM, IPPROTO_UDP);
   if (s.Valid() && !ipv6) {
     int one = 1;
     setsockopt(s.handle(), SOL_SOCKET, SO_BROADCAST,
@@ -302,7 +334,7 @@ Socket Udp(bool ipv6) {
 
 Socket BindUdp(uint16_t port) {
   Init();
-  Socket s(static_cast<Handle>(::socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP)));
+  Socket s = OpenSocket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP);
   if (!s.Valid()) return {};
   int zero = 0, size = 1 << 20;
   setsockopt(s.handle(), IPPROTO_IPV6, IPV6_V6ONLY,

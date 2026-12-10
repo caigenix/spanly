@@ -136,6 +136,8 @@ class MacPcmPlayer : public PcmPlayer {
     return AudioQueueStart(queue_, nullptr) == noErr;
   }
 
+  MacPcmPlayer(const MacPcmPlayer&) = delete;
+  MacPcmPlayer& operator=(const MacPcmPlayer&) = delete;
   ~MacPcmPlayer() override {
     if (queue_) AudioQueueDispose(queue_, true);
   }

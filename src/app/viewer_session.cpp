@@ -16,7 +16,7 @@ namespace spanly {
 namespace {
 
 void PutF32(Bytes& out, float f) {
-  uint32_t bits;
+  uint32_t bits = 0;
   std::memcpy(&bits, &f, sizeof bits);
   PutU32(out, bits);
 }

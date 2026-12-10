@@ -58,10 +58,10 @@ class Host {
   /// something that isn't a pairing request.
   std::optional<Agreement> Start();
   /// Waits for the device's user: true if they saw the same code and agreed.
-  bool ViewerAnswer();
+  bool ViewerAnswer() const;
   /// Tell the device: none (declined), or its secret, sealed with the agreed
   /// key.
-  bool Finish(const std::optional<Bytes>& secret);
+  bool Finish(const std::optional<Bytes>& secret) const;
 
  private:
   const net::Socket& socket_;
@@ -81,7 +81,7 @@ class Viewer {
   std::optional<Agreement> Start();
   /// Give the user's answer (true: the codes match and they agreed); the
   /// host's own secret for this device once both agreed, else none.
-  std::optional<Bytes> Finish(bool accept);
+  std::optional<Bytes> Finish(bool accept) const;
 
  private:
   const net::Socket& socket_;

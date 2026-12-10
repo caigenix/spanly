@@ -47,6 +47,7 @@ void SetLogFile(const std::string& path) {
 #endif
 }
 
+// cppcheck-suppress unusedFunction ; the fuzz targets call it
 void SetLogToStderr(bool on) {
   Sink& out = Out();
   std::scoped_lock l(out.lock);

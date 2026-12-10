@@ -159,14 +159,14 @@ std::optional<Key> ByUsage(uint16_t usage) {
   return Find([usage](const Key& k) { return k.usage == usage; });
 }
 
-std::optional<Key> ByMac(uint16_t code) {
-  if (code == kNoMac) return std::nullopt;
-  return Find([code](const Key& k) { return k.mac == code; });
+std::optional<Key> ByMac(uint16_t mac_key_code) {
+  if (mac_key_code == kNoMac) return std::nullopt;
+  return Find([mac_key_code](const Key& k) { return k.mac == mac_key_code; });
 }
 
-std::optional<Key> ByWindows(uint16_t code) {
-  if (code == 0) return std::nullopt;
-  return Find([code](const Key& k) { return k.windows == code; });
+std::optional<Key> ByWindows(uint16_t scan_code) {
+  if (scan_code == 0) return std::nullopt;
+  return Find([scan_code](const Key& k) { return k.windows == scan_code; });
 }
 
 std::optional<Key> ByEvdev(uint16_t code) {

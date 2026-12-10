@@ -22,7 +22,7 @@
 #include <bcrypt.h>
 #else
 #include <unistd.h>
-#if defined(__APPLE__)
+#ifdef __APPLE__
 #include <sys/random.h>
 #endif
 #endif
@@ -88,11 +88,13 @@ std::array<uint8_t, 12> Nonce(uint64_t counter) {
 }
 
 struct Gcm {
-  mbedtls_gcm_context ctx;
+  mbedtls_gcm_context ctx{};
   explicit Gcm(const Key& key) {
     mbedtls_gcm_init(&ctx);
     mbedtls_gcm_setkey(&ctx, MBEDTLS_CIPHER_ID_AES, key.data(), 256);
   }
+  Gcm(const Gcm&) = delete;
+  Gcm& operator=(const Gcm&) = delete;
   ~Gcm() { mbedtls_gcm_free(&ctx); }
 };
 
@@ -164,9 +166,9 @@ constexpr size_t kPointSize = 65;
 }  // namespace
 
 struct EcKey::State {
-  mbedtls_ecp_group group;
-  mbedtls_mpi d;
-  mbedtls_ecp_point q;
+  mbedtls_ecp_group group{};
+  mbedtls_mpi d{};
+  mbedtls_ecp_point q{};
   State() {
     mbedtls_ecp_group_init(&group);
     mbedtls_mpi_init(&d);

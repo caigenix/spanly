@@ -375,12 +375,13 @@ clang-tidy -p out/build/linux-tidy $(git ls-files 'src/core/*.cpp' 'src/app/*.cp
 cmake --build --preset linux-tidy --target cppcheck   # Cppcheck (2.19, as on Ubuntu 26.04) on the same build
 ```
 
-- **clang-tidy** (`.clang-tidy`): Google's checks and naming rules, the Clang static analyzer,
-  and the bugprone, CERT, concurrency, performance and modernize checks, on the Linux and Mac
-  code. MSVC's `/analyze` covers the Windows code (`windows-analyze` preset), and CodeQL scans
-  for security issues.
-- **Cppcheck**: a second static analyzer. Suppressions, each with its reason, are in
-  `tools/cppcheck-suppressions.txt`.
+- **clang-tidy** (`.clang-tidy`): every check, on the Linux and Mac code, except other projects'
+  rule sets and the few that `.clang-tidy` lists with its reasons (style the Google guide decides
+  otherwise, what the C APIs need, and measures that aren't bugs). The audio driver (`src/driver`)
+  isn't checked. MSVC's `/analyze` covers the Windows code (`windows-analyze` preset), and CodeQL
+  scans for security issues.
+- **Cppcheck**: a second static analyzer, with every check on (`--enable=all`, inconclusive ones,
+  exhaustive depth). Suppressions, each with its reason, are in `tools/cppcheck-suppressions.txt`.
 - **Memory errors and leaks**: the `<os>-asan` presets build with AddressSanitizer, UBSan and
   LeakSanitizer, and their tests fail on any leak. `cmake --workflow linux-valgrind` runs the
   tests under Valgrind memcheck (suppressions in `tests/valgrind.supp`). To check the whole

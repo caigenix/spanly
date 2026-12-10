@@ -24,6 +24,7 @@ using portal::PortalSession;
 namespace {
 
 // The main screen's session (mirror mode), main thread.
+// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
 std::unique_ptr<screen::Session> g_main;
 
 class PortalDisplay : public VirtualDisplay {
@@ -52,12 +53,13 @@ class PortalDisplay : public VirtualDisplay {
 }  // namespace
 
 /// Never asked on X11 (Supports(Feature::kExtend) is false there).
-std::unique_ptr<VirtualDisplay> VirtualDisplay::Create(int w, int h, int, bool,
+std::unique_ptr<VirtualDisplay> VirtualDisplay::Create(int tablet_w,
+                                                       int tablet_h, int, bool,
                                                        uint32_t, int) {
   if (screen::OnX11()) return nullptr;
   auto s = PortalSession::Open(true);
   if (!s) return nullptr;
-  return std::make_unique<PortalDisplay>(std::move(s), w, h);
+  return std::make_unique<PortalDisplay>(std::move(s), tablet_w, tablet_h);
 }
 
 /// Each capture starts here, so on X11 it follows the main monitor's changes.

@@ -83,6 +83,8 @@ class MacVideoWindow : public VideoWindow {
     Send<void>(window_.get(), "center");
   }
 
+  MacVideoWindow(const MacVideoWindow&) = delete;
+  MacVideoWindow& operator=(const MacVideoWindow&) = delete;
   ~MacVideoWindow() override {
     Send<void>(window_.get(), "setDelegate:", nullptr);
     Send<void>(window_.get(), "close");
@@ -191,8 +193,10 @@ class MacVideoWindow : public VideoWindow {
     // Show each frame as soon as it's decoded; there is no playback clock here.
     if (CFArrayRef atts = CMSampleBufferGetSampleAttachmentsArray(sb, true);
         atts && CFArrayGetCount(atts) > 0) {
-      auto dict = static_cast<CFMutableDictionaryRef>(
-          const_cast<void*>(CFArrayGetValueAtIndex(atts, 0)));
+      // A sample's attachments are its to change, behind CFArray's const.
+      const void* att = CFArrayGetValueAtIndex(atts, 0);
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
+      auto* dict = static_cast<CFMutableDictionaryRef>(const_cast<void*>(att));
       CFDictionarySetValue(dict, kCMSampleAttachmentKey_DisplayImmediately,
                            kCFBooleanTrue);
     }

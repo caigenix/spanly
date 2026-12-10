@@ -26,13 +26,14 @@ namespace spanly {
 
 using std::chrono_literals::operator""s;
 
-std::optional<Heard> ParseBeacon(ByteView p) {
-  if (p.size() <= 4 + 16) return std::nullopt;
-  std::string_view magic(reinterpret_cast<const char*>(p.data()), 4);
+std::optional<Heard> ParseBeacon(ByteView packet) {
+  if (packet.size() <= 4 + 16) return std::nullopt;
+  std::string_view magic(reinterpret_cast<const char*>(packet.data()), 4);
   if (magic != "SPB2" && magic != "SPB3") return std::nullopt;
   Heard h;
-  h.id = ToHex(p.subspan(4, 16));
-  h.name.assign(reinterpret_cast<const char*>(p.data() + 20), p.size() - 20);
+  h.id = ToHex(packet.subspan(4, 16));
+  h.name.assign(reinterpret_cast<const char*>(packet.data() + 20),
+                packet.size() - 20);
   h.pairable = magic == "SPB3";
   return h;
 }
@@ -53,8 +54,8 @@ namespace {
 /// listener there (several apps may want the beacons).
 net::Socket Listen(bool ipv6, uint16_t port) {
   net::Init();
-  net::Socket s(static_cast<net::Handle>(
-      ::socket(ipv6 ? AF_INET6 : AF_INET, SOCK_DGRAM, IPPROTO_UDP)));
+  net::Socket s =
+      net::OpenSocket(ipv6 ? AF_INET6 : AF_INET, SOCK_DGRAM, IPPROTO_UDP);
   if (!s.Valid()) return {};
   int one = 1;
   setsockopt(s.handle(), SOL_SOCKET, SO_REUSEADDR,

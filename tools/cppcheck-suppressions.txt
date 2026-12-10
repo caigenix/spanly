@@ -8,6 +8,5 @@
 dangerousTypeCast:*src/platform/linux/*
 cstyleCast:*src/platform/linux/*
 
-# Settings is the app's view of the shared settings store, handed around as an object; its getters
-# and setters reach the store, not members, so Cppcheck would make every one static.
-functionStatic:*src/app/settings.cpp
+# GoogleTest's runner calls each TEST, which Cppcheck can't see.
+unusedFunction:*tests/*

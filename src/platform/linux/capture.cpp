@@ -32,6 +32,8 @@ namespace {
 class GstCapture : public Capture {
  public:
   GstCapture() { gst_init(nullptr, nullptr); }
+  GstCapture(const GstCapture&) = delete;
+  GstCapture& operator=(const GstCapture&) = delete;
   ~GstCapture() override { Teardown(); }
 
   void Start(DisplayId id, int width, int height, int fps, bool audio,

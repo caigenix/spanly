@@ -133,7 +133,7 @@ void Pen::Post(const PenEvent& pe, CGPoint p, int clicks, CGEventFlags flags) {
   bool eraser = (pe.buttons & PenEvent::kEraser) != 0;
   if (in_range_ && eraser != eraser_) Proximity(false, eraser_);
   if (!in_range_) Proximity(true, eraser);
-  CGEventType type;
+  CGEventType type = kCGEventNull;
   switch (pe.action) {
     case PenEvent::kDown:
       down_ = true;

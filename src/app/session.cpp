@@ -156,8 +156,8 @@ std::pair<int, int> TabletSession::StreamSize() const {
 }
 
 std::shared_ptr<platform::Encoder> TabletSession::MakeEncoder(
-    int w, int h, double mbps, platform::DisplayId display) {
-  int bps = static_cast<int>(mbps * 1'000'000);
+    int w, int h, double bitrate_mbps, platform::DisplayId display) {
+  int bps = static_cast<int>(bitrate_mbps * 1'000'000);
   std::shared_ptr<platform::Encoder> enc = platform::Encoder::Create(
       w, h, CurrentFps(), bps, WantedCodec(), display);
   if (!enc && WantedCodec() != Codec::kH264) {
@@ -165,7 +165,7 @@ std::shared_ptr<platform::Encoder> TabletSession::MakeEncoder(
                                     display);
   }
   if (!enc) return nullptr;
-  active_bitrate_ = current_bitrate_ = mbps;
+  active_bitrate_ = current_bitrate_ = bitrate_mbps;
   std::weak_ptr<TabletSession> weak = weak_from_this();
   enc->on_frame = [weak](Bytes au, bool key, std::optional<Bytes> config,
                          Clock::time_point captured) {

@@ -24,6 +24,8 @@ class TcpListener {
   /// `secret` gives each paired device's secret by its ID; `host_id` is this
   /// computer's ID, which the handshake tells each device.
   TcpListener(uint16_t port, TcpLink::SecretLookup secret, Bytes host_id);
+  TcpListener(const TcpListener&) = delete;
+  TcpListener& operator=(const TcpListener&) = delete;
   ~TcpListener();
 
   /// A new encrypted connection, before its handshake: wire up its callbacks

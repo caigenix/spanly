@@ -1,40 +1,86 @@
 # Static analysis for src/ and tests/ (checked in CI). Every warning is an error.
-# google-* and the naming rules below are the Google C++ Style Guide
-# (https://google.github.io/styleguide/cppguide.html); clang-format and cpplint check the rest.
+# Every check is on except:
+# - other projects' rule sets (abseil, altera, boost, fuchsia, linuxkernel, llvm, llvmlibc, mpi,
+#   objc, openmp, zircon; android's, apart from its close-on-exec checks), and hicpp, whose checks
+#   are other checks under a second name;
+# - style the Google C++ Style Guide decides otherwise (https://google.github.io/styleguide/
+#   cppguide.html): trailing return types, C arrays, designated initializers, [[nodiscard]]
+#   everywhere, std::print, short names, magic numbers (a protocol's numbers are its constants),
+#   braces (google-readability-braces-around-statements has the guide's rule), implicit
+#   pointer-to-bool, unnamed unused parameters, literal suffixes, `return f();` in a void
+#   function, nested ?:, extra parentheses, one declaration per line, anonymous namespaces over
+#   static, reference members;
+# - what the C APIs Spanly calls need (Win32, Objective-C, GLib, CoreAudio, POSIX): reinterpret
+#   casts, varargs, unions, pointer arithmetic and raw indexing;
+# - checks that only an annotation can satisfy, or that are measures rather than bugs: const on
+#   every local, public data in structs, unused includes, recursion, swappable parameters,
+#   narrowing, implicit widening, enum size, gsl::owner, do-while loops, cognitive complexity,
+#   member initializers (a constructor sets members in the order its steps need).
+# google-* and the naming rules are the style guide's; clang-format and cpplint check the rest.
+# src/driver (C, for CoreAudio's plug-in interface) isn't checked.
 Checks: >
-  -*,
-  clang-analyzer-*,
-  concurrency-*,
-  cert-*,
-  bugprone-*,
-  -bugprone-easily-swappable-parameters,
-  -bugprone-narrowing-conversions,
-  -bugprone-implicit-widening-of-multiplication-result,
-  performance-*,
-  -performance-enum-size,
-  modernize-*,
+  *,
+  -abseil-*,
+  -altera-*,
+  -android-*,
+  android-cloexec-*,
+  -boost-*,
+  -fuchsia-*,
+  -hicpp-*,
+  -linuxkernel-*,
+  -llvm-*,
+  -llvmlibc-*,
+  -mpi-*,
+  -objc-*,
+  -google-objc-*,
+  -openmp-*,
+  -zircon-*,
   -modernize-use-trailing-return-type,
-  -modernize-use-nodiscard,
   -modernize-avoid-c-arrays,
+  -cppcoreguidelines-avoid-c-arrays,
   -modernize-use-designated-initializers,
-  -modernize-avoid-c-style-cast,
+  -modernize-use-nodiscard,
   -modernize-use-std-print,
-  misc-*,
+  -modernize-avoid-c-style-cast,
+  -readability-identifier-length,
+  -readability-magic-numbers,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -readability-braces-around-statements,
+  -readability-implicit-bool-conversion,
+  -readability-named-parameter,
+  -readability-uppercase-literal-suffix,
+  -readability-avoid-return-with-void-value,
+  -readability-avoid-nested-conditional-operator,
+  -readability-math-missing-parentheses,
+  -readability-isolate-declaration,
+  -misc-use-anonymous-namespace,
+  -cppcoreguidelines-avoid-const-or-ref-data-members,
+  -cppcoreguidelines-pro-type-reinterpret-cast,
+  -cppcoreguidelines-pro-type-vararg,
+  -cppcoreguidelines-pro-type-union-access,
+  -cppcoreguidelines-pro-bounds-pointer-arithmetic,
+  -cppcoreguidelines-pro-bounds-array-to-pointer-decay,
+  -cppcoreguidelines-pro-bounds-constant-array-index,
+  -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,
   -misc-const-correctness,
   -misc-non-private-member-variables-in-classes,
+  -cppcoreguidelines-non-private-member-variables-in-classes,
   -misc-include-cleaner,
   -misc-no-recursion,
-  -misc-use-anonymous-namespace,
-  readability-container-size-empty,
-  readability-redundant-*,
-  readability-simplify-boolean-expr,
-  readability-inconsistent-declaration-parameter-name,
-  readability-make-member-function-const,
-  readability-static-accessed-through-instance,
-  readability-identifier-naming,
-  google-*,
-  -google-objc-*
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -cppcoreguidelines-narrowing-conversions,
+  -bugprone-implicit-widening-of-multiplication-result,
+  -performance-enum-size,
+  -cppcoreguidelines-owning-memory,
+  -cppcoreguidelines-avoid-do-while,
+  -readability-function-cognitive-complexity,
+  -cppcoreguidelines-prefer-member-initializer
 CheckOptions:
+  # Copying and moving: an interface's `virtual ~X() = default;` alone needs neither, and a class
+  # whose copying is deleted has no moves either.
+  cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor: true
+  cppcoreguidelines-special-member-functions.AllowMissingMoveFunctionsWhenCopyIsDeleted: true
   # Running out of memory (or asking for absurd sizes) ends the app anyway; every copy of a
   # string or vector could otherwise "escape" from a lambda.
   bugprone-exception-escape.IgnoredExceptions: 'bad_alloc,bad_array_new_length,length_error'

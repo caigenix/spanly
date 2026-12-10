@@ -98,7 +98,7 @@ struct Anchor {
 class MacCapture : public Capture {
  public:
   MacCapture() {
-    auto attr = dispatch_queue_attr_make_with_qos_class(
+    auto* attr = dispatch_queue_attr_make_with_qos_class(
         DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INTERACTIVE, 0);
     video_ = dispatch_queue_create("spanly.capture", attr);
     audio_ = dispatch_queue_create("spanly.capture-audio", attr);
@@ -107,6 +107,8 @@ class MacCapture : public Capture {
     delegate_ = Ref(Instance(DelegateClass(), anchor_));
   }
 
+  MacCapture(const MacCapture&) = delete;
+  MacCapture& operator=(const MacCapture&) = delete;
   ~MacCapture() override {
     std::scoped_lock l(anchor_->m);
     anchor_->capture = nullptr;
@@ -247,8 +249,9 @@ class MacCapture : public Capture {
     }
     CFArrayRef atts = CMSampleBufferGetSampleAttachmentsArray(sb, false);
     if (!atts || CFArrayGetCount(atts) == 0) return;
-    auto info = static_cast<CFDictionaryRef>(CFArrayGetValueAtIndex(atts, 0));
-    auto status = static_cast<CFNumberRef>(
+    const auto* info =
+        static_cast<CFDictionaryRef>(CFArrayGetValueAtIndex(atts, 0));
+    const auto* status = static_cast<CFNumberRef>(
         CFDictionaryGetValue(info, SCStreamFrameInfoStatus));
     int value = -1;
     if (!status || !CFNumberGetValue(status, kCFNumberIntType, &value) ||

@@ -114,6 +114,9 @@ void Controller::PairByCode(net::Socket s, const std::string& peer) {
   if (!pairable_ || pairing_busy_.exchange(true)) return;
   struct Done {
     Controller* c;
+    explicit Done(Controller* owner) : c(owner) {}
+    Done(const Done&) = delete;
+    Done& operator=(const Done&) = delete;
     ~Done() {
       c->pairing_busy_ = false;
       // Over unless the "Pair a Device" message is still up (the device left

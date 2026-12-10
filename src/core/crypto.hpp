@@ -68,6 +68,8 @@ class EcKey {
  public:
   /// A new random key pair.
   EcKey();
+  EcKey(const EcKey&) = delete;
+  EcKey& operator=(const EcKey&) = delete;
   ~EcKey();
   EcKey(EcKey&&) noexcept;
   EcKey& operator=(EcKey&&) noexcept;

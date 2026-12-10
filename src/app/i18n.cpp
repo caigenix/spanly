@@ -14,6 +14,7 @@ namespace spanly {
 namespace {
 
 // English until main() sets the user's language.
+// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
 std::atomic<const Catalog*> g_catalog{nullptr};
 
 /// "pt_BR.UTF-8" -> "pt-br": lower case, '-' between parts, no encoding or
@@ -44,9 +45,8 @@ const Catalog* Match(const std::string& tag) {
   if (const Catalog* c = Find(t)) return c;
   std::string language = t.substr(0, t.find('-'));
   if (language == "zh") {
-    bool traditional = t.find("hant") != std::string::npos ||
-                       t.ends_with("-tw") || t.ends_with("-hk") ||
-                       t.ends_with("-mo");
+    bool traditional = t.contains("hant") || t.ends_with("-tw") ||
+                       t.ends_with("-hk") || t.ends_with("-mo");
     return Find(traditional ? "zh-hant" : "zh-hans");
   }
   if (language == "en") return nullptr;  // English: as it is, and stop here

@@ -149,6 +149,7 @@ bool UsbLink::Connected() const {
   return handle_ && hello_seen_;
 }
 
+// cppcheck-suppress unusedFunction ; called through Link
 size_t UsbLink::Backlog() const {
   std::scoped_lock l(m_);
   return pending_;
@@ -161,7 +162,7 @@ std::optional<UsbTablet> UsbLink::Tablet() const {
 
 void UsbLink::ScanLoop() {
   while (running_) {
-    bool idle;
+    bool idle = false;
     {
       std::scoped_lock l(m_);
       idle = !handle_ && !open_;
@@ -338,8 +339,8 @@ void UsbLink::Open(libusb_device* dev) {
   // has let go of the tablet.)
   if (session_.joinable()) session_.join();
   session_ = std::thread([this, h, in, out, packet] {
-    std::thread writer([=, this] { WriteLoop(h, out, packet); });
-    std::thread heartbeat([=, this] { HeartbeatLoop(h); });
+    std::thread writer([this, h, out, packet] { WriteLoop(h, out, packet); });
+    std::thread heartbeat([this, h] { HeartbeatLoop(h); });
     ReadLoop(h, in);
     writer.join();
     heartbeat.join();
