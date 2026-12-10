@@ -181,24 +181,29 @@ std::vector<MenuItem> Menu::Build() {
   }
   m.push_back(MenuItem::Separator());
   m.push_back(MenuItem::Submenu(Tr("Device"), TabletItems()));
-  m.push_back(MenuItem::Submenu(Tr("Mode"), ModeItems()));
+  // Without extend mode every tablet mirrors, and there is nothing to place.
+  bool extend = platform::Supports(platform::Feature::kExtend);
+  if (extend) m.push_back(MenuItem::Submenu(Tr("Mode"), ModeItems()));
   m.push_back(MenuItem::Submenu(Tr("Resolution"), ResolutionItems()));
   if (platform::Supports(platform::Feature::kTextSize))
     m.push_back(MenuItem::Submenu(Tr("Text Size"), TextSizeItems()));
   m.push_back(MenuItem::Submenu(Tr("Frame Rate"), FrameRateItems()));
   if (platform::Supports(platform::Feature::kNativeTouch))
     m.push_back(MenuItem::Submenu(Tr("Touch Input"), TouchItems()));
-  m.push_back(MenuItem::Submenu(
-      Tr("Position"),
-      Choices(Translated({{"right", "Right"},
-                          {"left", "Left"},
-                          {"above", "Above"},
-                          {"below", "Below"},
-                          {"keep", "Don't Move (arrange in System Settings)"}}),
-              s.position(), [this](const std::string& v) {
-                c_.settings().set_position(v);
-                c_.ApplySettings(false);
-              })));
+  if (extend) {
+    m.push_back(MenuItem::Submenu(
+        Tr("Position"),
+        Choices(
+            Translated({{"right", "Right"},
+                        {"left", "Left"},
+                        {"above", "Above"},
+                        {"below", "Below"},
+                        {"keep", "Don't Move (arrange in System Settings)"}}),
+            s.position(), [this](const std::string& v) {
+              c_.settings().set_position(v);
+              c_.ApplySettings(false);
+            })));
+  }
   m.push_back(MenuItem::Item(
       Tr("Allow Wi-Fi Connection"),
       [this] { c_.SetWifi(!c_.settings().wifi()); }, s.wifi()));

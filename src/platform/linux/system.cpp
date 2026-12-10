@@ -23,6 +23,7 @@
 #include "core/env.hpp"
 #include "core/log.hpp"
 #include "platform/linux/desktop.hpp"
+#include "platform/linux/screen.hpp"
 #include "platform/platform.hpp"
 
 namespace spanly::platform {
@@ -69,6 +70,8 @@ bool Supports(Feature f) {
       g_object_unref(bus);
       return true;
     }
+    case Feature::kExtend:  // the portal's virtual monitors
+      return !screen::OnX11();
     case Feature::kAppSound:
     case Feature::kTextSize:
     case Feature::kEncoderChoice:
@@ -216,6 +219,12 @@ void OnScreenSaver(GDBusConnection*, const gchar*, const gchar*, const gchar*,
   if (const auto& power = Of(kept).events.display_power) power(!active);
 }
 
+/// GDK: the monitors changed (X11: a mirrored main monitor can change size or
+/// place, or another become the main one).
+void OnMonitorsChanged(GdkScreen*, gpointer kept) {
+  if (const auto& changed = Of(kept).events.screens_changed) changed();
+}
+
 /// logind: the computer is about to suspend (true), or has just woken up
 /// (false).
 void OnSleep(GDBusConnection*, const gchar*, const gchar*, const gchar*,
@@ -239,9 +248,9 @@ gboolean OnQuitSignal(gpointer kept) {
 
 }  // namespace
 
-// Displays being added or rearranged aren't watched: on Wayland only the
-// compositor knows, and each stream follows its own monitor through the desktop
-// portal anyway.
+// Displays being added or rearranged are watched on X11 only: on Wayland only
+// the compositor knows, and each stream follows its own monitor through the
+// desktop portal anyway.
 // The bus connections stay referenced: the subscriptions are theirs, for as
 // long as the app runs.
 void WatchSystem(SystemEvents events) {
@@ -261,6 +270,13 @@ void WatchSystem(SystemEvents events) {
         system, "org.freedesktop.login1", "org.freedesktop.login1.Manager",
         "PrepareForSleep", "/org/freedesktop/login1", nullptr,
         G_DBUS_SIGNAL_FLAGS_NONE, OnSleep, Keep(watched), Drop);
+  }
+  if (GdkScreen* gdk = screen::OnX11() && desktop::GtkReady()
+                           ? gdk_screen_get_default()
+                           : nullptr) {
+    g_signal_connect_data(
+        gdk, "monitors-changed", G_CALLBACK(OnMonitorsChanged), Keep(watched),
+        [](gpointer kept, GClosure*) { Drop(kept); }, G_CONNECT_DEFAULT);
   }
   for (int sig : {SIGINT, SIGTERM, SIGHUP}) {
     g_unix_signal_add_full(G_PRIORITY_DEFAULT, sig, OnQuitSignal, Keep(watched),

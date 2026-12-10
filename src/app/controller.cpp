@@ -91,9 +91,10 @@ void Controller::Start() {
   });
   on_battery_ = platform::OnBattery();
   Every(5, [this] { CheckPower(); });
-  Log("waiting for devices (USB{}); a virtual display appears when one "
-      "connects",
-      settings_.wifi() ? ", Wi-Fi" : "");
+  bool extend = platform::Supports(platform::Feature::kExtend);
+  Log("waiting for devices (USB{}); {} when one connects",
+      settings_.wifi() ? ", Wi-Fi" : "",
+      extend ? "a virtual display appears" : "it mirrors the main screen");
 }
 
 void Controller::Every(double seconds, std::function<void()> fn) {

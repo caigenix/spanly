@@ -43,6 +43,8 @@ struct Rect {
 /// kPenPressure: pen pressure and tilt reach apps (not on Linux: the desktop
 /// portal has no pen).
 /// kHighFrameRate: virtual displays refresh faster than 60 Hz (the Mac).
+/// kExtend: a virtual display for each tablet (extend mode); without it every
+/// tablet mirrors the main screen (Linux on X11).
 enum class Feature {
   kSound,
   kMicrophone,
@@ -53,7 +55,8 @@ enum class Feature {
   kEncoderChoice,
   kNativeTouch,
   kPenPressure,
-  kHighFrameRate
+  kHighFrameRate,
+  kExtend
 };
 bool Supports(Feature f);
 /// Encode on the CPU (software encoder) even where the GPU could: from the

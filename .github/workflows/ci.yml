@@ -33,11 +33,11 @@ jobs:
       - uses: ./.github/actions/vcpkg-cache
       - uses: mozilla-actions/sccache-action@v0.0.11
         if: runner.os != 'Windows'
-      - name: Install GStreamer, GLib and GTK (Linux)
+      - name: Install GStreamer, GLib, GTK and X11 (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev libgtk-3-dev \
+          sudo apt-get install -y --no-install-recommends libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev libgtk-3-dev libx11-dev libxrandr-dev libxtst-dev \
             dpkg-dev rpm # dpkg-shlibdeps and rpmbuild, for the .deb and the .rpm
       - name: Configure, build, test and package
         shell: bash
@@ -93,7 +93,7 @@ jobs:
         run: |
           pip install clang-format==23.1.1 clang-tidy==22.1.8 cpplint==2.0.2
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev libgtk-3-dev
+          sudo apt-get install -y --no-install-recommends libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev libgtk-3-dev libx11-dev libxrandr-dev libxtst-dev
       - name: clang-format
         run: clang-format --dry-run --Werror $(git ls-files 'src/*.[ch]pp' 'tests/*.[ch]pp' 'fuzz/*.[ch]pp' 'bench/*.[ch]pp')
       - name: cpplint (settings in CPPLINT.cfg)
@@ -116,7 +116,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends git ca-certificates cmake ninja-build clang g++ pkg-config cppcheck \
-            curl zip unzip tar libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev libgtk-3-dev
+            curl zip unzip tar libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev libgtk-3-dev libx11-dev libxrandr-dev libxtst-dev
       - uses: actions/checkout@v5
       - uses: ./.github/actions/vcpkg-cache
       - name: Configure (for compile_commands.json)

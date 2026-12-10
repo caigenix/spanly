@@ -1,18 +1,18 @@
 // Copyright 2026 The Spanly Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Capture on Linux: GStreamer reads the portal's PipeWire stream at the stream
-// size. With VA-API (Intel, AMD) it becomes NV12 on the GPU and stays in GPU
-// memory (see va.hpp). Otherwise the desktop's own RGB passes through
-// untouched, since NVENC converts it on the GPU (software encoders convert in
-// their own pipeline, see encoder.cpp), and scaling, needed only in mirror
-// mode, uses every core. (GStreamer's OpenGL path was tried for NVIDIA: with
-// its EGL import it produced black frames.) Frames are GstSamples (the encoder
-// takes the buffer without copying). The computer's sound comes from the
-// default output's monitor (see audio.cpp).
+// Capture on Linux: GStreamer reads the portal's PipeWire stream (Wayland), or
+// the X server's monitor with ximagesrc (X11), at its own size. With VA-API
+// (Intel, AMD) it becomes NV12 on the GPU and stays in GPU memory (see va.hpp).
+// Otherwise the desktop's own RGB passes through untouched, since NVENC
+// converts it on the GPU (software encoders convert in their own pipeline, see
+// encoder.cpp), and scaling, needed only in mirror mode, uses every core.
+// (GStreamer's OpenGL path was tried for NVIDIA: with its EGL import it
+// produced black frames.) Frames are GstSamples (the encoder takes the buffer
+// without copying). The computer's sound comes from the default output's
+// monitor (see audio.cpp).
 #include <gst/app/gstappsink.h>
 #include <gst/gst.h>
-#include <unistd.h>
 
 #include <format>
 #include <memory>
@@ -21,7 +21,7 @@
 
 #include "core/env.hpp"
 #include "core/log.hpp"
-#include "platform/linux/portal.hpp"
+#include "platform/linux/screen.hpp"
 #include "platform/linux/va.hpp"
 #include "platform/platform.hpp"
 
@@ -43,8 +43,14 @@ class GstCapture : public Capture {
   }
 
   void Resize(int width, int height) override { SetSize(width, height); }
-  void SetShowsCursor(bool) override {
-  }  // the portal draws the cursor into the stream
+
+  /// The portal draws the cursor into its stream; ximagesrc draws it when
+  /// asked.
+  void SetShowsCursor(bool show) override {
+    if (!cursor_source_ || show == shows_cursor_) return;
+    g_object_set(cursor_source_, "show-pointer", show ? TRUE : FALSE, nullptr);
+    shows_cursor_ = show;
+  }
 
   void Stop(std::function<void()> done) override {
     Teardown();
@@ -66,8 +72,8 @@ class GstCapture : public Capture {
  private:
   /// The video pipeline; "" when it started.
   std::string Launch(DisplayId id, int width, int height, int fps) {
-    auto* s = portal::SessionFor(id);
-    if (!s) return "no desktop portal stream for this display";
+    auto* s = screen::SessionFor(id);
+    if (!s) return "no screen to capture for this display";
     gpu_ = va::Available();
     resizes_ = s->VirtualMonitor();
     context_saved_ = false;
@@ -76,14 +82,12 @@ class GstCapture : public Capture {
     // bandwidth.
     bool pattern = Env("SPANLY_TEST_PATTERN").has_value();
     std::string source =
-        pattern
-            ? std::format(
-                  "videotestsrc name=src is-live=true pattern=smpte "
-                  "horizontal-speed=8 ! "
-                  "video/x-raw,framerate={}/1",
-                  fps)
-            : std::string(
-                  "pipewiresrc name=src do-timestamp=true keepalive-time=1000");
+        pattern ? std::format(
+                      "videotestsrc name=src is-live=true pattern=smpte "
+                      "horizontal-speed=8 ! "
+                      "video/x-raw,framerate={}/1",
+                      fps)
+                : s->Source(fps);
     // The first caps ask the compositor for a virtual monitor of the tablet's
     // size.
     std::string desc = std::format(
@@ -99,13 +103,14 @@ class GstCapture : public Capture {
     std::string problem = error ? error->message : "GStreamer pipeline";
     if (error) g_error_free(error);
     if (!pipeline_) {
-      return problem +
-             " (install the GStreamer PipeWire plugin, gstreamer1.0-pipewire)";
+      return std::format("{} (install {})", problem, s->SourcePackage());
     }
-    if (!pattern) {
-      GstElement* src = gst_bin_get_by_name(GST_BIN(pipeline_), "src");
-      g_object_set(src, "fd", dup(s->PipeWireFd()), "path",
-                   std::to_string(s->Node()).c_str(), nullptr);
+    GstElement* src = gst_bin_get_by_name(GST_BIN(pipeline_), "src");
+    if (!pattern) s->SetUpSource(src);
+    if (g_object_class_find_property(G_OBJECT_GET_CLASS(src), "show-pointer")) {
+      cursor_source_ = src;  // keeps the reference
+      shows_cursor_ = true;  // ximagesrc's default
+    } else {
       gst_object_unref(src);
     }
     SetSize(width, height);
@@ -254,6 +259,8 @@ class GstCapture : public Capture {
     // Its callback must not outlive this object.
     if (bus_watch_) g_source_remove(bus_watch_);
     bus_watch_ = 0;
+    if (cursor_source_) gst_object_unref(cursor_source_);
+    cursor_source_ = nullptr;
     if (!pipeline_) return;
     gst_element_set_state(pipeline_, GST_STATE_NULL);
     gst_object_unref(pipeline_);
@@ -264,6 +271,9 @@ class GstCapture : public Capture {
 
   GstElement* pipeline_ = nullptr;
   GstElement* audio_ = nullptr;
+  // The source, where it draws the cursor itself (ximagesrc); main thread.
+  GstElement* cursor_source_ = nullptr;
+  bool shows_cursor_ = true;
   guint bus_watch_ = 0;
   bool gpu_ = false;
   bool resizes_ = true;  // the stream is a virtual monitor, sized as asked

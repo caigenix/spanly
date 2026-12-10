@@ -90,9 +90,10 @@ set(CPACK_DEBIAN_PACKAGE_MAINTAINER "The Spanly Authors <https://github.com/caig
 set(CPACK_DEBIAN_PACKAGE_SECTION utils)
 set(CPACK_DEBIAN_PACKAGE_DESCRIPTION "${description}")
 # The libraries it links come from dpkg-shlibdeps; these it loads by name at run time: the
-# GStreamer elements for capture (PipeWire), encoding, sound and the tablet's own screen, the
-# desktop portals, and PipeWire's tools for the speakers and the microphone. (The PulseAudio
-# elements moved into plugins-good in GStreamer 1.28; Ubuntu 24.04 has them separately.)
+# GStreamer elements for capture (PipeWire; on X11 ximagesrc, in plugins-good), encoding, sound and
+# the tablet's own screen, the desktop portals, and PipeWire's tools for the speakers and the
+# microphone. (The PulseAudio elements moved into plugins-good in GStreamer 1.28; Ubuntu 24.04 has
+# them separately.)
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
 # Also libcurl, which it loads to download updates (src/platform/linux/update.cpp).
 set(CPACK_DEBIAN_PACKAGE_DEPENDS

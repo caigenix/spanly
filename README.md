@@ -54,14 +54,15 @@ iPhone), and another computer just Spanly itself.
 
 | | macOS 14+ | Windows 10/11 (beta) | Linux (beta) |
 |---|---|---|---|
-| Extend (virtual display) | built in | [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) | GNOME 46+ / KDE Plasma 6 |
+| Extend (virtual display) | built in | [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) | GNOME 46+ / KDE Plasma 6, on Wayland |
+| Mirror (the main screen) | ✓ | ✓ | Wayland: GNOME, KDE Plasma; X11: any desktop |
 | USB, Wi-Fi | ✓ | ✓ (USB: WinUSB driver, see below) | ✓ |
-| Menu | menu bar | tray icon | tray icon (KDE; GNOME with the AppIndicator extension) |
+| Menu | menu bar | tray icon | tray icon (KDE, Cinnamon, Xfce, MATE, LXQt; GNOME with the AppIndicator extension) |
 | Sound on the device, Device Only | ✓ | ✓ | ✓ (PipeWire or PulseAudio) |
 | Automatic sound (each app's sound where its window is) | macOS 14.2+ | not yet | not yet |
 | Device as microphone | Spanly Microphone (installed from the menu) | only with [VB-Audio Virtual Cable](https://vb-audio.com/Cable/), installed by you | Spanly Microphone (PipeWire, nothing to install) |
 | Device's screen in a window | ✓ | ✓ | ✓ |
-| Pen pressure and tilt | ✓ | ✓ (Windows 10 1809+) | as a mouse (the portal has no pen) |
+| Pen pressure and tilt | ✓ | ✓ (Windows 10 1809+) | as a mouse (neither the portal nor X11's XTEST has a pen) |
 | Touches as the system's own | no (macOS has no touch) | *Touch Input › Windows Touch* | not yet |
 | Frame rates above 60 | up to 120 | 60 (the virtual monitor's rate) | 60 |
 | iPad and iPhone on the cable | built in | with Apple's Apple Devices app (Microsoft Store) or iTunes | the `usbmuxd` package |
@@ -176,8 +177,14 @@ screens.
 
 ## Linux (beta)
 
-Needs the xdg-desktop-portal **RemoteDesktop** and **ScreenCast** portals (GNOME, KDE Plasma; Wayland
-or X11). Extend mode needs virtual monitors (GNOME 46+, KDE Plasma 6); otherwise use Mirror.
+- **Wayland** (GNOME, KDE Plasma): needs the xdg-desktop-portal **RemoteDesktop** and **ScreenCast**
+  portals. The desktop asks once to allow the screen and input; Spanly remembers the answer. Extend
+  mode needs virtual monitors (GNOME 46+, KDE Plasma 6); otherwise use Mirror.
+- **X11** (Cinnamon, Xfce, MATE, i3 and the like, and GNOME or KDE Plasma on X11): Spanly mirrors the
+  main monitor (the primary one, as set in the display settings), capturing it with GStreamer's
+  `ximagesrc` and sending input through XTEST. X11 has no virtual monitors, so there is no Extend
+  mode, and the menu leaves out Mode and Position. Nothing asks first: on X11 any app may read the
+  screen and send input.
 
 **Ubuntu 24.04 or later**: download `spanly-linux-x86_64.deb` from the releases page and install it
 with apt, which brings what it needs (GStreamer plugins, PipeWire tools, and x264 for computers
@@ -204,11 +211,12 @@ sudo apt install gstreamer1.0-pipewire gstreamer1.0-plugins-good gstreamer1.0-pl
 ./install-linux.sh
 ```
 
-The desktop asks once to allow the screen and input; Spanly remembers the answer. The video is HEVC when the device can decode it and the computer can
+The video is HEVC when the device can decode it and the computer can
 encode it in hardware (VA-API or NVENC), else H.264 (VA-API, NVENC, x264, OpenH264, in that order):
 without a hardware encoder it still streams, using about one CPU core for 1080p at 60 fps.
-With VA-API the frames never leave the GPU; with NVENC the GPU also does the colour conversion. The menu is a tray icon (StatusNotifierItem): built into KDE Plasma, and on GNOME
-shown by the AppIndicator extension (on by default in Ubuntu). The computer's sound comes from the
+With VA-API the frames never leave the GPU; with NVENC the GPU also does the colour conversion. The menu is a tray icon (StatusNotifierItem): built into KDE Plasma and the panels of
+Cinnamon, Xfce, MATE and LXQt, and on GNOME shown by the AppIndicator extension (on by default in
+Ubuntu); trays that only take older XEmbed icons (i3bar, polybar, tint2) don't show it. The computer's sound comes from the
 output's monitor, so ***device* Only** can mute the speakers and still stream; **Use *device* as
 Microphone** adds a *Spanly Microphone* input while it's on (PipeWire's `pw-loopback`). Settings are
 in `~/.config/spanly/settings`, the log in `~/.local/state/spanly/spanly.log`.
@@ -246,7 +254,7 @@ mouse, scroll, keys ◀── touch / pen / zoom ───┘          └─ ge
 | `src/app` | one session per device (display, capture, encoder, adaptive bitrate), the controller matching connections to devices, the menu, settings, Automatic sound's routing, the viewer (showing another computer), updates (`updater`), the translations (from `po/`: see [Translations](#translations)) |
 | `src/platform/mac` | CGVirtualDisplay, ScreenCaptureKit, VideoToolbox, CGEvent, AppKit menu bar, CoreAudio (and its process taps for Automatic sound): Apple's APIs from C++ through the Objective-C runtime |
 | `src/platform/windows` | DXGI Desktop Duplication, Media Foundation HEVC and H.264 encoding (and H.264 decoding for the device's screen window), synthetic pen and touch, SendInput, WASAPI sound, tray icon |
-| `src/platform/linux` | xdg-desktop-portal (screen, virtual monitor, input) over D-Bus, GStreamer/PipeWire, PulseAudio/PipeWire sound, the tray (StatusNotifierItem over D-Bus), GTK dialogs and the device's screen window |
+| `src/platform/linux` | xdg-desktop-portal (screen, virtual monitor, input) over D-Bus, or on X11 ximagesrc and XTEST, GStreamer/PipeWire, PulseAudio/PipeWire sound, the tray (StatusNotifierItem over D-Bus), GTK dialogs and the device's screen window |
 | `src/driver` | the Mac's "Spanly Microphone" audio driver (an AudioServerPlugIn loopback device) |
 
 ## Build
@@ -312,7 +320,8 @@ contain (`cmake/Packaging.cmake`):
   another prefix USB needs the rule put there (`install-linux.sh` does that for you).
 - **Windows**: `spanly.exe`, `README.md` and `LICENSE`, as in the `.zip`.
 
-Linux needs `libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev libgtk-3-dev`, and
+Linux needs `libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev libgtk-3-dev
+libx11-dev libxrandr-dev libxtst-dev`, and
 `dpkg-dev rpm` to make the packages (`linux-release`). The tests
 (`tests/`) use GoogleTest, and CTest runs each one on its own (`ctest --preset <preset> -R Crypto`
 picks some). CI builds and tests on all three systems, runs the tests under AddressSanitizer + UBSan (with LeakSanitizer),

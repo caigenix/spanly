@@ -1,11 +1,11 @@
 // Copyright 2026 The Spanly Authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Input on Linux, through the desktop portal's RemoteDesktop session (evdev
-// codes): touch gestures and the pen as a mouse (the portal has no pen), the
-// tablet's own mouse and keyboard as a mouse and keyboard.
+// Input on Linux, through the desktop portal's RemoteDesktop session (Wayland)
+// or XTEST (X11), in evdev codes: touch gestures and the pen as a mouse
+// (neither has a pen), the tablet's own mouse and keyboard as a mouse and
+// keyboard.
 #include <chrono>
-#include <cmath>
 #include <iterator>
 #include <memory>
 #include <set>
@@ -13,7 +13,7 @@
 #include <vector>
 
 #include "core/hid.hpp"
-#include "platform/linux/portal.hpp"
+#include "platform/linux/screen.hpp"
 #include "platform/platform.hpp"
 
 namespace spanly::platform {
@@ -25,7 +25,6 @@ constexpr int kKeyLeftCtrl = 29, kKeyEqual = 13, kKeyMinus = 12;
 // BTN_LEFT, BTN_RIGHT, BTN_MIDDLE, BTN_SIDE (back), BTN_EXTRA (forward), in
 // MouseEvent's order.
 constexpr int kMouseButtons[] = {0x110, 0x111, 0x112, 0x113, 0x114};
-constexpr double kPixelsPerNotch = 15;  // a touchpad's fractions of a notch
 
 /// The X keysym that types `cp`: Latin-1 as itself, the rest as Unicode.
 int Keysym(uint32_t cp) {
@@ -50,10 +49,10 @@ std::vector<uint32_t> CodePoints(const std::string& s) {
   return out;
 }
 
-class PortalPointer : public Pointer {
+class ScreenPointer : public Pointer {
  public:
   void Touch(uint8_t action, float x, float y) override {
-    const auto* s = Session();
+    auto* s = Session();
     if (!s) return;
     last_touch_ = Clock::now();
     MoveTo(*s, x, y);
@@ -72,7 +71,7 @@ class PortalPointer : public Pointer {
   void Pen(const PenEvent& e) override {
     // A precise mouse: hover moves, touching presses (the barrel button: the
     // right one).
-    const auto* s = Session();
+    auto* s = Session();
     if (!s) return;
     MoveTo(*s, e.x, e.y);
     if (e.action == PenEvent::kDown) {
@@ -87,7 +86,7 @@ class PortalPointer : public Pointer {
   }
 
   void Mouse(const MouseEvent& m) override {
-    const auto* s = Session();
+    auto* s = Session();
     if (!s || m.button >= std::size(kMouseButtons)) return;
     MoveTo(*s, m.x, m.y);
     if (m.action == MouseEvent::kMove) return;
@@ -100,22 +99,16 @@ class PortalPointer : public Pointer {
     s->Button(button, m.action == MouseEvent::kDown);
   }
 
-  /// Whole notches as wheel clicks, fractions (a touchpad) as smooth pixels;
-  /// a wheel turned away from the user scrolls up.
+  /// A wheel turned away from the user scrolls up.
   void Wheel(float x, float y, float dx, float dy) override {
-    const auto* s = Session();
+    auto* s = Session();
     if (!s) return;
     MoveTo(*s, x, y);
-    if (dy == std::trunc(dy) && dx == std::trunc(dx)) {
-      if (dy != 0) s->AxisDiscrete(0, -static_cast<int>(dy));
-      if (dx != 0) s->AxisDiscrete(1, static_cast<int>(dx));
-      return;
-    }
-    s->Axis(dx * kPixelsPerNotch, -dy * kPixelsPerNotch);
+    s->Wheel(dx, -static_cast<double>(dy));
   }
 
   void Key(uint16_t usage, bool pressed) override {
-    const auto* s = Session();
+    auto* s = Session();
     auto key = hid::ByUsage(usage);
     if (!s || !key || key->evdev == 0) return;
     if (pressed) {
@@ -127,7 +120,7 @@ class PortalPointer : public Pointer {
   }
 
   void Text(const std::string& utf8) override {
-    const auto* s = Session();
+    auto* s = Session();
     if (!s) return;
     for (uint32_t cp : CodePoints(utf8)) {
       s->SendKeysym(Keysym(cp), true);
@@ -136,7 +129,7 @@ class PortalPointer : public Pointer {
   }
 
   void ReleaseAll() override {
-    const auto* s = Session();
+    auto* s = Session();
     if (s) {
       for (int key : keys_) s->SendKey(key, false);
       for (int button : buttons_) s->Button(button, false);
@@ -149,20 +142,19 @@ class PortalPointer : public Pointer {
     down_ = false;
   }
 
-  /// Portal axis values scroll the view; content following the fingers is the
-  /// opposite sign.
+  /// Content follows the fingers: dragged down, it scrolls up.
   void Scroll(uint8_t, uint8_t, bool, float x, float y, float dx,
               float dy) override {
-    const auto* s = Session();
+    auto* s = Session();
     if (!s) return;
     last_touch_ = Clock::now();
     MoveTo(*s, x, y);
-    s->Axis(-static_cast<double>(dx) * s->Width(),
-            -static_cast<double>(dy) * s->Height());
+    s->Swipe(-static_cast<double>(dx) * s->Width(),
+             -static_cast<double>(dy) * s->Height());
   }
 
   void Zoom(int8_t direction, float, float) override {
-    const auto* s = Session();
+    auto* s = Session();
     if (!s) return;
     int key = direction > 0 ? kKeyEqual : kKeyMinus;
     s->SendKey(kKeyLeftCtrl, true);
@@ -176,8 +168,8 @@ class PortalPointer : public Pointer {
   }
 
  private:
-  portal::PortalSession* Session() const { return portal::SessionFor(display); }
-  static void MoveTo(const portal::PortalSession& s, float x, float y) {
+  screen::Session* Session() const { return screen::SessionFor(display); }
+  static void MoveTo(screen::Session& s, float x, float y) {
     s.PointerTo(static_cast<double>(x) * s.Width(),
                 static_cast<double>(y) * s.Height());
   }
@@ -192,7 +184,7 @@ class PortalPointer : public Pointer {
 }  // namespace
 
 std::unique_ptr<Pointer> Pointer::Create() {
-  return std::make_unique<PortalPointer>();
+  return std::make_unique<ScreenPointer>();
 }
 
 }  // namespace spanly::platform

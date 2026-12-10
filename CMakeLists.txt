@@ -167,8 +167,9 @@ endif()
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   find_package(PkgConfig)
   if(PKG_CONFIG_FOUND)
+    # x11, xtst and xrandr: X11 desktops, without the desktop portal (src/platform/linux/x11.hpp).
     pkg_check_modules(SPANLY_LINUX IMPORTED_TARGET gstreamer-1.0 gstreamer-app-1.0 gstreamer-video-1.0 gio-2.0 gio-unix-2.0
-                      gtk+-3.0)
+                      gtk+-3.0 x11 xtst xrandr)
   endif()
   if(SPANLY_LINUX_FOUND)
     add_library(spanly_platform STATIC
@@ -179,18 +180,20 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
       src/platform/linux/encoder.cpp
       src/platform/linux/pointer.cpp
       src/platform/linux/portal.cpp
+      src/platform/linux/screen.cpp
       src/platform/linux/system.cpp
       src/platform/linux/tray.cpp
       src/platform/linux/update.cpp
       src/platform/linux/va.cpp
       src/platform/linux/video_window.cpp
       src/platform/linux/viewer_window.cpp
+      src/platform/linux/x11.cpp
       src/platform/posix/process.cpp
     )
     # CMAKE_DL_LIBS: dlopen, for libcurl (src/platform/linux/update.cpp).
     target_link_libraries(spanly_platform PUBLIC spanly_core PkgConfig::SPANLY_LINUX ${CMAKE_DL_LIBS})
   else()
-    message(STATUS "GStreamer/GLib/GTK development files not found: building the core and tests only")
+    message(STATUS "GStreamer/GLib/GTK/X11 development files not found: building the core and tests only")
   endif()
 endif()
 

@@ -8,9 +8,8 @@
 #include <unistd.h>
 
 #include <algorithm>
-#include <map>
+#include <cmath>
 #include <memory>
-#include <mutex>
 #include <string>
 
 #include "core/log.hpp"
@@ -24,20 +23,6 @@ constexpr const char* kPortal = "org.freedesktop.portal.Desktop";
 constexpr const char* kPath = "/org/freedesktop/portal/desktop";
 constexpr const char* kRemoteDesktop = "org.freedesktop.portal.RemoteDesktop";
 constexpr const char* kScreenCast = "org.freedesktop.portal.ScreenCast";
-
-/// The sessions open now, by display id (their PipeWire node). Never
-/// destroyed: the main screen's session (display.cpp) unregisters itself while
-/// exit() runs the static destructors, in an order C++ leaves open, and this
-/// would otherwise be gone by then.
-struct Registry {
-  std::mutex lock;
-  std::map<uint32_t, PortalSession*> sessions;
-};
-
-Registry& Sessions() {
-  static auto& registry = *new Registry;
-  return registry;
-}
 
 /// Waits for the Response signal of one portal request, on a private main
 /// context.
@@ -126,25 +111,6 @@ GVariant* SendRequest(GDBusConnection* bus, const char* iface,
 }
 
 }  // namespace
-
-PortalSession* SessionFor(uint32_t display_id) {
-  Registry& r = Sessions();
-  std::scoped_lock l(r.lock);
-  auto it = r.sessions.find(display_id);
-  return it == r.sessions.end() ? nullptr : it->second;
-}
-
-void RegisterSession(PortalSession* s) {
-  Registry& r = Sessions();
-  std::scoped_lock l(r.lock);
-  r.sessions[s->Node()] = s;
-}
-
-void UnregisterSession(PortalSession* s) {
-  Registry& r = Sessions();
-  std::scoped_lock l(r.lock);
-  std::erase_if(r.sessions, [s](const auto& e) { return e.second == s; });
-}
 
 std::unique_ptr<PortalSession> PortalSession::Open(bool virtual_monitor) {
   GError* error = nullptr;
@@ -293,12 +259,12 @@ std::unique_ptr<PortalSession> PortalSession::Open(bool virtual_monitor) {
   g_object_unref(fds);
   Log("desktop portal: sharing PipeWire node {}, {}x{}", s->node_, s->width_,
       s->height_);
-  RegisterSession(s.get());
+  screen::RegisterSession(s.get());
   return s;
 }
 
 PortalSession::~PortalSession() {
-  UnregisterSession(this);
+  screen::UnregisterSession(this);
   if (fd_ >= 0) close(fd_);
   if (bus_ && !session_.empty()) {
     g_dbus_connection_call(bus_, kPortal, session_.c_str(),
@@ -323,17 +289,39 @@ GVariant* NoOptions() {
 
 }  // namespace
 
-void PortalSession::PointerTo(double x, double y) const {
+std::string PortalSession::Source(int /*fps*/) const {
+  return "pipewiresrc name=src do-timestamp=true keepalive-time=1000";
+}
+
+void PortalSession::SetUpSource(GstElement* src) const {
+  g_object_set(src, "fd", dup(fd_), "path", std::to_string(node_).c_str(),
+               nullptr);
+}
+
+void PortalSession::PointerTo(double x, double y) {
   Notify(bus_, "NotifyPointerMotionAbsolute",
          g_variant_new("(o@a{sv}udd)", session_.c_str(), NoOptions(), node_, x,
                        y));
 }
 
-void PortalSession::Button(int code, bool pressed) const {
+void PortalSession::Button(int code, bool pressed) {
   Notify(bus_, "NotifyPointerButton",
          g_variant_new("(o@a{sv}iu)", session_.c_str(), NoOptions(), code,
                        pressed ? 1U : 0U));
 }
+
+/// Whole notches as wheel clicks, fractions (a touchpad) as smooth scrolling.
+void PortalSession::Wheel(double dx, double dy) {
+  constexpr double kPixelsPerNotch = 15;  // a touchpad's fractions of a notch
+  if (dy == std::trunc(dy) && dx == std::trunc(dx)) {
+    if (dy != 0) AxisDiscrete(0, static_cast<int>(dy));
+    if (dx != 0) AxisDiscrete(1, static_cast<int>(dx));
+    return;
+  }
+  Axis(dx * kPixelsPerNotch, dy * kPixelsPerNotch);
+}
+
+void PortalSession::Swipe(double dx, double dy) { Axis(dx, dy); }
 
 void PortalSession::Axis(double dx, double dy) const {
   Notify(bus_, "NotifyPointerAxis",
@@ -346,13 +334,13 @@ void PortalSession::AxisDiscrete(unsigned axis, int steps) const {
       g_variant_new("(o@a{sv}ui)", session_.c_str(), NoOptions(), axis, steps));
 }
 
-void PortalSession::SendKeysym(int keysym, bool pressed) const {
+void PortalSession::SendKeysym(int keysym, bool pressed) {
   Notify(bus_, "NotifyKeyboardKeysym",
          g_variant_new("(o@a{sv}iu)", session_.c_str(), NoOptions(), keysym,
                        pressed ? 1U : 0U));
 }
 
-void PortalSession::SendKey(int code, bool pressed) const {
+void PortalSession::SendKey(int code, bool pressed) {
   Notify(bus_, "NotifyKeyboardKeycode",
          g_variant_new("(o@a{sv}iu)", session_.c_str(), NoOptions(), code,
                        pressed ? 1U : 0U));

@@ -97,14 +97,20 @@ void TabletSession::OnHello(const Hello& h) {
   });
 }
 
+/// Where there is no extend mode (Linux on X11), every tablet mirrors.
 bool TabletSession::Mirroring() const {
-  return !c_.Opts().display_name && c_.settings().ModeFor(id_) == Mode::kMirror;
+  return !c_.Opts().display_name &&
+         (c_.settings().ModeFor(id_) == Mode::kMirror ||
+          !platform::Supports(platform::Feature::kExtend));
 }
 
 void TabletSession::SendMode() const {
   if (!last_hello_ || (last_hello_->caps & 8U) == 0) return;
-  // A display named on the command line leaves nothing to choose.
-  uint8_t choices = c_.Opts().display_name ? 0 : 3;
+  // A display named on the command line leaves nothing to choose; without
+  // extend mode, mirror is the one choice.
+  uint8_t choices = c_.Opts().display_name                           ? 0
+                    : platform::Supports(platform::Feature::kExtend) ? 3
+                                                                     : 2;
   // Flag bit 1: every finger as it is (Touch Input: Windows Touch).
   uint8_t flags = platform::Supports(platform::Feature::kNativeTouch) &&
                           c_.settings().native_touch()

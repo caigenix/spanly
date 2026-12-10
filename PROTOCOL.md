@@ -133,7 +133,8 @@ display of its own) or **mirror** (the computer's main display). Either side can
 computer's Mode menu, or the tablet with **SET_MODE**. The host then makes the display again and
 sends **MODE**, which also tells the tablet which modes it offers. A tablet seen for the first time
 starts in the mode last chosen in the computer's menu. An Android host only mirrors (an app can't
-give other apps a second display on Android), so its MODE offers mirror alone.
+give other apps a second display on Android), so its MODE offers mirror alone; so does a Linux
+computer on X11, which has no virtual monitors.
 
 ## Pairing
 
