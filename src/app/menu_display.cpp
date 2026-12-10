@@ -8,6 +8,7 @@
 #include <iterator>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "app/controller.hpp"
@@ -23,15 +24,17 @@ using platform::MenuItem;
 namespace {
 
 ChoiceList Resolutions() {
+  // TRANSLATORS: a choice under Resolution (Text Size has its own Automatic).
+  std::string automatic = TrC("resolution", "Automatic");
 #ifdef _WIN32
   // Windows scales by text size instead: Standard is half the pixels each way.
-  return Translated({{"auto", "Automatic"},
-                     {"retina", "Full (sharpest)"},
-                     {"standard", "Half (larger, lightest)"}});
+  return {{"auto", automatic},
+          {"retina", Tr("Full (sharpest)")},
+          {"standard", Tr("Half (larger, lightest)")}};
 #else
-  return Translated({{"auto", "Automatic"},
-                     {"retina", "Retina (sharpest)"},
-                     {"standard", "Standard (lightest)"}});
+  return {{"auto", automatic},
+          {"retina", Tr("Retina (sharpest)")},
+          {"standard", Tr("Standard (lightest)")}};
 #endif
 }
 
@@ -92,11 +95,14 @@ std::vector<MenuItem> Menu::TextSizeItems() {
   auto tablets = Connected(c_, true);
   if (tablets.empty())
     return {MenuItem::Label(Tr("Connect a device in Extend mode to choose"))};
+  // TRANSLATORS: a choice under Text Size (Resolution has its own Automatic).
+  const std::string automatic = TrC("text size", "Automatic");
   ChoiceList sizes;
-  for (int percent : kTextSizes) {
-    sizes.emplace_back(std::to_string(percent),
-                       percent == 0 ? Tr("Automatic") : Trf("{}%", percent));
-  }
+  std::ranges::transform(
+      kTextSizes, std::back_inserter(sizes), [&automatic](int percent) {
+        return std::pair(std::to_string(percent),
+                         percent == 0 ? automatic : Trf("{}%", percent));
+      });
   return PerTablet(tablets, [this, sizes](const auto& s) {
     std::weak_ptr<TabletSession> weak = s;
     return Choices(sizes, std::to_string(c_.settings().TextSizeFor(s->Id())),
