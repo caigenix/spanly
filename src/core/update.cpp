@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <numeric>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -68,9 +69,10 @@ std::optional<Bytes> FromHex(std::string_view s) {
 /// A decimal number of at most `digits` digits.
 std::optional<uint64_t> Number(std::string_view s, size_t digits) {
   if (!AllDigits(s) || s.size() > digits) return std::nullopt;
-  uint64_t n = 0;
-  for (char c : s) n = n * 10 + static_cast<uint64_t>(c - '0');
-  return n;
+  return std::accumulate(s.begin(), s.end(), uint64_t{0},
+                         [](uint64_t n, char c) {
+                           return n * 10 + static_cast<uint64_t>(c - '0');
+                         });
 }
 
 bool IsIdentifierChar(char c) {

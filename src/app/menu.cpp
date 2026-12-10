@@ -252,7 +252,9 @@ std::vector<MenuItem> Menu::Build() {
       Tr("Open at Login"),
       [] { platform::SetLoginItem(!platform::LoginItemEnabled()); },
       platform::LoginItemEnabled()));
-  for (MenuItem& item : updater_.MenuItems()) m.push_back(std::move(item));
+  std::vector<MenuItem> updates = updater_.MenuItems();
+  m.insert(m.end(), std::make_move_iterator(updates.begin()),
+           std::make_move_iterator(updates.end()));
   m.push_back(MenuItem::Item(
       Tr("Show Log"), [] { platform::OpenFile(platform::LogFilePath()); }));
   m.push_back(MenuItem::Label(Trf("Version {}", kVersion)));

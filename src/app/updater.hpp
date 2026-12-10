@@ -61,7 +61,6 @@ class Updater {
   void Install();
   void Downloaded(const std::string& path, const std::string& version,
                   const std::string& page);
-  void Failed(const std::string& version, const std::string& page);
 
   Settings& settings_;
   std::function<bool()> busy_;

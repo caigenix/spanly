@@ -427,6 +427,20 @@ msgstr "Tactile Windows (pincer, balayer depuis les bords)"
 msgid "Mouse Gestures (scroll with momentum)"
 msgstr "Gestes de souris (défilement avec inertie)"
 
+#. {} is the new version, e.g. 1.3.0.
+#: src/app/updater.cpp
+#, python-brace-format
+msgid "Spanly {} couldn't be installed"
+msgstr "Spanly {} n’a pas pu être installé"
+
+#: src/app/updater.cpp
+msgid "Try again later, or get it from its download page. Spanly's log says what went wrong."
+msgstr "Réessayez plus tard ou téléchargez-la depuis sa page de téléchargement. Le journal de Spanly indique ce qui s’est mal passé."
+
+#: src/app/updater.cpp
+msgid "Open Download Page"
+msgstr "Ouvrir la page de téléchargement"
+
 #: src/app/updater.cpp
 msgid "Spanly couldn't check for updates"
 msgstr "Spanly n’a pas pu rechercher de mises à jour"
@@ -470,20 +484,6 @@ msgstr "Vous avez la version {}. Téléchargez la nouvelle depuis sa page de té
 #: src/app/updater.cpp
 msgid "Install and Restart"
 msgstr "Installer et redémarrer"
-
-#: src/app/updater.cpp
-msgid "Open Download Page"
-msgstr "Ouvrir la page de téléchargement"
-
-#. {} is the new version, e.g. 1.3.0.
-#: src/app/updater.cpp
-#, python-brace-format
-msgid "Spanly {} couldn't be installed"
-msgstr "Spanly {} n’a pas pu être installé"
-
-#: src/app/updater.cpp
-msgid "Try again later, or get it from its download page. Spanly's log says what went wrong."
-msgstr "Réessayez plus tard ou téléchargez-la depuis sa page de téléchargement. Le journal de Spanly indique ce qui s’est mal passé."
 
 #. {} is the new version, e.g. 1.3.0.
 #: src/app/updater.cpp

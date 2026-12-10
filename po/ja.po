@@ -427,6 +427,20 @@ msgstr "Windowsタッチ（ピンチ、端からのスワイプ）"
 msgid "Mouse Gestures (scroll with momentum)"
 msgstr "マウスジェスチャ（慣性スクロール）"
 
+#. {} is the new version, e.g. 1.3.0.
+#: src/app/updater.cpp
+#, python-brace-format
+msgid "Spanly {} couldn't be installed"
+msgstr "Spanly {} をインストールできませんでした"
+
+#: src/app/updater.cpp
+msgid "Try again later, or get it from its download page. Spanly's log says what went wrong."
+msgstr "しばらくしてからもう一度試すか、ダウンロードページから入手してください。問題の内容はSpanlyのログに記録されています。"
+
+#: src/app/updater.cpp
+msgid "Open Download Page"
+msgstr "ダウンロードページを開く"
+
 #: src/app/updater.cpp
 msgid "Spanly couldn't check for updates"
 msgstr "Spanlyはアップデートを確認できませんでした"
@@ -470,20 +484,6 @@ msgstr "現在のバージョンは {} です。新しいバージョンはダ�
 #: src/app/updater.cpp
 msgid "Install and Restart"
 msgstr "インストールして再起動"
-
-#: src/app/updater.cpp
-msgid "Open Download Page"
-msgstr "ダウンロードページを開く"
-
-#. {} is the new version, e.g. 1.3.0.
-#: src/app/updater.cpp
-#, python-brace-format
-msgid "Spanly {} couldn't be installed"
-msgstr "Spanly {} をインストールできませんでした"
-
-#: src/app/updater.cpp
-msgid "Try again later, or get it from its download page. Spanly's log says what went wrong."
-msgstr "しばらくしてからもう一度試すか、ダウンロードページから入手してください。問題の内容はSpanlyのログに記録されています。"
 
 #. {} is the new version, e.g. 1.3.0.
 #: src/app/updater.cpp

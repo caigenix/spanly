@@ -17,6 +17,7 @@
 #include <sys/utsname.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <cstdlib>
 #include <filesystem>
@@ -135,11 +136,11 @@ fs::path ThisExe() {
 
 /// The first of these files that exists, or empty.
 std::string First(std::initializer_list<const char*> paths) {
-  std::error_code ec;
-  for (const char* p : paths) {
-    if (fs::exists(p, ec)) return p;
-  }
-  return {};
+  auto it = std::ranges::find_if(paths, [](const char* p) {
+    std::error_code ec;
+    return fs::exists(p, ec);
+  });
+  return it == paths.end() ? std::string() : std::string(*it);
 }
 
 /// What a program printed, if it is there and succeeded.
@@ -211,6 +212,24 @@ bool Replace(const fs::path& from, const fs::path& to) {
   return true;
 }
 
+/// The unpacked archive's spanly (in its one folder, spanly-linux-<arch>), or
+/// empty. On the update's own thread: a folder that can't be read is logged,
+/// not thrown.
+fs::path FindSpanly(const std::string& dir) {
+  try {
+    fs::recursive_directory_iterator files(dir);
+    auto it = std::find_if(
+        begin(files), end(files), [](const fs::directory_entry& e) {
+          std::error_code ec;
+          return e.path().filename() == "spanly" && e.is_regular_file(ec);
+        });
+    return it == end(files) ? fs::path() : it->path();
+  } catch (const fs::filesystem_error& e) {
+    Log("updates: could not read {}: {}", dir, e.what());
+    return {};
+  }
+}
+
 /// The .tar.gz's spanly (and libusb, where this copy has it beside it) in
 /// this copy's place.
 bool InstallArchive(const std::string& file) {
@@ -221,18 +240,12 @@ bool InstallArchive(const std::string& file) {
   if (tar.empty() || !mkdtemp(dir.data())) return false;
   int status = -1;
   std::string out = RunProcess(tar, {"-xzf", file, "-C", dir}, &status);
-  // The archive's one folder (spanly-linux-<arch>) holds it.
   fs::path found;
   std::error_code ec;
   if (status != 0) {
     Log("updates: could not unpack {}: {}", file, out);
   } else {
-    for (const auto& e : fs::recursive_directory_iterator(dir, ec)) {
-      if (e.path().filename() == "spanly" && e.is_regular_file(ec)) {
-        found = e.path();
-        break;
-      }
-    }
+    found = FindSpanly(dir);
     if (found.empty()) Log("updates: no spanly in {}", file);
   }
   bool done = !found.empty() && Replace(found, exe);

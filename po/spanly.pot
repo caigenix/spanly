@@ -420,6 +420,20 @@ msgstr ""
 msgid "Mouse Gestures (scroll with momentum)"
 msgstr ""
 
+#. {} is the new version, e.g. 1.3.0.
+#: src/app/updater.cpp
+#, python-brace-format
+msgid "Spanly {} couldn't be installed"
+msgstr ""
+
+#: src/app/updater.cpp
+msgid "Try again later, or get it from its download page. Spanly's log says what went wrong."
+msgstr ""
+
+#: src/app/updater.cpp
+msgid "Open Download Page"
+msgstr ""
+
 #: src/app/updater.cpp
 msgid "Spanly couldn't check for updates"
 msgstr ""
@@ -462,20 +476,6 @@ msgstr ""
 
 #: src/app/updater.cpp
 msgid "Install and Restart"
-msgstr ""
-
-#: src/app/updater.cpp
-msgid "Open Download Page"
-msgstr ""
-
-#. {} is the new version, e.g. 1.3.0.
-#: src/app/updater.cpp
-#, python-brace-format
-msgid "Spanly {} couldn't be installed"
-msgstr ""
-
-#: src/app/updater.cpp
-msgid "Try again later, or get it from its download page. Spanly's log says what went wrong."
 msgstr ""
 
 #. {} is the new version, e.g. 1.3.0.

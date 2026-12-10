@@ -427,6 +427,20 @@ msgstr "Windows 觸控（雙指縮放、從邊緣向內撥動）"
 msgid "Mouse Gestures (scroll with momentum)"
 msgstr "滑鼠手勢（慣性捲動）"
 
+#. {} is the new version, e.g. 1.3.0.
+#: src/app/updater.cpp
+#, python-brace-format
+msgid "Spanly {} couldn't be installed"
+msgstr "無法安裝 Spanly {}"
+
+#: src/app/updater.cpp
+msgid "Try again later, or get it from its download page. Spanly's log says what went wrong."
+msgstr "請稍後再試，或從下載頁面取得。Spanly 的記錄檔中記載了出錯原因。"
+
+#: src/app/updater.cpp
+msgid "Open Download Page"
+msgstr "打開下載頁面"
+
 #: src/app/updater.cpp
 msgid "Spanly couldn't check for updates"
 msgstr "Spanly 無法檢查更新"
@@ -470,20 +484,6 @@ msgstr "你目前的版本是 {}。請從下載頁面取得新版本。"
 #: src/app/updater.cpp
 msgid "Install and Restart"
 msgstr "安裝並重新啟動"
-
-#: src/app/updater.cpp
-msgid "Open Download Page"
-msgstr "打開下載頁面"
-
-#. {} is the new version, e.g. 1.3.0.
-#: src/app/updater.cpp
-#, python-brace-format
-msgid "Spanly {} couldn't be installed"
-msgstr "無法安裝 Spanly {}"
-
-#: src/app/updater.cpp
-msgid "Try again later, or get it from its download page. Spanly's log says what went wrong."
-msgstr "請稍後再試，或從下載頁面取得。Spanly 的記錄檔中記載了出錯原因。"
 
 #. {} is the new version, e.g. 1.3.0.
 #: src/app/updater.cpp

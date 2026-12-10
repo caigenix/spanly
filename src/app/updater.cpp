@@ -66,6 +66,18 @@ std::string Save(const std::string& name, const std::string& data) {
   return Utf8(file);
 }
 
+/// Says the new version couldn't be installed, and offers its download page.
+void ShowFailure(const std::string& version, const std::string& page) {
+  // TRANSLATORS: {} is the new version, e.g. 1.3.0.
+  std::string title = Trf("Spanly {} couldn't be installed", version);
+  if (platform::Ask(title,
+                    Tr("Try again later, or get it from its download page. "
+                       "Spanly's log says what went wrong."),
+                    Tr("Open Download Page"), Tr("Cancel"))) {
+    platform::OpenLink(page);
+  }
+}
+
 }  // namespace
 
 Updater::Updater(Settings& settings, std::function<bool()> busy)
@@ -177,12 +189,12 @@ bool Updater::CanInstall() const {
 void Updater::Offer() {
   offer_waiting_ = false;
   if (!available_ || state_ != State::kIdle || asking_) return;
-  // Copies: the message is modal, and a check may replace available_ while
+  // A copy: the message is modal, and a check may replace available_ while
   // it is open.
-  std::string version = available_->version_text, page = available_->page;
+  const update::Release offered = *available_;
   bool here = CanInstall();
   // TRANSLATORS: {} is the new version, e.g. 1.3.0.
-  std::string title = Trf("Spanly {} is available", version);
+  std::string title = Trf("Spanly {} is available", offered.version_text);
   std::string message =
       here
           // TRANSLATORS: {} is the version installed now, e.g. 1.2.3.
@@ -201,11 +213,11 @@ void Updater::Offer() {
                     Tr("Not Now"));
   asking_ = false;
   if (!yes) {
-    settings_.set_declined_update(version);
+    settings_.set_declined_update(offered.version_text);
   } else if (here) {
     Install();
   } else {
-    platform::OpenLink(page);
+    platform::OpenLink(offered.page);
   }
 }
 
@@ -240,7 +252,7 @@ void Updater::Downloaded(const std::string& path, const std::string& version,
                          const std::string& page) {
   if (path.empty()) {
     state_ = State::kIdle;
-    Failed(version, page);
+    ShowFailure(version, page);
     return;
   }
   state_ = State::kInstalling;
@@ -252,20 +264,9 @@ void Updater::Downloaded(const std::string& path, const std::string& version,
         if (cancelled) {
           Log("updates: not installed: the password was not given");
         } else {
-          Failed(version, page);
+          ShowFailure(version, page);
         }
       });
-}
-
-void Updater::Failed(const std::string& version, const std::string& page) {
-  // TRANSLATORS: {} is the new version, e.g. 1.3.0.
-  std::string title = Trf("Spanly {} couldn't be installed", version);
-  if (platform::Ask(title,
-                    Tr("Try again later, or get it from its download page. "
-                       "Spanly's log says what went wrong."),
-                    Tr("Open Download Page"), Tr("Cancel"))) {
-    platform::OpenLink(page);
-  }
 }
 
 std::vector<MenuItem> Updater::MenuItems() {
