@@ -288,9 +288,12 @@ contain (`cmake/Packaging.cmake`):
 
 - **Mac**: `Spanly.app` (`packaging/macos/Info.plist.in`, with the microphone driver from
   `src/driver` in its Resources). Installing signs it (`cmake/MacSign.cmake`) with
-  `$SPANLY_SIGN_IDENTITY` if set, else a self-signed "Spanly Local Signing" identity from your
-  keychain (Screen Recording and Accessibility then stay granted from one install to the next),
-  else ad-hoc.
+  `$SPANLY_SIGN_IDENTITY` if set, else an "Apple Development" identity from your keychain (Xcode ›
+  Settings › Accounts › Manage Certificates; a free Apple ID will do), else a self-signed "Spanly
+  Local Signing" one, else ad-hoc. With the first two, Screen Recording and Accessibility stay
+  granted from one install to the next. Only the ones with a Team ID (Developer ID, Apple
+  Development) keep *Open at Login* working: for the others, macOS ties the login item to that
+  exact build, and it no longer opens Spanly once you install another.
 - **Linux**: the program, menu entry, icon, udev rule and docs, as the `.deb` lays them out under
   `/usr`. udev only reads rules from `/usr/lib/udev/rules.d` and `/etc/udev/rules.d`, so with
   another prefix USB needs the rule put there (`install-linux.sh` does that for you).

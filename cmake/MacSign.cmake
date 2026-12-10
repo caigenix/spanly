@@ -3,9 +3,14 @@
 # so its executable is stripped here first (cmake --install --strip; CPack always). The identity,
 # in order of preference:
 #   $SPANLY_SIGN_IDENTITY   e.g. "Developer ID Application: Your Name (TEAMID)" (release.yml)
+#   "Apple Development: …"  from Xcode (Settings › Accounts, a free Apple ID will do). It has a
+#                           Team ID, so the login item still opens Spanly after the next install,
+#                           and Screen Recording and Accessibility stay granted
 #   "Spanly Local Signing"  a self-signed identity in your keychain: Screen Recording and
-#                           Accessibility stay granted from one install to the next
-#   ad-hoc                  both must be granted again after each install
+#                           Accessibility stay granted, but without a Team ID macOS ties the login
+#                           item to this exact build, and it stops opening Spanly once another is
+#                           installed
+#   ad-hoc                  the same, and both must be granted again after each install
 set(app "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/Spanly.app")
 set(driver "${app}/Contents/Resources/SpanlyMicrophone.driver")
 
@@ -16,6 +21,15 @@ endif()
 set(identity "$ENV{SPANLY_SIGN_IDENTITY}")
 set(label "${identity}")
 if(NOT identity)
+  # Valid ones only (an expired certificate stays in the keychain).
+  execute_process(COMMAND security find-identity -v -p codesigning OUTPUT_VARIABLE identities ERROR_QUIET)
+  if(identities MATCHES "([0-9A-F]+) \"(Apple Development: [^\"]+)\"")
+    set(identity "${CMAKE_MATCH_1}")
+    set(label "${CMAKE_MATCH_2}")
+  endif()
+endif()
+if(NOT identity)
+  # Self-signed, so never "valid": from the whole list.
   execute_process(COMMAND security find-identity -p codesigning OUTPUT_VARIABLE identities ERROR_QUIET)
   foreach(name "Spanly Local Signing" "SideScreen Local Signing")
     if(identities MATCHES "([0-9A-F]+) \"${name}\"")
