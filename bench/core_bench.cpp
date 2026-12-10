@@ -3,22 +3,25 @@
 
 // Google Benchmark for the work the host does for every video frame and audio
 // packet: framing messages, reading them back, sealing them for Wi-Fi (records
-// over TCP, or datagrams over UDP) and finding the parts of an encoded frame.
-// Each reports bytes per second, to compare with what the links carry (USB
-// about 55 Mbit/s, Wi-Fi less). Run out/build/<preset>/spanly_benchmarks; see
-// README.md.
+// over TCP, or datagrams over UDP), handing them to the writer and the system,
+// opening what arrives, and finding the parts of an encoded frame. Each reports
+// bytes per second, to compare with what the links carry (USB about 55 Mbit/s,
+// Wi-Fi less). Run out/build/<preset>/spanly_benchmarks; see README.md.
 #include <benchmark/benchmark.h>
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <vector>
 
 #include "core/crypto.hpp"
+#include "core/net.hpp"
 #include "core/nv12.hpp"
 #include "core/protocol.hpp"
 #include "core/records.hpp"
+#include "core/send_queue.hpp"
 #include "core/udp_video.hpp"
 
 namespace spanly {
@@ -143,6 +146,39 @@ void OpenPayload(benchmark::State& state) {
 }
 BENCHMARK(OpenPayload)->Arg(kAudio)->Arg(kFrame)->Arg(kKeyframe);
 
+/// Records from the Wi-Fi link opened and read back as messages, as the link's
+/// reader thread gets them: in 64 KiB pieces.
+void OpenRecords(benchmark::State& state) {
+  RecordSealer sealer(TestKey());
+  Bytes stream;
+  for (int i = 0; i < 8; ++i) {
+    Bytes record =
+        sealer.Seal(Encode(Msg::kShareFrame, Payload(state.range(0))));
+    stream.insert(stream.end(), record.begin(), record.end());
+  }
+  constexpr size_t kPiece = 64 * 1024;
+  for ([[maybe_unused]] auto iteration : state) {
+    RecordOpener opener(TestKey());
+    Reader reader;
+    Bytes raw;
+    for (size_t off = 0; off < stream.size(); off += kPiece) {
+      ByteView piece = ByteView(stream).subspan(off).first(
+          std::min(kPiece, stream.size() - off));
+      raw.insert(raw.end(), piece.begin(), piece.end());
+      if (!opener.Open(raw, reader)) {
+        state.SkipWithError("a record failed to open");
+        return;
+      }
+      while (auto message = reader.Next()) {
+        benchmark::DoNotOptimize(message->payload.data());
+      }
+    }
+  }
+  state.SetBytesProcessed(state.iterations() *
+                          static_cast<int64_t>(stream.size()));
+}
+BENCHMARK(OpenRecords)->Arg(kAudio)->Arg(kFrame)->Arg(kKeyframe);
+
 /// A framed message sealed into a record, for the Wi-Fi TCP link (into the
 /// writer's memory, used again for every batch).
 void SealRecord(benchmark::State& state) {
@@ -172,6 +208,69 @@ void PacketizeForUdp(benchmark::State& state) {
   SetThroughput(state);
 }
 BENCHMARK(PacketizeForUdp)->Arg(kFrame)->Arg(kKeyframe);
+
+/// A frame and two audio packets as the Wi-Fi TCP link sends them, all but the
+/// socket's write: queued for the writer, taken at once and sealed, each
+/// message into a record of its own.
+void QueueAndSealForTcp(benchmark::State& state) {
+  SendQueue queue;
+  RecordSealer sealer(TestKey());
+  Buffer batch, wire;
+  const Bytes picture = Payload(state.range(0)), audio = Payload(kAudio);
+  const std::array<uint8_t, 5> head{1};
+  for ([[maybe_unused]] auto iteration : state) {
+    queue.Push(Msg::kFrame, head, picture);
+    queue.Push(Msg::kAudio, audio);
+    queue.Push(Msg::kAudio, audio);
+    queue.Take(batch, std::chrono::milliseconds(0));
+    wire.Clear();
+    sealer.SealMessages(wire, batch);
+    benchmark::DoNotOptimize(wire.data());
+  }
+  state.SetBytesProcessed(state.iterations() * (state.range(0) + 2 * kAudio));
+}
+BENCHMARK(QueueAndSealForTcp)->Arg(kFrame)->Arg(kKeyframe);
+
+/// A frame packetized and sent as the Wi-Fi link sends video over UDP, from
+/// the same kind of socket, to another on this computer (loopback): the
+/// system's sendto, once a datagram, is most of what it costs. Wi-Fi's driver
+/// costs more than loopback; --stats measures that.
+void SendOverLoopbackUdp(benchmark::State& state) {
+  // The receiver's address, as the video socket sees it: from its first
+  // datagram.
+  net::Socket sender = net::BindUdp(0), receiver = net::Udp(false);
+  const std::array<uint8_t, 1> ping{0};
+  net::SendBroadcast(receiver, {127, 0, 0, 1}, net::LocalPort(sender), ping);
+  std::array<uint8_t, 2048> buf{};
+  net::Address to;
+  if (!sender.Valid() || !receiver.Valid() ||
+      net::ReceiveFrom(sender, buf.data(), buf.size(), to, 1000) <= 0) {
+    state.SkipWithError("no UDP over loopback");
+    return;
+  }
+  Bytes payload = Payload(state.range(0));
+  UdpPacketizer packetizer(TestKey());
+  uint32_t id = 0;
+  int64_t datagrams = 0, refused = 0;
+  for ([[maybe_unused]] auto iteration : state) {
+    packetizer.Start(static_cast<uint8_t>(Msg::kFrame), id++, payload);
+    for (ByteView d = packetizer.Next(); !d.empty(); d = packetizer.Next()) {
+      ++datagrams;
+      if (!net::SendTo(sender, to, d)) ++refused;
+    }
+    // The receiver keeps up between frames, as a tablet would.
+    state.PauseTiming();
+    net::Address from;
+    while (net::ReceiveFrom(receiver, buf.data(), buf.size(), from, 0) > 0) {
+    }
+    state.ResumeTiming();
+  }
+  SetThroughput(state);
+  state.counters["datagrams"] = benchmark::Counter(
+      static_cast<double>(datagrams), benchmark::Counter::kAvgIterations);
+  state.counters["refused"] = static_cast<double>(refused);
+}
+BENCHMARK(SendOverLoopbackUdp)->Arg(kFrame)->Arg(kKeyframe);
 
 /// An H.264 keyframe as the encoder hands it over: SPS, PPS and IDR slices.
 Bytes Keyframe(int64_t size) {
