@@ -14,11 +14,17 @@ namespace spanly {
 /// Seals messages into records, one direction.
 class RecordSealer {
  public:
-  explicit RecordSealer(const crypto::Key& key) : key_(key) {}
+  explicit RecordSealer(const crypto::Key& key) : aead_(key) {}
+  /// Appends `plain` to `out` as one record (`plain` must not be in `out`).
+  void SealTo(Buffer& out, ByteView plain);
+  /// Each message in `messages` (back to back, as EncodeTo writes them) as a
+  /// record of its own, appended to `out`.
+  void SealMessages(Buffer& out, ByteView messages);
+  /// One record in new memory (the tests, playing the tablet).
   Bytes Seal(ByteView plain);
 
  private:
-  crypto::Key key_;
+  crypto::Aead aead_;
   uint64_t counter_ = 0;
 };
 

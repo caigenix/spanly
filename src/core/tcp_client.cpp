@@ -227,10 +227,7 @@ bool ViewerLink::Closed() const {
 }
 
 void ViewerLink::Send(Msg type, ByteView payload) {
-  std::scoped_lock l(m_);
-  if (closed_) return;
-  queue_.push_back(Encode(type, payload));
-  wake_.notify_one();
+  queue_.Push(type, payload);  // dropped once closed
 }
 
 void ViewerLink::Close(const std::string& reason) {
@@ -238,9 +235,8 @@ void ViewerLink::Close(const std::string& reason) {
     std::scoped_lock l(m_);
     if (closed_) return;
     closed_ = true;
-    queue_.clear();
-    wake_.notify_all();
   }
+  queue_.Close();      // wakes the writer
   socket_.Shutdown();  // wakes the reader
   Log("viewer: connection closed ({})", reason);
   if (on_closed) on_closed(reason);
@@ -287,20 +283,19 @@ void ViewerLink::ReadLoop() {
   }
 }
 
+/// Everything queued goes out together, each message in its own record.
 void ViewerLink::WriteLoop() {
+  Buffer batch, wire;
   while (true) {
-    Bytes wire;
+    SendQueue::Taken taken = queue_.Take(batch, 500ms);
+    if (taken == SendQueue::Taken::kClosed) return;
+    // Nothing to say: a heartbeat every 0.5 s, so the host knows we're here.
+    if (taken == SendQueue::Taken::kTimeout) EncodeTo(batch, Msg::kNop);
     {
-      std::unique_lock l(m_);
-      // Nothing to say: a heartbeat every 0.5 s, so the host knows we're here.
-      if (!wake_.wait_for(l, 500ms,
-                          [&] { return closed_ || !queue_.empty(); })) {
-        queue_.push_back(Encode(Msg::kNop));
-      }
+      std::scoped_lock l(m_);
       if (closed_ || !sealer_) return;  // Start() needs a sealer
-      Bytes next = std::move(queue_.front());
-      queue_.pop_front();
-      wire = sealer_->Seal(next);
+      wire.Clear();
+      sealer_->SealMessages(wire, batch);
     }
     if (!net::SendAll(socket_, wire)) return Close("write failed");
   }

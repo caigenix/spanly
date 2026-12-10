@@ -48,6 +48,27 @@ Keys ClientKeys(ByteView secret, ByteView client_nonce, ByteView server_nonce);
 /// The key for video datagrams (host to tablet) of one Wi-Fi session.
 Key UdpKey(ByteView secret, ByteView client_nonce, ByteView server_nonce);
 
+/// AES-256-GCM with one key, set up once: what the per-frame paths use, since
+/// Seal and Open below set the key up again (mbedtls allocates for it) and
+/// return new memory on every call. One thread at a time.
+class Aead {
+ public:
+  explicit Aead(const Key& key);
+  Aead(const Aead&) = delete;
+  Aead& operator=(const Aead&) = delete;
+  Aead(Aead&&) noexcept;
+  Aead& operator=(Aead&&) noexcept;
+  ~Aead();
+
+  /// Encrypts in[0, n) to out[0, n) (`out` may be `in`) and writes the tag
+  /// after it, to out[n, n + kTagSize).
+  void Seal(const uint8_t* in, size_t n, uint8_t* out, uint64_t counter);
+
+ private:
+  struct State;
+  std::unique_ptr<State> s_;
+};
+
 /// ciphertext || tag
 Bytes Seal(ByteView plain, const Key& key, uint64_t counter);
 std::optional<Bytes> Open(ByteView record, const Key& key, uint64_t counter);

@@ -138,8 +138,8 @@ UsbLink::~UsbLink() {
     // they use this object until then.
     std::scoped_lock l(m_);
     handle_ = nullptr;
-    wake_.notify_all();
   }
+  queue_.Close();
   if (session_.joinable()) session_.join();
   if (ctx_) libusb_exit(ctx_);
 }
@@ -325,9 +325,8 @@ void UsbLink::Open(libusb_device* dev) {
     handle_ = h;
     open_ = info;
     hello_seen_ = false;
-    queue_.clear();
-    pending_ = 0;
   }
+  queue_.Reopen();
   // The reader owns the handle: it starts the writer and heartbeat, and cleans
   // up after both. (The previous session has ended: open() runs only once it
   // has let go of the tablet.)

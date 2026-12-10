@@ -52,6 +52,24 @@ TEST(CryptoTest, RoundTripsAndRejectsTampering) {
   EXPECT_FALSE(crypto::Open(sealed, key, 7).has_value());
 }
 
+TEST(CryptoTest, AeadSealsAsSealDoesAlsoInPlace) {
+  crypto::Key key{};
+  crypto::RandomBytes(key.data(), key.size());
+  Bytes plain(100);
+  for (size_t i = 0; i < plain.size(); ++i) plain[i] = static_cast<uint8_t>(i);
+  crypto::Aead aead(key);
+  for (uint64_t counter : {0U, 1U, 7U}) {
+    Bytes expected = crypto::Seal(plain, key, counter);
+    Bytes out(plain.size() + crypto::kTagSize);
+    aead.Seal(plain.data(), plain.size(), out.data(), counter);
+    EXPECT_EQ(out, expected);
+    Bytes in_place = plain;
+    in_place.resize(plain.size() + crypto::kTagSize);
+    aead.Seal(in_place.data(), plain.size(), in_place.data(), counter);
+    EXPECT_EQ(in_place, expected);
+  }
+}
+
 TEST(UdpPacketizerTest, PacketizesVideoIntoSealedDatagrams) {
   crypto::Key key{};
   crypto::RandomBytes(key.data(), key.size());
@@ -60,23 +78,37 @@ TEST(UdpPacketizerTest, PacketizesVideoIntoSealedDatagrams) {
   for (size_t i = 0; i < payload.size(); ++i) {
     payload[i] = static_cast<uint8_t>(i);
   }
-  auto datagrams = p.Packetize(static_cast<uint8_t>(Msg::kFrame), 42, payload);
-  ASSERT_EQ(datagrams.size(), 3U);
-  Bytes joined;
-  for (size_t i = 0; i < datagrams.size(); ++i) {
-    const Bytes& d = datagrams[i];
-    EXPECT_LE(d.size(), 1200U);
-    uint64_t seq = 0;
-    for (int b = 0; b < 8; ++b) seq = (seq << 8U) | d[static_cast<size_t>(b)];
-    auto plain = crypto::Open(ByteView(d.data() + 8, d.size() - 8), key, seq);
-    ASSERT_TRUE(plain.has_value());
-    EXPECT_EQ((*plain)[0], static_cast<uint8_t>(Msg::kFrame));
-    EXPECT_EQ(U32At(*plain, 1), 42U);
-    EXPECT_EQ(static_cast<size_t>((*plain)[5]) << 8U | (*plain)[6], i);
-    EXPECT_EQ(static_cast<size_t>((*plain)[7]) << 8U | (*plain)[8], 3U);
-    joined.insert(joined.end(), plain->begin() + 9, plain->end());
+  // The payload comes in two pieces (a frame's header, then its picture),
+  // split anywhere: at a datagram's edge, inside one, or not at all.
+  uint64_t expected_seq = 1;
+  for (size_t split : {0U, 5U, 1150U, 1500U, 3000U}) {
+    p.Start(static_cast<uint8_t>(Msg::kFrame), 42,
+            ByteView(payload).first(split), ByteView(payload).subspan(split));
+    Bytes joined;
+    size_t i = 0;
+    // As pointers: gtest would print a uint8_t* as a string.
+    const void* memory = nullptr;
+    for (ByteView d = p.Next(); !d.empty(); d = p.Next(), ++i) {
+      if (!memory) memory = d.data();
+      // Every datagram in the same memory.
+      EXPECT_EQ(static_cast<const void*>(d.data()), memory);
+      EXPECT_LE(d.size(), 1200U);
+      uint64_t seq = 0;
+      for (int b = 0; b < 8; ++b) {
+        seq = (seq << 8U) | d[static_cast<size_t>(b)];
+      }
+      EXPECT_EQ(seq, expected_seq++);
+      auto plain = crypto::Open(d.subspan(8), key, seq);
+      ASSERT_TRUE(plain.has_value());
+      EXPECT_EQ((*plain)[0], static_cast<uint8_t>(Msg::kFrame));
+      EXPECT_EQ(U32At(*plain, 1), 42U);
+      EXPECT_EQ(static_cast<size_t>((*plain)[5]) << 8U | (*plain)[6], i);
+      EXPECT_EQ(static_cast<size_t>((*plain)[7]) << 8U | (*plain)[8], 3U);
+      joined.insert(joined.end(), plain->begin() + 9, plain->end());
+    }
+    EXPECT_EQ(i, 3U) << "split at " << split;
+    EXPECT_EQ(joined, payload) << "split at " << split;
   }
-  EXPECT_EQ(joined, payload);
 }
 
 }  // namespace

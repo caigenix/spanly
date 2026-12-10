@@ -19,6 +19,13 @@ void PutU32(Bytes& out, uint32_t v) {
   out.push_back(static_cast<uint8_t>(v));
 }
 
+void PutU32(uint8_t* out, uint32_t v) {
+  out[0] = static_cast<uint8_t>(v >> 24);
+  out[1] = static_cast<uint8_t>(v >> 16);
+  out[2] = static_cast<uint8_t>(v >> 8);
+  out[3] = static_cast<uint8_t>(v);
+}
+
 uint32_t U32At(ByteView p, size_t i) {
   return static_cast<uint32_t>(p[i]) << 24 |
          static_cast<uint32_t>(p[i + 1]) << 16 |
@@ -47,6 +54,29 @@ Bytes Encode(Msg type, ByteView payload) {
   d.insert(d.end(), header.begin(), header.end());
   d.insert(d.end(), payload.begin(), payload.end());
   return d;
+}
+
+void EncodeTo(Buffer& out, Msg type, ByteView head, ByteView body) {
+  size_t size = head.size() + body.size();
+  uint8_t* p = out.Extend(kHeader + size);
+  p[0] = kMarker;
+  p[1] = static_cast<uint8_t>(type);
+  PutU32(p + 2, static_cast<uint32_t>(size));
+  CopyJoined(head, body, 0, size, p + kHeader);
+}
+
+void CopyJoined(ByteView head, ByteView body, size_t off, size_t n,
+                uint8_t* out) {
+  if (off < head.size()) {
+    size_t from_head = std::min(n, head.size() - off);
+    std::memcpy(out, head.data() + off, from_head);
+    out += from_head;
+    n -= from_head;
+    off = 0;
+  } else {
+    off -= head.size();
+  }
+  if (n > 0) std::memcpy(out, body.data() + off, n);
 }
 
 bool Plausible(uint8_t type, size_t length) {

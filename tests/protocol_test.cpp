@@ -149,5 +149,33 @@ TEST(BeaconTest, SaysNameAndId) {
   EXPECT_EQ(Beacon::Packets(std::string(300, 'n'), id)[0].size(), 4U + 200);
 }
 
+TEST(ProtocolTest, EncodesAPayloadGivenInTwoPieces) {
+  Bytes payload{1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+  for (size_t split = 0; split <= payload.size(); ++split) {
+    Buffer out;
+    EncodeTo(out, Msg::kFrame, ByteView(payload).first(split),
+             ByteView(payload).subspan(split));
+    ByteView encoded = out;
+    EXPECT_EQ(Bytes(encoded.begin(), encoded.end()),
+              Encode(Msg::kFrame, payload))
+        << "split at " << split;
+  }
+}
+
+TEST(ProtocolTest, BufferKeepsItsMemory) {
+  Buffer b;
+  b.Append(Bytes(100, 1));
+  size_t capacity = b.capacity();
+  b.Clear();
+  EXPECT_TRUE(b.empty());
+  b.Append(Bytes(100, 2));
+  EXPECT_EQ(b.capacity(), capacity);  // it only changes when it allocates
+  // Growing past it keeps what is there.
+  b.Append(Bytes(1000, 3));
+  ASSERT_EQ(b.size(), 1100U);
+  EXPECT_EQ(b.data()[99], 2);
+  EXPECT_EQ(b.data()[1099], 3);
+}
+
 }  // namespace
 }  // namespace spanly

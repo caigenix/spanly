@@ -4,6 +4,7 @@
 #include "app/session.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <memory>
 #include <numeric>
@@ -422,15 +423,20 @@ void TabletSession::Send(Bytes au, bool key, std::optional<Bytes> config,
   if (!l->Connected()) return;
   if (!key && waiting_for_key_) return;
   waiting_for_key_ = false;
-  if (config) l->Send(Msg::kConfig, *config);
+  bool stats = c_.Opts().stats;
+  Clock::time_point start = stats ? Clock::now() : Clock::time_point{};
+  SendCost cost;
+  if (config) cost = l->Send(Msg::kConfig, *config);
   uint32_t frame_id = flow_.RegisterFrame(captured);
-  Bytes p;
-  p.reserve(au.size() + 5);
-  p.push_back(key ? 1 : 0);
-  PutU32(p, frame_id);
-  p.insert(p.end(), au.begin(), au.end());
-  if (c_.Opts().stats) stats_.CountFrame(p.size());
-  l->Send(Msg::kFrame, p);
+  // Flags, frame ID, then the picture, sent as it is.
+  std::array<uint8_t, 5> head{static_cast<uint8_t>(key ? 1 : 0)};
+  PutU32(head.data() + 1, frame_id);
+  SendCost frame = l->Send(Msg::kFrame, head, au);
+  if (!stats) return;
+  cost.datagrams += frame.datagrams;
+  cost.refused += frame.refused;
+  cost.in_system += frame.in_system;
+  stats_.CountFrame(head.size() + au.size(), Clock::now() - start, cost);
 }
 
 /// Show the cursor on the tablet only when the computer's own mouse put it

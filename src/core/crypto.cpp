@@ -100,6 +100,22 @@ struct Gcm {
 
 }  // namespace
 
+struct Aead::State {
+  explicit State(const Key& key) : gcm(key) {}
+  Gcm gcm;
+};
+
+Aead::Aead(const Key& key) : s_(std::make_unique<State>(key)) {}
+Aead::Aead(Aead&&) noexcept = default;
+Aead& Aead::operator=(Aead&&) noexcept = default;
+Aead::~Aead() = default;
+
+void Aead::Seal(const uint8_t* in, size_t n, uint8_t* out, uint64_t counter) {
+  auto iv = Nonce(counter);
+  mbedtls_gcm_crypt_and_tag(&s_->gcm.ctx, MBEDTLS_GCM_ENCRYPT, n, iv.data(),
+                            iv.size(), nullptr, 0, in, out, kTagSize, out + n);
+}
+
 Bytes Seal(ByteView plain, const Key& key, uint64_t counter) {
   Gcm g(key);
   auto iv = Nonce(counter);

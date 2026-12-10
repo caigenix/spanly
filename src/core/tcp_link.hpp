@@ -11,9 +11,8 @@
 // silence from the tablet means it is gone.
 
 #include <atomic>
-#include <condition_variable>
-#include <deque>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 
@@ -22,6 +21,7 @@
 #include "core/link.hpp"
 #include "core/net.hpp"
 #include "core/records.hpp"
+#include "core/send_queue.hpp"
 #include "core/udp_video.hpp"
 
 namespace spanly {
@@ -55,16 +55,16 @@ class TcpLink : public Link {
   std::function<void()> on_closed;
 
  protected:
-  void Transmit(Msg type, ByteView payload) override;
+  SendCost Transmit(Msg type, ByteView head, ByteView body) override;
   void HandleMessage(const Message& m) override;
 
  private:
   void ReadLoop();
   void WriteLoop();
   bool Handshake(Bytes& raw);
-  void Queue(Bytes message);
   void OfferUdp();
-  bool SendUdp(Msg type, ByteView payload);
+  /// None if the tablet isn't on UDP (send over TCP instead).
+  std::optional<SendCost> SendUdp(Msg type, ByteView head, ByteView body);
 
   net::Socket socket_;
   const SecretLookup secret_;
@@ -76,9 +76,8 @@ class TcpLink : public Link {
   std::optional<RecordSealer> sealer_;
   std::optional<RecordOpener> opener_;
 
+  SendQueue queue_;
   mutable std::mutex m_;
-  std::condition_variable wake_;
-  std::deque<Bytes> queue_;
   std::string device_id_;
   bool hello_seen_ = false;
   // HELLO or STANDBY seen: heartbeats and sends may flow.
@@ -90,9 +89,12 @@ class TcpLink : public Link {
   // Video over UDP, when the tablet can take it.
   crypto::Key udp_key_{};
   Bytes udp_token_;
-  std::unique_ptr<UdpPacketizer> packetizer_;
   std::optional<net::Address> udp_peer_;  // guarded by m_
-  uint32_t config_id_ = 0;                // encoder thread
+  // The encoder's thread sends with them (one at a time: an encoder being
+  // replaced may still be finishing a frame).
+  std::mutex udp_m_;
+  std::unique_ptr<UdpPacketizer> packetizer_;
+  uint32_t config_id_ = 0;
 };
 
 }  // namespace spanly

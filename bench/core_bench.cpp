@@ -10,6 +10,7 @@
 #include <benchmark/benchmark.h>
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -64,6 +65,21 @@ void EncodeMessage(benchmark::State& state) {
 }
 BENCHMARK(EncodeMessage)->Arg(kAudio)->Arg(kFrame)->Arg(kKeyframe);
 
+/// The same, queued as the links do: a frame's header and picture copied into
+/// memory used again for every frame.
+void EncodeIntoBuffer(benchmark::State& state) {
+  Bytes picture = Payload(state.range(0));
+  const std::array<uint8_t, 5> head{1};
+  Buffer out;
+  for ([[maybe_unused]] auto iteration : state) {
+    out.Clear();
+    EncodeTo(out, Msg::kFrame, head, picture);
+    benchmark::DoNotOptimize(out.data());
+  }
+  SetThroughput(state);
+}
+BENCHMARK(EncodeIntoBuffer)->Arg(kAudio)->Arg(kFrame)->Arg(kKeyframe);
+
 /// Messages from the tablet read back in 16 KiB pieces, as a link delivers
 /// them.
 void ReadMessages(benchmark::State& state) {
@@ -101,6 +117,21 @@ void SealPayload(benchmark::State& state) {
 }
 BENCHMARK(SealPayload)->Arg(kAudio)->Arg(kFrame)->Arg(kKeyframe);
 
+/// The same with the key set up once, in place, as the links do.
+void SealInPlace(benchmark::State& state) {
+  Bytes data = Payload(state.range(0));
+  auto n = static_cast<size_t>(state.range(0));
+  data.resize(n + crypto::kTagSize);
+  crypto::Aead aead(TestKey());
+  uint64_t counter = 0;
+  for ([[maybe_unused]] auto iteration : state) {
+    aead.Seal(data.data(), n, data.data(), counter++);
+    benchmark::DoNotOptimize(data.data());
+  }
+  SetThroughput(state);
+}
+BENCHMARK(SealInPlace)->Arg(kAudio)->Arg(kFrame)->Arg(kKeyframe);
+
 void OpenPayload(benchmark::State& state) {
   crypto::Key key = TestKey();
   Bytes sealed = crypto::Seal(Payload(state.range(0)), key, 1);
@@ -112,13 +143,16 @@ void OpenPayload(benchmark::State& state) {
 }
 BENCHMARK(OpenPayload)->Arg(kAudio)->Arg(kFrame)->Arg(kKeyframe);
 
-/// A framed message sealed into a record, for the Wi-Fi TCP link.
+/// A framed message sealed into a record, for the Wi-Fi TCP link (into the
+/// writer's memory, used again for every batch).
 void SealRecord(benchmark::State& state) {
   Bytes message = Encode(Msg::kFrame, Payload(state.range(0)));
   RecordSealer sealer(TestKey());
+  Buffer wire;
   for ([[maybe_unused]] auto iteration : state) {
-    Bytes record = sealer.Seal(message);
-    benchmark::DoNotOptimize(record.data());
+    wire.Clear();
+    sealer.SealTo(wire, message);
+    benchmark::DoNotOptimize(wire.data());
   }
   SetThroughput(state);
 }
@@ -130,9 +164,10 @@ void PacketizeForUdp(benchmark::State& state) {
   UdpPacketizer packetizer(TestKey());
   uint32_t id = 0;
   for ([[maybe_unused]] auto iteration : state) {
-    auto datagrams =
-        packetizer.Packetize(static_cast<uint8_t>(Msg::kFrame), id++, payload);
-    benchmark::DoNotOptimize(datagrams.data());
+    packetizer.Start(static_cast<uint8_t>(Msg::kFrame), id++, payload);
+    for (ByteView d = packetizer.Next(); !d.empty(); d = packetizer.Next()) {
+      benchmark::DoNotOptimize(d.data());
+    }
   }
   SetThroughput(state);
 }

@@ -232,7 +232,8 @@ Wi-Fi. The device remembers the address and tries it whenever the computer isn't
 ## Command line
 
 Options override the settings for one run (`spanly --help`), for example `--stats` to log frame
-rate, latency and bitrate, `--standard` / `--hidpi`, `--position left`, `--bitrate 20`,
+rate, latency, bitrate and what sending each frame took the encoder (over Wi-Fi's UDP, also the
+time in the system's `sendto` and the datagrams it refused), `--standard` / `--hidpi`, `--position left`, `--bitrate 20`,
 `--fps 120` (every device), `--no-usb`. `spanly spanly://show-tablet` (or `hide-tablet`) passes the link to the
 running copy. On Linux, `SPANLY_TEST_PATTERN=1 spanly --stats` streams a moving test card instead of
 the screen, to measure latency and bandwidth with every frame changing. `SPANLY_COMPUTER_NAME=...` makes
