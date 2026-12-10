@@ -32,7 +32,7 @@ VIAddVersionKey "CompanyName" "caigenix"
 VIAddVersionKey "FileDescription" "Spanly setup"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
-VIAddVersionKey "LegalCopyright" "The Spanly Authors (GPL-3.0-or-later)"
+VIAddVersionKey "LegalCopyright" "Copyright 2026 The Spanly Authors (GPL-3.0-or-later)"
 
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TEXT "This installs Spanly ${VERSION}, which uses an Android tablet as a second screen, and its USB driver for the tablet's cable connection.$\r$\n$\r$\nOn the tablet, install the Spanly app. To connect with the cable, turn on USB debugging there (Settings > Developer options)."

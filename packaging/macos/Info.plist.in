@@ -14,7 +14,7 @@
     <key>CFBundleVersion</key><string>@SPANLY_VERSION_NUMBER@</string>
     <key>LSUIElement</key><true/>
     <key>LSMinimumSystemVersion</key><string>@CMAKE_OSX_DEPLOYMENT_TARGET@</string>
-    <key>NSHumanReadableCopyright</key><string>Spanly</string>
+    <key>NSHumanReadableCopyright</key><string>Copyright 2026 The Spanly Authors (GPL-3.0-or-later)</string>
     <key>NSLocalNetworkUsageDescription</key>
     <string>Spanly lets your paired Android devices connect over Wi-Fi when "Allow Wi-Fi Connection" is on.</string>
     <key>NSAudioCaptureUsageDescription</key>
