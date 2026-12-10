@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796885727654,
+  "lastUpdate": 1796888793580,
   "repoUrl": "https://github.com/caigenix/spanly",
   "entries": {
     "Spanly core": [
@@ -1872,6 +1872,168 @@ window.BENCHMARK_DATA = {
             "value": 2565697.622710638,
             "unit": "ns/iter",
             "extra": "iterations: 5\ncpu: 2565638.4871795024 ns\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "blackb1rd.mov@gmail.com",
+            "name": "blackb1rd",
+            "username": "blackb1rd"
+          },
+          "committer": {
+            "email": "blackb1rd.mov@gmail.com",
+            "name": "blackb1rd",
+            "username": "blackb1rd"
+          },
+          "distinct": true,
+          "id": "569f8c88358910f35bea6c655cc90fb522c8927f",
+          "message": "Installing on the Mac signs with an Apple Development identity first\n\nWithout a Team ID, macOS ties the launchd agent behind Open at Login to\nthe exact build that registered it. After the next install it stops\nthe agent's Spanly at every start (a launch constraint violation),\nfails to repair its record (\"doesn't have a Team ID\") and keeps trying\nevery 10 s, and the record stays broken until the background items are\nreset (sfltool resetbtm). Signed with a Team ID, the login item keeps\nopening each new install.\n\nMacSign.cmake now takes a valid \"Apple Development\" identity from the\nkeychain (Xcode › Settings › Accounts; a free Apple ID will do) when\n$SPANLY_SIGN_IDENTITY isn't set, before the self-signed \"Spanly Local\nSigning\" one, and says why in the README. Only valid identities count,\nso an expired certificate, or one whose intermediate (Apple WWDR G3) is\nmissing, falls back to the next.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-10T14:44:16+07:00",
+          "tree_id": "1c8dc857e9e51ef2ed7df35a4b879000a775095b",
+          "url": "https://github.com/caigenix/spanly/commit/569f8c88358910f35bea6c655cc90fb522c8927f"
+        },
+        "date": 1796888792939,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "EncodeMessage/1920",
+            "value": 39.19417120857494,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 39.18617022525504 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/83000",
+            "value": 1616.903599592341,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 1616.685054725174 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/1048576",
+            "value": 33677.406914393636,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 33675.24793038569 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1920",
+            "value": 417.60588883424043,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 417.5867394688338 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/83000",
+            "value": 31523.078091887764,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 31521.173813066474 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1048576",
+            "value": 897364.5486487324,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 897340.3459459476 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1920",
+            "value": 4534.306503579552,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 4533.994985254578 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/83000",
+            "value": 187251.59182037035,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 187245.22266773653 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1048576",
+            "value": 2374452.761904925,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2374272.255102047 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1920",
+            "value": 4362.742860138962,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 4362.530268076311 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/83000",
+            "value": 177291.0928989551,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 177284.1590735547 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1048576",
+            "value": 2246985.5673075644,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2246882.733974354 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1920",
+            "value": 4693.757646935012,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 4693.451479243085 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/83000",
+            "value": 189253.2408561288,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 189244.70658358198 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1048576",
+            "value": 2430385.3159722956,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2430202.225694443 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/83000",
+            "value": 215710.49629855683,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 215701.8377544737 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/1048576",
+            "value": 2809328.10441771,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2809091.8152610515 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/83000",
+            "value": 28943.99317250711,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 28943.093640087853 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/1048576",
+            "value": 364939.47943780996,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 364931.62259240117 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/83000",
+            "value": 31885.17506836953,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 31884.055150410288 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/1048576",
+            "value": 438566.2657911596,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 438549.84302688844 ns\nthreads: 1"
+          },
+          {
+            "name": "BgraToNv12/simd",
+            "value": 2071873.0558822993,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2071656.2529411882 ns\nthreads: 1"
+          },
+          {
+            "name": "BgraToNv12/plain",
+            "value": 2449855.4240283035,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2449689.54416963 ns\nthreads: 1"
           }
         ]
       }
