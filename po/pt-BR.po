@@ -1,0 +1,594 @@
+# Portuguese (Brazil) translations of Spanly's menu and messages.
+# Copyright 2026 The Spanly Authors
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: Spanly\n"
+"Language: pt-BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/app/controller_mux.cpp
+msgid "iPad or iPhone"
+msgstr "iPad ou iPhone"
+
+#: src/app/controller_mux.cpp src/app/menu.cpp
+#, python-brace-format
+msgid "Use “{}” as a second screen?"
+msgstr "Usar “{}” como segunda tela?"
+
+#: src/app/controller_mux.cpp
+msgid "It is plugged into this computer with Spanly open. Both then remember each other, and it can also connect over Wi-Fi."
+msgstr "Ele está conectado a este computador com o Spanly aberto. Depois, os dois vão se lembrar um do outro, e ele também poderá se conectar por Wi-Fi."
+
+#: src/app/controller_mux.cpp src/app/menu.cpp
+msgid "Use as Second Screen"
+msgstr "Usar como segunda tela"
+
+#: src/app/controller_mux.cpp
+msgid "Don't Allow"
+msgstr "Não permitir"
+
+#: src/app/controller_pairing.cpp
+msgid "Pair a Device over Wi-Fi"
+msgstr "Parear um dispositivo por Wi-Fi"
+
+#: src/app/controller_pairing.cpp
+#, python-brace-format
+msgid ""
+"On the tablet or phone, open Spanly and tap “{0}” under “Pair with a device nearby”. On another computer, choose Show Another Computer’s Screen › Pair with {0}… in its Spanly menu. Both screens then show a code to compare.\n"
+"\n"
+"Devices nearby can find this computer while this message is open."
+msgstr ""
+"No tablet ou celular, abra o Spanly e toque em “{0}” em “Parear com um dispositivo próximo”. Em outro computador, escolha Mostrar a tela de outro computador › Parear com {0}… no menu do Spanly. Depois, as duas telas mostram um código para comparar.\n"
+"\n"
+"Dispositivos próximos podem encontrar este computador enquanto esta mensagem estiver aberta."
+
+#: src/app/controller_pairing.cpp
+msgid "Stop Pairing"
+msgstr "Parar de parear"
+
+#: src/app/controller_pairing.cpp src/app/viewer.cpp
+#, python-brace-format
+msgid "Pair with “{}”?"
+msgstr "Parear com “{}”?"
+
+#: src/app/controller_pairing.cpp
+#, python-brace-format
+msgid ""
+"Code: {} {}\n"
+"\n"
+"Check that “{}” shows the same code, then choose Pair here and on the device."
+msgstr ""
+"Código: {} {}\n"
+"\n"
+"Verifique se “{}” mostra o mesmo código e depois escolha Parear aqui e no dispositivo."
+
+#: src/app/controller_pairing.cpp src/app/viewer.cpp
+msgid "Pair"
+msgstr "Parear"
+
+#: src/app/controller_pairing.cpp src/app/menu.cpp src/app/viewer.cpp
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/app/controller_share.cpp
+msgid "View only: to control it from here, tap Agree when the device asks, then turn on “Spanly: remote control”"
+msgstr "Só visualização: para controlá-lo daqui, toque em Concordar quando o dispositivo perguntar e depois ative “Spanly: controle remoto”"
+
+#. the device's name until it has one, in “Use {} as Microphone”, “Computer and {}” and “{} Only (mutes the computer)”.
+#: src/app/menu.cpp
+msgid "Your Device"
+msgstr "seu dispositivo"
+
+#: src/app/menu.cpp src/app/viewer_menu.cpp
+msgid "Extend (separate second screen)"
+msgstr "Estender (segunda tela separada)"
+
+#: src/app/menu.cpp src/app/viewer_menu.cpp
+msgid "Mirror (same as the main screen)"
+msgstr "Espelhar (igual à tela principal)"
+
+#: src/app/menu.cpp
+msgid "Spanly will switch it into USB accessory mode and show a second screen on it. Install the Spanly app on the device first; it asks there too. Both then remember each other, and the device can also connect over Wi-Fi. You can change the device later from the menu."
+msgstr "O Spanly vai colocá-lo no modo acessório USB e mostrar uma segunda tela nele. Primeiro instale o app Spanly no dispositivo; o app também vai perguntar lá. Depois, os dois vão se lembrar um do outro, e o dispositivo também poderá se conectar por Wi-Fi. Você pode trocar de dispositivo depois pelo menu."
+
+#: src/app/menu.cpp
+msgid "Not Now"
+msgstr "Agora não"
+
+#: src/app/menu.cpp
+msgid "• Screen Recording: to show your screen on your device"
+msgstr "• Gravação de Tela: para mostrar sua tela no seu dispositivo"
+
+#: src/app/menu.cpp
+msgid "• Accessibility: to turn touches on the device into clicks and scrolls"
+msgstr "• Acessibilidade: para transformar os toques no dispositivo em cliques e rolagens"
+
+#: src/app/menu.cpp
+msgid "Spanly needs your permission"
+msgstr "O Spanly precisa da sua permissão"
+
+#: src/app/menu.cpp
+msgid "Turn Spanly on in the System Settings pages that open next. If macOS asks to quit and reopen Spanly, choose Quit & Reopen."
+msgstr "Ative o Spanly nas páginas dos Ajustes do Sistema que vão se abrir a seguir. Se o macOS pedir para encerrar e reabrir o Spanly, escolha Encerrar e Reabrir."
+
+#: src/app/menu.cpp
+msgid "Open System Settings"
+msgstr "Abrir Ajustes do Sistema"
+
+#: src/app/menu.cpp
+msgid "Later"
+msgstr "Mais tarde"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Streaming to {}"
+msgstr "Transmitindo para {}"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Sharing to {} stopped"
+msgstr "Compartilhamento com {} interrompido"
+
+#: src/app/menu.cpp
+msgid "Resume Sharing"
+msgstr "Retomar compartilhamento"
+
+#. the device's name until it has one, in “Waiting for {}”.
+#: src/app/menu.cpp
+msgid "your device"
+msgstr "seu dispositivo"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Waiting for {}"
+msgstr "Aguardando {}"
+
+#: src/app/menu.cpp
+msgid "Connect it with USB; Spanly opens on it by itself"
+msgstr "Conecte-o por USB e o Spanly abre nele sozinho"
+
+#: src/app/menu.cpp
+msgid "No device chosen"
+msgstr "Nenhum dispositivo escolhido"
+
+#: src/app/menu.cpp
+msgid "Connect a tablet or phone with USB, or pair one over Wi-Fi"
+msgstr "Conecte um tablet ou celular por USB, ou pareie um por Wi-Fi"
+
+#: src/app/menu.cpp
+msgid "⚠︎ Allow Screen Recording…"
+msgstr "⚠︎ Permitir Gravação de Tela…"
+
+#: src/app/menu.cpp
+msgid "⚠︎ Allow Accessibility (for touch)…"
+msgstr "⚠︎ Permitir Acessibilidade (para o toque)…"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Hide {}’s Screen"
+msgstr "Ocultar a tela de {}"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Show {}’s Screen on Computer…"
+msgstr "Mostrar a tela de {} no computador…"
+
+#: src/app/menu.cpp
+msgid "Device"
+msgstr "Dispositivo"
+
+#: src/app/menu.cpp
+msgid "Mode"
+msgstr "Modo"
+
+#: src/app/menu.cpp src/app/viewer_menu.cpp
+msgid "Resolution"
+msgstr "Resolução"
+
+#: src/app/menu.cpp
+msgid "Text Size"
+msgstr "Tamanho do texto"
+
+#: src/app/menu.cpp
+msgid "Frame Rate"
+msgstr "Taxa de quadros"
+
+#: src/app/menu.cpp
+msgid "Touch Input"
+msgstr "Entrada por toque"
+
+#: src/app/menu.cpp
+msgid "Position"
+msgstr "Posição"
+
+#: src/app/menu.cpp
+msgid "Right"
+msgstr "À direita"
+
+#: src/app/menu.cpp
+msgid "Left"
+msgstr "À esquerda"
+
+#: src/app/menu.cpp
+msgid "Above"
+msgstr "Acima"
+
+#: src/app/menu.cpp
+msgid "Below"
+msgstr "Abaixo"
+
+#: src/app/menu.cpp
+msgid "Don't Move (arrange in System Settings)"
+msgstr "Não mover (organizar nos Ajustes do Sistema)"
+
+#: src/app/menu.cpp
+msgid "Allow Wi-Fi Connection"
+msgstr "Permitir conexão por Wi-Fi"
+
+#: src/app/menu.cpp
+msgid "Paired Devices"
+msgstr "Dispositivos pareados"
+
+#: src/app/menu.cpp
+msgid "Show Another Computer's Screen"
+msgstr "Mostrar a tela de outro computador"
+
+#: src/app/menu.cpp
+msgid "Sound"
+msgstr "Som"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Use {} as Microphone"
+msgstr "Usar {} como microfone"
+
+#: src/app/menu.cpp
+msgid "Install Spanly Microphone…"
+msgstr "Instalar Spanly Microphone…"
+
+#: src/app/menu.cpp
+msgid "Encoder"
+msgstr "Codificador"
+
+#: src/app/menu.cpp
+msgid "Automatic (graphics card when it can)"
+msgstr "Automático (placa de vídeo quando possível)"
+
+#: src/app/menu.cpp
+msgid "Processor (CPU)"
+msgstr "Processador (CPU)"
+
+#: src/app/menu.cpp
+msgid "Return Pointer After Touch"
+msgstr "Devolver o ponteiro após o toque"
+
+#: src/app/menu.cpp
+msgid "Open at Login"
+msgstr "Abrir ao iniciar sessão"
+
+#: src/app/menu.cpp
+msgid "Show Log"
+msgstr "Mostrar registro"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Version {}"
+msgstr "Versão {}"
+
+#: src/app/menu.cpp
+msgid "Quit Spanly"
+msgstr "Encerrar o Spanly"
+
+#: src/app/menu.cpp
+msgid "Computer Only"
+msgstr "Somente o computador"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Computer and {}"
+msgstr "O computador e {}"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "{} Only (mutes the computer)"
+msgstr "Somente {} (silencia o computador)"
+
+#: src/app/menu.cpp
+msgid "Automatic (where each app’s window is)"
+msgstr "Automático (onde estiver a janela de cada app)"
+
+#: src/app/menu.cpp
+msgid "No paired devices yet"
+msgstr "Nenhum dispositivo pareado ainda"
+
+#: src/app/menu.cpp
+msgid "Plug one in and choose it, or pair one by code"
+msgstr "Conecte um e escolha-o, ou pareie um por código"
+
+#: src/app/menu.cpp
+msgid "Unnamed device"
+msgstr "Dispositivo sem nome"
+
+#: src/app/menu.cpp
+msgid "Forget This Device…"
+msgstr "Esquecer este dispositivo…"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Forget “{}”?"
+msgstr "Esquecer “{}”?"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "“{}” is disconnected and must pair again before it connects over Wi-Fi, and be chosen again before Spanly uses it on the cable."
+msgstr "“{}” será desconectado e precisará ser pareado de novo para se conectar por Wi-Fi, e ser escolhido de novo para o Spanly usá-lo pelo cabo."
+
+#: src/app/menu.cpp
+msgid "Forget Device"
+msgstr "Esquecer dispositivo"
+
+#: src/app/menu.cpp
+msgid "Pair a Device over Wi-Fi…"
+msgstr "Parear um dispositivo por Wi-Fi…"
+
+#: src/app/menu.cpp
+msgid "Forget All Devices…"
+msgstr "Esquecer todos os dispositivos…"
+
+#: src/app/menu.cpp
+msgid "Forget every paired device?"
+msgstr "Esquecer todos os dispositivos pareados?"
+
+#: src/app/menu.cpp
+msgid "They are disconnected and must each pair again before they connect over Wi-Fi, or be chosen again for the cable."
+msgstr "Eles serão desconectados, e cada um precisará ser pareado de novo para se conectar por Wi-Fi, ou ser escolhido de novo para o cabo."
+
+#: src/app/menu.cpp
+msgid "Forget All"
+msgstr "Esquecer todos"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "{} (not connected)"
+msgstr "{} (não conectado)"
+
+#: src/app/menu.cpp
+msgid "No devices connected"
+msgstr "Nenhum dispositivo conectado"
+
+#. a choice under Resolution (Text Size has its own Automatic).
+#: src/app/menu_display.cpp src/app/viewer_menu.cpp
+msgctxt "resolution"
+msgid "Automatic"
+msgstr "Automática"
+
+#: src/app/menu_display.cpp src/app/viewer_menu.cpp
+msgid "Full (sharpest)"
+msgstr "Completa (mais nítida)"
+
+#: src/app/menu_display.cpp src/app/viewer_menu.cpp
+msgid "Half (larger, lightest)"
+msgstr "Metade (maior, mais leve)"
+
+#: src/app/menu_display.cpp
+msgid "Retina (sharpest)"
+msgstr "Retina (mais nítida)"
+
+#: src/app/menu_display.cpp
+msgid "Standard (lightest)"
+msgstr "Padrão (mais leve)"
+
+#: src/app/menu_display.cpp
+msgid "Connect a device in Extend mode to choose"
+msgstr "Conecte um dispositivo no modo Estender para escolher"
+
+#. a choice under Text Size (Resolution has its own Automatic).
+#: src/app/menu_display.cpp
+msgctxt "text size"
+msgid "Automatic"
+msgstr "Automático"
+
+#: src/app/menu_display.cpp
+#, python-brace-format
+msgid "{}%"
+msgstr "{}%"
+
+#: src/app/menu_display.cpp
+msgid "Connect a device to choose"
+msgstr "Conecte um dispositivo para escolher"
+
+#: src/app/menu_display.cpp
+#, python-brace-format
+msgid "{} fps (set on the command line)"
+msgstr "{} fps (definido na linha de comando)"
+
+#: src/app/menu_display.cpp
+msgid "Automatic (60, or 30 on battery)"
+msgstr "Automático (60, ou 30 na bateria)"
+
+#: src/app/menu_display.cpp
+msgid "30 fps (lighter)"
+msgstr "30 fps (mais leve)"
+
+#: src/app/menu_display.cpp
+#, python-brace-format
+msgid "{} fps"
+msgstr "{} fps"
+
+#: src/app/menu_display.cpp
+msgid "Windows Touch (pinch, swipe from edges)"
+msgstr "Toque do Windows (pinçar, deslizar das bordas)"
+
+#: src/app/menu_display.cpp
+msgid "Mouse Gestures (scroll with momentum)"
+msgstr "Gestos de mouse (rolagem com inércia)"
+
+#: src/app/viewer.cpp
+msgid "OK"
+msgstr "OK"
+
+#: src/app/viewer.cpp
+msgid "Other computer"
+msgstr "Outro computador"
+
+#: src/app/viewer.cpp
+msgid "Can't show another computer's screen here"
+msgstr "Não é possível mostrar aqui a tela de outro computador"
+
+#: src/app/viewer.cpp
+msgid "This computer has no way to show video in a window (on Linux, GStreamer and GTK are needed)."
+msgstr "Este computador não consegue mostrar vídeo em uma janela (no Linux, são necessários o GStreamer e o GTK)."
+
+#: src/app/viewer.cpp
+#, python-brace-format
+msgid "Couldn't reach {}"
+msgstr "Não foi possível conectar a {}"
+
+#: src/app/viewer.cpp
+msgid "Check that the other computer is on, that Spanly runs there with “Allow Wi-Fi Connection” on, and that this computer can reach it (TCP port 27184)."
+msgstr "Verifique se o outro computador está ligado, se o Spanly está aberto nele com “Permitir conexão por Wi-Fi” ativado e se este computador consegue acessá-lo (porta TCP 27184)."
+
+#: src/app/viewer.cpp
+msgid "Another computer answered at that address."
+msgstr "Outro computador respondeu nesse endereço."
+
+#: src/app/viewer.cpp
+#, python-brace-format
+msgid "{} didn't accept this computer"
+msgstr "{} não aceitou este computador"
+
+#: src/app/viewer.cpp
+msgid "Pair this computer with it first: on the other computer, choose Paired Devices › Pair a Device over Wi-Fi…, then choose “Pair with …” here."
+msgstr "Primeiro pareie este computador com ele: no outro computador, escolha Dispositivos pareados › Parear um dispositivo por Wi-Fi… e depois escolha “Parear com …” aqui."
+
+#: src/app/viewer.cpp
+#, python-brace-format
+msgid "Lost the connection to {}"
+msgstr "A conexão com {} foi perdida"
+
+#: src/app/viewer.cpp
+msgid "Its screen is no longer shown here."
+msgstr "A tela dele não é mais mostrada aqui."
+
+#: src/app/viewer.cpp
+#, python-brace-format
+msgid ""
+"Code: {} {}\n"
+"\n"
+"Check that “{}” shows the same code, then choose Pair here and on the other computer."
+msgstr ""
+"Código: {} {}\n"
+"\n"
+"Verifique se “{}” mostra o mesmo código e depois escolha Parear aqui e no outro computador."
+
+#: src/app/viewer.cpp
+#, python-brace-format
+msgid "Couldn't pair with {}"
+msgstr "Não foi possível parear com {}"
+
+#: src/app/viewer.cpp
+msgid "Keep “Pair a Device over Wi-Fi…” open on the other computer, then try again."
+msgstr "Mantenha “Parear um dispositivo por Wi-Fi…” aberto no outro computador e tente de novo."
+
+#: src/app/viewer.cpp
+#, python-brace-format
+msgid "{} wasn't paired"
+msgstr "{} não foi pareado"
+
+#: src/app/viewer.cpp
+msgid "Pairing needs both computers to agree."
+msgstr "O pareamento precisa da confirmação dos dois computadores."
+
+#: src/app/viewer.cpp
+msgid "Connect by Address"
+msgstr "Conectar por endereço"
+
+#: src/app/viewer.cpp
+msgid ""
+"The other computer's name or IP address, as this computer can reach it: through a VPN such as Tailscale, or a port forwarded to it. Add :port if it isn't 27184.\n"
+"\n"
+"This computer must be paired with it already."
+msgstr ""
+"O nome ou endereço IP do outro computador, do jeito que este computador consegue acessá-lo: por uma VPN como o Tailscale, ou por uma porta encaminhada para ele. Adicione :porta se não for 27184.\n"
+"\n"
+"Este computador já precisa estar pareado com ele."
+
+#: src/app/viewer.cpp
+msgid "Connect"
+msgstr "Conectar"
+
+#: src/app/viewer.cpp
+msgid "That isn't an address"
+msgstr "Isso não é um endereço"
+
+#: src/app/viewer.cpp
+msgid "Type a name or an IP address, with :port if needed."
+msgstr "Digite um nome ou endereço IP, com :porta se necessário."
+
+#: src/app/viewer.cpp
+#, python-brace-format
+msgid "Forget {}?"
+msgstr "Esquecer {}?"
+
+#: src/app/viewer.cpp
+msgid "To show its screen here again, pair with it again."
+msgstr "Para mostrar a tela dele aqui de novo, pareie com ele outra vez."
+
+#: src/app/viewer.cpp src/app/viewer_menu.cpp
+msgid "Forget"
+msgstr "Esquecer"
+
+#: src/app/viewer_menu.cpp
+#, python-brace-format
+msgid "{} (at {})"
+msgstr "{} (em {})"
+
+#: src/app/viewer_menu.cpp
+#, python-brace-format
+msgid "Pair with {}…"
+msgstr "Parear com {}…"
+
+#: src/app/viewer_menu.cpp
+msgid "No computers nearby"
+msgstr "Nenhum computador por perto"
+
+#: src/app/viewer_menu.cpp
+msgid "To pair, choose Paired Devices › Pair a Device over Wi-Fi… on the other computer"
+msgstr "Para parear, escolha Dispositivos pareados › Parear um dispositivo por Wi-Fi… no outro computador"
+
+#: src/app/viewer_menu.cpp
+msgid "Connect by Address…"
+msgstr "Conectar por endereço…"
+
+#: src/app/viewer_menu.cpp
+msgid "Full Screen"
+msgstr "Tela cheia"
+
+#: src/app/viewer_menu.cpp
+#, python-brace-format
+msgid "{}…"
+msgstr "{}…"
+
+#: src/app/viewer_menu.cpp
+#, python-brace-format
+msgid "Showing {}"
+msgstr "Mostrando {}"
+
+#: src/app/viewer_menu.cpp
+#, python-brace-format
+msgid "Reconnecting to {}…"
+msgstr "Reconectando a {}…"
+
+#: src/app/viewer_menu.cpp
+#, python-brace-format
+msgid "Stop Showing {}"
+msgstr "Parar de mostrar {}"
+
+#: src/app/viewer_session.cpp
+#, python-brace-format
+msgid "{} (reconnecting…)"
+msgstr "{} (reconectando…)"

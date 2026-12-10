@@ -75,13 +75,16 @@ void SetLanguages(const std::vector<std::string>& preferred) {
   g_catalog = BestCatalog(preferred);
 }
 
-std::string Tr(std::string_view english) {
+std::string Tr(std::string_view english) { return TrC({}, english); }
+
+std::string TrC(std::string_view context, std::string_view english) {
   const Catalog* c = g_catalog.load();
   if (!c) return std::string(english);
   const Translation* end = c->entries + c->count;
-  const Translation* it = std::find_if(
-      c->entries, end,
-      [english](const Translation& t) { return t.english == english; });
+  const Translation* it =
+      std::find_if(c->entries, end, [context, english](const Translation& t) {
+        return t.english == english && t.context == context;
+      });
   return std::string(it == end || it->text.empty() ? english : it->text);
 }
 

@@ -142,10 +142,27 @@ TEST(I18nTest, TranslationsKeepTheirPlaceholders) {
       EXPECT_NO_THROW(
           (void)std::vformat(t.text, std::make_format_args(a, b, d)))
           << c.language << ": " << t.text;
-      for (size_t j = 0; j < i; ++j)
-        EXPECT_NE(c.entries[j].english, t.english) << c.language;
+      for (size_t j = 0; j < i; ++j) {
+        EXPECT_FALSE(c.entries[j].english == t.english &&
+                     c.entries[j].context == t.context)
+            << c.language << ": " << t.english;
+      }
     }
   }
+}
+
+TEST(I18nTest, EachContextHasItsOwnTranslation) {
+  for (const Catalog& c : Catalogs()) {
+    SetLanguage(c.language);
+    for (size_t i = 0; i < c.count; ++i) {
+      const Translation& t = c.entries[i];
+      EXPECT_EQ(TrC(t.context, t.english), t.text)
+          << c.language << ": " << t.context << " " << t.english;
+    }
+    // Not another context's translation: the English.
+    EXPECT_EQ(TrC("no such context", "Automatic"), "Automatic") << c.language;
+  }
+  SetLanguage("");
 }
 
 TEST(I18nTest, PicksTheBestLanguage) {

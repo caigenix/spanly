@@ -99,16 +99,16 @@ std::vector<MenuItem> Viewer::SessionItems() {
         c.mode == 1));
   }
   if (c.known && (c.can_choose & 1U)) {
-    static constexpr std::pair<uint8_t, const char*> kResolutions[] = {
-        {0, "Automatic"},
-        {1, "Full (sharpest)"},
-        {2, "Half (larger, lightest)"}};  // texts the menu has
-                                          // (scripts/make-translation.py)
+    // The other computer's choices, as its own Resolution menu words them.
+    const std::pair<uint8_t, std::string> resolutions[] = {
+        {0, TrC("resolution", "Automatic")},
+        {1, Tr("Full (sharpest)")},
+        {2, Tr("Half (larger, lightest)")}};
     std::vector<MenuItem> items;
-    for (auto [value, title] : kResolutions) {
+    for (const auto& [value, title] : resolutions) {
       // NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDeleteLeaks)
       items.push_back(MenuItem::Item(
-          Tr(title),
+          title,
           [this, value] {
             if (session_) session_->SetResolution(value);
           },

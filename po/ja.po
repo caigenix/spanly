@@ -1,0 +1,594 @@
+# Japanese translations of Spanly's menu and messages.
+# Copyright 2026 The Spanly Authors
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: Spanly\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/app/controller_mux.cpp
+msgid "iPad or iPhone"
+msgstr "iPadまたはiPhone"
+
+#: src/app/controller_mux.cpp src/app/menu.cpp
+#, python-brace-format
+msgid "Use “{}” as a second screen?"
+msgstr "“{}”を2台目のディスプレイとして使用しますか？"
+
+#: src/app/controller_mux.cpp
+msgid "It is plugged into this computer with Spanly open. Both then remember each other, and it can also connect over Wi-Fi."
+msgstr "このデバイスはSpanlyを開いた状態でこのコンピュータに接続されています。使用すると互いを記憶し、Wi-Fi経由でも接続できるようになります。"
+
+#: src/app/controller_mux.cpp src/app/menu.cpp
+msgid "Use as Second Screen"
+msgstr "2台目のディスプレイとして使用"
+
+#: src/app/controller_mux.cpp
+msgid "Don't Allow"
+msgstr "許可しない"
+
+#: src/app/controller_pairing.cpp
+msgid "Pair a Device over Wi-Fi"
+msgstr "Wi-Fi経由でデバイスをペアリング"
+
+#: src/app/controller_pairing.cpp
+#, python-brace-format
+msgid ""
+"On the tablet or phone, open Spanly and tap “{0}” under “Pair with a device nearby”. On another computer, choose Show Another Computer’s Screen › Pair with {0}… in its Spanly menu. Both screens then show a code to compare.\n"
+"\n"
+"Devices nearby can find this computer while this message is open."
+msgstr ""
+"タブレットまたはスマートフォンでSpanlyを開き、「近くのデバイスとペアリング」の下にある“{0}”をタップしてください。別のコンピュータでは、そのSpanlyメニューで「別のコンピュータの画面を表示」›「{0}とペアリング…」を選択してください。両方の画面に照合用のコードが表示されます。\n"
+"\n"
+"このメッセージが開いている間は、近くのデバイスがこのコンピュータを検出できます。"
+
+#: src/app/controller_pairing.cpp
+msgid "Stop Pairing"
+msgstr "ペアリングを停止"
+
+#: src/app/controller_pairing.cpp src/app/viewer.cpp
+#, python-brace-format
+msgid "Pair with “{}”?"
+msgstr "“{}”とペアリングしますか？"
+
+#: src/app/controller_pairing.cpp
+#, python-brace-format
+msgid ""
+"Code: {} {}\n"
+"\n"
+"Check that “{}” shows the same code, then choose Pair here and on the device."
+msgstr ""
+"コード: {} {}\n"
+"\n"
+"“{}”に同じコードが表示されていることを確認してから、こことデバイスの両方で「ペアリング」を選択してください。"
+
+#: src/app/controller_pairing.cpp src/app/viewer.cpp
+msgid "Pair"
+msgstr "ペアリング"
+
+#: src/app/controller_pairing.cpp src/app/menu.cpp src/app/viewer.cpp
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: src/app/controller_share.cpp
+msgid "View only: to control it from here, tap Agree when the device asks, then turn on “Spanly: remote control”"
+msgstr "表示のみ：ここから操作するには、デバイスで確認されたら「同意する」をタップし、「Spanly: リモート操作」をオンにしてください"
+
+#. the device's name until it has one, in “Use {} as Microphone”, “Computer and {}” and “{} Only (mutes the computer)”.
+#: src/app/menu.cpp
+msgid "Your Device"
+msgstr "お使いのデバイス"
+
+#: src/app/menu.cpp src/app/viewer_menu.cpp
+msgid "Extend (separate second screen)"
+msgstr "拡張（独立した2台目のディスプレイ）"
+
+#: src/app/menu.cpp src/app/viewer_menu.cpp
+msgid "Mirror (same as the main screen)"
+msgstr "ミラーリング（メイン画面と同じ）"
+
+#: src/app/menu.cpp
+msgid "Spanly will switch it into USB accessory mode and show a second screen on it. Install the Spanly app on the device first; it asks there too. Both then remember each other, and the device can also connect over Wi-Fi. You can change the device later from the menu."
+msgstr "SpanlyはこのデバイスをUSBアクセサリモードに切り替え、2台目のディスプレイとして使用します。先にデバイスにSpanlyアプリをインストールしてください。デバイス側でも確認が表示されます。使用すると互いを記憶し、デバイスはWi-Fi経由でも接続できるようになります。デバイスは後からメニューで変更できます。"
+
+#: src/app/menu.cpp
+msgid "Not Now"
+msgstr "今はしない"
+
+#: src/app/menu.cpp
+msgid "• Screen Recording: to show your screen on your device"
+msgstr "• 画面収録: コンピュータの画面をデバイスに表示するため"
+
+#: src/app/menu.cpp
+msgid "• Accessibility: to turn touches on the device into clicks and scrolls"
+msgstr "• アクセシビリティ: デバイスでのタッチをクリックやスクロールに変換するため"
+
+#: src/app/menu.cpp
+msgid "Spanly needs your permission"
+msgstr "Spanlyにはアクセス許可が必要です"
+
+#: src/app/menu.cpp
+msgid "Turn Spanly on in the System Settings pages that open next. If macOS asks to quit and reopen Spanly, choose Quit & Reopen."
+msgstr "次に開く「システム設定」のページでSpanlyをオンにしてください。Spanlyを終了して再度開くようmacOSから求められた場合は、「終了して再度開く」を選択してください。"
+
+#: src/app/menu.cpp
+msgid "Open System Settings"
+msgstr "システム設定を開く"
+
+#: src/app/menu.cpp
+msgid "Later"
+msgstr "後で"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Streaming to {}"
+msgstr "{}にストリーミング中"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Sharing to {} stopped"
+msgstr "{}への共有は停止中"
+
+#: src/app/menu.cpp
+msgid "Resume Sharing"
+msgstr "共有を再開"
+
+#. the device's name until it has one, in “Waiting for {}”.
+#: src/app/menu.cpp
+msgid "your device"
+msgstr "お使いのデバイス"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Waiting for {}"
+msgstr "{}を待機中"
+
+#: src/app/menu.cpp
+msgid "Connect it with USB; Spanly opens on it by itself"
+msgstr "USBで接続すると、デバイスでSpanlyが自動的に開きます"
+
+#: src/app/menu.cpp
+msgid "No device chosen"
+msgstr "デバイスが選択されていません"
+
+#: src/app/menu.cpp
+msgid "Connect a tablet or phone with USB, or pair one over Wi-Fi"
+msgstr "タブレットまたはスマートフォンをUSBで接続するか、Wi-Fi経由でペアリングしてください"
+
+#: src/app/menu.cpp
+msgid "⚠︎ Allow Screen Recording…"
+msgstr "⚠︎ 画面収録を許可…"
+
+#: src/app/menu.cpp
+msgid "⚠︎ Allow Accessibility (for touch)…"
+msgstr "⚠︎ アクセシビリティを許可（タッチ用）…"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Hide {}’s Screen"
+msgstr "{}の画面を非表示"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Show {}’s Screen on Computer…"
+msgstr "{}の画面をコンピュータに表示…"
+
+#: src/app/menu.cpp
+msgid "Device"
+msgstr "デバイス"
+
+#: src/app/menu.cpp
+msgid "Mode"
+msgstr "モード"
+
+#: src/app/menu.cpp src/app/viewer_menu.cpp
+msgid "Resolution"
+msgstr "解像度"
+
+#: src/app/menu.cpp
+msgid "Text Size"
+msgstr "文字サイズ"
+
+#: src/app/menu.cpp
+msgid "Frame Rate"
+msgstr "フレームレート"
+
+#: src/app/menu.cpp
+msgid "Touch Input"
+msgstr "タッチ入力"
+
+#: src/app/menu.cpp
+msgid "Position"
+msgstr "位置"
+
+#: src/app/menu.cpp
+msgid "Right"
+msgstr "右"
+
+#: src/app/menu.cpp
+msgid "Left"
+msgstr "左"
+
+#: src/app/menu.cpp
+msgid "Above"
+msgstr "上"
+
+#: src/app/menu.cpp
+msgid "Below"
+msgstr "下"
+
+#: src/app/menu.cpp
+msgid "Don't Move (arrange in System Settings)"
+msgstr "移動しない（システム設定で配置）"
+
+#: src/app/menu.cpp
+msgid "Allow Wi-Fi Connection"
+msgstr "Wi-Fi接続を許可"
+
+#: src/app/menu.cpp
+msgid "Paired Devices"
+msgstr "ペアリング済みのデバイス"
+
+#: src/app/menu.cpp
+msgid "Show Another Computer's Screen"
+msgstr "別のコンピュータの画面を表示"
+
+#: src/app/menu.cpp
+msgid "Sound"
+msgstr "サウンド"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Use {} as Microphone"
+msgstr "{}をマイクとして使用"
+
+#: src/app/menu.cpp
+msgid "Install Spanly Microphone…"
+msgstr "Spanlyマイクをインストール…"
+
+#: src/app/menu.cpp
+msgid "Encoder"
+msgstr "エンコーダ"
+
+#: src/app/menu.cpp
+msgid "Automatic (graphics card when it can)"
+msgstr "自動（可能な場合はグラフィックカード）"
+
+#: src/app/menu.cpp
+msgid "Processor (CPU)"
+msgstr "プロセッサ（CPU）"
+
+#: src/app/menu.cpp
+msgid "Return Pointer After Touch"
+msgstr "タッチ後にポインタを戻す"
+
+#: src/app/menu.cpp
+msgid "Open at Login"
+msgstr "ログイン時に開く"
+
+#: src/app/menu.cpp
+msgid "Show Log"
+msgstr "ログを表示"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Version {}"
+msgstr "バージョン {}"
+
+#: src/app/menu.cpp
+msgid "Quit Spanly"
+msgstr "Spanlyを終了"
+
+#: src/app/menu.cpp
+msgid "Computer Only"
+msgstr "コンピュータのみ"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Computer and {}"
+msgstr "コンピュータと{}"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "{} Only (mutes the computer)"
+msgstr "{}のみ（コンピュータは消音）"
+
+#: src/app/menu.cpp
+msgid "Automatic (where each app’s window is)"
+msgstr "自動（各アプリのウインドウがある場所）"
+
+#: src/app/menu.cpp
+msgid "No paired devices yet"
+msgstr "ペアリング済みのデバイスはありません"
+
+#: src/app/menu.cpp
+msgid "Plug one in and choose it, or pair one by code"
+msgstr "デバイスを接続して選択するか、コードでペアリングしてください"
+
+#: src/app/menu.cpp
+msgid "Unnamed device"
+msgstr "名称未設定のデバイス"
+
+#: src/app/menu.cpp
+msgid "Forget This Device…"
+msgstr "このデバイスの登録を解除…"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Forget “{}”?"
+msgstr "“{}”の登録を解除しますか？"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "“{}” is disconnected and must pair again before it connects over Wi-Fi, and be chosen again before Spanly uses it on the cable."
+msgstr "“{}”との接続は解除されます。Wi-Fi経由で接続するには再度ペアリングが必要になり、Spanlyでケーブル経由で使用するには再度選択が必要になります。"
+
+#: src/app/menu.cpp
+msgid "Forget Device"
+msgstr "登録を解除"
+
+#: src/app/menu.cpp
+msgid "Pair a Device over Wi-Fi…"
+msgstr "Wi-Fi経由でデバイスをペアリング…"
+
+#: src/app/menu.cpp
+msgid "Forget All Devices…"
+msgstr "すべてのデバイスの登録を解除…"
+
+#: src/app/menu.cpp
+msgid "Forget every paired device?"
+msgstr "ペアリング済みのデバイスをすべて登録解除しますか？"
+
+#: src/app/menu.cpp
+msgid "They are disconnected and must each pair again before they connect over Wi-Fi, or be chosen again for the cable."
+msgstr "すべてのデバイスとの接続は解除されます。Wi-Fi経由で接続するにはそれぞれ再度ペアリングが必要になり、ケーブルで使用するには再度選択が必要になります。"
+
+#: src/app/menu.cpp
+msgid "Forget All"
+msgstr "すべて登録解除"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "{} (not connected)"
+msgstr "{}（未接続）"
+
+#: src/app/menu.cpp
+msgid "No devices connected"
+msgstr "接続されているデバイスはありません"
+
+#. a choice under Resolution (Text Size has its own Automatic).
+#: src/app/menu_display.cpp src/app/viewer_menu.cpp
+msgctxt "resolution"
+msgid "Automatic"
+msgstr "自動"
+
+#: src/app/menu_display.cpp src/app/viewer_menu.cpp
+msgid "Full (sharpest)"
+msgstr "フル（最も鮮明）"
+
+#: src/app/menu_display.cpp src/app/viewer_menu.cpp
+msgid "Half (larger, lightest)"
+msgstr "ハーフ（大きく表示、最も軽い）"
+
+#: src/app/menu_display.cpp
+msgid "Retina (sharpest)"
+msgstr "Retina（最も鮮明）"
+
+#: src/app/menu_display.cpp
+msgid "Standard (lightest)"
+msgstr "標準（最も軽い）"
+
+#: src/app/menu_display.cpp
+msgid "Connect a device in Extend mode to choose"
+msgstr "選択するには、拡張モードでデバイスを接続してください"
+
+#. a choice under Text Size (Resolution has its own Automatic).
+#: src/app/menu_display.cpp
+msgctxt "text size"
+msgid "Automatic"
+msgstr "自動"
+
+#: src/app/menu_display.cpp
+#, python-brace-format
+msgid "{}%"
+msgstr "{}%"
+
+#: src/app/menu_display.cpp
+msgid "Connect a device to choose"
+msgstr "選択するには、デバイスを接続してください"
+
+#: src/app/menu_display.cpp
+#, python-brace-format
+msgid "{} fps (set on the command line)"
+msgstr "{} fps（コマンドラインで指定）"
+
+#: src/app/menu_display.cpp
+msgid "Automatic (60, or 30 on battery)"
+msgstr "自動（60、バッテリー駆動時は30）"
+
+#: src/app/menu_display.cpp
+msgid "30 fps (lighter)"
+msgstr "30 fps（軽め）"
+
+#: src/app/menu_display.cpp
+#, python-brace-format
+msgid "{} fps"
+msgstr "{} fps"
+
+#: src/app/menu_display.cpp
+msgid "Windows Touch (pinch, swipe from edges)"
+msgstr "Windowsタッチ（ピンチ、端からのスワイプ）"
+
+#: src/app/menu_display.cpp
+msgid "Mouse Gestures (scroll with momentum)"
+msgstr "マウスジェスチャ（慣性スクロール）"
+
+#: src/app/viewer.cpp
+msgid "OK"
+msgstr "OK"
+
+#: src/app/viewer.cpp
+msgid "Other computer"
+msgstr "別のコンピュータ"
+
+#: src/app/viewer.cpp
+msgid "Can't show another computer's screen here"
+msgstr "ここでは別のコンピュータの画面を表示できません"
+
+#: src/app/viewer.cpp
+msgid "This computer has no way to show video in a window (on Linux, GStreamer and GTK are needed)."
+msgstr "このコンピュータではウインドウにビデオを表示できません（LinuxではGStreamerとGTKが必要です）。"
+
+#: src/app/viewer.cpp
+#, python-brace-format
+msgid "Couldn't reach {}"
+msgstr "{}に接続できませんでした"
+
+#: src/app/viewer.cpp
+msgid "Check that the other computer is on, that Spanly runs there with “Allow Wi-Fi Connection” on, and that this computer can reach it (TCP port 27184)."
+msgstr "相手のコンピュータの電源が入っていること、そこでSpanlyが「Wi-Fi接続を許可」をオンにして実行されていること、このコンピュータから接続できること（TCPポート27184）を確認してください。"
+
+#: src/app/viewer.cpp
+msgid "Another computer answered at that address."
+msgstr "そのアドレスでは別のコンピュータが応答しました。"
+
+#: src/app/viewer.cpp
+#, python-brace-format
+msgid "{} didn't accept this computer"
+msgstr "{}がこのコンピュータを受け入れませんでした"
+
+#: src/app/viewer.cpp
+msgid "Pair this computer with it first: on the other computer, choose Paired Devices › Pair a Device over Wi-Fi…, then choose “Pair with …” here."
+msgstr "先にこのコンピュータとペアリングしてください。相手のコンピュータで「ペアリング済みのデバイス」›「Wi-Fi経由でデバイスをペアリング…」を選択してから、ここで「（名前）とペアリング…」を選択します。"
+
+#: src/app/viewer.cpp
+#, python-brace-format
+msgid "Lost the connection to {}"
+msgstr "{}との接続が切れました"
+
+#: src/app/viewer.cpp
+msgid "Its screen is no longer shown here."
+msgstr "その画面はここに表示されなくなりました。"
+
+#: src/app/viewer.cpp
+#, python-brace-format
+msgid ""
+"Code: {} {}\n"
+"\n"
+"Check that “{}” shows the same code, then choose Pair here and on the other computer."
+msgstr ""
+"コード: {} {}\n"
+"\n"
+"“{}”に同じコードが表示されていることを確認してから、ここと相手のコンピュータの両方で「ペアリング」を選択してください。"
+
+#: src/app/viewer.cpp
+#, python-brace-format
+msgid "Couldn't pair with {}"
+msgstr "{}とペアリングできませんでした"
+
+#: src/app/viewer.cpp
+msgid "Keep “Pair a Device over Wi-Fi…” open on the other computer, then try again."
+msgstr "相手のコンピュータで「Wi-Fi経由でデバイスをペアリング…」を開いたままにして、もう一度お試しください。"
+
+#: src/app/viewer.cpp
+#, python-brace-format
+msgid "{} wasn't paired"
+msgstr "{}とはペアリングされませんでした"
+
+#: src/app/viewer.cpp
+msgid "Pairing needs both computers to agree."
+msgstr "ペアリングするには、両方のコンピュータで承認する必要があります。"
+
+#: src/app/viewer.cpp
+msgid "Connect by Address"
+msgstr "アドレスで接続"
+
+#: src/app/viewer.cpp
+msgid ""
+"The other computer's name or IP address, as this computer can reach it: through a VPN such as Tailscale, or a port forwarded to it. Add :port if it isn't 27184.\n"
+"\n"
+"This computer must be paired with it already."
+msgstr ""
+"相手のコンピュータの名前またはIPアドレスを、このコンピュータから接続できる形で入力します（TailscaleなどのVPN経由、またはポート転送を使用）。ポートが27184以外の場合は「:ポート」を付けてください。\n"
+"\n"
+"このコンピュータとペアリング済みである必要があります。"
+
+#: src/app/viewer.cpp
+msgid "Connect"
+msgstr "接続"
+
+#: src/app/viewer.cpp
+msgid "That isn't an address"
+msgstr "有効なアドレスではありません"
+
+#: src/app/viewer.cpp
+msgid "Type a name or an IP address, with :port if needed."
+msgstr "名前またはIPアドレスを入力してください。必要に応じて「:ポート」を付けます。"
+
+#: src/app/viewer.cpp
+#, python-brace-format
+msgid "Forget {}?"
+msgstr "{}の登録を解除しますか？"
+
+#: src/app/viewer.cpp
+msgid "To show its screen here again, pair with it again."
+msgstr "その画面をここに再び表示するには、もう一度ペアリングしてください。"
+
+#: src/app/viewer.cpp src/app/viewer_menu.cpp
+msgid "Forget"
+msgstr "登録解除"
+
+#: src/app/viewer_menu.cpp
+#, python-brace-format
+msgid "{} (at {})"
+msgstr "{}（{}）"
+
+#: src/app/viewer_menu.cpp
+#, python-brace-format
+msgid "Pair with {}…"
+msgstr "{}とペアリング…"
+
+#: src/app/viewer_menu.cpp
+msgid "No computers nearby"
+msgstr "近くにコンピュータがありません"
+
+#: src/app/viewer_menu.cpp
+msgid "To pair, choose Paired Devices › Pair a Device over Wi-Fi… on the other computer"
+msgstr "ペアリングするには、相手のコンピュータで「ペアリング済みのデバイス」›「Wi-Fi経由でデバイスをペアリング…」を選択してください"
+
+#: src/app/viewer_menu.cpp
+msgid "Connect by Address…"
+msgstr "アドレスで接続…"
+
+#: src/app/viewer_menu.cpp
+msgid "Full Screen"
+msgstr "フルスクリーン"
+
+#: src/app/viewer_menu.cpp
+#, python-brace-format
+msgid "{}…"
+msgstr "{}…"
+
+#: src/app/viewer_menu.cpp
+#, python-brace-format
+msgid "Showing {}"
+msgstr "{}を表示中"
+
+#: src/app/viewer_menu.cpp
+#, python-brace-format
+msgid "Reconnecting to {}…"
+msgstr "{}に再接続中…"
+
+#: src/app/viewer_menu.cpp
+#, python-brace-format
+msgid "Stop Showing {}"
+msgstr "{}の表示を停止"
+
+#: src/app/viewer_session.cpp
+#, python-brace-format
+msgid "{} (reconnecting…)"
+msgstr "{}（再接続中…）"

@@ -230,7 +230,7 @@ mouse, scroll, keys ◀── touch / pen / zoom ───┘          └─ ge
 | Folder | |
 |---|---|
 | `src/core` | the protocol ([PROTOCOL.md](PROTOCOL.md)), Wi-Fi crypto (mbedTLS), flow control, USB accessory (libusb), iPad and iPhone over usbmuxd, and Wi-Fi links, the beacon, keys as USB HID usages; the viewer's side (`tcp_client`, `discovery`) |
-| `src/app` | one session per device (display, capture, encoder, adaptive bitrate), the controller matching connections to devices, the menu, settings, Automatic sound's routing, the viewer (showing another computer), the translations (`translations/`, made with `scripts/make-translation.py`) |
+| `src/app` | one session per device (display, capture, encoder, adaptive bitrate), the controller matching connections to devices, the menu, settings, Automatic sound's routing, the viewer (showing another computer), the translations (from `po/`: see [Translations](#translations)) |
 | `src/platform/mac` | CGVirtualDisplay, ScreenCaptureKit, VideoToolbox, CGEvent, AppKit menu bar, CoreAudio (and its process taps for Automatic sound): Apple's APIs from C++ through the Objective-C runtime |
 | `src/platform/windows` | DXGI Desktop Duplication, Media Foundation HEVC and H.264 encoding (and H.264 decoding for the device's screen window), synthetic pen and touch, SendInput, WASAPI sound, tray icon |
 | `src/platform/linux` | xdg-desktop-portal (screen, virtual monitor, input) over D-Bus, GStreamer/PipeWire, PulseAudio/PipeWire sound, the tray (StatusNotifierItem over D-Bus), GTK dialogs and the device's screen window |
@@ -309,6 +309,30 @@ run creates; GitHub Pages has to be turned on once, under Settings › Pages ›
 › `gh-pages`). A pull request's job summary compares it with the latest results from `main`, and
 a commit that makes a benchmark twice as slow gets a comment. The runners vary from run to run,
 so read the charts as trends.
+
+### Translations
+
+The menu and messages come in English and in each language in `po/`, one gettext `.po` file
+each; Spanly uses the first of the computer's preferred languages that it has. Translators edit
+the `.po` files with any PO editor (e.g. Poedit), or as text. A text left empty or marked fuzzy
+shows in English. The build reads the `.po` files itself (`cmake/Translations.cmake` makes them
+into C++ in the build folder), so a changed translation needs nothing more than a build.
+Changing texts in the code needs one more step, with the same CMake:
+
+```sh
+cmake -P cmake/Translations.cmake update   # after changing texts in src/app
+cmake -P cmake/Translations.cmake add nl   # a new language (add it to spanly_languages there first)
+```
+
+`update` collects the English from `Tr`, `Trf` and `TrC` calls in `src/app` into `po/spanly.pot`.
+Each text carries the files it is in, and the `// TRANSLATORS:` comment just above it, if any.
+It then merges the `.pot` into every `.po`: a new text starts empty, and when the English of a
+text changes, its old translation stays but is marked fuzzy until a translator checks it.
+`TrC` gives one English text separate entries by context (e.g. `resolution` and `text size` for
+Automatic, so each can agree with its own noun). Texts with `{}` are marked
+`python-brace-format`, which PO editors and `msgfmt -c` check the way `std::format` reads them
+(`{1} {0}` may reorder). The `translations_up_to_date` test (CTest) fails when `update` would
+change anything, and the `I18nTest` tests check that every translation formats.
 
 ### Code style and checks
 

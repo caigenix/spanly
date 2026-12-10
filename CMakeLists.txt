@@ -63,13 +63,16 @@ add_library(spanly_core STATIC
   src/core/viewer_hosts.cpp
 )
 target_include_directories(spanly_core PUBLIC src "${PROJECT_BINARY_DIR}/generated")
-# The menu's translations (src/app/translations), apart from the platform so
-# the tests can check them.
-add_library(spanly_i18n STATIC src/app/i18n.cpp src/app/translations/catalogs.cpp
-  src/app/translations/de.cpp src/app/translations/es.cpp src/app/translations/fr.cpp
-  src/app/translations/it.cpp src/app/translations/ja.cpp src/app/translations/ko.cpp
-  src/app/translations/pt-BR.cpp src/app/translations/ru.cpp src/app/translations/zh-Hans.cpp
-  src/app/translations/zh-Hant.cpp)
+# The menu's translations, apart from the platform so the tests can check them:
+# the build makes them into C++ from po/*.po (cmake/Translations.cmake).
+file(GLOB spanly_po CONFIGURE_DEPENDS po/*.po)
+set(spanly_translations "${PROJECT_BINARY_DIR}/generated/translations.cpp")
+add_custom_command(OUTPUT "${spanly_translations}"
+  COMMAND "${CMAKE_COMMAND}" -P "${PROJECT_SOURCE_DIR}/cmake/Translations.cmake" tables
+          "${spanly_translations}"
+  DEPENDS "${PROJECT_SOURCE_DIR}/cmake/Translations.cmake" ${spanly_po}
+  COMMENT "Making the translations from po/*.po" VERBATIM)
+add_library(spanly_i18n STATIC src/app/i18n.cpp "${spanly_translations}")
 # Core's compiler settings (warnings, and /utf-8 for the translations' text),
 # without linking core twice.
 target_compile_options(spanly_i18n PRIVATE $<TARGET_PROPERTY:spanly_core,INTERFACE_COMPILE_OPTIONS>)
@@ -256,6 +259,10 @@ if(MSVC AND SPANLY_MSVC_ANALYZE)
   target_compile_options(spanly_tests PRIVATE /wd6326)
 endif()
 gtest_discover_tests(spanly_tests DISCOVERY_MODE PRE_TEST)
+# The translations are up to date: po/spanly.pot has every text in src/app and
+# each po/*.po has them all (else: run cmake -P cmake/Translations.cmake update).
+add_test(NAME translations_up_to_date
+         COMMAND "${CMAKE_COMMAND}" -P "${PROJECT_SOURCE_DIR}/cmake/Translations.cmake" check)
 # The same tests under Valgrind memcheck (linux-valgrind preset): leaks, reads of uninitialised
 # memory and invalid accesses, with no sanitizer build. Suppressions: tests/valgrind.supp.
 option(SPANLY_VALGRIND "Also run the tests under Valgrind memcheck" OFF)

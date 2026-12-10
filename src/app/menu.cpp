@@ -37,6 +37,8 @@ Mode ModeOf(const std::string& value) {
 /// microphone (the first connected), else the one chosen last.
 std::string DeviceName(const Controller& c) {
   if (auto p = c.Primary()) return p->Name();
+  // TRANSLATORS: the device's name until it has one, in “Use {} as
+  // Microphone”, “Computer and {}” and “{} Only (mutes the computer)”.
   return c.settings().device_name().value_or(Tr("Your Device"));
 }
 
@@ -141,9 +143,9 @@ std::vector<MenuItem> Menu::Build() {
   bool paused = std::ranges::any_of(c_.Sessions(),
                                     [](const auto& s) { return s->Paused(); });
   if (streams.empty() && !paused && !c_.ChosenSerial().empty()) {
-    m.push_back(MenuItem::Label(
-        Trf("Waiting for {}", s.device_name().value_or(Tr("your device"))),
-        true));
+    // TRANSLATORS: the device's name until it has one, in “Waiting for {}”.
+    std::string device = s.device_name().value_or(Tr("your device"));
+    m.push_back(MenuItem::Label(Trf("Waiting for {}", device), true));
     m.push_back(MenuItem::Label(
         Tr("Connect it with USB; Spanly opens on it by itself")));
   } else if (streams.empty() && !paused) {

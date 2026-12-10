@@ -1,0 +1,594 @@
+# Chinese (Traditional) translations of Spanly's menu and messages.
+# Copyright 2026 The Spanly Authors
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: Spanly\n"
+"Language: zh-Hant\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/app/controller_mux.cpp
+msgid "iPad or iPhone"
+msgstr "iPad 或 iPhone"
+
+#: src/app/controller_mux.cpp src/app/menu.cpp
+#, python-brace-format
+msgid "Use “{}” as a second screen?"
+msgstr "要將「{}」用作第二螢幕嗎？"
+
+#: src/app/controller_mux.cpp
+msgid "It is plugged into this computer with Spanly open. Both then remember each other, and it can also connect over Wi-Fi."
+msgstr "此裝置已接上這台電腦並開啟了 Spanly。允許後，雙方會記住彼此，之後它也能透過 Wi-Fi 連線。"
+
+#: src/app/controller_mux.cpp src/app/menu.cpp
+msgid "Use as Second Screen"
+msgstr "用作第二螢幕"
+
+#: src/app/controller_mux.cpp
+msgid "Don't Allow"
+msgstr "不允許"
+
+#: src/app/controller_pairing.cpp
+msgid "Pair a Device over Wi-Fi"
+msgstr "透過 Wi-Fi 配對裝置"
+
+#: src/app/controller_pairing.cpp
+#, python-brace-format
+msgid ""
+"On the tablet or phone, open Spanly and tap “{0}” under “Pair with a device nearby”. On another computer, choose Show Another Computer’s Screen › Pair with {0}… in its Spanly menu. Both screens then show a code to compare.\n"
+"\n"
+"Devices nearby can find this computer while this message is open."
+msgstr ""
+"在平板電腦或手機上開啟 Spanly，然後輕觸「與附近的裝置配對」下方的「{0}」。在另一台電腦上，從其 Spanly 選單中選擇「顯示另一台電腦的螢幕 › 與 {0} 配對…」。接著兩邊的螢幕都會顯示配對碼，供你核對。\n"
+"\n"
+"此對話框開啟期間，附近的裝置可以找到這台電腦。"
+
+#: src/app/controller_pairing.cpp
+msgid "Stop Pairing"
+msgstr "停止配對"
+
+#: src/app/controller_pairing.cpp src/app/viewer.cpp
+#, python-brace-format
+msgid "Pair with “{}”?"
+msgstr "要與「{}」配對嗎？"
+
+#: src/app/controller_pairing.cpp
+#, python-brace-format
+msgid ""
+"Code: {} {}\n"
+"\n"
+"Check that “{}” shows the same code, then choose Pair here and on the device."
+msgstr ""
+"配對碼：{} {}\n"
+"\n"
+"請確認「{}」顯示的配對碼與此相同，然後在這裡和該裝置上都選擇「配對」。"
+
+#: src/app/controller_pairing.cpp src/app/viewer.cpp
+msgid "Pair"
+msgstr "配對"
+
+#: src/app/controller_pairing.cpp src/app/menu.cpp src/app/viewer.cpp
+msgid "Cancel"
+msgstr "取消"
+
+#: src/app/controller_share.cpp
+msgid "View only: to control it from here, tap Agree when the device asks, then turn on “Spanly: remote control”"
+msgstr "僅檢視：如要從這裡控制，請在裝置詢問時輕觸「同意」，然後開啟「Spanly：遠端控制」"
+
+#. the device's name until it has one, in “Use {} as Microphone”, “Computer and {}” and “{} Only (mutes the computer)”.
+#: src/app/menu.cpp
+msgid "Your Device"
+msgstr "你的裝置"
+
+#: src/app/menu.cpp src/app/viewer_menu.cpp
+msgid "Extend (separate second screen)"
+msgstr "延伸（獨立的第二螢幕）"
+
+#: src/app/menu.cpp src/app/viewer_menu.cpp
+msgid "Mirror (same as the main screen)"
+msgstr "鏡像（與主螢幕相同）"
+
+#: src/app/menu.cpp
+msgid "Spanly will switch it into USB accessory mode and show a second screen on it. Install the Spanly app on the device first; it asks there too. Both then remember each other, and the device can also connect over Wi-Fi. You can change the device later from the menu."
+msgstr "Spanly 會將它切換為 USB 配件模式，並在上面顯示第二螢幕。請先在該裝置上安裝 Spanly App，裝置上也會要求確認。之後雙方會記住彼此，該裝置也能透過 Wi-Fi 連線。你之後可以從選單更換裝置。"
+
+#: src/app/menu.cpp
+msgid "Not Now"
+msgstr "現在不要"
+
+#: src/app/menu.cpp
+msgid "• Screen Recording: to show your screen on your device"
+msgstr "• 螢幕錄製：用於在你的裝置上顯示電腦螢幕"
+
+#: src/app/menu.cpp
+msgid "• Accessibility: to turn touches on the device into clicks and scrolls"
+msgstr "• 輔助使用：用於將裝置上的觸控轉換為點按和捲動"
+
+#: src/app/menu.cpp
+msgid "Spanly needs your permission"
+msgstr "Spanly 需要你的授權"
+
+#: src/app/menu.cpp
+msgid "Turn Spanly on in the System Settings pages that open next. If macOS asks to quit and reopen Spanly, choose Quit & Reopen."
+msgstr "請在接著開啟的「系統設定」頁面中開啟 Spanly。如果 macOS 要求結束並重新打開 Spanly，請選擇「結束並重新打開」。"
+
+#: src/app/menu.cpp
+msgid "Open System Settings"
+msgstr "打開系統設定"
+
+#: src/app/menu.cpp
+msgid "Later"
+msgstr "稍後"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Streaming to {}"
+msgstr "正在串流至 {}"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Sharing to {} stopped"
+msgstr "已停止分享至 {}"
+
+#: src/app/menu.cpp
+msgid "Resume Sharing"
+msgstr "繼續分享"
+
+#. the device's name until it has one, in “Waiting for {}”.
+#: src/app/menu.cpp
+msgid "your device"
+msgstr "你的裝置"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Waiting for {}"
+msgstr "正在等待 {}"
+
+#: src/app/menu.cpp
+msgid "Connect it with USB; Spanly opens on it by itself"
+msgstr "以 USB 連接後，Spanly 會在裝置上自動開啟"
+
+#: src/app/menu.cpp
+msgid "No device chosen"
+msgstr "未選擇裝置"
+
+#: src/app/menu.cpp
+msgid "Connect a tablet or phone with USB, or pair one over Wi-Fi"
+msgstr "以 USB 連接平板電腦或手機，或透過 Wi-Fi 配對"
+
+#: src/app/menu.cpp
+msgid "⚠︎ Allow Screen Recording…"
+msgstr "⚠︎ 允許螢幕錄製…"
+
+#: src/app/menu.cpp
+msgid "⚠︎ Allow Accessibility (for touch)…"
+msgstr "⚠︎ 允許輔助使用（用於觸控）…"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Hide {}’s Screen"
+msgstr "隱藏 {} 的螢幕"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Show {}’s Screen on Computer…"
+msgstr "在電腦上顯示 {} 的螢幕…"
+
+#: src/app/menu.cpp
+msgid "Device"
+msgstr "裝置"
+
+#: src/app/menu.cpp
+msgid "Mode"
+msgstr "模式"
+
+#: src/app/menu.cpp src/app/viewer_menu.cpp
+msgid "Resolution"
+msgstr "解析度"
+
+#: src/app/menu.cpp
+msgid "Text Size"
+msgstr "文字大小"
+
+#: src/app/menu.cpp
+msgid "Frame Rate"
+msgstr "影格速率"
+
+#: src/app/menu.cpp
+msgid "Touch Input"
+msgstr "觸控輸入"
+
+#: src/app/menu.cpp
+msgid "Position"
+msgstr "位置"
+
+#: src/app/menu.cpp
+msgid "Right"
+msgstr "右側"
+
+#: src/app/menu.cpp
+msgid "Left"
+msgstr "左側"
+
+#: src/app/menu.cpp
+msgid "Above"
+msgstr "上方"
+
+#: src/app/menu.cpp
+msgid "Below"
+msgstr "下方"
+
+#: src/app/menu.cpp
+msgid "Don't Move (arrange in System Settings)"
+msgstr "不移動（在系統設定中排列）"
+
+#: src/app/menu.cpp
+msgid "Allow Wi-Fi Connection"
+msgstr "允許 Wi-Fi 連線"
+
+#: src/app/menu.cpp
+msgid "Paired Devices"
+msgstr "已配對的裝置"
+
+#: src/app/menu.cpp
+msgid "Show Another Computer's Screen"
+msgstr "顯示另一台電腦的螢幕"
+
+#: src/app/menu.cpp
+msgid "Sound"
+msgstr "聲音"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Use {} as Microphone"
+msgstr "將 {} 用作麥克風"
+
+#: src/app/menu.cpp
+msgid "Install Spanly Microphone…"
+msgstr "安裝 Spanly 麥克風…"
+
+#: src/app/menu.cpp
+msgid "Encoder"
+msgstr "編碼器"
+
+#: src/app/menu.cpp
+msgid "Automatic (graphics card when it can)"
+msgstr "自動（盡可能使用顯示卡）"
+
+#: src/app/menu.cpp
+msgid "Processor (CPU)"
+msgstr "處理器（CPU）"
+
+#: src/app/menu.cpp
+msgid "Return Pointer After Touch"
+msgstr "觸控後指標歸位"
+
+#: src/app/menu.cpp
+msgid "Open at Login"
+msgstr "登入時打開"
+
+#: src/app/menu.cpp
+msgid "Show Log"
+msgstr "顯示記錄檔"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Version {}"
+msgstr "版本 {}"
+
+#: src/app/menu.cpp
+msgid "Quit Spanly"
+msgstr "結束 Spanly"
+
+#: src/app/menu.cpp
+msgid "Computer Only"
+msgstr "僅電腦"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Computer and {}"
+msgstr "電腦和 {}"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "{} Only (mutes the computer)"
+msgstr "僅 {}（電腦靜音）"
+
+#: src/app/menu.cpp
+msgid "Automatic (where each app’s window is)"
+msgstr "自動（依各 App 視窗所在位置）"
+
+#: src/app/menu.cpp
+msgid "No paired devices yet"
+msgstr "尚無已配對的裝置"
+
+#: src/app/menu.cpp
+msgid "Plug one in and choose it, or pair one by code"
+msgstr "接上裝置並選擇它，或以配對碼配對"
+
+#: src/app/menu.cpp
+msgid "Unnamed device"
+msgstr "未命名裝置"
+
+#: src/app/menu.cpp
+msgid "Forget This Device…"
+msgstr "忘記此裝置…"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "Forget “{}”?"
+msgstr "要忘記「{}」嗎？"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "“{}” is disconnected and must pair again before it connects over Wi-Fi, and be chosen again before Spanly uses it on the cable."
+msgstr "「{}」將中斷連線。它須重新配對才能透過 Wi-Fi 連線，也須重新選擇，Spanly 才會透過傳輸線使用它。"
+
+#: src/app/menu.cpp
+msgid "Forget Device"
+msgstr "忘記裝置"
+
+#: src/app/menu.cpp
+msgid "Pair a Device over Wi-Fi…"
+msgstr "透過 Wi-Fi 配對裝置…"
+
+#: src/app/menu.cpp
+msgid "Forget All Devices…"
+msgstr "忘記所有裝置…"
+
+#: src/app/menu.cpp
+msgid "Forget every paired device?"
+msgstr "要忘記所有已配對的裝置嗎？"
+
+#: src/app/menu.cpp
+msgid "They are disconnected and must each pair again before they connect over Wi-Fi, or be chosen again for the cable."
+msgstr "這些裝置將中斷連線。每部裝置都須重新配對才能透過 Wi-Fi 連線，或重新選擇後才能透過傳輸線使用。"
+
+#: src/app/menu.cpp
+msgid "Forget All"
+msgstr "全部忘記"
+
+#: src/app/menu.cpp
+#, python-brace-format
+msgid "{} (not connected)"
+msgstr "{}（未連接）"
+
+#: src/app/menu.cpp
+msgid "No devices connected"
+msgstr "未連接任何裝置"
+
+#. a choice under Resolution (Text Size has its own Automatic).
+#: src/app/menu_display.cpp src/app/viewer_menu.cpp
+msgctxt "resolution"
+msgid "Automatic"
+msgstr "自動"
+
+#: src/app/menu_display.cpp src/app/viewer_menu.cpp
+msgid "Full (sharpest)"
+msgstr "完整（最清晰）"
+
+#: src/app/menu_display.cpp src/app/viewer_menu.cpp
+msgid "Half (larger, lightest)"
+msgstr "一半（內容較大，最省資源）"
+
+#: src/app/menu_display.cpp
+msgid "Retina (sharpest)"
+msgstr "Retina（最清晰）"
+
+#: src/app/menu_display.cpp
+msgid "Standard (lightest)"
+msgstr "標準（最省資源）"
+
+#: src/app/menu_display.cpp
+msgid "Connect a device in Extend mode to choose"
+msgstr "連接延伸模式的裝置後即可選擇"
+
+#. a choice under Text Size (Resolution has its own Automatic).
+#: src/app/menu_display.cpp
+msgctxt "text size"
+msgid "Automatic"
+msgstr "自動"
+
+#: src/app/menu_display.cpp
+#, python-brace-format
+msgid "{}%"
+msgstr "{}%"
+
+#: src/app/menu_display.cpp
+msgid "Connect a device to choose"
+msgstr "連接裝置後即可選擇"
+
+#: src/app/menu_display.cpp
+#, python-brace-format
+msgid "{} fps (set on the command line)"
+msgstr "{} fps（由命令列設定）"
+
+#: src/app/menu_display.cpp
+msgid "Automatic (60, or 30 on battery)"
+msgstr "自動（60，使用電池時為 30）"
+
+#: src/app/menu_display.cpp
+msgid "30 fps (lighter)"
+msgstr "30 fps（較省資源）"
+
+#: src/app/menu_display.cpp
+#, python-brace-format
+msgid "{} fps"
+msgstr "{} fps"
+
+#: src/app/menu_display.cpp
+msgid "Windows Touch (pinch, swipe from edges)"
+msgstr "Windows 觸控（雙指縮放、從邊緣向內撥動）"
+
+#: src/app/menu_display.cpp
+msgid "Mouse Gestures (scroll with momentum)"
+msgstr "滑鼠手勢（慣性捲動）"
+
+#: src/app/viewer.cpp
+msgid "OK"
+msgstr "確定"
+
+#: src/app/viewer.cpp
+msgid "Other computer"
+msgstr "另一台電腦"
+
+#: src/app/viewer.cpp
+msgid "Can't show another computer's screen here"
+msgstr "無法在這裡顯示另一台電腦的螢幕"
+
+#: src/app/viewer.cpp
+msgid "This computer has no way to show video in a window (on Linux, GStreamer and GTK are needed)."
+msgstr "這台電腦無法在視窗中顯示影像（在 Linux 上需要 GStreamer 和 GTK）。"
+
+#: src/app/viewer.cpp
+#, python-brace-format
+msgid "Couldn't reach {}"
+msgstr "無法連線到 {}"
+
+#: src/app/viewer.cpp
+msgid "Check that the other computer is on, that Spanly runs there with “Allow Wi-Fi Connection” on, and that this computer can reach it (TCP port 27184)."
+msgstr "請確認另一台電腦已開機、正在執行 Spanly 且已開啟「允許 Wi-Fi 連線」，以及這台電腦能連線到它（TCP 連接埠 27184）。"
+
+#: src/app/viewer.cpp
+msgid "Another computer answered at that address."
+msgstr "在該位址回應的是另一台電腦。"
+
+#: src/app/viewer.cpp
+#, python-brace-format
+msgid "{} didn't accept this computer"
+msgstr "{} 未接受這台電腦"
+
+#: src/app/viewer.cpp
+msgid "Pair this computer with it first: on the other computer, choose Paired Devices › Pair a Device over Wi-Fi…, then choose “Pair with …” here."
+msgstr "請先將這台電腦與它配對：在另一台電腦上選擇「已配對的裝置 › 透過 Wi-Fi 配對裝置…」，然後在這裡選擇「與 … 配對」。"
+
+#: src/app/viewer.cpp
+#, python-brace-format
+msgid "Lost the connection to {}"
+msgstr "與 {} 的連線已中斷"
+
+#: src/app/viewer.cpp
+msgid "Its screen is no longer shown here."
+msgstr "這裡將不再顯示它的螢幕。"
+
+#: src/app/viewer.cpp
+#, python-brace-format
+msgid ""
+"Code: {} {}\n"
+"\n"
+"Check that “{}” shows the same code, then choose Pair here and on the other computer."
+msgstr ""
+"配對碼：{} {}\n"
+"\n"
+"請確認「{}」顯示的配對碼與此相同，然後在這裡和另一台電腦上都選擇「配對」。"
+
+#: src/app/viewer.cpp
+#, python-brace-format
+msgid "Couldn't pair with {}"
+msgstr "無法與 {} 配對"
+
+#: src/app/viewer.cpp
+msgid "Keep “Pair a Device over Wi-Fi…” open on the other computer, then try again."
+msgstr "請在另一台電腦上讓「透過 Wi-Fi 配對裝置…」保持開啟，然後再試一次。"
+
+#: src/app/viewer.cpp
+#, python-brace-format
+msgid "{} wasn't paired"
+msgstr "未與 {} 配對"
+
+#: src/app/viewer.cpp
+msgid "Pairing needs both computers to agree."
+msgstr "配對需要兩台電腦都同意。"
+
+#: src/app/viewer.cpp
+msgid "Connect by Address"
+msgstr "透過位址連線"
+
+#: src/app/viewer.cpp
+msgid ""
+"The other computer's name or IP address, as this computer can reach it: through a VPN such as Tailscale, or a port forwarded to it. Add :port if it isn't 27184.\n"
+"\n"
+"This computer must be paired with it already."
+msgstr ""
+"另一台電腦的名稱或 IP 位址，須是這台電腦能連線到的位址：例如透過 Tailscale 等 VPN，或轉送到它的連接埠。如果連接埠不是 27184，請加上「:連接埠」。\n"
+"\n"
+"這台電腦必須已與它配對。"
+
+#: src/app/viewer.cpp
+msgid "Connect"
+msgstr "連線"
+
+#: src/app/viewer.cpp
+msgid "That isn't an address"
+msgstr "這不是有效的位址"
+
+#: src/app/viewer.cpp
+msgid "Type a name or an IP address, with :port if needed."
+msgstr "請輸入名稱或 IP 位址，必要時可加上「:連接埠」。"
+
+#: src/app/viewer.cpp
+#, python-brace-format
+msgid "Forget {}?"
+msgstr "要忘記 {} 嗎？"
+
+#: src/app/viewer.cpp
+msgid "To show its screen here again, pair with it again."
+msgstr "若要再次在這裡顯示它的螢幕，請重新與它配對。"
+
+#: src/app/viewer.cpp src/app/viewer_menu.cpp
+msgid "Forget"
+msgstr "忘記"
+
+#: src/app/viewer_menu.cpp
+#, python-brace-format
+msgid "{} (at {})"
+msgstr "{}（位址：{}）"
+
+#: src/app/viewer_menu.cpp
+#, python-brace-format
+msgid "Pair with {}…"
+msgstr "與 {} 配對…"
+
+#: src/app/viewer_menu.cpp
+msgid "No computers nearby"
+msgstr "附近沒有電腦"
+
+#: src/app/viewer_menu.cpp
+msgid "To pair, choose Paired Devices › Pair a Device over Wi-Fi… on the other computer"
+msgstr "若要配對，請在另一台電腦上選擇「已配對的裝置 › 透過 Wi-Fi 配對裝置…」"
+
+#: src/app/viewer_menu.cpp
+msgid "Connect by Address…"
+msgstr "透過位址連線…"
+
+#: src/app/viewer_menu.cpp
+msgid "Full Screen"
+msgstr "全螢幕"
+
+#: src/app/viewer_menu.cpp
+#, python-brace-format
+msgid "{}…"
+msgstr "{}…"
+
+#: src/app/viewer_menu.cpp
+#, python-brace-format
+msgid "Showing {}"
+msgstr "正在顯示 {}"
+
+#: src/app/viewer_menu.cpp
+#, python-brace-format
+msgid "Reconnecting to {}…"
+msgstr "正在重新連線到 {}…"
+
+#: src/app/viewer_menu.cpp
+#, python-brace-format
+msgid "Stop Showing {}"
+msgstr "停止顯示 {}"
+
+#: src/app/viewer_session.cpp
+#, python-brace-format
+msgid "{} (reconnecting…)"
+msgstr "{}（正在重新連線…）"
