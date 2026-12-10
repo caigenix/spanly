@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "core/hid.hpp"
+#include "platform/mac/cursor.hpp"
 #include "platform/mac/objc.hpp"
 #include "platform/platform.hpp"
 #include "platform/viewer.hpp"
@@ -55,18 +56,6 @@ uint8_t NalType(ByteView nal, bool hevc) {
 /// Parameter sets (VPS, SPS, PPS) and access unit delimiters: not pictures.
 bool NotPicture(uint8_t type, bool hevc) {
   return hevc ? type >= 32 && type <= 35 : type >= 7 && type <= 9;
-}
-
-/// An NSCursor with a transparent image (+1), for the view: the other
-/// computer's own cursor is already in the picture.
-Obj MakeBlankCursor() {
-  Pool pool;
-  Obj image =
-      Send(Send(Cls("NSImage"), "alloc"), "initWithSize:", CGSizeMake(1, 1));
-  Obj cursor = Send(Send(Cls("NSCursor"), "alloc"),
-                    "initWithImage:hotSpot:", image, CGPointMake(0, 0));
-  mac::Release(image);  // the cursor keeps it
-  return cursor;
 }
 
 class MacViewerWindow : public ViewerWindow {
@@ -385,7 +374,7 @@ class MacViewerWindow : public ViewerWindow {
 
   Input input_;
   dispatch_queue_t queue_;
-  Ref blank_cursor_{MakeBlankCursor()};  // outlives the view, which uses it
+  Ref blank_cursor_{mac::NewBlankCursor()};  // outlives the view using it
   Ref window_, view_, display_;
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   std::atomic<int> video_w_{16}, video_h_{10};
