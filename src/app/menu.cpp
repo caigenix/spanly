@@ -15,6 +15,7 @@
 #include "app/i18n.hpp"
 #include "app/menu_choices.hpp"
 #include "app/session.hpp"
+#include "app/updater.hpp"
 #include "app/viewer.hpp"
 #include "platform/platform.hpp"
 #include "spanly/version.hpp"
@@ -51,7 +52,8 @@ std::vector<std::pair<std::string, std::string>> Modes() {
 
 }  // namespace
 
-Menu::Menu(Controller& controller) : c_(controller) {
+Menu::Menu(Controller& controller, Updater& updater)
+    : c_(controller), updater_(updater) {
   tray_ = platform::Tray::Create([this] { return Build(); });
   Tick();
 }
@@ -250,6 +252,7 @@ std::vector<MenuItem> Menu::Build() {
       Tr("Open at Login"),
       [] { platform::SetLoginItem(!platform::LoginItemEnabled()); },
       platform::LoginItemEnabled()));
+  for (MenuItem& item : updater_.MenuItems()) m.push_back(std::move(item));
   m.push_back(MenuItem::Item(
       Tr("Show Log"), [] { platform::OpenFile(platform::LogFilePath()); }));
   m.push_back(MenuItem::Label(Trf("Version {}", kVersion)));

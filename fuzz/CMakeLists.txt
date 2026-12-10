@@ -3,7 +3,7 @@
 # finds in <build>/corpus/<name>. A crashing input is saved in <build>/fuzz-crashes/.
 set(SPANLY_FUZZ_SECONDS 30 CACHE STRING "How long each fuzzer runs as a test")
 
-foreach(name reader records annexb)
+foreach(name reader records annexb update)
   add_executable(fuzz_${name} ${name}.cpp)
   target_link_libraries(fuzz_${name} PRIVATE spanly_core)
   target_include_directories(fuzz_${name} PRIVATE ${PROJECT_SOURCE_DIR})

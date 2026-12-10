@@ -8,6 +8,7 @@
 #include <mbedtls/gcm.h>
 #include <mbedtls/hkdf.h>
 #include <mbedtls/md.h>
+#include <mbedtls/pk.h>
 #include <mbedtls/sha256.h>
 
 #include <algorithm>
@@ -137,6 +138,12 @@ Bytes LengthPrefixedSha256(std::initializer_list<ByteView> parts) {
   return out;
 }
 
+Bytes Sha256(ByteView data) {
+  Bytes out(32);
+  mbedtls_sha256(data.data(), data.size(), out.data(), 0);
+  return out;
+}
+
 // MARK: P-256
 
 namespace {
@@ -229,6 +236,26 @@ std::optional<Bytes> EcKey::Agree(ByteView peer) const {
   mbedtls_mpi_free(&z);
   mbedtls_ecp_point_free(&q);
   return out;
+}
+
+bool VerifySignature(ByteView public_key, ByteView message,
+                     ByteView signature) {
+  // Only P-256 (the prefix names the curve), as `openssl ec -pubout` writes it.
+  if (public_key.size() != kSpkiPrefix.size() + kPointSize ||
+      !std::equal(kSpkiPrefix.begin(), kSpkiPrefix.end(), public_key.begin())) {
+    return false;
+  }
+  Bytes hash = Sha256(message);
+  mbedtls_pk_context pk;
+  mbedtls_pk_init(&pk);
+  int parsed =
+      mbedtls_pk_parse_public_key(&pk, public_key.data(), public_key.size());
+  bool good =
+      parsed == 0 &&
+      mbedtls_pk_verify(&pk, MBEDTLS_MD_SHA256, hash.data(), hash.size(),
+                        signature.data(), signature.size()) == 0;
+  mbedtls_pk_free(&pk);
+  return good;
 }
 
 }  // namespace spanly::crypto

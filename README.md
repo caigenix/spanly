@@ -76,6 +76,17 @@ it off) and is opened again a few seconds after a crash; *Quit* in its menu, or 
 until the next login. It runs as your own program, not as a system service: those can't reach
 your screen, so Spanly can't run before you log in.
 
+**Updates.** Once a day Spanly looks for a new version (*Check for Updates Automatically* in its
+menu, on unless you turn it off; *Check for Updates…* looks at once). It asks before installing one,
+and holds the question back while a device is connected. Then it downloads the new version, checks
+that it is the release's own ([update signing](#update-signing)), installs it over itself and opens
+again; connected devices reconnect by themselves. On the Mac the new version keeps the permissions
+and the login item, and an administrator password is needed only if you can't change the folder
+Spanly is in. Windows asks to let the setup make changes. On Linux the `.deb` and `.rpm` ask for
+your password (through polkit), and the `.tar.gz` install (`install-linux.sh`) needs none. A copy
+that can't be updated in place (opened from the disk image, the `.zip`, a build) opens the
+download page instead.
+
 ### ARM PCs (experimental)
 
 Windows on ARM (Snapdragon PCs) and 64-bit ARM Linux have their own downloads:
@@ -218,6 +229,8 @@ rate, latency and bitrate, `--standard` / `--hidpi`, `--position left`, `--bitra
 running copy. On Linux, `SPANLY_TEST_PATTERN=1 spanly --stats` streams a moving test card instead of
 the screen, to measure latency and bandwidth with every frame changing. `SPANLY_COMPUTER_NAME=...` makes
 this computer introduce itself to devices under another name, e.g. to try a device with two computers.
+`SPANLY_UPDATE_URL=...` reads another update file (`https://` or `file://`) instead of the latest
+release's, e.g. to try an update ([update signing](#update-signing)).
 
 ## How it works
 
@@ -229,8 +242,8 @@ mouse, scroll, keys ◀── touch / pen / zoom ───┘          └─ ge
 
 | Folder | |
 |---|---|
-| `src/core` | the protocol ([PROTOCOL.md](PROTOCOL.md)), Wi-Fi crypto (mbedTLS), flow control, USB accessory (libusb), iPad and iPhone over usbmuxd, and Wi-Fi links, the beacon, keys as USB HID usages; the viewer's side (`tcp_client`, `discovery`) |
-| `src/app` | one session per device (display, capture, encoder, adaptive bitrate), the controller matching connections to devices, the menu, settings, Automatic sound's routing, the viewer (showing another computer), the translations (from `po/`: see [Translations](#translations)) |
+| `src/core` | the protocol ([PROTOCOL.md](PROTOCOL.md)), Wi-Fi crypto (mbedTLS), flow control, USB accessory (libusb), iPad and iPhone over usbmuxd, and Wi-Fi links, the beacon, keys as USB HID usages; the viewer's side (`tcp_client`, `discovery`); signed update files (`update`) |
+| `src/app` | one session per device (display, capture, encoder, adaptive bitrate), the controller matching connections to devices, the menu, settings, Automatic sound's routing, the viewer (showing another computer), updates (`updater`), the translations (from `po/`: see [Translations](#translations)) |
 | `src/platform/mac` | CGVirtualDisplay, ScreenCaptureKit, VideoToolbox, CGEvent, AppKit menu bar, CoreAudio (and its process taps for Automatic sound): Apple's APIs from C++ through the Objective-C runtime |
 | `src/platform/windows` | DXGI Desktop Duplication, Media Foundation HEVC and H.264 encoding (and H.264 decoding for the device's screen window), synthetic pen and touch, SendInput, WASAPI sound, tray icon |
 | `src/platform/linux` | xdg-desktop-portal (screen, virtual monitor, input) over D-Bus, GStreamer/PipeWire, PulseAudio/PipeWire sound, the tray (StatusNotifierItem over D-Bus), GTK dialogs and the device's screen window |
@@ -380,6 +393,28 @@ the head of the branch with the next version after the latest release tag (v0.0.
 when there is none) and starts the release. With these repository secrets, the Mac app is also signed with a Developer ID and
 notarized: `MACOS_CERTIFICATE_P12` (base64 .p12), `MACOS_CERTIFICATE_PASSWORD`,
 `MACOS_SIGN_IDENTITY`, `NOTARY_KEY_P8`, `NOTARY_KEY_ID`, `NOTARY_ISSUER_ID`.
+
+### Update signing
+
+Each release also has `spanly-update.txt`: its version and each download's size, SHA-256 and
+address, signed with a P-256 key (`scripts/make-update-file.sh`; the format is in
+`src/core/update.hpp`). Spanly reads the latest release's
+(`releases/latest/download/spanly-update.txt`, so pre-releases are never offered; this needs the
+releases to be public) and installs a download only if the file's signature checks out with the
+public key built into it, `packaging/update-key.pem`, its version is newer, and the download
+matches. A build without that key, or of code between releases, offers no updates. To set it up,
+once:
+
+```sh
+scripts/make-update-key.sh ~/spanly-update-signing-key.pem   # writes packaging/update-key.pem: commit it
+gh secret set UPDATE_SIGNING_KEY < ~/spanly-update-signing-key.pem
+```
+
+Keep the private key safe and out of the repository: anyone who has it can make every copy of
+Spanly install what they like. Making a new pair cuts off the copies built with the old one: their
+users then install the next version by hand once. To try an update, build with
+`-DSPANLY_UPDATE_KEY=<a public key>` and run Spanly with `SPANLY_UPDATE_URL` pointing at an update
+file signed with its private key; any version then checks it.
 
 ### Windows releases
 

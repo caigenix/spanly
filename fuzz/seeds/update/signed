@@ -1,0 +1,5 @@
+Spanly update 1
+version 1.3.0
+page https://example.com/releases/v1.3.0
+file Spanly-mac.dmg 5 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824 https://example.com/Spanly-mac.dmg
+signature 30440220022714b464840f6d455cef508108ad1a69145de1fbcd09adaafcfbe8fd79adf2022077645903ef25aa8c432a04adb01ebba23312f51578e3bed896eceb591a445d5d

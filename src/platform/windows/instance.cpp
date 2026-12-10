@@ -18,7 +18,8 @@ namespace spanly::platform {
 
 namespace {
 
-// Per sign-in session.
+// Per sign-in session. A setup that updates Spanly waits for it to be gone
+// (packaging/windows/setup.nsi).
 constexpr const wchar_t* kMutex = L"Local\\Spanly-SingleInstance";
 constexpr ULONG_PTR kUrlTag = 0x53504C59;  // "SPLY": our WM_COPYDATA
 constexpr const wchar_t* kSchemeKey = L"Software\\Classes\\spanly";

@@ -70,7 +70,7 @@ msgstr ""
 msgid "Pair"
 msgstr "Vincular"
 
-#: src/app/controller_pairing.cpp src/app/menu.cpp src/app/viewer.cpp
+#: src/app/controller_pairing.cpp src/app/menu.cpp src/app/updater.cpp src/app/viewer.cpp
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -95,7 +95,7 @@ msgstr "Duplicar (igual que la pantalla principal)"
 msgid "Spanly will switch it into USB accessory mode and show a second screen on it. Install the Spanly app on the device first; it asks there too. Both then remember each other, and the device can also connect over Wi-Fi. You can change the device later from the menu."
 msgstr "Spanly lo pondrá en modo accesorio USB y mostrará en él una segunda pantalla. Primero instala la app Spanly en el dispositivo; la app también preguntará allí. Después ambos se recordarán y el dispositivo también podrá conectarse por Wi-Fi. Puedes cambiar de dispositivo más tarde desde el menú."
 
-#: src/app/menu.cpp
+#: src/app/menu.cpp src/app/updater.cpp
 msgid "Not Now"
 msgstr "Ahora no"
 
@@ -427,9 +427,99 @@ msgstr "Táctil de Windows (pellizcar, deslizar desde los bordes)"
 msgid "Mouse Gestures (scroll with momentum)"
 msgstr "Gestos de mouse (desplazamiento con inercia)"
 
-#: src/app/viewer.cpp
+#: src/app/updater.cpp
+msgid "Spanly couldn't check for updates"
+msgstr "Spanly no pudo buscar actualizaciones"
+
+#: src/app/updater.cpp
+msgid "Check the internet connection, or try again later."
+msgstr "Comprueba la conexión a internet o vuelve a intentarlo más tarde."
+
+#: src/app/updater.cpp src/app/viewer.cpp
 msgid "OK"
 msgstr "Aceptar"
+
+#. {} is the version installed now, e.g. 1.2.3.
+#: src/app/updater.cpp
+#, python-brace-format
+msgid "Version {} is the newest."
+msgstr "La versión {} es la más reciente."
+
+#: src/app/updater.cpp
+msgid "Spanly is up to date"
+msgstr "Spanly está actualizado"
+
+#. {} is the new version, e.g. 1.3.0.
+#: src/app/updater.cpp
+#, python-brace-format
+msgid "Spanly {} is available"
+msgstr "Spanly {} está disponible"
+
+#. {} is the version installed now, e.g. 1.2.3.
+#: src/app/updater.cpp
+#, python-brace-format
+msgid "You have version {}. Spanly installs the new one and opens again; devices connected to it disconnect for a moment and then reconnect by themselves."
+msgstr "Tienes la versión {}. Spanly instala la nueva y se vuelve a abrir; los dispositivos conectados se desconectan un momento y luego se vuelven a conectar solos."
+
+#. {} is the version installed now, e.g. 1.2.3.
+#: src/app/updater.cpp
+#, python-brace-format
+msgid "You have version {}. Get the new one from its download page."
+msgstr "Tienes la versión {}. Descarga la nueva desde su página de descarga."
+
+#: src/app/updater.cpp
+msgid "Install and Restart"
+msgstr "Instalar y reiniciar"
+
+#: src/app/updater.cpp
+msgid "Open Download Page"
+msgstr "Abrir página de descarga"
+
+#. {} is the new version, e.g. 1.3.0.
+#: src/app/updater.cpp
+#, python-brace-format
+msgid "Spanly {} couldn't be installed"
+msgstr "No se pudo instalar Spanly {}"
+
+#: src/app/updater.cpp
+msgid "Try again later, or get it from its download page. Spanly's log says what went wrong."
+msgstr "Vuelve a intentarlo más tarde o descárgala desde su página de descarga. El registro de Spanly indica qué falló."
+
+#. {} is the new version, e.g. 1.3.0.
+#: src/app/updater.cpp
+#, python-brace-format
+msgid "Downloading Spanly {}…"
+msgstr "Descargando Spanly {}…"
+
+#. {} is the new version, e.g. 1.3.0.
+#: src/app/updater.cpp
+#, python-brace-format
+msgid "Installing Spanly {}…"
+msgstr "Instalando Spanly {}…"
+
+#. {} is the new version, e.g. 1.3.0.
+#: src/app/updater.cpp
+#, python-brace-format
+msgid "Install Spanly {}…"
+msgstr "Instalar Spanly {}…"
+
+#. {} is the new version, e.g. 1.3.0. Opens its download page.
+#: src/app/updater.cpp
+#, python-brace-format
+msgid "Download Spanly {}…"
+msgstr "Descargar Spanly {}…"
+
+#: src/app/updater.cpp
+msgid "Checking for Updates…"
+msgstr "Buscando actualizaciones…"
+
+#: src/app/updater.cpp
+msgid "Check for Updates…"
+msgstr "Buscar actualizaciones…"
+
+#: src/app/updater.cpp
+msgid "Check for Updates Automatically"
+msgstr "Buscar actualizaciones automáticamente"
 
 #: src/app/viewer.cpp
 msgid "Other computer"

@@ -70,7 +70,7 @@ msgstr ""
 msgid "Pair"
 msgstr "配对"
 
-#: src/app/controller_pairing.cpp src/app/menu.cpp src/app/viewer.cpp
+#: src/app/controller_pairing.cpp src/app/menu.cpp src/app/updater.cpp src/app/viewer.cpp
 msgid "Cancel"
 msgstr "取消"
 
@@ -95,7 +95,7 @@ msgstr "镜像（与主屏幕相同）"
 msgid "Spanly will switch it into USB accessory mode and show a second screen on it. Install the Spanly app on the device first; it asks there too. Both then remember each other, and the device can also connect over Wi-Fi. You can change the device later from the menu."
 msgstr "Spanly 会将其切换到 USB 配件模式，并在上面显示第二屏幕。请先在该设备上安装 Spanly 应用，它也会在设备上请求确认。之后双方会记住彼此，该设备也可以通过 Wi-Fi 连接。以后你可以在菜单中更换设备。"
 
-#: src/app/menu.cpp
+#: src/app/menu.cpp src/app/updater.cpp
 msgid "Not Now"
 msgstr "暂不"
 
@@ -427,9 +427,99 @@ msgstr "Windows 触控（双指缩放、从边缘轻扫）"
 msgid "Mouse Gestures (scroll with momentum)"
 msgstr "鼠标手势（惯性滚动）"
 
-#: src/app/viewer.cpp
+#: src/app/updater.cpp
+msgid "Spanly couldn't check for updates"
+msgstr "Spanly 无法检查更新"
+
+#: src/app/updater.cpp
+msgid "Check the internet connection, or try again later."
+msgstr "请检查网络连接，或稍后再试。"
+
+#: src/app/updater.cpp src/app/viewer.cpp
 msgid "OK"
 msgstr "确定"
+
+#. {} is the version installed now, e.g. 1.2.3.
+#: src/app/updater.cpp
+#, python-brace-format
+msgid "Version {} is the newest."
+msgstr "版本 {} 已是最新版本。"
+
+#: src/app/updater.cpp
+msgid "Spanly is up to date"
+msgstr "Spanly 已是最新版本"
+
+#. {} is the new version, e.g. 1.3.0.
+#: src/app/updater.cpp
+#, python-brace-format
+msgid "Spanly {} is available"
+msgstr "Spanly {} 现已推出"
+
+#. {} is the version installed now, e.g. 1.2.3.
+#: src/app/updater.cpp
+#, python-brace-format
+msgid "You have version {}. Spanly installs the new one and opens again; devices connected to it disconnect for a moment and then reconnect by themselves."
+msgstr "你当前的版本是 {}。Spanly 会安装新版本并重新打开；已连接的设备会短暂断开，然后自动重新连接。"
+
+#. {} is the version installed now, e.g. 1.2.3.
+#: src/app/updater.cpp
+#, python-brace-format
+msgid "You have version {}. Get the new one from its download page."
+msgstr "你当前的版本是 {}。请从下载页面获取新版本。"
+
+#: src/app/updater.cpp
+msgid "Install and Restart"
+msgstr "安装并重新启动"
+
+#: src/app/updater.cpp
+msgid "Open Download Page"
+msgstr "打开下载页面"
+
+#. {} is the new version, e.g. 1.3.0.
+#: src/app/updater.cpp
+#, python-brace-format
+msgid "Spanly {} couldn't be installed"
+msgstr "无法安装 Spanly {}"
+
+#: src/app/updater.cpp
+msgid "Try again later, or get it from its download page. Spanly's log says what went wrong."
+msgstr "请稍后再试，或从下载页面获取。Spanly 的日志中记录了出错原因。"
+
+#. {} is the new version, e.g. 1.3.0.
+#: src/app/updater.cpp
+#, python-brace-format
+msgid "Downloading Spanly {}…"
+msgstr "正在下载 Spanly {}…"
+
+#. {} is the new version, e.g. 1.3.0.
+#: src/app/updater.cpp
+#, python-brace-format
+msgid "Installing Spanly {}…"
+msgstr "正在安装 Spanly {}…"
+
+#. {} is the new version, e.g. 1.3.0.
+#: src/app/updater.cpp
+#, python-brace-format
+msgid "Install Spanly {}…"
+msgstr "安装 Spanly {}…"
+
+#. {} is the new version, e.g. 1.3.0. Opens its download page.
+#: src/app/updater.cpp
+#, python-brace-format
+msgid "Download Spanly {}…"
+msgstr "下载 Spanly {}…"
+
+#: src/app/updater.cpp
+msgid "Checking for Updates…"
+msgstr "正在检查更新…"
+
+#: src/app/updater.cpp
+msgid "Check for Updates…"
+msgstr "检查更新…"
+
+#: src/app/updater.cpp
+msgid "Check for Updates Automatically"
+msgstr "自动检查更新"
 
 #: src/app/viewer.cpp
 msgid "Other computer"

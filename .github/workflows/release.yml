@@ -152,14 +152,33 @@ jobs:
     needs: [mac, desktop, windows]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5 # just the release notes
+      - uses: actions/checkout@v5 # just the release notes, and the script that signs the update file
         with:
-          sparse-checkout: packaging/release-notes.md
+          sparse-checkout: |
+            packaging/release-notes.md
+            scripts/make-update-file.sh
           sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v5
         with:
           pattern: "spanly-*"
           merge-multiple: true
+      # spanly-update.txt: this release's version and downloads, signed with the update key; Spanly
+      # reads the latest release's to offer itself an update (src/app/updater.hpp). Without the
+      # UPDATE_SIGNING_KEY secret (scripts/make-update-key.sh) the release has none, and no copy of
+      # Spanly is offered it.
+      - name: Sign the update file
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          if [[ -z "$UPDATE_SIGNING_KEY" ]]; then
+            echo "::warning::No UPDATE_SIGNING_KEY secret: this release has no update file"
+            exit 0
+          fi
+          printf '%s\n' "$UPDATE_SIGNING_KEY" > "$RUNNER_TEMP/update-key.pem"
+          scripts/make-update-file.sh "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY/releases" \
+            "$RUNNER_TEMP/update-key.pem" Spanly-mac.dmg spanly-* > "$RUNNER_TEMP/spanly-update.txt"
+          rm "$RUNNER_TEMP/update-key.pem"
+          mv "$RUNNER_TEMP/spanly-update.txt" .
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -168,4 +187,4 @@ jobs:
         run: |
           flags=(--title "Spanly ${GITHUB_REF_NAME#v}" --notes-file packaging/release-notes.md --generate-notes --verify-tag)
           [[ "$GITHUB_REF_NAME" == *-* ]] && flags+=(--prerelease) # e.g. v1.2.0-beta.1
-          gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" "${flags[@]}" Spanly-mac.dmg spanly-*
+          gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" "${flags[@]}" Spanly-mac.dmg spanly-* # and spanly-update.txt

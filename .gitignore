@@ -4,3 +4,4 @@
 *.p8
 /out
 /target
+*update-signing-key*.pem

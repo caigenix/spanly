@@ -94,8 +94,9 @@ set(CPACK_DEBIAN_PACKAGE_DESCRIPTION "${description}")
 # desktop portals, and PipeWire's tools for the speakers and the microphone. (The PulseAudio
 # elements moved into plugins-good in GStreamer 1.28; Ubuntu 24.04 has them separately.)
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+# Also libcurl, which it loads to download updates (src/platform/linux/update.cpp).
 set(CPACK_DEBIAN_PACKAGE_DEPENDS
-    "gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-pipewire, gstreamer1.0-plugins-good (>= 1.28) | gstreamer1.0-pulseaudio, gstreamer1.0-libav, gstreamer1.0-gtk3, pipewire-bin, xdg-desktop-portal")
+    "gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-pipewire, gstreamer1.0-plugins-good (>= 1.28) | gstreamer1.0-pulseaudio, gstreamer1.0-libav, gstreamer1.0-gtk3, pipewire-bin, xdg-desktop-portal, libcurl4t64 | libcurl4 | libcurl3t64-gnutls | libcurl3-gnutls")
 # x264, the software H.264 encoder for computers without a hardware one; the older VA-API plugin.
 set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "gstreamer1.0-plugins-ugly, gstreamer1.0-vaapi")
 set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA "${PROJECT_SOURCE_DIR}/packaging/linux/deb/postinst;${PROJECT_SOURCE_DIR}/packaging/linux/deb/postrm")
@@ -112,8 +113,9 @@ set(CPACK_RPM_FILE_NAME "${CPACK_PACKAGE_FILE_NAME}.rpm")
 set(CPACK_RPM_PACKAGE_LICENSE GPL-3.0-or-later)
 set(CPACK_RPM_PACKAGE_GROUP Applications/System)
 set(CPACK_RPM_PACKAGE_DESCRIPTION "${description}")
+# libcurl (for updates) by its library, which libcurl and libcurl-minimal both provide.
 set(CPACK_RPM_PACKAGE_REQUIRES
-    "gstreamer1-plugins-base, gstreamer1-plugins-good, gstreamer1-plugins-good-gtk, gstreamer1-plugins-bad-free, pipewire-gstreamer, gstreamer1-plugin-openh264, pipewire-utils, xdg-desktop-portal")
+    "gstreamer1-plugins-base, gstreamer1-plugins-good, gstreamer1-plugins-good-gtk, gstreamer1-plugins-bad-free, pipewire-gstreamer, gstreamer1-plugin-openh264, pipewire-utils, xdg-desktop-portal, libcurl.so.4()(64bit)")
 # Spanly's own libusb (/usr/lib/spanly) is private: the package neither offers it to others nor
 # asks for another one.
 set(CPACK_RPM_SPEC_MORE_DEFINE "%global __provides_exclude_from ^/usr/lib/spanly/.*$

@@ -3,8 +3,8 @@
 
 #ifndef SRC_APP_MENU_HPP_
 #define SRC_APP_MENU_HPP_
-// The menu bar / tray menu: status, which tablet to use, and settings. First
-// launch: open at login, and a guide to the permissions the app needs.
+// The menu bar / tray menu: status, which tablet to use, settings and updates.
+// First launch: open at login, and a guide to the permissions the app needs.
 
 #include <memory>
 #include <set>
@@ -16,10 +16,11 @@
 namespace spanly {
 
 class Controller;
+class Updater;
 
 class Menu {
  public:
-  explicit Menu(Controller& controller);
+  Menu(Controller& controller, Updater& updater);
   static void OnboardIfNeeded();
 
  private:
@@ -35,6 +36,7 @@ class Menu {
   void Tick();
 
   Controller& c_;
+  Updater& updater_;
   std::unique_ptr<platform::Tray> tray_;
   std::set<std::string> offered_;  // tablets already offered this session
 };

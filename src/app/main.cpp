@@ -9,6 +9,7 @@
 #include "app/controller.hpp"
 #include "app/i18n.hpp"
 #include "app/menu.hpp"
+#include "app/updater.hpp"
 #include "app/viewer.hpp"
 #include "core/log.hpp"
 #include "platform/platform.hpp"
@@ -29,6 +30,7 @@ int Main(int argc, char** argv) {
   // In case an earlier run stopped while muting them.
   platform::RestoreSpeakers();
   auto controller = std::make_unique<Controller>(std::move(*opts));
+  std::unique_ptr<Updater> updater;  // before the menu, which shows it
   std::unique_ptr<Menu> menu;
   std::unique_ptr<Viewer> viewer;  // this computer showing another one
   return platform::RunApp([&] {
@@ -39,7 +41,13 @@ int Main(int argc, char** argv) {
     viewer = std::make_unique<Viewer>(controller->settings().computer_id(),
                                       Controller::PairingName());
     viewer->Start();
-    menu = std::make_unique<Menu>(*controller);
+    // A new version waits while a device is connected or shown.
+    updater = std::make_unique<Updater>(
+        controller->settings(), [c = controller.get()] {
+          return !c->Sessions().empty() || c->Sharing();
+        });
+    updater->Start();
+    menu = std::make_unique<Menu>(*controller, *updater);
     Menu::OnboardIfNeeded();
   });
 }

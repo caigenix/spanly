@@ -295,6 +295,10 @@ constexpr const char* kKeptRunning = "SPANLY_KEPT_RUNNING";
 /// it isn't relied on.)
 std::optional<int> KeepRunning() {
   if (Env(kKeptRunning)) return std::nullopt;  // the child
+  // Held until this process ends: a setup that updates Spanly waits until no
+  // one holds it, nor Spanly's own (instance.cpp), before it replaces
+  // spanly.exe (packaging/windows/setup.nsi).
+  CreateMutexW(nullptr, FALSE, L"Local\\Spanly-KeepRunning");
   // For the child only: this changes the environment that the programs it
   // starts inherit, not the one getenv reads.
   SetEnvironmentVariableA(kKeptRunning, "1");

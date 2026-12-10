@@ -6,6 +6,7 @@
 // Settings chosen in the menu, persisted in the platform store. Command-line
 // options (Options) override them for one run without being saved.
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -84,6 +85,18 @@ class Settings {
   void SetDevice(const std::string& serial, const std::string& name);
   /// No tablet chosen (it was forgotten): it is used again only once chosen.
   void ClearDevice();
+
+  /// Look for a new version of Spanly once a day (on unless turned off).
+  bool update_checks() const;
+  void set_update_checks(bool on);
+  /// When Spanly last found out which version is the newest (seconds since
+  /// 1970; 0: never).
+  int64_t update_checked_at() const;
+  void set_update_checked_at(int64_t seconds);
+  /// A new version the user said "Not Now" to: not offered again by itself
+  /// (the menu still offers it).
+  std::string declined_update() const;
+  void set_declined_update(const std::string& version);
 };
 
 }  // namespace spanly

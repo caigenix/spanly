@@ -1,0 +1,7 @@
+Spanly update 1
+version 1.3.0-beta.2
+page https://example.com/p
+notes later field
+file spanly-linux-x86_64.deb 12 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa https://example.com/a.deb
+file spanly-windows-x86_64-setup.exe 99 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb https://example.com/b.exe
+signature 00

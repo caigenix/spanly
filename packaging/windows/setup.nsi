@@ -4,6 +4,10 @@
 ;   makensis -DVERSION=1.2.3 -DMSI=spanly.msi -DLICENSE=LICENSE -DOUTFILE=Spanly-Setup.exe setup.nsi
 ; With -DARM64: the setup for Windows on ARM (experimental), around the ARM64 MSI. Each one refuses
 ; the other kind of PC: the drivers in it are for one kind only.
+;
+; Spanly updates itself with this setup (src/platform/windows/update.cpp): it runs it with
+; /S /UPDATE and quits. Then the setup waits for Spanly to be gone, installs without a page to answer
+; (Windows Installer still shows its progress) and starts the new version.
 Unicode true
 ManifestDPIAware true
 SetCompressor /SOLID lzma
@@ -13,6 +17,7 @@ RequestExecutionLevel admin
 !include "LogicLib.nsh"
 !include "WinVer.nsh"
 !include "x64.nsh"
+!include "FileFunc.nsh"
 
 Name "Spanly"
 OutFile "${OUTFILE}"
@@ -40,6 +45,8 @@ VIAddVersionKey "LegalCopyright" "The Spanly Authors (GPL-3.0-or-later)"
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_LANGUAGE "English"
 
+Var Update ; 1 when Spanly started this setup to update itself (/UPDATE)
+
 Function .onInit
   ${IfNot} ${RunningX64}
   ${OrIfNot} ${AtLeastWin10}
@@ -57,6 +64,42 @@ Function .onInit
     Abort
   ${EndIf}
 !endif
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/UPDATE" $1
+  ${IfNot} ${Errors}
+    StrCpy $Update 1
+    Call WaitForSpanly
+  ${EndIf}
+FunctionEnd
+
+; Spanly quits once it has started this setup: wait (up to 30 s) until it is gone, so Windows
+; Installer can replace spanly.exe. Spanly holds Local\Spanly-SingleInstance, and the process that
+; reopens it after a crash Local\Spanly-KeepRunning, until they end (src/platform/windows).
+Function WaitForSpanly
+  StrCpy $2 0
+  ${Do}
+    System::Call 'kernel32::OpenMutexW(i 0x00100000, i 0, w "Local\Spanly-SingleInstance") p .r0'
+    System::Call 'kernel32::OpenMutexW(i 0x00100000, i 0, w "Local\Spanly-KeepRunning") p .r1'
+    ${If} $0 == 0
+    ${AndIf} $1 == 0
+      ${Break}
+    ${EndIf}
+    System::Call 'kernel32::CloseHandle(p r0)'
+    System::Call 'kernel32::CloseHandle(p r1)'
+    IntOp $2 $2 + 1
+    ${If} $2 >= 120
+      ${Break}
+    ${EndIf}
+    Sleep 250
+  ${Loop}
+FunctionEnd
+
+; An update has no finish page: the new version starts by itself.
+Function .onInstSuccess
+  ${If} $Update == 1
+    Call StartSpanly
+  ${EndIf}
 FunctionEnd
 
 Section "Spanly"

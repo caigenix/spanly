@@ -383,11 +383,41 @@ std::optional<int> KeepRunning();
 
 #ifndef _WIN32
 /// Run a program and return what it printed (stdout and stderr); empty if it
-/// can't start. macOS and Linux (src/platform/posix).
+/// can't start. `status`, if given, gets its exit status (-1: it couldn't
+/// start, or didn't exit by itself). macOS and Linux (src/platform/posix).
 std::string RunProcess(const std::string& path,
-                       const std::vector<std::string>& args);
+                       const std::vector<std::string>& args,
+                       int* status = nullptr);
+/// Start a program in a session of its own and don't wait for it: it goes on
+/// after Spanly ends, whatever ends Spanly's process group (launchd, a
+/// terminal). False if it couldn't start.
+bool SpawnDetached(const std::string& path,
+                   const std::vector<std::string>& args);
 std::string HomeDirectory();
 #endif
+
+// MARK: Updates (app/updater.hpp)
+
+/// What an https:// (or file://) URL holds, following redirects; none if it
+/// couldn't be fetched, wasn't there, or is over `max_bytes`. Blocks: not on
+/// the main thread.
+std::optional<std::string> Fetch(const std::string& url, size_t max_bytes);
+/// Open a web page in the user's browser.
+void OpenLink(const std::string& url);
+/// Where downloaded updates wait to be installed (made if needed).
+std::string UpdateDirectory();
+/// The release download that installs a new version over this copy of Spanly
+/// (e.g. Spanly-mac.dmg); empty where this copy can't be updated in place (run
+/// from a disk image, a .zip, a build folder): its download page is offered
+/// instead.
+std::string UpdateDownload();
+/// Install a downloaded, checked update (UpdateDownload()'s file) and open the
+/// new version: Spanly quits for it. Main thread; it may ask for the
+/// administrator password. If it can't, `failed` runs on the main thread
+/// (`cancelled`: the user didn't give the password) and Spanly goes on; the log
+/// says why.
+void InstallUpdate(const std::string& path,
+                   std::function<void(bool cancelled)> failed);
 
 // MARK: System
 

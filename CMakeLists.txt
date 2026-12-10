@@ -61,6 +61,7 @@ add_library(spanly_core STATIC
   src/core/tcp_client.cpp
   src/core/discovery.cpp
   src/core/viewer_hosts.cpp
+  src/core/update.cpp
 )
 target_include_directories(spanly_core PUBLIC src "${PROJECT_BINARY_DIR}/generated")
 # The menu's translations, apart from the platform so the tests can check them:
@@ -78,6 +79,21 @@ add_library(spanly_i18n STATIC src/app/i18n.cpp "${spanly_translations}")
 target_compile_options(spanly_i18n PRIVATE $<TARGET_PROPERTY:spanly_core,INTERFACE_COMPILE_OPTIONS>)
 target_include_directories(spanly_i18n PUBLIC src)
 configure_file(cmake/version.hpp.in generated/spanly/version.hpp @ONLY)
+# Updates (src/app/updater.hpp): where Spanly finds the latest release's update file, and the public
+# key that file's signature is checked with. Without the key (scripts/make-update-key.sh makes the
+# pair) Spanly offers no updates.
+set(SPANLY_UPDATE_URL "https://github.com/caigenix/spanly/releases/latest/download/spanly-update.txt"
+    CACHE STRING "The latest release's update file (spanly-update.txt)")
+set(SPANLY_UPDATE_KEY "${PROJECT_SOURCE_DIR}/packaging/update-key.pem"
+    CACHE FILEPATH "The public key update files are signed for (PEM)")
+set(SPANLY_UPDATE_KEY_PEM "")
+if(EXISTS "${SPANLY_UPDATE_KEY}")
+  file(READ "${SPANLY_UPDATE_KEY}" SPANLY_UPDATE_KEY_PEM)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${SPANLY_UPDATE_KEY}")
+else()
+  message(STATUS "No update key (${SPANLY_UPDATE_KEY}): this build offers no updates")
+endif()
+configure_file(cmake/update.hpp.in generated/spanly/update.hpp @ONLY)
 file(WRITE "${PROJECT_BINARY_DIR}/version.txt" "${SPANLY_VERSION}\n") # read by scripts/windows/make-payload.ps1
 target_link_libraries(spanly_core PUBLIC spanly::mbedcrypto spanly::libusb)
 if(WIN32)
@@ -109,6 +125,7 @@ if(APPLE)
     src/platform/mac/pointer.cpp
     src/platform/mac/system.cpp
     src/platform/mac/tray.cpp
+    src/platform/mac/update.cpp
     src/platform/mac/video_window.cpp
     src/platform/mac/viewer_dialog.cpp
     src/platform/mac/viewer_window.cpp
@@ -116,7 +133,7 @@ if(APPLE)
   )
   target_link_libraries(spanly_platform PUBLIC spanly_core objc
     "-framework AppKit" "-framework ApplicationServices" "-framework AudioToolbox" "-framework AVFoundation" "-framework QuartzCore" "-framework CoreAudio" "-framework CoreFoundation" "-framework CoreGraphics"
-    "-framework CoreMedia" "-framework CoreVideo" "-framework Foundation" "-framework IOKit" "-framework ScreenCaptureKit" "-framework ServiceManagement"
+    "-framework CoreMedia" "-framework CoreVideo" "-framework Foundation" "-framework IOKit" "-framework ScreenCaptureKit" "-framework Security" "-framework ServiceManagement"
     "-framework SystemConfiguration" "-framework VideoToolbox")
   target_compile_options(spanly_platform PRIVATE -fblocks)
 endif()
@@ -136,13 +153,15 @@ if(WIN32)
     src/platform/windows/pointer.cpp
     src/platform/windows/system.cpp
     src/platform/windows/tray.cpp
+    src/platform/windows/update.cpp
     src/platform/windows/video_window.cpp
     src/platform/windows/viewer_dialog.cpp
     src/platform/windows/viewer_window.cpp
   )
   # comctl32: task dialogs, which need Common Controls 6 (packaging/windows/spanly.manifest).
+  # winhttp: downloading updates.
   target_link_libraries(spanly_platform PUBLIC spanly_core d3d11 dxgi mf mfplat mfuuid ole32 oleaut32 shell32 user32 gdi32
-                        advapi32 comctl32)
+                        advapi32 comctl32 winhttp)
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
@@ -162,12 +181,14 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
       src/platform/linux/portal.cpp
       src/platform/linux/system.cpp
       src/platform/linux/tray.cpp
+      src/platform/linux/update.cpp
       src/platform/linux/va.cpp
       src/platform/linux/video_window.cpp
       src/platform/linux/viewer_window.cpp
       src/platform/posix/process.cpp
     )
-    target_link_libraries(spanly_platform PUBLIC spanly_core PkgConfig::SPANLY_LINUX)
+    # CMAKE_DL_LIBS: dlopen, for libcurl (src/platform/linux/update.cpp).
+    target_link_libraries(spanly_platform PUBLIC spanly_core PkgConfig::SPANLY_LINUX ${CMAKE_DL_LIBS})
   else()
     message(STATUS "GStreamer/GLib/GTK development files not found: building the core and tests only")
   endif()
@@ -188,6 +209,7 @@ if(TARGET spanly_platform)
     src/app/session_tuning.cpp
     src/app/settings.cpp
     src/app/stats.cpp
+    src/app/updater.cpp
     src/app/viewer.cpp
     src/app/viewer_menu.cpp
     src/app/viewer_session.cpp
@@ -254,7 +276,7 @@ enable_testing()
 include(GoogleTest)
 add_executable(spanly_tests tests/protocol_test.cpp tests/crypto_test.cpp tests/flow_test.cpp tests/link_test.cpp
   tests/pairing_test.cpp tests/nv12_test.cpp tests/viewer_test.cpp tests/input_test.cpp
-  tests/usbmux_test.cpp)
+  tests/usbmux_test.cpp tests/update_test.cpp)
 target_link_libraries(spanly_tests PRIVATE spanly_core spanly_i18n GTest::gtest_main)
 if(MSVC AND SPANLY_MSVC_ANALYZE)
   # GoogleTest's EXPECT_EQ with a constant on each side reads as C6326 to the analyzer.

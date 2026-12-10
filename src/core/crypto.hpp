@@ -56,6 +56,13 @@ std::optional<Bytes> Open(ByteView record, const Key& key, uint64_t counter);
 /// parts can't run into each other (pairing by code).
 Bytes LengthPrefixedSha256(std::initializer_list<ByteView> parts);
 
+Bytes Sha256(ByteView data);
+
+/// Whether `signature` (DER, as OpenSSL writes it) is an ECDSA signature of
+/// `message`'s SHA-256 by the P-256 key `public_key` (X.509
+/// SubjectPublicKeyInfo): how updates are checked (core/update.hpp).
+bool VerifySignature(ByteView public_key, ByteView message, ByteView signature);
+
 /// A P-256 key pair, for agreeing on a key with a device being paired by code.
 class EcKey {
  public:

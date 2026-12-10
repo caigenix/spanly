@@ -175,4 +175,31 @@ void Settings::ClearDevice() {
   SharedStore().Remove("deviceName");
 }
 
+bool Settings::update_checks() const {
+  return SharedStore().Boolean("updateChecks").value_or(true);
+}
+void Settings::set_update_checks(bool on) {
+  SharedStore().Set("updateChecks", on);
+}
+
+int64_t Settings::update_checked_at() const {
+  auto v = SharedStore().String("updateCheckedAt");
+  if (!v) return 0;
+  try {
+    return std::stoll(*v);
+  } catch (const std::exception&) {
+    return 0;
+  }
+}
+void Settings::set_update_checked_at(int64_t seconds) {
+  SharedStore().Set("updateCheckedAt", std::to_string(seconds));
+}
+
+std::string Settings::declined_update() const {
+  return SharedStore().String("declinedUpdate").value_or("");
+}
+void Settings::set_declined_update(const std::string& version) {
+  SharedStore().Set("declinedUpdate", version);
+}
+
 }  // namespace spanly
