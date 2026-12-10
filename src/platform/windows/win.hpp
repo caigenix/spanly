@@ -15,18 +15,21 @@
 namespace spanly::platform::win {
 
 /// The app's hidden top-level window (it receives power and display-change
-/// broadcasts).
+/// broadcasts). Made by the first call, which RunApp makes on the main thread.
 HWND MainWindow();
-/// Handle `message` sent to that window (main thread).
+/// Handle `message` sent to that window (main thread). The window keeps the
+/// handler for as long as it exists.
 void OnMessage(UINT message, std::function<void(WPARAM, LPARAM)> handler);
 
 constexpr UINT kRunMessage = WM_APP + 1;
 constexpr UINT kTrayMessage = WM_APP + 2;
+/// Sent by RunApp once its message loop has ended (SystemEvents::will_quit).
+constexpr UINT kQuitMessage = WM_APP + 3;
 
 /// Spanly's icon (assets/spanly.ico, resource 1 in
 /// packaging/windows/spanly.rc.in), at the size Windows uses for small icons
-/// (the tray) or large ones (Alt-Tab), for the current display scaling. Loaded
-/// once per size; never destroyed.
+/// (the tray) or large ones (Alt-Tab), for the display scaling when the main
+/// window was made. Loaded with that window; never destroyed.
 HICON AppIcon(bool small_size);
 
 /// Takes the Virtual Display Driver's monitor off the desktop, if it is on it

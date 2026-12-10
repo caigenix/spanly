@@ -45,12 +45,39 @@ bool Supports(Feature f) {
 namespace win {
 
 namespace {
-HWND g_window = nullptr;
-std::map<UINT, std::vector<std::function<void(WPARAM, LPARAM)>>> g_handlers;
-std::map<UINT_PTR, std::function<void()>> g_timers;
-UINT_PTR g_next_timer = 1;
+
+// instance.cpp finds the running copy's main window by its class.
+constexpr const wchar_t* kMainClass = L"SpanlyMain";
+
+/// What the main window keeps, for as long as it exists (the app's whole
+/// run). The window owns it, in its user data, so none of it is global.
+struct MainState {
+  HICON icons[2] = {};  // AppIcon's: large, small
+  std::map<UINT, std::vector<std::function<void(WPARAM, LPARAM)>>> handlers;
+  std::map<UINT_PTR, std::function<void()>> timers;  // RunAfter's, by id
+  UINT_PTR next_timer = 1;
+};
+
+MainState* StateOf(HWND hwnd) {
+  return reinterpret_cast<MainState*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
+}
+
+/// Main thread, apart from the icons (set before the window is made).
+MainState& State() { return *StateOf(MainWindow()); }
 
 LRESULT CALLBACK Proc(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
+  if (msg == WM_NCCREATE) {  // CreateMainWindow's state: the window's now
+    const auto* create = reinterpret_cast<const CREATESTRUCTW*>(l);
+    SetWindowLongPtrW(hwnd, GWLP_USERDATA,
+                      reinterpret_cast<LONG_PTR>(create->lpCreateParams));
+  }
+  MainState* state = StateOf(hwnd);
+  if (!state) return DefWindowProcW(hwnd, msg, w, l);  // before WM_NCCREATE
+  if (msg == WM_NCDESTROY) {
+    SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
+    delete state;
+    return DefWindowProcW(hwnd, msg, w, l);
+  }
   if (msg == kRunMessage) {
     std::unique_ptr<std::function<void()>> fn(
         reinterpret_cast<std::function<void()>*>(l));
@@ -59,52 +86,58 @@ LRESULT CALLBACK Proc(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
   }
   if (msg == WM_TIMER) {
     KillTimer(hwnd, w);
-    auto it = g_timers.find(w);
-    if (it != g_timers.end()) {
+    auto it = state->timers.find(w);
+    if (it != state->timers.end()) {
       auto fn = std::move(it->second);
-      g_timers.erase(it);
+      state->timers.erase(it);
       fn();
     }
     return 0;
   }
-  if (auto it = g_handlers.find(msg); it != g_handlers.end()) {
+  if (auto it = state->handlers.find(msg); it != state->handlers.end()) {
     for (auto& h : it->second) h(w, l);
     if (msg == WM_POWERBROADCAST) return TRUE;
   }
   return DefWindowProcW(hwnd, msg, w, l);
 }
-}  // namespace
 
-HICON AppIcon(bool small_size) {
-  static HICON icons[2] = {};
-  HICON& icon = icons[small_size ? 1 : 0];
-  if (icon) return icon;
+HICON LoadAppIcon(bool small_size) {
   // LoadImageW picks the .ico's image closest to the size asked for.
   int side = GetSystemMetrics(small_size ? SM_CXSMICON : SM_CXICON);
-  icon = static_cast<HICON>(LoadImageW(GetModuleHandleW(nullptr),
-                                       MAKEINTRESOURCEW(1), IMAGE_ICON, side,
-                                       side, LR_DEFAULTCOLOR));
-  if (!icon) icon = LoadIconW(nullptr, IDI_APPLICATION);
-  return icon;
+  auto* icon = static_cast<HICON>(LoadImageW(GetModuleHandleW(nullptr),
+                                             MAKEINTRESOURCEW(1), IMAGE_ICON,
+                                             side, side, LR_DEFAULTCOLOR));
+  return icon ? icon : LoadIconW(nullptr, IDI_APPLICATION);
 }
 
+HWND CreateMainWindow() {
+  // The window takes it at WM_NCCREATE and deletes it at WM_NCDESTROY.
+  auto* state = new MainState;
+  state->icons[0] = LoadAppIcon(false);
+  state->icons[1] = LoadAppIcon(true);
+  WNDCLASSW c{};
+  c.lpfnWndProc = Proc;
+  c.hInstance = GetModuleHandleW(nullptr);
+  c.hIcon = state->icons[0];
+  c.lpszClassName = kMainClass;
+  RegisterClassW(&c);
+  return CreateWindowExW(0, kMainClass, L"Spanly", WS_OVERLAPPED, 0, 0, 0, 0,
+                         nullptr, nullptr, c.hInstance, state);  // never shown
+}
+
+}  // namespace
+
+HICON AppIcon(bool small_size) { return State().icons[small_size ? 1 : 0]; }
+
 HWND MainWindow() {
-  if (!g_window) {
-    WNDCLASSW c{};
-    c.lpfnWndProc = Proc;
-    c.hInstance = GetModuleHandleW(nullptr);
-    c.hIcon = AppIcon(false);
-    c.lpszClassName = L"SpanlyMain";
-    RegisterClassW(&c);
-    g_window = CreateWindowExW(0, c.lpszClassName, L"Spanly", WS_OVERLAPPED, 0,
-                               0, 0, 0, nullptr, nullptr, c.hInstance,
-                               nullptr);  // never shown
-  }
-  return g_window;
+  // The one thing any thread must find (RunOnMain posts to it); all the rest
+  // is the window's own.
+  static const HWND kWindow = CreateMainWindow();
+  return kWindow;
 }
 
 void OnMessage(UINT message, std::function<void(WPARAM, LPARAM)> handler) {
-  g_handlers[message].push_back(std::move(handler));
+  State().handlers[message].push_back(std::move(handler));
 }
 
 std::wstring Wide(const std::string& s) {
@@ -131,14 +164,10 @@ std::string Utf8(const std::wstring& w) {
 
 // MARK: Main thread
 
-namespace {
-SystemEvents g_events;
-}
-
 int RunApp(const std::function<void()>& start) {
   // Pixels, not scaled points.
   SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-  win::MainWindow();
+  HWND window = win::MainWindow();  // made here, on the main thread
   // A run that stopped mid-session (a crash, a restart) left it on.
   win::DetachVirtualMonitor();
   RunOnMain(start);
@@ -147,7 +176,7 @@ int RunApp(const std::function<void()>& start) {
     TranslateMessage(&msg);
     DispatchMessageW(&msg);
   }
-  if (g_events.will_quit) g_events.will_quit();
+  SendMessageW(window, win::kQuitMessage, 0, 0);
   return 0;
 }
 
@@ -163,8 +192,9 @@ void RunOnMain(std::function<void()> fn) {
 
 void RunAfter(double seconds, std::function<void()> fn) {
   RunOnMain([seconds, fn = std::move(fn)]() mutable {
-    UINT_PTR id = win::g_next_timer++;
-    win::g_timers[id] = std::move(fn);
+    win::MainState& state = win::State();
+    UINT_PTR id = state.next_timer++;
+    state.timers[id] = std::move(fn);
     SetTimer(win::MainWindow(), id, static_cast<UINT>(seconds * 1000), nullptr);
   });
 }
@@ -215,16 +245,19 @@ std::string LogFilePath() { return KnownDir("LOCALAPPDATA") + "\\spanly.log"; }
 
 // MARK: Events and power
 
+/// The events live in the main window's handlers, as long as the window.
 void WatchSystem(SystemEvents events) {
-  g_events = std::move(events);
-  win::OnMessage(WM_POWERBROADCAST, [](WPARAM w, LPARAM) {
-    if (w == PBT_APMSUSPEND && g_events.display_power)
-      g_events.display_power(false);
-    if (w == PBT_APMRESUMEAUTOMATIC && g_events.display_power)
-      g_events.display_power(true);
+  auto watched = std::make_shared<const SystemEvents>(std::move(events));
+  win::OnMessage(WM_POWERBROADCAST, [watched](WPARAM w, LPARAM) {
+    if (!watched->display_power) return;
+    if (w == PBT_APMSUSPEND) watched->display_power(false);
+    if (w == PBT_APMRESUMEAUTOMATIC) watched->display_power(true);
   });
-  win::OnMessage(WM_DISPLAYCHANGE, [](WPARAM, LPARAM) {
-    if (g_events.screens_changed) g_events.screens_changed();
+  win::OnMessage(WM_DISPLAYCHANGE, [watched](WPARAM, LPARAM) {
+    if (watched->screens_changed) watched->screens_changed();
+  });
+  win::OnMessage(win::kQuitMessage, [watched](WPARAM, LPARAM) {
+    if (watched->will_quit) watched->will_quit();
   });
 }
 
