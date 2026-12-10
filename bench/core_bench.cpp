@@ -6,7 +6,7 @@
 // over TCP, or datagrams over UDP), handing them to the writer and the system,
 // opening what arrives, and finding the parts of an encoded frame. Each reports
 // bytes per second, to compare with what the links carry (USB about 55 Mbit/s,
-// Wi-Fi less). Run out/build/<preset>/spanly_benchmarks; see README.md.
+// Wi-Fi less). Run out/build/<preset>/spanly_benchmarks; see docs/building.md.
 #include <benchmark/benchmark.h>
 
 #include <algorithm>
