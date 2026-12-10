@@ -140,8 +140,9 @@ if(WIN32)
     src/platform/windows/viewer_dialog.cpp
     src/platform/windows/viewer_window.cpp
   )
+  # comctl32: task dialogs, which need Common Controls 6 (packaging/windows/spanly.manifest).
   target_link_libraries(spanly_platform PUBLIC spanly_core d3d11 dxgi mf mfplat mfuuid ole32 oleaut32 shell32 user32 gdi32
-                        advapi32)
+                        advapi32 comctl32)
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
@@ -195,7 +196,8 @@ if(TARGET spanly_platform)
   if(WIN32)
     set_target_properties(spanly PROPERTIES WIN32_EXECUTABLE ON) # no console window
     configure_file(packaging/windows/spanly.rc.in generated/spanly.rc @ONLY)
-    target_sources(spanly PRIVATE "${PROJECT_BINARY_DIR}/generated/spanly.rc")
+    target_sources(spanly PRIVATE "${PROJECT_BINARY_DIR}/generated/spanly.rc"
+                                  packaging/windows/spanly.manifest)
     if(MSVC)
       target_link_options(spanly PRIVATE /ENTRY:mainCRTStartup)
     endif()

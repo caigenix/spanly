@@ -3,9 +3,10 @@
 
 // Windows: the message loop (main thread), paths, power and display events, the
 // login item and running helper programs.
-// <shellapi.h> needs <windows.h> before it.
+// <shellapi.h> and <commctrl.h> need <windows.h> before them.
 // clang-format off
 #include <windows.h>
+#include <commctrl.h>
 #include <shellapi.h>
 // clang-format on
 
@@ -78,8 +79,7 @@ HICON AppIcon(bool small_size) {
   static HICON icons[2] = {};
   HICON& icon = icons[small_size ? 1 : 0];
   if (icon) return icon;
-  // LoadImageW picks the .ico's image closest to the size asked for. (Not
-  // LoadIconMetric: it is only in Common Controls 6, which needs a manifest.)
+  // LoadImageW picks the .ico's image closest to the size asked for.
   int side = GetSystemMetrics(small_size ? SM_CXSMICON : SM_CXICON);
   icon = static_cast<HICON>(LoadImageW(GetModuleHandleW(nullptr),
                                        MAKEINTRESOURCEW(1), IMAGE_ICON, side,
@@ -317,50 +317,69 @@ void SetLoginItem(bool enabled) {
 // MARK: Dialogs and files
 
 bool Ask(const std::string& title, const std::string& message,
-         const std::string&, const std::string&) {
-  return MessageBoxW(nullptr, win::Wide(message).c_str(),
-                     win::Wide(title).c_str(),
-                     MB_OKCANCEL | MB_ICONQUESTION) == IDOK;
+         const std::string& ok, const std::string& cancel) {
+  return Confirm(title, message, ok, cancel);
 }
 
 namespace {
 
-// The message box being opened on this thread, found as it is activated so
-// that it can be closed from elsewhere.
-thread_local HWND* g_opening = nullptr;
-
-LRESULT CALLBACK FindMessageBox(int code, WPARAM w, LPARAM l) {
-  if (code == HCBT_ACTIVATE && g_opening && !*g_opening)
-    *g_opening = reinterpret_cast<HWND>(w);
-  return CallNextHookEx(nullptr, code, w, l);
+// A task dialog's events. `data` is the HWND that holds its window while it
+// is open, for `close` to find.
+HRESULT CALLBACK OnDialog(HWND hwnd, UINT event, WPARAM, LPARAM,
+                          LONG_PTR data) {
+  auto* box = reinterpret_cast<HWND*>(data);
+  if (event == TDN_CREATED) {
+    *box = hwnd;
+    // In front of the window being worked in, as Spanly lives in the tray.
+    SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+    SetForegroundWindow(hwnd);
+    // The taskbar's button for it.
+    SendMessageW(hwnd, WM_SETICON, ICON_SMALL,
+                 reinterpret_cast<LPARAM>(win::AppIcon(true)));
+    SendMessageW(hwnd, WM_SETICON, ICON_BIG,
+                 reinterpret_cast<LPARAM>(win::AppIcon(false)));
+  } else if (event == TDN_DESTROYED) {
+    *box = nullptr;
+  }
+  return S_OK;
 }
 
 }  // namespace
 
+// A task dialog, not a message box: its buttons say what they do, and it
+// tells its callback (OnDialog) its window, with no hook or global to find it.
 bool Confirm(const std::string& title, const std::string& message,
              const std::string& ok, const std::string& cancel,
              const std::shared_ptr<std::function<void()>>& close) {
-  // A message box's buttons say OK and Cancel: say what OK does.
-  std::string text = message;
-  if (ok != "OK") text += "\n\nOK: " + ok;
+  std::wstring heading = win::Wide(title), text = win::Wide(message),
+               yes = win::Wide(ok), no = win::Wide(cancel);
+  const TASKDIALOG_BUTTON buttons[] = {{IDOK, yes.c_str()},
+                                       {IDCANCEL, no.c_str()}};
+  // Its window while it is open; `close` keeps it too, and may outlive this.
   auto box = std::make_shared<HWND>(nullptr);
-  HWND* outer = g_opening;
-  g_opening = box.get();
-  HHOOK hook =
-      SetWindowsHookExW(WH_CBT, FindMessageBox, nullptr, GetCurrentThreadId());
+  TASKDIALOGCONFIG c{};
+  c.cbSize = sizeof c;
+  c.hInstance = GetModuleHandleW(nullptr);
+  // Esc, the title bar's X and `close` answer Cancel, also with one button.
+  c.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION;
+  c.pszWindowTitle = L"Spanly";
+  c.pszMainIcon = MAKEINTRESOURCEW(1);  // the app's (spanly.rc.in)
+  c.pszMainInstruction = heading.c_str();
+  c.pszContent = text.c_str();
+  c.pButtons = buttons;
+  c.cButtons = cancel.empty() ? 1u : 2u;
+  c.nDefaultButton = IDOK;
+  c.pfCallback = OnDialog;
+  c.lpCallbackData = reinterpret_cast<LONG_PTR>(box.get());
   if (close) {
     *close = [box] {
       if (*box) PostMessageW(*box, WM_CLOSE, 0, 0);
     };
   }
-  int answer =
-      MessageBoxW(nullptr, win::Wide(text).c_str(), win::Wide(title).c_str(),
-                  (cancel.empty() ? MB_OK : MB_OKCANCEL) | MB_ICONQUESTION |
-                      MB_SETFOREGROUND | MB_TOPMOST);
-  if (hook) UnhookWindowsHookEx(hook);
-  g_opening = outer;
+  int button = IDCANCEL;
+  HRESULT result = TaskDialogIndirect(&c, &button, nullptr, nullptr);
   if (close) *close = nullptr;
-  return answer == IDOK;
+  return SUCCEEDED(result) && button == IDOK;
 }
 
 void OpenFile(const std::string& path) {

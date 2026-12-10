@@ -350,9 +350,9 @@ class Tray {
 bool Ask(const std::string& title, const std::string& message,
          const std::string& ok, const std::string& cancel);
 /// A question before trusting a device (pairing): like Ask, but never yes
-/// where there is no screen to ask on. While it is open, `*close` (if given)
-/// takes it back as if cancelled, from the main thread; it is empty again once
-/// the question is gone. An empty `cancel` leaves one button.
+/// where there is no screen to ask on. Main thread. While it is open, `*close`
+/// (if given) takes it back as if cancelled, from the main thread; it is empty
+/// again once the question is gone. An empty `cancel` leaves one button.
 bool Confirm(const std::string& title, const std::string& message,
              const std::string& ok, const std::string& cancel,
              const std::shared_ptr<std::function<void()>>& close = nullptr);
