@@ -149,12 +149,6 @@ bool UsbLink::Connected() const {
   return handle_ && hello_seen_;
 }
 
-// cppcheck-suppress unusedFunction ; called through Link
-size_t UsbLink::Backlog() const {
-  std::scoped_lock l(m_);
-  return pending_;
-}
-
 std::optional<UsbTablet> UsbLink::Tablet() const {
   std::scoped_lock l(m_);
   return hello_seen_ ? open_ : std::nullopt;

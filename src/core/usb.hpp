@@ -62,7 +62,6 @@ class UsbLink : public Link {
 
   Kind kind() const override { return Kind::kUsb; }
   bool Connected() const override;
-  size_t Backlog() const override;
 
   /// The tablet the accessory link is open to (once its app has said HELLO).
   std::optional<UsbTablet> Tablet() const;

@@ -49,7 +49,6 @@ class TcpLink : public Link {
 
   Kind kind() const override { return Kind::kWifi; }
   bool Connected() const override;
-  size_t Backlog() const override;
 
   /// Called once when the connection ends, whether or not the tablet said
   /// HELLO.
@@ -80,7 +79,6 @@ class TcpLink : public Link {
   mutable std::mutex m_;
   std::condition_variable wake_;
   std::deque<Bytes> queue_;
-  size_t pending_ = 0;
   std::string device_id_;
   bool hello_seen_ = false;
   // HELLO or STANDBY seen: heartbeats and sends may flow.

@@ -35,7 +35,6 @@ class PlainLink : public Link {
 
   Kind kind() const override { return Kind::kUsb; }
   bool Connected() const override;
-  size_t Backlog() const override;
   const std::string& Serial() const { return serial_; }
   /// The app said HELLO on it (its user agreed to connect).
   bool SaidHello() const {
@@ -59,7 +58,6 @@ class PlainLink : public Link {
   mutable std::mutex m_;
   std::condition_variable wake_;
   std::deque<Bytes> queue_;
-  size_t pending_ = 0;
   bool hello_seen_ = false;
   bool closed_ = false;
   std::atomic<Clock::rep> last_receive_{

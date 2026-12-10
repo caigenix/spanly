@@ -67,11 +67,6 @@ bool TcpLink::Connected() const {
   return hello_seen_ && !closed_;
 }
 
-size_t TcpLink::Backlog() const {
-  std::scoped_lock l(m_);
-  return pending_;
-}
-
 void TcpLink::Transmit(Msg type, ByteView payload) {
   {
     std::scoped_lock l(m_);
@@ -128,7 +123,6 @@ bool TcpLink::SendUdp(Msg type, ByteView payload) {
 void TcpLink::Queue(Bytes message) {
   std::scoped_lock l(m_);
   queue_.push_back(std::move(message));
-  ++pending_;
   wake_.notify_one();
 }
 
@@ -140,7 +134,6 @@ void TcpLink::Close(const std::string& reason) {
     closed_ = true;
     was_up = hello_seen_;
     queue_.clear();
-    pending_ = 0;
     wake_.notify_all();
   }
   socket_.Shutdown();  // wakes the reader
@@ -262,24 +255,15 @@ void TcpLink::WriteLoop() {
                           [&] { return closed_ || !queue_.empty(); })) {
         if (!established_) continue;
         queue_.push_back(Encode(Msg::kNop));
-        ++pending_;
       }
       if (closed_) return;
       next = std::move(queue_.front());
       queue_.pop_front();
-      if (!sealer_) {  // nothing goes out before the handshake
-        if (pending_ > 0) --pending_;
-        continue;
-      }
+      if (!sealer_) continue;  // nothing goes out before the handshake
       sealer = &*sealer_;
     }
     Bytes wire = sealer->Seal(next);
-    bool ok = net::SendAll(socket_, wire);
-    {
-      std::scoped_lock l(m_);
-      if (pending_ > 0) --pending_;
-    }
-    if (!ok) return Close("write failed");
+    if (!net::SendAll(socket_, wire)) return Close("write failed");
   }
 }
 

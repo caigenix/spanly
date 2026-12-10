@@ -18,10 +18,10 @@
 
 #if defined(_M_X64) || defined(__x86_64__)
 #include <tmmintrin.h>  // SSSE3, used only where the CPU has it (HasSsse3)
-#if defined(_MSC_VER)
+#ifdef _MSC_VER
 #include <intrin.h>  // __cpuid
 #endif
-#define SPANLY_NV12_SSSE3 1
+#define SPANLY_NV12_SSSE3
 #if (defined(__GNUC__) || defined(__clang__)) && !defined(__SSSE3__)
 #define SPANLY_TARGET_SSSE3 __attribute__((target("ssse3")))
 #else
@@ -188,7 +188,7 @@ void Convert(const uint8_t* src, int sw, int sh, int pitch, int w, int h,
 /// Some 64-bit CPUs Windows 10 runs on have no SSSE3 (AMD's Phenom II and
 /// Athlon II): they get the plain code.
 bool HasSsse3() {
-#if defined(_MSC_VER)
+#ifdef _MSC_VER
   int regs[4] = {};
   __cpuid(regs, 1);
   return (regs[2] & (1 << 9)) != 0;  // ECX bit 9

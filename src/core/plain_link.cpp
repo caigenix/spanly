@@ -33,16 +33,10 @@ bool PlainLink::Connected() const {
   return hello_seen_ && !closed_;
 }
 
-size_t PlainLink::Backlog() const {
-  std::scoped_lock l(m_);
-  return pending_;
-}
-
 void PlainLink::Transmit(Msg type, ByteView payload) {
   std::scoped_lock l(m_);
   if (closed_) return;
   queue_.push_back(Encode(type, payload));
-  ++pending_;
   wake_.notify_one();
 }
 
@@ -54,7 +48,6 @@ void PlainLink::Close(const std::string& reason) {
     closed_ = true;
     was_up = hello_seen_;
     queue_.clear();
-    pending_ = 0;
     wake_.notify_all();
   }
   socket_.Shutdown();  // wakes the reader
@@ -110,18 +103,12 @@ void PlainLink::WriteLoop() {
       if (!wake_.wait_for(l, 500ms,
                           [&] { return closed_ || !queue_.empty(); })) {
         queue_.push_back(Encode(hello_seen_ ? Msg::kNop : Msg::kHelloRequest));
-        ++pending_;
       }
       if (closed_) return;
       next = std::move(queue_.front());
       queue_.pop_front();
     }
-    bool ok = net::SendAll(socket_, next);
-    {
-      std::scoped_lock l(m_);
-      if (pending_ > 0) --pending_;
-    }
-    if (!ok) return Close("write failed");
+    if (!net::SendAll(socket_, next)) return Close("write failed");
   }
 }
 
