@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796819562894,
+  "lastUpdate": 1796885727654,
   "repoUrl": "https://github.com/caigenix/spanly",
   "entries": {
     "Spanly core": [
@@ -1710,6 +1710,168 @@ window.BENCHMARK_DATA = {
             "value": 2339838.9765886655,
             "unit": "ns/iter",
             "extra": "iterations: 5\ncpu: 2339639.6555183725 ns\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "blackb1rd.mov@gmail.com",
+            "name": "blackb1rd",
+            "username": "blackb1rd"
+          },
+          "committer": {
+            "email": "blackb1rd.mov@gmail.com",
+            "name": "Prachya Saechua",
+            "username": "blackb1rd"
+          },
+          "distinct": true,
+          "id": "efbc58aaf3d640bcc03079460736bff33f43b99b",
+          "message": "Translations in gettext .po files, made into C++ by the build\n\nThe menu and messages' translations move from C++ tables in\nsrc/app/translations to po/<language>.po, the gettext files any PO\neditor (Poedit, ...) opens. The build makes them into C++ in the build\nfolder, so a changed translation needs nothing but a build. Everything\nis done by cmake/Translations.cmake, with no tool but CMake (Python is\nno longer needed: scripts/make-translation.py is gone):\n\n- cmake -P cmake/Translations.cmake update, after changing texts in\n  src/app: collects the English of Tr, Trf and TrC calls and Translated\n  lists into po/spanly.pot, each with the files it is in and the\n  `// TRANSLATORS:` comment above it, and merges it into every .po. A\n  new text starts empty; when English changes, the old translation is\n  kept but marked fuzzy, and shows in English until a translator checks\n  it. Files are laid out as msgcat --no-wrap writes them.\n- check is the CTest test translations_up_to_date; add starts a new\n  language; tables is the build's step.\n- Texts with {} are marked python-brace-format, which PO editors and\n  msgfmt -c check the way std::format reads them.\n\nTrC(context, english) gives one English text separate entries: Automatic\nunder Resolution and under Text Size, so each can agree with its noun\n(Spanish, Italian and Portuguese now say Automática or Automatica for the\nresolution). The viewer's Resolution menu calls TrC itself, instead of\nlooking Automatic up by a variable. \"Your Device\" and \"your device\" have\nnotes for translators on where they appear.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-09T22:53:22-08:00",
+          "tree_id": "2457c5c3a2774c70c276b4b5b922a0749db4ca59",
+          "url": "https://github.com/caigenix/spanly/commit/efbc58aaf3d640bcc03079460736bff33f43b99b"
+        },
+        "date": 1796885727041,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "EncodeMessage/1920",
+            "value": 54.359489934994144,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 54.341271874979554 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/83000",
+            "value": 1496.2845687095,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 1496.0580866432174 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/1048576",
+            "value": 22303.042076363046,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 22302.37383475931 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1920",
+            "value": 620.8179744966274,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 620.7436527414739 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/83000",
+            "value": 29321.045831587668,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 29319.985630498522 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1048576",
+            "value": 417266.55065553845,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 417244.2646007157 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1920",
+            "value": 5691.159536904451,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5690.456033584979 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/83000",
+            "value": 237068.9701997967,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 237045.0816119201 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1048576",
+            "value": 2998178.4034334566,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2997953.1630901205 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1920",
+            "value": 5403.0326523997255,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5402.813639766313 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/83000",
+            "value": 224292.8539865539,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 224284.79314761437 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1048576",
+            "value": 2834715.5870445436,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2834666.1781376284 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1920",
+            "value": 5792.255754496904,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5792.230601843441 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/83000",
+            "value": 238655.2441186509,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 238646.97306512218 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1048576",
+            "value": 3023091.314655138,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3022920.2068965556 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/83000",
+            "value": 261203.33134328006,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 261186.4380597001 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/1048576",
+            "value": 3340911.2057416392,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3340891.842105254 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/83000",
+            "value": 45445.06154546007,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 45442.4384870339 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/1048576",
+            "value": 574844.441080189,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 574829.1358428888 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/83000",
+            "value": 48352.44766239131,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 48350.51123982889 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/1048576",
+            "value": 614661.3046531974,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 614642.6435469701 ns\nthreads: 1"
+          },
+          {
+            "name": "BgraToNv12/simd",
+            "value": 2309455.5132450284,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2309355.711920549 ns\nthreads: 1"
+          },
+          {
+            "name": "BgraToNv12/plain",
+            "value": 2565697.622710638,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2565638.4871795024 ns\nthreads: 1"
           }
         ]
       }
