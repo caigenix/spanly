@@ -293,8 +293,9 @@ if(NOT SPANLY_SANITIZE AND NOT SPANLY_FUZZ)
   add_executable(spanly_alloc_tests tests/alloc_test.cpp)
   target_link_libraries(spanly_alloc_tests PRIVATE spanly_core GTest::gtest_main)
   if(MSVC AND SPANLY_MSVC_ANALYZE)
-    # A counting operator new has none of the CRT's SAL annotations (C28251).
-    target_compile_options(spanly_alloc_tests PRIVATE /wd28251)
+    # A counting operator new has none of the CRT's SAL annotations (C28251); EXPECT_EQ with a
+    # constant on each side reads as C6326, as in spanly_tests.
+    target_compile_options(spanly_alloc_tests PRIVATE /wd28251 /wd6326)
   endif()
   gtest_discover_tests(spanly_alloc_tests DISCOVERY_MODE PRE_TEST)
 endif()
