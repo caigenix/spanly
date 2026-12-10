@@ -68,7 +68,7 @@ iPhone), and another computer just Spanly itself.
 | Video to the device | HEVC or H.264, hardware | HEVC (hardware) or H.264 (hardware, or software with *Encoder › Processor*) | HEVC (VA-API, NVENC) or H.264 |
 | Show another computer's screen | ✓ (H.264, HEVC) | ✓ (H.264) | ✓ (H.264) |
 | `spanly://` links | ✓ | ✓ | ✓ |
-| Opens at login, again after a crash | launchd agent | login entry with `--keep-running` | systemd user service (autostart entry without systemd: login only) |
+| Opens at login, again after a crash | launchd agent | login entry; Spanly starts itself again | systemd user service (autostart entry without systemd: login only) |
 | Processors | Apple silicon and Intel (one app) | x64; ARM64 [experimental](#arm-pcs-experimental) | x86_64; aarch64 [experimental](#arm-pcs-experimental) |
 
 **Always running.** Spanly opens when you log in (*Open at Login* in its menu, on unless you turn

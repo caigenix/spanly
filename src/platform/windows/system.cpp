@@ -249,22 +249,31 @@ std::wstring ThisExe() {
 /// abort() (3). A quit, a hand-off to a running copy (0) or the end of the
 /// session doesn't count.
 bool Crashed(DWORD code) { return code == 3 || code >= 0xC0000000u; }
+
+/// Set for the Spanly that KeepRunning starts, which then runs as usual.
+constexpr const char* kKeptRunning = "SPANLY_KEPT_RUNNING";
 }  // namespace
 
-/// The login item runs Spanly with --keep-running: this process starts Spanly
-/// (without the option) and starts it again after a crash, 3 s later, giving
-/// up after 5 crashes in 10 minutes. It has no window, and ends when Spanly
-/// ends any other way. (Windows' own application restart only happens after
-/// its crash dialog, so it isn't relied on.)
+/// Every Spanly starts this way: this process starts Spanly again, as its
+/// child with the same command line, and again after a crash, 3 s later,
+/// giving up after 5 crashes in 10 minutes. It has no window, and ends when
+/// Spanly ends any other way (a quit, or a hand-off to a running copy).
+/// (Windows' own application restart only happens after its crash dialog, so
+/// it isn't relied on.)
 std::optional<int> KeepRunning() {
+  if (Env(kKeptRunning)) return std::nullopt;  // the child
+  // For the child only: this changes the environment that the programs it
+  // starts inherit, not the one getenv reads.
+  SetEnvironmentVariableA(kKeptRunning, "1");
   std::wstring exe = ThisExe();
+  std::wstring command = GetCommandLineW();  // its options and link
   std::vector<std::chrono::steady_clock::time_point> crashes;
   for (;;) {
     STARTUPINFOW si = {};
     si.cb = sizeof si;
     PROCESS_INFORMATION pi = {};
-    std::wstring command = L"\"" + exe + L"\"";
-    if (!CreateProcessW(exe.c_str(), command.data(), nullptr, nullptr, FALSE, 0,
+    std::wstring line = command;  // CreateProcessW may write to it
+    if (!CreateProcessW(exe.c_str(), line.data(), nullptr, nullptr, FALSE, 0,
                         nullptr, nullptr, &si, &pi)) {
       return 1;
     }
@@ -295,7 +304,7 @@ void SetLoginItem(bool enabled) {
     return;
   }
   if (enabled) {
-    std::wstring value = L"\"" + ThisExe() + L"\" --keep-running";
+    std::wstring value = L"\"" + ThisExe() + L"\"";
     RegSetValueExW(key, L"Spanly", 0, REG_SZ,
                    reinterpret_cast<const BYTE*>(value.c_str()),
                    static_cast<DWORD>((value.size() + 1) * sizeof(wchar_t)));
