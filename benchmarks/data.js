@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796893342225,
+  "lastUpdate": 1796900453792,
   "repoUrl": "https://github.com/caigenix/spanly",
   "entries": {
     "Spanly core": [
@@ -2358,6 +2358,168 @@ window.BENCHMARK_DATA = {
             "value": 3476199.432160759,
             "unit": "ns/iter",
             "extra": "iterations: 5\ncpu: 3475704.4020100543 ns\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "blackb1rd.mov@gmail.com",
+            "name": "blackb1rd",
+            "username": "blackb1rd"
+          },
+          "committer": {
+            "email": "blackb1rd.mov@gmail.com",
+            "name": "blackb1rd",
+            "username": "blackb1rd"
+          },
+          "distinct": true,
+          "id": "a45419837941836bf07ef3b7a8e2d273b3a82564",
+          "message": "Spanly updates itself, after asking\n\nOnce a day (Check for Updates Automatically, in the menu) Spanly reads\nthe latest release's spanly-update.txt. A newer version is offered in a\nmessage, held back while a device is connected; Install and Restart\ndownloads it, installs it over this copy and opens it again. Check for\nUpdates… looks at once and also says when there is nothing new. A copy\nthat can't be updated in place (the disk image, the .zip, a build)\nopens the download page instead.\n\nThe update file lists the version and each download's size and SHA-256,\nsigned with a P-256 key (scripts/make-update-file.sh, in the release\nworkflow). Spanly installs a download only if the file's signature\nchecks out with the public key built into it (packaging/update-key.pem),\nthe version is newer and the download matches: the Windows downloads\naren't code-signed yet, so HTTPS alone would be all that stood between\na changed release and every copy. Until that key exists\n(scripts/make-update-key.sh, and the UPDATE_SIGNING_KEY secret) builds\noffer no updates, and neither do builds between releases.\n\n- Mac: NSURLSession; the disk image's Spanly.app must be validly signed,\n  by this copy's team when it has one (so permissions and the login\n  item carry over), then takes this one's place (with the administrator\n  password only where the user can't write there) and opens through the\n  login item's agent when that started this copy.\n- Windows: WinHTTP; the setup runs with /S /UPDATE (UAC asks), waits\n  for Spanly and its KeepRunning parent to end (their mutexes), installs\n  with Windows Installer's progress bar and starts the new version.\n- Linux: libcurl, loaded at run time (the .deb and .rpm now depend on\n  it); the .deb and .rpm install through pkexec (apt-get or dpkg; dnf,\n  zypper or rpm), the .tar.gz's spanly replaces this one in place; the\n  new version opens through spanly.service when that runs Spanly.\n\nTested: update file parsing and signatures (tests/update_test.cpp, and\na new fuzzer); on macOS the whole install against a disk image (a good\none installed and opened, a wrongly signed one refused, the image\nunmounted either way); on Linux downloads and the .tar.gz install in a\ncontainer. The Windows code is compiled (MinGW) but not yet run on a PC.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-10T17:58:18+07:00",
+          "tree_id": "7b789d4c092746a8761a9d25b8b16bba6e31e492",
+          "url": "https://github.com/caigenix/spanly/commit/a45419837941836bf07ef3b7a8e2d273b3a82564"
+        },
+        "date": 1796900452972,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "EncodeMessage/1920",
+            "value": 54.38576889379418,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 54.38273348618977 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/83000",
+            "value": 1499.6460704271508,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 1499.508173930128 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/1048576",
+            "value": 22295.379166799095,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 22294.86443801836 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1920",
+            "value": 631.2073094216873,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 631.102081654882 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/83000",
+            "value": 29292.193999246974,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 29290.000292923873 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1048576",
+            "value": 423012.38526570407,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 422973.7282608712 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1920",
+            "value": 5698.296744791632,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5697.642073567716 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/83000",
+            "value": 237168.09346427355,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 237153.58686081864 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1048576",
+            "value": 2999765.0643776306,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2999697.8068669466 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1920",
+            "value": 5408.054887699918,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5407.753294883373 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/83000",
+            "value": 224289.7265725276,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 224275.67041078286 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1048576",
+            "value": 2837689.704453443,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2837569.720647772 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1920",
+            "value": 5797.629510938904,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5797.0195260098535 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/83000",
+            "value": 238768.97442891303,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 238750.83668598658 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1048576",
+            "value": 3023851.900862058,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3023583.46120691 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/83000",
+            "value": 261592.21703399578,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 261567.14717967995 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/1048576",
+            "value": 3346694.4880382894,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3346583.842105283 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/83000",
+            "value": 45447.023051948476,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 45443.862857143184 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/1048576",
+            "value": 574367.7311475357,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 574340.8762295085 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/83000",
+            "value": 48311.60838678554,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 48310.34940340661 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/1048576",
+            "value": 615192.9333333378,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 615133.0043859628 ns\nthreads: 1"
+          },
+          {
+            "name": "BgraToNv12/simd",
+            "value": 2517702.31448768,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2517414.438162512 ns\nthreads: 1"
+          },
+          {
+            "name": "BgraToNv12/plain",
+            "value": 2774896.1785713993,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2774652.5595238116 ns\nthreads: 1"
           }
         ]
       }
