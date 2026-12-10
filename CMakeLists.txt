@@ -288,10 +288,16 @@ if(MSVC AND SPANLY_MSVC_ANALYZE)
 endif()
 gtest_discover_tests(spanly_tests DISCOVERY_MODE PRE_TEST)
 # The work done for every frame allocates nothing once warm. A program of its own: it replaces
-# operator new to count allocations.
-add_executable(spanly_alloc_tests tests/alloc_test.cpp)
-target_link_libraries(spanly_alloc_tests PRIVATE spanly_core GTest::gtest_main)
-gtest_discover_tests(spanly_alloc_tests DISCOVERY_MODE PRE_TEST)
+# operator new to count allocations, which a sanitizer's allocator doesn't allow (it brings its own).
+if(NOT SPANLY_SANITIZE AND NOT SPANLY_FUZZ)
+  add_executable(spanly_alloc_tests tests/alloc_test.cpp)
+  target_link_libraries(spanly_alloc_tests PRIVATE spanly_core GTest::gtest_main)
+  if(MSVC AND SPANLY_MSVC_ANALYZE)
+    # A counting operator new has none of the CRT's SAL annotations (C28251).
+    target_compile_options(spanly_alloc_tests PRIVATE /wd28251)
+  endif()
+  gtest_discover_tests(spanly_alloc_tests DISCOVERY_MODE PRE_TEST)
+endif()
 # The translations are up to date: po/spanly.pot has every text in src/app and
 # each po/*.po has them all (else: run cmake -P cmake/Translations.cmake update).
 add_test(NAME translations_up_to_date

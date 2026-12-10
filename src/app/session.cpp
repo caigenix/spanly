@@ -168,10 +168,10 @@ std::shared_ptr<platform::Encoder> TabletSession::MakeEncoder(
   if (!enc) return nullptr;
   active_bitrate_ = current_bitrate_ = bitrate_mbps;
   std::weak_ptr<TabletSession> weak = weak_from_this();
-  enc->on_frame = [weak](Bytes au, bool key, std::optional<Bytes> config,
+  enc->on_frame = [weak](const Bytes& au, bool key,
+                         const std::optional<Bytes>& config,
                          Clock::time_point captured) {
-    if (auto s = weak.lock())
-      s->Send(std::move(au), key, std::move(config), captured);
+    if (auto s = weak.lock()) s->Send(au, key, config, captured);
   };
   // HEVC turned out not to work here: H.264 from now on, for this tablet.
   enc->on_failure = [weak] {
@@ -417,14 +417,15 @@ void TabletSession::OnCapturedFrame(const platform::Frame& f) {
 }
 
 /// Encoder thread.
-void TabletSession::Send(Bytes au, bool key, std::optional<Bytes> config,
+void TabletSession::Send(ByteView au, bool key,
+                         const std::optional<Bytes>& config,
                          Clock::time_point captured) {
   auto l = link();
   if (!l->Connected()) return;
   if (!key && waiting_for_key_) return;
   waiting_for_key_ = false;
-  bool stats = c_.Opts().stats;
-  Clock::time_point start = stats ? Clock::now() : Clock::time_point{};
+  bool measure = c_.Opts().stats;
+  Clock::time_point start = measure ? Clock::now() : Clock::time_point{};
   SendCost cost;
   if (config) cost = l->Send(Msg::kConfig, *config);
   uint32_t frame_id = flow_.RegisterFrame(captured);
@@ -432,7 +433,7 @@ void TabletSession::Send(Bytes au, bool key, std::optional<Bytes> config,
   std::array<uint8_t, 5> head{static_cast<uint8_t>(key ? 1 : 0)};
   PutU32(head.data() + 1, frame_id);
   SendCost frame = l->Send(Msg::kFrame, head, au);
-  if (!stats) return;
+  if (!measure) return;
   cost.datagrams += frame.datagrams;
   cost.refused += frame.refused;
   cost.in_system += frame.in_system;
