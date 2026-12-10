@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796901602023,
+  "lastUpdate": 1796902228569,
   "repoUrl": "https://github.com/caigenix/spanly",
   "entries": {
     "Spanly core": [
@@ -2844,6 +2844,168 @@ window.BENCHMARK_DATA = {
             "value": 2584836.821561357,
             "unit": "ns/iter",
             "extra": "iterations: 5\ncpu: 2584591.2862453293 ns\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "blackb1rd.mov@gmail.com",
+            "name": "blackb1rd",
+            "username": "blackb1rd"
+          },
+          "committer": {
+            "email": "blackb1rd.mov@gmail.com",
+            "name": "blackb1rd",
+            "username": "blackb1rd"
+          },
+          "distinct": true,
+          "id": "80db6f2b5fcf4d796ab7705043d71ba9ce750b8b",
+          "message": "Spanly on Linux X11 desktops: mirroring the main monitor\n\nCinnamon, Xfce, MATE, i3 and the like, and GNOME or KDE Plasma on X11,\nhave no desktop portal to share the screen through. There Spanly now\nmirrors the main monitor (the primary one, else the first): GStreamer's\nximagesrc captures it and the XTEST extension sends the device's input\n(src/platform/linux/x11.cpp). X11 has no virtual monitors, so a new\nplatform feature, Extend, is off there: every tablet mirrors, MODE\noffers mirror alone, and the menu leaves out Mode and Position. GDK's\nmonitors-changed restarts a stream when the main monitor changes size\nor place.\n\nThe screen a stream comes from is now a screen::Session (screen.hpp),\nwhich the portal's sessions and X11's main monitor both are; capture,\ninput and the displays reach either one by display id.\n\nThe X11 libraries (libx11, libxtst, libxrandr) are needed to build, so\nCI, CodeQL and the release workflow install them. Controller's start\nmessage shortened by a line to keep controller.cpp within 500 lines.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-10T18:28:14+07:00",
+          "tree_id": "eec91d7b734bb85795789668f7e7037f1656c327",
+          "url": "https://github.com/caigenix/spanly/commit/80db6f2b5fcf4d796ab7705043d71ba9ce750b8b"
+        },
+        "date": 1796902227722,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "EncodeMessage/1920",
+            "value": 62.71899124716782,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 62.71165756599764 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/83000",
+            "value": 1692.2436771028995,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 1691.9542711802828 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/1048576",
+            "value": 37162.44743891987,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 37158.41502357486 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1920",
+            "value": 683.9484750833108,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 683.9080938639179 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/83000",
+            "value": 34817.831724068856,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 34814.247810073764 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1048576",
+            "value": 667367.8913461601,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 667362.3086538482 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1920",
+            "value": 6143.883617946604,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 6142.246420237596 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/83000",
+            "value": 255193.40160350018,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 255160.8979591838 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1048576",
+            "value": 3225112.990783397,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3224784.640552992 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1920",
+            "value": 5837.919208511883,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5837.271625835938 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/83000",
+            "value": 242729.77781629103,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 242706.35320623918 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1048576",
+            "value": 3071315.8815789707,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3071156.9736842215 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1920",
+            "value": 6273.482535529262,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 6273.050807362089 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/83000",
+            "value": 256206.0688897002,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 256191.1282521085 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1048576",
+            "value": 3285685.29439253,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3285464.2710280344 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/83000",
+            "value": 286790.8536885303,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 286766.0991803281 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/1048576",
+            "value": 3675909.6421052925,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3675687.700000009 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/83000",
+            "value": 51855.45464119194,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 51850.9141718065 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/1048576",
+            "value": 656816.8803738406,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 656803.0775700992 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/83000",
+            "value": 55194.7196438415,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 55188.99976361209 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/1048576",
+            "value": 725513.3519091898,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 725443.7791537642 ns\nthreads: 1"
+          },
+          {
+            "name": "BgraToNv12/simd",
+            "value": 2660216.22307689,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2659952.149999994 ns\nthreads: 1"
+          },
+          {
+            "name": "BgraToNv12/plain",
+            "value": 3560259.567839193,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3560280.165829116 ns\nthreads: 1"
           }
         ]
       }
