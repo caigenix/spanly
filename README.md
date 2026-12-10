@@ -298,7 +298,7 @@ cmake --install out/build/windows --config Release
 cmake --workflow linux-fuzz           # libFuzzer on the parsers (fuzz/), 30 s each; macos-fuzz
                                       # needs Homebrew llvm
 cmake --workflow linux-bench          # the benchmarks (bench/), then measure:
-out/build/linux-bench/spanly_benchmarks   # bytes per second for framing, encryption, parsing
+out/build/linux-bench/spanly_benchmarks   # bytes per second for framing, encryption, sending, parsing
                                       # (each commit on main: caigenix.github.io/spanly/benchmarks)
 scripts/install-linux.sh              # after linux-release: install for this user and start
 python3 scripts/make-icons.py         # regenerate the icon from assets/icon-source.jpeg
