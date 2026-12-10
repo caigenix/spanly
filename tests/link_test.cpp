@@ -156,10 +156,13 @@ Bytes Secret(uint8_t fill) {
 std::optional<crypto::Keys> Handshake(const net::Socket& tablet,
                                       const Bytes& key,
                                       const Bytes& id = TabletId()) {
-  Bytes first(crypto::kMagic.begin(), crypto::kMagic.end());
-  first.insert(first.end(), id.begin(), id.end());
   Bytes client_nonce = crypto::Random(crypto::kNonceSize);
-  first.insert(first.end(), client_nonce.begin(), client_nonce.end());
+  // Sized once: growing a 4-byte vector here, GCC 15 at -O3 wrongly warns
+  // that the copy writes past it (-Warray-bounds).
+  Bytes first(crypto::kMagic.size() + id.size() + client_nonce.size());
+  auto out = std::ranges::copy(crypto::kMagic, first.begin()).out;
+  out = std::ranges::copy(id, out).out;
+  std::ranges::copy(client_nonce, out);
   if (!net::SendAll(tablet, first)) return std::nullopt;
   Bytes reply(crypto::kIdSize + crypto::kNonceSize);
   if (!ReceiveExactly(tablet, reply.data(), reply.size())) return std::nullopt;

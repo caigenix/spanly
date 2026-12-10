@@ -5,6 +5,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <string>
 
 #include "core/beacon.hpp"
@@ -172,9 +173,10 @@ TEST(ProtocolTest, BufferKeepsItsMemory) {
   EXPECT_EQ(b.capacity(), capacity);  // it only changes when it allocates
   // Growing past it keeps what is there.
   b.Append(Bytes(1000, 3));
-  ASSERT_EQ(b.size(), 1100U);
-  EXPECT_EQ(b.data()[99], 2);
-  EXPECT_EQ(b.data()[1099], 3);
+  Bytes expected(1100, 3);
+  std::fill_n(expected.begin(), 100, 2);
+  ByteView kept = b;
+  EXPECT_EQ(Bytes(kept.begin(), kept.end()), expected);
 }
 
 }  // namespace

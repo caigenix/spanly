@@ -107,7 +107,7 @@ class TabletSession : public std::enable_shared_from_this<TabletSession> {
   void FollowLink();
   void StartStream();
   void SendSize() const;
-  void Send(Bytes au, bool key, std::optional<Bytes> config,
+  void Send(ByteView au, bool key, const std::optional<Bytes>& config,
             Clock::time_point captured);
   void OnCapturedFrame(const platform::Frame& f);
   std::optional<std::tuple<platform::DisplayId, int, int>> FindDisplay() const;
