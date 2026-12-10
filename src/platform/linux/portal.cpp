@@ -25,8 +25,19 @@ constexpr const char* kPath = "/org/freedesktop/portal/desktop";
 constexpr const char* kRemoteDesktop = "org.freedesktop.portal.RemoteDesktop";
 constexpr const char* kScreenCast = "org.freedesktop.portal.ScreenCast";
 
-std::mutex g_lock;
-std::map<uint32_t, PortalSession*> g_sessions;
+/// The sessions open now, by display id (their PipeWire node). Never
+/// destroyed: the main screen's session (display.cpp) unregisters itself while
+/// exit() runs the static destructors, in an order C++ leaves open, and this
+/// would otherwise be gone by then.
+struct Registry {
+  std::mutex lock;
+  std::map<uint32_t, PortalSession*> sessions;
+};
+
+Registry& Sessions() {
+  static auto& registry = *new Registry;
+  return registry;
+}
 
 /// Waits for the Response signal of one portal request, on a private main
 /// context.
@@ -117,19 +128,22 @@ GVariant* SendRequest(GDBusConnection* bus, const char* iface,
 }  // namespace
 
 PortalSession* SessionFor(uint32_t display_id) {
-  std::scoped_lock l(g_lock);
-  auto it = g_sessions.find(display_id);
-  return it == g_sessions.end() ? nullptr : it->second;
+  Registry& r = Sessions();
+  std::scoped_lock l(r.lock);
+  auto it = r.sessions.find(display_id);
+  return it == r.sessions.end() ? nullptr : it->second;
 }
 
 void RegisterSession(PortalSession* s) {
-  std::scoped_lock l(g_lock);
-  g_sessions[s->Node()] = s;
+  Registry& r = Sessions();
+  std::scoped_lock l(r.lock);
+  r.sessions[s->Node()] = s;
 }
 
 void UnregisterSession(PortalSession* s) {
-  std::scoped_lock l(g_lock);
-  std::erase_if(g_sessions, [s](const auto& e) { return e.second == s; });
+  Registry& r = Sessions();
+  std::scoped_lock l(r.lock);
+  std::erase_if(r.sessions, [s](const auto& e) { return e.second == s; });
 }
 
 std::unique_ptr<PortalSession> PortalSession::Open(bool virtual_monitor) {

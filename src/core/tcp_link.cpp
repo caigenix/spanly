@@ -22,10 +22,14 @@ namespace {
 /// A device with an old or wrong pairing retries every half second: say so once
 /// a minute.
 void LogUnpaired(const std::string& peer) {
-  static std::mutex m;
-  static std::map<std::string, Clock::time_point> last;
-  std::scoped_lock l(m);
-  auto& t = last[peer];
+  // Never destroyed: connections are handled on threads that outlive main.
+  struct Said {
+    std::mutex lock;
+    std::map<std::string, Clock::time_point> last;
+  };
+  static auto& said = *new Said;
+  std::scoped_lock l(said.lock);
+  auto& t = said.last[peer];
   if (t != Clock::time_point{} && Clock::now() - t < 60s) return;
   t = Clock::now();
   Log("Wi-Fi: a device that isn't paired tried to connect ({}); pair it "

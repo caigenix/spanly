@@ -16,27 +16,41 @@
 
 namespace spanly {
 namespace {
-std::mutex g_lock;
-FILE* g_file = nullptr;
-bool g_stderr = true;
+
+/// Never destroyed: threads that outlive main (the links, the UDP receiver)
+/// may log while exit() runs the static destructors, and on macOS locking a
+/// destroyed mutex throws.
+struct Sink {
+  std::mutex lock;
+  FILE* file = nullptr;
+  bool to_stderr = true;
+};
+
+Sink& Out() {
+  static auto& sink = *new Sink;
+  return sink;
+}
+
 }  // namespace
 
 void SetLogFile(const std::string& path) {
-  std::scoped_lock l(g_lock);
-  if (g_file) (void)std::fclose(g_file);
+  Sink& out = Out();
+  std::scoped_lock l(out.lock);
+  if (out.file) (void)std::fclose(out.file);
 #ifdef _WIN32
-  if (fopen_s(&g_file, path.c_str(), "a") != 0) g_file = nullptr;
+  if (fopen_s(&out.file, path.c_str(), "a") != 0) out.file = nullptr;
 #else
   // Only this user may read it (it names devices and networks).
   int fd =
       ::open(path.c_str(), O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0600);
-  g_file = fd >= 0 ? fdopen(fd, "a") : nullptr;
+  out.file = fd >= 0 ? fdopen(fd, "a") : nullptr;
 #endif
 }
 
 void SetLogToStderr(bool on) {
-  std::scoped_lock l(g_lock);
-  g_stderr = on;
+  Sink& out = Out();
+  std::scoped_lock l(out.lock);
+  out.to_stderr = on;
 }
 
 void LogLine(const std::string& message) {
@@ -50,11 +64,13 @@ void LogLine(const std::string& message) {
 #endif
   char stamp[16];
   (void)std::strftime(stamp, sizeof stamp, "%H:%M:%S", &t);
-  std::scoped_lock l(g_lock);
-  if (g_stderr) (void)std::fprintf(stderr, "[%s] %s\n", stamp, message.c_str());
-  if (g_file) {
-    (void)std::fprintf(g_file, "[%s] %s\n", stamp, message.c_str());
-    (void)std::fflush(g_file);
+  Sink& out = Out();
+  std::scoped_lock l(out.lock);
+  if (out.to_stderr)
+    (void)std::fprintf(stderr, "[%s] %s\n", stamp, message.c_str());
+  if (out.file) {
+    (void)std::fprintf(out.file, "[%s] %s\n", stamp, message.c_str());
+    (void)std::fflush(out.file);
   }
 }
 

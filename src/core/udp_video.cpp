@@ -13,7 +13,9 @@
 namespace spanly {
 
 UdpEndpoint& UdpEndpoint::Shared() {
-  static UdpEndpoint endpoint;
+  // Never destroyed: its receiving thread runs until the process ends, also
+  // while exit() runs the static destructors.
+  static auto& endpoint = *new UdpEndpoint;
   return endpoint;
 }
 
