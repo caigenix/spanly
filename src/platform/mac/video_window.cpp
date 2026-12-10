@@ -97,13 +97,9 @@ class MacVideoWindow : public VideoWindow {
 
   void Close() override { Send<void>(window_.get(), "close"); }
 
-  void SetControlAvailable(bool available) override {
+  void SetControlHint(const std::string& hint) override {
     Pool pool;
-    Send<void>(window_.get(), "setSubtitle:",
-               NsString(available ? ""
-                                  : "To control it from here, turn on “Spanly: "
-                                    "control from computer” in the "
-                                    "device's Settings › Accessibility"));
+    Send<void>(window_.get(), "setSubtitle:", NsString(hint));
   }
 
   /// New stream geometry: shape the window like the tablet's screen.

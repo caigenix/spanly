@@ -283,9 +283,9 @@ class VideoWindow {
   virtual void Show() = 0;
   virtual void Close() = 0;
   virtual void SetVideoSize(int width, int height) = 0;
-  /// Whether the tablet can be controlled from here (its accessibility service
-  /// is on).
-  virtual void SetControlAvailable(bool available) = 0;
+  /// Shown with the title while the tablet can't be controlled from here (its
+  /// accessibility service is off); empty once it can.
+  virtual void SetControlHint(const std::string& hint) = 0;
   virtual void Config(const Bytes& annex_b) = 0;     // SPS + PPS
   virtual void ShowFrame(const Bytes& annex_b) = 0;  // one access unit
 };

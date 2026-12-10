@@ -37,9 +37,6 @@ constexpr const wchar_t* kClass = L"SpanlyTablet";
 constexpr UINT kBack = 1, kHome = 2, kRecents = 3;
 // Window pixels one mouse-wheel notch scrolls.
 constexpr double kWheelStep = 40;
-constexpr const char* kControlHint =
-    " — to control it from here, turn on “Spanly: control from computer” in "
-    "the device's Settings › Accessibility";
 
 // Virtual keys that map to Android key codes.
 constexpr std::pair<WPARAM, uint16_t> kKeys[] = {
@@ -98,8 +95,9 @@ class WinVideoWindow : public VideoWindow {
     if (input_.closed) input_.closed();
   }
 
-  void SetControlAvailable(bool available) override {
-    std::wstring t = title_ + (available ? L"" : win::Wide(kControlHint));
+  void SetControlHint(const std::string& hint) override {
+    std::wstring t = title_;
+    if (!hint.empty()) t += L" — " + win::Wide(hint);
     SetWindowTextW(hwnd_, t.c_str());
   }
 

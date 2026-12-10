@@ -112,7 +112,7 @@ with two), else the one chosen last.
 
 | Menu | |
 |---|---|
-| Show *device*'s Screen on Computer | the device's own screen in a window (Esc = Back); controlling it needs **Spanly: control from computer** on in the device's Accessibility settings |
+| Show *device*'s Screen on Computer | the device's own screen in a window (Esc = Back); to control it from here, tap **Agree** when the device asks and turn on **Spanly: remote control** in its Accessibility settings (it asks each time its screen is shown while that's off) |
 | Device | which connected Android device to use (only that device is ever touched) |
 | Mode | extend or mirror, for each connected device (a device can also choose on its own screen); with none connected, the mode new devices start in |
 | Resolution, Position | Automatic, Retina or Standard; where the display sits (a computer showing this one gets its own screen's size) |
