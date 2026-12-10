@@ -161,7 +161,7 @@ bool SetAttached(const std::wstring& device, int w, int h) {
 }
 
 /// The Virtual Display Driver's settings file, from where the driver looks
-/// (HKLM\SOFTWARE\MikeTheTech\VirtualDisplayDriver, VDDPATH).
+/// (`HKLM\SOFTWARE\MikeTheTech\VirtualDisplayDriver`, `VDDPATH`).
 std::wstring VddSettingsFile() {
   wchar_t dir[MAX_PATH];
   DWORD size = sizeof dir;
@@ -249,7 +249,7 @@ struct DpiScaleSet {
   int32_t rel;
 };
 
-/// The display source (adapter, id) of a monitor's device (\\.\DISPLAY3).
+/// The display source (adapter, id) of a monitor's device (`\\.\DISPLAY3`).
 std::optional<std::pair<LUID, UINT32>> SourceOf(const std::wstring& device) {
   UINT32 paths = 0, modes = 0;
   if (GetDisplayConfigBufferSizes(QDC_ONLY_ACTIVE_PATHS, &paths, &modes) !=
@@ -486,7 +486,7 @@ Point CursorLocation() {
   return {static_cast<double>(p.x), static_cast<double>(p.y)};
 }
 
-/// The monitor's device name for capture (\\.\DISPLAY2), or empty.
+/// The monitor's device name for capture (`\\.\DISPLAY2`), or empty.
 std::wstring DisplayDevice(DisplayId id) {
   auto m = FindMonitor(id);
   return m ? m->device : std::wstring();

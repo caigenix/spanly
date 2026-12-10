@@ -61,7 +61,7 @@ bool SyntheticPointerAvailable();
 }  // namespace spanly::platform::win
 
 namespace spanly::platform {
-/// The monitor's device name (\\.\DISPLAY2) for a display id, or empty.
+/// The monitor's device name (`\\.\DISPLAY2`) for a display id, or empty.
 std::wstring DisplayDevice(uint32_t id);
 }  // namespace spanly::platform
 

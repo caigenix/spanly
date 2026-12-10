@@ -212,7 +212,7 @@ bool Replace(const fs::path& from, const fs::path& to) {
   return true;
 }
 
-/// The unpacked archive's spanly (in its one folder, spanly-linux-<arch>), or
+/// The unpacked archive's spanly (in its one folder, `spanly-linux-<arch>`), or
 /// empty. On the update's own thread: a folder that can't be read is logged,
 /// not thrown.
 fs::path FindSpanly(const std::string& dir) {

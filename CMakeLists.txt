@@ -1,5 +1,12 @@
 cmake_minimum_required(VERSION 3.24)
 include(cmake/Version.cmake)
+# Only the API documentation (the docs preset): no compiler, and no libraries from vcpkg.
+option(SPANLY_DOCS_ONLY "Configure only the docs target (Doxygen)" OFF)
+if(SPANLY_DOCS_ONLY)
+  project(spanly VERSION ${SPANLY_VERSION_NUMBER} LANGUAGES NONE)
+  include(cmake/Docs.cmake)
+  return()
+endif()
 # Third-party libraries come from vcpkg (vcpkg.json); the benchmarks need its "benchmarks" feature.
 option(SPANLY_BENCHMARKS "Build the Google Benchmark programs in bench/" OFF)
 if(SPANLY_BENCHMARKS)
@@ -326,3 +333,4 @@ if(SPANLY_BENCHMARKS)
 endif()
 
 include(cmake/Packaging.cmake)
+include(cmake/Docs.cmake) # the docs target, where Doxygen is installed

@@ -17,6 +17,15 @@
     { "name": "sanitize", "hidden": true, "cacheVariables": { "SPANLY_SANITIZE": "address" } },
     { "name": "tsan", "hidden": true, "cacheVariables": { "SPANLY_SANITIZE": "thread" } },
     { "name": "fuzz", "hidden": true, "inherits": "base", "generator": "Ninja",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "SPANLY_FUZZ": "ON" } }
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "SPANLY_FUZZ": "ON" } },
+    { "name": "docs", "displayName": "API documentation only (Doxygen; no compiler or libraries)",
+      "binaryDir": "${sourceDir}/out/build/${presetName}", "cacheVariables": { "SPANLY_DOCS_ONLY": "ON" } }
+  ],
+  "buildPresets": [
+    { "name": "docs", "configurePreset": "docs", "targets": ["docs"] }
+  ],
+  "workflowPresets": [
+    { "name": "docs", "displayName": "API documentation (Doxygen) -> out/build/docs/docs/html/index.html",
+      "steps": [ { "type": "configure", "name": "docs" }, { "type": "build", "name": "docs" } ] }
   ]
 }
