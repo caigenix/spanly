@@ -19,6 +19,7 @@ BEGIN
       VALUE "FileDescription", "Spanly"
       VALUE "FileVersion", "@SPANLY_VERSION@"
       VALUE "InternalName", "spanly"
+      VALUE "LegalCopyright", "Copyright 2026 The Spanly Authors (GPL-3.0-or-later)"
       VALUE "OriginalFilename", "spanly.exe"
       VALUE "ProductName", "Spanly"
       VALUE "ProductVersion", "@SPANLY_VERSION@"
