@@ -1,0 +1,106 @@
+name: Routine auto-merge
+
+# Merges the pull requests of the scheduled Claude tasks (claude.ai/code/routines) that are safe
+# to take without a review, so the owner reads only the ones that need a decision. The task that
+# wrote a change never merges it: this workflow does, by rules a pull request cannot change (it
+# runs from main, on a schedule, never on a pull request's own code, and every pull request that
+# touches .github/ is left for the owner). A merge only lands on main: nothing is released until
+# someone runs the Bump version workflow.
+#
+# Every kind below needs: a branch `claude/…` in this repository, not a draft, no `hold` label,
+# no line starting `Red on purpose:` or `Review first:`, every check on the head finished green
+# (the builds on each system, lint, the sanitizers, CodeQL…), and a head that contains today's
+# main. A pull request behind main is brought up to date first and merged by a later run.
+# - "Dependency updates of …": only vcpkg.json and cmake/vcpkg/ports/, at most 150 lines.
+# - "Performance: …": only src/, tests/, bench/ and docs/, at most 250 lines, and none of
+#   pairing, crypto, the updater, USB, discovery, the secrets store or the audio driver.
+# - "Docs and translations of …": only docs/, po/ and README.md, at most 300 lines besides po/.
+# The security audit's pull requests ("Security: …") are always the owner's to merge.
+#
+# Secret AUTOMERGE_TOKEN: a fine-grained token (resource owner caigenix, this repository only)
+# with contents and pull requests read and write. GITHUB_TOKEN cannot do this: a push it makes
+# starts no workflow, so an updated pull request would get no checks and main no CI run. Without
+# the secret the workflow does nothing. To stop it: label a pull request `hold`, or disable the
+# workflow.
+
+on:
+  schedule:
+    - cron: "23 */3 * * *" # every 3 hours: CI takes a while, and the tasks run at different hours
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Say what would happen, change nothing"
+        type: boolean
+        default: true
+
+concurrency:
+  group: routine-auto-merge
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AUTOMERGE_TOKEN: ${{ secrets.AUTOMERGE_TOKEN }}
+      GH_TOKEN: ${{ secrets.AUTOMERGE_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+      BRANCH_RE: "^claude/"
+      BLOCK_RE: '(^|\n)\s*(Red( on purpose)?|Review first):'
+      REQUIRED_CHECKS: |
+        lint
+        cppcheck
+        file-length
+        build (ubuntu-24.04)
+        build (windows-2022)
+        build (macos-latest)
+        sanitize
+        analyze
+        CodeQL
+    steps:
+      - name: No token, nothing to do
+        if: env.AUTOMERGE_TOKEN == ''
+        run: echo "::notice::the secret AUTOMERGE_TOKEN is not set; no pull request is merged"
+
+      - uses: actions/checkout@v5
+        if: env.AUTOMERGE_TOKEN != ''
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
+      - name: Dependency updates
+        if: env.AUTOMERGE_TOKEN != ''
+        env:
+          KIND: Dependency updates
+          TITLE_RE: "^Dependency updates of "
+          ALLOW_RE: '^(vcpkg\.json$|cmake/vcpkg/ports/)'
+          DENY_RE: '^\.github/'
+          UNCOUNTED_RE: "^$"
+          MAX_LINES: "150"
+        run: bash .github/scripts/routine-merge.sh
+
+      - name: Performance
+        if: ${{ !cancelled() && env.AUTOMERGE_TOKEN != '' }}
+        env:
+          KIND: Performance
+          TITLE_RE: "^Performance: "
+          ALLOW_RE: "^(src/|tests/|bench/|docs/)"
+          DENY_RE: '^src/driver/|^src/core/(crypto|code_pairing|paired|update|usb|usb_io|usbmux|discovery|beacon)\.|^src/app/(updater|controller_pairing)\.|^src/platform/[^/]+/update\.|^src/platform/common/file_store\.'
+          UNCOUNTED_RE: "^$"
+          MAX_LINES: "250"
+        run: bash .github/scripts/routine-merge.sh
+
+      - name: Docs and translations
+        if: ${{ !cancelled() && env.AUTOMERGE_TOKEN != '' }}
+        env:
+          KIND: Docs and translations
+          TITLE_RE: "^Docs and translations of "
+          ALLOW_RE: '^(docs/|po/|README\.md$)'
+          DENY_RE: '^\.github/'
+          UNCOUNTED_RE: "^po/"
+          MAX_LINES: "300"
+        run: bash .github/scripts/routine-merge.sh

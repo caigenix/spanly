@@ -36,3 +36,13 @@ ASAN_OPTIONS=detect_leaks=1 LSAN_OPTIONS=suppressions=tools/lsan.supp out/build/
 
 Leaks are reported when it quits. `tools/lsan.supp` only lists one-time allocations inside
 system libraries.
+
+## Pull requests from scheduled tasks
+
+Scheduled Claude tasks (claude.ai/code/routines) open pull requests from `claude/…` branches:
+dependency updates, one measured performance change, docs and translations, and security
+fixes. `.github/workflows/routine-auto-merge.yml` squash-merges the first three when every check
+above has passed on a head that contains today's `main` and the change stays inside that kind's
+files and size; its header lists the rules. Security fixes, and anything outside the rules, wait
+for a review. A `hold` label keeps any pull request out. Merging releases nothing: a release is
+still the Bump version workflow ([Releasing](releasing.md)).
