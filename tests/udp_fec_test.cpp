@@ -16,8 +16,11 @@
 namespace spanly {
 namespace {
 
+/// The same noise on every run, so a failure can be reproduced.
+std::mt19937 Repeatable(uint32_t seed) { return std::mt19937(seed); }
+
 struct Shard {
-  size_t block, index, m;
+  size_t index, m;
   Bytes bytes;
 };
 
@@ -34,7 +37,7 @@ std::optional<Bytes> Reassemble(const std::vector<Bytes>& datagrams,
     length = U32At(*plain, 5);
     size_t block = (static_cast<size_t>((*plain)[9]) << 8U) | (*plain)[10];
     blocks[block].push_back(
-        {block, (*plain)[11], (*plain)[12],
+        {(*plain)[11], (*plain)[12],
          Bytes(plain->begin() + UdpPacketizer::kFecHeader, plain->end())});
   }
   fec::Layout layout(length, kUdpChunk);
@@ -50,8 +53,9 @@ std::optional<Bytes> Reassemble(const std::vector<Bytes>& datagrams,
       std::ranges::copy(s.bytes, shards[s.index].begin());
       present[s.index] = true;
     }
-    std::vector<uint8_t*> ptrs;
-    for (auto& s : shards) ptrs.push_back(s.data());
+    std::vector<uint8_t*> ptrs(shards.size());
+    std::ranges::transform(shards, ptrs.begin(),
+                           [](auto& s) { return s.data(); });
     if (!fec::Recover(ptrs, std::span<const bool>(present.get(), k + m), k,
                       plen)) {
       return std::nullopt;
@@ -72,8 +76,8 @@ TEST(UdpFecTest, DeviceRebuildsLostDatagramsFromParity) {
   p.SetFec(true);
   // 151 data shards: three blocks (51, 50, 50) of 8 parity shards each.
   Bytes payload((150 * kUdpChunk) + 300);
-  std::mt19937 rng(3);
-  for (auto& b : payload) b = static_cast<uint8_t>(rng());
+  std::mt19937 rng = Repeatable(3);
+  std::ranges::generate(payload, [&] { return static_cast<uint8_t>(rng()); });
   const size_t split = 5;
   p.Start(static_cast<uint8_t>(Msg::kFrame), 9, ByteView(payload).first(split),
           ByteView(payload).subspan(split));

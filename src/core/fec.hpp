@@ -86,7 +86,7 @@ class FecOverhead {
 
  private:
   double overhead_ = kBaseOverhead;
-  Clock::time_point since_{};
+  Clock::time_point since_;
 };
 
 }  // namespace spanly::fec

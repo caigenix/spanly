@@ -126,7 +126,7 @@ ByteView UdpPacketizer::NextFec() {
     m_ = fec::ParityCount(k_, overhead_);
     parity_length_ = layout_.ParityLength(block_);
     for (size_t j = 0; j < m_; ++j) {
-      std::fill_n(parity_[j].data(), parity_length_, uint8_t{0});
+      std::fill_n((*parity_)[j].data(), parity_length_, uint8_t{0});
     }
   }
   uint8_t* plain = datagram_.data() + 8;
@@ -144,12 +144,12 @@ ByteView UdpPacketizer::NextFec() {
     len = layout_.ShardLength(g);
     CopyJoined(head_, body_, g * kUdpChunk, len, shard);
     for (size_t j = 0; j < m_; ++j) {
-      fec::MulAdd(parity_[j].data(), shard, len,
+      fec::MulAdd((*parity_)[j].data(), shard, len,
                   fec::Coefficient(k_, j, index_));
     }
   } else {
     len = parity_length_;
-    std::copy_n(parity_[index_ - k_].data(), len, shard);
+    std::copy_n((*parity_)[index_ - k_].data(), len, shard);
   }
   if (++index_ == k_ + m_) {
     index_ = 0;

@@ -13,7 +13,17 @@
 namespace spanly::fec {
 namespace {
 
+/// The same noise on every run, so a failure can be reproduced.
+std::mt19937 Repeatable(uint32_t seed) { return std::mt19937(seed); }
+
 using Shards = std::vector<std::vector<uint8_t>>;
+
+std::vector<uint8_t*> Pointers(Shards& shards) {
+  std::vector<uint8_t*> ptrs(shards.size());
+  std::ranges::transform(shards, ptrs.begin(),
+                         [](auto& s) { return s.data(); });
+  return ptrs;
+}
 
 /// A block's k data shards then m parity shards, `length` bytes each.
 Shards Encode(const Shards& data, size_t m, size_t length) {
@@ -52,12 +62,12 @@ TEST(FecTest, MatchesTheAppsParity) {
 }
 
 TEST(FecTest, RebuildsAnyLostShardsUpToTheParity) {
-  std::mt19937 rng(7);
+  std::mt19937 rng = Repeatable(7);
   for (size_t k : {1, 2, 5, 17, 64}) {
     for (size_t m : {1, 3, 10}) {
       Shards data(k, std::vector<uint8_t>(33));
       for (auto& d : data) {
-        for (auto& b : d) b = static_cast<uint8_t>(rng());
+        std::ranges::generate(d, [&] { return static_cast<uint8_t>(rng()); });
       }
       data.back().resize(20);  // a short last shard, padded with zeros
       for (int round = 0; round < 20; ++round) {
@@ -71,10 +81,10 @@ TEST(FecTest, RebuildsAnyLostShardsUpToTheParity) {
           present[order[x]] = 0;
           std::ranges::fill(got[order[x]], uint8_t{0xEE});
         }
-        std::vector<uint8_t*> ptrs;
-        for (auto& g : got) ptrs.push_back(g.data());
+        std::vector<uint8_t*> ptrs = Pointers(got);
         std::unique_ptr<bool[]> flags(new bool[k + m]);
-        for (size_t x = 0; x < k + m; ++x) flags[x] = present[x] != 0;
+        std::ranges::transform(present, flags.get(),
+                               [](char c) { return c != 0; });
         bool ok =
             Recover(ptrs, std::span<const bool>(flags.get(), k + m), k, 33);
         ASSERT_TRUE(ok) << "k=" << k << " m=" << m << " lost " << lose;
@@ -91,8 +101,7 @@ TEST(FecTest, RebuildsAnyLostShardsUpToTheParity) {
 TEST(FecTest, GivesUpWhenTooMuchIsLost) {
   Shards data(4, std::vector<uint8_t>(8, 1));
   Shards got = Encode(data, 2, 8);
-  std::vector<uint8_t*> ptrs;
-  for (auto& g : got) ptrs.push_back(g.data());
+  std::vector<uint8_t*> ptrs = Pointers(got);
   bool present[6] = {false, false, false, true, true, true};
   EXPECT_FALSE(Recover(ptrs, present, 4, 8));
 }

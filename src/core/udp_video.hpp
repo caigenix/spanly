@@ -20,6 +20,7 @@
 #include <atomic>
 #include <functional>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <thread>
@@ -82,6 +83,7 @@ class UdpPacketizer {
   void SetFec(bool on, double overhead = fec::kBaseOverhead) {
     fec_ = on;
     overhead_ = overhead;
+    if (on && !parity_) parity_ = std::make_unique<Parity>();
   }
   bool Fec() const { return fec_; }
   /// Starts on a message whose payload is `head` followed by `body` (both kept
@@ -107,8 +109,10 @@ class UdpPacketizer {
   double overhead_ = fec::kBaseOverhead;
   fec::Layout layout_{0, kUdpChunk};
   size_t block_ = 0, k_ = 0, m_ = 0, parity_length_ = 0;
-  /// The current block's parity, made as its data goes out.
-  std::array<std::array<uint8_t, kUdpChunk>, fec::kMaxParity> parity_{};
+  /// The current block's parity, made as its data goes out (on the heap: too
+  /// big for a stack).
+  using Parity = std::array<std::array<uint8_t, kUdpChunk>, fec::kMaxParity>;
+  std::unique_ptr<Parity> parity_;
 };
 
 }  // namespace spanly
