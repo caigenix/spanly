@@ -56,7 +56,7 @@ message instead of a zero-length packet.
 | 8 | SHARE_START | 0 | please show your screen on the computer (the user must agree on the tablet) |
 | 9 | SHARE_STOP | 0 | stop showing your screen |
 | 29 | UDP_OFFER | 18 | Wi-Fi only: token (16 bytes) + UDP port u16; register there to get the video as datagrams |
-| 30 | UDP_READY | 0 | from now on FRAME, CONFIG and AUDIO come over UDP |
+| 30 | UDP_READY | 0 | from now on FRAME, CONFIG and AUDIO come over UDP (again, after UDP_LOST) |
 | 32 | STREAM_STOP | 0 | the user stopped sharing on the computer: drop the picture and show a "stopped" screen until the next SIZE |
 | 33 | IDENTITY | 17–216 | the computer's ID (16 bytes) + its name (UTF-8, as in PAIR); sent right after HELLO, before PAIR, only when HELLO has capability bit 2 (older apps would take it for a damaged stream) |
 | 37 | DENIED | 0 | the host's user didn't allow this tablet (USB, Android hosts): the host closes the link and leaves the device alone until it is unplugged |
@@ -86,6 +86,7 @@ message instead of a zero-length packet.
 | 24 | SHARE_AUDIO | 4–65536 | the tablet's own sound while shared: 48 kHz 16-bit little-endian interleaved stereo PCM |
 | 25 | MIC_AUDIO | 2–65536 | the tablet's microphone: 48 kHz 16-bit little-endian mono PCM |
 | 31 | KEYFRAME_REQUEST | 0 | a video frame sent over UDP was lost (and couldn't be rebuilt): send a keyframe |
+| 43 | UDP_LOST | 0 | nothing has come over UDP for 1.5 s: send the video and sound over TCP until the tablet hears the host's pings again |
 | 28 | STANDBY | 16 | tablet ID: this Wi-Fi connection is kept idle while the tablet is on USB (see below) |
 | 23 | SHARE_STATUS | 2 | state u8 (0 stopped, 1 sharing, 2 declined), control u8 (1 = the tablet's control service is on) |
 | 35 | SET_MODE | 1 | mode u8 (0 = extend, 1 = mirror): the tablet's own choice; the host answers with MODE |
@@ -264,10 +265,19 @@ screen-capture consent, and only on Agree opens Accessibility settings (Google P
 
 TCP holds back everything behind a lost packet, which shows as stutter on a busy Wi-Fi. When the
 tablet sets capability bit 1 on a Wi-Fi link, the host sends **UDP_OFFER** with a random token and
-its UDP port (27185). The tablet sends `"SPU1"` + token from its own UDP socket, every 250 ms until
-**UDP_READY** and every 2 s after that; the host sends the video and sound to where those came
-from. Only FRAME, CONFIG and AUDIO move to UDP; everything else stays on the encrypted TCP
-connection.
+its UDP port (27185). The tablet sends `"SPU1"` + token from its own UDP socket every 250 ms, and
+the host answers each one with a **ping**: `seq u64 BE` + the tag of an empty AES-256-GCM message
+(the key and nonce below). Once a ping gets through, the tablet sends `"SPU1"` + token + `01` at
+once and every 500 ms after: UDP works both ways, so the host sends **UDP_READY** and from then on
+the video and sound go to where those came from. Only FRAME, CONFIG and AUDIO move to UDP;
+everything else stays on the encrypted TCP connection.
+
+UDP comes first: the host holds the video and sound for up to 0.5 s after UDP_OFFER (on a working
+Wi-Fi, UDP is ready in a few round trips) and only then sends them over TCP. When nothing at all,
+pings included, has come over UDP for 1.5 s, the tablet sends **UDP_LOST** over TCP and goes back
+to registering every 250 ms; the host sends the video and sound over TCP again, and over UDP once
+the tablet hears its pings (another UDP_READY). After each switch, and after a picture dropped
+while waiting, the host sends no picture until a keyframe, which it makes at once.
 
 Each datagram (at most ~1200 bytes) is `seq u64 BE` + AES-256-GCM(`type u8, id u32, length u32,
 block u16, index u8, parity u8, shard`), nonce = seq, with the key HKDF-SHA256(secret, client

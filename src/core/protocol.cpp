@@ -111,6 +111,7 @@ bool Plausible(uint8_t type, size_t length) {
     case Msg::kStandby:
       return length == 16;
     case Msg::kKeyframeRequest:
+    case Msg::kUdpLost:
       return length == 0;
     case Msg::kSetMode:
       return length == 1;

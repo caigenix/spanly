@@ -9,6 +9,11 @@
 // thread turns bytes into messages; a writer thread sends queued ones, so
 // callers never block on the network. Heartbeats both ways every 0.5 s: 4 s of
 // silence from the tablet means it is gone.
+//
+// Video and sound go over UDP when the tablet can take them: held for up to
+// 0.5 s at the start while the tablet registers, over TCP if UDP doesn't get
+// through both ways, and back on TCP whenever the tablet says UDP went quiet
+// (UDP_LOST) until it hears our pings again. A keyframe follows each switch.
 
 #include <atomic>
 #include <memory>
@@ -63,6 +68,12 @@ class TcpLink : public Link {
   void WriteLoop();
   bool Handshake(Bytes& raw);
   void OfferUdp();
+  /// The tablet registered over UDP (receive thread).
+  void Registered(const net::Address& from, bool heard);
+  /// True while video and sound wait for UDP at the start (then dropped).
+  bool HoldingForUdp();
+  /// The path changed: no picture until a keyframe, which is asked for.
+  void NeedKeyframe();
   /// None if the tablet isn't on UDP (send over TCP instead).
   std::optional<SendCost> SendUdp(Msg type, ByteView head, ByteView body);
   std::optional<SendCost> SendAudioUdp(ByteView packet);
@@ -105,6 +116,10 @@ class TcpLink : public Link {
   std::mutex audio_m_;
   std::unique_ptr<UdpPacketizer> audio_packetizer_;
   uint32_t audio_id_ = 0;
+  // Steady-clock time until which video and sound wait for UDP; 0: no wait.
+  std::atomic<Clock::rep> hold_until_{0};
+  // A frame was dropped or the path changed: frames wait for a keyframe.
+  std::atomic<bool> need_key_{false};
 };
 
 }  // namespace spanly

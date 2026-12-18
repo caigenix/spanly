@@ -41,7 +41,7 @@ enum class Msg : uint8_t {
   kMicStop = 27,
   // Token (16) + UDP port u16: send your video registration there.
   kUdpOffer = 29,
-  kUdpReady = 30,  // video now comes over UDP
+  kUdpReady = 30,  // video and sound now come over UDP
   kStreamStop =
       32,  // sharing stopped (paused): drop the picture until the next SIZE
   // This computer's ID (16) + name; only to tablets whose HELLO has caps bit 2.
@@ -84,6 +84,9 @@ enum class Msg : uint8_t {
   // Every finger as it is (MODE flag bit 1): count u8, then per finger id u8,
   // action u8 (0 down, 1 move, 2 up, 3 cancel), x f32, y f32.
   kTouches = 42,
+  // Wi-Fi: nothing has come over UDP for 1.5 s; send the video and sound over
+  // TCP until the tablet hears the host's UDP pings again.
+  kUdpLost = 43,
 };
 
 constexpr uint8_t kMarker = 0x5A;

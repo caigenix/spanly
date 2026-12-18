@@ -290,7 +290,8 @@ include(GoogleTest)
 add_executable(spanly_tests tests/protocol_test.cpp tests/crypto_test.cpp tests/flow_test.cpp tests/link_test.cpp
   tests/pairing_test.cpp tests/nv12_test.cpp tests/viewer_test.cpp tests/input_test.cpp
   tests/usbmux_test.cpp tests/update_test.cpp tests/fec_test.cpp
-  tests/udp_fec_test.cpp tests/audio_test.cpp)
+  tests/udp_fec_test.cpp tests/audio_test.cpp
+  tests/udp_link_test.cpp)
 target_link_libraries(spanly_tests PRIVATE spanly_core spanly_i18n GTest::gtest_main)
 if(MSVC AND SPANLY_MSVC_ANALYZE)
   # GoogleTest's EXPECT_EQ with a constant on each side reads as C6326 to the analyzer.

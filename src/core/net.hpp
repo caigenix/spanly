@@ -98,6 +98,8 @@ struct Address {
 
 /// A UDP socket on all interfaces, IPv4 and IPv6.
 Socket BindUdp(uint16_t port);
+/// [::1]:port, for a socket from BindUdp.
+Address LoopbackAddress(uint16_t port);
 /// Wait up to `timeout_ms` for a datagram; its size (0 on timeout) and sender.
 int64_t ReceiveFrom(const Socket& s, uint8_t* buf, size_t size, Address& from,
                     int timeout_ms);

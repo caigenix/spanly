@@ -35,8 +35,7 @@ std::optional<UdpEndpoint::Token> UdpEndpoint::ParseToken(ByteView bytes) {
   return t;
 }
 
-void UdpEndpoint::Expect(const Bytes& token,
-                         std::function<void(const net::Address&)> attached) {
+void UdpEndpoint::Expect(const Bytes& token, Attached attached) {
   auto t = UdpEndpoint::ParseToken(token);
   if (!t) return;
   std::scoped_lock l(m_);
@@ -50,27 +49,28 @@ void UdpEndpoint::Forget(const Bytes& token) {
   expected_.erase(*t);
 }
 
-/// Registrations only: "SPU1" + token. Tablets repeat them until UDP_READY,
-/// then as keepalives.
+/// Registrations only: "SPU1" + token (+ 1: the tablet hears our pings).
+/// Tablets keep sending them, as keepalives too.
 void UdpEndpoint::ReceiveLoop() {
+  constexpr int64_t kSize = 4 + static_cast<int64_t>(kUdpTokenSize);
   uint8_t buf[64];
   while (true) {
     net::Address from;
     int64_t n = net::ReceiveFrom(socket_, buf, sizeof buf, from, 1000);
-    if (n != 4 + static_cast<int64_t>(kUdpTokenSize) ||
-        std::memcmp(buf, "SPU1", 4) != 0) {
+    if ((n != kSize && n != kSize + 1) || std::memcmp(buf, "SPU1", 4) != 0) {
       continue;
     }
+    bool heard = n == kSize + 1 && buf[kSize] == 1;
     auto t = ParseToken(ByteView(buf + 4, kUdpTokenSize));
     if (!t) continue;
-    std::function<void(const net::Address&)> attached;
+    Attached attached;
     {
       std::scoped_lock l(m_);
       auto it = expected_.find(*t);
       if (it == expected_.end()) continue;
       attached = it->second;
     }
-    attached(from);
+    attached(from, heard);
   }
 }
 
@@ -121,13 +121,24 @@ ByteView UdpPacketizer::Next() {
     index_ = 0;
     ++block_;
   }
-  uint64_t seq = seq_++;
-  uint8_t* d = datagram_.data();
-  for (unsigned b = 0; b < 8; ++b) {
-    d[b] = static_cast<uint8_t>(seq >> (56U - 8U * b));
-  }
+  uint64_t seq = WriteSeq();
   aead_.Seal(plain, kHeader + len, plain, seq);
-  return {d, 8 + kHeader + len + crypto::kTagSize};
+  return {datagram_.data(), 8 + kHeader + len + crypto::kTagSize};
+}
+
+ByteView UdpPacketizer::Ping() {
+  uint64_t seq = WriteSeq();
+  uint8_t* sealed = datagram_.data() + 8;
+  aead_.Seal(sealed, 0, sealed, seq);
+  return {datagram_.data(), 8 + crypto::kTagSize};
+}
+
+uint64_t UdpPacketizer::WriteSeq() {
+  uint64_t seq = seq_++;
+  for (unsigned b = 0; b < 8; ++b) {
+    datagram_[b] = static_cast<uint8_t>(seq >> (56U - 8U * b));
+  }
+  return seq;
 }
 
 }  // namespace spanly

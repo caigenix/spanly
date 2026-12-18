@@ -10,7 +10,9 @@
 // keyframe) instead of stalling everything behind it, as TCP would.
 //
 // Registration (tablet -> host, port 27185): "SPU1" + the 16-byte token from
-// UDP_OFFER. Video (host -> tablet): seq u64 BE + AES-256-GCM(type u8, id u32,
+// UDP_OFFER, + a byte 1 once the tablet hears the host's pings (each
+// registration gets one: seq u64 BE + the tag of an empty AES-256-GCM message).
+// Video (host -> tablet): seq u64 BE + AES-256-GCM(type u8, id u32,
 // length u32, block u16, index u8, parity count u8, shard), nonce = seq, key =
 // HKDF(secret, nonces, "spanly udp s2c"), with parity shards after each
 // block's data so the tablet rebuilds lost datagrams (core/fec.hpp).
@@ -42,10 +44,11 @@ class UdpEndpoint {
   bool Available() const { return enabled_ && socket_.Valid(); }
   /// Off: Wi-Fi video stays on TCP (--no-udp).
   void SetEnabled(bool on) { enabled_ = on; }
-  /// Wait for a tablet presenting `token`; `attached` runs (on the receive
-  /// thread) when it does.
-  void Expect(const Bytes& token,
-              std::function<void(const net::Address&)> attached);
+  /// Runs on the receive thread for each registration: where it came from,
+  /// and whether the tablet hears the host's pings.
+  using Attached = std::function<void(const net::Address&, bool heard)>;
+  /// Wait for a tablet presenting `token`.
+  void Expect(const Bytes& token, Attached attached);
   void Forget(const Bytes& token);
   bool Send(const net::Address& to, ByteView datagram) const {
     return net::SendTo(socket_, to, datagram);
@@ -60,7 +63,7 @@ class UdpEndpoint {
   std::mutex m_;
   using Token = std::array<uint8_t, kUdpTokenSize>;
   static std::optional<Token> ParseToken(ByteView bytes);
-  std::map<Token, std::function<void(const net::Address&)>> expected_;
+  std::map<Token, Attached> expected_;
   std::thread thread_;
 };
 
@@ -86,8 +89,14 @@ class UdpPacketizer {
   void Start(uint8_t type, uint32_t id, ByteView head, ByteView body = {});
   /// Its next datagram, valid until the next call; empty after the last.
   ByteView Next();
+  /// A ping: a datagram with nothing in it, valid until the next call. Not
+  /// between Start() and the end of its message.
+  ByteView Ping();
 
  private:
+  /// Takes the next sequence number and writes it in front of the datagram.
+  uint64_t WriteSeq();
+
   crypto::Aead aead_;
   uint64_t seq_;
   uint8_t type_ = 0;

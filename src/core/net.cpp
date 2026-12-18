@@ -350,6 +350,17 @@ Socket BindUdp(uint16_t port) {
   return s;
 }
 
+Address LoopbackAddress(uint16_t port) {
+  sockaddr_in6 a{};
+  a.sin6_family = AF_INET6;
+  a.sin6_port = htons(port);
+  a.sin6_addr = in6addr_loopback;
+  Address out;
+  std::memcpy(out.raw.data(), &a, sizeof a);
+  out.length = sizeof a;
+  return out;
+}
+
 int64_t ReceiveFrom(const Socket& s, uint8_t* buf, size_t size, Address& from,
                     int timeout_ms) {
   if (PollOne(s.handle(), timeout_ms) <= 0) return 0;
