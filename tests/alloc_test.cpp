@@ -1,4 +1,4 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // What the host does for every frame allocates nothing once it has warmed up:
@@ -78,10 +78,11 @@ TEST(NoAllocationTest, CountsAllocations) {
   EXPECT_EQ(AllocationsIn([] { ::operator delete(::operator new(1)); }), 1U);
 }
 
-/// Video over UDP: every datagram is built in the packetizer's own memory,
-/// from the very first frame.
+/// Video over UDP: every datagram, parity included, is built in the
+/// packetizer's own memory, from the very first frame.
 TEST(NoAllocationTest, VideoOverUdp) {
   UdpPacketizer packetizer(TestKey());
+  packetizer.SetOverhead(fec::kMaxOverhead);
   const Bytes picture(300'000, 7);
   const std::array<uint8_t, 5> head{1};
   size_t datagrams = 0;
@@ -96,7 +97,9 @@ TEST(NoAllocationTest, VideoOverUdp) {
               }
             }),
             0U);
-  EXPECT_EQ(datagrams, 10 * ((5 + picture.size() + kUdpChunk - 1) / kUdpChunk));
+  // 261 data shards in five blocks (53, 52, 52, 52, 52), each with half as
+  // many parity shards, rounded up.
+  EXPECT_EQ(datagrams, 10U * (261 + 27 + (4 * 26)));
 }
 
 /// Over TCP (Wi-Fi) and USB: frames and audio queued for the link's writer,

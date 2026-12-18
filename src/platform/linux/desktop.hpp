@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_PLATFORM_LINUX_DESKTOP_HPP_
-#define SRC_PLATFORM_LINUX_DESKTOP_HPP_
+#ifndef PLATFORM_LINUX_DESKTOP_HPP_
+#define PLATFORM_LINUX_DESKTOP_HPP_
 // Shared by the Linux backend: whether GTK could open the display, finding
 // helper programs and GStreamer elements, and the session bus.
 
@@ -26,4 +26,4 @@ GDBusConnection* SessionBus();
 
 }  // namespace spanly::platform::desktop
 
-#endif  // SRC_PLATFORM_LINUX_DESKTOP_HPP_
+#endif  // PLATFORM_LINUX_DESKTOP_HPP_

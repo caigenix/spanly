@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_PAIRED_HPP_
-#define SRC_CORE_PAIRED_HPP_
+#ifndef CORE_PAIRED_HPP_
+#define CORE_PAIRED_HPP_
 // The devices this computer trusts, as Bluetooth keeps its paired devices: each
 // with its own Wi-Fi secret, so one can be forgotten without the others, and
 // none can pass for this computer to another. A device is paired once the user
@@ -65,4 +65,4 @@ class PairedDevices {
 
 }  // namespace spanly
 
-#endif  // SRC_CORE_PAIRED_HPP_
+#endif  // CORE_PAIRED_HPP_

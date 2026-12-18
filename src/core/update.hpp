@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_UPDATE_HPP_
-#define SRC_CORE_UPDATE_HPP_
+#ifndef CORE_UPDATE_HPP_
+#define CORE_UPDATE_HPP_
 // New versions of Spanly (docs/usage.md, "Updates"). Each release has an update
 // file, spanly-update.txt, made and signed by the release workflow
 // (scripts/make-update-file.sh) with a P-256 key whose public half is built
@@ -81,4 +81,4 @@ bool Matches(ByteView data, const Download& d);
 
 }  // namespace spanly::update
 
-#endif  // SRC_CORE_UPDATE_HPP_
+#endif  // CORE_UPDATE_HPP_

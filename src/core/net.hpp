@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_NET_HPP_
-#define SRC_CORE_NET_HPP_
+#ifndef CORE_NET_HPP_
+#define CORE_NET_HPP_
 // Just enough portable sockets (BSD sockets / Winsock) for the links: blocking
 // TCP with threads, and the UDP beacon.
 
@@ -98,6 +98,8 @@ struct Address {
 
 /// A UDP socket on all interfaces, IPv4 and IPv6.
 Socket BindUdp(uint16_t port);
+/// [::1]:port, for a socket from BindUdp.
+Address LoopbackAddress(uint16_t port);
 /// Wait up to `timeout_ms` for a datagram; its size (0 on timeout) and sender.
 int64_t ReceiveFrom(const Socket& s, uint8_t* buf, size_t size, Address& from,
                     int timeout_ms);
@@ -110,4 +112,4 @@ void SendAllNodes(const Socket& s, unsigned index, uint16_t port,
 
 }  // namespace spanly::net
 
-#endif  // SRC_CORE_NET_HPP_
+#endif  // CORE_NET_HPP_

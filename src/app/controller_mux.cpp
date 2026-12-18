@@ -1,4 +1,4 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // iPads and iPhones on the cable (core/usbmux.hpp): the computer says who it is

@@ -1,4 +1,4 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Updates on Windows (app/updater.hpp): downloads through WinHTTP (the

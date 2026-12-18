@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_TCP_CLIENT_HPP_
-#define SRC_CORE_TCP_CLIENT_HPP_
+#ifndef CORE_TCP_CLIENT_HPP_
+#define CORE_TCP_CLIENT_HPP_
 // The viewer's side of the Wi-Fi link (PROTOCOL.md, "Wi-Fi" and "Connecting
 // by address"), for a computer showing another computer's screen. It says who
 // it is ("SPW3", its ID and a nonce), learns from the answer which of its
@@ -105,4 +105,4 @@ class ViewerLink : public std::enable_shared_from_this<ViewerLink> {
 
 }  // namespace spanly
 
-#endif  // SRC_CORE_TCP_CLIENT_HPP_
+#endif  // CORE_TCP_CLIENT_HPP_

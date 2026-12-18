@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_APP_UPDATER_HPP_
-#define SRC_APP_UPDATER_HPP_
+#ifndef APP_UPDATER_HPP_
+#define APP_UPDATER_HPP_
 // New versions of Spanly (core/update.hpp). Once a day, unless that is turned
 // off in the menu, Spanly reads the latest release's update file. A newer
 // version is offered in a message, but only while no device is connected, so
@@ -79,4 +79,4 @@ class Updater {
 
 }  // namespace spanly
 
-#endif  // SRC_APP_UPDATER_HPP_
+#endif  // APP_UPDATER_HPP_

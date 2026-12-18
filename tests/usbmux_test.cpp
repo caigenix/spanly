@@ -1,4 +1,4 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // usbmuxd's messages (core/usbmux.hpp): the header and the plists, as Apple's

@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_APP_SETTINGS_HPP_
-#define SRC_APP_SETTINGS_HPP_
+#ifndef APP_SETTINGS_HPP_
+#define APP_SETTINGS_HPP_
 // Settings chosen in the menu, persisted in the platform store. Command-line
 // options (Options) override them for one run without being saved.
 
@@ -109,4 +109,4 @@ class Settings {
 
 }  // namespace spanly
 
-#endif  // SRC_APP_SETTINGS_HPP_
+#endif  // APP_SETTINGS_HPP_

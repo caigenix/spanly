@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_ENV_HPP_
-#define SRC_CORE_ENV_HPP_
+#ifndef CORE_ENV_HPP_
+#define CORE_ENV_HPP_
 // Environment variables. Spanly never changes its own environment, so reading
 // it from any thread is safe (getenv is only unsafe next to setenv/putenv).
 
@@ -35,4 +35,4 @@ inline std::optional<std::string> Env(const char* name) {
 
 }  // namespace spanly
 
-#endif  // SRC_CORE_ENV_HPP_
+#endif  // CORE_ENV_HPP_

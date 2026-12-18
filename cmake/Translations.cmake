@@ -1,4 +1,4 @@
-# Copyright 2026 The Spanly Authors
+# Copyright 2026 Prachya Saechua (Caigenix)
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Spanly's menu and messages in other languages (po/*.po, gettext), kept with
@@ -66,7 +66,7 @@ set(spanly_plural_ru "nplurals=3${semicolon} plural=(n%10==1 && n%100!=11 ? 0 : 
 set(spanly_plural_zh-Hans "nplurals=1${semicolon} plural=0${semicolon}")
 set(spanly_plural_zh-Hant "nplurals=1${semicolon} plural=0${semicolon}")
 
-set(spanly_copyright "${item}Copyright 2026 The Spanly Authors"
+set(spanly_copyright "${item}Copyright 2026 Prachya Saechua (Caigenix)"
                      "${item}SPDX-License-Identifier: GPL-3.0-or-later")
 set(spanly_header_fields "Project-Id-Version: Spanly" "MIME-Version: 1.0"
                          "Content-Type: text/plain${semicolon} charset=UTF-8"

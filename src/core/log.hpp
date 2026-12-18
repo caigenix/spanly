@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_LOG_HPP_
-#define SRC_CORE_LOG_HPP_
+#ifndef CORE_LOG_HPP_
+#define CORE_LOG_HPP_
 #include <format>
 #include <string>
 #include <utility>
@@ -26,4 +26,4 @@ void SetLogToStderr(bool on);
 
 }  // namespace spanly
 
-#endif  // SRC_CORE_LOG_HPP_
+#endif  // CORE_LOG_HPP_

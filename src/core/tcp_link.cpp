@@ -1,4 +1,4 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "core/tcp_link.hpp"
@@ -73,11 +73,42 @@ SendCost TcpLink::Transmit(Msg type, ByteView head, ByteView body) {
     std::scoped_lock l(m_);
     if (!established_ || closed_) return {};
   }
-  if (type == Msg::kFrame || type == Msg::kConfig) {
+  bool video = type == Msg::kFrame || type == Msg::kConfig;
+  bool sound = type == Msg::kAudio && body.empty();
+  if ((video || sound) && HoldingForUdp()) {
+    if (type == Msg::kFrame) need_key_ = true;
+    return {};
+  }
+  if (type == Msg::kFrame && need_key_.load()) {
+    // Flags byte, bit 0: a keyframe. Until one, the tablet couldn't show it.
+    if (head.empty() || (head[0] & 1U) == 0) {
+      NeedKeyframe();
+      return {};
+    }
+    need_key_ = false;
+  }
+  if (video) {
     if (auto cost = SendUdp(type, head, body)) return *cost;
+  } else if (sound) {
+    if (auto cost = SendAudioUdp(head)) return *cost;
   }
   queue_.Push(type, head, body);
   return {};
+}
+
+bool TcpLink::HoldingForUdp() {
+  Clock::rep until = hold_until_.load();
+  if (until == 0) return false;
+  if (Clock::now().time_since_epoch().count() < until) return true;
+  if (!hold_until_.compare_exchange_strong(until, 0)) return false;
+  Log("UDP isn't getting through: Wi-Fi video and sound over TCP");
+  if (need_key_.load()) NeedKeyframe();
+  return false;
+}
+
+void TcpLink::NeedKeyframe() {
+  need_key_ = true;
+  if (on_keyframe_request) on_keyframe_request();
 }
 
 void TcpLink::OfferUdp() {
@@ -88,25 +119,45 @@ void TcpLink::OfferUdp() {
     std::scoped_lock l(udp_m_);
     packetizer_ = std::make_unique<UdpPacketizer>(udp_key_);
   }
+  {
+    std::scoped_lock l(audio_m_);
+    audio_packetizer_ =
+        std::make_unique<UdpPacketizer>(udp_key_, uint64_t{1} << 63U);
+  }
+  hold_until_ = (Clock::now() + 500ms).time_since_epoch().count();
   std::weak_ptr<TcpLink> weak =
       std::static_pointer_cast<TcpLink>(shared_from_this());
-  endpoint.Expect(udp_token_, [weak](const net::Address& from) {
-    auto self = weak.lock();
-    if (!self) return;
-    bool first = false;
-    {
-      std::scoped_lock l(self->m_);
-      first = !self->udp_peer_;
-      self->udp_peer_ = from;  // also follows the tablet if its address changes
-    }
-    if (!first) return;
-    self->queue_.Push(Msg::kUdpReady);
-    Log("Wi-Fi video over UDP");
+  endpoint.Expect(udp_token_, [weak](const net::Address& from, bool heard) {
+    if (auto self = weak.lock()) self->Registered(from, heard);
   });
   Bytes offer = udp_token_;
   offer.push_back(static_cast<uint8_t>(kUdpVideoPort >> 8U));
   offer.push_back(static_cast<uint8_t>(kUdpVideoPort & 0xFFU));
   queue_.Push(Msg::kUdpOffer, offer);
+}
+
+/// Every registration gets a ping, so the tablet knows UDP reaches it; once it
+/// does, both ways work and the video and sound move over.
+void TcpLink::Registered(const net::Address& from, bool heard) {
+  {
+    std::scoped_lock l(audio_m_);
+    if (audio_packetizer_) {
+      UdpEndpoint::Shared().Send(from, audio_packetizer_->Ping());
+    }
+  }
+  if (!heard) return;
+  bool first = false;
+  {
+    std::scoped_lock l(m_);
+    first = !udp_peer_;
+    udp_peer_ = from;  // also follows the tablet if its address changes
+  }
+  if (!first) return;
+  queue_.Push(Msg::kUdpReady);
+  bool held = hold_until_.exchange(0) != 0;
+  // At the start nothing went over TCP: a keyframe only if one was dropped.
+  if (!held || need_key_.load()) NeedKeyframe();
+  Log("Wi-Fi video and sound over UDP");
 }
 
 /// Encoder thread.
@@ -131,6 +182,10 @@ std::optional<SendCost> TcpLink::SendUdp(Msg type, ByteView head,
   }
   const UdpEndpoint& endpoint = UdpEndpoint::Shared();
   SendCost cost;
+  {
+    std::scoped_lock fl(fec_m_);
+    packetizer_->SetOverhead(fec_overhead_.Current(Clock::now()));
+  }
   packetizer_->Start(static_cast<uint8_t>(type), id, head, body);
   for (ByteView d = packetizer_->Next(); !d.empty(); d = packetizer_->Next()) {
     auto before = Clock::now();
@@ -138,6 +193,29 @@ std::optional<SendCost> TcpLink::SendUdp(Msg type, ByteView head,
     cost.in_system += Clock::now() - before;
     ++cost.datagrams;
     if (!sent) ++cost.refused;
+  }
+  return cost;
+}
+
+/// Capture thread: one Opus packet, a message of its own (one data shard and
+/// its parity, a copy).
+std::optional<SendCost> TcpLink::SendAudioUdp(ByteView packet) {
+  std::optional<net::Address> peer;
+  {
+    std::scoped_lock l(m_);
+    peer = udp_peer_;
+  }
+  if (!peer) return std::nullopt;
+  std::scoped_lock l(audio_m_);
+  if (!audio_packetizer_) return std::nullopt;
+  const UdpEndpoint& endpoint = UdpEndpoint::Shared();
+  SendCost cost;
+  audio_packetizer_->Start(static_cast<uint8_t>(Msg::kAudio), ++audio_id_,
+                           packet);
+  for (ByteView d = audio_packetizer_->Next(); !d.empty();
+       d = audio_packetizer_->Next()) {
+    ++cost.datagrams;
+    if (!endpoint.Send(*peer, d)) ++cost.refused;
   }
   return cost;
 }
@@ -172,6 +250,21 @@ void TcpLink::HandleMessage(const Message& m) {
     if (first && m.payload.size() >= 16 && (U32At(m.payload, 12) & 2U)) {
       OfferUdp();
     }
+  } else if (m.type == static_cast<uint8_t>(Msg::kUdpLost)) {
+    bool was = false;
+    {
+      std::scoped_lock l(m_);
+      was = udp_peer_.has_value();
+      udp_peer_.reset();
+    }
+    if (was) {
+      NeedKeyframe();
+      Log("UDP went quiet: Wi-Fi video and sound over TCP until it's back");
+    }
+  } else if (m.type == static_cast<uint8_t>(Msg::kKeyframeRequest)) {
+    // A frame was lost all the same: send more parity for a while.
+    std::scoped_lock l(fec_m_);
+    fec_overhead_.OnLoss(Clock::now());
   } else if (m.type == static_cast<uint8_t>(Msg::kStandby)) {
     bool first = false;
     {

@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_LISTENERS_HPP_
-#define SRC_CORE_LISTENERS_HPP_
+#ifndef CORE_LISTENERS_HPP_
+#define CORE_LISTENERS_HPP_
 // Where tablets connect over Wi-Fi: port 27184, paired tablets, several at
 // once, encrypted. Each connection is handed out as its own TcpLink; one that
 // asks to pair by code ("SPP1") goes to on_pairing instead.
@@ -58,4 +58,4 @@ class TcpListener {
 
 }  // namespace spanly
 
-#endif  // SRC_CORE_LISTENERS_HPP_
+#endif  // CORE_LISTENERS_HPP_

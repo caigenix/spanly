@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_NV12_HPP_
-#define SRC_CORE_NV12_HPP_
+#ifndef CORE_NV12_HPP_
+#define CORE_NV12_HPP_
 // A captured picture (BGRA) to what video encoders take (NV12), on the CPU:
 // for software encoding, when the GPU doesn't do it (Windows' CPU path).
 
@@ -27,4 +27,4 @@ void BgraToNv12Plain(const uint8_t* src, int sw, int sh, int pitch, int w,
 
 }  // namespace spanly
 
-#endif  // SRC_CORE_NV12_HPP_
+#endif  // CORE_NV12_HPP_

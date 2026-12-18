@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_DISCOVERY_HPP_
-#define SRC_CORE_DISCOVERY_HPP_
+#ifndef CORE_DISCOVERY_HPP_
+#define CORE_DISCOVERY_HPP_
 // The computers nearby, for a computer that shows another one's screen: it
 // listens for their beacons (PROTOCOL.md, "Wi-Fi"): "SPB2" + ID + name every
 // second from a computer that allows Wi-Fi, and "SPB3" + ID + name while one
@@ -78,4 +78,4 @@ class Discovery {
 
 }  // namespace spanly
 
-#endif  // SRC_CORE_DISCOVERY_HPP_
+#endif  // CORE_DISCOVERY_HPP_

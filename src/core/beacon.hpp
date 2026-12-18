@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_BEACON_HPP_
-#define SRC_CORE_BEACON_HPP_
+#ifndef CORE_BEACON_HPP_
+#define CORE_BEACON_HPP_
 // Announces this computer with a small UDP message every second on each network
 // it is on, so a tablet finds it where Bonjour doesn't reach, notably when the
 // computer has joined the tablet's own hotspot. Two packets: "SPB1" + the name
@@ -52,4 +52,4 @@ class Beacon {
 
 }  // namespace spanly
 
-#endif  // SRC_CORE_BEACON_HPP_
+#endif  // CORE_BEACON_HPP_

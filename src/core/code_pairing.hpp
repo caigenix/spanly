@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_CODE_PAIRING_HPP_
-#define SRC_CORE_CODE_PAIRING_HPP_
+#ifndef CORE_CODE_PAIRING_HPP_
+#define CORE_CODE_PAIRING_HPP_
 // Pairing a device over Wi-Fi with no cable (PROTOCOL.md, "Pairing by code"):
 // the host and the device agree on a key (ECDH, P-256), and both show a 6-digit
 // code made from everything exchanged. The user checks the codes match and
@@ -92,4 +92,4 @@ class Viewer {
 
 }  // namespace spanly::pairing
 
-#endif  // SRC_CORE_CODE_PAIRING_HPP_
+#endif  // CORE_CODE_PAIRING_HPP_

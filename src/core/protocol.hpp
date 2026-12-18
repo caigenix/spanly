@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_PROTOCOL_HPP_
-#define SRC_CORE_PROTOCOL_HPP_
+#ifndef CORE_PROTOCOL_HPP_
+#define CORE_PROTOCOL_HPP_
 // The Spanly wire protocol (PROTOCOL.md). Every message, in both directions:
 // [0x5A][type u8][length u32 BE][payload]. A reader only accepts a header whose
 // marker matches and whose length is plausible for its type, so it can
@@ -39,9 +39,9 @@ enum class Msg : uint8_t {
   kRemoteKey = 22,
   kMicStart = 26,
   kMicStop = 27,
-  kUdpOffer =
-      29,  // token (16) + UDP port u16: send your video registration there
-  kUdpReady = 30,  // video now comes over UDP
+  // Token (16) + UDP port u16: send your video registration there.
+  kUdpOffer = 29,
+  kUdpReady = 30,  // video and sound now come over UDP
   kStreamStop =
       32,  // sharing stopped (paused): drop the picture until the next SIZE
   // This computer's ID (16) + name; only to tablets whose HELLO has caps bit 2.
@@ -84,6 +84,9 @@ enum class Msg : uint8_t {
   // Every finger as it is (MODE flag bit 1): count u8, then per finger id u8,
   // action u8 (0 down, 1 move, 2 up, 3 cancel), x f32, y f32.
   kTouches = 42,
+  // Wi-Fi: nothing has come over UDP for 1.5 s; send the video and sound over
+  // TCP until the tablet hears the host's UDP pings again.
+  kUdpLost = 43,
 };
 
 constexpr uint8_t kMarker = 0x5A;
@@ -233,4 +236,4 @@ SplitAccessUnit SplitParameterSets(ByteView annex_b, bool hevc = false);
 
 }  // namespace spanly
 
-#endif  // SRC_CORE_PROTOCOL_HPP_
+#endif  // CORE_PROTOCOL_HPP_

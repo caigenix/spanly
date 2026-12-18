@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_PLATFORM_MAC_CURSOR_HPP_
-#define SRC_PLATFORM_MAC_CURSOR_HPP_
+#ifndef PLATFORM_MAC_CURSOR_HPP_
+#define PLATFORM_MAC_CURSOR_HPP_
 // A cursor that shows nothing, for views that show another computer's screen:
 // its own cursor is already in the picture.
 
@@ -16,4 +16,4 @@ Obj NewBlankCursor();
 
 }  // namespace spanly::mac
 
-#endif  // SRC_PLATFORM_MAC_CURSOR_HPP_
+#endif  // PLATFORM_MAC_CURSOR_HPP_

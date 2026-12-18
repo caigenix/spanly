@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_SEND_QUEUE_HPP_
-#define SRC_CORE_SEND_QUEUE_HPP_
+#ifndef CORE_SEND_QUEUE_HPP_
+#define CORE_SEND_QUEUE_HPP_
 // What a link has to send, waiting for its writer thread: messages back to
 // back, as EncodeTo lays them out. The writer takes everything at once by
 // swapping in its own emptied buffer, so once both buffers have grown to the
@@ -47,4 +47,4 @@ class SendQueue {
 
 }  // namespace spanly
 
-#endif  // SRC_CORE_SEND_QUEUE_HPP_
+#endif  // CORE_SEND_QUEUE_HPP_

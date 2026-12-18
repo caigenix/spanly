@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_PLATFORM_VIEWER_HPP_
-#define SRC_PLATFORM_VIEWER_HPP_
+#ifndef PLATFORM_VIEWER_HPP_
+#define PLATFORM_VIEWER_HPP_
 // What a computer needs to show another computer's screen (PROTOCOL.md, "A
 // computer as the viewer"): a window with the picture, decoded in hardware
 // where the system can, that sends this computer's mouse and keyboard to the
@@ -89,4 +89,4 @@ std::optional<std::string> AskText(const std::string& title,
 
 }  // namespace spanly::platform
 
-#endif  // SRC_PLATFORM_VIEWER_HPP_
+#endif  // PLATFORM_VIEWER_HPP_

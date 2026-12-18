@@ -127,7 +127,7 @@ CheckOptions:
   readability-identifier-naming.EnumConstantCase: CamelCase
   readability-identifier-naming.EnumConstantPrefix: k
   readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
-  # Header guards end in an underscore (SRC_CORE_PROTOCOL_HPP_), as cpplint expects.
+  # Header guards end in an underscore (CORE_PROTOCOL_HPP_), as cpplint expects.
   readability-identifier-naming.MacroDefinitionIgnoredRegexp: '^[A-Z][A-Z0-9_]*_HPP_$'
 WarningsAsErrors: '*'
 HeaderFilterRegex: '.*/src/.*'

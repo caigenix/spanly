@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_HID_HPP_
-#define SRC_CORE_HID_HPP_
+#ifndef CORE_HID_HPP_
+#define CORE_HID_HPP_
 // Keys as they travel (KEY kind 3, PROTOCOL.md "Input"): USB HID usages on the
 // keyboard page (0x07), which name a key's place on the keyboard, not the
 // character it types. The receiving computer applies its own layout, as it
@@ -39,4 +39,4 @@ std::optional<Key> ByEvdev(uint16_t code);
 
 }  // namespace spanly::hid
 
-#endif  // SRC_CORE_HID_HPP_
+#endif  // CORE_HID_HPP_

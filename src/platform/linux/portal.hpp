@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_PLATFORM_LINUX_PORTAL_HPP_
-#define SRC_PLATFORM_LINUX_PORTAL_HPP_
+#ifndef PLATFORM_LINUX_PORTAL_HPP_
+#define PLATFORM_LINUX_PORTAL_HPP_
 // xdg-desktop-portal: one RemoteDesktop session that also casts the screen (a
 // new virtual monitor in extend mode, or the main one in mirror mode). The user
 // approves it once in the desktop's dialog; the restore token saved in the
@@ -62,4 +62,4 @@ class PortalSession : public screen::Session {
 
 }  // namespace spanly::platform::portal
 
-#endif  // SRC_PLATFORM_LINUX_PORTAL_HPP_
+#endif  // PLATFORM_LINUX_PORTAL_HPP_

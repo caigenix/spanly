@@ -11,6 +11,10 @@ add_library(spanly::mbedcrypto ALIAS MbedTLS::mbedcrypto)
 find_package(libusb CONFIG REQUIRED)
 add_library(spanly::libusb ALIAS libusb::usb-1.0)
 
+# libopus: the computer's sound as Opus (src/core/audio_codec.cpp).
+find_package(Opus CONFIG REQUIRED)
+add_library(spanly::opus ALIAS Opus::opus)
+
 # GoogleTest for tests/, and Google Benchmark for bench/.
 find_package(GTest CONFIG REQUIRED)
 if(SPANLY_BENCHMARKS)

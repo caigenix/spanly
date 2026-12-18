@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_APP_MENU_CHOICES_HPP_
-#define SRC_APP_MENU_CHOICES_HPP_
+#ifndef APP_MENU_CHOICES_HPP_
+#define APP_MENU_CHOICES_HPP_
 // Building blocks for the menu (menu.cpp, menu_display.cpp): a set of choices
 // with the current one checked.
 
@@ -45,4 +45,4 @@ inline std::vector<platform::MenuItem> Choices(
 
 }  // namespace spanly
 
-#endif  // SRC_APP_MENU_CHOICES_HPP_
+#endif  // APP_MENU_CHOICES_HPP_

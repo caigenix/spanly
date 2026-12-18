@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_APP_CONTROLLER_HPP_
-#define SRC_APP_CONTROLLER_HPP_
+#ifndef APP_CONTROLLER_HPP_
+#define APP_CONTROLLER_HPP_
 // Owns the listeners (raw USB, Wi-Fi) and one TabletSession per connected
 // tablet. Connections are matched to tablets by the ID in their HELLO (over
 // Wi-Fi, the ID the tablet proved), so a tablet moving from USB to Wi-Fi keeps
@@ -166,4 +166,4 @@ class Controller {
 
 }  // namespace spanly
 
-#endif  // SRC_APP_CONTROLLER_HPP_
+#endif  // APP_CONTROLLER_HPP_

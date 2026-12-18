@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_PLATFORM_LINUX_VA_HPP_
-#define SRC_PLATFORM_LINUX_VA_HPP_
+#ifndef PLATFORM_LINUX_VA_HPP_
+#define PLATFORM_LINUX_VA_HPP_
 // The Linux GPU path: VA-API (Intel, AMD). Capture converts on the GPU
 // (vapostproc) and the encoder (vah264lpenc / vah264enc, or the HEVC ones)
 // takes those frames without a copy, on the same VA display.
@@ -22,4 +22,4 @@ GstContext* DisplayContext();                 // a new reference, or null
 
 }  // namespace spanly::platform::va
 
-#endif  // SRC_PLATFORM_LINUX_VA_HPP_
+#endif  // PLATFORM_LINUX_VA_HPP_

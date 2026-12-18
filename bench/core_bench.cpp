@@ -1,4 +1,4 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Google Benchmark for the work the host does for every video frame and audio
@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "core/crypto.hpp"
+#include "core/fec.hpp"
 #include "core/net.hpp"
 #include "core/nv12.hpp"
 #include "core/protocol.hpp"
@@ -194,10 +195,30 @@ void SealRecord(benchmark::State& state) {
 }
 BENCHMARK(SealRecord)->Arg(kAudio)->Arg(kFrame)->Arg(kKeyframe);
 
-/// A frame split into sealed datagrams, for video over UDP.
+/// One shard folded into one parity shard, with each kind of instructions
+/// this CPU has (0 plain, 1 SSSE3, 2 AVX2, 3 NEON): parity's inner loop.
+void ParityMulAdd(benchmark::State& state) {
+  auto simd = static_cast<fec::Simd>(state.range(1));
+  if (!fec::Supported(simd)) {
+    state.SkipWithMessage("not on this CPU");
+    return;
+  }
+  Bytes shard = Payload(state.range(0));
+  Bytes parity(shard.size());
+  for ([[maybe_unused]] auto iteration : state) {
+    fec::MulRegion(simd, parity.data(), shard.data(), shard.size(), 0x53, true);
+    benchmark::DoNotOptimize(parity.data());
+  }
+  SetThroughput(state);
+}
+BENCHMARK(ParityMulAdd)->ArgsProduct({{1150}, {0, 1, 2, 3}});
+
+/// A frame split into sealed datagrams with their parity, for video over UDP,
+/// at the usual and the highest overhead (percent).
 void PacketizeForUdp(benchmark::State& state) {
   Bytes payload = Payload(state.range(0));
   UdpPacketizer packetizer(TestKey());
+  packetizer.SetOverhead(static_cast<double>(state.range(1)) / 100);
   uint32_t id = 0;
   for ([[maybe_unused]] auto iteration : state) {
     packetizer.Start(static_cast<uint8_t>(Msg::kFrame), id++, payload);
@@ -207,7 +228,10 @@ void PacketizeForUdp(benchmark::State& state) {
   }
   SetThroughput(state);
 }
-BENCHMARK(PacketizeForUdp)->Arg(kFrame)->Arg(kKeyframe);
+BENCHMARK(PacketizeForUdp)
+    ->Args({kFrame, 15})
+    ->Args({kKeyframe, 15})
+    ->Args({kKeyframe, 50});
 
 /// A frame and two audio packets as the Wi-Fi TCP link sends them, all but the
 /// socket's write: queued for the writer, taken at once and sealed, each

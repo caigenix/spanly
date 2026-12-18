@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_PLATFORM_WINDOWS_INPUT_HPP_
-#define SRC_PLATFORM_WINDOWS_INPUT_HPP_
+#ifndef PLATFORM_WINDOWS_INPUT_HPP_
+#define PLATFORM_WINDOWS_INPUT_HPP_
 // Pen and touch as Windows' own (synthetic pointer devices, Windows 10 1809
 // and later), and the tablet's keyboard, for WinPointer (pointer.cpp). Main
 // thread only.
@@ -111,4 +111,4 @@ class Keyboard {
 
 }  // namespace spanly::platform::win
 
-#endif  // SRC_PLATFORM_WINDOWS_INPUT_HPP_
+#endif  // PLATFORM_WINDOWS_INPUT_HPP_
