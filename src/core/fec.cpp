@@ -53,10 +53,10 @@ struct Tables {
         mul[a][b] = exp[log[a] + log[b]];
       }
     }
-    for (unsigned c = 0; c < 256; ++c) {
-      for (unsigned v = 0; v < 16; ++v) {
+    for (size_t c = 0; c < 256; ++c) {
+      for (size_t v = 0; v < 16; ++v) {
         low[c][v] = mul[c][v];
-        high[c][v] = mul[c][v << 4U];
+        high[c][v] = mul[c][v * 16];
       }
     }
   }
