@@ -115,7 +115,7 @@ class Tablet {
   }
 
   /// Registers over UDP (+ "I hear you"), as the app does.
-  void Register(const Bytes& token, bool heard) {
+  void Register(const Bytes& token, bool heard) const {
     Bytes r{'S', 'P', 'U', '1'};
     r.insert(r.end(), token.begin(), token.end());
     if (heard) r.push_back(1);
@@ -124,7 +124,7 @@ class Tablet {
 
   /// The next datagram from the host, opened: its plaintext (empty for a
   /// ping), or none within 2 s.
-  std::optional<Bytes> NextDatagram() {
+  std::optional<Bytes> NextDatagram() const {
     uint8_t buf[2048];
     net::Address from;
     int64_t n = net::ReceiveFrom(udp_, buf, sizeof buf, from, 2000);
