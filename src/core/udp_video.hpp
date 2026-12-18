@@ -1,20 +1,18 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_UDP_VIDEO_HPP_
-#define SRC_CORE_UDP_VIDEO_HPP_
+#ifndef CORE_UDP_VIDEO_HPP_  // NOLINT(build/header_guard): no src/ prefix
+#define CORE_UDP_VIDEO_HPP_
 // Video over UDP for Wi-Fi links (PROTOCOL.md, "Video over UDP"). The encrypted
 // TCP connection keeps everything else; frames go as datagrams, so a lost
-// packet costs one frame (the tablet asks for a keyframe) instead of stalling
-// everything behind it, as TCP would.
+// packet is rebuilt from parity (or, past that, costs one frame and a
+// keyframe) instead of stalling everything behind it, as TCP would.
 //
 // Registration (tablet -> host, port 27185): "SPU1" + the 16-byte token from
 // UDP_OFFER. Video (host -> tablet): seq u64 BE + AES-256-GCM(type u8, id u32,
-// index u16, count u16, chunk), nonce = seq, key = HKDF(secret, nonces, "spanly
-// udp s2c"). Devices that can rebuild lost datagrams (HELLO caps bit 5) get
-// the error-correcting form instead: AES-256-GCM(type u8, id u32, length u32,
-// block u16, index u8, parity count u8, shard), with parity shards after each
-// block's data (core/fec.hpp).
+// length u32, block u16, index u8, parity count u8, shard), nonce = seq, key =
+// HKDF(secret, nonces, "spanly udp s2c"), with parity shards after each
+// block's data so the tablet rebuilds lost datagrams (core/fec.hpp).
 
 #include <array>
 #include <atomic>
@@ -66,26 +64,20 @@ class UdpEndpoint {
 };
 
 /// Splits a message into encrypted datagrams for one tablet, one at a time in
-/// the same memory. One thread at a time.
+/// the same memory, with each block's parity datagrams after its data
+/// (core/fec.hpp). One thread at a time.
 class UdpPacketizer {
  public:
-  /// The plaintext header: type, id, index and count; with error correction,
-  /// type, id, length, block, index and parity count.
-  static constexpr size_t kHeader = 9;
-  static constexpr size_t kFecHeader = 13;
+  /// The plaintext header: type, id, length, block, index and parity count.
+  static constexpr size_t kHeader = 13;
   /// seq + header + chunk + tag.
   static constexpr size_t kMaxDatagram =
-      8 + kFecHeader + kUdpChunk + crypto::kTagSize;
+      8 + kHeader + kUdpChunk + crypto::kTagSize;
 
-  explicit UdpPacketizer(const crypto::Key& key) : aead_(key) {}
-  /// Sends parity datagrams the tablet rebuilds lost ones from, `overhead`
-  /// parity shards per data shard (fec::ParityCount), from the next Start().
-  void SetFec(bool on, double overhead = fec::kBaseOverhead) {
-    fec_ = on;
-    overhead_ = overhead;
-    if (on && !parity_) parity_ = std::make_unique<Parity>();
-  }
-  bool Fec() const { return fec_; }
+  explicit UdpPacketizer(const crypto::Key& key)
+      : aead_(key), parity_(std::make_unique<Parity>()) {}
+  /// Parity shards per data shard (fec::ParityCount), from the next Start().
+  void SetOverhead(double overhead) { overhead_ = overhead; }
   /// Starts on a message whose payload is `head` followed by `body` (both kept
   /// until Next() comes back empty).
   void Start(uint8_t type, uint32_t id, ByteView head, ByteView body = {});
@@ -93,22 +85,16 @@ class UdpPacketizer {
   ByteView Next();
 
  private:
-  ByteView NextPlain();
-  ByteView NextFec();
-  ByteView Seal(size_t plain_size);
-
   crypto::Aead aead_;
   uint64_t seq_ = 1;
   uint8_t type_ = 0;
   uint32_t id_ = 0;
   ByteView head_, body_;
-  size_t index_ = 0, count_ = 0;
   std::array<uint8_t, kMaxDatagram> datagram_{};
 
-  bool fec_ = false;
   double overhead_ = fec::kBaseOverhead;
   fec::Layout layout_{0, kUdpChunk};
-  size_t block_ = 0, k_ = 0, m_ = 0, parity_length_ = 0;
+  size_t block_ = 0, index_ = 0, k_ = 0, m_ = 0, parity_length_ = 0;
   /// The current block's parity, made as its data goes out (on the heap: too
   /// big for a stack).
   using Parity = std::array<std::array<uint8_t, kUdpChunk>, fec::kMaxParity>;
@@ -117,4 +103,4 @@ class UdpPacketizer {
 
 }  // namespace spanly
 
-#endif  // SRC_CORE_UDP_VIDEO_HPP_
+#endif  // CORE_UDP_VIDEO_HPP_

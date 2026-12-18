@@ -1,4 +1,4 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Google Benchmark for the work the host does for every video frame and audio
@@ -194,10 +194,12 @@ void SealRecord(benchmark::State& state) {
 }
 BENCHMARK(SealRecord)->Arg(kAudio)->Arg(kFrame)->Arg(kKeyframe);
 
-/// A frame split into sealed datagrams, for video over UDP.
+/// A frame split into sealed datagrams with their parity, for video over UDP,
+/// at the usual and the highest overhead (percent).
 void PacketizeForUdp(benchmark::State& state) {
   Bytes payload = Payload(state.range(0));
   UdpPacketizer packetizer(TestKey());
+  packetizer.SetOverhead(static_cast<double>(state.range(1)) / 100);
   uint32_t id = 0;
   for ([[maybe_unused]] auto iteration : state) {
     packetizer.Start(static_cast<uint8_t>(Msg::kFrame), id++, payload);
@@ -207,24 +209,7 @@ void PacketizeForUdp(benchmark::State& state) {
   }
   SetThroughput(state);
 }
-BENCHMARK(PacketizeForUdp)->Arg(kFrame)->Arg(kKeyframe);
-
-/// The same with error correction, at the usual and the highest overhead:
-/// what the parity costs the encoder's thread.
-void PacketizeForUdpWithParity(benchmark::State& state) {
-  Bytes payload = Payload(state.range(0));
-  UdpPacketizer packetizer(TestKey());
-  packetizer.SetFec(true, static_cast<double>(state.range(1)) / 100);
-  uint32_t id = 0;
-  for ([[maybe_unused]] auto iteration : state) {
-    packetizer.Start(static_cast<uint8_t>(Msg::kFrame), id++, payload);
-    for (ByteView d = packetizer.Next(); !d.empty(); d = packetizer.Next()) {
-      benchmark::DoNotOptimize(d.data());
-    }
-  }
-  SetThroughput(state);
-}
-BENCHMARK(PacketizeForUdpWithParity)
+BENCHMARK(PacketizeForUdp)
     ->Args({kFrame, 15})
     ->Args({kKeyframe, 15})
     ->Args({kKeyframe, 50});

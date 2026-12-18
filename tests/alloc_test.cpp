@@ -1,4 +1,4 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // What the host does for every frame allocates nothing once it has warmed up:
@@ -78,32 +78,11 @@ TEST(NoAllocationTest, CountsAllocations) {
   EXPECT_EQ(AllocationsIn([] { ::operator delete(::operator new(1)); }), 1U);
 }
 
-/// Video over UDP: every datagram is built in the packetizer's own memory,
-/// from the very first frame.
+/// Video over UDP: every datagram, parity included, is built in the
+/// packetizer's own memory, from the very first frame.
 TEST(NoAllocationTest, VideoOverUdp) {
   UdpPacketizer packetizer(TestKey());
-  const Bytes picture(300'000, 7);
-  const std::array<uint8_t, 5> head{1};
-  size_t datagrams = 0;
-  EXPECT_EQ(AllocationsIn([&] {
-              for (uint32_t id = 0; id < 10; ++id) {
-                packetizer.Start(static_cast<uint8_t>(Msg::kFrame), id, head,
-                                 picture);
-                for (ByteView d = packetizer.Next(); !d.empty();
-                     d = packetizer.Next()) {
-                  ++datagrams;
-                }
-              }
-            }),
-            0U);
-  EXPECT_EQ(datagrams, 10 * ((5 + picture.size() + kUdpChunk - 1) / kUdpChunk));
-}
-
-/// The same with error correction: parity is made in the packetizer's memory
-/// too.
-TEST(NoAllocationTest, VideoOverUdpWithParity) {
-  UdpPacketizer packetizer(TestKey());
-  packetizer.SetFec(true, fec::kMaxOverhead);
+  packetizer.SetOverhead(fec::kMaxOverhead);
   const Bytes picture(300'000, 7);
   const std::array<uint8_t, 5> head{1};
   size_t datagrams = 0;

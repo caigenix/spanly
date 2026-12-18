@@ -1,4 +1,4 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "core/tcp_link.hpp"
@@ -80,15 +80,13 @@ SendCost TcpLink::Transmit(Msg type, ByteView head, ByteView body) {
   return {};
 }
 
-void TcpLink::OfferUdp(bool fec) {
+void TcpLink::OfferUdp() {
   auto& endpoint = UdpEndpoint::Shared();
   if (!endpoint.Available()) return;
   udp_token_ = crypto::Random(kUdpTokenSize);
-  udp_fec_ = fec;
   {
     std::scoped_lock l(udp_m_);
     packetizer_ = std::make_unique<UdpPacketizer>(udp_key_);
-    packetizer_->SetFec(fec);
   }
   std::weak_ptr<TcpLink> weak =
       std::static_pointer_cast<TcpLink>(shared_from_this());
@@ -108,7 +106,6 @@ void TcpLink::OfferUdp(bool fec) {
   Bytes offer = udp_token_;
   offer.push_back(static_cast<uint8_t>(kUdpVideoPort >> 8U));
   offer.push_back(static_cast<uint8_t>(kUdpVideoPort & 0xFFU));
-  if (fec) offer.push_back(1);  // flags bit 0: error correction
   queue_.Push(Msg::kUdpOffer, offer);
 }
 
@@ -134,9 +131,9 @@ std::optional<SendCost> TcpLink::SendUdp(Msg type, ByteView head,
   }
   const UdpEndpoint& endpoint = UdpEndpoint::Shared();
   SendCost cost;
-  if (packetizer_->Fec()) {
+  {
     std::scoped_lock fl(fec_m_);
-    packetizer_->SetFec(true, fec_overhead_.Current(Clock::now()));
+    packetizer_->SetOverhead(fec_overhead_.Current(Clock::now()));
   }
   packetizer_->Start(static_cast<uint8_t>(type), id, head, body);
   for (ByteView d = packetizer_->Next(); !d.empty(); d = packetizer_->Next()) {
@@ -175,17 +172,14 @@ void TcpLink::HandleMessage(const Message& m) {
       hello_seen_ = established_ = true;
     }
     if (first) Log("device connected over Wi-Fi");
-    // Caps bit 1: the tablet can take its video over UDP; bit 5: and rebuild
-    // lost datagrams from parity.
+    // Caps bit 1: the tablet can take its video over UDP.
     if (first && m.payload.size() >= 16 && (U32At(m.payload, 12) & 2U)) {
-      OfferUdp((U32At(m.payload, 12) & 32U) != 0);
+      OfferUdp();
     }
   } else if (m.type == static_cast<uint8_t>(Msg::kKeyframeRequest)) {
     // A frame was lost all the same: send more parity for a while.
-    if (udp_fec_) {
-      std::scoped_lock l(fec_m_);
-      fec_overhead_.OnLoss(Clock::now());
-    }
+    std::scoped_lock l(fec_m_);
+    fec_overhead_.OnLoss(Clock::now());
   } else if (m.type == static_cast<uint8_t>(Msg::kStandby)) {
     bool first = false;
     {

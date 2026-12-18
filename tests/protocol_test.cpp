@@ -1,4 +1,4 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "core/protocol.hpp"
@@ -67,10 +67,6 @@ TEST(ProtocolTest, RejectsImplausibleHeaders) {
   EXPECT_FALSE(Plausible(static_cast<uint8_t>(Msg::kKey), 1));
   // MODE goes the other way.
   EXPECT_FALSE(Plausible(static_cast<uint8_t>(Msg::kMode), 3));
-  // UDP_OFFER goes to devices: 19 bytes when it carries flags.
-  EXPECT_TRUE(PlausibleToViewer(static_cast<uint8_t>(Msg::kUdpOffer), 18));
-  EXPECT_TRUE(PlausibleToViewer(static_cast<uint8_t>(Msg::kUdpOffer), 19));
-  EXPECT_FALSE(PlausibleToViewer(static_cast<uint8_t>(Msg::kUdpOffer), 20));
 }
 
 TEST(ProtocolTest, ParsesHelloWithTabletIdAndName) {

@@ -55,7 +55,7 @@ message instead of a zero-length packet.
 | 7 | PAIR | 33–288 | this tablet's own Wi-Fi secret (32 bytes) + the computer's name (UTF-8); **sent only over USB**, once the tablet is paired (see *Pairing*) |
 | 8 | SHARE_START | 0 | please show your screen on the computer (the user must agree on the tablet) |
 | 9 | SHARE_STOP | 0 | stop showing your screen |
-| 29 | UDP_OFFER | 18–19 | Wi-Fi only: token (16 bytes) + UDP port u16; register there to get the video as datagrams. Tablets with capability bit 5 also get flags u8 (bit 0 = datagrams carry error correction) |
+| 29 | UDP_OFFER | 18 | Wi-Fi only: token (16 bytes) + UDP port u16; register there to get the video as datagrams |
 | 30 | UDP_READY | 0 | from now on FRAME and CONFIG come over UDP |
 | 32 | STREAM_STOP | 0 | the user stopped sharing on the computer: drop the picture and show a "stopped" screen until the next SIZE |
 | 33 | IDENTITY | 17–216 | the computer's ID (16 bytes) + its name (UTF-8, as in PAIR); sent right after HELLO, before PAIR, only when HELLO has capability bit 2 (older apps would take it for a damaged stream) |
@@ -74,7 +74,7 @@ message instead of a zero-length packet.
 |---|---|---|---|
 | 0 | NOP | 0 | heartbeat every 0.5 s; on USB, silence for 3 s means the app is gone |
 | 10 | TOUCH | 9 | action u8 (0 down, 1 move, 2 up, 3 right-click), x f32, y f32 |
-| 11 | HELLO | 44–68 | screen width u32, height u32, dpi u32, capabilities u32 (bit 0 = hardware HEVC, bit 1 = can take video over UDP, bit 2 = understands IDENTITY, bit 3 = understands MODE, bit 4 = understands DISPLAY_OPTIONS, bit 5 = rebuilds lost UDP datagrams from parity), max decode width u32, max decode height u32, refresh rate u32 (the screen's highest, in Hz), tablet ID (16 random bytes, kept by the app), tablet name (UTF-8, ≤ 24 bytes) |
+| 11 | HELLO | 44–68 | screen width u32, height u32, dpi u32, capabilities u32 (bit 0 = hardware HEVC, bit 1 = can take video over UDP, bit 2 = understands IDENTITY, bit 3 = understands MODE, bit 4 = understands DISPLAY_OPTIONS), max decode width u32, max decode height u32, refresh rate u32 (the screen's highest, in Hz), tablet ID (16 random bytes, kept by the app), tablet name (UTF-8, ≤ 24 bytes) |
 | 12 | ACK | 4 | id of the frame just decoded (implies all earlier frames) |
 | 13 | SCROLL | 19 | kind u8 (0 fingers, 1 momentum), phase u8 (1 began, 2 changed, 4 ended), last u8 (1 = gesture over), x f32, y f32, dx f32, dy f32 |
 | 14 | ZOOM | 9 | direction i8 (+1 in, −1 out), x f32, y f32 |
@@ -268,17 +268,13 @@ its UDP port (27185). The tablet sends `"SPU1"` + token from its own UDP socket,
 **UDP_READY** and every 2 s after that; the host sends the video to where those came from. Only
 FRAME and CONFIG move to UDP; everything else stays on the encrypted TCP connection.
 
-Each datagram (at most ~1200 bytes) is `seq u64 BE` + AES-256-GCM(`type u8, id u32, index u16,
-count u16, chunk`), nonce = seq, with the key HKDF-SHA256(secret, client nonce ‖ server nonce,
-`"spanly udp s2c"`). The tablet reassembles each message from its chunks. When a picture is lost
-it drops the following ones and sends **KEYFRAME_REQUEST** (at most every 300 ms) until a keyframe
-arrives.
+Each datagram (at most ~1200 bytes) is `seq u64 BE` + AES-256-GCM(`type u8, id u32, length u32,
+block u16, index u8, parity u8, shard`), nonce = seq, with the key HKDF-SHA256(secret, client
+nonce ‖ server nonce, `"spanly udp s2c"`). Each message carries parity, so the tablet rebuilds lost
+datagrams without asking for anything. When a picture still can't be rebuilt it drops the following
+ones and sends **KEYFRAME_REQUEST** (at most every 300 ms) until a keyframe arrives.
 
 ### Error correction
-
-A tablet that sets capability bit 5 as well gets UDP_OFFER with flags bit 0 set, and then every
-datagram carries AES-256-GCM(`type u8, id u32, length u32, block u16, index u8, parity u8, shard`)
-instead, so it can rebuild lost datagrams without asking for anything:
 
 - The message (`length` bytes) is cut into data shards of 1150 bytes (the last may be shorter),
   N = ⌈length / 1150⌉, at least 1. They go in B = ⌈N / 64⌉ blocks as even as they come: block b

@@ -1,4 +1,4 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <gtest/gtest.h>
@@ -38,7 +38,7 @@ std::optional<Bytes> Reassemble(const std::vector<Bytes>& datagrams,
     size_t block = (static_cast<size_t>((*plain)[9]) << 8U) | (*plain)[10];
     blocks[block].push_back(
         {(*plain)[11], (*plain)[12],
-         Bytes(plain->begin() + UdpPacketizer::kFecHeader, plain->end())});
+         Bytes(plain->begin() + UdpPacketizer::kHeader, plain->end())});
   }
   fec::Layout layout(length, kUdpChunk);
   Bytes out(length);
@@ -73,7 +73,6 @@ TEST(UdpFecTest, DeviceRebuildsLostDatagramsFromParity) {
   crypto::Key key{};
   crypto::RandomBytes(key.data(), key.size());
   UdpPacketizer p(key);
-  p.SetFec(true);
   // 151 data shards: three blocks (51, 50, 50) of 8 parity shards each.
   Bytes payload((150 * kUdpChunk) + 300);
   std::mt19937 rng = Repeatable(3);
@@ -119,7 +118,7 @@ TEST(UdpFecTest, DeviceRebuildsLostDatagramsFromParity) {
 TEST(UdpFecTest, SmallFramesGetOneParityDatagram) {
   crypto::Key key{};
   UdpPacketizer p(key);
-  p.SetFec(true, 0.5);
+  p.SetOverhead(0.5);
   Bytes payload(700, 1);
   p.Start(static_cast<uint8_t>(Msg::kFrame), 1, payload);
   std::vector<Bytes> sent;

@@ -1,4 +1,4 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "core/fec.hpp"
@@ -45,6 +45,15 @@ TEST(FecTest, FieldInverts) {
     EXPECT_EQ(Mul(static_cast<uint8_t>(a), Inv(static_cast<uint8_t>(a))), 1);
   }
   EXPECT_EQ(Mul(2, 0x80), 0x1D);  // the polynomial 0x11D
+}
+
+TEST(FecTest, MulToSetsWhatMulAddAdds) {
+  std::vector<uint8_t> src(300), set(300, 0xAA), added(300, 0);
+  std::ranges::generate(
+      src, [n = 0U]() mutable { return static_cast<uint8_t>(37U * n++); });
+  MulTo(set.data(), src.data(), src.size(), 0x53);
+  MulAdd(added.data(), src.data(), src.size(), 0x53);
+  EXPECT_EQ(set, added);
 }
 
 // The same bytes are checked by FecTest.kt and FecTests.swift: all three must

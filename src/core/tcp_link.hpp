@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_TCP_LINK_HPP_
-#define SRC_CORE_TCP_LINK_HPP_
+#ifndef CORE_TCP_LINK_HPP_  // NOLINT(build/header_guard): no src/ prefix
+#define CORE_TCP_LINK_HPP_
 // One tablet connection over Wi-Fi (TCP), encrypted with keys derived from that
 // tablet's own pairing secret (see crypto.hpp): it says its ID first, and a
 // tablet that isn't paired, or doesn't know the secret, gets nowhere. A reader
@@ -62,8 +62,7 @@ class TcpLink : public Link {
   void ReadLoop();
   void WriteLoop();
   bool Handshake(Bytes& raw);
-  /// `fec`: the tablet rebuilds lost datagrams (HELLO caps bit 5).
-  void OfferUdp(bool fec);
+  void OfferUdp();
   /// None if the tablet isn't on UDP (send over TCP instead).
   std::optional<SendCost> SendUdp(Msg type, ByteView head, ByteView body);
 
@@ -97,7 +96,6 @@ class TcpLink : public Link {
   std::unique_ptr<UdpPacketizer> packetizer_;
   // How much parity to send: raised by the reader thread when the tablet
   // still loses a frame, read by the encoder's.
-  bool udp_fec_ = false;  // reader thread
   std::mutex fec_m_;
   fec::FecOverhead fec_overhead_;  // guarded by fec_m_
   uint32_t config_id_ = 0;
@@ -105,4 +103,4 @@ class TcpLink : public Link {
 
 }  // namespace spanly
 
-#endif  // SRC_CORE_TCP_LINK_HPP_
+#endif  // CORE_TCP_LINK_HPP_

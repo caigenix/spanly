@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_PROTOCOL_HPP_
-#define SRC_CORE_PROTOCOL_HPP_
+#ifndef CORE_PROTOCOL_HPP_  // NOLINT(build/header_guard): no src/ prefix
+#define CORE_PROTOCOL_HPP_
 // The Spanly wire protocol (PROTOCOL.md). Every message, in both directions:
 // [0x5A][type u8][length u32 BE][payload]. A reader only accepts a header whose
 // marker matches and whose length is plausible for its type, so it can
@@ -39,8 +39,7 @@ enum class Msg : uint8_t {
   kRemoteKey = 22,
   kMicStart = 26,
   kMicStop = 27,
-  // Token (16) + UDP port u16: send your video registration there. Caps bit 5
-  // tablets also get flags u8 (bit 0: datagrams carry error correction).
+  // Token (16) + UDP port u16: send your video registration there.
   kUdpOffer = 29,
   kUdpReady = 30,  // video now comes over UDP
   kStreamStop =
@@ -234,4 +233,4 @@ SplitAccessUnit SplitParameterSets(ByteView annex_b, bool hevc = false);
 
 }  // namespace spanly
 
-#endif  // SRC_CORE_PROTOCOL_HPP_
+#endif  // CORE_PROTOCOL_HPP_

@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_FEC_HPP_
-#define SRC_CORE_FEC_HPP_
+#ifndef CORE_FEC_HPP_  // NOLINT(build/header_guard): no src/ prefix
+#define CORE_FEC_HPP_
 // Forward error correction for video over UDP (PROTOCOL.md, "Error
 // correction"): with each block of a message's datagrams the host sends parity
 // datagrams, so the device rebuilds lost ones without asking for anything.
@@ -46,6 +46,8 @@ uint8_t Inv(uint8_t a);
 uint8_t Coefficient(size_t k, size_t j, size_t i);
 /// dst[n] ^= c * src[n], for every n.
 void MulAdd(uint8_t* dst, const uint8_t* src, size_t n, uint8_t c);
+/// dst = c*src: starts a parity shard without clearing it first.
+void MulTo(uint8_t* dst, const uint8_t* src, size_t n, uint8_t c);
 
 /// How a message of `length` bytes is cut into `shard`-byte data shards, and
 /// those into blocks of at most kMaxBlockData, as even as they come.
@@ -91,4 +93,4 @@ class FecOverhead {
 
 }  // namespace spanly::fec
 
-#endif  // SRC_CORE_FEC_HPP_
+#endif  // CORE_FEC_HPP_

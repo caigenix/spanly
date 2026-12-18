@@ -1,4 +1,4 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "core/protocol.hpp"
@@ -155,7 +155,7 @@ bool PlausibleToViewer(uint8_t type, size_t length) {
     case Msg::kPair:
       return length >= 33 && length <= 32 + 256;
     case Msg::kUdpOffer:
-      return length == 18 || length == 19;
+      return length == 18;
     case Msg::kIdentity:
       return length >= 17 && length <= 16 + 256;
     case Msg::kMode:

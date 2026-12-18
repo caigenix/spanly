@@ -1,4 +1,4 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "core/fec.hpp"
@@ -58,6 +58,11 @@ void MulAdd(uint8_t* dst, const uint8_t* src, size_t n, uint8_t c) {
   }
   const auto& row = T().mul[c];
   for (size_t x = 0; x < n; ++x) dst[x] ^= row[src[x]];
+}
+
+void MulTo(uint8_t* dst, const uint8_t* src, size_t n, uint8_t c) {
+  const auto& row = T().mul[c];
+  std::transform(src, src + n, dst, [&row](uint8_t v) { return row[v]; });
 }
 
 Layout::Layout(size_t length, size_t shard)

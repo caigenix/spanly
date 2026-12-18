@@ -102,11 +102,18 @@ TEST(UdpPacketizerTest, PacketizesVideoIntoSealedDatagrams) {
       ASSERT_TRUE(plain.has_value());
       EXPECT_EQ((*plain)[0], static_cast<uint8_t>(Msg::kFrame));
       EXPECT_EQ(U32At(*plain, 1), 42U);
-      EXPECT_EQ(static_cast<size_t>((*plain)[5]) << 8U | (*plain)[6], i);
-      EXPECT_EQ(static_cast<size_t>((*plain)[7]) << 8U | (*plain)[8], 3U);
-      joined.insert(joined.end(), plain->begin() + 9, plain->end());
+      EXPECT_EQ(U32At(*plain, 5), payload.size());
+      EXPECT_EQ((*plain)[9], 0U);  // one block
+      EXPECT_EQ((*plain)[10], 0U);
+      EXPECT_EQ((*plain)[11], i);
+      EXPECT_EQ((*plain)[12], 1U);  // parity count
+      // Three data shards, then one parity shard.
+      if (i < 3) {
+        joined.insert(joined.end(), plain->begin() + UdpPacketizer::kHeader,
+                      plain->end());
+      }
     }
-    EXPECT_EQ(i, 3U) << "split at " << split;
+    EXPECT_EQ(i, 4U) << "split at " << split;
     EXPECT_EQ(joined, payload) << "split at " << split;
   }
 }
