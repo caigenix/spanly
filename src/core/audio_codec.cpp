@@ -54,7 +54,8 @@ void AudioDecoder::Free::operator()(OpusDecoder* d) const {
   opus_decoder_destroy(d);
 }
 
-AudioDecoder::AudioDecoder() {
+AudioDecoder::AudioDecoder()
+    : pcm_(static_cast<size_t>(kAudioRate / 1000 * 120) * kAudioChannels) {
   int error = OPUS_OK;
   decoder_.reset(opus_decoder_create(kAudioRate, kAudioChannels, &error));
   if (error != OPUS_OK || !decoder_) throw std::runtime_error("Opus decoder");

@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstring>
 #include <numbers>
+#include <numeric>
 #include <vector>
 
 #include "core/audio_codec.hpp"
@@ -84,8 +85,9 @@ TEST(AudioCodecTest, SilenceCostsLittle) {
   AudioEncoder encoder;
   auto packets = Encode(encoder, Bytes(kAudioFrameBytes * 100, 0));
   ASSERT_EQ(packets.size(), 100U);
-  size_t bytes = 0;
-  for (const Bytes& p : packets) bytes += p.size();
+  size_t bytes = std::accumulate(
+      packets.begin(), packets.end(), size_t{0},
+      [](size_t sum, const Bytes& p) { return sum + p.size(); });
   EXPECT_LT(bytes, 1000U);
 }
 

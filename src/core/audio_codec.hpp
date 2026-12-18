@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <vector>
 
 #include "core/protocol.hpp"
 
@@ -74,10 +75,9 @@ class AudioDecoder {
     void operator()(OpusDecoder* d) const;
   };
   std::unique_ptr<OpusDecoder, Free> decoder_;
-  // Opus may put up to 120 ms in one packet.
-  std::array<int16_t,
-             static_cast<size_t>(kAudioRate / 1000 * 120) * kAudioChannels>
-      pcm_{};
+  // Opus may put up to 120 ms in one packet (on the heap: too big for a
+  // stack).
+  std::vector<int16_t> pcm_;
 };
 
 }  // namespace spanly
