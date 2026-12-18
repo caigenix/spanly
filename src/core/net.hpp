@@ -96,7 +96,8 @@ struct Address {
   }
 };
 
-/// A UDP socket on all interfaces, IPv4 and IPv6.
+/// A UDP socket on all interfaces, IPv4 and IPv6. Non-blocking: a send the
+/// system can't queue now fails (SendTo is false), and the datagram is lost.
 Socket BindUdp(uint16_t port);
 /// [::1]:port, for a socket from BindUdp.
 Address LoopbackAddress(uint16_t port);
