@@ -61,6 +61,7 @@ add_library(spanly_core STATIC
   src/core/usb_io.cpp
   src/core/udp_video.cpp
   src/core/fec.cpp
+  src/core/audio_codec.cpp
   src/core/records.cpp
   src/core/send_queue.cpp
   src/core/nv12.cpp
@@ -104,7 +105,7 @@ else()
 endif()
 configure_file(cmake/update.hpp.in generated/spanly/update.hpp @ONLY)
 file(WRITE "${PROJECT_BINARY_DIR}/version.txt" "${SPANLY_VERSION}\n") # read by scripts/windows/make-payload.ps1
-target_link_libraries(spanly_core PUBLIC spanly::mbedcrypto spanly::libusb)
+target_link_libraries(spanly_core PUBLIC spanly::mbedcrypto spanly::libusb spanly::opus)
 if(WIN32)
   target_link_libraries(spanly_core PUBLIC ws2_32 iphlpapi bcrypt)
   target_compile_definitions(spanly_core PUBLIC WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 UNICODE _UNICODE)
@@ -289,7 +290,7 @@ include(GoogleTest)
 add_executable(spanly_tests tests/protocol_test.cpp tests/crypto_test.cpp tests/flow_test.cpp tests/link_test.cpp
   tests/pairing_test.cpp tests/nv12_test.cpp tests/viewer_test.cpp tests/input_test.cpp
   tests/usbmux_test.cpp tests/update_test.cpp tests/fec_test.cpp
-  tests/udp_fec_test.cpp)
+  tests/udp_fec_test.cpp tests/audio_test.cpp)
 target_link_libraries(spanly_tests PRIVATE spanly_core spanly_i18n GTest::gtest_main)
 if(MSVC AND SPANLY_MSVC_ANALYZE)
   # GoogleTest's EXPECT_EQ with a constant on each side reads as C6326 to the analyzer.

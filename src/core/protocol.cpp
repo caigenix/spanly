@@ -150,8 +150,8 @@ bool PlausibleToViewer(uint8_t type, size_t length) {
       return length >= 6 && length <= (16u << 20);
     case Msg::kDisplay:
       return length == 1;
-    case Msg::kAudio:
-      return length >= 4 && length <= 65536 && length % 4 == 0;
+    case Msg::kAudio:  // one Opus packet
+      return length >= 1 && length <= 1275;
     case Msg::kPair:
       return length >= 33 && length <= 32 + 256;
     case Msg::kUdpOffer:

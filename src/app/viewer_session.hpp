@@ -18,6 +18,7 @@
 #include <optional>
 #include <string>
 
+#include "core/audio_codec.hpp"
 #include "core/tcp_client.hpp"
 #include "platform/platform.hpp"
 #include "platform/viewer.hpp"
@@ -85,6 +86,7 @@ class ViewerSession : public std::enable_shared_from_this<ViewerSession> {
   std::mutex video_m_;
   std::unique_ptr<platform::ViewerWindow> window_;
   std::unique_ptr<platform::PcmPlayer> sound_;  // connection's thread
+  AudioDecoder sound_decoder_;                  // the host's Opus, ditto
   platform::ScreenInfo hello_screen_;           // as the last HELLO said
   bool stopped_ = false;
 

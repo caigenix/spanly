@@ -9,6 +9,7 @@
   "dependencies": [
     "mbedtls",
     "libusb",
+    "opus",
     "gtest"
   ],
   "features": {

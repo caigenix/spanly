@@ -289,11 +289,14 @@ bool TabletSession::CapturesSound() const {
   return false;
 }
 
+/// Capture thread: Opus, one AUDIO per 10 ms (over UDP on Wi-Fi).
 void TabletSession::SendAudio(const Bytes& pcm) {
   auto l = link();
   if (!l->Connected()) return;
   if (c_.Opts().stats) stats_.Audio(pcm);
-  l->Send(Msg::kAudio, pcm);
+  std::scoped_lock lock(audio_m_);
+  audio_encoder_.Push(pcm,
+                      [&l](ByteView packet) { l->Send(Msg::kAudio, packet); });
 }
 
 void TabletSession::FollowApps(

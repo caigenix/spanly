@@ -51,12 +51,12 @@ message instead of a zero-length packet.
 | 3 | FRAME | ≥ 6 | flags u8 (bit 0 = keyframe), frame id u32, one Annex-B access unit |
 | 4 | DISPLAY | 1 | 1 = the computer's display awake, 0 = asleep (the tablet may let its screen sleep) |
 | 5 | HELLO_REQUEST | 0 | please send HELLO (sent until HELLO arrives, e.g. after the link reopens) |
-| 6 | AUDIO | 4–65536 | 48 kHz 16-bit little-endian interleaved stereo PCM (when sound is on) |
+| 6 | AUDIO | 1–1275 | one Opus packet: 10 ms of the computer's sound, 48 kHz stereo (when sound is on; see "Sound") |
 | 7 | PAIR | 33–288 | this tablet's own Wi-Fi secret (32 bytes) + the computer's name (UTF-8); **sent only over USB**, once the tablet is paired (see *Pairing*) |
 | 8 | SHARE_START | 0 | please show your screen on the computer (the user must agree on the tablet) |
 | 9 | SHARE_STOP | 0 | stop showing your screen |
 | 29 | UDP_OFFER | 18 | Wi-Fi only: token (16 bytes) + UDP port u16; register there to get the video as datagrams |
-| 30 | UDP_READY | 0 | from now on FRAME and CONFIG come over UDP |
+| 30 | UDP_READY | 0 | from now on FRAME, CONFIG and AUDIO come over UDP |
 | 32 | STREAM_STOP | 0 | the user stopped sharing on the computer: drop the picture and show a "stopped" screen until the next SIZE |
 | 33 | IDENTITY | 17–216 | the computer's ID (16 bytes) + its name (UTF-8, as in PAIR); sent right after HELLO, before PAIR, only when HELLO has capability bit 2 (older apps would take it for a damaged stream) |
 | 37 | DENIED | 0 | the host's user didn't allow this tablet (USB, Android hosts): the host closes the link and leaves the device alone until it is unplugged |
@@ -265,12 +265,15 @@ screen-capture consent, and only on Agree opens Accessibility settings (Google P
 TCP holds back everything behind a lost packet, which shows as stutter on a busy Wi-Fi. When the
 tablet sets capability bit 1 on a Wi-Fi link, the host sends **UDP_OFFER** with a random token and
 its UDP port (27185). The tablet sends `"SPU1"` + token from its own UDP socket, every 250 ms until
-**UDP_READY** and every 2 s after that; the host sends the video to where those came from. Only
-FRAME and CONFIG move to UDP; everything else stays on the encrypted TCP connection.
+**UDP_READY** and every 2 s after that; the host sends the video and sound to where those came
+from. Only FRAME, CONFIG and AUDIO move to UDP; everything else stays on the encrypted TCP
+connection.
 
 Each datagram (at most ~1200 bytes) is `seq u64 BE` + AES-256-GCM(`type u8, id u32, length u32,
 block u16, index u8, parity u8, shard`), nonce = seq, with the key HKDF-SHA256(secret, client
-nonce ‖ server nonce, `"spanly udp s2c"`). Each message carries parity, so the tablet rebuilds lost
+nonce ‖ server nonce, `"spanly udp s2c"`). The sound's datagrams count their seq from 2⁶³ and the
+rest from 1, so no nonce is used twice. Each AUDIO is a message of its own, with `id` counting
+them from 1. Each message carries parity, so the tablet rebuilds lost
 datagrams without asking for anything. When a picture still can't be rebuilt it drops the following
 ones and sends **KEYFRAME_REQUEST** (at most every 300 ms) until a keyframe arrives.
 
@@ -289,7 +292,16 @@ ones and sends **KEYFRAME_REQUEST** (at most every 300 ms) until a keyframe arri
   doesn't wait for the parity. Only when a block can't be rebuilt is the picture lost, as above.
 
 The host starts at about 15% parity (⌈0.15 k⌉ per block, at least 1) and adds 10 points for each
-KEYFRAME_REQUEST, up to 50%, coming back down 2.5 points every 2 s without one.
+KEYFRAME_REQUEST, up to 50%, coming back down 2.5 points every 2 s without one. An AUDIO packet is
+one shard, so its one parity shard is a copy of it: either datagram brings the sound.
+
+## Sound
+
+AUDIO is Opus (RFC 6716) in its restricted low-delay mode (CELT only): 48 kHz stereo, one 10 ms
+frame per packet, variable rate up to 128 kbit/s. That is about 0.1 Mbit/s against 1.5 Mbit/s for
+the same sound as PCM, and adds 2.5 ms of look-ahead. It is the same on USB and over TCP, so there
+is one format to decode. Over UDP, a packet lost with its copy is 10 ms the tablet fills in (Opus's
+loss concealment where it has it, otherwise silence). SHARE_AUDIO and MIC_AUDIO stay PCM.
 
 ## Input
 

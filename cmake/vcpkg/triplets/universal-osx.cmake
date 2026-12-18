@@ -9,3 +9,8 @@ set(VCPKG_OSX_DEPLOYMENT_TARGET 14.0)
 if(PORT STREQUAL "libusb")
   set(VCPKG_LIBRARY_LINKAGE dynamic)
 endif()
+# Opus picks its NEON or SSE code for one architecture at configure time, which can't build for
+# both at once: plain C here (a few hundredths of a millisecond per 10 ms of sound).
+if(PORT STREQUAL "opus")
+  set(VCPKG_CMAKE_CONFIGURE_OPTIONS -DOPUS_DISABLE_INTRINSICS=ON)
+endif()

@@ -3,8 +3,9 @@
 
 #ifndef CORE_UDP_VIDEO_HPP_
 #define CORE_UDP_VIDEO_HPP_
-// Video over UDP for Wi-Fi links (PROTOCOL.md, "Video over UDP"). The encrypted
-// TCP connection keeps everything else; frames go as datagrams, so a lost
+// Video and sound over UDP for Wi-Fi links (PROTOCOL.md, "Video over UDP").
+// The encrypted TCP connection keeps everything else; frames and sound go as
+// datagrams, so a lost
 // packet is rebuilt from parity (or, past that, costs one frame and a
 // keyframe) instead of stalling everything behind it, as TCP would.
 //
@@ -74,8 +75,10 @@ class UdpPacketizer {
   static constexpr size_t kMaxDatagram =
       8 + kHeader + kUdpChunk + crypto::kTagSize;
 
-  explicit UdpPacketizer(const crypto::Key& key)
-      : aead_(key), parity_(std::make_unique<Parity>()) {}
+  /// `first_seq`: where its sequence numbers (the nonces) start; two
+  /// packetizers with one key must never reach each other's.
+  explicit UdpPacketizer(const crypto::Key& key, uint64_t first_seq = 1)
+      : aead_(key), seq_(first_seq), parity_(std::make_unique<Parity>()) {}
   /// Parity shards per data shard (fec::ParityCount), from the next Start().
   void SetOverhead(double overhead) { overhead_ = overhead; }
   /// Starts on a message whose payload is `head` followed by `body` (both kept
@@ -86,7 +89,7 @@ class UdpPacketizer {
 
  private:
   crypto::Aead aead_;
-  uint64_t seq_ = 1;
+  uint64_t seq_;
   uint8_t type_ = 0;
   uint32_t id_ = 0;
   ByteView head_, body_;

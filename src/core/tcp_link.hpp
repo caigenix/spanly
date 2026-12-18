@@ -65,6 +65,7 @@ class TcpLink : public Link {
   void OfferUdp();
   /// None if the tablet isn't on UDP (send over TCP instead).
   std::optional<SendCost> SendUdp(Msg type, ByteView head, ByteView body);
+  std::optional<SendCost> SendAudioUdp(ByteView packet);
 
   net::Socket socket_;
   const SecretLookup secret_;
@@ -86,7 +87,7 @@ class TcpLink : public Link {
   std::atomic<Clock::rep> last_receive_{
       Clock::now().time_since_epoch().count()};
 
-  // Video over UDP, when the tablet can take it.
+  // Video and sound over UDP, when the tablet can take it.
   crypto::Key udp_key_{};
   Bytes udp_token_;
   std::optional<net::Address> udp_peer_;  // guarded by m_
@@ -99,6 +100,11 @@ class TcpLink : public Link {
   std::mutex fec_m_;
   fec::FecOverhead fec_overhead_;  // guarded by fec_m_
   uint32_t config_id_ = 0;
+  // Sound has its own, so a frame going out never holds it up: the capture
+  // thread sends with it. Its sequence numbers start at 2^63.
+  std::mutex audio_m_;
+  std::unique_ptr<UdpPacketizer> audio_packetizer_;
+  uint32_t audio_id_ = 0;
 };
 
 }  // namespace spanly

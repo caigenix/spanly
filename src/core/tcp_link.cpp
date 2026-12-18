@@ -75,6 +75,8 @@ SendCost TcpLink::Transmit(Msg type, ByteView head, ByteView body) {
   }
   if (type == Msg::kFrame || type == Msg::kConfig) {
     if (auto cost = SendUdp(type, head, body)) return *cost;
+  } else if (type == Msg::kAudio && body.empty()) {
+    if (auto cost = SendAudioUdp(head)) return *cost;
   }
   queue_.Push(type, head, body);
   return {};
@@ -87,6 +89,11 @@ void TcpLink::OfferUdp() {
   {
     std::scoped_lock l(udp_m_);
     packetizer_ = std::make_unique<UdpPacketizer>(udp_key_);
+  }
+  {
+    std::scoped_lock l(audio_m_);
+    audio_packetizer_ =
+        std::make_unique<UdpPacketizer>(udp_key_, uint64_t{1} << 63U);
   }
   std::weak_ptr<TcpLink> weak =
       std::static_pointer_cast<TcpLink>(shared_from_this());
@@ -101,7 +108,7 @@ void TcpLink::OfferUdp() {
     }
     if (!first) return;
     self->queue_.Push(Msg::kUdpReady);
-    Log("Wi-Fi video over UDP");
+    Log("Wi-Fi video and sound over UDP");
   });
   Bytes offer = udp_token_;
   offer.push_back(static_cast<uint8_t>(kUdpVideoPort >> 8U));
@@ -142,6 +149,29 @@ std::optional<SendCost> TcpLink::SendUdp(Msg type, ByteView head,
     cost.in_system += Clock::now() - before;
     ++cost.datagrams;
     if (!sent) ++cost.refused;
+  }
+  return cost;
+}
+
+/// Capture thread: one Opus packet, a message of its own (one data shard and
+/// its parity, a copy).
+std::optional<SendCost> TcpLink::SendAudioUdp(ByteView packet) {
+  std::optional<net::Address> peer;
+  {
+    std::scoped_lock l(m_);
+    peer = udp_peer_;
+  }
+  if (!peer) return std::nullopt;
+  std::scoped_lock l(audio_m_);
+  if (!audio_packetizer_) return std::nullopt;
+  const UdpEndpoint& endpoint = UdpEndpoint::Shared();
+  SendCost cost;
+  audio_packetizer_->Start(static_cast<uint8_t>(Msg::kAudio), ++audio_id_,
+                           packet);
+  for (ByteView d = audio_packetizer_->Next(); !d.empty();
+       d = audio_packetizer_->Next()) {
+    ++cost.datagrams;
+    if (!endpoint.Send(*peer, d)) ++cost.refused;
   }
   return cost;
 }

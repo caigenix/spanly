@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "app/stats.hpp"
+#include "core/audio_codec.hpp"
 #include "core/flow.hpp"
 #include "core/link.hpp"
 #include "platform/platform.hpp"
@@ -129,6 +130,9 @@ class TabletSession : public std::enable_shared_from_this<TabletSession> {
   std::unique_ptr<platform::VirtualDisplay> virtual_;
   FlowControl flow_;
   Stats stats_;
+  // The whole sound's capture or the apps' (one at a time, but either thread).
+  std::mutex audio_m_;
+  AudioEncoder audio_encoder_;  // guarded by audio_m_
 
   mutable std::mutex m_;  // guards the fields other threads read
   std::weak_ptr<Link> active_;

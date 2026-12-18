@@ -204,7 +204,8 @@ void ViewerSession::Handle(const std::shared_ptr<ViewerLink>& from,
     }
     case Msg::kAudio: {
       std::scoped_lock l(video_m_);
-      if (sound_) sound_->Play(p);
+      ByteView pcm = sound_decoder_.Decode(p);
+      if (sound_ && !pcm.empty()) sound_->Play(Bytes(pcm.begin(), pcm.end()));
       break;
     }
     case Msg::kHelloRequest:
