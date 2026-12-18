@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796929032050,
+  "lastUpdate": 1797602855727,
   "repoUrl": "https://github.com/caigenix/spanly",
   "entries": {
     "Spanly core": [
@@ -3648,6 +3648,270 @@ window.BENCHMARK_DATA = {
             "value": 2481793.4042553445,
             "unit": "ns/iter",
             "extra": "iterations: 5\ncpu: 2481792.2588652917 ns\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "blackb1rd.mov@gmail.com",
+            "name": "Prachya Saechua",
+            "username": "blackb1rd"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "d9cce75a5bf37d31f39a93c085f594e308e2e188",
+          "message": "Forward error correction for UDP video, and sound over UDP as Opus (#8)\n\n* Rebuild lost UDP video datagrams with forward error correction\n\nDevices that set HELLO caps bit 5 get a UDP_OFFER with a flags byte, and\nthen every block of up to 64 data datagrams is followed by Reed-Solomon\nparity datagrams (Cauchy matrix over GF(2^8)), so the device rebuilds lost\nones without a round trip. Parity starts at about 15% and rises 10 points\nper KEYFRAME_REQUEST, up to 50%, easing back 2.5 points every 2 s.\nDevices without the bit get the old datagrams unchanged.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* Satisfy cppcheck, clang-tidy and MSVC analysis in the FEC code\n\nThe parity buffer moves to the heap (MSVC flagged 38 KB of stack wherever a\npacketizer lives on one), the tests' random data comes from a seeded helper,\nand their loops use algorithms.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* Send UDP video with error correction only, and credit Prachya Saechua\n\nThe app isn't released, so there is no older tablet to keep working:\ndatagrams always carry parity, HELLO capability bit 5 and UDP_OFFER's\nflags byte are gone, and so is the old fragment-only format. A block's\nfirst data shard now sets its parity instead of a cleared buffer being\nadded to. KEYFRAME_REQUEST stays for a block that can't be rebuilt.\n\nFiles touched here name Prachya Saechua (Caigenix) as the copyright\nholder, and their include guards drop the SRC_ prefix.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* Name Prachya Saechua in every file, and guards from inside src/\n\nEvery copyright line, the translations' headers, the Debian maintainer\nand the Windows and macOS version info now say Prachya Saechua\n(Caigenix) instead of The Spanly Authors. cpplint now counts include\nguards from src/ (root=src), so every guard drops its SRC_ prefix and\nthe NOLINT lines that stood in for this are gone.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* Make parity with PSHUFB and TBL where the CPU has them\n\nWith the constant fixed, each byte's product is two lookups in 16-entry\ntables, which SSSE3, AVX2 and NEON do 16 or 32 bytes at a time. The\nbest the CPU has is picked once at start; the plain code does the last\nfew bytes and the CPUs without them, and a test checks every constant\nand several lengths against it byte for byte. A 1 MB keyframe with 15%\nparity goes from about 10.8 ms to 5.0 ms here (AVX2), 23.4 ms to 7.4 ms\nat 50%.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* Build the nibble tables with size_t indexes, for MSVC's analysis\n\nMSVC's /analyze read v << 4 on an unsigned as a possible overflow\nbefore widening to an index (C6297), and CI treats that as an error.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* Send the computer's sound as Opus, over UDP with parity on Wi-Fi\n\nAUDIO is now one Opus packet per 10 ms (48 kHz stereo, restricted\nlow-delay mode, variable rate up to 128 kbit/s): about 0.13 Mbit/s\ninstead of 1.5 for PCM. On Wi-Fi it goes over UDP like the video, each\npacket a message of its own with one parity datagram (a copy), from its\nown packetizer whose sequence numbers start at 2^63, so a frame going\nout never holds the sound up and no nonce repeats. USB and the computer\nviewer get the same packets over their links.\n\nlibopus comes from vcpkg; the universal Mac triplet builds it without\nintrinsics, which can't target both architectures at once.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* Keep the sound decoder's buffer on the heap, and sum packet sizes with accumulate\n\nFor MSVC's stack check (C6262) and cppcheck (useStlAlgorithm) in the new\naudio test.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* Start video and sound on UDP, and drop back to TCP when UDP goes quiet\n\nThe host answers each UDP registration with a ping, and moves video and\nsound to UDP only once the tablet says it hears them, so UDP works both\nways first. At the start it holds them for up to 0.5 s for that, then\nuses TCP. A tablet that hears nothing over UDP for 1.5 s sends UDP_LOST;\nthe host goes back to TCP until the pings get through again. Each switch\nwaits for a keyframe, asked for at once.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* Make the UDP test tablet's socket helpers const, for cppcheck\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+          "timestamp": "2026-12-18T14:02:53Z",
+          "tree_id": "e1ec221ac81d44476f8c7e0d78e942d46d586366",
+          "url": "https://github.com/caigenix/spanly/commit/d9cce75a5bf37d31f39a93c085f594e308e2e188"
+        },
+        "date": 1797602855207,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "EncodeMessage/1920",
+            "value": 58.521103493737826,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 58.50236419438943 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/83000",
+            "value": 1487.413165414742,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 1486.864940491102 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/1048576",
+            "value": 22538.636624254985,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 22531.593042357836 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeIntoBuffer/1920",
+            "value": 25.300213275136183,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 25.29803835061829 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeIntoBuffer/83000",
+            "value": 1463.1903414612116,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 1462.6196158901325 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeIntoBuffer/1048576",
+            "value": 22474.599262584095,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 22454.14475793528 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1920",
+            "value": 625.4770730002458,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 625.1963455525793 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/83000",
+            "value": 29070.10493698807,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 29059.387472445203 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1048576",
+            "value": 423181.67634604796,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 423170.3478523912 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1920",
+            "value": 5699.2478472878265,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5698.285087576252 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/83000",
+            "value": 237565.18573853924,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 237516.54838709743 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1048576",
+            "value": 2999446.8326180526,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2999365.2145922724 ns\nthreads: 1"
+          },
+          {
+            "name": "SealInPlace/1920",
+            "value": 5551.007902947391,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5550.726342630003 ns\nthreads: 1"
+          },
+          {
+            "name": "SealInPlace/83000",
+            "value": 236561.9905533103,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 236550.43184885214 ns\nthreads: 1"
+          },
+          {
+            "name": "SealInPlace/1048576",
+            "value": 2989485.9871795205,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2989332.1794871944 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1920",
+            "value": 5407.496402044422,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5407.295464723048 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/83000",
+            "value": 224346.4539916596,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 224337.12151330584 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1048576",
+            "value": 2837222.6963562565,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2836970.1255060267 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenRecords/1920",
+            "value": 44920.520379998925,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 44917.558572437316 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenRecords/83000",
+            "value": 1848112.1609498418,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 1847900.8469656997 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenRecords/1048576",
+            "value": 23409771.09999945,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 23409028.066666808 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1920",
+            "value": 5587.788780456622,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5587.214233320612 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/83000",
+            "value": 237126.04170905254,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 237104.2282129496 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1048576",
+            "value": 2999693.846153892,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2999422.0897436356 ns\nthreads: 1"
+          },
+          {
+            "name": "ParityMulAdd/1150/0",
+            "value": 334.14364848537963,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 334.11651528032513 ns\nthreads: 1"
+          },
+          {
+            "name": "ParityMulAdd/1150/1",
+            "value": 47.05941308497232,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 47.05541870773602 ns\nthreads: 1"
+          },
+          {
+            "name": "ParityMulAdd/1150/2",
+            "value": 32.301302048850545,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 32.29987128973159 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/83000/15",
+            "value": 303816.5674620423,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 303800.28242949944 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/1048576/15",
+            "value": 3965245.197740049,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3964936.8531072796 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/1048576/50",
+            "value": 5955383.661017054,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5954774.966101716 ns\nthreads: 1"
+          },
+          {
+            "name": "QueueAndSealForTcp/83000",
+            "value": 249988.80399857293,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 249965.52445555181 ns\nthreads: 1"
+          },
+          {
+            "name": "QueueAndSealForTcp/1048576",
+            "value": 3037546.04329009,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3037244.2467532535 ns\nthreads: 1"
+          },
+          {
+            "name": "SendOverLoopbackUdp/83000",
+            "value": 625176.4714797441,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 625212.703208656 ns\nthreads: 1"
+          },
+          {
+            "name": "SendOverLoopbackUdp/1048576",
+            "value": 8045886.022989176,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 8045458.563219589 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/83000",
+            "value": 45481.28535238508,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 45478.69710945137 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/1048576",
+            "value": 574283.9623259588,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 574232.9254709238 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/83000",
+            "value": 48402.70970422992,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 48399.12765810082 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/1048576",
+            "value": 617594.5454545588,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 617529.9505737037 ns\nthreads: 1"
+          },
+          {
+            "name": "BgraToNv12/simd",
+            "value": 2383086.6041668253,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2383007.576388923 ns\nthreads: 1"
+          },
+          {
+            "name": "BgraToNv12/plain",
+            "value": 2796446.169884304,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2796186.0888031432 ns\nthreads: 1"
           }
         ]
       }
