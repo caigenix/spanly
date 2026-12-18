@@ -11,7 +11,10 @@
 // Registration (tablet -> host, port 27185): "SPU1" + the 16-byte token from
 // UDP_OFFER. Video (host -> tablet): seq u64 BE + AES-256-GCM(type u8, id u32,
 // index u16, count u16, chunk), nonce = seq, key = HKDF(secret, nonces, "spanly
-// udp s2c").
+// udp s2c"). Devices that can rebuild lost datagrams (HELLO caps bit 5) get
+// the error-correcting form instead: AES-256-GCM(type u8, id u32, length u32,
+// block u16, index u8, parity count u8, shard), with parity shards after each
+// block's data (core/fec.hpp).
 
 #include <array>
 #include <atomic>
@@ -22,6 +25,7 @@
 #include <thread>
 
 #include "core/crypto.hpp"
+#include "core/fec.hpp"
 #include "core/net.hpp"
 
 namespace spanly {
@@ -64,10 +68,22 @@ class UdpEndpoint {
 /// the same memory. One thread at a time.
 class UdpPacketizer {
  public:
-  /// seq + type, id, index and count + chunk + tag.
-  static constexpr size_t kMaxDatagram = 8 + 9 + kUdpChunk + crypto::kTagSize;
+  /// The plaintext header: type, id, index and count; with error correction,
+  /// type, id, length, block, index and parity count.
+  static constexpr size_t kHeader = 9;
+  static constexpr size_t kFecHeader = 13;
+  /// seq + header + chunk + tag.
+  static constexpr size_t kMaxDatagram =
+      8 + kFecHeader + kUdpChunk + crypto::kTagSize;
 
   explicit UdpPacketizer(const crypto::Key& key) : aead_(key) {}
+  /// Sends parity datagrams the tablet rebuilds lost ones from, `overhead`
+  /// parity shards per data shard (fec::ParityCount), from the next Start().
+  void SetFec(bool on, double overhead = fec::kBaseOverhead) {
+    fec_ = on;
+    overhead_ = overhead;
+  }
+  bool Fec() const { return fec_; }
   /// Starts on a message whose payload is `head` followed by `body` (both kept
   /// until Next() comes back empty).
   void Start(uint8_t type, uint32_t id, ByteView head, ByteView body = {});
@@ -75,6 +91,10 @@ class UdpPacketizer {
   ByteView Next();
 
  private:
+  ByteView NextPlain();
+  ByteView NextFec();
+  ByteView Seal(size_t plain_size);
+
   crypto::Aead aead_;
   uint64_t seq_ = 1;
   uint8_t type_ = 0;
@@ -82,6 +102,13 @@ class UdpPacketizer {
   ByteView head_, body_;
   size_t index_ = 0, count_ = 0;
   std::array<uint8_t, kMaxDatagram> datagram_{};
+
+  bool fec_ = false;
+  double overhead_ = fec::kBaseOverhead;
+  fec::Layout layout_{0, kUdpChunk};
+  size_t block_ = 0, k_ = 0, m_ = 0, parity_length_ = 0;
+  /// The current block's parity, made as its data goes out.
+  std::array<std::array<uint8_t, kUdpChunk>, fec::kMaxParity> parity_{};
 };
 
 }  // namespace spanly

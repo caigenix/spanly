@@ -99,6 +99,30 @@ TEST(NoAllocationTest, VideoOverUdp) {
   EXPECT_EQ(datagrams, 10 * ((5 + picture.size() + kUdpChunk - 1) / kUdpChunk));
 }
 
+/// The same with error correction: parity is made in the packetizer's memory
+/// too.
+TEST(NoAllocationTest, VideoOverUdpWithParity) {
+  UdpPacketizer packetizer(TestKey());
+  packetizer.SetFec(true, fec::kMaxOverhead);
+  const Bytes picture(300'000, 7);
+  const std::array<uint8_t, 5> head{1};
+  size_t datagrams = 0;
+  EXPECT_EQ(AllocationsIn([&] {
+              for (uint32_t id = 0; id < 10; ++id) {
+                packetizer.Start(static_cast<uint8_t>(Msg::kFrame), id, head,
+                                 picture);
+                for (ByteView d = packetizer.Next(); !d.empty();
+                     d = packetizer.Next()) {
+                  ++datagrams;
+                }
+              }
+            }),
+            0U);
+  // 261 data shards in five blocks (53, 52, 52, 52, 52), each with half as
+  // many parity shards, rounded up.
+  EXPECT_EQ(datagrams, 10U * (261 + 27 + (4 * 26)));
+}
+
 /// Over TCP (Wi-Fi) and USB: frames and audio queued for the link's writer,
 /// which takes them all at once and seals each into a record. Once its two
 /// buffers have both held the largest burst, nothing more is allocated.

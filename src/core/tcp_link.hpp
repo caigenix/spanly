@@ -62,7 +62,8 @@ class TcpLink : public Link {
   void ReadLoop();
   void WriteLoop();
   bool Handshake(Bytes& raw);
-  void OfferUdp();
+  /// `fec`: the tablet rebuilds lost datagrams (HELLO caps bit 5).
+  void OfferUdp(bool fec);
   /// None if the tablet isn't on UDP (send over TCP instead).
   std::optional<SendCost> SendUdp(Msg type, ByteView head, ByteView body);
 
@@ -94,6 +95,11 @@ class TcpLink : public Link {
   // replaced may still be finishing a frame).
   std::mutex udp_m_;
   std::unique_ptr<UdpPacketizer> packetizer_;
+  // How much parity to send: raised by the reader thread when the tablet
+  // still loses a frame, read by the encoder's.
+  bool udp_fec_ = false;  // reader thread
+  std::mutex fec_m_;
+  fec::FecOverhead fec_overhead_;  // guarded by fec_m_
   uint32_t config_id_ = 0;
 };
 

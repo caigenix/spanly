@@ -39,8 +39,9 @@ enum class Msg : uint8_t {
   kRemoteKey = 22,
   kMicStart = 26,
   kMicStop = 27,
-  kUdpOffer =
-      29,  // token (16) + UDP port u16: send your video registration there
+  // Token (16) + UDP port u16: send your video registration there. Caps bit 5
+  // tablets also get flags u8 (bit 0: datagrams carry error correction).
+  kUdpOffer = 29,
   kUdpReady = 30,  // video now comes over UDP
   kStreamStop =
       32,  // sharing stopped (paused): drop the picture until the next SIZE

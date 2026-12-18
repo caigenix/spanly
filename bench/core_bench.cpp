@@ -209,6 +209,26 @@ void PacketizeForUdp(benchmark::State& state) {
 }
 BENCHMARK(PacketizeForUdp)->Arg(kFrame)->Arg(kKeyframe);
 
+/// The same with error correction, at the usual and the highest overhead:
+/// what the parity costs the encoder's thread.
+void PacketizeForUdpWithParity(benchmark::State& state) {
+  Bytes payload = Payload(state.range(0));
+  UdpPacketizer packetizer(TestKey());
+  packetizer.SetFec(true, static_cast<double>(state.range(1)) / 100);
+  uint32_t id = 0;
+  for ([[maybe_unused]] auto iteration : state) {
+    packetizer.Start(static_cast<uint8_t>(Msg::kFrame), id++, payload);
+    for (ByteView d = packetizer.Next(); !d.empty(); d = packetizer.Next()) {
+      benchmark::DoNotOptimize(d.data());
+    }
+  }
+  SetThroughput(state);
+}
+BENCHMARK(PacketizeForUdpWithParity)
+    ->Args({kFrame, 15})
+    ->Args({kKeyframe, 15})
+    ->Args({kKeyframe, 50});
+
 /// A frame and two audio packets as the Wi-Fi TCP link sends them, all but the
 /// socket's write: queued for the writer, taken at once and sealed, each
 /// message into a record of its own.

@@ -55,7 +55,7 @@ message instead of a zero-length packet.
 | 7 | PAIR | 33–288 | this tablet's own Wi-Fi secret (32 bytes) + the computer's name (UTF-8); **sent only over USB**, once the tablet is paired (see *Pairing*) |
 | 8 | SHARE_START | 0 | please show your screen on the computer (the user must agree on the tablet) |
 | 9 | SHARE_STOP | 0 | stop showing your screen |
-| 29 | UDP_OFFER | 18 | Wi-Fi only: token (16 bytes) + UDP port u16; register there to get the video as datagrams |
+| 29 | UDP_OFFER | 18–19 | Wi-Fi only: token (16 bytes) + UDP port u16; register there to get the video as datagrams. Tablets with capability bit 5 also get flags u8 (bit 0 = datagrams carry error correction) |
 | 30 | UDP_READY | 0 | from now on FRAME and CONFIG come over UDP |
 | 32 | STREAM_STOP | 0 | the user stopped sharing on the computer: drop the picture and show a "stopped" screen until the next SIZE |
 | 33 | IDENTITY | 17–216 | the computer's ID (16 bytes) + its name (UTF-8, as in PAIR); sent right after HELLO, before PAIR, only when HELLO has capability bit 2 (older apps would take it for a damaged stream) |
@@ -74,7 +74,7 @@ message instead of a zero-length packet.
 |---|---|---|---|
 | 0 | NOP | 0 | heartbeat every 0.5 s; on USB, silence for 3 s means the app is gone |
 | 10 | TOUCH | 9 | action u8 (0 down, 1 move, 2 up, 3 right-click), x f32, y f32 |
-| 11 | HELLO | 44–68 | screen width u32, height u32, dpi u32, capabilities u32 (bit 0 = hardware HEVC, bit 1 = can take video over UDP, bit 2 = understands IDENTITY, bit 3 = understands MODE, bit 4 = understands DISPLAY_OPTIONS), max decode width u32, max decode height u32, refresh rate u32 (the screen's highest, in Hz), tablet ID (16 random bytes, kept by the app), tablet name (UTF-8, ≤ 24 bytes) |
+| 11 | HELLO | 44–68 | screen width u32, height u32, dpi u32, capabilities u32 (bit 0 = hardware HEVC, bit 1 = can take video over UDP, bit 2 = understands IDENTITY, bit 3 = understands MODE, bit 4 = understands DISPLAY_OPTIONS, bit 5 = rebuilds lost UDP datagrams from parity), max decode width u32, max decode height u32, refresh rate u32 (the screen's highest, in Hz), tablet ID (16 random bytes, kept by the app), tablet name (UTF-8, ≤ 24 bytes) |
 | 12 | ACK | 4 | id of the frame just decoded (implies all earlier frames) |
 | 13 | SCROLL | 19 | kind u8 (0 fingers, 1 momentum), phase u8 (1 began, 2 changed, 4 ended), last u8 (1 = gesture over), x f32, y f32, dx f32, dy f32 |
 | 14 | ZOOM | 9 | direction i8 (+1 in, −1 out), x f32, y f32 |
@@ -85,7 +85,7 @@ message instead of a zero-length packet.
 | 19 | VIEWING | 1 | 1 = the app shows the computer's screen, 0 = it's in the background or holding the picture back (the computer stops encoding); sent whenever it changes and again after each HELLO. One that comes before the first HELLO counts from that HELLO on |
 | 24 | SHARE_AUDIO | 4–65536 | the tablet's own sound while shared: 48 kHz 16-bit little-endian interleaved stereo PCM |
 | 25 | MIC_AUDIO | 2–65536 | the tablet's microphone: 48 kHz 16-bit little-endian mono PCM |
-| 31 | KEYFRAME_REQUEST | 0 | a video frame sent over UDP was lost: send a keyframe |
+| 31 | KEYFRAME_REQUEST | 0 | a video frame sent over UDP was lost (and couldn't be rebuilt): send a keyframe |
 | 28 | STANDBY | 16 | tablet ID: this Wi-Fi connection is kept idle while the tablet is on USB (see below) |
 | 23 | SHARE_STATUS | 2 | state u8 (0 stopped, 1 sharing, 2 declined), control u8 (1 = the tablet's control service is on) |
 | 35 | SET_MODE | 1 | mode u8 (0 = extend, 1 = mirror): the tablet's own choice; the host answers with MODE |
@@ -273,6 +273,27 @@ count u16, chunk`), nonce = seq, with the key HKDF-SHA256(secret, client nonce �
 `"spanly udp s2c"`). The tablet reassembles each message from its chunks. When a picture is lost
 it drops the following ones and sends **KEYFRAME_REQUEST** (at most every 300 ms) until a keyframe
 arrives.
+
+### Error correction
+
+A tablet that sets capability bit 5 as well gets UDP_OFFER with flags bit 0 set, and then every
+datagram carries AES-256-GCM(`type u8, id u32, length u32, block u16, index u8, parity u8, shard`)
+instead, so it can rebuild lost datagrams without asking for anything:
+
+- The message (`length` bytes) is cut into data shards of 1150 bytes (the last may be shorter),
+  N = ⌈length / 1150⌉, at least 1. They go in B = ⌈N / 64⌉ blocks as even as they come: block b
+  has ⌊N / B⌋ shards, one more if b < N mod B, starting where the blocks before it end.
+- After a block's k data shards (`index` 0 to k − 1) come its `parity` shards (`index` k to
+  k + parity − 1), each as long as the block's first data shard. Shorter data shards count as
+  padded with zeros.
+- Parity j = Σᵢ C(k, j, i) · shard i over GF(2⁸) with the polynomial 0x11D, where
+  C(k, j, i) = 1 / (i XOR (k + j)): a Cauchy matrix, so any k of a block's shards give back its
+  data (systematic Reed-Solomon).
+- The tablet needs k of each block's datagrams, data or parity; with every data shard in hand it
+  doesn't wait for the parity. Only when a block can't be rebuilt is the picture lost, as above.
+
+The host starts at about 15% parity (⌈0.15 k⌉ per block, at least 1) and adds 10 points for each
+KEYFRAME_REQUEST, up to 50%, coming back down 2.5 points every 2 s without one.
 
 ## Input
 
