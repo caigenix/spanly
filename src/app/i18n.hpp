@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_APP_I18N_HPP_
-#define SRC_APP_I18N_HPP_
+#ifndef APP_I18N_HPP_
+#define APP_I18N_HPP_
 // The menu and messages in the user's language. Each text is looked up by its
 // English, which is also what shows when there is no translation. Translators
 // edit po/<language>.po, which the build makes into tables of Translation, and
@@ -66,4 +66,4 @@ const Catalog* BestCatalog(const std::vector<std::string>& preferred);
 
 }  // namespace spanly
 
-#endif  // SRC_APP_I18N_HPP_
+#endif  // APP_I18N_HPP_

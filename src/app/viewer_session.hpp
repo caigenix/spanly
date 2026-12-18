@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_APP_VIEWER_SESSION_HPP_
-#define SRC_APP_VIEWER_SESSION_HPP_
+#ifndef APP_VIEWER_SESSION_HPP_
+#define APP_VIEWER_SESSION_HPP_
 // Showing one other computer's screen (PROTOCOL.md, "A computer as the
 // viewer"): its window, and the connection that feeds it. The picture goes
 // straight from the connection's thread to the window's decoder; this
@@ -95,4 +95,4 @@ class ViewerSession : public std::enable_shared_from_this<ViewerSession> {
 
 }  // namespace spanly
 
-#endif  // SRC_APP_VIEWER_SESSION_HPP_
+#endif  // APP_VIEWER_SESSION_HPP_

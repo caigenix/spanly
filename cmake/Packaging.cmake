@@ -86,7 +86,7 @@ the tablet into mouse and keyboard input here.")
 # it (packaging/linux/deb).
 set(CPACK_DEBIAN_PACKAGE_VERSION "${package_version}")
 set(CPACK_DEBIAN_FILE_NAME "${CPACK_PACKAGE_FILE_NAME}.deb")
-set(CPACK_DEBIAN_PACKAGE_MAINTAINER "The Spanly Authors <https://github.com/caigenix/spanly/issues>")
+set(CPACK_DEBIAN_PACKAGE_MAINTAINER "Prachya Saechua (Caigenix) <https://github.com/caigenix/spanly/issues>")
 set(CPACK_DEBIAN_PACKAGE_SECTION utils)
 set(CPACK_DEBIAN_PACKAGE_DESCRIPTION "${description}")
 # The libraries it links come from dpkg-shlibdeps; these it loads by name at run time: the

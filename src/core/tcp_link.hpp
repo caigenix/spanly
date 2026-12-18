@@ -1,7 +1,7 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef CORE_TCP_LINK_HPP_  // NOLINT(build/header_guard): no src/ prefix
+#ifndef CORE_TCP_LINK_HPP_
 #define CORE_TCP_LINK_HPP_
 // One tablet connection over Wi-Fi (TCP), encrypted with keys derived from that
 // tablet's own pairing secret (see crypto.hpp): it says its ID first, and a

@@ -1,4 +1,4 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Hardware H.264 and HEVC on Windows (NVIDIA, Intel, AMD) through Media

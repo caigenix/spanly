@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_APP_STATS_HPP_
-#define SRC_APP_STATS_HPP_
+#ifndef APP_STATS_HPP_
+#define APP_STATS_HPP_
 // Counters for --stats, shared by the encoder output thread and the logger.
 
 #include <chrono>
@@ -39,4 +39,4 @@ class Stats {
 
 }  // namespace spanly
 
-#endif  // SRC_APP_STATS_HPP_
+#endif  // APP_STATS_HPP_

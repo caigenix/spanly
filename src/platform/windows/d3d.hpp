@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_PLATFORM_WINDOWS_D3D_HPP_
-#define SRC_PLATFORM_WINDOWS_D3D_HPP_
+#ifndef PLATFORM_WINDOWS_D3D_HPP_
+#define PLATFORM_WINDOWS_D3D_HPP_
 // The Windows GPU path: frames stay on the GPU from capture to the hardware
 // encoder.
 
@@ -72,4 +72,4 @@ bool CpuEncodingChosen();
 
 }  // namespace spanly::platform::win
 
-#endif  // SRC_PLATFORM_WINDOWS_D3D_HPP_
+#endif  // PLATFORM_WINDOWS_D3D_HPP_

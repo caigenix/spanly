@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_PLATFORM_MAC_OBJC_HPP_
-#define SRC_PLATFORM_MAC_OBJC_HPP_
+#ifndef PLATFORM_MAC_OBJC_HPP_
+#define PLATFORM_MAC_OBJC_HPP_
 // Calling Apple's Objective-C APIs (AppKit, ScreenCaptureKit, the virtual
 // display) from plain C++ through the Objective-C runtime, the way Apple's
 // metal-cpp does: send<R>(object, "selector:", args...) is [object
@@ -185,4 +185,4 @@ R SendSuper(Obj self, const char* selector, Args... args) {
 
 }  // namespace spanly::mac
 
-#endif  // SRC_PLATFORM_MAC_OBJC_HPP_
+#endif  // PLATFORM_MAC_OBJC_HPP_

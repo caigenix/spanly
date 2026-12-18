@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_PLATFORM_MAC_APP_SOUND_HPP_
-#define SRC_PLATFORM_MAC_APP_SOUND_HPP_
+#ifndef PLATFORM_MAC_APP_SOUND_HPP_
+#define PLATFORM_MAC_APP_SOUND_HPP_
 
 namespace spanly::platform {
 
@@ -11,4 +11,4 @@ bool AppSoundAvailable();
 
 }  // namespace spanly::platform
 
-#endif  // SRC_PLATFORM_MAC_APP_SOUND_HPP_
+#endif  // PLATFORM_MAC_APP_SOUND_HPP_

@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_APP_MENU_HPP_
-#define SRC_APP_MENU_HPP_
+#ifndef APP_MENU_HPP_
+#define APP_MENU_HPP_
 // The menu bar / tray menu: status, which tablet to use, settings and updates.
 // First launch: open at login, and a guide to the permissions the app needs.
 
@@ -43,4 +43,4 @@ class Menu {
 
 }  // namespace spanly
 
-#endif  // SRC_APP_MENU_HPP_
+#endif  // APP_MENU_HPP_

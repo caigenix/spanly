@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_VIEWER_HOSTS_HPP_
-#define SRC_CORE_VIEWER_HOSTS_HPP_
+#ifndef CORE_VIEWER_HOSTS_HPP_
+#define CORE_VIEWER_HOSTS_HPP_
 // The computers this one may show the screen of (PROTOCOL.md, "A computer as
 // the viewer"): each paired by code, with the secret it handed over, kept by
 // its ID as a tablet keeps its hosts. Separate from the devices this computer
@@ -66,4 +66,4 @@ class ViewerHosts {
 
 }  // namespace spanly
 
-#endif  // SRC_CORE_VIEWER_HOSTS_HPP_
+#endif  // CORE_VIEWER_HOSTS_HPP_

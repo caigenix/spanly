@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_BUFFER_HPP_
-#define SRC_CORE_BUFFER_HPP_
+#ifndef CORE_BUFFER_HPP_
+#define CORE_BUFFER_HPP_
 // Memory that the per-frame paths fill again and again. A Buffer keeps what it
 // has allocated when it is emptied, so a link that has carried its largest
 // frame (or burst of messages) sends every later one without asking for memory.
@@ -62,4 +62,4 @@ class Buffer {
 
 }  // namespace spanly
 
-#endif  // SRC_CORE_BUFFER_HPP_
+#endif  // CORE_BUFFER_HPP_

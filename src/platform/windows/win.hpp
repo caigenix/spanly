@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_PLATFORM_WINDOWS_WIN_HPP_
-#define SRC_PLATFORM_WINDOWS_WIN_HPP_
+#ifndef PLATFORM_WINDOWS_WIN_HPP_
+#define PLATFORM_WINDOWS_WIN_HPP_
 // Shared by the Windows backend: the hidden window whose message loop is the
 // app's main thread, and UTF-8 <-> UTF-16 conversion.
 
@@ -65,4 +65,4 @@ namespace spanly::platform {
 std::wstring DisplayDevice(uint32_t id);
 }  // namespace spanly::platform
 
-#endif  // SRC_PLATFORM_WINDOWS_WIN_HPP_
+#endif  // PLATFORM_WINDOWS_WIN_HPP_

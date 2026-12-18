@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_USBMUX_HPP_
-#define SRC_CORE_USBMUX_HPP_
+#ifndef CORE_USBMUX_HPP_
+#define CORE_USBMUX_HPP_
 // iPads and iPhones on the USB cable (PROTOCOL.md, "USB to an iPad or
 // iPhone"), through Apple's USB multiplexer, usbmuxd: built into macOS, the
 // Apple Devices app or iTunes on Windows (on 127.0.0.1:27015), the usbmuxd
@@ -88,4 +88,4 @@ class UsbMux {
 
 }  // namespace spanly
 
-#endif  // SRC_CORE_USBMUX_HPP_
+#endif  // CORE_USBMUX_HPP_

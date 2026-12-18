@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_APP_SESSION_HPP_
-#define SRC_APP_SESSION_HPP_
+#ifndef APP_SESSION_HPP_
+#define APP_SESSION_HPP_
 // One tablet: the connection it is using (the one it last said HELLO on), its
 // virtual display, and the capture -> encode -> send pipeline for it. Main
 // thread, except for the capture and encoder callbacks.
@@ -151,4 +151,4 @@ class TabletSession : public std::enable_shared_from_this<TabletSession> {
 
 }  // namespace spanly
 
-#endif  // SRC_APP_SESSION_HPP_
+#endif  // APP_SESSION_HPP_

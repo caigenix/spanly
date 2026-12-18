@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_FLOW_HPP_
-#define SRC_CORE_FLOW_HPP_
+#ifndef CORE_FLOW_HPP_
+#define CORE_FLOW_HPP_
 // Frames sent but not yet decoded on the tablet (it ACKs each one), the latency
 // those ACKs reveal, and the adaptive bitrate built on them.
 
@@ -61,4 +61,4 @@ std::optional<double> AdaptBitrate(double current, double max,
 
 }  // namespace spanly
 
-#endif  // SRC_CORE_FLOW_HPP_
+#endif  // CORE_FLOW_HPP_

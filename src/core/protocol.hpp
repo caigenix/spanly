@@ -1,7 +1,7 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef CORE_PROTOCOL_HPP_  // NOLINT(build/header_guard): no src/ prefix
+#ifndef CORE_PROTOCOL_HPP_
 #define CORE_PROTOCOL_HPP_
 // The Spanly wire protocol (PROTOCOL.md). Every message, in both directions:
 // [0x5A][type u8][length u32 BE][payload]. A reader only accepts a header whose

@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_PLATFORM_MAC_INPUT_HPP_
-#define SRC_PLATFORM_MAC_INPUT_HPP_
+#ifndef PLATFORM_MAC_INPUT_HPP_
+#define PLATFORM_MAC_INPUT_HPP_
 // The tablet's keyboard and pen on macOS, for MacPointer (pointer.cpp). Main
 // thread only.
 
@@ -55,4 +55,4 @@ class Pen {
 
 }  // namespace spanly::mac
 
-#endif  // SRC_PLATFORM_MAC_INPUT_HPP_
+#endif  // PLATFORM_MAC_INPUT_HPP_

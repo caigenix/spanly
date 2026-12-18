@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_PLATFORM_LINUX_SCREEN_HPP_
-#define SRC_PLATFORM_LINUX_SCREEN_HPP_
+#ifndef PLATFORM_LINUX_SCREEN_HPP_
+#define PLATFORM_LINUX_SCREEN_HPP_
 // A screen that Spanly streams and controls. On Wayland the desktop portal
 // shares it (portal.hpp: GNOME, KDE Plasma); on X11 the X server does
 // (x11.hpp: every X11 desktop, the main monitor only). Capture, input and the
@@ -72,4 +72,4 @@ void UnregisterSession(Session* s);
 
 }  // namespace spanly::platform::screen
 
-#endif  // SRC_PLATFORM_LINUX_SCREEN_HPP_
+#endif  // PLATFORM_LINUX_SCREEN_HPP_

@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_PLATFORM_PLATFORM_HPP_
-#define SRC_PLATFORM_PLATFORM_HPP_
+#ifndef PLATFORM_PLATFORM_HPP_
+#define PLATFORM_PLATFORM_HPP_
 // What each operating system provides to the shared core: the main thread,
 // displays (and a virtual one sized to the tablet), screen capture, hardware
 // video encoding, input injection, settings storage and permissions.
@@ -456,4 +456,4 @@ class Store {
 
 }  // namespace spanly::platform
 
-#endif  // SRC_PLATFORM_PLATFORM_HPP_
+#endif  // PLATFORM_PLATFORM_HPP_

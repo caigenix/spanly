@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_RECORDS_HPP_
-#define SRC_CORE_RECORDS_HPP_
+#ifndef CORE_RECORDS_HPP_
+#define CORE_RECORDS_HPP_
 // Encrypted Wi-Fi records (PROTOCOL.md, "Wi-Fi"): length u32 BE +
 // AES-256-GCM(ciphertext || tag), with a per-direction counter as the nonce.
 // Kept apart from the socket code so it can be tested and fuzzed on its own.
@@ -44,4 +44,4 @@ class RecordOpener {
 
 }  // namespace spanly
 
-#endif  // SRC_CORE_RECORDS_HPP_
+#endif  // CORE_RECORDS_HPP_

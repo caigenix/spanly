@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_APP_OPTIONS_HPP_
-#define SRC_APP_OPTIONS_HPP_
+#ifndef APP_OPTIONS_HPP_
+#define APP_OPTIONS_HPP_
 // Command-line options: they override the menu settings for one run.
 
 #include <optional>
@@ -36,4 +36,4 @@ struct Options {
 
 }  // namespace spanly
 
-#endif  // SRC_APP_OPTIONS_HPP_
+#endif  // APP_OPTIONS_HPP_

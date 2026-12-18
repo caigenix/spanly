@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_NET_HPP_
-#define SRC_CORE_NET_HPP_
+#ifndef CORE_NET_HPP_
+#define CORE_NET_HPP_
 // Just enough portable sockets (BSD sockets / Winsock) for the links: blocking
 // TCP with threads, and the UDP beacon.
 
@@ -110,4 +110,4 @@ void SendAllNodes(const Socket& s, unsigned index, uint16_t port,
 
 }  // namespace spanly::net
 
-#endif  // SRC_CORE_NET_HPP_
+#endif  // CORE_NET_HPP_

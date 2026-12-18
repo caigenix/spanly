@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_PLATFORM_WINDOWS_AUDIO_HPP_
-#define SRC_PLATFORM_WINDOWS_AUDIO_HPP_
+#ifndef PLATFORM_WINDOWS_AUDIO_HPP_
+#define PLATFORM_WINDOWS_AUDIO_HPP_
 // The computer's sound on Windows, for the capture (see capture.cpp and
 // audio.cpp).
 
@@ -26,4 +26,4 @@ class SoundCapture {
 
 }  // namespace spanly::platform::win
 
-#endif  // SRC_PLATFORM_WINDOWS_AUDIO_HPP_
+#endif  // PLATFORM_WINDOWS_AUDIO_HPP_

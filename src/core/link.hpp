@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_LINK_HPP_
-#define SRC_CORE_LINK_HPP_
+#ifndef CORE_LINK_HPP_
+#define CORE_LINK_HPP_
 // A connection to a tablet: raw USB accessory (UsbLink) or encrypted Wi-Fi
 // (TcpLink). All carry the same messages; received ones arrive
 // through the callbacks below, on the link's own thread.
@@ -106,4 +106,4 @@ class Link : public std::enable_shared_from_this<Link> {
 
 }  // namespace spanly
 
-#endif  // SRC_CORE_LINK_HPP_
+#endif  // CORE_LINK_HPP_

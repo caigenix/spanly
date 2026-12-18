@@ -1,7 +1,7 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef CORE_UDP_VIDEO_HPP_  // NOLINT(build/header_guard): no src/ prefix
+#ifndef CORE_UDP_VIDEO_HPP_
 #define CORE_UDP_VIDEO_HPP_
 // Video over UDP for Wi-Fi links (PROTOCOL.md, "Video over UDP"). The encrypted
 // TCP connection keeps everything else; frames go as datagrams, so a lost

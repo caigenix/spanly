@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_PLAIN_LINK_HPP_
-#define SRC_CORE_PLAIN_LINK_HPP_
+#ifndef CORE_PLAIN_LINK_HPP_
+#define CORE_PLAIN_LINK_HPP_
 // A cable link to an iPad or iPhone: a TCP connection to the Spanly app on it,
 // carried over USB by Apple's usbmuxd (usbmux.hpp). Like the Android USB
 // accessory, the messages go as they are (the cable is the trust), with
@@ -64,4 +64,4 @@ class PlainLink : public Link {
 
 }  // namespace spanly
 
-#endif  // SRC_CORE_PLAIN_LINK_HPP_
+#endif  // CORE_PLAIN_LINK_HPP_

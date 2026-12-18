@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_CRYPTO_HPP_
-#define SRC_CORE_CRYPTO_HPP_
+#ifndef CORE_CRYPTO_HPP_
+#define CORE_CRYPTO_HPP_
 // Encryption for the Wi-Fi link (PROTOCOL.md, "Wi-Fi"). Each paired device has
 // its own 32-byte secret, handed over on USB or when pairing by code. A Wi-Fi
 // session starts with the device saying who it is (its 16-byte ID) and both
@@ -114,4 +114,4 @@ class EcKey {
 
 }  // namespace spanly::crypto
 
-#endif  // SRC_CORE_CRYPTO_HPP_
+#endif  // CORE_CRYPTO_HPP_

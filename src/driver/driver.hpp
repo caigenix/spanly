@@ -1,12 +1,12 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Spanly Microphone: a CoreAudio server plug-in with one loopback device.
 // Spanly plays the tablet's microphone into the device's output; apps record it
 // from the device's input. Loaded by coreaudiod from
 // /Library/Audio/Plug-Ins/HAL; no kernel extension.
-#ifndef SRC_DRIVER_DRIVER_HPP_
-#define SRC_DRIVER_DRIVER_HPP_
+#ifndef DRIVER_DRIVER_HPP_
+#define DRIVER_DRIVER_HPP_
 
 #include <CoreAudio/AudioServerPlugIn.h>
 
@@ -64,4 +64,4 @@ OSStatus SsDoIoOperation(AudioServerPlugInDriverRef, AudioObjectID,
 OSStatus SsEndIoOperation(AudioServerPlugInDriverRef, AudioObjectID, UInt32,
                           UInt32, UInt32, const AudioServerPlugInIOCycleInfo*);
 
-#endif  // SRC_DRIVER_DRIVER_HPP_
+#endif  // DRIVER_DRIVER_HPP_

@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_APP_VIEWER_HPP_
-#define SRC_APP_VIEWER_HPP_
+#ifndef APP_VIEWER_HPP_
+#define APP_VIEWER_HPP_
 // This computer as the viewer of another one (PROTOCOL.md, "A computer as the
 // viewer"): the menu's "Show Another Computer's Screen". It hears the
 // computers nearby (their beacons), pairs with one by code (both show a code,
@@ -89,4 +89,4 @@ std::vector<platform::MenuItem> ViewerMenu();
 
 }  // namespace spanly
 
-#endif  // SRC_APP_VIEWER_HPP_
+#endif  // APP_VIEWER_HPP_

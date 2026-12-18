@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_PLATFORM_LINUX_X11_HPP_
-#define SRC_PLATFORM_LINUX_X11_HPP_
+#ifndef PLATFORM_LINUX_X11_HPP_
+#define PLATFORM_LINUX_X11_HPP_
 // X11 desktops (Cinnamon, Xfce, MATE, i3, and GNOME or KDE Plasma on X11): the
 // X server's main monitor, captured by GStreamer's ximagesrc, with input
 // through the XTEST extension. Any X client may read the screen and send input,
@@ -23,4 +23,4 @@ std::unique_ptr<screen::Session> OpenMain();
 
 }  // namespace spanly::platform::x11
 
-#endif  // SRC_PLATFORM_LINUX_X11_HPP_
+#endif  // PLATFORM_LINUX_X11_HPP_

@@ -1,6 +1,6 @@
 # The English of Spanly's menu and messages, to translate in po/<language>.po.
 # Made from src/app by cmake/Translations.cmake update: don't edit it by hand.
-# Copyright 2026 The Spanly Authors
+# Copyright 2026 Prachya Saechua (Caigenix)
 # SPDX-License-Identifier: GPL-3.0-or-later
 msgid ""
 msgstr ""

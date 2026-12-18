@@ -1,8 +1,8 @@
-// Copyright 2026 The Spanly Authors
+// Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef SRC_CORE_USB_HPP_
-#define SRC_CORE_USB_HPP_
+#ifndef CORE_USB_HPP_
+#define CORE_USB_HPP_
 // Raw USB to the tablet in Android Open Accessory (AOA) mode: the fast path
 // (close to USB 2.0 speed, no per-packet round trips). The chosen tablet
 // (matched by USB serial number, so no other Android device is ever touched) is
@@ -118,4 +118,4 @@ class UsbLink : public Link {
 
 }  // namespace spanly
 
-#endif  // SRC_CORE_USB_HPP_
+#endif  // CORE_USB_HPP_
