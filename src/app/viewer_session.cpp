@@ -205,7 +205,7 @@ void ViewerSession::Handle(const std::shared_ptr<ViewerLink>& from,
         next_part_ = 0;
         parts_.clear();
       }
-      if (id != part_frame_ || p[5] != next_part_) break;
+      if (id != part_frame_ || std::cmp_not_equal(p[5], next_part_)) break;
       parts_.insert(parts_.end(), p.begin() + 6, p.end());
       ++next_part_;
       if ((p[0] & 2U) == 0) break;

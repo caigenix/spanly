@@ -8,6 +8,7 @@
 // everything, in order, when UDP loses more than that.
 
 #include <cstdint>
+#include <numeric>
 #include <optional>
 #include <utility>
 
@@ -26,8 +27,9 @@ constexpr size_t kMaxEarly = 64;
 /// UDP receive thread.
 void TcpLink::InputDatagram(ByteView datagram) {
   if (datagram.size() < 8 + crypto::kTagSize + kInputHead) return;
-  uint64_t seq = 0;
-  for (size_t i = 0; i < 8; ++i) seq = (seq << 8U) | datagram[i];
+  uint64_t seq =
+      std::accumulate(datagram.begin(), datagram.begin() + 8, uint64_t{0},
+                      [](uint64_t v, uint8_t b) { return (v << 8U) | b; });
   std::optional<Bytes> plain =
       crypto::Open(datagram.subspan(8), input_key_, seq);
   if (!plain || plain->size() < kInputHead) return;
@@ -63,6 +65,7 @@ void TcpLink::Input(uint32_t index, const Message& m) {
     return;
   }
   Link::HandleMessage(m);
+  early_.erase(index);  // if it also came early by the other path
   ++next_input_;
   for (auto it = early_.find(next_input_); it != early_.end();
        it = early_.find(next_input_)) {
