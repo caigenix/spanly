@@ -161,6 +161,12 @@ class Encoder {
   /// capture time)
   std::function<void(Bytes, bool, std::optional<Bytes>, Clock::time_point)>
       on_frame;
+  /// Instead, where the encoder hands a picture over slice by slice: each part
+  /// as soon as it's encoded (whole NAL units, keyframe, parameter sets with a
+  /// keyframe's first part, capture time, part number from 0, last part).
+  std::function<void(Bytes, bool, std::optional<Bytes>, Clock::time_point,
+                     uint8_t, bool)>
+      on_part;
   /// This codec can't go on after all (Windows: the pictures didn't come on a
   /// GPU with an HEVC encoder): make another encoder, in H.264. Once, on the
   /// capture thread.

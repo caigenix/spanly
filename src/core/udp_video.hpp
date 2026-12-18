@@ -16,6 +16,9 @@
 // length u32, block u16, index u8, parity count u8, shard), nonce = seq, key =
 // HKDF(secret, nonces, "spanly udp s2c"), with parity shards after each
 // block's data so the tablet rebuilds lost datagrams (core/fec.hpp).
+// Input (tablet -> host, from the address it registers from): seq u64 BE +
+// AES-256-GCM(first input u32, count u8, then each message: type u8, length
+// u16, payload), key "spanly udp c2s": the newest input and the ones before it.
 
 #include <array>
 #include <atomic>
@@ -47,8 +50,11 @@ class UdpEndpoint {
   /// Runs on the receive thread for each registration: where it came from,
   /// and whether the tablet hears the host's pings.
   using Attached = std::function<void(const net::Address&, bool heard)>;
+  /// Runs on the receive thread for every other datagram from the address the
+  /// tablet last registered from (hearing the host's pings).
+  using Datagram = std::function<void(ByteView)>;
   /// Wait for a tablet presenting `token`.
-  void Expect(const Bytes& token, Attached attached);
+  void Expect(const Bytes& token, Attached attached, Datagram datagram);
   void Forget(const Bytes& token);
   bool Send(const net::Address& to, ByteView datagram) const {
     return net::SendTo(socket_, to, datagram);
@@ -63,7 +69,12 @@ class UdpEndpoint {
   std::mutex m_;
   using Token = std::array<uint8_t, kUdpTokenSize>;
   static std::optional<Token> ParseToken(ByteView bytes);
-  std::map<Token, Attached> expected_;
+  struct Expected {
+    Attached attached;
+    Datagram datagram;
+    std::optional<net::Address> from;  // its last registration's
+  };
+  std::map<Token, Expected> expected_;
   std::thread thread_;
 };
 

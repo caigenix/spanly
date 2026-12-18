@@ -49,6 +49,7 @@ message instead of a zero-length packet.
 | 1 | SIZE | 8 or 12 | width u32, height u32, codec u32 (0 = H.264, 1 = HEVC); (re)create the decoder |
 | 2 | CONFIG | 1–4096 | codec parameter sets (VPS/SPS/PPS) in Annex-B format |
 | 3 | FRAME | ≥ 6 | flags u8 (bit 0 = keyframe), frame id u32, one Annex-B access unit |
+| 44 | FRAME_PART | ≥ 6 | flags u8 (bit 0 = keyframe, bit 1 = the frame's last part), frame id u32, part u8 (from 0), whole NAL units: a frame sent as the encoder makes each slice (see "Sending slices early"); the last part may be empty |
 | 4 | DISPLAY | 1 | 1 = the computer's display awake, 0 = asleep (the tablet may let its screen sleep) |
 | 5 | HELLO_REQUEST | 0 | please send HELLO (sent until HELLO arrives, e.g. after the link reopens) |
 | 6 | AUDIO | 1–1275 | one Opus packet: 10 ms of the computer's sound, 48 kHz stereo (when sound is on; see "Sound") |
@@ -269,7 +270,7 @@ its UDP port (27185). The tablet sends `"SPU1"` + token from its own UDP socket 
 the host answers each one with a **ping**: `seq u64 BE` + the tag of an empty AES-256-GCM message
 (the key and nonce below). Once a ping gets through, the tablet sends `"SPU1"` + token + `01` at
 once and every 500 ms after: UDP works both ways, so the host sends **UDP_READY** and from then on
-the video and sound go to where those came from. Only FRAME, CONFIG and AUDIO move to UDP;
+the video and sound go to where those came from. Only FRAME, FRAME_PART, CONFIG and AUDIO move to UDP;
 everything else stays on the encrypted TCP connection.
 
 UDP comes first: the host holds the video and sound for up to 0.5 s after UDP_OFFER (on a working
@@ -304,6 +305,15 @@ ones and sends **KEYFRAME_REQUEST** (at most every 300 ms) until a keyframe arri
 The host starts at about 15% parity (⌈0.15 k⌉ per block, at least 1) and adds 10 points for each
 KEYFRAME_REQUEST, up to 50%, coming back down 2.5 points every 2 s without one. An AUDIO packet is
 one shard, so its one parity shard is a copy of it: either datagram brings the sound.
+
+### Sending slices early
+
+Where the computer's encoder can cut a picture into slices as it encodes (Windows hardware H.264
+encoders that support slice output: 4 slices of macroblock rows), the host sends each slice as a
+**FRAME_PART** as soon as it comes out, so the network carries the top of the picture while the
+encoder is still on the bottom. The tablet joins a frame's parts in order and decodes the frame when
+the part with bit 1 arrives; a missing part loses the frame as above. Over UDP each part is a message
+of its own (its own `id`). Other encoders send whole FRAMEs.
 
 ## Sound
 
@@ -341,6 +351,19 @@ down and up as its USB HID usage (keyboard page, e.g. 0x04 = A, 0xE0–0xE7 the 
 the keyboard's layout: the computer applies its own layout, as for its own keyboard. The computer
 keeps modifiers pressed between a key's down and up. Text from an on-screen keyboard goes as KEY
 kind 0 (the computer types it as it is).
+
+### Input over UDP
+
+Once UDP works (the tablet hears the host's pings), the tablet sends every input message (TOUCH,
+SCROLL, ZOOM, PEN, KEY, MOUSE, WHEEL, TOUCHES) both over TCP, as always, and as a datagram to the
+host's UDP port from the socket it registered from: `seq u64 BE` + AES-256-GCM(`first u32, count
+u8`, then for each message `type u8, length u16, payload`), nonce = seq (from 1), key
+HKDF-SHA256(secret, client nonce ‖ server nonce, `"spanly udp c2s"`). Input messages are numbered
+from 0 in the order the tablet makes them, the same order they go on TCP; `first` is the number of
+the datagram's first message. Each datagram carries the newest input and the two before it, so one
+lost datagram costs nothing. The host plays each number once, in order, from whichever path brings
+it first, and holds one that comes early until the ones before it arrive; TCP brings everything in
+the end, so a lost "up" never sticks.
 
 ## Frame rate
 

@@ -8,6 +8,7 @@
 // thread, except for the capture and encoder callbacks.
 
 #include <atomic>
+#include <chrono>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -108,8 +109,9 @@ class TabletSession : public std::enable_shared_from_this<TabletSession> {
   void FollowLink();
   void StartStream();
   void SendSize() const;
+  /// A picture, or part `part` of one (FRAME_PART, unless it's all of it).
   void Send(ByteView au, bool key, const std::optional<Bytes>& config,
-            Clock::time_point captured);
+            Clock::time_point captured, uint8_t part = 0, bool last = true);
   void OnCapturedFrame(const platform::Frame& f);
   std::optional<std::tuple<platform::DisplayId, int, int>> FindDisplay() const;
   std::pair<int, int> StreamSize() const;
@@ -151,6 +153,13 @@ class TabletSession : public std::enable_shared_from_this<TabletSession> {
   std::atomic<bool> viewing_{true};
   std::atomic<bool> paused_{false};
   std::atomic<bool> waiting_for_key_{false};
+  // The picture going out in parts (encoder thread): its ID, whether its first
+  // part was skipped, and what its parts cost, for --stats.
+  uint32_t part_frame_ = 0;
+  bool skipping_parts_ = false;
+  size_t part_bytes_ = 0;
+  SendCost part_cost_;
+  std::chrono::nanoseconds part_time_{};
 };
 
 }  // namespace spanly

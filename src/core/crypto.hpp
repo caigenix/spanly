@@ -47,6 +47,8 @@ Keys ClientKeys(ByteView secret, ByteView client_nonce, ByteView server_nonce);
 
 /// The key for video datagrams (host to tablet) of one Wi-Fi session.
 Key UdpKey(ByteView secret, ByteView client_nonce, ByteView server_nonce);
+/// The key for input datagrams (tablet to host) of the same session.
+Key UdpInputKey(ByteView secret, ByteView client_nonce, ByteView server_nonce);
 
 /// AES-256-GCM with one key, set up once: what the per-frame paths use, since
 /// Seal and Open below set the key up again (mbedtls allocates for it) and

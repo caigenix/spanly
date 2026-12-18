@@ -79,6 +79,22 @@ void CopyJoined(ByteView head, ByteView body, size_t off, size_t n,
   if (n > 0) std::memcpy(out, body.data() + off, n);
 }
 
+bool IsInput(uint8_t type) {
+  switch (static_cast<Msg>(type)) {
+    case Msg::kTouch:
+    case Msg::kScroll:
+    case Msg::kZoom:
+    case Msg::kPen:
+    case Msg::kKey:
+    case Msg::kMouse:
+    case Msg::kWheel:
+    case Msg::kTouches:
+      return true;
+    default:
+      return false;
+  }
+}
+
 bool Plausible(uint8_t type, size_t length) {
   switch (static_cast<Msg>(type)) {
     case Msg::kNop:
@@ -148,6 +164,7 @@ bool PlausibleToViewer(uint8_t type, size_t length) {
     case Msg::kConfig:
       return length >= 1 && length <= 4096;
     case Msg::kFrame:
+    case Msg::kFramePart:  // a part may be empty: the end of a picture
       return length >= 6 && length <= (16u << 20);
     case Msg::kDisplay:
       return length == 1;
@@ -352,6 +369,28 @@ SplitAccessUnit SplitParameterSets(ByteView annex_b, bool hevc) {
   }
   if (!config.empty()) out.config = std::move(config);
   return out;
+}
+
+std::vector<uint32_t> H264SliceStarts(ByteView annex_b) {
+  std::vector<uint32_t> starts;
+  for (ByteView nal : NalUnits(annex_b)) {
+    unsigned type = nal.empty() ? 0U : nal[0] & 0x1FU;
+    if (type != 1 && type != 5) continue;  // a picture slice: IDR or not
+    // first_mb_in_slice, Exp-Golomb, right after the one-byte header; four
+    // bytes hold any value a picture this size has (no emulation bytes there:
+    // those follow two zero bytes, 16 leading zeros).
+    uint64_t bits = 0;
+    size_t have = std::min<size_t>(nal.size() - 1, 4);
+    for (size_t i = 0; i < 4; ++i) {
+      bits = (bits << 8U) | (i < have ? nal[1 + i] : 0U);
+    }
+    unsigned zeros = 0;
+    while (zeros < 16 && ((bits >> (31U - zeros)) & 1U) == 0) ++zeros;
+    if (zeros == 16 || 2 * zeros + 1 > 8 * have) continue;
+    auto code = static_cast<uint32_t>(bits >> (31U - 2 * zeros));
+    starts.push_back(code - 1);
+  }
+  return starts;
 }
 
 std::vector<ByteView> NalUnits(ByteView s) {

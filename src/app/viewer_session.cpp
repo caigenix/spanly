@@ -197,6 +197,23 @@ void ViewerSession::Handle(const std::shared_ptr<ViewerLink>& from,
         window_->ShowFrame(Bytes(p.begin() + 5, p.end()), U32At(p, 1));
       break;
     }
+    case Msg::kFramePart: {  // TCP: the parts come in order
+      std::scoped_lock l(video_m_);
+      uint32_t id = U32At(p, 1);
+      if (p[5] == 0) {
+        part_frame_ = id;
+        next_part_ = 0;
+        parts_.clear();
+      }
+      if (id != part_frame_ || p[5] != next_part_) break;
+      parts_.insert(parts_.end(), p.begin() + 6, p.end());
+      ++next_part_;
+      if ((p[0] & 2U) == 0) break;
+      next_part_ = -1;
+      if (window_) window_->ShowFrame(parts_, id);
+      parts_.clear();
+      break;
+    }
     case Msg::kStreamStop: {
       std::scoped_lock l(video_m_);
       if (window_) window_->Clear();

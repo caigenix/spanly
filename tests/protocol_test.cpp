@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <string>
+#include <vector>
 
 #include "core/beacon.hpp"
 
@@ -128,6 +129,17 @@ TEST(ProtocolTest, MovesHevcParameterSetsToConfig) {
   EXPECT_EQ(split.picture, (Bytes{0, 0, 0, 1, 0x26, 1, 5}));
   Bytes p{0, 0, 0, 1, 0x02, 1, 6};  // a P slice (1)
   EXPECT_FALSE(SplitParameterSets(p, true).config.has_value());
+}
+
+TEST(ProtocolTest, FindsWhereAnH264SliceStarts) {
+  // first_mb_in_slice 0 ("1") and 120 (Exp-Golomb "0000001111001").
+  Bytes first{0, 0, 0, 1, 0x65, 0x88, 0x84};
+  EXPECT_EQ(H264SliceStarts(first), std::vector<uint32_t>{0});
+  Bytes both{0,    0,    0, 1, 0x67, 1,    0,    0,    0,   1,
+             0x41, 0x88, 0, 0, 1,    0x41, 0x03, 0xC8, 0x80};
+  EXPECT_EQ(H264SliceStarts(both), (std::vector<uint32_t>{0, 120}));
+  Bytes sps{0, 0, 0, 1, 0x67, 1, 2};
+  EXPECT_TRUE(H264SliceStarts(sps).empty());
 }
 
 TEST(ProtocolTest, WritesHex) {

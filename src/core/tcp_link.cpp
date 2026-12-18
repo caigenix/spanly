@@ -73,15 +73,18 @@ SendCost TcpLink::Transmit(Msg type, ByteView head, ByteView body) {
     std::scoped_lock l(m_);
     if (!established_ || closed_) return {};
   }
-  bool video = type == Msg::kFrame || type == Msg::kConfig;
+  bool picture = type == Msg::kFrame || type == Msg::kFramePart;
+  bool video = picture || type == Msg::kConfig;
   bool sound = type == Msg::kAudio && body.empty();
   if ((video || sound) && HoldingForUdp()) {
-    if (type == Msg::kFrame) need_key_ = true;
+    if (picture) need_key_ = true;
     return {};
   }
-  if (type == Msg::kFrame && need_key_.load()) {
-    // Flags byte, bit 0: a keyframe. Until one, the tablet couldn't show it.
-    if (head.empty() || (head[0] & 1U) == 0) {
+  if (picture && need_key_.load()) {
+    // Flags byte, bit 0: a keyframe (from its first part). Until one, the
+    // tablet couldn't show it.
+    bool first = type == Msg::kFrame || (head.size() >= 6 && head[5] == 0);
+    if (head.empty() || (head[0] & 1U) == 0 || !first) {
       NeedKeyframe();
       return {};
     }
@@ -127,9 +130,14 @@ void TcpLink::OfferUdp() {
   hold_until_ = (Clock::now() + 500ms).time_since_epoch().count();
   std::weak_ptr<TcpLink> weak =
       std::static_pointer_cast<TcpLink>(shared_from_this());
-  endpoint.Expect(udp_token_, [weak](const net::Address& from, bool heard) {
-    if (auto self = weak.lock()) self->Registered(from, heard);
-  });
+  endpoint.Expect(
+      udp_token_,
+      [weak](const net::Address& from, bool heard) {
+        if (auto self = weak.lock()) self->Registered(from, heard);
+      },
+      [weak](ByteView datagram) {
+        if (auto self = weak.lock()) self->InputDatagram(datagram);
+      });
   Bytes offer = udp_token_;
   offer.push_back(static_cast<uint8_t>(kUdpVideoPort >> 8U));
   offer.push_back(static_cast<uint8_t>(kUdpVideoPort & 0xFFU));
@@ -238,6 +246,11 @@ void TcpLink::Close(const std::string& reason) {
 }
 
 void TcpLink::HandleMessage(const Message& m) {
+  if (IsInput(m.type)) {
+    std::scoped_lock l(input_m_);
+    Input(tcp_inputs_++, m);
+    return;
+  }
   if (m.type == static_cast<uint8_t>(Msg::kHello)) {
     bool first = false;
     {
@@ -341,6 +354,7 @@ bool TcpLink::Handshake(Bytes& raw) {
   }
   opener_.emplace(keys.receive);
   udp_key_ = crypto::UdpKey(*secret, client_nonce, server_nonce);
+  input_key_ = crypto::UdpInputKey(*secret, client_nonce, server_nonce);
   raw.erase(raw.begin(),
             raw.begin() +
                 static_cast<ptrdiff_t>(crypto::kMagic.size() + crypto::kIdSize +

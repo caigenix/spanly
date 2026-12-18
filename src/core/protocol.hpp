@@ -87,6 +87,10 @@ enum class Msg : uint8_t {
   // Wi-Fi: nothing has come over UDP for 1.5 s; send the video and sound over
   // TCP until the tablet hears the host's UDP pings again.
   kUdpLost = 43,
+  // Host -> tablet: part of a frame, sent as soon as the encoder has it (where
+  // it gives a frame in slices): flags u8 (bit 0 keyframe, bit 1 the frame's
+  // last part), frame id u32, part u8 (from 0), then whole NAL units.
+  kFramePart = 44,
 };
 
 constexpr uint8_t kMarker = 0x5A;
@@ -107,6 +111,9 @@ void EncodeTo(Buffer& out, Msg type, ByteView head = {}, ByteView body = {});
 void CopyJoined(ByteView head, ByteView body, size_t off, size_t n,
                 uint8_t* out);
 
+/// The tablet's input (touch, pen, mouse, keys): over Wi-Fi it also comes in
+/// UDP datagrams, and the host takes each from whichever path brings it first.
+bool IsInput(uint8_t type);
 /// Header sanity for messages the host receives.
 bool Plausible(uint8_t type, size_t length);
 /// Header sanity for messages a viewer receives (a computer viewing another).
@@ -233,6 +240,11 @@ struct SplitAccessUnit {
   std::optional<Bytes> config;  // on keyframes
 };
 SplitAccessUnit SplitParameterSets(ByteView annex_b, bool hevc = false);
+
+/// H.264: the first macroblock (first_mb_in_slice) of each picture slice in an
+/// Annex-B stream. Where an encoder hands a picture over slice by slice, it
+/// shows which part of the picture they are.
+std::vector<uint32_t> H264SliceStarts(ByteView annex_b);
 
 }  // namespace spanly
 

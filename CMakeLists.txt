@@ -55,6 +55,7 @@ add_library(spanly_core STATIC
   src/core/link.cpp
   src/core/net.cpp
   src/core/tcp_link.cpp
+  src/core/tcp_link_input.cpp
   src/core/listeners.cpp
   src/core/beacon.cpp
   src/core/usb.cpp
