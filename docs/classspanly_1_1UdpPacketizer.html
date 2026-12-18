@@ -124,23 +124,28 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classspanly_1_
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:ad7b5b99f9536f81ce529e19340cd0901" id="r_ad7b5b99f9536f81ce529e19340cd0901"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad7b5b99f9536f81ce529e19340cd0901">UdpPacketizer</a> (const <a class="el" href="namespacespanly_1_1crypto.html#a851a1e23f7267c4f8a36eb39c091a79f">crypto::Key</a> &amp;key)</td></tr>
+<tr class="memitem:a5307108a18c5761eb9a118615bf85a96" id="r_a5307108a18c5761eb9a118615bf85a96"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a5307108a18c5761eb9a118615bf85a96">UdpPacketizer</a> (const <a class="el" href="namespacespanly_1_1crypto.html#a851a1e23f7267c4f8a36eb39c091a79f">crypto::Key</a> &amp;key, uint64_t first_seq=1)</td></tr>
+<tr class="memitem:ac79ce3e6463633a6d7db26c2e9f645a6" id="r_ac79ce3e6463633a6d7db26c2e9f645a6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac79ce3e6463633a6d7db26c2e9f645a6">SetOverhead</a> (double overhead)</td></tr>
+<tr class="memdesc:ac79ce3e6463633a6d7db26c2e9f645a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parity shards per data shard (<a class="el" href="namespacespanly_1_1fec.html#a6ba8f53bd4a6d485c50a4ba456d927e3">fec::ParityCount</a>), from the next <a class="el" href="#ab778d817ed42a8fcf4a6ed9140f36102">Start()</a>.  <br /></td></tr>
 <tr class="memitem:ab778d817ed42a8fcf4a6ed9140f36102" id="r_ab778d817ed42a8fcf4a6ed9140f36102"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab778d817ed42a8fcf4a6ed9140f36102">Start</a> (uint8_t type, uint32_t id, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> head, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> body={})</td></tr>
 <tr class="memitem:a0f16dec69601fe062e49e1047c10d4ff" id="r_a0f16dec69601fe062e49e1047c10d4ff"><td class="memItemLeft"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>&#160;</td><td class="memItemRight"><a class="el" href="#a0f16dec69601fe062e49e1047c10d4ff">Next</a> ()</td></tr>
 <tr class="memdesc:a0f16dec69601fe062e49e1047c10d4ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Its next datagram, valid until the next call; empty after the last.  <br /></td></tr>
+<tr class="memitem:a762f1ed29258e2194eadaf7ec4a6501e" id="r_a762f1ed29258e2194eadaf7ec4a6501e"><td class="memItemLeft"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>&#160;</td><td class="memItemRight"><a class="el" href="#a762f1ed29258e2194eadaf7ec4a6501e">Ping</a> ()</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
-<tr class="memitem:a4b0a884857d588cd351ccd41f2356147" id="r_a4b0a884857d588cd351ccd41f2356147"><td class="memItemLeft">static constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#a4b0a884857d588cd351ccd41f2356147">kMaxDatagram</a> = 8 + 9 + <a class="el" href="namespacespanly.html#a0dd8c0b56d43a380fb28783c2ecd694c">kUdpChunk</a> + <a class="el" href="namespacespanly_1_1crypto.html#a3db99bd7de02c81003cc96a3152fa130">crypto::kTagSize</a></td></tr>
-<tr class="memdesc:a4b0a884857d588cd351ccd41f2356147"><td class="mdescLeft">&#160;</td><td class="mdescRight">seq + type, id, index and count + chunk + tag.  <br /></td></tr>
+<tr class="memitem:aeb5e1e480f99bce2555e03cd3ad6de05" id="r_aeb5e1e480f99bce2555e03cd3ad6de05"><td class="memItemLeft">static constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#aeb5e1e480f99bce2555e03cd3ad6de05">kHeader</a> = 13</td></tr>
+<tr class="memdesc:aeb5e1e480f99bce2555e03cd3ad6de05"><td class="mdescLeft">&#160;</td><td class="mdescRight">The plaintext header: type, id, length, block, index and parity count.  <br /></td></tr>
+<tr class="memitem:a4b0a884857d588cd351ccd41f2356147" id="r_a4b0a884857d588cd351ccd41f2356147"><td class="memItemLeft">static constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#a4b0a884857d588cd351ccd41f2356147">kMaxDatagram</a></td></tr>
+<tr class="memdesc:a4b0a884857d588cd351ccd41f2356147"><td class="mdescLeft">&#160;</td><td class="mdescRight">seq + header + chunk + tag.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Splits a message into encrypted datagrams for one tablet, one at a time in the same memory. One thread at a time. </p>
+<div class="textblock"><p>Splits a message into encrypted datagrams for one tablet, one at a time in the same memory, with each block's parity datagrams after its data (<a class="el" href="fec_8hpp.html">core/fec.hpp</a>). One thread at a time. </p>
 
-<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00065">65</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00073">73</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="ad7b5b99f9536f81ce529e19340cd0901" name="ad7b5b99f9536f81ce529e19340cd0901"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad7b5b99f9536f81ce529e19340cd0901">&#9670;&#160;</a></span>UdpPacketizer()</h2>
+<a id="a5307108a18c5761eb9a118615bf85a96" name="a5307108a18c5761eb9a118615bf85a96"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5307108a18c5761eb9a118615bf85a96">&#9670;&#160;</a></span>UdpPacketizer()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -151,8 +156,12 @@ Static Public Attributes</h2></td></tr>
         <tr>
           <td class="memname">spanly::UdpPacketizer::UdpPacketizer </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="namespacespanly_1_1crypto.html#a851a1e23f7267c4f8a36eb39c091a79f">crypto::Key</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>key</em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="namespacespanly_1_1crypto.html#a851a1e23f7267c4f8a36eb39c091a79f">crypto::Key</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">uint64_t</td>          <td class="paramname"><span class="paramname"><em>first_seq</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -161,8 +170,9 @@ Static Public Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p><span class="tt">first_seq</span>: where its sequence numbers (the nonces) start; two packetizers with one key must never reach each other's. </p>
 
-<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00070">70</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00083">83</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
 
 </div>
 </div>
@@ -183,8 +193,58 @@ Static Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Its next datagram, valid until the next call; empty after the last. </p>
+<p>A block's data shards, each also folded into the block's parity, then the parity: the first datagram goes out before any parity is made. </p>
 
-<p class="definition">Definition at line <a class="el" href="udp__video_8cpp_source.html#l00088">88</a> of file <a class="el" href="udp__video_8cpp_source.html">udp_video.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="udp__video_8cpp_source.html#l00090">90</a> of file <a class="el" href="udp__video_8cpp_source.html">udp_video.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a762f1ed29258e2194eadaf7ec4a6501e" name="a762f1ed29258e2194eadaf7ec4a6501e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a762f1ed29258e2194eadaf7ec4a6501e">&#9670;&#160;</a></span>Ping()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> spanly::UdpPacketizer::Ping </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>A ping: a datagram with nothing in it, valid until the next call. Not between <a class="el" href="#ab778d817ed42a8fcf4a6ed9140f36102">Start()</a> and the end of its message. </p>
+
+<p class="definition">Definition at line <a class="el" href="udp__video_8cpp_source.html#l00129">129</a> of file <a class="el" href="udp__video_8cpp_source.html">udp_video.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ac79ce3e6463633a6d7db26c2e9f645a6" name="ac79ce3e6463633a6d7db26c2e9f645a6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac79ce3e6463633a6d7db26c2e9f645a6">&#9670;&#160;</a></span>SetOverhead()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void spanly::UdpPacketizer::SetOverhead </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>overhead</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Parity shards per data shard (<a class="el" href="namespacespanly_1_1fec.html#a6ba8f53bd4a6d485c50a4ba456d927e3">fec::ParityCount</a>), from the next <a class="el" href="#ab778d817ed42a8fcf4a6ed9140f36102">Start()</a>. </p>
+
+<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00086">86</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
 
 </div>
 </div>
@@ -223,6 +283,32 @@ Static Public Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="aeb5e1e480f99bce2555e03cd3ad6de05" name="aeb5e1e480f99bce2555e03cd3ad6de05"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeb5e1e480f99bce2555e03cd3ad6de05">&#9670;&#160;</a></span>kHeader</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t spanly::UdpPacketizer::kHeader = 13</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The plaintext header: type, id, length, block, index and parity count. </p>
+
+<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00076">76</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a4b0a884857d588cd351ccd41f2356147" name="a4b0a884857d588cd351ccd41f2356147"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4b0a884857d588cd351ccd41f2356147">&#9670;&#160;</a></span>kMaxDatagram</h2>
 
@@ -233,7 +319,7 @@ Static Public Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">size_t spanly::UdpPacketizer::kMaxDatagram = 8 + 9 + <a class="el" href="namespacespanly.html#a0dd8c0b56d43a380fb28783c2ecd694c">kUdpChunk</a> + <a class="el" href="namespacespanly_1_1crypto.html#a3db99bd7de02c81003cc96a3152fa130">crypto::kTagSize</a></td>
+          <td class="memname">size_t spanly::UdpPacketizer::kMaxDatagram</td>
         </tr>
       </table>
   </td>
@@ -242,10 +328,15 @@ Static Public Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">                                 =</div>
+<div class="line">8 + <a class="code hl_variable" href="#aeb5e1e480f99bce2555e03cd3ad6de05">kHeader</a> + <a class="code hl_variable" href="namespacespanly.html#a0dd8c0b56d43a380fb28783c2ecd694c">kUdpChunk</a> + <a class="code hl_variable" href="namespacespanly_1_1crypto.html#a3db99bd7de02c81003cc96a3152fa130">crypto::kTagSize</a></div>
+<div class="ttc" id="aclassspanly_1_1UdpPacketizer_html_aeb5e1e480f99bce2555e03cd3ad6de05"><div class="ttname"><a href="#aeb5e1e480f99bce2555e03cd3ad6de05">spanly::UdpPacketizer::kHeader</a></div><div class="ttdeci">static constexpr size_t kHeader</div><div class="ttdoc">The plaintext header: type, id, length, block, index and parity count.</div><div class="ttdef"><b>Definition</b> <a href="udp__video_8hpp_source.html#l00076">udp_video.hpp:76</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1crypto_html_a3db99bd7de02c81003cc96a3152fa130"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a3db99bd7de02c81003cc96a3152fa130">spanly::crypto::kTagSize</a></div><div class="ttdeci">constexpr size_t kTagSize</div><div class="ttdef"><b>Definition</b> <a href="crypto_8hpp_source.html#l00030">crypto.hpp:30</a></div></div>
+<div class="ttc" id="anamespacespanly_html_a0dd8c0b56d43a380fb28783c2ecd694c"><div class="ttname"><a href="namespacespanly.html#a0dd8c0b56d43a380fb28783c2ecd694c">spanly::kUdpChunk</a></div><div class="ttdeci">constexpr size_t kUdpChunk</div><div class="ttdef"><b>Definition</b> <a href="udp__video_8hpp_source.html#l00037">udp_video.hpp:37</a></div></div>
+</div><!-- fragment -->
+<p>seq + header + chunk + tag. </p>
 
-<p>seq + type, id, index and count + chunk + tag. </p>
-
-<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00068">68</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00078">78</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
 
 </div>
 </div>

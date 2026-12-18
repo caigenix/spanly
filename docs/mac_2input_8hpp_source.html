@@ -119,11 +119,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('mac_2input_8hp
   <div class="headertitle"><div class="title">input.hpp</div></div>
 </div><!--header-->
 <div class="contents">
-<a href="mac_2input_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 The Spanly Authors</span></div>
+<a href="mac_2input_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef SRC_PLATFORM_MAC_INPUT_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define SRC_PLATFORM_MAC_INPUT_HPP_</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef PLATFORM_MAC_INPUT_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define PLATFORM_MAC_INPUT_HPP_</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// The tablet&#39;s keyboard and pen on macOS, for MacPointer (pointer.cpp). Main</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// thread only.</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span> </div>
@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('mac_2input_8hp
 <div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span> </div>
 <div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>}  <span class="comment">// namespace spanly::mac</span></div>
 <div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span> </div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="preprocessor">#endif  </span><span class="comment">// SRC_PLATFORM_MAC_INPUT_HPP_</span></div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="preprocessor">#endif  </span><span class="comment">// PLATFORM_MAC_INPUT_HPP_</span></div>
 <div class="ttc" id="aclassspanly_1_1mac_1_1Keyboard_html"><div class="ttname"><a href="classspanly_1_1mac_1_1Keyboard.html">spanly::mac::Keyboard</a></div><div class="ttdef"><b>Definition</b> <a href="#l00022">input.hpp:22</a></div></div>
 <div class="ttc" id="aclassspanly_1_1mac_1_1Keyboard_html_a2761267d0e6028624bb9735761dc16ef"><div class="ttname"><a href="classspanly_1_1mac_1_1Keyboard.html#a2761267d0e6028624bb9735761dc16ef">spanly::mac::Keyboard::Flags</a></div><div class="ttdeci">CGEventFlags Flags() const</div><div class="ttdef"><b>Definition</b> <a href="#l00027">input.hpp:27</a></div></div>
 <div class="ttc" id="aclassspanly_1_1mac_1_1Keyboard_html_a7e3a72ca833b2703086749c170ff07a4"><div class="ttname"><a href="classspanly_1_1mac_1_1Keyboard.html#a7e3a72ca833b2703086749c170ff07a4">spanly::mac::Keyboard::Text</a></div><div class="ttdeci">static void Text(const std::string &amp;utf8)</div><div class="ttdoc">Types text as it is, whatever the keyboard layout (an on-screen keyboard).</div><div class="ttdef"><b>Definition</b> <a href="mac_2input_8cpp_source.html#l00087">input.cpp:87</a></div></div>
@@ -182,7 +182,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('mac_2input_8hp
 <div class="ttc" id="aclassspanly_1_1mac_1_1Pen_html_aa09d6b31c645c3b221d3530630863f94"><div class="ttname"><a href="classspanly_1_1mac_1_1Pen.html#aa09d6b31c645c3b221d3530630863f94">spanly::mac::Pen::Leave</a></div><div class="ttdeci">void Leave(CGPoint p)</div><div class="ttdoc">It left (or the tablet went away): out of proximity, button up.</div><div class="ttdef"><b>Definition</b> <a href="mac_2input_8cpp_source.html#l00176">input.cpp:176</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1mac_html"><div class="ttname"><a href="namespacespanly_1_1mac.html">spanly::mac</a></div><div class="ttdef"><b>Definition</b> <a href="cursor_8cpp_source.html#l00008">cursor.cpp:8</a></div></div>
 <div class="ttc" id="aprotocol_8hpp_html"><div class="ttname"><a href="protocol_8hpp.html">protocol.hpp</a></div></div>
-<div class="ttc" id="astructspanly_1_1PenEvent_html"><div class="ttname"><a href="structspanly_1_1PenEvent.html">spanly::PenEvent</a></div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00160">protocol.hpp:160</a></div></div>
+<div class="ttc" id="astructspanly_1_1PenEvent_html"><div class="ttname"><a href="structspanly_1_1PenEvent.html">spanly::PenEvent</a></div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00163">protocol.hpp:163</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

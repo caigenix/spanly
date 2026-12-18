@@ -119,11 +119,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('screen_8hpp_so
   <div class="headertitle"><div class="title">screen.hpp</div></div>
 </div><!--header-->
 <div class="contents">
-<a href="screen_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 The Spanly Authors</span></div>
+<a href="screen_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef SRC_PLATFORM_LINUX_SCREEN_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define SRC_PLATFORM_LINUX_SCREEN_HPP_</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef PLATFORM_LINUX_SCREEN_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define PLATFORM_LINUX_SCREEN_HPP_</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// A screen that Spanly streams and controls. On Wayland the desktop portal</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// shares it (portal.hpp: GNOME, KDE Plasma); on X11 the X server does</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// (x11.hpp: every X11 desktop, the main monitor only). Capture, input and the</span></div>
@@ -179,7 +179,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('screen_8hpp_so
 <div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span> </div>
 <div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>}  <span class="comment">// namespace spanly::platform::screen</span></div>
 <div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span> </div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span><span class="preprocessor">#endif  </span><span class="comment">// SRC_PLATFORM_LINUX_SCREEN_HPP_</span></div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span><span class="preprocessor">#endif  </span><span class="comment">// PLATFORM_LINUX_SCREEN_HPP_</span></div>
 <div class="ttc" id="aclassspanly_1_1platform_1_1screen_1_1Session_html"><div class="ttname"><a href="classspanly_1_1platform_1_1screen_1_1Session.html">spanly::platform::screen::Session</a></div><div class="ttdef"><b>Definition</b> <a href="#l00025">screen.hpp:25</a></div></div>
 <div class="ttc" id="aclassspanly_1_1platform_1_1screen_1_1Session_html_a1fe6f3273d7b6544b3e4ef7e19cd976e"><div class="ttname"><a href="classspanly_1_1platform_1_1screen_1_1Session.html#a1fe6f3273d7b6544b3e4ef7e19cd976e">spanly::platform::screen::Session::CursorPosition</a></div><div class="ttdeci">virtual std::optional&lt; Point &gt; CursorPosition() const</div><div class="ttdoc">The computer&#39;s own cursor, where it is known (not on Wayland).</div><div class="ttdef"><b>Definition</b> <a href="#l00039">screen.hpp:39</a></div></div>
 <div class="ttc" id="aclassspanly_1_1platform_1_1screen_1_1Session_html_a268a12a3790034767de04cb782b4f14a"><div class="ttname"><a href="classspanly_1_1platform_1_1screen_1_1Session.html#a268a12a3790034767de04cb782b4f14a">spanly::platform::screen::Session::Source</a></div><div class="ttdeci">virtual std::string Source(int fps) const =0</div></div>

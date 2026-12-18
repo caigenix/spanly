@@ -62,6 +62,11 @@ var searchData=
   ['mouse_59',['mouse',['../structspanly_1_1platform_1_1ViewerWindow_1_1Input.html#a8c6bdd43f2b4c9248e426f9856c59206',1,'spanly::platform::ViewerWindow::Input']]],
   ['mouseevent_60',['MouseEvent',['../structspanly_1_1MouseEvent.html',1,'spanly']]],
   ['msg_61',['Msg',['../namespacespanly.html#aef832ed14b9f4ad6be314e49d931577f',1,'spanly']]],
-  ['muted_62',['Muted',['../namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03.html#ae9640ce980013876285092be58a5c48a',1,'spanly::platform::anonymous_namespace{audio.cpp}']]],
-  ['mutespeakers_63',['MuteSpeakers',['../namespacespanly_1_1platform.html#a003b5452cfc4264fe2bde8d6fed3957c',1,'spanly::platform']]]
+  ['mul_62',['Mul',['../namespacespanly_1_1fec.html#a50bef36b2d8dd93b4489291b9faae235',1,'spanly::fec']]],
+  ['mul_63',['mul',['../structspanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03_1_1Tables.html#a1716dde49c80feffe2028e517d8f15f2',1,'spanly::fec::anonymous_namespace{fec.cpp}::Tables']]],
+  ['muladd_64',['MulAdd',['../namespacespanly_1_1fec.html#ab6b6a0af38b79b361fac0100dc045866',1,'spanly::fec']]],
+  ['mulregion_65',['MulRegion',['../namespacespanly_1_1fec.html#a41ef176407085a7f854f3d86f795fd88',1,'spanly::fec']]],
+  ['multo_66',['MulTo',['../namespacespanly_1_1fec.html#a6a5a79228b990335c58dd50bb22e6845',1,'spanly::fec']]],
+  ['muted_67',['Muted',['../namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03.html#ae9640ce980013876285092be58a5c48a',1,'spanly::platform::anonymous_namespace{audio.cpp}']]],
+  ['mutespeakers_68',['MuteSpeakers',['../namespacespanly_1_1platform.html#a003b5452cfc4264fe2bde8d6fed3957c',1,'spanly::platform']]]
 ];

@@ -119,11 +119,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('update_8hpp_so
   <div class="headertitle"><div class="title">update.hpp</div></div>
 </div><!--header-->
 <div class="contents">
-<a href="update_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 The Spanly Authors</span></div>
+<a href="update_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef SRC_CORE_UPDATE_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define SRC_CORE_UPDATE_HPP_</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_UPDATE_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_UPDATE_HPP_</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// New versions of Spanly (docs/usage.md, &quot;Updates&quot;). Each release has an update</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// file, spanly-update.txt, made and signed by the release workflow</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// (scripts/make-update-file.sh) with a P-256 key whose public half is built</span></div>
@@ -193,7 +193,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('update_8hpp_so
 <div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span> </div>
 <div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>}  <span class="comment">// namespace spanly::update</span></div>
 <div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span> </div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span><span class="preprocessor">#endif  </span><span class="comment">// SRC_CORE_UPDATE_HPP_</span></div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_UPDATE_HPP_</span></div>
 <div class="ttc" id="anamespacespanly_1_1update_html"><div class="ttname"><a href="namespacespanly_1_1update.html">spanly::update</a></div><div class="ttdef"><b>Definition</b> <a href="core_2update_8cpp_source.html#l00018">update.cpp:18</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1update_html_a306660a29fbee084792574898e4acfdf"><div class="ttname"><a href="namespacespanly_1_1update.html#a306660a29fbee084792574898e4acfdf">spanly::update::ReadUpdateFile</a></div><div class="ttdeci">std::optional&lt; Release &gt; ReadUpdateFile(std::string_view text, ByteView public_key)</div><div class="ttdef"><b>Definition</b> <a href="core_2update_8cpp_source.html#l00241">update.cpp:241</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1update_html_a3d4103c91c170588ffac3207cc9e98af"><div class="ttname"><a href="namespacespanly_1_1update.html#a3d4103c91c170588ffac3207cc9e98af">spanly::update::ParseUpdateFile</a></div><div class="ttdeci">std::optional&lt; Release &gt; ParseUpdateFile(std::string_view text)</div><div class="ttdoc">The same without checking the signature (tests, fuzzing).</div><div class="ttdef"><b>Definition</b> <a href="core_2update_8cpp_source.html#l00253">update.cpp:253</a></div></div>

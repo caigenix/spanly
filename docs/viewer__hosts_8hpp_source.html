@@ -119,11 +119,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('viewer__hosts_
   <div class="headertitle"><div class="title">viewer_hosts.hpp</div></div>
 </div><!--header-->
 <div class="contents">
-<a href="viewer__hosts_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 The Spanly Authors</span></div>
+<a href="viewer__hosts_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef SRC_CORE_VIEWER_HOSTS_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define SRC_CORE_VIEWER_HOSTS_HPP_</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_VIEWER_HOSTS_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_VIEWER_HOSTS_HPP_</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// The computers this one may show the screen of (PROTOCOL.md, &quot;A computer as</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// the viewer&quot;): each paired by code, with the secret it handed over, kept by</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// its ID as a tablet keeps its hosts. Separate from the devices this computer</span></div>
@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('viewer__hosts_
 <div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span> </div>
 <div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>}  <span class="comment">// namespace spanly</span></div>
 <div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span> </div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span><span class="preprocessor">#endif  </span><span class="comment">// SRC_CORE_VIEWER_HOSTS_HPP_</span></div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_VIEWER_HOSTS_HPP_</span></div>
 <div class="ttc" id="aclassspanly_1_1ViewerHosts_html_a01f5117057e172b58f6359effa333765"><div class="ttname"><a href="classspanly_1_1ViewerHosts.html#a01f5117057e172b58f6359effa333765">spanly::ViewerHosts::ViewerHosts</a></div><div class="ttdeci">ViewerHosts(const std::string &amp;encoded, std::function&lt; void(const std::string &amp;)&gt; save)</div><div class="ttdoc">encoded: as saved before (Encode). save keeps every change.</div><div class="ttdef"><b>Definition</b> <a href="viewer__hosts_8cpp_source.html#l00057">viewer_hosts.cpp:57</a></div></div>
 <div class="ttc" id="aclassspanly_1_1ViewerHosts_html_a075aa439a38fbc3d226edd0f55e545fb"><div class="ttname"><a href="classspanly_1_1ViewerHosts.html#a075aa439a38fbc3d226edd0f55e545fb">spanly::ViewerHosts::kMax</a></div><div class="ttdeci">static constexpr size_t kMax</div><div class="ttdef"><b>Definition</b> <a href="#l00034">viewer_hosts.hpp:34</a></div></div>
 <div class="ttc" id="aclassspanly_1_1ViewerHosts_html_a0b3d16b1677168b2c72314b463ffe70f"><div class="ttname"><a href="classspanly_1_1ViewerHosts.html#a0b3d16b1677168b2c72314b463ffe70f">spanly::ViewerHosts::Find</a></div><div class="ttdeci">std::optional&lt; ViewerHost &gt; Find(const std::string &amp;id) const</div><div class="ttdef"><b>Definition</b> <a href="viewer__hosts_8cpp_source.html#l00066">viewer_hosts.cpp:66</a></div></div>

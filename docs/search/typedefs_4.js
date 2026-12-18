@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['handle_0',['Handle',['../namespacespanly_1_1net.html#a3d7cef53b1e532053c26472eee7bae87',1,'spanly::net']]]
+  ['encoderchoice_0',['EncoderChoice',['../namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a6fd001f8e1ed18431590b5a016f27eaf',1,'spanly::platform::anonymous_namespace{encoder.cpp}']]]
 ];

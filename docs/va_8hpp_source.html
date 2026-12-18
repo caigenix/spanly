@@ -119,11 +119,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('va_8hpp_source
   <div class="headertitle"><div class="title">va.hpp</div></div>
 </div><!--header-->
 <div class="contents">
-<a href="va_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 The Spanly Authors</span></div>
+<a href="va_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef SRC_PLATFORM_LINUX_VA_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define SRC_PLATFORM_LINUX_VA_HPP_</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef PLATFORM_LINUX_VA_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define PLATFORM_LINUX_VA_HPP_</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// The Linux GPU path: VA-API (Intel, AMD). Capture converts on the GPU</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// (vapostproc) and the encoder (vah264lpenc / vah264enc, or the HEVC ones)</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// takes those frames without a copy, on the same VA display.</span></div>
@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('va_8hpp_source
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>}  <span class="comment">// namespace spanly::platform::va</span></div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="preprocessor">#endif  </span><span class="comment">// SRC_PLATFORM_LINUX_VA_HPP_</span></div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="preprocessor">#endif  </span><span class="comment">// PLATFORM_LINUX_VA_HPP_</span></div>
 <div class="ttc" id="anamespacespanly_1_1platform_1_1va_html"><div class="ttname"><a href="namespacespanly_1_1platform_1_1va.html">spanly::platform::va</a></div><div class="ttdef"><b>Definition</b> <a href="va_8cpp_source.html#l00013">va.cpp:13</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1platform_1_1va_html_a3e8713de0457c084698a355bf8028ecd"><div class="ttname"><a href="namespacespanly_1_1platform_1_1va.html#a3e8713de0457c084698a355bf8028ecd">spanly::platform::va::EncoderName</a></div><div class="ttdeci">const char * EncoderName(bool hevc)</div><div class="ttdoc">The best VA-API H.264 (or HEVC) encoder element name, or null.</div><div class="ttdef"><b>Definition</b> <a href="va_8cpp_source.html#l00036">va.cpp:36</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1platform_1_1va_html_a502be8d39d781fa860c1fad5ed286caa"><div class="ttname"><a href="namespacespanly_1_1platform_1_1va.html#a502be8d39d781fa860c1fad5ed286caa">spanly::platform::va::Available</a></div><div class="ttdeci">bool Available()</div><div class="ttdef"><b>Definition</b> <a href="va_8cpp_source.html#l00031">va.cpp:31</a></div></div>

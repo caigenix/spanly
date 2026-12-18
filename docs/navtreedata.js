@@ -81,7 +81,10 @@ var NAVTREE =
         [ "Pairing by code", "md_docs_2PROTOCOL.html#pairing-by-code-1", null ]
       ] ],
       [ "Showing the tablet on the computer", "md_docs_2PROTOCOL.html#showing-the-tablet-on-the-computer", null ],
-      [ "Video over UDP (Wi-Fi)", "md_docs_2PROTOCOL.html#video-over-udp-wi-fi", null ],
+      [ "Video over UDP (Wi-Fi)", "md_docs_2PROTOCOL.html#video-over-udp-wi-fi", [
+        [ "Error correction", "md_docs_2PROTOCOL.html#error-correction", null ]
+      ] ],
+      [ "Sound", "md_docs_2PROTOCOL.html#sound", null ],
       [ "Input", "md_docs_2PROTOCOL.html#input", null ],
       [ "Frame rate", "md_docs_2PROTOCOL.html#frame-rate", null ],
       [ "USB to an iPad or iPhone", "md_docs_2PROTOCOL.html#usb-to-an-ipad-or-iphone", null ],
@@ -144,22 +147,23 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"classspanly_1_1Link.html#af6b2a3fe258fde98b87a392458b74ff0",
-"classspanly_1_1TabletSession.html#a7370085df07103489f8bf7a0c0f5195e",
-"classspanly_1_1ViewerSession.html#a8a5b4a764e5aba3453c0d2ec1fd807ae",
-"classspanly_1_1platform_1_1Pointer.html#af638a7b2d567b9ce26aa6ad9851d4432",
-"classspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1DxgiCapture.html#aadc1ee2547a0a96ed3553ae880c44aae",
-"classspanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03_1_1MacPointer.html#afddbcb1ddc411312a8e0b443534d9a0b",
-"classspanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03_1_1MacViewerWindow.html#a4931c8c64d4411bf19451585f6f3b1a0",
-"classspanly_1_1platform_1_1x11_1_1anonymous__namespace_02x11_8cpp_03_1_1X11Session.html#a78d5b815422b676801137b57a4d133f1",
-"log_8hpp.html",
-"namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa9fe80010bfc80c2898c7fd8beb65e34a",
-"namespacespanly_1_1platform.html#a3c40cf2303fbb6b4da413dc605db9586",
-"namespacespanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03.html#a806b0c22fca2a682aeae9e7550d3d034",
-"properties_8cpp_source.html",
-"structspanly_1_1Options.html#ab7c1879353085228463696c84b72d681",
-"structspanly_1_1platform_1_1MenuItem.html#aad116d10d57179593fe68769275fa2b1",
-"structspanly_1_1platform_1_1x11_1_1anonymous__namespace_02x11_8cpp_03_1_1Found.html"
+"classspanly_1_1Link.html#a7684a893ec4919f47f73e51082f03ae0",
+"classspanly_1_1TabletSession.html#a33013db1b95dfdc075d6d71c16685f2d",
+"classspanly_1_1ViewerLink.html#a7a3c4f90e8bde52a41257ddac94cb45f",
+"classspanly_1_1platform_1_1Encoder.html#a8e4bf810ac62ef267959798dbfda02cd",
+"classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1MacPcmPlayer.html#aa40c30c4fb0defac868b2c4fbcf51023",
+"classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1WinEncoder.html#a65fa89df33891533668d316fb5d8b683",
+"classspanly_1_1platform_1_1anonymous__namespace_02viewer__dialog_8cpp_03_1_1Template.html#a8433f91c3d829db019bfa603831924aa",
+"classspanly_1_1platform_1_1win_1_1SyntheticTouch.html#a81b3d3f8b759462f34b3577b85742d30",
+"index.html#build",
+"namespacespanly.html#a9c48e5b7f3e427069f74442ceb17950f",
+"namespacespanly_1_1mac_1_1anonymous__namespace_02input_8cpp_03.html#a8775dd32c3074118482e7f40567b0202",
+"namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a26bdd0edd27c97a6b68984e68dcc2754",
+"namespacespanly_1_1usbmux.html#ac6f61035200b047f05fa5772fcb1b27a",
+"structspanly_1_1MenuItem.html#a4531cb5f97fd4509a52c5e2c49f9f9a1acbd3f49bc03989a6a6018e75cc97d343",
+"structspanly_1_1fec_1_1Layout.html",
+"structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1Adapter.html#a83b943ddde4e20ec86f388728eb6d4bd",
+"windows_2tray_8cpp.html"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

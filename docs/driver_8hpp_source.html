@@ -119,15 +119,15 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('driver_8hpp_so
   <div class="headertitle"><div class="title">driver.hpp</div></div>
 </div><!--header-->
 <div class="contents">
-<a href="driver_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 The Spanly Authors</span></div>
+<a href="driver_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="comment">// Spanly Microphone: a CoreAudio server plug-in with one loopback device.</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="comment">// Spanly plays the tablet&#39;s microphone into the device&#39;s output; apps record it</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// from the device&#39;s input. Loaded by coreaudiod from</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// /Library/Audio/Plug-Ins/HAL; no kernel extension.</span></div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#ifndef SRC_DRIVER_DRIVER_HPP_</span></div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#define SRC_DRIVER_DRIVER_HPP_</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#ifndef DRIVER_DRIVER_HPP_</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#define DRIVER_DRIVER_HPP_</span></div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span> </div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &lt;CoreAudio/AudioServerPlugIn.h&gt;</span></div>
 <div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span> </div>
@@ -187,7 +187,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('driver_8hpp_so
 <div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>OSStatus <a class="code hl_function" href="driver_8hpp.html#af535cd6addab1fcb8850eb6a72b9f09e">SsEndIoOperation</a>(AudioServerPlugInDriverRef, AudioObjectID, UInt32,</div>
 <div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>                          UInt32, UInt32, <span class="keyword">const</span> AudioServerPlugInIOCycleInfo*);</div>
 <div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span> </div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span><span class="preprocessor">#endif  </span><span class="comment">// SRC_DRIVER_DRIVER_HPP_</span></div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span><span class="preprocessor">#endif  </span><span class="comment">// DRIVER_DRIVER_HPP_</span></div>
 <div class="ttc" id="adriver_8hpp_html_a1a6242b92b08ca7efcf086667c02eca8"><div class="ttname"><a href="driver_8hpp.html#a1a6242b92b08ca7efcf086667c02eca8">SsSetPropertyData</a></div><div class="ttdeci">OSStatus SsSetPropertyData(AudioServerPlugInDriverRef, AudioObjectID, pid_t, const AudioObjectPropertyAddress *, UInt32, const void *, UInt32, const void *)</div><div class="ttdef"><b>Definition</b> <a href="properties_8cpp_source.html#l00363">properties.cpp:363</a></div></div>
 <div class="ttc" id="adriver_8hpp_html_a3d9ac8c2265b3823a2b908b3754f344f"><div class="ttname"><a href="driver_8hpp.html#a3d9ac8c2265b3823a2b908b3754f344f">SsGetZeroTimeStamp</a></div><div class="ttdeci">OSStatus SsGetZeroTimeStamp(AudioServerPlugInDriverRef, AudioObjectID, UInt32, Float64 *, UInt64 *, UInt64 *)</div><div class="ttdef"><b>Definition</b> <a href="io_8cpp_source.html#l00055">io.cpp:55</a></div></div>
 <div class="ttc" id="adriver_8hpp_html_a5cd5117a05f5f8c9c913964956d8ecf1"><div class="ttname"><a href="driver_8hpp.html#a5cd5117a05f5f8c9c913964956d8ecf1">SsIsPropertySettable</a></div><div class="ttdeci">OSStatus SsIsPropertySettable(AudioServerPlugInDriverRef, AudioObjectID, pid_t, const AudioObjectPropertyAddress *, Boolean *)</div><div class="ttdef"><b>Definition</b> <a href="properties_8cpp_source.html#l00081">properties.cpp:81</a></div></div>

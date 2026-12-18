@@ -53,7 +53,8 @@ var protocol_8hpp =
       [ "spanly::Msg::kSetDisplayOptions", "namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa92188038626a85b61e744101ff1c40bf", null ],
       [ "spanly::Msg::kMouse", "namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa8529e20f0a7bbe546d11cfe57f37fa0a", null ],
       [ "spanly::Msg::kWheel", "namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa9b0bb54e01b3421ce5a5ce37f6cd453b", null ],
-      [ "spanly::Msg::kTouches", "namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa2df4b6b53dc58ddcc1572574c4ddd1ee", null ]
+      [ "spanly::Msg::kTouches", "namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa2df4b6b53dc58ddcc1572574c4ddd1ee", null ],
+      [ "spanly::Msg::kUdpLost", "namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa9ee80565b54fb76b664f62d9391c80a9", null ]
     ] ],
     [ "spanly::CopyJoined", "namespacespanly.html#ae561278b32a6b9c08912eb26a3b10ca9", null ],
     [ "spanly::Encode", "namespacespanly.html#ac7e2d55fdbab88e4ad9a9a9120ac2804", null ],

@@ -119,11 +119,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('send__queue_8h
   <div class="headertitle"><div class="title">send_queue.hpp</div></div>
 </div><!--header-->
 <div class="contents">
-<a href="send__queue_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 The Spanly Authors</span></div>
+<a href="send__queue_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef SRC_CORE_SEND_QUEUE_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define SRC_CORE_SEND_QUEUE_HPP_</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_SEND_QUEUE_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_SEND_QUEUE_HPP_</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// What a link has to send, waiting for its writer thread: messages back to</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// back, as EncodeTo lays them out. The writer takes everything at once by</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// swapping in its own emptied buffer, so once both buffers have grown to the</span></div>
@@ -163,7 +163,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('send__queue_8h
 <div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span> </div>
 <div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>}  <span class="comment">// namespace spanly</span></div>
 <div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span> </div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span><span class="preprocessor">#endif  </span><span class="comment">// SRC_CORE_SEND_QUEUE_HPP_</span></div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_SEND_QUEUE_HPP_</span></div>
 <div class="ttc" id="aclassspanly_1_1SendQueue_html"><div class="ttname"><a href="classspanly_1_1SendQueue.html">spanly::SendQueue</a></div><div class="ttdef"><b>Definition</b> <a href="#l00020">send_queue.hpp:20</a></div></div>
 <div class="ttc" id="aclassspanly_1_1SendQueue_html_a15bb1a8c83b9cb67ade0b504f231a752"><div class="ttname"><a href="classspanly_1_1SendQueue.html#a15bb1a8c83b9cb67ade0b504f231a752">spanly::SendQueue::Close</a></div><div class="ttdeci">void Close()</div><div class="ttdoc">Drops what is queued and wakes the writer, which then stops.</div><div class="ttdef"><b>Definition</b> <a href="send__queue_8cpp_source.html#l00042">send_queue.cpp:42</a></div></div>
 <div class="ttc" id="aclassspanly_1_1SendQueue_html_a1c81e0e0abb2657d2cdea486816375a2"><div class="ttname"><a href="classspanly_1_1SendQueue.html#a1c81e0e0abb2657d2cdea486816375a2">spanly::SendQueue::Taken</a></div><div class="ttdeci">Taken</div><div class="ttdef"><b>Definition</b> <a href="#l00022">send_queue.hpp:22</a></div></div>

@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['key_0',['Key',['../namespacespanly_1_1crypto.html#a851a1e23f7267c4f8a36eb39c091a79f',1,'spanly::crypto']]]
+  ['injectinput_0',['InjectInput',['../structspanly_1_1platform_1_1win_1_1SyntheticApi.html#a9a67ac168083140b596374c56874c882',1,'spanly::platform::win::SyntheticApi']]]
 ];

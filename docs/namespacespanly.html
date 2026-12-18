@@ -142,6 +142,7 @@ Namespaces</h2></td></tr>
 <tr class="memitem:anonymous_5Fnamespace_7Bviewer_5Fhosts_2Ecpp_7D" id="r_anonymous_5Fnamespace_7Bviewer_5Fhosts_2Ecpp_7D"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02viewer__hosts_8cpp_03.html">anonymous_namespace{viewer_hosts.cpp}</a></td></tr>
 <tr class="memitem:anonymous_5Fnamespace_7Bviewer_5Fsession_2Ecpp_7D" id="r_anonymous_5Fnamespace_7Bviewer_5Fsession_2Ecpp_7D"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02viewer__session_8cpp_03.html">anonymous_namespace{viewer_session.cpp}</a></td></tr>
 <tr class="memitem:crypto" id="r_crypto"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1crypto.html">crypto</a></td></tr>
+<tr class="memitem:fec" id="r_fec"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1fec.html">fec</a></td></tr>
 <tr class="memitem:hid" id="r_hid"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1hid.html">hid</a></td></tr>
 <tr class="memitem:mac" id="r_mac"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1mac.html">mac</a></td></tr>
 <tr class="memitem:net" id="r_net"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1net.html">net</a></td></tr>
@@ -152,6 +153,9 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:AudioDecoder" id="r_AudioDecoder"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1AudioDecoder.html">AudioDecoder</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Turns Opus packets back into 48 kHz 16-bit interleaved stereo PCM.  <a href="classspanly_1_1AudioDecoder.html#details">More...</a><br /></td></tr>
+<tr class="memitem:AudioEncoder" id="r_AudioEncoder"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1AudioEncoder.html">AudioEncoder</a></td></tr>
 <tr class="memitem:Beacon" id="r_Beacon"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Beacon.html">Beacon</a></td></tr>
 <tr class="memitem:Buffer" id="r_Buffer"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Buffer.html">Buffer</a></td></tr>
 <tr class="memitem:Catalog" id="r_Catalog"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structspanly_1_1Catalog.html">Catalog</a></td></tr>
@@ -252,7 +256,7 @@ Enumerations</h2></td></tr>
 &#160;&#160;<a class="el" href="#aef832ed14b9f4ad6be314e49d931577faeb6ce3f0c171c2b4d5d4cffe73622754">kRemoteKey</a> = 22
 , <a class="el" href="#aef832ed14b9f4ad6be314e49d931577fa6254a9bee85bd6cb7195f5d8aaad6634">kMicStart</a> = 26
 , <a class="el" href="#aef832ed14b9f4ad6be314e49d931577faff89b3d39bc4706edd192a52f52b7886">kMicStop</a> = 27
-, <a class="el" href="#aef832ed14b9f4ad6be314e49d931577fa2bc03c8d5f31be068d953a6595b60543">kUdpOffer</a>
+, <a class="el" href="#aef832ed14b9f4ad6be314e49d931577fa2bc03c8d5f31be068d953a6595b60543">kUdpOffer</a> = 29
 , <br />
 &#160;&#160;<a class="el" href="#aef832ed14b9f4ad6be314e49d931577fa6e6f02746f86134344e9fea223edb63e">kUdpReady</a> = 30
 , <a class="el" href="#aef832ed14b9f4ad6be314e49d931577fa251532da726e0997913f0414e64a91e9">kStreamStop</a>
@@ -287,6 +291,7 @@ Enumerations</h2></td></tr>
 &#160;&#160;<a class="el" href="#aef832ed14b9f4ad6be314e49d931577fa8529e20f0a7bbe546d11cfe57f37fa0a">kMouse</a> = 40
 , <a class="el" href="#aef832ed14b9f4ad6be314e49d931577fa9b0bb54e01b3421ce5a5ce37f6cd453b">kWheel</a> = 41
 , <a class="el" href="#aef832ed14b9f4ad6be314e49d931577fa2df4b6b53dc58ddcc1572574c4ddd1ee">kTouches</a> = 42
+, <a class="el" href="#aef832ed14b9f4ad6be314e49d931577fa9ee80565b54fb76b664f62d9391c80a9">kUdpLost</a> = 43
 <br />
  }</td></tr>
 <tr class="memitem:ad485422a2cebd2b3b47d27e8913465b2" id="r_ad485422a2cebd2b3b47d27e8913465b2"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#ad485422a2cebd2b3b47d27e8913465b2">Codec</a> </td></tr>
@@ -361,6 +366,15 @@ Variables</h2></td></tr>
 <tr class="memitem:a4a751e680ddf7bfff6db8e4f102816c1" id="r_a4a751e680ddf7bfff6db8e4f102816c1"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#a4a751e680ddf7bfff6db8e4f102816c1">kTextSizes</a> [] = {0, 100, 125, 150, 175, 200}</td></tr>
 <tr class="memdesc:a4a751e680ddf7bfff6db8e4f102816c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">The text sizes on offer, in percent (0: the system's own choice).  <br /></td></tr>
 <tr class="memitem:afb3834f8eaa6a1374e6b9175cbef7aa8" id="r_afb3834f8eaa6a1374e6b9175cbef7aa8"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#afb3834f8eaa6a1374e6b9175cbef7aa8">kFrameRates</a> [] = {0, 30, 60, 90, 120}</td></tr>
+<tr class="memitem:af7a25acbec9ed921f3ae9a2f4407faa3" id="r_af7a25acbec9ed921f3ae9a2f4407faa3"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#af7a25acbec9ed921f3ae9a2f4407faa3">kAudioRate</a> = 48000</td></tr>
+<tr class="memitem:a353bb2b7502917bce74a401042f76b8e" id="r_a353bb2b7502917bce74a401042f76b8e"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#a353bb2b7502917bce74a401042f76b8e">kAudioChannels</a> = 2</td></tr>
+<tr class="memitem:a974aabd8a8fa72251a650af17d6407d3" id="r_a974aabd8a8fa72251a650af17d6407d3"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#a974aabd8a8fa72251a650af17d6407d3">kAudioFrameSamples</a> = <a class="el" href="#af7a25acbec9ed921f3ae9a2f4407faa3">kAudioRate</a> / 100</td></tr>
+<tr class="memdesc:a974aabd8a8fa72251a650af17d6407d3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Samples per channel in one frame: 10 ms.  <br /></td></tr>
+<tr class="memitem:ac424024b0049112ed6b003fbdf2810d6" id="r_ac424024b0049112ed6b003fbdf2810d6"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#ac424024b0049112ed6b003fbdf2810d6">kAudioFrameBytes</a></td></tr>
+<tr class="memdesc:ac424024b0049112ed6b003fbdf2810d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">One frame of 16-bit interleaved stereo PCM.  <br /></td></tr>
+<tr class="memitem:a704688351a6b4692d11b0b9797251823" id="r_a704688351a6b4692d11b0b9797251823"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#a704688351a6b4692d11b0b9797251823">kMaxAudioPacket</a> = 1275</td></tr>
+<tr class="memdesc:a704688351a6b4692d11b0b9797251823"><td class="mdescLeft">&#160;</td><td class="mdescRight">The largest packet Opus makes for one frame.  <br /></td></tr>
+<tr class="memitem:a7d8ac8e3c36b608fab0d545b11098e7c" id="r_a7d8ac8e3c36b608fab0d545b11098e7c"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#a7d8ac8e3c36b608fab0d545b11098e7c">kAudioBitrate</a> = 128000</td></tr>
 <tr class="memitem:a17bf76ab9647606921276773f80e2806" id="r_a17bf76ab9647606921276773f80e2806"><td class="memItemLeft">constexpr uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#a17bf76ab9647606921276773f80e2806">kMarker</a> = 0x5A</td></tr>
 <tr class="memitem:afa297428370e332ab5e10e09beea92e5" id="r_afa297428370e332ab5e10e09beea92e5"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#afa297428370e332ab5e10e09beea92e5">kHeader</a> = 6</td></tr>
 <tr class="memitem:ab4262b8491440bcf5c3acc384bfbe2ca" id="r_ab4262b8491440bcf5c3acc384bfbe2ca"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#ab4262b8491440bcf5c3acc384bfbe2ca">kMaxRecord</a> = 20u &lt;&lt; 20</td></tr>
@@ -579,6 +593,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="aef832ed14b9f4ad6be314e49d931577fa8529e20f0a7bbe546d11cfe57f37fa0a" name="aef832ed14b9f4ad6be314e49d931577fa8529e20f0a7bbe546d11cfe57f37fa0a"></a>kMouse&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="aef832ed14b9f4ad6be314e49d931577fa9b0bb54e01b3421ce5a5ce37f6cd453b" name="aef832ed14b9f4ad6be314e49d931577fa9b0bb54e01b3421ce5a5ce37f6cd453b"></a>kWheel&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="aef832ed14b9f4ad6be314e49d931577fa2df4b6b53dc58ddcc1572574c4ddd1ee" name="aef832ed14b9f4ad6be314e49d931577fa2df4b6b53dc58ddcc1572574c4ddd1ee"></a>kTouches&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="aef832ed14b9f4ad6be314e49d931577fa9ee80565b54fb76b664f62d9391c80a9" name="aef832ed14b9f4ad6be314e49d931577fa9ee80565b54fb76b664f62d9391c80a9"></a>kUdpLost&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
 <p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00025">25</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
@@ -1032,7 +1047,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00283">283</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00284">284</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -1151,7 +1166,7 @@ template&lt;class... Args&gt; </div>
 
 <p>Splits an Annex-B stream into NAL units (without start codes). </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00356">356</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00357">357</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -1216,7 +1231,7 @@ template&lt;class... Args&gt; </div>
 
 <p><span class="tt">p</span> is 1 + 10 * count bytes (<a class="el" href="#a036f55e8e38a04eddbdfdbd87f52a0d7" title="Header sanity for messages the host receives.">Plausible()</a> checked it). </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00273">273</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00274">274</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -1266,7 +1281,7 @@ template&lt;class... Args&gt; </div>
 
 <p>Header sanity for messages a viewer receives (a computer viewing another). </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00133">133</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00134">134</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -1460,7 +1475,7 @@ template&lt;class... Args&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00335">335</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00336">336</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -1481,7 +1496,7 @@ template&lt;class... Args&gt; </div>
 
 <p>Lowercase hex, two digits a byte (IDs). </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00324">324</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00325">325</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -1631,6 +1646,134 @@ template&lt;class... Args&gt; </div>
 </div>
 </div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="a7d8ac8e3c36b608fab0d545b11098e7c" name="a7d8ac8e3c36b608fab0d545b11098e7c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7d8ac8e3c36b608fab0d545b11098e7c">&#9670;&#160;</a></span>kAudioBitrate</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spanly::kAudioBitrate = 128000</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="audio__codec_8hpp_source.html#l00034">34</a> of file <a class="el" href="audio__codec_8hpp_source.html">audio_codec.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a353bb2b7502917bce74a401042f76b8e" name="a353bb2b7502917bce74a401042f76b8e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a353bb2b7502917bce74a401042f76b8e">&#9670;&#160;</a></span>kAudioChannels</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spanly::kAudioChannels = 2</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="audio__codec_8hpp_source.html#l00026">26</a> of file <a class="el" href="audio__codec_8hpp_source.html">audio_codec.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ac424024b0049112ed6b003fbdf2810d6" name="ac424024b0049112ed6b003fbdf2810d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac424024b0049112ed6b003fbdf2810d6">&#9670;&#160;</a></span>kAudioFrameBytes</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t spanly::kAudioFrameBytes</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">                              =</div>
+<div class="line"><span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#a974aabd8a8fa72251a650af17d6407d3">kAudioFrameSamples</a>) * <a class="code hl_variable" href="#a353bb2b7502917bce74a401042f76b8e">kAudioChannels</a> * 2</div>
+<div class="ttc" id="anamespacespanly_html_a353bb2b7502917bce74a401042f76b8e"><div class="ttname"><a href="#a353bb2b7502917bce74a401042f76b8e">spanly::kAudioChannels</a></div><div class="ttdeci">constexpr int kAudioChannels</div><div class="ttdef"><b>Definition</b> <a href="audio__codec_8hpp_source.html#l00026">audio_codec.hpp:26</a></div></div>
+<div class="ttc" id="anamespacespanly_html_a974aabd8a8fa72251a650af17d6407d3"><div class="ttname"><a href="#a974aabd8a8fa72251a650af17d6407d3">spanly::kAudioFrameSamples</a></div><div class="ttdeci">constexpr int kAudioFrameSamples</div><div class="ttdoc">Samples per channel in one frame: 10 ms.</div><div class="ttdef"><b>Definition</b> <a href="audio__codec_8hpp_source.html#l00028">audio_codec.hpp:28</a></div></div>
+</div><!-- fragment -->
+<p>One frame of 16-bit interleaved stereo PCM. </p>
+
+<p class="definition">Definition at line <a class="el" href="audio__codec_8hpp_source.html#l00030">30</a> of file <a class="el" href="audio__codec_8hpp_source.html">audio_codec.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a974aabd8a8fa72251a650af17d6407d3" name="a974aabd8a8fa72251a650af17d6407d3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a974aabd8a8fa72251a650af17d6407d3">&#9670;&#160;</a></span>kAudioFrameSamples</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spanly::kAudioFrameSamples = <a class="el" href="#af7a25acbec9ed921f3ae9a2f4407faa3">kAudioRate</a> / 100</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Samples per channel in one frame: 10 ms. </p>
+
+<p class="definition">Definition at line <a class="el" href="audio__codec_8hpp_source.html#l00028">28</a> of file <a class="el" href="audio__codec_8hpp_source.html">audio_codec.hpp</a>.</p>
+
+</div>
+</div>
+<a id="af7a25acbec9ed921f3ae9a2f4407faa3" name="af7a25acbec9ed921f3ae9a2f4407faa3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af7a25acbec9ed921f3ae9a2f4407faa3">&#9670;&#160;</a></span>kAudioRate</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spanly::kAudioRate = 48000</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="audio__codec_8hpp_source.html#l00025">25</a> of file <a class="el" href="audio__codec_8hpp_source.html">audio_codec.hpp</a>.</p>
+
+</div>
+</div>
 <a id="afb3834f8eaa6a1374e6b9175cbef7aa8" name="afb3834f8eaa6a1374e6b9175cbef7aa8"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#afb3834f8eaa6a1374e6b9175cbef7aa8">&#9670;&#160;</a></span>kFrameRates</h2>
 
@@ -1676,7 +1819,7 @@ template&lt;class... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00090">90</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00093">93</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -1700,7 +1843,7 @@ template&lt;class... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00114">114</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00117">117</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -1724,7 +1867,33 @@ template&lt;class... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00089">89</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00092">92</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a704688351a6b4692d11b0b9797251823" name="a704688351a6b4692d11b0b9797251823"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a704688351a6b4692d11b0b9797251823">&#9670;&#160;</a></span>kMaxAudioPacket</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t spanly::kMaxAudioPacket = 1275</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The largest packet Opus makes for one frame. </p>
+
+<p class="definition">Definition at line <a class="el" href="audio__codec_8hpp_source.html#l00033">33</a> of file <a class="el" href="audio__codec_8hpp_source.html">audio_codec.hpp</a>.</p>
 
 </div>
 </div>
@@ -1748,7 +1917,7 @@ template&lt;class... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00091">91</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00094">94</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -1772,7 +1941,7 @@ template&lt;class... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00115">115</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00118">118</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -1798,7 +1967,7 @@ template&lt;class... Args&gt; </div>
 
 <p>Sizes of the messages whose layout is fixed, as both sides write them. </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00113">113</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00116">116</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -1848,7 +2017,7 @@ template&lt;class... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00031">31</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00037">37</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
 
 </div>
 </div>
@@ -1872,7 +2041,7 @@ template&lt;class... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00032">32</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00038">38</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
 
 </div>
 </div>
@@ -1896,7 +2065,7 @@ template&lt;class... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00029">29</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00035">35</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
 
 </div>
 </div>

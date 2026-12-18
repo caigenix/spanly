@@ -119,11 +119,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('tcp__client_8h
   <div class="headertitle"><div class="title">tcp_client.hpp</div></div>
 </div><!--header-->
 <div class="contents">
-<a href="tcp__client_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 The Spanly Authors</span></div>
+<a href="tcp__client_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef SRC_CORE_TCP_CLIENT_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define SRC_CORE_TCP_CLIENT_HPP_</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_TCP_CLIENT_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_TCP_CLIENT_HPP_</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// The viewer&#39;s side of the Wi-Fi link (PROTOCOL.md, &quot;Wi-Fi&quot; and &quot;Connecting</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// by address&quot;), for a computer showing another computer&#39;s screen. It says who</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// it is (&quot;SPW3&quot;, its ID and a nonce), learns from the answer which of its</span></div>
@@ -214,7 +214,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('tcp__client_8h
 <div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span> </div>
 <div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>}  <span class="comment">// namespace spanly</span></div>
 <div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span> </div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span><span class="preprocessor">#endif  </span><span class="comment">// SRC_CORE_TCP_CLIENT_HPP_</span></div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_TCP_CLIENT_HPP_</span></div>
 <div class="ttc" id="aclassspanly_1_1SendQueue_html"><div class="ttname"><a href="classspanly_1_1SendQueue.html">spanly::SendQueue</a></div><div class="ttdef"><b>Definition</b> <a href="send__queue_8hpp_source.html#l00020">send_queue.hpp:20</a></div></div>
 <div class="ttc" id="aclassspanly_1_1ViewerLink_html_a1629cada981a49692c7452b75efaa282"><div class="ttname"><a href="classspanly_1_1ViewerLink.html#a1629cada981a49692c7452b75efaa282">spanly::ViewerLink::Close</a></div><div class="ttdeci">void Close(const std::string &amp;reason)</div><div class="ttdef"><b>Definition</b> <a href="tcp__client_8cpp_source.html#l00233">tcp_client.cpp:233</a></div></div>
 <div class="ttc" id="aclassspanly_1_1ViewerLink_html_a1f852ae6c0e7647e6545b10f803ddf7f"><div class="ttname"><a href="classspanly_1_1ViewerLink.html#a1f852ae6c0e7647e6545b10f803ddf7f">spanly::ViewerLink::Start</a></div><div class="ttdeci">void Start()</div><div class="ttdoc">Start the reader and writer threads (after the callbacks are set).</div><div class="ttdef"><b>Definition</b> <a href="tcp__client_8cpp_source.html#l00212">tcp_client.cpp:212</a></div></div>
@@ -247,7 +247,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('tcp__client_8h
 <div class="ttc" id="astructspanly_1_1HostAddress_html"><div class="ttname"><a href="structspanly_1_1HostAddress.html">spanly::HostAddress</a></div><div class="ttdoc">Where to connect: a host name or address, and a port.</div><div class="ttdef"><b>Definition</b> <a href="#l00031">tcp_client.hpp:31</a></div></div>
 <div class="ttc" id="astructspanly_1_1HostAddress_html_a010e087aa71ba439f85ea860c519e276"><div class="ttname"><a href="structspanly_1_1HostAddress.html#a010e087aa71ba439f85ea860c519e276">spanly::HostAddress::host</a></div><div class="ttdeci">std::string host</div><div class="ttdef"><b>Definition</b> <a href="#l00032">tcp_client.hpp:32</a></div></div>
 <div class="ttc" id="astructspanly_1_1HostAddress_html_aceec0eceef2b40fbb88b7a9a40c75930"><div class="ttname"><a href="structspanly_1_1HostAddress.html#aceec0eceef2b40fbb88b7a9a40c75930">spanly::HostAddress::port</a></div><div class="ttdeci">uint16_t port</div><div class="ttdef"><b>Definition</b> <a href="#l00033">tcp_client.hpp:33</a></div></div>
-<div class="ttc" id="astructspanly_1_1Message_html"><div class="ttname"><a href="structspanly_1_1Message.html">spanly::Message</a></div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00117">protocol.hpp:117</a></div></div>
+<div class="ttc" id="astructspanly_1_1Message_html"><div class="ttname"><a href="structspanly_1_1Message.html">spanly::Message</a></div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00120">protocol.hpp:120</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

@@ -108,6 +108,7 @@ var namespacespanly =
       [ "Truncated", "namespacespanly_1_1anonymous__namespace_02viewer__session_8cpp_03.html#a3cf837b833afaec8515b89af420a2e6e", null ]
     ] ],
     [ "crypto", "namespacespanly_1_1crypto.html", "namespacespanly_1_1crypto" ],
+    [ "fec", "namespacespanly_1_1fec.html", "namespacespanly_1_1fec" ],
     [ "hid", "namespacespanly_1_1hid.html", "namespacespanly_1_1hid" ],
     [ "mac", "namespacespanly_1_1mac.html", "namespacespanly_1_1mac" ],
     [ "net", "namespacespanly_1_1net.html", "namespacespanly_1_1net" ],
@@ -115,6 +116,8 @@ var namespacespanly =
     [ "platform", "namespacespanly_1_1platform.html", "namespacespanly_1_1platform" ],
     [ "update", "namespacespanly_1_1update.html", "namespacespanly_1_1update" ],
     [ "usbmux", "namespacespanly_1_1usbmux.html", "namespacespanly_1_1usbmux" ],
+    [ "AudioDecoder", "classspanly_1_1AudioDecoder.html", "classspanly_1_1AudioDecoder" ],
+    [ "AudioEncoder", "classspanly_1_1AudioEncoder.html", "classspanly_1_1AudioEncoder" ],
     [ "Beacon", "classspanly_1_1Beacon.html", "classspanly_1_1Beacon" ],
     [ "Buffer", "classspanly_1_1Buffer.html", "classspanly_1_1Buffer" ],
     [ "Catalog", "structspanly_1_1Catalog.html", "structspanly_1_1Catalog" ],
@@ -215,7 +218,8 @@ var namespacespanly =
       [ "kSetDisplayOptions", "namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa92188038626a85b61e744101ff1c40bf", null ],
       [ "kMouse", "namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa8529e20f0a7bbe546d11cfe57f37fa0a", null ],
       [ "kWheel", "namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa9b0bb54e01b3421ce5a5ce37f6cd453b", null ],
-      [ "kTouches", "namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa2df4b6b53dc58ddcc1572574c4ddd1ee", null ]
+      [ "kTouches", "namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa2df4b6b53dc58ddcc1572574c4ddd1ee", null ],
+      [ "kUdpLost", "namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa9ee80565b54fb76b664f62d9391c80a9", null ]
     ] ],
     [ "Quality", "namespacespanly.html#a5269144fedeffd7d21c139a907bd847c", [
       [ "kAuto", "namespacespanly.html#a5269144fedeffd7d21c139a907bd847caa8c857c2f1b000c92f9794ebf53888d7", null ],
@@ -267,10 +271,16 @@ var namespacespanly =
     [ "Trf", "namespacespanly.html#a01d80e722f11b9c85dfacf4345367357", null ],
     [ "U32At", "namespacespanly.html#a93f64031aeb32ee6404c48c87f395a3b", null ],
     [ "ViewerMenu", "namespacespanly.html#ac3ac49ef4e88eca7fc4b574486784920", null ],
+    [ "kAudioBitrate", "namespacespanly.html#a7d8ac8e3c36b608fab0d545b11098e7c", null ],
+    [ "kAudioChannels", "namespacespanly.html#a353bb2b7502917bce74a401042f76b8e", null ],
+    [ "kAudioFrameBytes", "namespacespanly.html#ac424024b0049112ed6b003fbdf2810d6", null ],
+    [ "kAudioFrameSamples", "namespacespanly.html#a974aabd8a8fa72251a650af17d6407d3", null ],
+    [ "kAudioRate", "namespacespanly.html#af7a25acbec9ed921f3ae9a2f4407faa3", null ],
     [ "kFrameRates", "namespacespanly.html#afb3834f8eaa6a1374e6b9175cbef7aa8", null ],
     [ "kHeader", "namespacespanly.html#afa297428370e332ab5e10e09beea92e5", null ],
     [ "kHelloFixed", "namespacespanly.html#ab84877227cb756c8a34da023f21b4f60", null ],
     [ "kMarker", "namespacespanly.html#a17bf76ab9647606921276773f80e2806", null ],
+    [ "kMaxAudioPacket", "namespacespanly.html#a704688351a6b4692d11b0b9797251823", null ],
     [ "kMaxRecord", "namespacespanly.html#ab4262b8491440bcf5c3acc384bfbe2ca", null ],
     [ "kMaxTouches", "namespacespanly.html#ab20c8aaee750db16a1aa7aa35a139aae", null ],
     [ "kPenSize", "namespacespanly.html#a8606c7ee31973537ae56cbdbba59f017", null ],

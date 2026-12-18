@@ -119,11 +119,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('paired_8hpp_so
   <div class="headertitle"><div class="title">paired.hpp</div></div>
 </div><!--header-->
 <div class="contents">
-<a href="paired_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 The Spanly Authors</span></div>
+<a href="paired_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef SRC_CORE_PAIRED_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define SRC_CORE_PAIRED_HPP_</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_PAIRED_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_PAIRED_HPP_</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// The devices this computer trusts, as Bluetooth keeps its paired devices: each</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// with its own Wi-Fi secret, so one can be forgotten without the others, and</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// none can pass for this computer to another. A device is paired once the user</span></div>
@@ -182,7 +182,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('paired_8hpp_so
 <div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span> </div>
 <div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>}  <span class="comment">// namespace spanly</span></div>
 <div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span> </div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span><span class="preprocessor">#endif  </span><span class="comment">// SRC_CORE_PAIRED_HPP_</span></div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_PAIRED_HPP_</span></div>
 <div class="ttc" id="aclassspanly_1_1PairedDevices_html_a046c097b8dfa28d8fd1cfe8d6619cd63"><div class="ttname"><a href="classspanly_1_1PairedDevices.html#a046c097b8dfa28d8fd1cfe8d6619cd63">spanly::PairedDevices::Decode</a></div><div class="ttdeci">static std::vector&lt; PairedDevice &gt; Decode(const std::string &amp;text)</div><div class="ttdoc">Lines that don&#39;t parse are left out.</div><div class="ttdef"><b>Definition</b> <a href="paired_8cpp_source.html#l00156">paired.cpp:156</a></div></div>
 <div class="ttc" id="aclassspanly_1_1PairedDevices_html_a12d7f3e7af489970e3448dd1f8396f24"><div class="ttname"><a href="classspanly_1_1PairedDevices.html#a12d7f3e7af489970e3448dd1f8396f24">spanly::PairedDevices::SecretFor</a></div><div class="ttdeci">std::optional&lt; Bytes &gt; SecretFor(const std::string &amp;id) const</div><div class="ttdef"><b>Definition</b> <a href="paired_8cpp_source.html#l00074">paired.cpp:74</a></div></div>
 <div class="ttc" id="aclassspanly_1_1PairedDevices_html_a4be2808aee88e906e2b9658999c54ba9"><div class="ttname"><a href="classspanly_1_1PairedDevices.html#a4be2808aee88e906e2b9658999c54ba9">spanly::PairedDevices::Pair</a></div><div class="ttdeci">Bytes Pair(const std::string &amp;id, const std::string &amp;name, const std::string &amp;usb_serial, bool renew)</div><div class="ttdef"><b>Definition</b> <a href="paired_8cpp_source.html#l00080">paired.cpp:80</a></div></div>

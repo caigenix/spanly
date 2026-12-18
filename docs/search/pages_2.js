@@ -12,5 +12,6 @@ var searchData=
   ['computer_20→_20tablet_9',['Computer → tablet',['../md_docs_2PROTOCOL.html#computer--tablet',1,'']]],
   ['computer_20as_20the_20viewer_10',['A computer as the viewer',['../md_docs_2PROTOCOL.html#a-computer-as-the-viewer',1,'']]],
   ['computers_11',['Several computers',['../md_docs_2PROTOCOL.html#several-computers',1,'']]],
-  ['connecting_20by_20address_12',['Connecting by address',['../md_docs_2PROTOCOL.html#connecting-by-address',1,'']]]
+  ['connecting_20by_20address_12',['Connecting by address',['../md_docs_2PROTOCOL.html#connecting-by-address',1,'']]],
+  ['correction_13',['Error correction',['../md_docs_2PROTOCOL.html#error-correction',1,'']]]
 ];

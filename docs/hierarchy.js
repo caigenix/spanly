@@ -11,6 +11,8 @@ var hierarchy =
       [ "spanly::platform::anonymous_namespace{app_sound.cpp}::MacAppSound", "classspanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03_1_1MacAppSound.html", null ]
     ] ],
     [ "spanly::platform::x11::anonymous_namespace{x11.cpp}::Area", "structspanly_1_1platform_1_1x11_1_1anonymous__namespace_02x11_8cpp_03_1_1Area.html", null ],
+    [ "spanly::AudioDecoder", "classspanly_1_1AudioDecoder.html", null ],
+    [ "spanly::AudioEncoder", "classspanly_1_1AudioEncoder.html", null ],
     [ "spanly::Beacon", "classspanly_1_1Beacon.html", null ],
     [ "spanly::Buffer", "classspanly_1_1Buffer.html", null ],
     [ "spanly::platform::Capture", "classspanly_1_1platform_1_1Capture.html", [
@@ -50,6 +52,7 @@ var hierarchy =
     ] ],
     [ "spanly::platform::anonymous_namespace{tray.cpp}::Entry", "structspanly_1_1platform_1_1anonymous__namespace_02tray_8cpp_03_1_1Entry.html", null ],
     [ "spanly::ViewerSession::Events", "structspanly_1_1ViewerSession_1_1Events.html", null ],
+    [ "spanly::fec::FecOverhead", "classspanly_1_1fec_1_1FecOverhead.html", null ],
     [ "spanly::Finger", "structspanly_1_1Finger.html", null ],
     [ "spanly::FlowControl", "classspanly_1_1FlowControl.html", null ],
     [ "spanly::platform::x11::anonymous_namespace{x11.cpp}::Found", "structspanly_1_1platform_1_1x11_1_1anonymous__namespace_02x11_8cpp_03_1_1Found.html", null ],
@@ -71,6 +74,7 @@ var hierarchy =
     [ "spanly::platform::win::Keyboard", "classspanly_1_1platform_1_1win_1_1Keyboard.html", null ],
     [ "spanly::KeyEvent", "structspanly_1_1KeyEvent.html", null ],
     [ "spanly::crypto::Keys", "structspanly_1_1crypto_1_1Keys.html", null ],
+    [ "spanly::fec::Layout", "structspanly_1_1fec_1_1Layout.html", null ],
     [ "spanly::platform::anonymous_namespace{audio.cpp}::Loopback", "classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1Loopback.html", null ],
     [ "spanly::platform::win::anonymous_namespace{system.cpp}::MainState", "structspanly_1_1platform_1_1win_1_1anonymous__namespace_02system_8cpp_03_1_1MainState.html", null ],
     [ "spanly::Menu", "classspanly_1_1Menu.html", null ],
@@ -138,6 +142,7 @@ var hierarchy =
     [ "spanly::platform::win::SyntheticPen", "classspanly_1_1platform_1_1win_1_1SyntheticPen.html", null ],
     [ "spanly::platform::win::SyntheticTouch", "classspanly_1_1platform_1_1win_1_1SyntheticTouch.html", null ],
     [ "spanly::platform::SystemEvents", "structspanly_1_1platform_1_1SystemEvents.html", null ],
+    [ "spanly::fec::anonymous_namespace{fec.cpp}::Tables", "structspanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03_1_1Tables.html", null ],
     [ "spanly::TcpListener", "classspanly_1_1TcpListener.html", null ],
     [ "spanly::platform::anonymous_namespace{viewer_dialog.cpp}::Template", "classspanly_1_1platform_1_1anonymous__namespace_02viewer__dialog_8cpp_03_1_1Template.html", null ],
     [ "spanly::Translation", "structspanly_1_1Translation.html", null ],

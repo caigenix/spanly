@@ -125,12 +125,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classspanly_1_
 
 <p><code>#include &lt;<a class="el" href="udp__video_8hpp_source.html">core/udp_video.hpp</a>&gt;</code></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
+Public Types</h2></td></tr>
+<tr class="memitem:ac34fe9f65a39b2f03bed71f42f1e9cdd" id="r_ac34fe9f65a39b2f03bed71f42f1e9cdd"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#ac34fe9f65a39b2f03bed71f42f1e9cdd">Attached</a> = std::function&lt;void(const <a class="el" href="structspanly_1_1net_1_1Address.html">net::Address</a>&amp;, bool heard)&gt;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ae8cf28d68d56fb3166330888d535d289" id="r_ae8cf28d68d56fb3166330888d535d289"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ae8cf28d68d56fb3166330888d535d289">Available</a> () const</td></tr>
 <tr class="memitem:ac5d24db2c471bed1e4663690030e1072" id="r_ac5d24db2c471bed1e4663690030e1072"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac5d24db2c471bed1e4663690030e1072">SetEnabled</a> (bool on)</td></tr>
 <tr class="memdesc:ac5d24db2c471bed1e4663690030e1072"><td class="mdescLeft">&#160;</td><td class="mdescRight">Off: Wi-Fi video stays on TCP (&ndash;no-udp).  <br /></td></tr>
-<tr class="memitem:a7f552ae9854bb98247e4eda444f32d7b" id="r_a7f552ae9854bb98247e4eda444f32d7b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7f552ae9854bb98247e4eda444f32d7b">Expect</a> (const <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;token, std::function&lt; void(const <a class="el" href="structspanly_1_1net_1_1Address.html">net::Address</a> &amp;)&gt; attached)</td></tr>
+<tr class="memitem:afbc171958ae09829b539fb8c62162b11" id="r_afbc171958ae09829b539fb8c62162b11"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#afbc171958ae09829b539fb8c62162b11">Expect</a> (const <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;token, <a class="el" href="#ac34fe9f65a39b2f03bed71f42f1e9cdd">Attached</a> attached)</td></tr>
+<tr class="memdesc:afbc171958ae09829b539fb8c62162b11"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wait for a tablet presenting <span class="tt">token</span>.  <br /></td></tr>
 <tr class="memitem:a8cbd9cb7303519e326ec2e9cc95e69c7" id="r_a8cbd9cb7303519e326ec2e9cc95e69c7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8cbd9cb7303519e326ec2e9cc95e69c7">Forget</a> (const <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;token)</td></tr>
 <tr class="memitem:a85e745f4f561392f75cbe00d5c8944df" id="r_a85e745f4f561392f75cbe00d5c8944df"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a85e745f4f561392f75cbe00d5c8944df">Send</a> (const <a class="el" href="structspanly_1_1net_1_1Address.html">net::Address</a> &amp;to, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> datagram) const</td></tr>
 </table><table class="memberdecls">
@@ -141,8 +146,26 @@ Static Public Member Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The host end: one socket for every tablet. </p>
 
-<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00035">35</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
-</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00041">41</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
+</div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
+<a id="ac34fe9f65a39b2f03bed71f42f1e9cdd" name="ac34fe9f65a39b2f03bed71f42f1e9cdd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac34fe9f65a39b2f03bed71f42f1e9cdd">&#9670;&#160;</a></span>Attached</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#ac34fe9f65a39b2f03bed71f42f1e9cdd">spanly::UdpEndpoint::Attached</a> = std::function&lt;void(const <a class="el" href="structspanly_1_1net_1_1Address.html">net::Address</a>&amp;, bool heard)&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Runs on the receive thread for each registration: where it came from, and whether the tablet hears the host's pings. </p>
+
+<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00049">49</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="ae8cf28d68d56fb3166330888d535d289" name="ae8cf28d68d56fb3166330888d535d289"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae8cf28d68d56fb3166330888d535d289">&#9670;&#160;</a></span>Available()</h2>
 
@@ -166,12 +189,12 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00038">38</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00044">44</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a7f552ae9854bb98247e4eda444f32d7b" name="a7f552ae9854bb98247e4eda444f32d7b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7f552ae9854bb98247e4eda444f32d7b">&#9670;&#160;</a></span>Expect()</h2>
+<a id="afbc171958ae09829b539fb8c62162b11" name="afbc171958ae09829b539fb8c62162b11"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afbc171958ae09829b539fb8c62162b11">&#9670;&#160;</a></span>Expect()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -184,11 +207,12 @@ Static Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">std::function&lt; void(const <a class="el" href="structspanly_1_1net_1_1Address.html">net::Address</a> &amp;)&gt;</td>          <td class="paramname"><span class="paramname"><em>attached</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="#ac34fe9f65a39b2f03bed71f42f1e9cdd">Attached</a></td>          <td class="paramname"><span class="paramname"><em>attached</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Wait for a tablet presenting <span class="tt">token</span>; <span class="tt">attached</span> runs (on the receive thread) when it does. </p>
+
+<p>Wait for a tablet presenting <span class="tt">token</span>. </p>
 
 <p class="definition">Definition at line <a class="el" href="udp__video_8cpp_source.html#l00038">38</a> of file <a class="el" href="udp__video_8cpp_source.html">udp_video.cpp</a>.</p>
 
@@ -209,7 +233,7 @@ Static Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="udp__video_8cpp_source.html#l00046">46</a> of file <a class="el" href="udp__video_8cpp_source.html">udp_video.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="udp__video_8cpp_source.html#l00045">45</a> of file <a class="el" href="udp__video_8cpp_source.html">udp_video.cpp</a>.</p>
 
 </div>
 </div>
@@ -240,7 +264,7 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00046">46</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00053">53</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
 
 </div>
 </div>
@@ -269,7 +293,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Off: Wi-Fi video stays on TCP (&ndash;no-udp). </p>
 
-<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00040">40</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00046">46</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
 
 </div>
 </div>

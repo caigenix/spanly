@@ -30,6 +30,10 @@ var searchData=
   ['modevalue_27',['ModeValue',['../namespacespanly_1_1anonymous__namespace_02menu_8cpp_03.html#a5e3a00382f619055d9e4cd984186d745',1,'spanly::anonymous_namespace{menu.cpp}']]],
   ['monitors_28',['Monitors',['../namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#a850bf7b4fa8d81de8147270b00209a08',1,'spanly::platform::anonymous_namespace{display.cpp}']]],
   ['mouse_29',['Mouse',['../classspanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03_1_1ScreenPointer.html#a47c811c4b66bfb48303e91b536608bb0',1,'spanly::platform::anonymous_namespace{pointer.cpp}::ScreenPointer::Mouse()'],['../classspanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03_1_1MacPointer.html#ad0369eea308527a215759649d8c81366',1,'spanly::platform::anonymous_namespace{pointer.cpp}::MacPointer::Mouse()'],['../classspanly_1_1platform_1_1Pointer.html#aeee4e96e8641dacacc29e653b7de399d',1,'spanly::platform::Pointer::Mouse()'],['../classspanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03_1_1WinPointer.html#aff1f2ea009107598b6a9cfab6b2ee1a2',1,'spanly::platform::anonymous_namespace{pointer.cpp}::WinPointer::Mouse()']]],
-  ['muted_30',['Muted',['../namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03.html#ae9640ce980013876285092be58a5c48a',1,'spanly::platform::anonymous_namespace{audio.cpp}']]],
-  ['mutespeakers_31',['MuteSpeakers',['../namespacespanly_1_1platform.html#a003b5452cfc4264fe2bde8d6fed3957c',1,'spanly::platform']]]
+  ['mul_30',['Mul',['../namespacespanly_1_1fec.html#a50bef36b2d8dd93b4489291b9faae235',1,'spanly::fec']]],
+  ['muladd_31',['MulAdd',['../namespacespanly_1_1fec.html#ab6b6a0af38b79b361fac0100dc045866',1,'spanly::fec']]],
+  ['mulregion_32',['MulRegion',['../namespacespanly_1_1fec.html#a41ef176407085a7f854f3d86f795fd88',1,'spanly::fec']]],
+  ['multo_33',['MulTo',['../namespacespanly_1_1fec.html#a6a5a79228b990335c58dd50bb22e6845',1,'spanly::fec']]],
+  ['muted_34',['Muted',['../namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03.html#ae9640ce980013876285092be58a5c48a',1,'spanly::platform::anonymous_namespace{audio.cpp}']]],
+  ['mutespeakers_35',['MuteSpeakers',['../namespacespanly_1_1platform.html#a003b5452cfc4264fe2bde8d6fed3957c',1,'spanly::platform']]]
 ];

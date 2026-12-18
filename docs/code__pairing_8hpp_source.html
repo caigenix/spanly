@@ -119,11 +119,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('code__pairing_
   <div class="headertitle"><div class="title">code_pairing.hpp</div></div>
 </div><!--header-->
 <div class="contents">
-<a href="code__pairing_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 The Spanly Authors</span></div>
+<a href="code__pairing_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef SRC_CORE_CODE_PAIRING_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define SRC_CORE_CODE_PAIRING_HPP_</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_CODE_PAIRING_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_CODE_PAIRING_HPP_</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// Pairing a device over Wi-Fi with no cable (PROTOCOL.md, &quot;Pairing by code&quot;):</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// the host and the device agree on a key (ECDH, P-256), and both show a 6-digit</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// code made from everything exchanged. The user checks the codes match and</span></div>
@@ -200,7 +200,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('code__pairing_
 <div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span> </div>
 <div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>}  <span class="comment">// namespace spanly::pairing</span></div>
 <div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span> </div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span><span class="preprocessor">#endif  </span><span class="comment">// SRC_CORE_CODE_PAIRING_HPP_</span></div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_CODE_PAIRING_HPP_</span></div>
 <div class="ttc" id="aclassspanly_1_1crypto_1_1EcKey_html"><div class="ttname"><a href="classspanly_1_1crypto_1_1EcKey.html">spanly::crypto::EcKey</a></div><div class="ttdoc">A P-256 key pair, for agreeing on a key with a device being paired by code.</div><div class="ttdef"><b>Definition</b> <a href="crypto_8hpp_source.html#l00088">crypto.hpp:88</a></div></div>
 <div class="ttc" id="aclassspanly_1_1net_1_1Socket_html"><div class="ttname"><a href="classspanly_1_1net_1_1Socket.html">spanly::net::Socket</a></div><div class="ttdoc">An owned socket (closed when destroyed).</div><div class="ttdef"><b>Definition</b> <a href="net_8hpp_source.html#l00028">net.hpp:28</a></div></div>
 <div class="ttc" id="aclassspanly_1_1pairing_1_1Host_html_a4bd9446c5ee12640a8774638167ebdca"><div class="ttname"><a href="classspanly_1_1pairing_1_1Host.html#a4bd9446c5ee12640a8774638167ebdca">spanly::pairing::Host::ViewerAnswer</a></div><div class="ttdeci">bool ViewerAnswer() const</div><div class="ttdoc">Waits for the device&#39;s user: true if they saw the same code and agreed.</div><div class="ttdef"><b>Definition</b> <a href="code__pairing_8cpp_source.html#l00150">code_pairing.cpp:150</a></div></div>

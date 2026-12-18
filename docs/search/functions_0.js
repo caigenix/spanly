@@ -35,9 +35,11 @@ var searchData=
   ['attach_32',['Attach',['../classspanly_1_1ViewerSession.html#a619a7e1b4269fa770271218b70e40dd6',1,'spanly::ViewerSession']]],
   ['audio_33',['Audio',['../classspanly_1_1Stats.html#a61a7a850b850f36471f28e5dbd3e8fe2',1,'spanly::Stats']]],
   ['audiocapturepermission_34',['AudioCapturePermission',['../namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#ab1861029640a9e20a83dd9be9e73ce83',1,'spanly::platform::anonymous_namespace{app_sound.cpp}']]],
-  ['audiohardwarecreateprocesstap_35',['AudioHardwareCreateProcessTap',['../app__sound_8cpp.html#a1df1c0c33f248cbc6d1672ecf575c843',1,'app_sound.cpp']]],
-  ['audiohardwaredestroyprocesstap_36',['AudioHardwareDestroyProcessTap',['../app__sound_8cpp.html#a6da14067fbb55b90e5b694b4dba22736',1,'app_sound.cpp']]],
-  ['autostartfile_37',['AutostartFile',['../namespacespanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03.html#a525bbbc226ac97497e146b9ba62b70cf',1,'spanly::platform::anonymous_namespace{system.cpp}']]],
-  ['available_38',['Available',['../classspanly_1_1UdpEndpoint.html#ae8cf28d68d56fb3166330888d535d289',1,'spanly::UdpEndpoint::Available()'],['../namespacespanly_1_1platform_1_1va.html#a502be8d39d781fa860c1fad5ed286caa',1,'spanly::platform::va::Available()']]],
-  ['avg_39',['Avg',['../namespacespanly_1_1anonymous__namespace_02nv12_8cpp_03.html#abbdefcb37857c86c3caaaeb3c5f4c551',1,'spanly::anonymous_namespace{nv12.cpp}']]]
+  ['audiodecoder_35',['AudioDecoder',['../classspanly_1_1AudioDecoder.html#ad0a6f18637d0dbd2b47caaf5cd8be622',1,'spanly::AudioDecoder::AudioDecoder()'],['../classspanly_1_1AudioDecoder.html#a2b2a061994d3b2d04f868843be0e0121',1,'spanly::AudioDecoder::AudioDecoder(const AudioDecoder &amp;)=delete']]],
+  ['audioencoder_36',['AudioEncoder',['../classspanly_1_1AudioEncoder.html#aa469ca403f4b8cd86d2e4de837d09df8',1,'spanly::AudioEncoder::AudioEncoder()'],['../classspanly_1_1AudioEncoder.html#ae74d0b705995f9f8bc0b15d4613df409',1,'spanly::AudioEncoder::AudioEncoder(const AudioEncoder &amp;)=delete']]],
+  ['audiohardwarecreateprocesstap_37',['AudioHardwareCreateProcessTap',['../app__sound_8cpp.html#a1df1c0c33f248cbc6d1672ecf575c843',1,'app_sound.cpp']]],
+  ['audiohardwaredestroyprocesstap_38',['AudioHardwareDestroyProcessTap',['../app__sound_8cpp.html#a6da14067fbb55b90e5b694b4dba22736',1,'app_sound.cpp']]],
+  ['autostartfile_39',['AutostartFile',['../namespacespanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03.html#a525bbbc226ac97497e146b9ba62b70cf',1,'spanly::platform::anonymous_namespace{system.cpp}']]],
+  ['available_40',['Available',['../classspanly_1_1UdpEndpoint.html#ae8cf28d68d56fb3166330888d535d289',1,'spanly::UdpEndpoint::Available()'],['../namespacespanly_1_1platform_1_1va.html#a502be8d39d781fa860c1fad5ed286caa',1,'spanly::platform::va::Available()']]],
+  ['avg_41',['Avg',['../namespacespanly_1_1anonymous__namespace_02nv12_8cpp_03.html#abbdefcb37857c86c3caaaeb3c5f4c551',1,'spanly::anonymous_namespace{nv12.cpp}']]]
 ];

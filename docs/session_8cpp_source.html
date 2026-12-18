@@ -119,7 +119,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('session_8cpp_s
   <div class="headertitle"><div class="title">session.cpp</div></div>
 </div><!--header-->
 <div class="contents">
-<a href="session_8cpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 The Spanly Authors</span></div>
+<a href="session_8cpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &quot;<a class="code" href="session_8hpp.html">app/session.hpp</a>&quot;</span></div>
@@ -430,190 +430,192 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('session_8cpp_s
 <div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>  }</div>
 <div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>  <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>}</div>
-<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span> </div>
-<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span><span class="keywordtype">void</span> TabletSession::SendAudio(<span class="keyword">const</span> <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>&amp; pcm) {</div>
-<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>  <span class="keyword">auto</span> l = <a class="code hl_function" href="classspanly_1_1TabletSession.html#a65e7b345acf78be1e8c1efdd104d29fe">link</a>();</div>
-<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>  <span class="keywordflow">if</span> (!l-&gt;Connected()) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>  <span class="keywordflow">if</span> (c_.Opts().stats) stats_.Audio(pcm);</div>
-<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>  l-&gt;Send(<a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa5c3e0713c17a825a88ee668ce737fa45">Msg::kAudio</a>, pcm);</div>
-<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>}</div>
-<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span> </div>
-<div class="foldopen" id="foldopen00299" data-start="{" data-end="}">
-<div class="line"><a id="l00299" name="l00299"></a><span class="lineno"><a class="line" href="classspanly_1_1TabletSession.html#a2033823031e20d4f08a706f87c6bc0dc">  299</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1TabletSession.html#a2033823031e20d4f08a706f87c6bc0dc">TabletSession::FollowApps</a>(</div>
-<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>    <span class="keyword">const</span> std::optional&lt;std::vector&lt;platform::App&gt;&gt;&amp; apps) {</div>
-<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>  <span class="keywordflow">if</span> (!apps) {</div>
-<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>    <span class="keywordflow">if</span> (app_sound_) <a class="code hl_function" href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">Log</a>(<span class="stringliteral">&quot;{} no longer plays apps&#39; sound&quot;</span>, <a class="code hl_function" href="classspanly_1_1TabletSession.html#aaa436f1fc39565268a147bb99aaaaac9">Name</a>());</div>
-<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>    app_sound_.reset();</div>
-<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>    app_names_.clear();</div>
-<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>  }</div>
-<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>  <span class="keywordflow">if</span> (!app_sound_) {</div>
-<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>    app_sound_ = <a class="code hl_function" href="classspanly_1_1platform_1_1AppSound.html#a5b09787ec2c6000a883881f9f80d37c8">platform::AppSound::Create</a>();</div>
-<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>    <span class="keywordflow">if</span> (!app_sound_) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>    app_sound_-&gt;on_audio = [<span class="keyword">this</span>](<span class="keyword">const</span> <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>&amp; pcm) { SendAudio(pcm); };</div>
-<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>  }</div>
-<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>  std::vector&lt;int&gt; pids;</div>
-<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>  std::vector&lt;std::string&gt; names;</div>
-<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; app : *apps) {</div>
-<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>    pids.push_back(app.pid);</div>
-<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>    names.push_back(app.name);</div>
-<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>  }</div>
-<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>  std::ranges::sort(names);</div>
-<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>  <span class="keywordflow">if</span> (names != app_names_) {</div>
-<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>    std::string list;</div>
-<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; n : names) list += (list.empty() ? <span class="stringliteral">&quot;&quot;</span> : <span class="stringliteral">&quot;, &quot;</span>) + n;</div>
-<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>    <a class="code hl_function" href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">Log</a>(<span class="stringliteral">&quot;{} plays the sound of {}&quot;</span>, <a class="code hl_function" href="classspanly_1_1TabletSession.html#aaa436f1fc39565268a147bb99aaaaac9">Name</a>(),</div>
-<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>        list.empty() ? <span class="stringliteral">&quot;no app (its display has no windows)&quot;</span> : list);</div>
-<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>    app_names_ = std::move(names);</div>
-<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>  }</div>
-<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>  app_sound_-&gt;SetApps(pids);</div>
-<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>}</div>
+<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span></div>
+<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span><span class="keywordtype">void</span> TabletSession::SendAudio(<span class="keyword">const</span> <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>&amp; pcm) {</div>
+<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>  <span class="keyword">auto</span> l = <a class="code hl_function" href="classspanly_1_1TabletSession.html#a65e7b345acf78be1e8c1efdd104d29fe">link</a>();</div>
+<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>  <span class="keywordflow">if</span> (!l-&gt;Connected()) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>  <span class="keywordflow">if</span> (c_.Opts().stats) stats_.Audio(pcm);</div>
+<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>  std::scoped_lock lock(audio_m_);</div>
+<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>  audio_encoder_.Push(pcm,</div>
+<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>                      [&amp;l](<a class="code hl_typedef" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> packet) { l-&gt;Send(<a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa5c3e0713c17a825a88ee668ce737fa45">Msg::kAudio</a>, packet); });</div>
+<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>}</div>
+<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span> </div>
+<div class="foldopen" id="foldopen00302" data-start="{" data-end="}">
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno"><a class="line" href="classspanly_1_1TabletSession.html#a2033823031e20d4f08a706f87c6bc0dc">  302</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1TabletSession.html#a2033823031e20d4f08a706f87c6bc0dc">TabletSession::FollowApps</a>(</div>
+<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>    <span class="keyword">const</span> std::optional&lt;std::vector&lt;platform::App&gt;&gt;&amp; apps) {</div>
+<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>  <span class="keywordflow">if</span> (!apps) {</div>
+<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>    <span class="keywordflow">if</span> (app_sound_) <a class="code hl_function" href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">Log</a>(<span class="stringliteral">&quot;{} no longer plays apps&#39; sound&quot;</span>, <a class="code hl_function" href="classspanly_1_1TabletSession.html#aaa436f1fc39565268a147bb99aaaaac9">Name</a>());</div>
+<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>    app_sound_.reset();</div>
+<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>    app_names_.clear();</div>
+<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>  }</div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>  <span class="keywordflow">if</span> (!app_sound_) {</div>
+<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>    app_sound_ = <a class="code hl_function" href="classspanly_1_1platform_1_1AppSound.html#a5b09787ec2c6000a883881f9f80d37c8">platform::AppSound::Create</a>();</div>
+<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>    <span class="keywordflow">if</span> (!app_sound_) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>    app_sound_-&gt;on_audio = [<span class="keyword">this</span>](<span class="keyword">const</span> <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>&amp; pcm) { SendAudio(pcm); };</div>
+<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>  }</div>
+<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>  std::vector&lt;int&gt; pids;</div>
+<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>  std::vector&lt;std::string&gt; names;</div>
+<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; app : *apps) {</div>
+<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>    pids.push_back(app.pid);</div>
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>    names.push_back(app.name);</div>
+<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>  }</div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>  std::ranges::sort(names);</div>
+<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>  <span class="keywordflow">if</span> (names != app_names_) {</div>
+<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>    std::string list;</div>
+<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; n : names) list += (list.empty() ? <span class="stringliteral">&quot;&quot;</span> : <span class="stringliteral">&quot;, &quot;</span>) + n;</div>
+<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>    <a class="code hl_function" href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">Log</a>(<span class="stringliteral">&quot;{} plays the sound of {}&quot;</span>, <a class="code hl_function" href="classspanly_1_1TabletSession.html#aaa436f1fc39565268a147bb99aaaaac9">Name</a>(),</div>
+<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>        list.empty() ? <span class="stringliteral">&quot;no app (its display has no windows)&quot;</span> : list);</div>
+<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>    app_names_ = std::move(names);</div>
+<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>  }</div>
+<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>  app_sound_-&gt;SetApps(pids);</div>
+<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>}</div>
 </div>
-<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span></div>
-<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span><span class="keywordtype">void</span> TabletSession::FollowLink() {</div>
-<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>  <span class="keyword">auto</span> [w, h] = StreamSize();</div>
-<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span>  <span class="keywordflow">if</span> (size_ != std::pair{w, h} &amp;&amp; pixels_.first &gt; 0) {</div>
-<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> enc = MakeEncoder(w, h, BitrateMbps(), display_id_)) {</div>
-<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>      {</div>
-<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>        std::scoped_lock lock(m_);</div>
-<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>        encoder_ = enc;</div>
-<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>      }</div>
-<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>      size_ = {w, h};</div>
-<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>      capture_-&gt;Resize(w, h);</div>
-<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>      <a class="code hl_function" href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">Log</a>(<span class="stringliteral">&quot;{}: streaming at {}x{}, {} Mbit/s over {}&quot;</span>, <a class="code hl_function" href="classspanly_1_1TabletSession.html#aaa436f1fc39565268a147bb99aaaaac9">Name</a>(), w, h,</div>
-<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>          BitrateMbps(), <a class="code hl_function" href="classspanly_1_1Link.html#ac49dbdc5ac997de675a405edfd01dc9d">Link::KindName</a>(<a class="code hl_function" href="classspanly_1_1TabletSession.html#a65e7b345acf78be1e8c1efdd104d29fe">link</a>()-&gt;kind()));</div>
-<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>    }</div>
-<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (active_bitrate_ != BitrateMbps()) {</div>
-<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>    active_bitrate_ = current_bitrate_ = BitrateMbps();</div>
-<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> e = encoder())</div>
-<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>      e-&gt;SetBitrate(<span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(BitrateMbps() * 1&#39;000&#39;000));</div>
-<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>  }</div>
-<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>  StartStream();</div>
-<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>}</div>
-<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span> </div>
-<div class="foldopen" id="foldopen00353" data-start="{" data-end="}">
-<div class="line"><a id="l00353" name="l00353"></a><span class="lineno"><a class="line" href="classspanly_1_1TabletSession.html#a13978400a945022c28f0ad154ed62902">  353</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1TabletSession.html#a13978400a945022c28f0ad154ed62902">TabletSession::Stop</a>(std::function&lt;<span class="keywordtype">void</span>()&gt; done) {</div>
-<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>  ++restart_generation_;</div>
-<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>  ++teardown_generation_;</div>
-<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>  std::weak_ptr&lt;TabletSession&gt; weak = weak_from_this();</div>
-<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>  capture_-&gt;Stop([weak, done = std::move(done)] {</div>
-<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>    <a class="code hl_function" href="namespacespanly_1_1platform.html#ab9b9d66baf91a0cef1e9cbb939dc04a3">platform::RunOnMain</a>([weak, done] {</div>
-<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>      <span class="keywordflow">if</span> (<span class="keyword">auto</span> s = weak.lock()) {</div>
-<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>        {</div>
-<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>          std::scoped_lock lock(s-&gt;m_);</div>
-<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>          s-&gt;encoder_.reset();</div>
-<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>        }</div>
-<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>        s-&gt;virtual_.reset();</div>
-<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>        s-&gt;size_ = {0, 0};</div>
-<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>      }</div>
-<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>      <span class="keywordflow">if</span> (done) done();</div>
-<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>    });</div>
-<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>  });</div>
-<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>}</div>
+<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span></div>
+<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span><span class="keywordtype">void</span> TabletSession::FollowLink() {</div>
+<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>  <span class="keyword">auto</span> [w, h] = StreamSize();</div>
+<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>  <span class="keywordflow">if</span> (size_ != std::pair{w, h} &amp;&amp; pixels_.first &gt; 0) {</div>
+<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> enc = MakeEncoder(w, h, BitrateMbps(), display_id_)) {</div>
+<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>      {</div>
+<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>        std::scoped_lock lock(m_);</div>
+<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>        encoder_ = enc;</div>
+<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>      }</div>
+<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>      size_ = {w, h};</div>
+<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>      capture_-&gt;Resize(w, h);</div>
+<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>      <a class="code hl_function" href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">Log</a>(<span class="stringliteral">&quot;{}: streaming at {}x{}, {} Mbit/s over {}&quot;</span>, <a class="code hl_function" href="classspanly_1_1TabletSession.html#aaa436f1fc39565268a147bb99aaaaac9">Name</a>(), w, h,</div>
+<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>          BitrateMbps(), <a class="code hl_function" href="classspanly_1_1Link.html#ac49dbdc5ac997de675a405edfd01dc9d">Link::KindName</a>(<a class="code hl_function" href="classspanly_1_1TabletSession.html#a65e7b345acf78be1e8c1efdd104d29fe">link</a>()-&gt;kind()));</div>
+<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>    }</div>
+<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (active_bitrate_ != BitrateMbps()) {</div>
+<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>    active_bitrate_ = current_bitrate_ = BitrateMbps();</div>
+<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> e = encoder())</div>
+<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>      e-&gt;SetBitrate(<span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(BitrateMbps() * 1&#39;000&#39;000));</div>
+<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>  }</div>
+<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>  StartStream();</div>
+<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>}</div>
+<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span> </div>
+<div class="foldopen" id="foldopen00356" data-start="{" data-end="}">
+<div class="line"><a id="l00356" name="l00356"></a><span class="lineno"><a class="line" href="classspanly_1_1TabletSession.html#a13978400a945022c28f0ad154ed62902">  356</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1TabletSession.html#a13978400a945022c28f0ad154ed62902">TabletSession::Stop</a>(std::function&lt;<span class="keywordtype">void</span>()&gt; done) {</div>
+<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>  ++restart_generation_;</div>
+<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>  ++teardown_generation_;</div>
+<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>  std::weak_ptr&lt;TabletSession&gt; weak = weak_from_this();</div>
+<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>  capture_-&gt;Stop([weak, done = std::move(done)] {</div>
+<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>    <a class="code hl_function" href="namespacespanly_1_1platform.html#ab9b9d66baf91a0cef1e9cbb939dc04a3">platform::RunOnMain</a>([weak, done] {</div>
+<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>      <span class="keywordflow">if</span> (<span class="keyword">auto</span> s = weak.lock()) {</div>
+<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>        {</div>
+<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>          std::scoped_lock lock(s-&gt;m_);</div>
+<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>          s-&gt;encoder_.reset();</div>
+<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>        }</div>
+<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>        s-&gt;virtual_.reset();</div>
+<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>        s-&gt;size_ = {0, 0};</div>
+<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>      }</div>
+<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>      <span class="keywordflow">if</span> (done) done();</div>
+<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span>    });</div>
+<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span>  });</div>
+<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>}</div>
 </div>
-<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span> </div>
-<div class="foldopen" id="foldopen00372" data-start="{" data-end="}">
-<div class="line"><a id="l00372" name="l00372"></a><span class="lineno"><a class="line" href="classspanly_1_1TabletSession.html#a180556e5ff1d198f36247ff5693edc05">  372</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1TabletSession.html#a180556e5ff1d198f36247ff5693edc05">TabletSession::SetViewing</a>(<span class="keywordtype">bool</span> on) {</div>
-<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>  <span class="keywordflow">if</span> (on == viewing_.exchange(on)) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>  <span class="keywordflow">if</span> (on &amp;&amp; encoder()) StartStream();</div>
-<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span>}</div>
+<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span> </div>
+<div class="foldopen" id="foldopen00375" data-start="{" data-end="}">
+<div class="line"><a id="l00375" name="l00375"></a><span class="lineno"><a class="line" href="classspanly_1_1TabletSession.html#a180556e5ff1d198f36247ff5693edc05">  375</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1TabletSession.html#a180556e5ff1d198f36247ff5693edc05">TabletSession::SetViewing</a>(<span class="keywordtype">bool</span> on) {</div>
+<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span>  <span class="keywordflow">if</span> (on == viewing_.exchange(on)) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span>  <span class="keywordflow">if</span> (on &amp;&amp; encoder()) StartStream();</div>
+<div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span>}</div>
 </div>
-<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span> </div>
-<div class="foldopen" id="foldopen00377" data-start="{" data-end="}">
-<div class="line"><a id="l00377" name="l00377"></a><span class="lineno"><a class="line" href="classspanly_1_1TabletSession.html#af5c3aed657dd2606b538e8e434f203bb">  377</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1TabletSession.html#af5c3aed657dd2606b538e8e434f203bb">TabletSession::RequestKeyframe</a>() {</div>
-<div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span>  <span class="keywordflow">if</span> (<span class="keyword">auto</span> e = encoder()) e-&gt;RequestKeyframe();</div>
-<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>}</div>
+<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span> </div>
+<div class="foldopen" id="foldopen00380" data-start="{" data-end="}">
+<div class="line"><a id="l00380" name="l00380"></a><span class="lineno"><a class="line" href="classspanly_1_1TabletSession.html#af5c3aed657dd2606b538e8e434f203bb">  380</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1TabletSession.html#af5c3aed657dd2606b538e8e434f203bb">TabletSession::RequestKeyframe</a>() {</div>
+<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>  <span class="keywordflow">if</span> (<span class="keyword">auto</span> e = encoder()) e-&gt;RequestKeyframe();</div>
+<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>}</div>
 </div>
-<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span> </div>
-<div class="foldopen" id="foldopen00381" data-start="{" data-end="}">
-<div class="line"><a id="l00381" name="l00381"></a><span class="lineno"><a class="line" href="classspanly_1_1TabletSession.html#aab8407c2e3f3d6dbe3ca75ff56372901">  381</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1TabletSession.html#aab8407c2e3f3d6dbe3ca75ff56372901">TabletSession::Acked</a>(uint32_t frame_id) {</div>
-<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>  <span class="keywordflow">if</span> (<span class="keyword">auto</span> ms = flow_.Acked(frame_id)) stats_.Latency(*ms);</div>
-<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span>}</div>
+<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span> </div>
+<div class="foldopen" id="foldopen00384" data-start="{" data-end="}">
+<div class="line"><a id="l00384" name="l00384"></a><span class="lineno"><a class="line" href="classspanly_1_1TabletSession.html#aab8407c2e3f3d6dbe3ca75ff56372901">  384</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1TabletSession.html#aab8407c2e3f3d6dbe3ca75ff56372901">TabletSession::Acked</a>(uint32_t frame_id) {</div>
+<div class="line"><a id="l00385" name="l00385"></a><span class="lineno">  385</span>  <span class="keywordflow">if</span> (<span class="keyword">auto</span> ms = flow_.Acked(frame_id)) stats_.Latency(*ms);</div>
+<div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span>}</div>
 </div>
-<div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span> </div>
-<div class="line"><a id="l00385" name="l00385"></a><span class="lineno">  385</span><span class="keywordtype">void</span> TabletSession::StartStream() {</div>
-<div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span>  c_.<a class="code hl_function" href="classspanly_1_1Controller.html#a95a6fd35fb99e0193a72f181d2c89b02">UpdateSpeakers</a>();</div>
-<div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span>  c_.<a class="code hl_function" href="classspanly_1_1Controller.html#ad4f957d8ec7bbb19ba8e92c67fd3b134">UpdateMicrophone</a>();</div>
-<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span>  flow_.<a class="code hl_function" href="classspanly_1_1FlowControl.html#a7bc71eff656461c36b1e8edaf3a036d7">Reset</a>(<a class="code hl_function" href="classspanly_1_1TabletSession.html#a90b3f99736b6de3b0d651c9b04f92a43">OnWifi</a>() ? 6 : 3);</div>
-<div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span>  SendSize();</div>
-<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>  <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> on{<span class="keyword">static_cast&lt;</span>uint8_t<span class="keyword">&gt;</span>(c_.<a class="code hl_function" href="classspanly_1_1Controller.html#ab8a4dca5e542ab16a47f40869c725739">DisplayOn</a>() ? 1 : 0)};</div>
-<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span>  <a class="code hl_function" href="classspanly_1_1TabletSession.html#a65e7b345acf78be1e8c1efdd104d29fe">link</a>()-&gt;Send(<a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577facac1f0f007798c3cdcdc5f676634471e">Msg::kDisplay</a>, on);</div>
-<div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span>  waiting_for_key_ = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00393" name="l00393"></a><span class="lineno">  393</span>  <span class="keywordflow">if</span> (<span class="keyword">auto</span> e = encoder()) e-&gt;RequestKeyframe();</div>
-<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span>  capture_-&gt;ResendLast();</div>
-<div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span>}</div>
-<div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span> </div>
-<div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span><span class="keywordtype">void</span> TabletSession::SendSize()<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span>  <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> p;</div>
-<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>  <a class="code hl_function" href="namespacespanly.html#a8217b1c40c45486aa7ee70f7f854461d">PutU32</a>(p, <span class="keyword">static_cast&lt;</span>uint32_t<span class="keyword">&gt;</span>(size_.first));</div>
-<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span>  <a class="code hl_function" href="namespacespanly.html#a8217b1c40c45486aa7ee70f7f854461d">PutU32</a>(p, <span class="keyword">static_cast&lt;</span>uint32_t<span class="keyword">&gt;</span>(size_.second));</div>
-<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span>  <a class="code hl_function" href="namespacespanly.html#a8217b1c40c45486aa7ee70f7f854461d">PutU32</a>(p, <span class="keyword">static_cast&lt;</span>uint32_t<span class="keyword">&gt;</span>(<a class="code hl_function" href="classspanly_1_1TabletSession.html#a39feb482a4c0f005fd49816b083c32f2">codec</a>()));</div>
-<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span>  <a class="code hl_function" href="classspanly_1_1TabletSession.html#a65e7b345acf78be1e8c1efdd104d29fe">link</a>()-&gt;Send(<a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa4bea75bbc2df5d8efddd7cec6a043901">Msg::kSize</a>, p);</div>
-<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span>}</div>
-<div class="line"><a id="l00404" name="l00404"></a><span class="lineno">  404</span></div>
-<div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span><span class="keywordtype">void</span> TabletSession::OnCapturedFrame(<span class="keyword">const</span> <a class="code hl_struct" href="structspanly_1_1platform_1_1Frame.html">platform::Frame</a>&amp; f) {</div>
-<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span>  <span class="comment">// Nothing to encode while the tablet&#39;s app is in the background.</span></div>
-<div class="line"><a id="l00408" name="l00408"></a><span class="lineno">  408</span>  <span class="keywordflow">if</span> (!viewing_ || !<a class="code hl_function" href="classspanly_1_1TabletSession.html#a65e7b345acf78be1e8c1efdd104d29fe">link</a>()-&gt;<a class="code hl_function" href="namespacespanly_1_1anonymous__namespace_02menu__display_8cpp_03.html#a77dfc4a8969db61322b520b4f1c4e234">Connected</a>()) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span>  <span class="comment">// Link backed up: skip this capture rather than encode it. Skipping before</span></div>
-<div class="line"><a id="l00410" name="l00410"></a><span class="lineno">  410</span>  <span class="comment">// the encoder keeps the reference chain intact, so no keyframe is needed to</span></div>
-<div class="line"><a id="l00411" name="l00411"></a><span class="lineno">  411</span>  <span class="comment">// recover.</span></div>
-<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span>  <span class="keywordflow">if</span> (flow_.TooManyInFlight()) {</div>
-<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span>    stats_.Drop();</div>
-<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>  }</div>
-<div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span>  <span class="keywordflow">if</span> (<span class="keyword">auto</span> e = encoder()) e-&gt;Encode(f);</div>
-<div class="line"><a id="l00417" name="l00417"></a><span class="lineno">  417</span>}</div>
-<div class="line"><a id="l00418" name="l00418"></a><span class="lineno">  418</span></div>
-<div class="line"><a id="l00420" name="l00420"></a><span class="lineno">  420</span><span class="keywordtype">void</span> TabletSession::Send(<a class="code hl_typedef" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> au, <span class="keywordtype">bool</span> key,</div>
-<div class="line"><a id="l00421" name="l00421"></a><span class="lineno">  421</span>                         <span class="keyword">const</span> std::optional&lt;Bytes&gt;&amp; config,</div>
-<div class="line"><a id="l00422" name="l00422"></a><span class="lineno">  422</span>                         Clock::time_point captured) {</div>
-<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span>  <span class="keyword">auto</span> l = <a class="code hl_function" href="classspanly_1_1TabletSession.html#a65e7b345acf78be1e8c1efdd104d29fe">link</a>();</div>
-<div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>  <span class="keywordflow">if</span> (!l-&gt;Connected()) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>  <span class="keywordflow">if</span> (!key &amp;&amp; waiting_for_key_) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>  waiting_for_key_ = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span>  <span class="keywordtype">bool</span> measure = c_.Opts().stats;</div>
-<div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>  Clock::time_point start = measure ? Clock::now() : <a class="code hl_typedef" href="namespacespanly.html#ac3d87c7024d1609f55b05a0a95977658">Clock</a>::time_point{};</div>
-<div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span>  SendCost cost;</div>
-<div class="line"><a id="l00430" name="l00430"></a><span class="lineno">  430</span>  <span class="keywordflow">if</span> (config) cost = l-&gt;Send(<a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fad5a0c559cb6ece9d33f376684508c267">Msg::kConfig</a>, *config);</div>
-<div class="line"><a id="l00431" name="l00431"></a><span class="lineno">  431</span>  uint32_t frame_id = flow_.RegisterFrame(captured);</div>
-<div class="line"><a id="l00432" name="l00432"></a><span class="lineno">  432</span>  <span class="comment">// Flags, frame ID, then the picture, sent as it is.</span></div>
-<div class="line"><a id="l00433" name="l00433"></a><span class="lineno">  433</span>  std::array&lt;uint8_t, 5&gt; head{<span class="keyword">static_cast&lt;</span>uint8_t<span class="keyword">&gt;</span>(key ? 1 : 0)};</div>
-<div class="line"><a id="l00434" name="l00434"></a><span class="lineno">  434</span>  <a class="code hl_function" href="namespacespanly.html#a8217b1c40c45486aa7ee70f7f854461d">PutU32</a>(head.data() + 1, frame_id);</div>
-<div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span>  SendCost frame = l-&gt;Send(<a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa478f2cf6c8d127be348996096888f93a">Msg::kFrame</a>, head, au);</div>
-<div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span>  <span class="keywordflow">if</span> (!measure) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span>  cost.datagrams += frame.datagrams;</div>
-<div class="line"><a id="l00438" name="l00438"></a><span class="lineno">  438</span>  cost.refused += frame.refused;</div>
-<div class="line"><a id="l00439" name="l00439"></a><span class="lineno">  439</span>  cost.in_system += frame.in_system;</div>
-<div class="line"><a id="l00440" name="l00440"></a><span class="lineno">  440</span>  stats_.CountFrame(head.size() + au.size(), Clock::now() - start, cost);</div>
-<div class="line"><a id="l00441" name="l00441"></a><span class="lineno">  441</span>}</div>
-<div class="line"><a id="l00442" name="l00442"></a><span class="lineno">  442</span></div>
-<div class="foldopen" id="foldopen00446" data-start="{" data-end="}">
-<div class="line"><a id="l00446" name="l00446"></a><span class="lineno"><a class="line" href="classspanly_1_1TabletSession.html#ab9bab5e8aadfed3f8896d09c55b21ef0">  446</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1TabletSession.html#ab9bab5e8aadfed3f8896d09c55b21ef0">TabletSession::UpdateCursorVisibility</a>(<a class="code hl_struct" href="structspanly_1_1platform_1_1Point.html">platform::Point</a> cursor,</div>
-<div class="line"><a id="l00447" name="l00447"></a><span class="lineno">  447</span>                                           <span class="keywordtype">bool</span> touch_active) {</div>
-<div class="line"><a id="l00448" name="l00448"></a><span class="lineno">  448</span>  <span class="keywordflow">if</span> (!encoder()) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00449" name="l00449"></a><span class="lineno">  449</span>  capture_-&gt;SetShowsCursor(</div>
-<div class="line"><a id="l00450" name="l00450"></a><span class="lineno">  450</span>      <a class="code hl_function" href="namespacespanly_1_1platform.html#a4f1cff69f68b8c6a0268c09e09df4e32">platform::DisplayBounds</a>(display_id_).Contains(cursor) &amp;&amp; !touch_active);</div>
-<div class="line"><a id="l00451" name="l00451"></a><span class="lineno">  451</span>}</div>
+<div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span> </div>
+<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span><span class="keywordtype">void</span> TabletSession::StartStream() {</div>
+<div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span>  c_.<a class="code hl_function" href="classspanly_1_1Controller.html#a95a6fd35fb99e0193a72f181d2c89b02">UpdateSpeakers</a>();</div>
+<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>  c_.<a class="code hl_function" href="classspanly_1_1Controller.html#ad4f957d8ec7bbb19ba8e92c67fd3b134">UpdateMicrophone</a>();</div>
+<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span>  flow_.<a class="code hl_function" href="classspanly_1_1FlowControl.html#a7bc71eff656461c36b1e8edaf3a036d7">Reset</a>(<a class="code hl_function" href="classspanly_1_1TabletSession.html#a90b3f99736b6de3b0d651c9b04f92a43">OnWifi</a>() ? 6 : 3);</div>
+<div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span>  SendSize();</div>
+<div class="line"><a id="l00393" name="l00393"></a><span class="lineno">  393</span>  <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> on{<span class="keyword">static_cast&lt;</span>uint8_t<span class="keyword">&gt;</span>(c_.<a class="code hl_function" href="classspanly_1_1Controller.html#ab8a4dca5e542ab16a47f40869c725739">DisplayOn</a>() ? 1 : 0)};</div>
+<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span>  <a class="code hl_function" href="classspanly_1_1TabletSession.html#a65e7b345acf78be1e8c1efdd104d29fe">link</a>()-&gt;Send(<a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577facac1f0f007798c3cdcdc5f676634471e">Msg::kDisplay</a>, on);</div>
+<div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span>  waiting_for_key_ = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span>  <span class="keywordflow">if</span> (<span class="keyword">auto</span> e = encoder()) e-&gt;RequestKeyframe();</div>
+<div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span>  capture_-&gt;ResendLast();</div>
+<div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span>}</div>
+<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span> </div>
+<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span><span class="keywordtype">void</span> TabletSession::SendSize()<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span>  <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> p;</div>
+<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span>  <a class="code hl_function" href="namespacespanly.html#a8217b1c40c45486aa7ee70f7f854461d">PutU32</a>(p, <span class="keyword">static_cast&lt;</span>uint32_t<span class="keyword">&gt;</span>(size_.first));</div>
+<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span>  <a class="code hl_function" href="namespacespanly.html#a8217b1c40c45486aa7ee70f7f854461d">PutU32</a>(p, <span class="keyword">static_cast&lt;</span>uint32_t<span class="keyword">&gt;</span>(size_.second));</div>
+<div class="line"><a id="l00404" name="l00404"></a><span class="lineno">  404</span>  <a class="code hl_function" href="namespacespanly.html#a8217b1c40c45486aa7ee70f7f854461d">PutU32</a>(p, <span class="keyword">static_cast&lt;</span>uint32_t<span class="keyword">&gt;</span>(<a class="code hl_function" href="classspanly_1_1TabletSession.html#a39feb482a4c0f005fd49816b083c32f2">codec</a>()));</div>
+<div class="line"><a id="l00405" name="l00405"></a><span class="lineno">  405</span>  <a class="code hl_function" href="classspanly_1_1TabletSession.html#a65e7b345acf78be1e8c1efdd104d29fe">link</a>()-&gt;Send(<a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa4bea75bbc2df5d8efddd7cec6a043901">Msg::kSize</a>, p);</div>
+<div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span>}</div>
+<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span></div>
+<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span><span class="keywordtype">void</span> TabletSession::OnCapturedFrame(<span class="keyword">const</span> <a class="code hl_struct" href="structspanly_1_1platform_1_1Frame.html">platform::Frame</a>&amp; f) {</div>
+<div class="line"><a id="l00410" name="l00410"></a><span class="lineno">  410</span>  <span class="comment">// Nothing to encode while the tablet&#39;s app is in the background.</span></div>
+<div class="line"><a id="l00411" name="l00411"></a><span class="lineno">  411</span>  <span class="keywordflow">if</span> (!viewing_ || !<a class="code hl_function" href="classspanly_1_1TabletSession.html#a65e7b345acf78be1e8c1efdd104d29fe">link</a>()-&gt;<a class="code hl_function" href="namespacespanly_1_1anonymous__namespace_02menu__display_8cpp_03.html#a77dfc4a8969db61322b520b4f1c4e234">Connected</a>()) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span>  <span class="comment">// Link backed up: skip this capture rather than encode it. Skipping before</span></div>
+<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span>  <span class="comment">// the encoder keeps the reference chain intact, so no keyframe is needed to</span></div>
+<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>  <span class="comment">// recover.</span></div>
+<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>  <span class="keywordflow">if</span> (flow_.TooManyInFlight()) {</div>
+<div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span>    stats_.Drop();</div>
+<div class="line"><a id="l00417" name="l00417"></a><span class="lineno">  417</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00418" name="l00418"></a><span class="lineno">  418</span>  }</div>
+<div class="line"><a id="l00419" name="l00419"></a><span class="lineno">  419</span>  <span class="keywordflow">if</span> (<span class="keyword">auto</span> e = encoder()) e-&gt;Encode(f);</div>
+<div class="line"><a id="l00420" name="l00420"></a><span class="lineno">  420</span>}</div>
+<div class="line"><a id="l00421" name="l00421"></a><span class="lineno">  421</span></div>
+<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span><span class="keywordtype">void</span> TabletSession::Send(<a class="code hl_typedef" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> au, <span class="keywordtype">bool</span> key,</div>
+<div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>                         <span class="keyword">const</span> std::optional&lt;Bytes&gt;&amp; config,</div>
+<div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>                         Clock::time_point captured) {</div>
+<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>  <span class="keyword">auto</span> l = <a class="code hl_function" href="classspanly_1_1TabletSession.html#a65e7b345acf78be1e8c1efdd104d29fe">link</a>();</div>
+<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span>  <span class="keywordflow">if</span> (!l-&gt;Connected()) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>  <span class="keywordflow">if</span> (!key &amp;&amp; waiting_for_key_) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span>  waiting_for_key_ = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00430" name="l00430"></a><span class="lineno">  430</span>  <span class="keywordtype">bool</span> measure = c_.Opts().stats;</div>
+<div class="line"><a id="l00431" name="l00431"></a><span class="lineno">  431</span>  Clock::time_point start = measure ? Clock::now() : <a class="code hl_typedef" href="namespacespanly.html#ac3d87c7024d1609f55b05a0a95977658">Clock</a>::time_point{};</div>
+<div class="line"><a id="l00432" name="l00432"></a><span class="lineno">  432</span>  SendCost cost;</div>
+<div class="line"><a id="l00433" name="l00433"></a><span class="lineno">  433</span>  <span class="keywordflow">if</span> (config) cost = l-&gt;Send(<a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fad5a0c559cb6ece9d33f376684508c267">Msg::kConfig</a>, *config);</div>
+<div class="line"><a id="l00434" name="l00434"></a><span class="lineno">  434</span>  uint32_t frame_id = flow_.RegisterFrame(captured);</div>
+<div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span>  <span class="comment">// Flags, frame ID, then the picture, sent as it is.</span></div>
+<div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span>  std::array&lt;uint8_t, 5&gt; head{<span class="keyword">static_cast&lt;</span>uint8_t<span class="keyword">&gt;</span>(key ? 1 : 0)};</div>
+<div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span>  <a class="code hl_function" href="namespacespanly.html#a8217b1c40c45486aa7ee70f7f854461d">PutU32</a>(head.data() + 1, frame_id);</div>
+<div class="line"><a id="l00438" name="l00438"></a><span class="lineno">  438</span>  SendCost frame = l-&gt;Send(<a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa478f2cf6c8d127be348996096888f93a">Msg::kFrame</a>, head, au);</div>
+<div class="line"><a id="l00439" name="l00439"></a><span class="lineno">  439</span>  <span class="keywordflow">if</span> (!measure) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00440" name="l00440"></a><span class="lineno">  440</span>  cost.datagrams += frame.datagrams;</div>
+<div class="line"><a id="l00441" name="l00441"></a><span class="lineno">  441</span>  cost.refused += frame.refused;</div>
+<div class="line"><a id="l00442" name="l00442"></a><span class="lineno">  442</span>  cost.in_system += frame.in_system;</div>
+<div class="line"><a id="l00443" name="l00443"></a><span class="lineno">  443</span>  stats_.CountFrame(head.size() + au.size(), Clock::now() - start, cost);</div>
+<div class="line"><a id="l00444" name="l00444"></a><span class="lineno">  444</span>}</div>
+<div class="line"><a id="l00445" name="l00445"></a><span class="lineno">  445</span></div>
+<div class="foldopen" id="foldopen00449" data-start="{" data-end="}">
+<div class="line"><a id="l00449" name="l00449"></a><span class="lineno"><a class="line" href="classspanly_1_1TabletSession.html#ab9bab5e8aadfed3f8896d09c55b21ef0">  449</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1TabletSession.html#ab9bab5e8aadfed3f8896d09c55b21ef0">TabletSession::UpdateCursorVisibility</a>(<a class="code hl_struct" href="structspanly_1_1platform_1_1Point.html">platform::Point</a> cursor,</div>
+<div class="line"><a id="l00450" name="l00450"></a><span class="lineno">  450</span>                                           <span class="keywordtype">bool</span> touch_active) {</div>
+<div class="line"><a id="l00451" name="l00451"></a><span class="lineno">  451</span>  <span class="keywordflow">if</span> (!encoder()) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00452" name="l00452"></a><span class="lineno">  452</span>  capture_-&gt;SetShowsCursor(</div>
+<div class="line"><a id="l00453" name="l00453"></a><span class="lineno">  453</span>      <a class="code hl_function" href="namespacespanly_1_1platform.html#a4f1cff69f68b8c6a0268c09e09df4e32">platform::DisplayBounds</a>(display_id_).Contains(cursor) &amp;&amp; !touch_active);</div>
+<div class="line"><a id="l00454" name="l00454"></a><span class="lineno">  454</span>}</div>
 </div>
-<div class="line"><a id="l00452" name="l00452"></a><span class="lineno">  452</span> </div>
-<div class="foldopen" id="foldopen00453" data-start="{" data-end="}">
-<div class="line"><a id="l00453" name="l00453"></a><span class="lineno"><a class="line" href="classspanly_1_1TabletSession.html#a4a17fc34f6ed67d5f40f808408bb7184">  453</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1TabletSession.html#a4a17fc34f6ed67d5f40f808408bb7184">TabletSession::PlaceDisplay</a>(</div>
-<div class="line"><a id="l00454" name="l00454"></a><span class="lineno">  454</span>    <span class="keyword">const</span> std::string&amp; position,</div>
-<div class="line"><a id="l00455" name="l00455"></a><span class="lineno">  455</span>    <span class="keyword">const</span> std::vector&lt;platform::DisplayId&gt;&amp; others) {</div>
-<div class="line"><a id="l00456" name="l00456"></a><span class="lineno">  456</span>  <span class="keywordflow">if</span> (virtual_) virtual_-&gt;Place(position, others);</div>
-<div class="line"><a id="l00457" name="l00457"></a><span class="lineno">  457</span>}</div>
+<div class="line"><a id="l00455" name="l00455"></a><span class="lineno">  455</span> </div>
+<div class="foldopen" id="foldopen00456" data-start="{" data-end="}">
+<div class="line"><a id="l00456" name="l00456"></a><span class="lineno"><a class="line" href="classspanly_1_1TabletSession.html#a4a17fc34f6ed67d5f40f808408bb7184">  456</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1TabletSession.html#a4a17fc34f6ed67d5f40f808408bb7184">TabletSession::PlaceDisplay</a>(</div>
+<div class="line"><a id="l00457" name="l00457"></a><span class="lineno">  457</span>    <span class="keyword">const</span> std::string&amp; position,</div>
+<div class="line"><a id="l00458" name="l00458"></a><span class="lineno">  458</span>    <span class="keyword">const</span> std::vector&lt;platform::DisplayId&gt;&amp; others) {</div>
+<div class="line"><a id="l00459" name="l00459"></a><span class="lineno">  459</span>  <span class="keywordflow">if</span> (virtual_) virtual_-&gt;Place(position, others);</div>
+<div class="line"><a id="l00460" name="l00460"></a><span class="lineno">  460</span>}</div>
 </div>
-<div class="line"><a id="l00458" name="l00458"></a><span class="lineno">  458</span> </div>
-<div class="foldopen" id="foldopen00459" data-start="{" data-end="}">
-<div class="line"><a id="l00459" name="l00459"></a><span class="lineno"><a class="line" href="classspanly_1_1TabletSession.html#a7e2183bfd7e9ed033cb0c118474805ed">  459</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1TabletSession.html#a7e2183bfd7e9ed033cb0c118474805ed">TabletSession::SetDisplayAwake</a>(<span class="keywordtype">bool</span> on) {</div>
-<div class="line"><a id="l00460" name="l00460"></a><span class="lineno">  460</span>  <span class="keywordflow">if</span> (paused_) <span class="keywordflow">return</span>;  <span class="comment">// the tablet already knows it may sleep</span></div>
-<div class="line"><a id="l00461" name="l00461"></a><span class="lineno">  461</span>  <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> p{<span class="keyword">static_cast&lt;</span>uint8_t<span class="keyword">&gt;</span>(on ? 1 : 0)};</div>
-<div class="line"><a id="l00462" name="l00462"></a><span class="lineno">  462</span>  <a class="code hl_function" href="classspanly_1_1TabletSession.html#a65e7b345acf78be1e8c1efdd104d29fe">link</a>()-&gt;Send(<a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577facac1f0f007798c3cdcdc5f676634471e">Msg::kDisplay</a>, p);</div>
-<div class="line"><a id="l00463" name="l00463"></a><span class="lineno">  463</span>  <span class="keywordflow">if</span> (on &amp;&amp; encoder()) <a class="code hl_function" href="classspanly_1_1TabletSession.html#acb17331c24534110d2d5158d2ddda402">ScheduleRestart</a>(0.5);</div>
-<div class="line"><a id="l00464" name="l00464"></a><span class="lineno">  464</span>}</div>
+<div class="line"><a id="l00461" name="l00461"></a><span class="lineno">  461</span> </div>
+<div class="foldopen" id="foldopen00462" data-start="{" data-end="}">
+<div class="line"><a id="l00462" name="l00462"></a><span class="lineno"><a class="line" href="classspanly_1_1TabletSession.html#a7e2183bfd7e9ed033cb0c118474805ed">  462</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1TabletSession.html#a7e2183bfd7e9ed033cb0c118474805ed">TabletSession::SetDisplayAwake</a>(<span class="keywordtype">bool</span> on) {</div>
+<div class="line"><a id="l00463" name="l00463"></a><span class="lineno">  463</span>  <span class="keywordflow">if</span> (paused_) <span class="keywordflow">return</span>;  <span class="comment">// the tablet already knows it may sleep</span></div>
+<div class="line"><a id="l00464" name="l00464"></a><span class="lineno">  464</span>  <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> p{<span class="keyword">static_cast&lt;</span>uint8_t<span class="keyword">&gt;</span>(on ? 1 : 0)};</div>
+<div class="line"><a id="l00465" name="l00465"></a><span class="lineno">  465</span>  <a class="code hl_function" href="classspanly_1_1TabletSession.html#a65e7b345acf78be1e8c1efdd104d29fe">link</a>()-&gt;Send(<a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577facac1f0f007798c3cdcdc5f676634471e">Msg::kDisplay</a>, p);</div>
+<div class="line"><a id="l00466" name="l00466"></a><span class="lineno">  466</span>  <span class="keywordflow">if</span> (on &amp;&amp; encoder()) <a class="code hl_function" href="classspanly_1_1TabletSession.html#acb17331c24534110d2d5158d2ddda402">ScheduleRestart</a>(0.5);</div>
+<div class="line"><a id="l00467" name="l00467"></a><span class="lineno">  467</span>}</div>
 </div>
-<div class="line"><a id="l00465" name="l00465"></a><span class="lineno">  465</span> </div>
-<div class="line"><a id="l00466" name="l00466"></a><span class="lineno">  466</span>}  <span class="comment">// namespace spanly</span></div>
+<div class="line"><a id="l00468" name="l00468"></a><span class="lineno">  468</span> </div>
+<div class="line"><a id="l00469" name="l00469"></a><span class="lineno">  469</span>}  <span class="comment">// namespace spanly</span></div>
 <div class="ttc" id="aclassspanly_1_1Controller_html"><div class="ttname"><a href="classspanly_1_1Controller.html">spanly::Controller</a></div><div class="ttdef"><b>Definition</b> <a href="controller_8hpp_source.html#l00035">controller.hpp:35</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Controller_html_a33d70eae81d94f55bdac675d9a2b6bd9"><div class="ttname"><a href="classspanly_1_1Controller.html#a33d70eae81d94f55bdac675d9a2b6bd9">spanly::Controller::settings</a></div><div class="ttdeci">Settings &amp; settings()</div><div class="ttdef"><b>Definition</b> <a href="controller_8hpp_source.html#l00045">controller.hpp:45</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Controller_html_a8f91a4579150b61cd6b424355ba5824b"><div class="ttname"><a href="classspanly_1_1Controller.html#a8f91a4579150b61cd6b424355ba5824b">spanly::Controller::Opts</a></div><div class="ttdeci">const Options &amp; Opts() const</div><div class="ttdef"><b>Definition</b> <a href="controller_8hpp_source.html#l00044">controller.hpp:44</a></div></div>
@@ -626,30 +628,30 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('session_8cpp_s
 <div class="ttc" id="aclassspanly_1_1Link_html_ac49dbdc5ac997de675a405edfd01dc9d"><div class="ttname"><a href="classspanly_1_1Link.html#ac49dbdc5ac997de675a405edfd01dc9d">spanly::Link::KindName</a></div><div class="ttdeci">static const char * KindName(Kind k)</div><div class="ttdef"><b>Definition</b> <a href="link_8cpp_source.html#l00017">link.cpp:17</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Settings_html_aa72463aac801b3c5e14ea2a2d89f2ee1"><div class="ttname"><a href="classspanly_1_1Settings.html#aa72463aac801b3c5e14ea2a2d89f2ee1">spanly::Settings::sound</a></div><div class="ttdeci">Sound sound() const</div><div class="ttdef"><b>Definition</b> <a href="settings_8cpp_source.html#l00122">settings.cpp:122</a></div></div>
 <div class="ttc" id="aclassspanly_1_1TabletSession_html_a11334e25b302d88adcbc0839c6be7cac"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a11334e25b302d88adcbc0839c6be7cac">spanly::TabletSession::Streaming</a></div><div class="ttdeci">bool Streaming() const</div><div class="ttdef"><b>Definition</b> <a href="#l00062">session.cpp:62</a></div></div>
-<div class="ttc" id="aclassspanly_1_1TabletSession_html_a13978400a945022c28f0ad154ed62902"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a13978400a945022c28f0ad154ed62902">spanly::TabletSession::Stop</a></div><div class="ttdeci">void Stop(std::function&lt; void()&gt; done)</div><div class="ttdoc">Stop streaming and remove the display; done runs on the main thread.</div><div class="ttdef"><b>Definition</b> <a href="#l00353">session.cpp:353</a></div></div>
-<div class="ttc" id="aclassspanly_1_1TabletSession_html_a180556e5ff1d198f36247ff5693edc05"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a180556e5ff1d198f36247ff5693edc05">spanly::TabletSession::SetViewing</a></div><div class="ttdeci">void SetViewing(bool on)</div><div class="ttdef"><b>Definition</b> <a href="#l00372">session.cpp:372</a></div></div>
+<div class="ttc" id="aclassspanly_1_1TabletSession_html_a13978400a945022c28f0ad154ed62902"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a13978400a945022c28f0ad154ed62902">spanly::TabletSession::Stop</a></div><div class="ttdeci">void Stop(std::function&lt; void()&gt; done)</div><div class="ttdoc">Stop streaming and remove the display; done runs on the main thread.</div><div class="ttdef"><b>Definition</b> <a href="#l00356">session.cpp:356</a></div></div>
+<div class="ttc" id="aclassspanly_1_1TabletSession_html_a180556e5ff1d198f36247ff5693edc05"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a180556e5ff1d198f36247ff5693edc05">spanly::TabletSession::SetViewing</a></div><div class="ttdeci">void SetViewing(bool on)</div><div class="ttdef"><b>Definition</b> <a href="#l00375">session.cpp:375</a></div></div>
 <div class="ttc" id="aclassspanly_1_1TabletSession_html_a1c5904fe82c089d0e2c4b4c7971f46ee"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a1c5904fe82c089d0e2c4b4c7971f46ee">spanly::TabletSession::Resume</a></div><div class="ttdeci">void Resume()</div><div class="ttdef"><b>Definition</b> <a href="#l00083">session.cpp:83</a></div></div>
-<div class="ttc" id="aclassspanly_1_1TabletSession_html_a2033823031e20d4f08a706f87c6bc0dc"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a2033823031e20d4f08a706f87c6bc0dc">spanly::TabletSession::FollowApps</a></div><div class="ttdeci">void FollowApps(const std::optional&lt; std::vector&lt; platform::App &gt; &gt; &amp;apps)</div><div class="ttdef"><b>Definition</b> <a href="#l00299">session.cpp:299</a></div></div>
+<div class="ttc" id="aclassspanly_1_1TabletSession_html_a2033823031e20d4f08a706f87c6bc0dc"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a2033823031e20d4f08a706f87c6bc0dc">spanly::TabletSession::FollowApps</a></div><div class="ttdeci">void FollowApps(const std::optional&lt; std::vector&lt; platform::App &gt; &gt; &amp;apps)</div><div class="ttdef"><b>Definition</b> <a href="#l00302">session.cpp:302</a></div></div>
 <div class="ttc" id="aclassspanly_1_1TabletSession_html_a2426fd0abd53e1703b3a5cd6825a08d9"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a2426fd0abd53e1703b3a5cd6825a08d9">spanly::TabletSession::Mirroring</a></div><div class="ttdeci">bool Mirroring() const</div><div class="ttdoc">Mirror mode shows the main screen instead of a virtual display of its own.</div><div class="ttdef"><b>Definition</b> <a href="session__hello_8cpp_source.html#l00101">session_hello.cpp:101</a></div></div>
 <div class="ttc" id="aclassspanly_1_1TabletSession_html_a33013db1b95dfdc075d6d71c16685f2d"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a33013db1b95dfdc075d6d71c16685f2d">spanly::TabletSession::RestartCapture</a></div><div class="ttdeci">void RestartCapture()</div><div class="ttdef"><b>Definition</b> <a href="#l00271">session.cpp:271</a></div></div>
 <div class="ttc" id="aclassspanly_1_1TabletSession_html_a39feb482a4c0f005fd49816b083c32f2"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a39feb482a4c0f005fd49816b083c32f2">spanly::TabletSession::codec</a></div><div class="ttdeci">platform::Codec codec() const</div><div class="ttdef"><b>Definition</b> <a href="#l00107">session.cpp:107</a></div></div>
 <div class="ttc" id="aclassspanly_1_1TabletSession_html_a475e42c989434f457f484fd11480c92a"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a475e42c989434f457f484fd11480c92a">spanly::TabletSession::CurrentFps</a></div><div class="ttdeci">int CurrentFps() const</div><div class="ttdoc">Frames per second now, and the most this tablet can take.</div><div class="ttdef"><b>Definition</b> <a href="session__tuning_8cpp_source.html#l00050">session_tuning.cpp:50</a></div></div>
-<div class="ttc" id="aclassspanly_1_1TabletSession_html_a4a17fc34f6ed67d5f40f808408bb7184"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a4a17fc34f6ed67d5f40f808408bb7184">spanly::TabletSession::PlaceDisplay</a></div><div class="ttdeci">void PlaceDisplay(const std::string &amp;position, const std::vector&lt; platform::DisplayId &gt; &amp;others)</div><div class="ttdef"><b>Definition</b> <a href="#l00453">session.cpp:453</a></div></div>
+<div class="ttc" id="aclassspanly_1_1TabletSession_html_a4a17fc34f6ed67d5f40f808408bb7184"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a4a17fc34f6ed67d5f40f808408bb7184">spanly::TabletSession::PlaceDisplay</a></div><div class="ttdeci">void PlaceDisplay(const std::string &amp;position, const std::vector&lt; platform::DisplayId &gt; &amp;others)</div><div class="ttdef"><b>Definition</b> <a href="#l00456">session.cpp:456</a></div></div>
 <div class="ttc" id="aclassspanly_1_1TabletSession_html_a4e0dbcc2161bcd921962f01261c01cff"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a4e0dbcc2161bcd921962f01261c01cff">spanly::TabletSession::VirtualDisplayId</a></div><div class="ttdeci">std::optional&lt; platform::DisplayId &gt; VirtualDisplayId() const</div><div class="ttdef"><b>Definition</b> <a href="#l00112">session.cpp:112</a></div></div>
 <div class="ttc" id="aclassspanly_1_1TabletSession_html_a65e7b345acf78be1e8c1efdd104d29fe"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a65e7b345acf78be1e8c1efdd104d29fe">spanly::TabletSession::link</a></div><div class="ttdeci">std::shared_ptr&lt; Link &gt; link() const</div><div class="ttdoc">Its current connection (Link::none() when it has none).</div><div class="ttdef"><b>Definition</b> <a href="#l00051">session.cpp:51</a></div></div>
 <div class="ttc" id="aclassspanly_1_1TabletSession_html_a6b34767a6de017ef2aa2bbba442b66cc"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a6b34767a6de017ef2aa2bbba442b66cc">spanly::TabletSession::TabletSession</a></div><div class="ttdeci">TabletSession(std::string id, Controller &amp;controller)</div><div class="ttdef"><b>Definition</b> <a href="#l00022">session.cpp:22</a></div></div>
 <div class="ttc" id="aclassspanly_1_1TabletSession_html_a7370085df07103489f8bf7a0c0f5195e"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a7370085df07103489f8bf7a0c0f5195e">spanly::TabletSession::Pause</a></div><div class="ttdeci">void Pause()</div><div class="ttdef"><b>Definition</b> <a href="#l00066">session.cpp:66</a></div></div>
-<div class="ttc" id="aclassspanly_1_1TabletSession_html_a7e2183bfd7e9ed033cb0c118474805ed"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a7e2183bfd7e9ed033cb0c118474805ed">spanly::TabletSession::SetDisplayAwake</a></div><div class="ttdeci">void SetDisplayAwake(bool on)</div><div class="ttdef"><b>Definition</b> <a href="#l00459">session.cpp:459</a></div></div>
+<div class="ttc" id="aclassspanly_1_1TabletSession_html_a7e2183bfd7e9ed033cb0c118474805ed"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a7e2183bfd7e9ed033cb0c118474805ed">spanly::TabletSession::SetDisplayAwake</a></div><div class="ttdeci">void SetDisplayAwake(bool on)</div><div class="ttdef"><b>Definition</b> <a href="#l00462">session.cpp:462</a></div></div>
 <div class="ttc" id="aclassspanly_1_1TabletSession_html_a7f0fd78e92f65d6b026bf85cb4ab5d27"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a7f0fd78e92f65d6b026bf85cb4ab5d27">spanly::TabletSession::OnHello</a></div><div class="ttdeci">void OnHello(const Hello &amp;h)</div><div class="ttdef"><b>Definition</b> <a href="session__hello_8cpp_source.html#l00015">session_hello.cpp:15</a></div></div>
 <div class="ttc" id="aclassspanly_1_1TabletSession_html_a8a44d1927ace8322ee7f3b853a88b8db"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a8a44d1927ace8322ee7f3b853a88b8db">spanly::TabletSession::Activate</a></div><div class="ttdeci">void Activate(const std::shared_ptr&lt; Link &gt; &amp;l)</div><div class="ttdoc">The tablet said HELLO on l: that is where it listens now.</div><div class="ttdef"><b>Definition</b> <a href="#l00046">session.cpp:46</a></div></div>
-<div class="ttc" id="aclassspanly_1_1TabletSession_html_a90b3f99736b6de3b0d651c9b04f92a43"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a90b3f99736b6de3b0d651c9b04f92a43">spanly::TabletSession::OnWifi</a></div><div class="ttdeci">bool OnWifi() const</div><div class="ttdef"><b>Definition</b> <a href="session_8hpp_source.html#l00041">session.hpp:41</a></div></div>
+<div class="ttc" id="aclassspanly_1_1TabletSession_html_a90b3f99736b6de3b0d651c9b04f92a43"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a90b3f99736b6de3b0d651c9b04f92a43">spanly::TabletSession::OnWifi</a></div><div class="ttdeci">bool OnWifi() const</div><div class="ttdef"><b>Definition</b> <a href="session_8hpp_source.html#l00042">session.hpp:42</a></div></div>
 <div class="ttc" id="aclassspanly_1_1TabletSession_html_a96113079f2f2a12605d41029e8d94c60"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a96113079f2f2a12605d41029e8d94c60">spanly::TabletSession::~TabletSession</a></div><div class="ttdeci">~TabletSession()</div><div class="ttdef"><b>Definition</b> <a href="#l00037">session.cpp:37</a></div></div>
 <div class="ttc" id="aclassspanly_1_1TabletSession_html_a9fd241f5e6be5cdb96c0cce3453e14ca"><div class="ttname"><a href="classspanly_1_1TabletSession.html#a9fd241f5e6be5cdb96c0cce3453e14ca">spanly::TabletSession::Serial</a></div><div class="ttdeci">uint32_t Serial() const</div><div class="ttdef"><b>Definition</b> <a href="#l00098">session.cpp:98</a></div></div>
 <div class="ttc" id="aclassspanly_1_1TabletSession_html_aaa436f1fc39565268a147bb99aaaaac9"><div class="ttname"><a href="classspanly_1_1TabletSession.html#aaa436f1fc39565268a147bb99aaaaac9">spanly::TabletSession::Name</a></div><div class="ttdeci">std::string Name() const</div><div class="ttdef"><b>Definition</b> <a href="#l00089">session.cpp:89</a></div></div>
-<div class="ttc" id="aclassspanly_1_1TabletSession_html_aab8407c2e3f3d6dbe3ca75ff56372901"><div class="ttname"><a href="classspanly_1_1TabletSession.html#aab8407c2e3f3d6dbe3ca75ff56372901">spanly::TabletSession::Acked</a></div><div class="ttdeci">void Acked(uint32_t frame_id)</div><div class="ttdef"><b>Definition</b> <a href="#l00381">session.cpp:381</a></div></div>
-<div class="ttc" id="aclassspanly_1_1TabletSession_html_ab9bab5e8aadfed3f8896d09c55b21ef0"><div class="ttname"><a href="classspanly_1_1TabletSession.html#ab9bab5e8aadfed3f8896d09c55b21ef0">spanly::TabletSession::UpdateCursorVisibility</a></div><div class="ttdeci">void UpdateCursorVisibility(platform::Point cursor, bool touch_active)</div><div class="ttdef"><b>Definition</b> <a href="#l00446">session.cpp:446</a></div></div>
+<div class="ttc" id="aclassspanly_1_1TabletSession_html_aab8407c2e3f3d6dbe3ca75ff56372901"><div class="ttname"><a href="classspanly_1_1TabletSession.html#aab8407c2e3f3d6dbe3ca75ff56372901">spanly::TabletSession::Acked</a></div><div class="ttdeci">void Acked(uint32_t frame_id)</div><div class="ttdef"><b>Definition</b> <a href="#l00384">session.cpp:384</a></div></div>
+<div class="ttc" id="aclassspanly_1_1TabletSession_html_ab9bab5e8aadfed3f8896d09c55b21ef0"><div class="ttname"><a href="classspanly_1_1TabletSession.html#ab9bab5e8aadfed3f8896d09c55b21ef0">spanly::TabletSession::UpdateCursorVisibility</a></div><div class="ttdeci">void UpdateCursorVisibility(platform::Point cursor, bool touch_active)</div><div class="ttdef"><b>Definition</b> <a href="#l00449">session.cpp:449</a></div></div>
 <div class="ttc" id="aclassspanly_1_1TabletSession_html_acb17331c24534110d2d5158d2ddda402"><div class="ttname"><a href="classspanly_1_1TabletSession.html#acb17331c24534110d2d5158d2ddda402">spanly::TabletSession::ScheduleRestart</a></div><div class="ttdeci">void ScheduleRestart(double delay=1)</div><div class="ttdef"><b>Definition</b> <a href="#l00252">session.cpp:252</a></div></div>
-<div class="ttc" id="aclassspanly_1_1TabletSession_html_af5c3aed657dd2606b538e8e434f203bb"><div class="ttname"><a href="classspanly_1_1TabletSession.html#af5c3aed657dd2606b538e8e434f203bb">spanly::TabletSession::RequestKeyframe</a></div><div class="ttdeci">void RequestKeyframe()</div><div class="ttdoc">The tablet lost a frame (video over UDP).</div><div class="ttdef"><b>Definition</b> <a href="#l00377">session.cpp:377</a></div></div>
+<div class="ttc" id="aclassspanly_1_1TabletSession_html_af5c3aed657dd2606b538e8e434f203bb"><div class="ttname"><a href="classspanly_1_1TabletSession.html#af5c3aed657dd2606b538e8e434f203bb">spanly::TabletSession::RequestKeyframe</a></div><div class="ttdeci">void RequestKeyframe()</div><div class="ttdoc">The tablet lost a frame (video over UDP).</div><div class="ttdef"><b>Definition</b> <a href="#l00380">session.cpp:380</a></div></div>
 <div class="ttc" id="aclassspanly_1_1platform_1_1AppSound_html_a5b09787ec2c6000a883881f9f80d37c8"><div class="ttname"><a href="classspanly_1_1platform_1_1AppSound.html#a5b09787ec2c6000a883881f9f80d37c8">spanly::platform::AppSound::Create</a></div><div class="ttdeci">static std::unique_ptr&lt; AppSound &gt; Create()</div><div class="ttdef"><b>Definition</b> <a href="linux_2audio_8cpp_source.html#l00229">audio.cpp:229</a></div></div>
 <div class="ttc" id="aclassspanly_1_1platform_1_1Encoder_html_ace381f28c8adb5dc84482998e803e900"><div class="ttname"><a href="classspanly_1_1platform_1_1Encoder.html#ace381f28c8adb5dc84482998e803e900">spanly::platform::Encoder::Create</a></div><div class="ttdeci">static std::unique_ptr&lt; Encoder &gt; Create(int width, int height, int fps, int bitrate, Codec codec, DisplayId display)</div><div class="ttdef"><b>Definition</b> <a href="linux_2encoder_8cpp_source.html#l00302">encoder.cpp:302</a></div></div>
 <div class="ttc" id="acontroller_8hpp_html"><div class="ttname"><a href="controller_8hpp.html">controller.hpp</a></div></div>

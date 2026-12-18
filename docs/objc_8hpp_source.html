@@ -119,11 +119,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('objc_8hpp_sour
   <div class="headertitle"><div class="title">objc.hpp</div></div>
 </div><!--header-->
 <div class="contents">
-<a href="objc_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 The Spanly Authors</span></div>
+<a href="objc_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef SRC_PLATFORM_MAC_OBJC_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define SRC_PLATFORM_MAC_OBJC_HPP_</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef PLATFORM_MAC_OBJC_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define PLATFORM_MAC_OBJC_HPP_</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// Calling Apple&#39;s Objective-C APIs (AppKit, ScreenCaptureKit, the virtual</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// display) from plain C++ through the Objective-C runtime, the way Apple&#39;s</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// metal-cpp does: send&lt;R&gt;(object, &quot;selector:&quot;, args...) is [object</span></div>
@@ -326,7 +326,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('objc_8hpp_sour
 <div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span> </div>
 <div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>}  <span class="comment">// namespace spanly::mac</span></div>
 <div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span> </div>
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span><span class="preprocessor">#endif  </span><span class="comment">// SRC_PLATFORM_MAC_OBJC_HPP_</span></div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span><span class="preprocessor">#endif  </span><span class="comment">// PLATFORM_MAC_OBJC_HPP_</span></div>
 <div class="ttc" id="aclassspanly_1_1mac_1_1ClassBuilder_html_a4e985c4363d1c5b6b3c30dda6f91813f"><div class="ttname"><a href="classspanly_1_1mac_1_1ClassBuilder.html#a4e985c4363d1c5b6b3c30dda6f91813f">spanly::mac::ClassBuilder::AddProtocol</a></div><div class="ttdeci">ClassBuilder &amp; AddProtocol(const char *name)</div><div class="ttdef"><b>Definition</b> <a href="#l00140">objc.hpp:140</a></div></div>
 <div class="ttc" id="aclassspanly_1_1mac_1_1ClassBuilder_html_ab1d19ba0380048220bb7a25a98d7f275"><div class="ttname"><a href="classspanly_1_1mac_1_1ClassBuilder.html#ab1d19ba0380048220bb7a25a98d7f275">spanly::mac::ClassBuilder::AddMethod</a></div><div class="ttdeci">ClassBuilder &amp; AddMethod(const char *selector, Fn fn, const char *types)</div><div class="ttdef"><b>Definition</b> <a href="#l00135">objc.hpp:135</a></div></div>
 <div class="ttc" id="aclassspanly_1_1mac_1_1ClassBuilder_html_ace0fa37c248743cbdb76d1a82783a5cc"><div class="ttname"><a href="classspanly_1_1mac_1_1ClassBuilder.html#ace0fa37c248743cbdb76d1a82783a5cc">spanly::mac::ClassBuilder::ClassBuilder</a></div><div class="ttdeci">ClassBuilder(const char *name, const char *superclass=&quot;NSObject&quot;)</div><div class="ttdef"><b>Definition</b> <a href="#l00126">objc.hpp:126</a></div></div>

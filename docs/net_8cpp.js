@@ -11,6 +11,7 @@ var net_8cpp =
     [ "spanly::net::Interfaces", "namespacespanly_1_1net.html#a8204ed77494fdaa4ed85be82b5dc43e0", null ],
     [ "spanly::net::ListenTcp", "namespacespanly_1_1net.html#a5bdaebc4b7d9e01c5ddd4079b50d16b6", null ],
     [ "spanly::net::LocalPort", "namespacespanly_1_1net.html#ab638e24e6ecbf1de6208dc4ea728e152", null ],
+    [ "spanly::net::LoopbackAddress", "namespacespanly_1_1net.html#af1363dd5db78a7d5df04723eaf14aa94", null ],
     [ "spanly::net::OpenSocket", "namespacespanly_1_1net.html#aa48b838cef6e749411d84f64d08d3d10", null ],
     [ "spanly::net::PollOne", "namespacespanly_1_1net.html#a84a2f0984c153d249528a9e75fbe2aaa", null ],
     [ "spanly::net::Receive", "namespacespanly_1_1net.html#a3d1caf97524d35b23ff47d1c805c581d", null ],

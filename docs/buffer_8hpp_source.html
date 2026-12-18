@@ -119,11 +119,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('buffer_8hpp_so
   <div class="headertitle"><div class="title">buffer.hpp</div></div>
 </div><!--header-->
 <div class="contents">
-<a href="buffer_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 The Spanly Authors</span></div>
+<a href="buffer_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef SRC_CORE_BUFFER_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define SRC_CORE_BUFFER_HPP_</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_BUFFER_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_BUFFER_HPP_</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// Memory that the per-frame paths fill again and again. A Buffer keeps what it</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// has allocated when it is emptied, so a link that has carried its largest</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// frame (or burst of messages) sends every later one without asking for memory.</span></div>
@@ -191,7 +191,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('buffer_8hpp_so
 <div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span> </div>
 <div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>}  <span class="comment">// namespace spanly</span></div>
 <div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span> </div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span><span class="preprocessor">#endif  </span><span class="comment">// SRC_CORE_BUFFER_HPP_</span></div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_BUFFER_HPP_</span></div>
 <div class="ttc" id="aclassspanly_1_1Buffer_html"><div class="ttname"><a href="classspanly_1_1Buffer.html">spanly::Buffer</a></div><div class="ttdef"><b>Definition</b> <a href="#l00020">buffer.hpp:20</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Buffer_html_a02b1c68e53f0bcb09b10152790e40906"><div class="ttname"><a href="classspanly_1_1Buffer.html#a02b1c68e53f0bcb09b10152790e40906">spanly::Buffer::size</a></div><div class="ttdeci">size_t size() const</div><div class="ttdef"><b>Definition</b> <a href="#l00051">buffer.hpp:51</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Buffer_html_a43673e1e5d818f1ac7558fe19339d8f1"><div class="ttname"><a href="classspanly_1_1Buffer.html#a43673e1e5d818f1ac7558fe19339d8f1">spanly::Buffer::data</a></div><div class="ttdeci">const uint8_t * data() const</div><div class="ttdef"><b>Definition</b> <a href="#l00050">buffer.hpp:50</a></div></div>

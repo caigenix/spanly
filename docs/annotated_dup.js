@@ -12,6 +12,13 @@ var annotated_dup =
         [ "Aead", "classspanly_1_1crypto_1_1Aead.html", "classspanly_1_1crypto_1_1Aead" ],
         [ "EcKey", "classspanly_1_1crypto_1_1EcKey.html", "classspanly_1_1crypto_1_1EcKey" ]
       ] ],
+      [ "fec", "namespacespanly_1_1fec.html", [
+        [ "anonymous_namespace{fec.cpp}", "namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html", [
+          [ "Tables", "structspanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03_1_1Tables.html", "structspanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03_1_1Tables" ]
+        ] ],
+        [ "Layout", "structspanly_1_1fec_1_1Layout.html", "structspanly_1_1fec_1_1Layout" ],
+        [ "FecOverhead", "classspanly_1_1fec_1_1FecOverhead.html", "classspanly_1_1fec_1_1FecOverhead" ]
+      ] ],
       [ "hid", "namespacespanly_1_1hid.html", [
         [ "Key", "structspanly_1_1hid_1_1Key.html", "structspanly_1_1hid_1_1Key" ]
       ] ],
@@ -173,6 +180,8 @@ var annotated_dup =
         [ "Download", "structspanly_1_1update_1_1Download.html", "structspanly_1_1update_1_1Download" ],
         [ "Release", "structspanly_1_1update_1_1Release.html", "structspanly_1_1update_1_1Release" ]
       ] ],
+      [ "AudioDecoder", "classspanly_1_1AudioDecoder.html", "classspanly_1_1AudioDecoder" ],
+      [ "AudioEncoder", "classspanly_1_1AudioEncoder.html", "classspanly_1_1AudioEncoder" ],
       [ "Beacon", "classspanly_1_1Beacon.html", "classspanly_1_1Beacon" ],
       [ "Buffer", "classspanly_1_1Buffer.html", "classspanly_1_1Buffer" ],
       [ "Catalog", "structspanly_1_1Catalog.html", "structspanly_1_1Catalog" ],

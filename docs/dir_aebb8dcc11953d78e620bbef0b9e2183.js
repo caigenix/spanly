@@ -1,5 +1,7 @@
 var dir_aebb8dcc11953d78e620bbef0b9e2183 =
 [
+    [ "audio_codec.cpp", "audio__codec_8cpp.html", null ],
+    [ "audio_codec.hpp", "audio__codec_8hpp.html", "audio__codec_8hpp" ],
     [ "beacon.cpp", "beacon_8cpp.html", null ],
     [ "beacon.hpp", "beacon_8hpp.html", "beacon_8hpp" ],
     [ "buffer.hpp", "buffer_8hpp.html", "buffer_8hpp" ],
@@ -10,6 +12,8 @@ var dir_aebb8dcc11953d78e620bbef0b9e2183 =
     [ "discovery.cpp", "discovery_8cpp.html", "discovery_8cpp" ],
     [ "discovery.hpp", "discovery_8hpp.html", "discovery_8hpp" ],
     [ "env.hpp", "env_8hpp.html", "env_8hpp" ],
+    [ "fec.cpp", "fec_8cpp.html", "fec_8cpp" ],
+    [ "fec.hpp", "fec_8hpp.html", "fec_8hpp" ],
     [ "flow.cpp", "flow_8cpp.html", "flow_8cpp" ],
     [ "flow.hpp", "flow_8hpp.html", "flow_8hpp" ],
     [ "hid.cpp", "hid_8cpp.html", "hid_8cpp" ],

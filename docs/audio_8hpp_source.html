@@ -119,11 +119,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('audio_8hpp_sou
   <div class="headertitle"><div class="title">audio.hpp</div></div>
 </div><!--header-->
 <div class="contents">
-<a href="audio_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 The Spanly Authors</span></div>
+<a href="audio_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef SRC_PLATFORM_WINDOWS_AUDIO_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define SRC_PLATFORM_WINDOWS_AUDIO_HPP_</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef PLATFORM_WINDOWS_AUDIO_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define PLATFORM_WINDOWS_AUDIO_HPP_</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// The computer&#39;s sound on Windows, for the capture (see capture.cpp and</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// audio.cpp).</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span> </div>
@@ -147,7 +147,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('audio_8hpp_sou
 <div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>}  <span class="comment">// namespace spanly::platform::win</span></div>
 </div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span> </div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="preprocessor">#endif  </span><span class="comment">// SRC_PLATFORM_WINDOWS_AUDIO_HPP_</span></div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="preprocessor">#endif  </span><span class="comment">// PLATFORM_WINDOWS_AUDIO_HPP_</span></div>
 <div class="ttc" id="aclassspanly_1_1platform_1_1win_1_1SoundCapture_html"><div class="ttname"><a href="classspanly_1_1platform_1_1win_1_1SoundCapture.html">spanly::platform::win::SoundCapture</a></div><div class="ttdef"><b>Definition</b> <a href="#l00019">audio.hpp:19</a></div></div>
 <div class="ttc" id="aclassspanly_1_1platform_1_1win_1_1SoundCapture_html_a5962baa2ccf99b8801850000f26d765f"><div class="ttname"><a href="classspanly_1_1platform_1_1win_1_1SoundCapture.html#a5962baa2ccf99b8801850000f26d765f">spanly::platform::win::SoundCapture::Start</a></div><div class="ttdeci">static std::unique_ptr&lt; SoundCapture &gt; Start(std::function&lt; void(const Bytes &amp;)&gt; on_audio)</div><div class="ttdoc">Null if there is no output device or loopback isn&#39;t available.</div><div class="ttdef"><b>Definition</b> <a href="windows_2audio_8cpp_source.html#l00300">audio.cpp:300</a></div></div>
 <div class="ttc" id="aclassspanly_1_1platform_1_1win_1_1SoundCapture_html_aced087f66b706294bd95ae2c595f58f4"><div class="ttname"><a href="classspanly_1_1platform_1_1win_1_1SoundCapture.html#aced087f66b706294bd95ae2c595f58f4">spanly::platform::win::SoundCapture::~SoundCapture</a></div><div class="ttdeci">virtual ~SoundCapture()=default</div></div>

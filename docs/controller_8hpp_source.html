@@ -119,11 +119,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('controller_8hp
   <div class="headertitle"><div class="title">controller.hpp</div></div>
 </div><!--header-->
 <div class="contents">
-<a href="controller_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 The Spanly Authors</span></div>
+<a href="controller_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef SRC_APP_CONTROLLER_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define SRC_APP_CONTROLLER_HPP_</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef APP_CONTROLLER_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define APP_CONTROLLER_HPP_</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// Owns the listeners (raw USB, Wi-Fi) and one TabletSession per connected</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// tablet. Connections are matched to tablets by the ID in their HELLO (over</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// Wi-Fi, the ID the tablet proved), so a tablet moving from USB to Wi-Fi keeps</span></div>
@@ -274,7 +274,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('controller_8hp
 <div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span> </div>
 <div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>}  <span class="comment">// namespace spanly</span></div>
 <div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span> </div>
-<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span><span class="preprocessor">#endif  </span><span class="comment">// SRC_APP_CONTROLLER_HPP_</span></div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span><span class="preprocessor">#endif  </span><span class="comment">// APP_CONTROLLER_HPP_</span></div>
 <div class="ttc" id="abeacon_8hpp_html"><div class="ttname"><a href="beacon_8hpp.html">beacon.hpp</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Controller_html_a0d4f8b782300af9de5fd8b022369678d"><div class="ttname"><a href="classspanly_1_1Controller.html#a0d4f8b782300af9de5fd8b022369678d">spanly::Controller::Controller</a></div><div class="ttdeci">Controller(Options opts)</div><div class="ttdef"><b>Definition</b> <a href="controller_8cpp_source.html#l00019">controller.cpp:19</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Controller_html_a1d6ee35dc436b09af96dc982cc3a6393"><div class="ttname"><a href="classspanly_1_1Controller.html#a1d6ee35dc436b09af96dc982cc3a6393">spanly::Controller::Sharing</a></div><div class="ttdeci">bool Sharing() const</div><div class="ttdef"><b>Definition</b> <a href="#l00104">controller.hpp:104</a></div></div>
@@ -328,7 +328,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('controller_8hp
 <div class="ttc" id="aplain__link_8hpp_html"><div class="ttname"><a href="plain__link_8hpp.html">plain_link.hpp</a></div></div>
 <div class="ttc" id="asession_8hpp_html"><div class="ttname"><a href="session_8hpp.html">session.hpp</a></div></div>
 <div class="ttc" id="asettings_8hpp_html"><div class="ttname"><a href="settings_8hpp.html">settings.hpp</a></div></div>
-<div class="ttc" id="astructspanly_1_1Hello_html"><div class="ttname"><a href="structspanly_1_1Hello.html">spanly::Hello</a></div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00138">protocol.hpp:138</a></div></div>
+<div class="ttc" id="astructspanly_1_1Hello_html"><div class="ttname"><a href="structspanly_1_1Hello.html">spanly::Hello</a></div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00141">protocol.hpp:141</a></div></div>
 <div class="ttc" id="astructspanly_1_1Options_html"><div class="ttname"><a href="structspanly_1_1Options.html">spanly::Options</a></div><div class="ttdef"><b>Definition</b> <a href="options_8hpp_source.html#l00013">options.hpp:13</a></div></div>
 <div class="ttc" id="astructspanly_1_1PairedDevice_html"><div class="ttname"><a href="structspanly_1_1PairedDevice.html">spanly::PairedDevice</a></div><div class="ttdef"><b>Definition</b> <a href="paired_8hpp_source.html#l00024">paired.hpp:24</a></div></div>
 <div class="ttc" id="astructspanly_1_1UsbTablet_html"><div class="ttname"><a href="structspanly_1_1UsbTablet.html">spanly::UsbTablet</a></div><div class="ttdoc">An Android device on USB that could be used as the tablet.</div><div class="ttdef"><b>Definition</b> <a href="usb_8hpp_source.html#l00036">usb.hpp:36</a></div></div>
