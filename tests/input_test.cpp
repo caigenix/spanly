@@ -6,13 +6,17 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <cstring>
 #include <format>
+#include <initializer_list>
+#include <limits>
 #include <string>
 #include <string_view>
 #include <vector>
 
 #include "app/i18n.hpp"
 #include "core/hid.hpp"
+#include "core/link.hpp"
 #include "core/protocol.hpp"
 
 namespace spanly {
@@ -80,6 +84,82 @@ TEST(InputTest, KeysAsHidUsagesAndText) {
   auto typed = KeyEvent::Parse(text.Encode());
   ASSERT_TRUE(typed.has_value());
   EXPECT_EQ(typed->text, "héllo");
+}
+
+/// A link fed the bytes a device sent.
+class FedLink : public Link {
+ public:
+  void Feed(const Bytes& wire) {
+    reader_.Push(wire);
+    Drain(reader_);
+  }
+
+ private:
+  Reader reader_;
+};
+
+Bytes Floats(std::initializer_list<float> values) {
+  Bytes p;
+  for (float f : values) {
+    uint32_t bits = 0;
+    std::memcpy(&bits, &f, sizeof bits);
+    PutU32(p, bits);
+  }
+  return p;
+}
+
+// Each system turns positions and deltas into whole pixels and wheel steps: a
+// NaN or a huge value there overflows an integer, and a NaN kept as a wheel's
+// remainder would spoil every later turn.
+TEST(InputTest, InputFloatsAreFiniteAndBounded) {
+  constexpr float kNan = std::numeric_limits<float>::quiet_NaN();
+  constexpr float kInf = std::numeric_limits<float>::infinity();
+  Bytes mouse{MouseEvent::kMove, MouseEvent::kLeft};
+  Bytes xy = Floats({kNan, -kInf});
+  mouse.insert(mouse.end(), xy.begin(), xy.end());
+  MouseEvent m = MouseEvent::Parse(mouse);
+  EXPECT_EQ(m.x, 0.F);
+  EXPECT_EQ(m.y, -kMaxInputValue);
+
+  PenEvent pen{PenEvent::kDown, 0, 0.5F, kInf, kNan, 1e30F, -1e30F};
+  PenEvent p = PenEvent::Parse(pen.Encode());
+  EXPECT_FLOAT_EQ(p.x, 0.5F);
+  EXPECT_EQ(p.y, kMaxInputValue);
+  EXPECT_EQ(p.pressure, 0.F);
+  EXPECT_EQ(p.tilt_x, kMaxInputValue);
+  EXPECT_EQ(p.tilt_y, -kMaxInputValue);
+
+  auto fingers = ParseTouches(EncodeTouches({{1, Finger::kDown, kNan, 2e9F}}));
+  ASSERT_EQ(fingers.size(), 1U);
+  EXPECT_EQ(fingers[0].x, 0.F);
+  EXPECT_EQ(fingers[0].y, kMaxInputValue);
+
+  FedLink link;
+  std::vector<float> got;
+  link.on_wheel = [&](float x, float y, float dx, float dy) {
+    got = {x, y, dx, dy};
+  };
+  link.on_touch = [&](uint8_t, float x, float y) { got = {x, y}; };
+  link.on_scroll = [&](uint8_t, uint8_t, bool, float x, float y, float dx,
+                       float dy) { got = {x, y, dx, dy}; };
+  link.on_zoom = [&](int8_t, float x, float y) { got = {x, y}; };
+  link.Feed(Encode(Msg::kWheel, Floats({0.5F, kNan, kInf, -3e38F})));
+  EXPECT_EQ(got,
+            (std::vector<float>{0.5F, 0.F, kMaxInputValue, -kMaxInputValue}));
+  Bytes touch{0};
+  Bytes at = Floats({kNan, kInf});
+  touch.insert(touch.end(), at.begin(), at.end());
+  link.Feed(Encode(Msg::kTouch, touch));
+  EXPECT_EQ(got, (std::vector<float>{0.F, kMaxInputValue}));
+  Bytes scroll{0, 1, 0};
+  Bytes moved = Floats({0.25F, 0.75F, kNan, -kInf});
+  scroll.insert(scroll.end(), moved.begin(), moved.end());
+  link.Feed(Encode(Msg::kScroll, scroll));
+  EXPECT_EQ(got, (std::vector<float>{0.25F, 0.75F, 0.F, -kMaxInputValue}));
+  Bytes zoom{1};
+  zoom.insert(zoom.end(), at.begin(), at.end());
+  link.Feed(Encode(Msg::kZoom, zoom));
+  EXPECT_EQ(got, (std::vector<float>{0.F, kMaxInputValue}));
 }
 
 TEST(InputTest, ViewerSideHeaderChecks) {

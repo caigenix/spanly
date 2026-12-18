@@ -47,16 +47,17 @@ void Link::HandleMessage(const Message& m) {
   const Bytes& p = m.payload;
   switch (static_cast<Msg>(m.type)) {
     case Msg::kTouch:
-      if (on_touch) on_touch(p[0], F32At(p, 1), F32At(p, 5));
+      if (on_touch) on_touch(p[0], InputF32At(p, 1), InputF32At(p, 5));
       break;
     case Msg::kScroll:
       if (on_scroll) {
-        on_scroll(p[0], p[1], p[2] != 0, F32At(p, 3), F32At(p, 7), F32At(p, 11),
-                  F32At(p, 15));
+        on_scroll(p[0], p[1], p[2] != 0, InputF32At(p, 3), InputF32At(p, 7),
+                  InputF32At(p, 11), InputF32At(p, 15));
       }
       break;
     case Msg::kZoom:
-      if (on_zoom) on_zoom(static_cast<int8_t>(p[0]), F32At(p, 1), F32At(p, 5));
+      if (on_zoom)
+        on_zoom(static_cast<int8_t>(p[0]), InputF32At(p, 1), InputF32At(p, 5));
       break;
     case Msg::kPen:
       if (on_pen) on_pen(PenEvent::Parse(p));
@@ -65,8 +66,10 @@ void Link::HandleMessage(const Message& m) {
       if (on_mouse) on_mouse(MouseEvent::Parse(p));
       break;
     case Msg::kWheel:
-      if (on_wheel)
-        on_wheel(F32At(p, 0), F32At(p, 4), F32At(p, 8), F32At(p, 12));
+      if (on_wheel) {
+        on_wheel(InputF32At(p, 0), InputF32At(p, 4), InputF32At(p, 8),
+                 InputF32At(p, 12));
+      }
       break;
     case Msg::kKey: {
       auto k = KeyEvent::Parse(p);

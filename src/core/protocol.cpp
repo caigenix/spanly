@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstring>
 #include <string>
 #include <utility>
@@ -37,6 +38,12 @@ float F32At(ByteView p, size_t i) {
   float f = 0;
   std::memcpy(&f, &bits, sizeof f);
   return f;
+}
+
+float InputF32At(ByteView p, size_t i) {
+  float f = F32At(p, i);
+  if (std::isnan(f)) return 0;
+  return std::clamp(f, -kMaxInputValue, kMaxInputValue);
 }
 
 Bytes Encode(Msg type, ByteView payload) {
@@ -249,8 +256,13 @@ void PutF32(Bytes& out, float f) {
 }  // namespace
 
 PenEvent PenEvent::Parse(ByteView p) {
-  return {p[0],         p[1],         F32At(p, 2), F32At(p, 6),
-          F32At(p, 10), F32At(p, 14), F32At(p, 18)};
+  return {p[0],
+          p[1],
+          InputF32At(p, 2),
+          InputF32At(p, 6),
+          InputF32At(p, 10),
+          InputF32At(p, 14),
+          InputF32At(p, 18)};
 }
 
 Bytes PenEvent::Encode() const {
@@ -260,7 +272,7 @@ Bytes PenEvent::Encode() const {
 }
 
 MouseEvent MouseEvent::Parse(ByteView p) {
-  return {p[0], p[1], F32At(p, 2), F32At(p, 6)};
+  return {p[0], p[1], InputF32At(p, 2), InputF32At(p, 6)};
 }
 
 Bytes MouseEvent::Encode() const {
@@ -275,7 +287,8 @@ std::vector<Finger> ParseTouches(ByteView p) {
   size_t count = std::min<size_t>(p[0], (p.size() - 1) / 10);
   for (size_t i = 0; i < count; ++i) {
     size_t at = 1 + 10 * i;
-    out.push_back({p[at], p[at + 1], F32At(p, at + 2), F32At(p, at + 6)});
+    out.push_back(
+        {p[at], p[at + 1], InputF32At(p, at + 2), InputF32At(p, at + 6)});
   }
   return out;
 }
