@@ -103,6 +103,15 @@ void PutU32(uint8_t* out, uint32_t v);
 uint32_t U32At(ByteView p, size_t i);
 float F32At(ByteView p, size_t i);
 
+/// Largest magnitude of a float in a device's input. Positions are fractions
+/// of its screen, deltas a few screens or wheel notches, tilt in degrees:
+/// anything past this is a broken or hostile device.
+constexpr float kMaxInputValue = 1000;
+/// F32At for a device's input (TOUCH, SCROLL, ZOOM, PEN, MOUSE, WHEEL,
+/// TOUCHES): NaN as 0 and the rest within ±kMaxInputValue, so that each system
+/// can turn it into pixels and wheel steps without overflowing an integer.
+float InputF32At(ByteView p, size_t i);
+
 Bytes Encode(Msg type, ByteView payload = {});
 /// Appends one message to `out`, its payload `head` followed by `body`: a
 /// header goes in front of a frame without first copying the two together.
