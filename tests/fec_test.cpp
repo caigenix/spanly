@@ -47,6 +47,44 @@ TEST(FecTest, FieldInverts) {
   EXPECT_EQ(Mul(2, 0x80), 0x1D);  // the polynomial 0x11D
 }
 
+// The vector code must give exactly the plain code's bytes: for every
+// constant, for lengths around the vector widths, adding and setting.
+TEST(FecTest, VectorsMatchThePlainCode) {
+  std::mt19937 rng = Repeatable(5);
+  std::vector<uint8_t> src(1200), start(1200);
+  std::ranges::generate(src, [&] { return static_cast<uint8_t>(rng()); });
+  std::ranges::generate(start, [&] { return static_cast<uint8_t>(rng()); });
+  for (Simd simd : {Simd::kSsse3, Simd::kAvx2, Simd::kNeon}) {
+    if (!Supported(simd)) continue;
+    for (size_t n : {0U, 1U, 15U, 16U, 17U, 31U, 32U, 33U, 63U, 1150U}) {
+      for (unsigned c = 0; c < 256; ++c) {
+        for (bool add : {false, true}) {
+          std::vector<uint8_t> want = start, got = start;
+          MulRegion(Simd::kNone, want.data(), src.data(), n,
+                    static_cast<uint8_t>(c), add);
+          MulRegion(simd, got.data(), src.data(), n, static_cast<uint8_t>(c),
+                    add);
+          ASSERT_EQ(got, want) << "simd " << static_cast<int>(simd) << " n "
+                               << n << " c " << c << " add " << add;
+        }
+      }
+    }
+  }
+}
+
+TEST(FecTest, PlainCodeMultiplies) {
+  std::vector<uint8_t> src(256), dst(256, 7);
+  std::ranges::generate(
+      src, [n = 0U]() mutable { return static_cast<uint8_t>(n++); });
+  for (unsigned c = 0; c < 256; ++c) {
+    MulRegion(Simd::kNone, dst.data(), src.data(), src.size(),
+              static_cast<uint8_t>(c), false);
+    for (unsigned v = 0; v < 256; ++v) {
+      ASSERT_EQ(dst[v], Mul(static_cast<uint8_t>(c), static_cast<uint8_t>(v)));
+    }
+  }
+}
+
 TEST(FecTest, MulToSetsWhatMulAddAdds) {
   std::vector<uint8_t> src(300), set(300, 0xAA), added(300, 0);
   std::ranges::generate(

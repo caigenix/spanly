@@ -7,6 +7,28 @@
 #include <cmath>
 #include <utility>
 
+// Parity is a multiply-add of whole shards by a constant: with c fixed, c * v
+// = c * (v & 15) ^ c * (v >> 4 << 4), two lookups in 16-entry tables that
+// PSHUFB (x86) and TBL (ARM) do for 16 or 32 bytes at once. The plain code
+// does the same sums, for the last few bytes and CPUs without them.
+#if defined(_M_X64) || defined(__x86_64__)
+#include <immintrin.h>  // used only where the CPU has it (Detect)
+#ifdef _MSC_VER
+#include <intrin.h>  // __cpuid, _xgetbv
+#endif
+#define SPANLY_FEC_X86
+#if defined(__GNUC__) || defined(__clang__)
+#define SPANLY_TARGET_SSSE3 __attribute__((target("ssse3")))
+#define SPANLY_TARGET_AVX2 __attribute__((target("avx2")))
+#else
+#define SPANLY_TARGET_SSSE3
+#define SPANLY_TARGET_AVX2
+#endif
+#elif defined(__aarch64__) || defined(_M_ARM64)
+#include <arm_neon.h>  // every 64-bit ARM CPU has NEON
+#define SPANLY_FEC_NEON
+#endif
+
 namespace spanly::fec {
 namespace {
 
@@ -15,6 +37,8 @@ struct Tables {
   std::array<uint8_t, 256> log{};
   /// mul[a][b] = a * b: one lookup per byte when making parity.
   std::array<std::array<uint8_t, 256>, 256> mul{};
+  /// c * v for v's low and high half: low[c][v & 15] ^ high[c][v >> 4].
+  std::array<std::array<uint8_t, 16>, 256> low{}, high{};
   Tables() {
     unsigned x = 1;
     for (unsigned i = 0; i < 255; ++i) {
@@ -29,6 +53,12 @@ struct Tables {
         mul[a][b] = exp[log[a] + log[b]];
       }
     }
+    for (unsigned c = 0; c < 256; ++c) {
+      for (unsigned v = 0; v < 16; ++v) {
+        low[c][v] = mul[c][v];
+        high[c][v] = mul[c][v << 4U];
+      }
+    }
   }
 };
 
@@ -37,7 +67,168 @@ const Tables& T() {
   return kTables;
 }
 
+/// How many of the first bytes a vector kernel did; the plain code does the
+/// rest.
+using Region = size_t (*)(uint8_t* dst, const uint8_t* src, size_t n, uint8_t c,
+                          bool add);
+
+size_t RegionNone(uint8_t* /*dst*/, const uint8_t* /*src*/, size_t /*n*/,
+                  uint8_t /*c*/, bool /*add*/) {
+  return 0;
+}
+
+#ifdef SPANLY_FEC_X86
+SPANLY_TARGET_SSSE3
+size_t RegionSsse3(uint8_t* dst, const uint8_t* src, size_t n, uint8_t c,
+                   bool add) {
+  const Tables& t = T();
+  const __m128i lo =
+      _mm_loadu_si128(reinterpret_cast<const __m128i*>(t.low[c].data()));
+  const __m128i hi =
+      _mm_loadu_si128(reinterpret_cast<const __m128i*>(t.high[c].data()));
+  const __m128i mask = _mm_set1_epi8(0x0F);
+  size_t x = 0;
+  for (; x + 16 <= n; x += 16) {
+    const __m128i v =
+        _mm_loadu_si128(reinterpret_cast<const __m128i*>(src + x));
+    __m128i p = _mm_xor_si128(
+        _mm_shuffle_epi8(lo, _mm_and_si128(v, mask)),
+        _mm_shuffle_epi8(hi, _mm_and_si128(_mm_srli_epi64(v, 4), mask)));
+    auto* out = reinterpret_cast<__m128i*>(dst + x);
+    if (add) p = _mm_xor_si128(p, _mm_loadu_si128(out));
+    _mm_storeu_si128(out, p);
+  }
+  return x;
+}
+
+SPANLY_TARGET_AVX2
+size_t RegionAvx2(uint8_t* dst, const uint8_t* src, size_t n, uint8_t c,
+                  bool add) {
+  const Tables& t = T();
+  // The same 16-entry table in both lanes: VPSHUFB looks up within a lane.
+  const __m256i lo = _mm256_broadcastsi128_si256(
+      _mm_loadu_si128(reinterpret_cast<const __m128i*>(t.low[c].data())));
+  const __m256i hi = _mm256_broadcastsi128_si256(
+      _mm_loadu_si128(reinterpret_cast<const __m128i*>(t.high[c].data())));
+  const __m256i mask = _mm256_set1_epi8(0x0F);
+  size_t x = 0;
+  for (; x + 32 <= n; x += 32) {
+    const __m256i v =
+        _mm256_loadu_si256(reinterpret_cast<const __m256i*>(src + x));
+    __m256i p = _mm256_xor_si256(
+        _mm256_shuffle_epi8(lo, _mm256_and_si256(v, mask)),
+        _mm256_shuffle_epi8(hi,
+                            _mm256_and_si256(_mm256_srli_epi64(v, 4), mask)));
+    auto* out = reinterpret_cast<__m256i*>(dst + x);
+    if (add) p = _mm256_xor_si256(p, _mm256_loadu_si256(out));
+    _mm256_storeu_si256(out, p);
+  }
+  return x;
+}
+
+bool HasSsse3() {
+#ifdef _MSC_VER
+  int regs[4] = {};
+  __cpuid(regs, 1);
+  return (regs[2] & (1 << 9)) != 0;  // ECX bit 9
+#else
+  return __builtin_cpu_supports("ssse3");
+#endif
+}
+
+/// AVX2, and an OS that saves the YMM registers.
+bool HasAvx2() {
+#ifdef _MSC_VER
+  int regs[4] = {};
+  __cpuid(regs, 1);
+  const int os_saves = (1 << 27) | (1 << 28);  // OSXSAVE, AVX
+  if ((regs[2] & os_saves) != os_saves || (_xgetbv(0) & 6U) != 6U) {
+    return false;
+  }
+  __cpuidex(regs, 7, 0);
+  return (regs[1] & (1 << 5)) != 0;  // EBX bit 5
+#else
+  return __builtin_cpu_supports("avx2");  // checks the OS as well
+#endif
+}
+#endif
+
+#ifdef SPANLY_FEC_NEON
+size_t RegionNeon(uint8_t* dst, const uint8_t* src, size_t n, uint8_t c,
+                  bool add) {
+  const Tables& t = T();
+  const uint8x16_t lo = vld1q_u8(t.low[c].data());
+  const uint8x16_t hi = vld1q_u8(t.high[c].data());
+  const uint8x16_t mask = vdupq_n_u8(0x0F);
+  size_t x = 0;
+  for (; x + 16 <= n; x += 16) {
+    const uint8x16_t v = vld1q_u8(src + x);
+    uint8x16_t p = veorq_u8(vqtbl1q_u8(lo, vandq_u8(v, mask)),
+                            vqtbl1q_u8(hi, vshrq_n_u8(v, 4)));
+    if (add) p = veorq_u8(p, vld1q_u8(dst + x));
+    vst1q_u8(dst + x, p);
+  }
+  return x;
+}
+#endif
+
+Simd Detect() {
+#ifdef SPANLY_FEC_X86
+  if (HasAvx2()) return Simd::kAvx2;
+  if (HasSsse3()) return Simd::kSsse3;
+#endif
+#ifdef SPANLY_FEC_NEON
+  return Simd::kNeon;
+#else
+  return Simd::kNone;
+#endif
+}
+
+Region RegionFor(Simd simd) {
+#ifdef SPANLY_FEC_X86
+  if (simd == Simd::kAvx2) return RegionAvx2;
+  if (simd == Simd::kSsse3) return RegionSsse3;
+#endif
+#ifdef SPANLY_FEC_NEON
+  if (simd == Simd::kNeon) return RegionNeon;
+#endif
+  return RegionNone;
+}
+
 }  // namespace
+
+Simd BestSimd() {
+  static const Simd kBest = Detect();
+  return kBest;
+}
+
+bool Supported(Simd simd) {
+  Simd best = BestSimd();
+  switch (simd) {
+    case Simd::kNone:
+      return true;
+    case Simd::kSsse3:
+      return best == Simd::kSsse3 || best == Simd::kAvx2;
+    case Simd::kAvx2:
+    case Simd::kNeon:
+      return best == simd;
+  }
+  return false;
+}
+
+void MulRegion(Simd simd, uint8_t* dst, const uint8_t* src, size_t n, uint8_t c,
+               bool add) {
+  if (c == 0) {
+    if (!add) std::fill_n(dst, n, uint8_t{0});
+    return;
+  }
+  size_t x = RegionFor(simd)(dst, src, n, c, add);
+  const auto& row = T().mul[c];
+  for (; x < n; ++x) {
+    const uint8_t v = row[src[x]];
+    dst[x] = add ? static_cast<uint8_t>(dst[x] ^ v) : v;
+  }
+}
 
 uint8_t Mul(uint8_t a, uint8_t b) { return T().mul[a][b]; }
 
@@ -51,18 +242,11 @@ uint8_t Coefficient(size_t k, size_t j, size_t i) {
 }
 
 void MulAdd(uint8_t* dst, const uint8_t* src, size_t n, uint8_t c) {
-  if (c == 0) return;
-  if (c == 1) {
-    for (size_t x = 0; x < n; ++x) dst[x] ^= src[x];
-    return;
-  }
-  const auto& row = T().mul[c];
-  for (size_t x = 0; x < n; ++x) dst[x] ^= row[src[x]];
+  MulRegion(BestSimd(), dst, src, n, c, true);
 }
 
 void MulTo(uint8_t* dst, const uint8_t* src, size_t n, uint8_t c) {
-  const auto& row = T().mul[c];
-  std::transform(src, src + n, dst, [&row](uint8_t v) { return row[v]; });
+  MulRegion(BestSimd(), dst, src, n, c, false);
 }
 
 Layout::Layout(size_t length, size_t shard)

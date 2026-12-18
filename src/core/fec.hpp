@@ -1,7 +1,7 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef CORE_FEC_HPP_  // NOLINT(build/header_guard): no src/ prefix
+#ifndef CORE_FEC_HPP_
 #define CORE_FEC_HPP_
 // Forward error correction for video over UDP (PROTOCOL.md, "Error
 // correction"): with each block of a message's datagrams the host sends parity
@@ -48,6 +48,18 @@ uint8_t Coefficient(size_t k, size_t j, size_t i);
 void MulAdd(uint8_t* dst, const uint8_t* src, size_t n, uint8_t c);
 /// dst = c*src: starts a parity shard without clearing it first.
 void MulTo(uint8_t* dst, const uint8_t* src, size_t n, uint8_t c);
+
+/// The vector instructions MulAdd and MulTo use: 16 or 32 bytes at a time,
+/// each byte's two halves looked up in 16-entry tables (PSHUFB, TBL).
+enum class Simd : uint8_t { kNone, kSsse3, kAvx2, kNeon };
+/// The best this CPU has, found once.
+Simd BestSimd();
+/// Whether this CPU can run `simd` (kNone: always).
+bool Supported(Simd simd);
+/// MulAdd (`add`) or MulTo with the given instructions, which must be
+/// Supported: for tests and benchmarks.
+void MulRegion(Simd simd, uint8_t* dst, const uint8_t* src, size_t n, uint8_t c,
+               bool add);
 
 /// How a message of `length` bytes is cut into `shard`-byte data shards, and
 /// those into blocks of at most kMaxBlockData, as even as they come.
