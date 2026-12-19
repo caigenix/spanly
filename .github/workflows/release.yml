@@ -27,9 +27,7 @@ jobs:
       NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
     steps:
       - uses: actions/checkout@v5
-      - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
-        with:
-          cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
 
       - name: Import Developer ID certificate
         if: env.MACOS_CERTIFICATE_P12 != ''
@@ -85,9 +83,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
-      - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
-        with:
-          cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
       - name: Install GStreamer, GLib, GTK and X11
         if: runner.os == 'Linux'
         run: |
@@ -124,9 +120,7 @@ jobs:
       id-token: write # the Azure sign-in for signing
     steps:
       - uses: actions/checkout@v5
-      - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
-        with:
-          cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
       # The third-party libraries are built from source here (vcpkg.json), never taken from a cache.
       - name: Build (and test, on x64)
         run: cmake --workflow ${{ matrix.workflow }}

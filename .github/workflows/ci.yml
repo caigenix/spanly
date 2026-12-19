@@ -27,9 +27,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
-      - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
-        with:
-          cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
       - uses: ./.github/actions/vcpkg-cache
       - uses: mozilla-actions/sccache-action@v0.0.11
         if: runner.os != 'Windows'
@@ -64,9 +62,7 @@ jobs:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v5
-      - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
-        with:
-          cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
       - uses: ./.github/actions/vcpkg-cache
       - run: cmake --workflow windows-arm64-release
       - uses: ./.github/actions/windows-downloads
@@ -84,9 +80,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
-        with:
-          cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
       - uses: ./.github/actions/vcpkg-cache
       - uses: mozilla-actions/sccache-action@v0.0.11
       - name: Install tools and libraries
@@ -128,9 +122,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
-        with:
-          cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
       - uses: ./.github/actions/vcpkg-cache
       - uses: actions/setup-python@v7
         with:
@@ -149,9 +141,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
-        with:
-          cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
       - uses: ./.github/actions/vcpkg-cache
       - run: cmake --preset windows-analyze
       - run: cmake --build --preset windows-analyze --parallel
@@ -161,9 +151,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
-        with:
-          cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
       - uses: ./.github/actions/vcpkg-cache
       - uses: mozilla-actions/sccache-action@v0.0.11
       # Newer kernels randomise mmap more than the sanitizers' fixed memory layout allows.
@@ -175,9 +163,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
-        with:
-          cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
       - uses: ./.github/actions/vcpkg-cache
       - uses: mozilla-actions/sccache-action@v0.0.11
       - run: sudo sysctl vm.mmap_rnd_bits=28
@@ -189,9 +175,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
-        with:
-          cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
       - uses: ./.github/actions/vcpkg-cache
       - uses: mozilla-actions/sccache-action@v0.0.11
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends valgrind
@@ -203,9 +187,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
-        with:
-          cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
       - uses: ./.github/actions/vcpkg-cache
       - uses: mozilla-actions/sccache-action@v0.0.11
       - run: sudo sysctl vm.mmap_rnd_bits=28
@@ -223,16 +205,15 @@ jobs:
 
   # The benchmarks (bench/, Google Benchmark): built and run once as a test, then measured. A pull
   # request is compared with the latest results from main in the job summary; benchmark-pages adds
-  # each commit on main to the charts on GitHub Pages. CI machines differ: read them as trends.
+  # each commit on main to the charts on GitHub Pages (both by scripts/ci/benchmark_results.py).
+  # CI machines differ: read them as trends.
   benchmarks:
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v5
-      - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
-        with:
-          cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
       - uses: ./.github/actions/vcpkg-cache
       - uses: mozilla-actions/sccache-action@v0.0.11
       - run: cmake --workflow linux-bench
@@ -251,20 +232,24 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           if git ls-remote --exit-code --heads origin gh-pages > /dev/null; then echo "ready=true" >> "$GITHUB_OUTPUT"; fi
-      - uses: benchmark-action/github-action-benchmark@v1
+      # A benchmark that takes over twice as long as main's latest results gets a warning, and
+      # nothing fails (scripts/ci/benchmark_results.py).
+      - name: Compare with main
         if: steps.pages.outputs.ready == 'true'
-        with:
-          name: Spanly core
-          tool: googlecpp
-          output-file-path: bench-median.json
-          benchmark-data-dir-path: benchmarks
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          summary-always: true
-          alert-threshold: "200%"
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch --depth=1 origin gh-pages
+          if ! git show FETCH_HEAD:benchmarks/data.js > "$RUNNER_TEMP/data.js"; then
+            echo "gh-pages has no benchmark results yet"
+            exit 0
+          fi
+          python3 -I scripts/ci/benchmark_results.py compare --data "$RUNNER_TEMP/data.js" \
+            --results bench-median.json --commit "$HEAD_SHA" --threshold 2
 
   # Each commit on main: its benchmark results are added to the gh-pages branch, which GitHub Pages
-  # shows as charts (https://caigenix.github.io/spanly/benchmarks/). Only this job can push, and it
-  # runs no code from the repository.
+  # shows as charts (https://caigenix.github.io/spanly/benchmarks/). Only this job can push, and the
+  # only code of ours it runs is main's own scripts/ci/benchmark_results.py, never a build.
   benchmark-pages:
     needs: benchmarks
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -287,20 +272,40 @@ jobs:
                      commit-tree "$tree" -m "GitHub Pages: benchmark results (benchmarks/)")
             git push origin "$commit:refs/heads/gh-pages"
           fi
-      - uses: benchmark-action/github-action-benchmark@v1
-        with:
-          name: Spanly core
-          tool: googlecpp
-          output-file-path: bench-median.json
-          benchmark-data-dir-path: benchmarks
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          auto-push: true
-          summary-always: true
-          # Shared CI machines vary a lot: only a benchmark twice as slow as last time is flagged,
-          # with a comment on the commit, and nothing fails.
-          alert-threshold: "200%"
-          comment-on-alert: true
-          fail-on-alert: false
+      # The results join benchmarks/data.js, and the charts' page (scripts/ci/benchmark-page.html)
+      # goes beside it. Shared CI machines vary a lot: only a benchmark twice as slow as last time
+      # is flagged, with a comment on the commit, and nothing fails. docs-pages may push between
+      # our fetch and our push: then start again from its commit.
+      - name: Add the results to gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pages="$RUNNER_TEMP/gh-pages"
+          for try in 1 2 3 4 5; do
+            rm -rf "$pages" "$RUNNER_TEMP/alert.md"
+            git fetch --depth=1 origin gh-pages
+            git worktree prune
+            git worktree add -q --detach "$pages" FETCH_HEAD
+            python3 -I scripts/ci/benchmark_results.py append --data "$pages/benchmarks/data.js" \
+              --results bench-median.json --event "$GITHUB_EVENT_PATH" --threshold 2 \
+              --alert "$RUNNER_TEMP/alert.md" --summary "$RUNNER_TEMP/summary.md"
+            cp scripts/ci/benchmark-page.html "$pages/benchmarks/index.html"
+            git -C "$pages" add benchmarks/data.js benchmarks/index.html
+            git -C "$pages" -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "GitHub Pages: benchmark results for ${GITHUB_SHA::7} (benchmarks/)"
+            if git -C "$pages" push -q origin HEAD:gh-pages; then
+              cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+              if [[ -f "$RUNNER_TEMP/alert.md" ]]; then
+                gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/comments" -F "body=@$RUNNER_TEMP/alert.md" > /dev/null
+              fi
+              exit 0
+            fi
+            rm -f "$RUNNER_TEMP/summary.md"
+            sleep $((try * 5))
+          done
+          echo "::error::Couldn't push the benchmark results to gh-pages"
+          exit 1
 
   # The documentation (README.md, docs/ and the API reference from src/, by Doxygen: cmake/Docs.cmake)
   # for every change, with Doxygen's warnings as errors; kept with the run as docs-html. Doxygen
@@ -316,9 +321,7 @@ jobs:
       DOXYGEN_SHA256: 14fa81bdc34171edb5f1f02b1d60e74802f0439b77fa44e592565d517d72df90
     steps:
       - uses: actions/checkout@v5
-      - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12)
-        with:
-          cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
       - name: Install Doxygen ${{ env.DOXYGEN_VERSION }}
         run: |
           curl -fsSL -o "$RUNNER_TEMP/doxygen.tar.gz" \
@@ -337,8 +340,8 @@ jobs:
           retention-days: 14
 
   # Each commit on main: its documentation replaces docs/ on the gh-pages branch, beside the
-  # benchmark charts, and GitHub Pages serves it (https://caigenix.github.io/spanly/docs/). Like
-  # benchmark-pages it runs no code from the repository: it commits the docs job's pages. The
+  # benchmark charts, and GitHub Pages serves it (https://caigenix.github.io/spanly/docs/). It runs
+  # no code from the repository: it commits the docs job's pages. The
   # site's front page leads to them, and .nojekyll keeps Pages from dropping Doxygen's files whose
   # names start with "_". One run at a time, in order: a newer commit's waits for an older one's,
   # and replaces any still waiting, so the pages never go back. A commit that changes no page
@@ -396,3 +399,19 @@ jobs:
           long=$(find src tests fuzz bench scripts -type f \( -name '*.cpp' -o -name '*.hpp' -o -name '*.sh' -o -name '*.py' \) \
                  -exec awk 'END { if (NR > 500) print FILENAME ": " NR " lines" }' {} \;)
           if [ -n "$long" ]; then echo "$long"; exit 1; fi
+
+  # Only actions published by GitHub (actions/*, github/*) or by the company behind the tool
+  # (mozilla-actions/* for sccache, azure/* for Microsoft's signing), and this repository's own
+  # (.github/actions). Anything else becomes a script or local action of ours.
+  actions-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: No third-party actions
+        run: |
+          other=$(grep -rnE '^\s*(-\s+)?uses:' .github | grep -viE 'uses:\s*["'"'"']?(actions/|github/|mozilla-actions/|azure/|\./\.github/)' || true)
+          if [ -n "$other" ]; then
+            echo "$other"
+            echo "::error::Only actions by GitHub, Mozilla or Microsoft (actions/, github/, mozilla-actions/, azure/) and ./.github/actions may be used: write a step or a local action instead"
+            exit 1
+          fi
