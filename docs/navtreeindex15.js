@@ -1,5 +1,7 @@
 var NAVTREEINDEX15 =
 {
+"structspanly_1_1crypto_1_1Keys.html":[11,0,0,1,1],
+"structspanly_1_1crypto_1_1Keys.html#ac26a03364844d1a76e00a22dfe4aa719":[10,0,0,20,1,1],
 "structspanly_1_1crypto_1_1Keys.html#ac26a03364844d1a76e00a22dfe4aa719":[11,0,0,1,1,1],
 "structspanly_1_1crypto_1_1Keys.html#ac8c7b24c1f3f7ec4f4120aa8e5054557":[10,0,0,20,1,0],
 "structspanly_1_1crypto_1_1Keys.html#ac8c7b24c1f3f7ec4f4120aa8e5054557":[11,0,0,1,1,0],
@@ -247,7 +249,5 @@ var NAVTREEINDEX15 =
 "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a92dd19386353880bd1c668d0613662d9":[11,0,0,7,2,1,6],
 "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#aae67748b3df52023746758528a46bbbb":[10,0,0,26,2,1,7],
 "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#aae67748b3df52023746758528a46bbbb":[11,0,0,7,2,1,7],
-"structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#ab2eaa6366175842597d6ae0e9b35c12f":[10,0,0,26,2,1,19],
-"structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#ab2eaa6366175842597d6ae0e9b35c12f":[11,0,0,7,2,1,19],
-"structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#ad38f8877b52cff22dd202fae420294f3":[10,0,0,26,2,1,1]
+"structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#ab2eaa6366175842597d6ae0e9b35c12f":[10,0,0,26,2,1,19]
 };

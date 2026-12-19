@@ -1,5 +1,7 @@
 var NAVTREEINDEX14 =
 {
+"structspanly_1_1KeyEvent.html#af30305e362a21a638d1d3f3c64621650":[11,0,0,22,1],
+"structspanly_1_1KeyEvent.html#afa132b9e706ea07bc8270ecdeef43c96":[10,0,0,42,3],
 "structspanly_1_1KeyEvent.html#afa132b9e706ea07bc8270ecdeef43c96":[11,0,0,22,3],
 "structspanly_1_1MenuItem.html":[10,0,0,45],
 "structspanly_1_1MenuItem.html":[11,0,0,25],
@@ -247,7 +249,5 @@ var NAVTREEINDEX14 =
 "structspanly_1_1crypto_1_1EcKey_1_1State.html#ad44adb59bbede1de063eec22f8ef6034":[11,0,0,1,3,0,3],
 "structspanly_1_1crypto_1_1EcKey_1_1State.html#ae7f37129bdcb574cc8284f54ad33e041":[10,0,0,20,3,0,1],
 "structspanly_1_1crypto_1_1EcKey_1_1State.html#ae7f37129bdcb574cc8284f54ad33e041":[11,0,0,1,3,0,1],
-"structspanly_1_1crypto_1_1Keys.html":[10,0,0,20,1],
-"structspanly_1_1crypto_1_1Keys.html":[11,0,0,1,1],
-"structspanly_1_1crypto_1_1Keys.html#ac26a03364844d1a76e00a22dfe4aa719":[10,0,0,20,1,1]
+"structspanly_1_1crypto_1_1Keys.html":[10,0,0,20,1]
 };

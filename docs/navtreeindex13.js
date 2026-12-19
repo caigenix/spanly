@@ -1,5 +1,7 @@
 var NAVTREEINDEX13 =
 {
+"namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html#a6f38a115e69f18856376c12fd7560d02":[10,0,0,27,0,8],
+"namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html#a7ab32afcfaa684a6ecfe3048afc55131":[10,0,0,27,0,4],
 "namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html#a7f27d6b9bf492a8d51f0574ec13e760d":[10,0,0,27,0,3],
 "namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html#a9151f0754410bb7aa9e1f14b85f79580":[10,0,0,27,0,2],
 "namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html#a96417ed9431cc5526cf98c94ebb6e18a":[10,0,0,27,0,17],
@@ -247,7 +249,5 @@ var NAVTREEINDEX13 =
 "structspanly_1_1KeyEvent.html#a95ddeadf7b496c55d42b7a60ad841b3eaf8e3bab9ed3a8a3a08422507f18191e6":[11,0,0,22,0,0],
 "structspanly_1_1KeyEvent.html#acca269b1c7ffc38b656105d2314ac4cd":[10,0,0,42,6],
 "structspanly_1_1KeyEvent.html#acca269b1c7ffc38b656105d2314ac4cd":[11,0,0,22,6],
-"structspanly_1_1KeyEvent.html#af30305e362a21a638d1d3f3c64621650":[10,0,0,42,1],
-"structspanly_1_1KeyEvent.html#af30305e362a21a638d1d3f3c64621650":[11,0,0,22,1],
-"structspanly_1_1KeyEvent.html#afa132b9e706ea07bc8270ecdeef43c96":[10,0,0,42,3]
+"structspanly_1_1KeyEvent.html#af30305e362a21a638d1d3f3c64621650":[10,0,0,42,1]
 };

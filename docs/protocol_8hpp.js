@@ -63,6 +63,7 @@ var protocol_8hpp =
     [ "spanly::EncodeTouches", "namespacespanly.html#a56936e02d3af5e6c4bfdbbca88cd425e", null ],
     [ "spanly::F32At", "namespacespanly.html#a767a7301ef83b23bf9f86f917801ba0d", null ],
     [ "spanly::H264SliceStarts", "namespacespanly.html#a65b3cc35ac84768fed68b25ac300b38f", null ],
+    [ "spanly::InputF32At", "namespacespanly.html#a14188ff84e12242d07c5112a62d7d904", null ],
     [ "spanly::IsInput", "namespacespanly.html#a0a75655cbc2445a96c88f4a0f6d91e93", null ],
     [ "spanly::NalUnits", "namespacespanly.html#a354761f4206381d9f37b0fb33d0a70f4", null ],
     [ "spanly::ParseTouches", "namespacespanly.html#a0be5691a5f554c3928a4f08d3cf8f60d", null ],
@@ -76,6 +77,7 @@ var protocol_8hpp =
     [ "spanly::kHeader", "namespacespanly.html#afa297428370e332ab5e10e09beea92e5", null ],
     [ "spanly::kHelloFixed", "namespacespanly.html#ab84877227cb756c8a34da023f21b4f60", null ],
     [ "spanly::kMarker", "namespacespanly.html#a17bf76ab9647606921276773f80e2806", null ],
+    [ "spanly::kMaxInputValue", "namespacespanly.html#a0cab8b7f144005b8165915ca3f6d3417", null ],
     [ "spanly::kMaxRecord", "namespacespanly.html#ab4262b8491440bcf5c3acc384bfbe2ca", null ],
     [ "spanly::kMaxTouches", "namespacespanly.html#ab20c8aaee750db16a1aa7aa35a139aae", null ],
     [ "spanly::kPenSize", "namespacespanly.html#a8606c7ee31973537ae56cbdbba59f017", null ]
