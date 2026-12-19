@@ -14,8 +14,12 @@
 // 0.5 s at the start while the tablet registers, over TCP if UDP doesn't get
 // through both ways, and back on TCP whenever the tablet says UDP went quiet
 // (UDP_LOST) until it hears our pings again. A keyframe follows each switch.
+// The tablet's input comes both ways, over TCP and in UDP datagrams that also
+// carry the input just before it: each goes to the callbacks once, in order,
+// from whichever path brings it first (tcp_link_input.cpp).
 
 #include <atomic>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -77,6 +81,10 @@ class TcpLink : public Link {
   /// None if the tablet isn't on UDP (send over TCP instead).
   std::optional<SendCost> SendUdp(Msg type, ByteView head, ByteView body);
   std::optional<SendCost> SendAudioUdp(ByteView packet);
+  /// A datagram from the tablet's UDP address (receive thread): its input.
+  void InputDatagram(ByteView datagram);
+  /// The tablet's input number `index`, from either path, under input_m_.
+  void Input(uint32_t index, const Message& m);
 
   net::Socket socket_;
   const SecretLookup secret_;
@@ -120,6 +128,14 @@ class TcpLink : public Link {
   std::atomic<Clock::rep> hold_until_{0};
   // A frame was dropped or the path changed: frames wait for a keyframe.
   std::atomic<bool> need_key_{false};
+
+  // Input: counted on TCP and numbered in datagrams, delivered once each.
+  crypto::Key input_key_{};
+  std::mutex input_m_;
+  uint32_t tcp_inputs_ = 0;            // guarded by input_m_
+  uint32_t next_input_ = 0;            // the next one to deliver; input_m_
+  uint64_t input_seq_ = 0;             // the newest datagram's; input_m_
+  std::map<uint32_t, Message> early_;  // came before the ones ahead; input_m_
 };
 
 }  // namespace spanly

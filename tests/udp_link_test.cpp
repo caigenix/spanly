@@ -4,16 +4,20 @@
 // Video and sound over UDP on a Wi-Fi link, with the test playing the tablet
 // over loopback: held at the start while the tablet registers, a ping for each
 // registration, UDP once the tablet hears them, TCP after UDP_LOST or when UDP
-// never gets through, and a keyframe after each switch.
+// never gets through, and a keyframe after each switch. And the tablet's input
+// over both paths: each delivered once, in order, whichever brings it first.
 #include <gtest/gtest.h>
 
 #include <atomic>
 #include <chrono>
+#include <cstring>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <thread>
 #include <utility>
+#include <vector>
 
 #include "core/records.hpp"
 #include "core/tcp_client.hpp"
@@ -48,6 +52,10 @@ class Tablet {
     Bytes host_id(16, 0xC0);
     link_ = std::make_shared<TcpLink>(std::move(host), lookup, "test", host_id);
     link_->on_keyframe_request = [this] { ++keyframe_requests; };
+    link_->on_touch = [this](uint8_t /*action*/, float x, float /*y*/) {
+      std::scoped_lock l(touches_m_);
+      touches_.push_back(static_cast<int>(x));
+    };
     link_->Start();
     net::SetReceiveTimeout(tcp_, 5000);
   }
@@ -77,6 +85,7 @@ class Tablet {
     sealer_.emplace(keys.send);
     receive_key_ = keys.receive;
     udp_key_ = crypto::UdpKey(Secret(), nonce, server_nonce);
+    input_key_ = crypto::UdpInputKey(Secret(), nonce, server_nonce);
     Hello h;
     h.w = 1920;
     h.h = 1080;
@@ -135,6 +144,41 @@ class Tablet {
                         seq);
   }
 
+  /// Input number `first` and the ones after it, in one datagram.
+  void SendInput(uint32_t first, const std::vector<Bytes>& touches) {
+    Bytes plain;
+    PutU32(plain, first);
+    plain.push_back(static_cast<uint8_t>(touches.size()));
+    for (const Bytes& t : touches) {
+      plain.push_back(static_cast<uint8_t>(Msg::kTouch));
+      plain.push_back(0);
+      plain.push_back(static_cast<uint8_t>(t.size()));
+      plain.insert(plain.end(), t.begin(), t.end());
+    }
+    uint64_t seq = input_seq_++;
+    Bytes d(8);
+    for (unsigned b = 0; b < 8; ++b) {
+      d[b] = static_cast<uint8_t>(seq >> (56U - 8U * b));
+    }
+    Bytes sealed = crypto::Seal(plain, input_key_, seq);
+    d.insert(d.end(), sealed.begin(), sealed.end());
+    net::SendTo(udp_, net::LoopbackAddress(kUdpVideoPort), d);
+  }
+
+  /// The x of every touch delivered so far, once `n` have come (or 5 s).
+  std::vector<int> Touches(size_t n) {
+    for (auto end = Clock::now() + 5s; Clock::now() < end;) {
+      {
+        std::scoped_lock l(touches_m_);
+        if (touches_.size() >= n) break;
+      }
+      std::this_thread::sleep_for(5ms);
+    }
+    std::this_thread::sleep_for(50ms);  // and nothing more after them
+    std::scoped_lock l(touches_m_);
+    return touches_;
+  }
+
   TcpLink& link() { return *link_; }
   std::atomic<int> keyframe_requests{0};
 
@@ -143,8 +187,11 @@ class Tablet {
   net::Socket tcp_;
   net::Socket udp_ = net::BindUdp(0);
   std::optional<RecordSealer> sealer_;
-  crypto::Key receive_key_{}, udp_key_{};
+  crypto::Key receive_key_{}, udp_key_{}, input_key_{};
   uint64_t counter_ = 0;
+  uint64_t input_seq_ = 1;
+  std::mutex touches_m_;
+  std::vector<int> touches_;
   Bytes raw_;
   ViewerReader reader_;
 };
@@ -154,6 +201,16 @@ Bytes FrameHead(bool key, uint32_t id) {
   Bytes head{static_cast<uint8_t>(key ? 1 : 0)};
   PutU32(head, id);
   return head;
+}
+
+/// A touch at (x, 0).
+Bytes Touch(float x) {
+  Bytes t{1};
+  uint32_t bits = 0;
+  std::memcpy(&bits, &x, sizeof bits);
+  PutU32(t, bits);
+  PutU32(t, 0);
+  return t;
 }
 
 }  // namespace
@@ -215,6 +272,26 @@ TEST(UdpLinkTest, UsesTcpWhenUdpNeverGetsThrough) {
   auto frame = t.Next(Msg::kFrame);
   ASSERT_TRUE(frame.has_value());
   EXPECT_EQ(U32At(frame->payload, 1), 3U);
+}
+
+TEST(UdpLinkTest, TakesEachInputOnceFromWhicheverPathBringsItFirst) {
+  if (!UdpEndpoint::Shared().Available()) GTEST_SKIP() << "UDP port taken";
+  Tablet t;
+  ASSERT_TRUE(t.Join());
+  auto offer = t.Next(Msg::kUdpOffer);
+  ASSERT_TRUE(offer.has_value());
+  Bytes token(offer->payload.begin(), offer->payload.begin() + kUdpTokenSize);
+  t.Register(token, true);
+  ASSERT_TRUE(t.Next(Msg::kUdpReady).has_value());
+
+  t.SendInput(0, {Touch(0)});
+  EXPECT_EQ(t.Touches(1), (std::vector<int>{0}));  // UDP alone brings it
+  ASSERT_TRUE(t.Send(Msg::kTouch, Touch(0)));      // its copy over TCP
+  t.SendInput(2, {Touch(2)});  // input 1 lost over UDP: this one waits
+  ASSERT_TRUE(t.Send(Msg::kTouch, Touch(1)));  // TCP brings 1, then 2 goes
+  ASSERT_TRUE(t.Send(Msg::kTouch, Touch(2)));
+  t.SendInput(2, {Touch(2), Touch(3)});  // 2 again, with the one after it
+  EXPECT_EQ(t.Touches(4), (std::vector<int>{0, 1, 2, 3}));
 }
 
 }  // namespace spanly

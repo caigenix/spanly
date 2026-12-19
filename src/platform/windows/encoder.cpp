@@ -221,6 +221,13 @@ class WinEncoder : public Encoder {
                                 Clock::time_point t) {
         if (on_frame) on_frame(std::move(au), key, std::move(config), t);
       };
+      inner_->on_part = [this](Bytes data, bool key,
+                               std::optional<Bytes> config, Clock::time_point t,
+                               uint8_t part, bool last) {
+        if (on_part) {
+          on_part(std::move(data), key, std::move(config), t, part, last);
+        }
+      };
     }
     inner_->Encode(frame);
   }

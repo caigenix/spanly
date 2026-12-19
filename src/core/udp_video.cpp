@@ -4,6 +4,7 @@
 #include "core/udp_video.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cstring>
 #include <utility>
 
@@ -35,11 +36,12 @@ std::optional<UdpEndpoint::Token> UdpEndpoint::ParseToken(ByteView bytes) {
   return t;
 }
 
-void UdpEndpoint::Expect(const Bytes& token, Attached attached) {
+void UdpEndpoint::Expect(const Bytes& token, Attached attached,
+                         Datagram datagram) {
   auto t = UdpEndpoint::ParseToken(token);
   if (!t) return;
   std::scoped_lock l(m_);
-  expected_[*t] = std::move(attached);
+  expected_[*t] = {std::move(attached), std::move(datagram), std::nullopt};
 }
 
 void UdpEndpoint::Forget(const Bytes& token) {
@@ -49,26 +51,42 @@ void UdpEndpoint::Forget(const Bytes& token) {
   expected_.erase(*t);
 }
 
-/// Registrations only: "SPU1" + token (+ 1: the tablet hears our pings).
-/// Tablets keep sending them, as keepalives too.
+/// Registrations: "SPU1" + token (+ 1: the tablet hears our pings), which
+/// tablets keep sending, as keepalives too. Anything else is a tablet's own
+/// datagram (its input), known by where it comes from.
 void UdpEndpoint::ReceiveLoop() {
   constexpr int64_t kSize = 4 + static_cast<int64_t>(kUdpTokenSize);
-  uint8_t buf[64];
+  std::array<uint8_t, 2048> buf{};
   while (true) {
     net::Address from;
-    int64_t n = net::ReceiveFrom(socket_, buf, sizeof buf, from, 1000);
-    if ((n != kSize && n != kSize + 1) || std::memcmp(buf, "SPU1", 4) != 0) {
+    int64_t n = net::ReceiveFrom(socket_, buf.data(), buf.size(), from, 1000);
+    if (n <= 0) continue;
+    bool registration = (n == kSize || n == kSize + 1) &&
+                        std::memcmp(buf.data(), "SPU1", 4) == 0;
+    if (!registration) {
+      Datagram datagram;
+      {
+        std::scoped_lock l(m_);
+        auto it = std::ranges::find_if(expected_, [&](const auto& e) {
+          return e.second.from && *e.second.from == from;
+        });
+        if (it != expected_.end()) datagram = it->second.datagram;
+      }
+      if (datagram) {
+        datagram(ByteView(buf.data(), static_cast<size_t>(n)));
+      }
       continue;
     }
     bool heard = n == kSize + 1 && buf[kSize] == 1;
-    auto t = ParseToken(ByteView(buf + 4, kUdpTokenSize));
+    auto t = ParseToken(ByteView(buf.data() + 4, kUdpTokenSize));
     if (!t) continue;
     Attached attached;
     {
       std::scoped_lock l(m_);
       auto it = expected_.find(*t);
       if (it == expected_.end()) continue;
-      attached = it->second;
+      if (heard) it->second.from = from;
+      attached = it->second.attached;
     }
     attached(from, heard);
   }

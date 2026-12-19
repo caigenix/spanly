@@ -173,6 +173,11 @@ std::shared_ptr<platform::Encoder> TabletSession::MakeEncoder(
                          Clock::time_point captured) {
     if (auto s = weak.lock()) s->Send(au, key, config, captured);
   };
+  enc->on_part = [weak](const Bytes& data, bool key,
+                        const std::optional<Bytes>& config,
+                        Clock::time_point captured, uint8_t part, bool last) {
+    if (auto s = weak.lock()) s->Send(data, key, config, captured, part, last);
+  };
   // HEVC turned out not to work here: H.264 from now on, for this tablet.
   enc->on_failure = [weak] {
     platform::RunOnMain([weak] {
@@ -422,25 +427,40 @@ void TabletSession::OnCapturedFrame(const platform::Frame& f) {
 /// Encoder thread.
 void TabletSession::Send(ByteView au, bool key,
                          const std::optional<Bytes>& config,
-                         Clock::time_point captured) {
+                         Clock::time_point captured, uint8_t part, bool last) {
   auto l = link();
   if (!l->Connected()) return;
-  if (!key && waiting_for_key_) return;
-  waiting_for_key_ = false;
+  if (part == 0) {
+    skipping_parts_ = !key && waiting_for_key_;
+    if (skipping_parts_) return;
+    waiting_for_key_ = false;
+    part_frame_ = flow_.RegisterFrame(captured);
+    part_bytes_ = 0;
+    part_cost_ = {};
+    part_time_ = {};
+  } else if (skipping_parts_) {
+    return;
+  }
   bool measure = c_.Opts().stats;
   Clock::time_point start = measure ? Clock::now() : Clock::time_point{};
   SendCost cost;
   if (config) cost = l->Send(Msg::kConfig, *config);
-  uint32_t frame_id = flow_.RegisterFrame(captured);
-  // Flags, frame ID, then the picture, sent as it is.
-  std::array<uint8_t, 5> head{static_cast<uint8_t>(key ? 1 : 0)};
-  PutU32(head.data() + 1, frame_id);
-  SendCost frame = l->Send(Msg::kFrame, head, au);
+  // Flags (bit 0 keyframe, bit 1 the last part), frame ID, part number, then
+  // the picture as it is. All of it at once: a FRAME, without the part.
+  bool whole = part == 0 && last;
+  std::array<uint8_t, 6> head{
+      static_cast<uint8_t>((key ? 1U : 0U) | (last && !whole ? 2U : 0U))};
+  PutU32(head.data() + 1, part_frame_);
+  head[5] = part;
+  ByteView h(head.data(), whole ? 5 : 6);
+  SendCost sent = l->Send(whole ? Msg::kFrame : Msg::kFramePart, h, au);
   if (!measure) return;
-  cost.datagrams += frame.datagrams;
-  cost.refused += frame.refused;
-  cost.in_system += frame.in_system;
-  stats_.CountFrame(head.size() + au.size(), Clock::now() - start, cost);
+  part_cost_.datagrams += cost.datagrams + sent.datagrams;
+  part_cost_.refused += cost.refused + sent.refused;
+  part_cost_.in_system += cost.in_system + sent.in_system;
+  part_bytes_ += h.size() + au.size();
+  part_time_ += Clock::now() - start;
+  if (last) stats_.CountFrame(part_bytes_, part_time_, part_cost_);
 }
 
 /// Show the cursor on the tablet only when the computer's own mouse put it

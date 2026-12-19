@@ -78,6 +78,12 @@ Key UdpKey(ByteView secret, ByteView client_nonce, ByteView server_nonce) {
   return Hkdf(secret, salt, "spanly udp s2c");
 }
 
+Key UdpInputKey(ByteView secret, ByteView client_nonce, ByteView server_nonce) {
+  Bytes salt(client_nonce.begin(), client_nonce.end());
+  salt.insert(salt.end(), server_nonce.begin(), server_nonce.end());
+  return Hkdf(secret, salt, "spanly udp c2s");
+}
+
 namespace {
 
 std::array<uint8_t, 12> Nonce(uint64_t counter) {

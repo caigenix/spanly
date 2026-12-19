@@ -3,7 +3,8 @@
 
 // Hardware H.264 and HEVC on Windows (NVIDIA, Intel, AMD) through Media
 // Foundation's asynchronous encoders, fed NV12 textures straight from the GPU
-// converter: no copy through the CPU.
+// converter: no copy through the CPU. Where an H.264 encoder can hand a
+// picture over slice by slice, each slice goes out as soon as it's encoded.
 #include <codecapi.h>
 #include <d3d10_1.h>  // ID3D10Multithread; it includes d3d10.h itself
 #include <dxgi.h>
@@ -25,6 +26,7 @@
 #include <string>
 #include <thread>
 #include <utility>
+#include <vector>
 
 #include "core/log.hpp"
 #include "platform/platform.hpp"
@@ -35,14 +37,18 @@ namespace spanly::platform::win {
 
 namespace {
 
-void SetCodec(ICodecAPI* codec, const GUID& api, UINT32 value) {
-  if (!codec) return;
+bool SetCodec(ICodecAPI* codec, const GUID& api, UINT32 value) {
+  if (!codec) return false;
   VARIANT v;
   VariantInit(&v);
   v.vt = VT_UI4;
   v.ulVal = value;
-  codec->SetValue(&api, &v);
+  return SUCCEEDED(codec->SetValue(&api, &v));
 }
+
+/// Slices a picture is cut into when they go out one by one: each makes the
+/// picture slightly bigger, and lets its part go out sooner.
+constexpr int kSlices = 4;
 
 const GUID& Subtype(Codec codec) {
   return codec == Codec::kHevc ? MFVideoFormat_HEVC : MFVideoFormat_H264;
@@ -194,6 +200,7 @@ class HwEncoder : public Encoder {
     SetCodec(codec_.Get(), CODECAPI_AVEncMPVGOPSize,
              static_cast<UINT32>(fps_ * 10));
     SetCodec(codec_.Get(), CODECAPI_AVEncMPVDefaultBPictureCount, 0);
+    UseSlices();
     applied_bitrate_ = bitrate_;
     MFT_OUTPUT_STREAM_INFO info{};
     transform_->GetOutputStreamInfo(0, &info);
@@ -228,6 +235,23 @@ class HwEncoder : public Encoder {
   }
 
  private:
+  /// H.264 slices of whole macroblock rows, each handed over as soon as it is
+  /// encoded, where the encoder can (most can't: they hand over pictures).
+  void UseSlices() {
+    if (codec_type_ != Codec::kH264 || !codec_ ||
+        codec_->IsSupported(&CODECAPI_AVEncSliceGenerationMode) != S_OK) {
+      return;
+    }
+    mb_width_ = (w_ + 15) / 16;
+    mb_rows_ = (h_ + 15) / 16;
+    rows_per_slice_ = (mb_rows_ + kSlices - 1) / kSlices;
+    slices_ = SetCodec(codec_.Get(), CODECAPI_AVEncSliceControlMode, 2) &&
+              SetCodec(codec_.Get(), CODECAPI_AVEncSliceControlSize,
+                       static_cast<UINT32>(rows_per_slice_)) &&
+              SetCodec(codec_.Get(), CODECAPI_AVEncSliceGenerationMode, 1);
+    if (slices_) Log("H.264 encoder: each slice goes out as soon as it's done");
+  }
+
   /// The encoder's events. Never waits for a picture here: the encoder often
   /// asks for the next input before it reports the last one's output, and
   /// that output must go out now, not when the screen next changes.
@@ -328,6 +352,11 @@ class HwEncoder : public Encoder {
     // Encoders that keep the parameter sets out of the stream give them with
     // the output type instead.
     if (clean != 0 && !split.config) split.config = SequenceHeader();
+    bool key = clean != 0;
+    if (slices_) {
+      SendSlices(std::move(split), key);
+      return;
+    }
     Clock::time_point captured = Clock::now();
     bool closing = false;
     {
@@ -338,11 +367,46 @@ class HwEncoder : public Encoder {
         captured_.pop_front();
       }
     }
-    bool key = clean != 0;
     if (on_frame && !closing && !split.picture.empty()) {
       on_frame(std::move(split.picture), key,
                key ? std::move(split.config) : std::nullopt, captured);
     }
+  }
+
+  /// One or more slices of a picture, as the encoder hands them over: the
+  /// first starts at macroblock 0, the last reaches the bottom row.
+  void SendSlices(SplitAccessUnit split, bool key) {
+    std::vector<uint32_t> starts = H264SliceStarts(split.picture);
+    if (starts.empty()) return;
+    bool closing = false;
+    Clock::time_point captured = Clock::now();
+    {
+      std::scoped_lock l(m_);
+      closing = stop_;
+      if (starts.front() == 0 && !captured_.empty()) {
+        captured = captured_.front();
+        captured_.pop_front();
+      }
+    }
+    if (closing || !on_part) return;
+    if (starts.front() == 0) {
+      // The last picture never reached its bottom row: end it as it is.
+      if (part_ > 0) {
+        on_part({}, part_key_, std::nullopt, part_captured_, part_, true);
+      }
+      part_ = 0;
+      part_key_ = key;
+      part_captured_ = captured;
+    } else if (part_ == 0) {
+      return;  // the rest of a picture whose start went nowhere
+    }
+    bool last = static_cast<int>(starts.back()) / mb_width_ + rows_per_slice_ >=
+                mb_rows_;
+    std::optional<Bytes> config =
+        part_ == 0 && part_key_ ? std::move(split.config) : std::nullopt;
+    on_part(std::move(split.picture), part_key_, std::move(config),
+            part_captured_, part_, last);
+    part_ = last ? 0 : static_cast<uint8_t>(part_ + 1);
   }
 
   /// The output type's parameter sets (MF_MT_MPEG_SEQUENCE_HEADER, Annex-B),
@@ -372,6 +436,13 @@ class HwEncoder : public Encoder {
   ComPtr<IMFDXGIDeviceManager> manager_;
   ComPtr<IMFMediaEventGenerator> events_;
   bool provides_samples_ = false;
+  // Slices handed over one by one (UseSlices): the picture's size in
+  // macroblocks, and the picture going out (the encoder's thread).
+  bool slices_ = false;
+  int mb_width_ = 0, mb_rows_ = 0, rows_per_slice_ = 0;
+  uint8_t part_ = 0;  // the next part's number; 0: none under way
+  bool part_key_ = false;
+  Clock::time_point part_captured_{};
   DWORD out_size_ = 0;
   LONGLONG frame_index_ = 0;
   std::thread thread_;    // the encoder's events (Run)
