@@ -56,6 +56,9 @@ jobs:
         with:
           name: spanly-windows
           path: out/package/spanly-windows-*
+      - name: sccache statistics
+        if: always() && env.SCCACHE_PATH != ''
+        run: sccache --show-stats
 
   # Windows on ARM (experimental): cross-compiled on x64 and packaged; the tests can't run here.
   build-windows-arm64:
@@ -99,6 +102,9 @@ jobs:
           clang-tidy -p out/build/linux-tidy --quiet $(git ls-files 'src/core/*.cpp' 'src/app/*.cpp' 'src/platform/common/*.cpp' \
             'src/platform/linux/*.cpp' 'src/platform/posix/*.cpp' 'tests/*.cpp' 'bench/*.cpp') 2>&1 | tee tidy.log
           ! grep -E "(warning|error):" tidy.log
+      - name: sccache statistics
+        if: always() && env.SCCACHE_PATH != ''
+        run: sccache --show-stats
 
   # Cppcheck on the code built on Linux. The container pins Cppcheck (its findings change between
   # versions) to what the cppcheck target (cmake/Checks.cmake) runs locally on the same Ubuntu release.
@@ -157,6 +163,9 @@ jobs:
       # Newer kernels randomise mmap more than the sanitizers' fixed memory layout allows.
       - run: sudo sysctl vm.mmap_rnd_bits=28
       - run: cmake --workflow linux-asan
+      - name: sccache statistics
+        if: always() && env.SCCACHE_PATH != ''
+        run: sccache --show-stats
 
   # The tests (including real TCP links with their reader and writer threads) under ThreadSanitizer.
   tsan:
@@ -168,6 +177,9 @@ jobs:
       - uses: ./.github/actions/sccache
       - run: sudo sysctl vm.mmap_rnd_bits=28
       - run: cmake --workflow linux-tsan
+      - name: sccache statistics
+        if: always() && env.SCCACHE_PATH != ''
+        run: sccache --show-stats
 
   # The tests under Valgrind memcheck too: leaks, uninitialised reads and invalid accesses, without
   # a sanitizer build (it sees what the sanitizers' instrumentation can hide, and the reverse).
@@ -180,6 +192,9 @@ jobs:
       - uses: ./.github/actions/sccache
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends valgrind
       - run: cmake --workflow linux-valgrind
+      - name: sccache statistics
+        if: always() && env.SCCACHE_PATH != ''
+        run: sccache --show-stats
 
   # libFuzzer on everything that parses bytes from other devices, 30 s per fuzzer. The corpus it
   # grows is kept between runs, so each run starts where the last one stopped.
@@ -202,6 +217,9 @@ jobs:
         with:
           name: fuzz-crashes
           path: out/build/linux-fuzz/fuzz-crashes
+      - name: sccache statistics
+        if: always() && env.SCCACHE_PATH != ''
+        run: sccache --show-stats
 
   # The benchmarks (bench/, Google Benchmark): built and run once as a test, then measured. A pull
   # request is compared with the latest results from main in the job summary; benchmark-pages adds
@@ -246,6 +264,9 @@ jobs:
           fi
           python3 -I scripts/ci/benchmark_results.py compare --data "$RUNNER_TEMP/data.js" \
             --results bench-median.json --commit "$HEAD_SHA" --threshold 2
+      - name: sccache statistics
+        if: always() && env.SCCACHE_PATH != ''
+        run: sccache --show-stats
 
   # Each commit on main: its benchmark results are added to the gh-pages branch, which GitHub Pages
   # shows as charts (https://caigenix.github.io/spanly/benchmarks/). Only this job can push, and the
