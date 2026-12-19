@@ -92,8 +92,9 @@ the Windows Driver Kit and NSIS, run the three scripts in that order after
 
 Releases sign `spanly.exe`, the driver catalog, the MSI and the setup program with
 [Azure Artifact Signing](https://learn.microsoft.com/azure/artifact-signing/) (about $10 a
-month; see Microsoft's page for who can sign up), through Microsoft's
-`Azure/artifact-signing-action`. Signed releases also sign the driver catalog, so the installer
+month; see Microsoft's page for who can sign up), with SignTool and Microsoft's Artifact Signing
+dlib from nuget.org (`scripts/windows/sign.ps1`), after the release job signs in to Azure with the
+Azure CLI. Signed releases also sign the driver catalog, so the installer
 doesn't need to make a certificate for it on each PC (`packaging/windows/driver/driver.ps1`).
 To turn signing on:
 

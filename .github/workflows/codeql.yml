@@ -18,9 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
-        with:
-          cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
       - name: Install GStreamer, GLib, GTK and X11
         run: |
           sudo apt-get update

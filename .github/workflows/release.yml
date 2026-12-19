@@ -27,9 +27,7 @@ jobs:
       NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
     steps:
       - uses: actions/checkout@v5
-      - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
-        with:
-          cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
 
       - name: Import Developer ID certificate
         if: env.MACOS_CERTIFICATE_P12 != ''
@@ -85,9 +83,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
-      - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
-        with:
-          cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
       - name: Install GStreamer, GLib, GTK and X11
         if: runner.os == 'Linux'
         run: |
@@ -124,19 +120,29 @@ jobs:
       id-token: write # the Azure sign-in for signing
     steps:
       - uses: actions/checkout@v5
-      - uses: lukka/get-cmake@latest # CMake 4.4 (presets format 12) and Ninja
-        with:
-          cmakeVersion: "~4.4.0"
+      - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
       # The third-party libraries are built from source here (vcpkg.json), never taken from a cache.
       - name: Build (and test, on x64)
         run: cmake --workflow ${{ matrix.workflow }}
+      # The Azure CLI (on GitHub's Windows image) signs in as the Entra app with this job's GitHub
+      # token (OIDC, no password): Azure trusts it from the release environment. The signing in
+      # .github/actions/windows-downloads then uses that sign-in.
       - name: Sign in to Azure
         if: vars.ARTIFACT_SIGNING_ACCOUNT != ''
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+        shell: pwsh
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $uri = "$env:ACTIONS_ID_TOKEN_REQUEST_URL&audience=api://AzureADTokenExchange"
+          $token = (Invoke-RestMethod -Uri $uri -Headers @{ Authorization = "Bearer $env:ACTIONS_ID_TOKEN_REQUEST_TOKEN" }).value
+          "::add-mask::$token"
+          az login --service-principal --username $env:AZURE_CLIENT_ID --tenant $env:AZURE_TENANT_ID `
+            --federated-token $token --allow-no-subscriptions --output none
+          az account set --subscription $env:AZURE_SUBSCRIPTION_ID
       - uses: ./.github/actions/windows-downloads
         with:
           arch: ${{ matrix.arch }}
