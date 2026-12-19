@@ -126,12 +126,16 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a04a8218064fc1c397756d9550f06dcb1" id="r_a04a8218064fc1c397756d9550f06dcb1"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a04a8218064fc1c397756d9550f06dcb1">SetCodec</a> (ICodecAPI *codec, const GUID &amp;api, UINT32 value)</td></tr>
+<tr class="memitem:af4b3f96feca571983f7c89fedc55d83c" id="r_af4b3f96feca571983f7c89fedc55d83c"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#af4b3f96feca571983f7c89fedc55d83c">SetCodec</a> (ICodecAPI *codec, const GUID &amp;api, UINT32 value)</td></tr>
 <tr class="memitem:a9a76d1367a96c2ce4130d310c94c02d8" id="r_a9a76d1367a96c2ce4130d310c94c02d8"><td class="memItemLeft">const GUID &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a9a76d1367a96c2ce4130d310c94c02d8">Subtype</a> (<a class="el" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">Codec</a> codec)</td></tr>
 <tr class="memitem:ab8574527b03909ac86c0948df51d9ab2" id="r_ab8574527b03909ac86c0948df51d9ab2"><td class="memItemLeft">const char *&#160;</td><td class="memItemRight"><a class="el" href="#ab8574527b03909ac86c0948df51d9ab2">Name</a> (<a class="el" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">Codec</a> codec)</td></tr>
 <tr class="memitem:a2a63d4a43be122021f84c95423696b6f" id="r_a2a63d4a43be122021f84c95423696b6f"><td class="memItemLeft">ComPtr&lt; IMFActivate &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a2a63d4a43be122021f84c95423696b6f">FindEncoder</a> (const LUID &amp;adapter, <a class="el" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">Codec</a> codec)</td></tr>
 <tr class="memitem:a7df2263a2edd4ac6f1d3452cfa6abbc1" id="r_a7df2263a2edd4ac6f1d3452cfa6abbc1"><td class="memItemLeft">LUID&#160;</td><td class="memItemRight"><a class="el" href="#a7df2263a2edd4ac6f1d3452cfa6abbc1">AdapterOf</a> (ID3D11Device *device)</td></tr>
 <tr class="memitem:a6c073e4ed0664d7eadd6a9f6a188046d" id="r_a6c073e4ed0664d7eadd6a9f6a188046d"><td class="memItemLeft">ComPtr&lt; IDXGIAdapter1 &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a6c073e4ed0664d7eadd6a9f6a188046d">AdapterFor</a> (const std::wstring &amp;device)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:aa9ed2c5f1c2eef613ffca6b91126900a" id="r_aa9ed2c5f1c2eef613ffca6b91126900a"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#aa9ed2c5f1c2eef613ffca6b91126900a">kSlices</a> = 4</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a6c073e4ed0664d7eadd6a9f6a188046d" name="a6c073e4ed0664d7eadd6a9f6a188046d"></a>
@@ -150,7 +154,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>The adapter that owns the monitor <span class="tt">device</span> (<span class="tt">\\.\DISPLAYn</span>): the one capture uses for it. </p>
 
-<p class="definition">Definition at line <a class="el" href="encoder__hw_8cpp_source.html#l00088">88</a> of file <a class="el" href="encoder__hw_8cpp_source.html">encoder_hw.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="encoder__hw_8cpp_source.html#l00094">94</a> of file <a class="el" href="encoder__hw_8cpp_source.html">encoder_hw.cpp</a>.</p>
 
 </div>
 </div>
@@ -169,7 +173,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="encoder__hw_8cpp_source.html#l00075">75</a> of file <a class="el" href="encoder__hw_8cpp_source.html">encoder_hw.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="encoder__hw_8cpp_source.html#l00081">81</a> of file <a class="el" href="encoder__hw_8cpp_source.html">encoder_hw.cpp</a>.</p>
 
 </div>
 </div>
@@ -192,7 +196,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="encoder__hw_8cpp_source.html#l00055">55</a> of file <a class="el" href="encoder__hw_8cpp_source.html">encoder_hw.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="encoder__hw_8cpp_source.html#l00061">61</a> of file <a class="el" href="encoder__hw_8cpp_source.html">encoder_hw.cpp</a>.</p>
 
 </div>
 </div>
@@ -211,18 +215,18 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="encoder__hw_8cpp_source.html#l00051">51</a> of file <a class="el" href="encoder__hw_8cpp_source.html">encoder_hw.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="encoder__hw_8cpp_source.html#l00057">57</a> of file <a class="el" href="encoder__hw_8cpp_source.html">encoder_hw.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a04a8218064fc1c397756d9550f06dcb1" name="a04a8218064fc1c397756d9550f06dcb1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a04a8218064fc1c397756d9550f06dcb1">&#9670;&#160;</a></span>SetCodec()</h2>
+<a id="af4b3f96feca571983f7c89fedc55d83c" name="af4b3f96feca571983f7c89fedc55d83c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af4b3f96feca571983f7c89fedc55d83c">&#9670;&#160;</a></span>SetCodec()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::SetCodec </td>
+          <td class="memname">bool spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::SetCodec </td>
           <td>(</td>
           <td class="paramtype">ICodecAPI *</td>          <td class="paramname"><span class="paramname"><em>codec</em></span>, </td>
         </tr>
@@ -239,7 +243,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="encoder__hw_8cpp_source.html#l00038">38</a> of file <a class="el" href="encoder__hw_8cpp_source.html">encoder_hw.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="encoder__hw_8cpp_source.html#l00040">40</a> of file <a class="el" href="encoder__hw_8cpp_source.html">encoder_hw.cpp</a>.</p>
 
 </div>
 </div>
@@ -258,7 +262,33 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="encoder__hw_8cpp_source.html#l00047">47</a> of file <a class="el" href="encoder__hw_8cpp_source.html">encoder_hw.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="encoder__hw_8cpp_source.html#l00053">53</a> of file <a class="el" href="encoder__hw_8cpp_source.html">encoder_hw.cpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="aa9ed2c5f1c2eef613ffca6b91126900a" name="aa9ed2c5f1c2eef613ffca6b91126900a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa9ed2c5f1c2eef613ffca6b91126900a">&#9670;&#160;</a></span>kSlices</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::kSlices = 4</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Slices a picture is cut into when they go out one by one: each makes the picture slightly bigger, and lets its part go out sooner. </p>
+
+<p class="definition">Definition at line <a class="el" href="encoder__hw_8cpp_source.html#l00051">51</a> of file <a class="el" href="encoder__hw_8cpp_source.html">encoder_hw.cpp</a>.</p>
 
 </div>
 </div>

@@ -139,6 +139,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('encoder__hw_8c
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;thread&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
 <code>#include &quot;<a class="el" href="log_8hpp_source.html">core/log.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="platform_8hpp_source.html">platform/platform.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="d3d_8hpp_source.html">platform/windows/d3d.hpp</a>&quot;</code><br />
@@ -159,7 +160,7 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a04a8218064fc1c397756d9550f06dcb1" id="r_a04a8218064fc1c397756d9550f06dcb1"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html#a04a8218064fc1c397756d9550f06dcb1">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::SetCodec</a> (ICodecAPI *codec, const GUID &amp;api, UINT32 value)</td></tr>
+<tr class="memitem:af4b3f96feca571983f7c89fedc55d83c" id="r_af4b3f96feca571983f7c89fedc55d83c"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html#af4b3f96feca571983f7c89fedc55d83c">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::SetCodec</a> (ICodecAPI *codec, const GUID &amp;api, UINT32 value)</td></tr>
 <tr class="memitem:a9a76d1367a96c2ce4130d310c94c02d8" id="r_a9a76d1367a96c2ce4130d310c94c02d8"><td class="memItemLeft">const GUID &amp;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html#a9a76d1367a96c2ce4130d310c94c02d8">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::Subtype</a> (<a class="el" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">Codec</a> codec)</td></tr>
 <tr class="memitem:ab8574527b03909ac86c0948df51d9ab2" id="r_ab8574527b03909ac86c0948df51d9ab2"><td class="memItemLeft">const char *&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html#ab8574527b03909ac86c0948df51d9ab2">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::Name</a> (<a class="el" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">Codec</a> codec)</td></tr>
 <tr class="memitem:a2a63d4a43be122021f84c95423696b6f" id="r_a2a63d4a43be122021f84c95423696b6f"><td class="memItemLeft">ComPtr&lt; IMFActivate &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html#a2a63d4a43be122021f84c95423696b6f">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::FindEncoder</a> (const LUID &amp;adapter, <a class="el" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">Codec</a> codec)</td></tr>
@@ -169,6 +170,10 @@ Functions</h2></td></tr>
 <tr class="memitem:aa5d829a816725b0bf2e65806a4ece26c" id="r_aa5d829a816725b0bf2e65806a4ece26c"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1win.html#aa5d829a816725b0bf2e65806a4ece26c">spanly::platform::win::HevcEncoderFor</a> (<a class="el" href="namespacespanly_1_1platform.html#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a> display)</td></tr>
 <tr class="memitem:a1a290a42555f8186c19584909f448442" id="r_a1a290a42555f8186c19584909f448442"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="classspanly_1_1platform_1_1Encoder.html">Encoder</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1win.html#a1a290a42555f8186c19584909f448442">spanly::platform::win::MakeHardwareEncoder</a> (ID3D11Device *device, int w, int h, int fps, int bitrate, <a class="el" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">Codec</a> codec)</td></tr>
 <tr class="memdesc:a1a290a42555f8186c19584909f448442"><td class="mdescLeft">&#160;</td><td class="mdescRight">A hardware encoder for <span class="tt">codec</span> on <span class="tt">device</span>'s GPU, or null.  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:aa9ed2c5f1c2eef613ffca6b91126900a" id="r_aa9ed2c5f1c2eef613ffca6b91126900a"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html#aa9ed2c5f1c2eef613ffca6b91126900a">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::kSlices</a> = 4</td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

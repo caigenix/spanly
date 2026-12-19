@@ -14,6 +14,7 @@ var crypto_8cpp =
     [ "spanly::crypto::Seal", "namespacespanly_1_1crypto.html#a140e00c70ea2c66b10dc1cbb27bccb89", null ],
     [ "spanly::crypto::ServerKeys", "namespacespanly_1_1crypto.html#a192c87f06630393a1c7ded59955b43f8", null ],
     [ "spanly::crypto::Sha256", "namespacespanly_1_1crypto.html#a2a6bebd29a8211b632fac35bdcf87a68", null ],
+    [ "spanly::crypto::UdpInputKey", "namespacespanly_1_1crypto.html#a2d1e12977574147dddeccda3210fb06d", null ],
     [ "spanly::crypto::UdpKey", "namespacespanly_1_1crypto.html#afa44af5896183c71fa566ca869f50378", null ],
     [ "spanly::crypto::VerifySignature", "namespacespanly_1_1crypto.html#a9df5a37ebb9127d5dc33a606684d0bfa", null ],
     [ "spanly::crypto::anonymous_namespace{crypto.cpp}::kPointSize", "namespacespanly_1_1crypto_1_1anonymous__namespace_02crypto_8cpp_03.html#a6ec772753eb1cc42867c33578c20cffa", null ],

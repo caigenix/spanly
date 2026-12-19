@@ -157,7 +157,6 @@ Functions</h2></td></tr>
 <tr class="memitem:a8204ed77494fdaa4ed85be82b5dc43e0" id="r_a8204ed77494fdaa4ed85be82b5dc43e0"><td class="memItemLeft">std::vector&lt; <a class="el" href="structspanly_1_1net_1_1Interface.html">Interface</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a8204ed77494fdaa4ed85be82b5dc43e0">Interfaces</a> ()</td></tr>
 <tr class="memitem:ad459cce88d827a385fb3edd4df35d6a4" id="r_ad459cce88d827a385fb3edd4df35d6a4"><td class="memItemLeft"><a class="el" href="classspanly_1_1net_1_1Socket.html">Socket</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad459cce88d827a385fb3edd4df35d6a4">Udp</a> (bool ipv6)</td></tr>
 <tr class="memitem:a1b54fc567a08cb8c87c0cf59a00a6ce2" id="r_a1b54fc567a08cb8c87c0cf59a00a6ce2"><td class="memItemLeft"><a class="el" href="classspanly_1_1net_1_1Socket.html">Socket</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1b54fc567a08cb8c87c0cf59a00a6ce2">BindUdp</a> (uint16_t port)</td></tr>
-<tr class="memdesc:a1b54fc567a08cb8c87c0cf59a00a6ce2"><td class="mdescLeft">&#160;</td><td class="mdescRight">A UDP socket on all interfaces, IPv4 and IPv6.  <br /></td></tr>
 <tr class="memitem:af1363dd5db78a7d5df04723eaf14aa94" id="r_af1363dd5db78a7d5df04723eaf14aa94"><td class="memItemLeft"><a class="el" href="structspanly_1_1net_1_1Address.html">Address</a>&#160;</td><td class="memItemRight"><a class="el" href="#af1363dd5db78a7d5df04723eaf14aa94">LoopbackAddress</a> (uint16_t port)</td></tr>
 <tr class="memdesc:af1363dd5db78a7d5df04723eaf14aa94"><td class="mdescLeft">&#160;</td><td class="mdescRight">[::1]:port, for a socket from BindUdp.  <br /></td></tr>
 <tr class="memitem:a90bca2b063a220a9d899a59f78964bcf" id="r_a90bca2b063a220a9d899a59f78964bcf"><td class="memItemLeft">int64_t&#160;</td><td class="memItemRight"><a class="el" href="#a90bca2b063a220a9d899a59f78964bcf">ReceiveFrom</a> (const <a class="el" href="classspanly_1_1net_1_1Socket.html">Socket</a> &amp;s, uint8_t *buf, size_t size, <a class="el" href="structspanly_1_1net_1_1Address.html">Address</a> &amp;from, int timeout_ms)</td></tr>
@@ -287,8 +286,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-
-<p>A UDP socket on all interfaces, IPv4 and IPv6. </p>
+<p>A UDP socket on all interfaces, IPv4 and IPv6. Non-blocking: a send the system can't queue now fails (SendTo is false), and the datagram is lost. </p>
 
 <p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00335">335</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
@@ -464,7 +462,7 @@ Variables</h2></td></tr>
 
 <p>[::1]:port, for a socket from BindUdp. </p>
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00353">353</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00361">361</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -595,7 +593,7 @@ Variables</h2></td></tr>
 
 <p>Wait up to <span class="tt">timeout_ms</span> for a datagram; its size (0 on timeout) and sender. </p>
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00364">364</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00372">372</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -653,7 +651,7 @@ Variables</h2></td></tr>
 
 <p>To ff02::1 (all nodes on the link) through interface <span class="tt">index</span>. </p>
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00395">395</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00403">403</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -686,7 +684,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00384">384</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00392">392</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -714,7 +712,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00375">375</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00383">383</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>

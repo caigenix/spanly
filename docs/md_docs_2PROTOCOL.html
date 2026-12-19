@@ -158,40 +158,42 @@ Computer → tablet</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">3  </td><td class="markdownTableBodyNone">FRAME  </td><td class="markdownTableBodyNone">≥ 6  </td><td class="markdownTableBodyNone">flags u8 (bit 0 = keyframe), frame id u32, one Annex-B access unit  </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">44  </td><td class="markdownTableBodyNone">FRAME_PART  </td><td class="markdownTableBodyNone">≥ 6  </td><td class="markdownTableBodyNone">flags u8 (bit 0 = keyframe, bit 1 = the frame's last part), frame id u32, part u8 (from 0), whole NAL units: a frame sent as the encoder makes each slice (see "Sending slices early"); the last part may be empty  </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">4  </td><td class="markdownTableBodyNone">DISPLAY  </td><td class="markdownTableBodyNone">1  </td><td class="markdownTableBodyNone">1 = the computer's display awake, 0 = asleep (the tablet may let its screen sleep)  </td></tr>
-<tr class="markdownTableRowEven">
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">5  </td><td class="markdownTableBodyNone">HELLO_REQUEST  </td><td class="markdownTableBodyNone">0  </td><td class="markdownTableBodyNone">please send HELLO (sent until HELLO arrives, e.g. after the link reopens)  </td></tr>
-<tr class="markdownTableRowOdd">
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">6  </td><td class="markdownTableBodyNone">AUDIO  </td><td class="markdownTableBodyNone">1–1275  </td><td class="markdownTableBodyNone">one Opus packet: 10 ms of the computer's sound, 48 kHz stereo (when sound is on; see "Sound")  </td></tr>
-<tr class="markdownTableRowEven">
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">7  </td><td class="markdownTableBodyNone">PAIR  </td><td class="markdownTableBodyNone">33–288  </td><td class="markdownTableBodyNone">this tablet's own Wi-Fi secret (32 bytes) + the computer's name (UTF-8); <b>sent only over USB</b>, once the tablet is paired (see <em>Pairing</em>)  </td></tr>
-<tr class="markdownTableRowOdd">
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">8  </td><td class="markdownTableBodyNone">SHARE_START  </td><td class="markdownTableBodyNone">0  </td><td class="markdownTableBodyNone">please show your screen on the computer (the user must agree on the tablet)  </td></tr>
-<tr class="markdownTableRowEven">
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">9  </td><td class="markdownTableBodyNone">SHARE_STOP  </td><td class="markdownTableBodyNone">0  </td><td class="markdownTableBodyNone">stop showing your screen  </td></tr>
-<tr class="markdownTableRowOdd">
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">29  </td><td class="markdownTableBodyNone">UDP_OFFER  </td><td class="markdownTableBodyNone">18  </td><td class="markdownTableBodyNone">Wi-Fi only: token (16 bytes) + UDP port u16; register there to get the video as datagrams  </td></tr>
-<tr class="markdownTableRowEven">
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">30  </td><td class="markdownTableBodyNone">UDP_READY  </td><td class="markdownTableBodyNone">0  </td><td class="markdownTableBodyNone">from now on FRAME, CONFIG and AUDIO come over UDP (again, after UDP_LOST)  </td></tr>
-<tr class="markdownTableRowOdd">
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">32  </td><td class="markdownTableBodyNone">STREAM_STOP  </td><td class="markdownTableBodyNone">0  </td><td class="markdownTableBodyNone">the user stopped sharing on the computer: drop the picture and show a "stopped" screen until the next SIZE  </td></tr>
-<tr class="markdownTableRowEven">
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">33  </td><td class="markdownTableBodyNone">IDENTITY  </td><td class="markdownTableBodyNone">17–216  </td><td class="markdownTableBodyNone">the computer's ID (16 bytes) + its name (UTF-8, as in PAIR); sent right after HELLO, before PAIR, only when HELLO has capability bit 2 (older apps would take it for a damaged stream)  </td></tr>
-<tr class="markdownTableRowOdd">
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">37  </td><td class="markdownTableBodyNone">DENIED  </td><td class="markdownTableBodyNone">0  </td><td class="markdownTableBodyNone">the host's user didn't allow this tablet (USB, Android hosts): the host closes the link and leaves the device alone until it is unplugged  </td></tr>
-<tr class="markdownTableRowEven">
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">34  </td><td class="markdownTableBodyNone">MODE  </td><td class="markdownTableBodyNone">3  </td><td class="markdownTableBodyNone">mode u8 (0 = extend, 1 = mirror), choices u8 (bit 0 = extend possible, bit 1 = mirror possible), flags u8 (bit 0 = the host is a touch screen: send the first finger as it is, TOUCH; bit 1 = the host takes every finger as it is: send TOUCHES instead of gestures, see <em>Input</em>); sent after HELLO and whenever the mode changes, only when HELLO has capability bit 3  </td></tr>
-<tr class="markdownTableRowOdd">
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">38  </td><td class="markdownTableBodyNone">DISPLAY_OPTIONS  </td><td class="markdownTableBodyNone">5  </td><td class="markdownTableBodyNone">resolution u8 (0 = automatic, 1 = sharpest: all the tablet's pixels, 2 = lightest: half each way), text size u16 (percent: 100, 125, 150, 175 or 200; 0 = the computer's own choice), frame rate u8 (0 = automatic, else frames per second: 30, 60, 90 or 120; see <em>Frame rate</em>), choices u8 (bit 0 = resolution can be chosen, bit 1 = text size can be chosen, bit 2 = frame rate can be chosen); sent after HELLO and whenever they change, only when HELLO has capability bit 4  </td></tr>
-<tr class="markdownTableRowEven">
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">26  </td><td class="markdownTableBodyNone">MIC_START  </td><td class="markdownTableBodyNone">0  </td><td class="markdownTableBodyNone">send your microphone (MIC_AUDIO) — the computer plays it into its microphone device ("Spanly Microphone"; on Windows, a virtual audio cable)  </td></tr>
-<tr class="markdownTableRowOdd">
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">27  </td><td class="markdownTableBodyNone">MIC_STOP  </td><td class="markdownTableBodyNone">0  </td><td class="markdownTableBodyNone">stop sending your microphone  </td></tr>
-<tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">20  </td><td class="markdownTableBodyNone">REMOTE_POINTER  </td><td class="markdownTableBodyNone">9  </td><td class="markdownTableBodyNone">action u8 (0 down, 1 move, 2 up, 3 long press), x f32, y f32  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">21  </td><td class="markdownTableBodyNone">REMOTE_SCROLL  </td><td class="markdownTableBodyNone">16  </td><td class="markdownTableBodyNone">x, y, dx, dy (f32, fractions of the tablet's screen)  </td></tr>
+<td class="markdownTableBodyNone">20  </td><td class="markdownTableBodyNone">REMOTE_POINTER  </td><td class="markdownTableBodyNone">9  </td><td class="markdownTableBodyNone">action u8 (0 down, 1 move, 2 up, 3 long press), x f32, y f32  </td></tr>
 <tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">21  </td><td class="markdownTableBodyNone">REMOTE_SCROLL  </td><td class="markdownTableBodyNone">16  </td><td class="markdownTableBodyNone">x, y, dx, dy (f32, fractions of the tablet's screen)  </td></tr>
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">22  </td><td class="markdownTableBodyNone">REMOTE_KEY  </td><td class="markdownTableBodyNone">2–258  </td><td class="markdownTableBodyNone">kind u8 + data: 0 UTF-8 text, 1 Android key code u16, 2 global action u8 (1 back, 2 home, 3 recents)  </td></tr>
 </table>
 <h1 class="doxsection"><a class="anchor" id="tablet--computer"></a>
@@ -326,7 +328,7 @@ Showing the tablet on the computer</h1>
 <p>The computer sends <b>SHARE_START</b>. The tablet asks the user (Android's screen-capture consent, entire screen) and answers with <b>SHARE_STATUS</b>. It then sends <b>SHARE_SIZE</b>, <b>SHARE_CONFIG</b> and **SHARE_FRAME**s from its hardware encoder. Mouse and keyboard input in the computer's window goes back as **REMOTE_*** messages. The tablet performs them through its accessibility service, which the user turns on once: while it is off, the tablet explains what it does and asks right after the screen-capture consent, and only on Agree opens Accessibility settings (Google Play's disclosure).</p>
 <h1 class="doxsection"><a class="anchor" id="video-over-udp-wi-fi"></a>
 Video over UDP (Wi-Fi)</h1>
-<p>TCP holds back everything behind a lost packet, which shows as stutter on a busy Wi-Fi. When the tablet sets capability bit 1 on a Wi-Fi link, the host sends <b>UDP_OFFER</b> with a random token and its UDP port (27185). The tablet sends <span class="tt">"SPU1"</span> + token from its own UDP socket every 250 ms, and the host answers each one with a <b>ping</b>: <span class="tt">seq u64 BE</span> + the tag of an empty AES-256-GCM message (the key and nonce below). Once a ping gets through, the tablet sends <span class="tt">"SPU1"</span> + token + <span class="tt">01</span> at once and every 500 ms after: UDP works both ways, so the host sends <b>UDP_READY</b> and from then on the video and sound go to where those came from. Only FRAME, CONFIG and AUDIO move to UDP; everything else stays on the encrypted TCP connection.</p>
+<p>TCP holds back everything behind a lost packet, which shows as stutter on a busy Wi-Fi. When the tablet sets capability bit 1 on a Wi-Fi link, the host sends <b>UDP_OFFER</b> with a random token and its UDP port (27185). The tablet sends <span class="tt">"SPU1"</span> + token from its own UDP socket every 250 ms, and the host answers each one with a <b>ping</b>: <span class="tt">seq u64 BE</span> + the tag of an empty AES-256-GCM message (the key and nonce below). Once a ping gets through, the tablet sends <span class="tt">"SPU1"</span> + token + <span class="tt">01</span> at once and every 500 ms after: UDP works both ways, so the host sends <b>UDP_READY</b> and from then on the video and sound go to where those came from. Only FRAME, FRAME_PART, CONFIG and AUDIO move to UDP; everything else stays on the encrypted TCP connection.</p>
 <p>UDP comes first: the host holds the video and sound for up to 0.5 s after UDP_OFFER (on a working Wi-Fi, UDP is ready in a few round trips) and only then sends them over TCP. When nothing at all, pings included, has come over UDP for 1.5 s, the tablet sends <b>UDP_LOST</b> over TCP and goes back to registering every 250 ms; the host sends the video and sound over TCP again, and over UDP once the tablet hears its pings (another UDP_READY). After each switch, and after a picture dropped while waiting, the host sends no picture until a keyframe, which it makes at once.</p>
 <p>Each datagram (at most ~1200 bytes) is <span class="tt">seq u64 BE</span> + AES-256-GCM(<span class="tt">type u8, id u32, length u32,
 block u16, index u8, parity u8, shard</span>), nonce = seq, with the key HKDF-SHA256(secret, client nonce ‖ server nonce, <span class="tt">"<a class="el" href="namespacespanly.html">spanly</a> udp s2c"</span>). The sound's datagrams count their seq from 2⁶³ and the rest from 1, so no nonce is used twice. Each AUDIO is a message of its own, with <span class="tt">id</span> counting them from 1. Each message carries parity, so the tablet rebuilds lost datagrams without asking for anything. When a picture still can't be rebuilt it drops the following ones and sends <b>KEYFRAME_REQUEST</b> (at most every 300 ms) until a keyframe arrives.</p>
@@ -339,6 +341,9 @@ Error correction</h2>
 <li>The tablet needs k of each block's datagrams, data or parity; with every data shard in hand it doesn't wait for the parity. Only when a block can't be rebuilt is the picture lost, as above.</li>
 </ul>
 <p>The host starts at about 15% parity (⌈0.15 k⌉ per block, at least 1) and adds 10 points for each KEYFRAME_REQUEST, up to 50%, coming back down 2.5 points every 2 s without one. An AUDIO packet is one shard, so its one parity shard is a copy of it: either datagram brings the sound.</p>
+<h2 class="doxsection"><a class="anchor" id="sending-slices-early"></a>
+Sending slices early</h2>
+<p>Where the computer's encoder can cut a picture into slices as it encodes (Windows hardware H.264 encoders that support slice output: 4 slices of macroblock rows), the host sends each slice as a <b>FRAME_PART</b> as soon as it comes out, so the network carries the top of the picture while the encoder is still on the bottom. The tablet joins a frame's parts in order and decodes the frame when the part with bit 1 arrives; a missing part loses the frame as above. Over UDP each part is a message of its own (its own <span class="tt">id</span>). Other encoders send whole FRAMEs.</p>
 <h1 class="doxsection"><a class="anchor" id="sound"></a>
 Sound</h1>
 <p>AUDIO is Opus (RFC 6716) in its restricted low-delay mode (CELT only): 48 kHz stereo, one 10 ms frame per packet, variable rate up to 128 kbit/s. That is about 0.1 Mbit/s against 1.5 Mbit/s for the same sound as PCM, and adds 2.5 ms of look-ahead. It is the same on USB and over TCP, so there is one format to decode. Over UDP, a packet lost with its copy is 10 ms the tablet fills in (Opus's loss concealment where it has it, otherwise silence). SHARE_AUDIO and MIC_AUDIO stay PCM.</p>
@@ -348,6 +353,10 @@ Input</h1>
 <p><b>Pen.</b> A stylus goes as <b>PEN</b>, never as fingers. Hover (action 0) moves the pointer; out of range (4) tells the host the pen has left, so it can end the tablet-proximity a drawing app expects. Tilt follows W3C Pointer Events: tilt x is the angle between the pen and the screen's normal in the plane of the x axis, positive when the top of the pen leans right; tilt y likewise for the y axis, positive when it leans down (toward the user). Eraser (buttons bit 1) is the pen's eraser end, or its eraser button. macOS plays PEN as tablet events with pressure and tilt; Windows as a pen (pressure, tilt, barrel button, eraser); Linux as a mouse (the desktop portal has no pen).</p>
 <p><b>Palm rejection.</b> While a pen is in range, and for 0.5 s after it leaves, the tablet ignores fingers: a hand resting on the screen while drawing clicks and scrolls nothing. Touches the system marks as a palm are never sent.</p>
 <p><b>Mouse and keyboard on the tablet.</b> A mouse or touchpad on the tablet goes as <b>MOUSE</b> and <b>WHEEL</b>, at the pointer's position on the picture. The host's own cursor shows in the picture, as on a monitor (with its text and resize shapes), and the viewer hides its own pointer over it; during touch gestures the host leaves the cursor out instead. A keyboard goes as <b>KEY</b> kind 3: each key down and up as its USB HID usage (keyboard page, e.g. 0x04 = A, 0xE0–0xE7 the modifiers), whatever the keyboard's layout: the computer applies its own layout, as for its own keyboard. The computer keeps modifiers pressed between a key's down and up. Text from an on-screen keyboard goes as KEY kind 0 (the computer types it as it is).</p>
+<h2 class="doxsection"><a class="anchor" id="input-over-udp"></a>
+Input over UDP</h2>
+<p>Once UDP works (the tablet hears the host's pings), the tablet sends every input message (TOUCH, SCROLL, ZOOM, PEN, KEY, MOUSE, WHEEL, TOUCHES) both over TCP, as always, and as a datagram to the host's UDP port from the socket it registered from: <span class="tt">seq u64 BE</span> + AES-256-GCM(<span class="tt">first u32, count
+u8</span>, then for each message <span class="tt">type u8, length u16, payload</span>), nonce = seq (from 1), key HKDF-SHA256(secret, client nonce ‖ server nonce, <span class="tt">"<a class="el" href="namespacespanly.html">spanly</a> udp c2s"</span>). Input messages are numbered from 0 in the order the tablet makes them, the same order they go on TCP; <span class="tt">first</span> is the number of the datagram's first message. Each datagram carries the newest input and the two before it, so one lost datagram costs nothing. The host plays each number once, in order, from whichever path brings it first, and holds one that comes early until the ones before it arrive; TCP brings everything in the end, so a lost "up" never sticks.</p>
 <h1 class="doxsection"><a class="anchor" id="frame-rate"></a>
 Frame rate</h1>
 <p>The host captures and encodes at the frame rate chosen for that tablet (DISPLAY_OPTIONS), at most its screen's refresh rate (HELLO). <b>Automatic</b> (0) is 60 frames per second, or 30 while the computer runs on battery; a chosen rate holds on battery too. The virtual display refreshes at least as often as the chosen rate. The tablet offers only the rates its screen can show.</p>

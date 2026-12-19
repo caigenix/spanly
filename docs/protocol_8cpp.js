@@ -5,6 +5,8 @@ var protocol_8cpp =
     [ "spanly::EncodeTo", "namespacespanly.html#ad8e0a21f6dc164824e81fc5865dc52a6", null ],
     [ "spanly::EncodeTouches", "namespacespanly.html#a56936e02d3af5e6c4bfdbbca88cd425e", null ],
     [ "spanly::F32At", "namespacespanly.html#a767a7301ef83b23bf9f86f917801ba0d", null ],
+    [ "spanly::H264SliceStarts", "namespacespanly.html#a65b3cc35ac84768fed68b25ac300b38f", null ],
+    [ "spanly::IsInput", "namespacespanly.html#a0a75655cbc2445a96c88f4a0f6d91e93", null ],
     [ "spanly::NalUnits", "namespacespanly.html#a354761f4206381d9f37b0fb33d0a70f4", null ],
     [ "spanly::ParseTouches", "namespacespanly.html#a0be5691a5f554c3928a4f08d3cf8f60d", null ],
     [ "spanly::Plausible", "namespacespanly.html#a036f55e8e38a04eddbdfdbd87f52a0d7", null ],

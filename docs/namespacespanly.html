@@ -136,6 +136,7 @@ Namespaces</h2></td></tr>
 <tr class="memitem:anonymous_5Fnamespace_7Bsettings_2Ecpp_7D" id="r_anonymous_5Fnamespace_7Bsettings_2Ecpp_7D"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02settings_8cpp_03.html">anonymous_namespace{settings.cpp}</a></td></tr>
 <tr class="memitem:anonymous_5Fnamespace_7Btcp_5Fclient_2Ecpp_7D" id="r_anonymous_5Fnamespace_7Btcp_5Fclient_2Ecpp_7D"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02tcp__client_8cpp_03.html">anonymous_namespace{tcp_client.cpp}</a></td></tr>
 <tr class="memitem:anonymous_5Fnamespace_7Btcp_5Flink_2Ecpp_7D" id="r_anonymous_5Fnamespace_7Btcp_5Flink_2Ecpp_7D"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02tcp__link_8cpp_03.html">anonymous_namespace{tcp_link.cpp}</a></td></tr>
+<tr class="memitem:anonymous_5Fnamespace_7Btcp_5Flink_5Finput_2Ecpp_7D" id="r_anonymous_5Fnamespace_7Btcp_5Flink_5Finput_2Ecpp_7D"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02tcp__link__input_8cpp_03.html">anonymous_namespace{tcp_link_input.cpp}</a></td></tr>
 <tr class="memitem:anonymous_5Fnamespace_7Bupdater_2Ecpp_7D" id="r_anonymous_5Fnamespace_7Bupdater_2Ecpp_7D"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02updater_8cpp_03.html">anonymous_namespace{updater.cpp}</a></td></tr>
 <tr class="memitem:anonymous_5Fnamespace_7Busb_2Ecpp_7D" id="r_anonymous_5Fnamespace_7Busb_2Ecpp_7D"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html">anonymous_namespace{usb.cpp}</a></td></tr>
 <tr class="memitem:anonymous_5Fnamespace_7Bviewer_2Ecpp_7D" id="r_anonymous_5Fnamespace_7Bviewer_2Ecpp_7D"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02viewer_8cpp_03.html">anonymous_namespace{viewer.cpp}</a></td></tr>
@@ -292,6 +293,8 @@ Enumerations</h2></td></tr>
 , <a class="el" href="#aef832ed14b9f4ad6be314e49d931577fa9b0bb54e01b3421ce5a5ce37f6cd453b">kWheel</a> = 41
 , <a class="el" href="#aef832ed14b9f4ad6be314e49d931577fa2df4b6b53dc58ddcc1572574c4ddd1ee">kTouches</a> = 42
 , <a class="el" href="#aef832ed14b9f4ad6be314e49d931577fa9ee80565b54fb76b664f62d9391c80a9">kUdpLost</a> = 43
+, <br />
+&#160;&#160;<a class="el" href="#aef832ed14b9f4ad6be314e49d931577fa97b48db0e531873c8b089db5e3edd91b">kFramePart</a> = 44
 <br />
  }</td></tr>
 <tr class="memitem:ad485422a2cebd2b3b47d27e8913465b2" id="r_ad485422a2cebd2b3b47d27e8913465b2"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#ad485422a2cebd2b3b47d27e8913465b2">Codec</a> </td></tr>
@@ -346,6 +349,7 @@ Functions</h2></td></tr>
 <tr class="memitem:ad8e0a21f6dc164824e81fc5865dc52a6" id="r_ad8e0a21f6dc164824e81fc5865dc52a6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad8e0a21f6dc164824e81fc5865dc52a6">EncodeTo</a> (<a class="el" href="classspanly_1_1Buffer.html">Buffer</a> &amp;out, <a class="el" href="#aef832ed14b9f4ad6be314e49d931577f">Msg</a> type, <a class="el" href="#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> head, <a class="el" href="#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> body)</td></tr>
 <tr class="memitem:ae561278b32a6b9c08912eb26a3b10ca9" id="r_ae561278b32a6b9c08912eb26a3b10ca9"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae561278b32a6b9c08912eb26a3b10ca9">CopyJoined</a> (<a class="el" href="#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> head, <a class="el" href="#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> body, size_t off, size_t n, uint8_t *out)</td></tr>
 <tr class="memdesc:ae561278b32a6b9c08912eb26a3b10ca9"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#a02279663a8a445fb2fff9d9793d25864">Bytes</a> [off, off + n) of <span class="tt">head</span> followed by <span class="tt">body</span>, copied to <span class="tt">out</span>.  <br /></td></tr>
+<tr class="memitem:a0a75655cbc2445a96c88f4a0f6d91e93" id="r_a0a75655cbc2445a96c88f4a0f6d91e93"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a0a75655cbc2445a96c88f4a0f6d91e93">IsInput</a> (uint8_t type)</td></tr>
 <tr class="memitem:a036f55e8e38a04eddbdfdbd87f52a0d7" id="r_a036f55e8e38a04eddbdfdbd87f52a0d7"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a036f55e8e38a04eddbdfdbd87f52a0d7">Plausible</a> (uint8_t type, size_t length)</td></tr>
 <tr class="memdesc:a036f55e8e38a04eddbdfdbd87f52a0d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Header sanity for messages the host receives.  <br /></td></tr>
 <tr class="memitem:ab98b58aeda2b460129c287c7f4eec4f6" id="r_ab98b58aeda2b460129c287c7f4eec4f6"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ab98b58aeda2b460129c287c7f4eec4f6">PlausibleToViewer</a> (uint8_t type, size_t length)</td></tr>
@@ -356,6 +360,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a6316ac0f89a5b39576f44da98554c806" id="r_a6316ac0f89a5b39576f44da98554c806"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a6316ac0f89a5b39576f44da98554c806">ToHex</a> (<a class="el" href="#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> b)</td></tr>
 <tr class="memdesc:a6316ac0f89a5b39576f44da98554c806"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lowercase hex, two digits a byte (IDs).  <br /></td></tr>
 <tr class="memitem:a379d078fa748cd3678b08d211300510b" id="r_a379d078fa748cd3678b08d211300510b"><td class="memItemLeft"><a class="el" href="structspanly_1_1SplitAccessUnit.html">SplitAccessUnit</a>&#160;</td><td class="memItemRight"><a class="el" href="#a379d078fa748cd3678b08d211300510b">SplitParameterSets</a> (<a class="el" href="#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> annex_b, bool hevc)</td></tr>
+<tr class="memitem:a65b3cc35ac84768fed68b25ac300b38f" id="r_a65b3cc35ac84768fed68b25ac300b38f"><td class="memItemLeft">std::vector&lt; uint32_t &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a65b3cc35ac84768fed68b25ac300b38f">H264SliceStarts</a> (<a class="el" href="#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> annex_b)</td></tr>
 <tr class="memitem:a354761f4206381d9f37b0fb33d0a70f4" id="r_a354761f4206381d9f37b0fb33d0a70f4"><td class="memItemLeft">std::vector&lt; <a class="el" href="#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a354761f4206381d9f37b0fb33d0a70f4">NalUnits</a> (<a class="el" href="#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> s)</td></tr>
 <tr class="memdesc:a354761f4206381d9f37b0fb33d0a70f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Splits an Annex-B stream into NAL units (without start codes).  <br /></td></tr>
 <tr class="memitem:a2176e41b68d7f79235f5f072069d588a" id="r_a2176e41b68d7f79235f5f072069d588a"><td class="memItemLeft">std::optional&lt; <a class="el" href="structspanly_1_1HostAddress.html">HostAddress</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a2176e41b68d7f79235f5f072069d588a">ParseAddress</a> (std::string_view text, uint16_t default_port)</td></tr>
@@ -594,6 +599,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="aef832ed14b9f4ad6be314e49d931577fa9b0bb54e01b3421ce5a5ce37f6cd453b" name="aef832ed14b9f4ad6be314e49d931577fa9b0bb54e01b3421ce5a5ce37f6cd453b"></a>kWheel&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="aef832ed14b9f4ad6be314e49d931577fa2df4b6b53dc58ddcc1572574c4ddd1ee" name="aef832ed14b9f4ad6be314e49d931577fa2df4b6b53dc58ddcc1572574c4ddd1ee"></a>kTouches&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="aef832ed14b9f4ad6be314e49d931577fa9ee80565b54fb76b664f62d9391c80a9" name="aef832ed14b9f4ad6be314e49d931577fa9ee80565b54fb76b664f62d9391c80a9"></a>kUdpLost&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="aef832ed14b9f4ad6be314e49d931577fa97b48db0e531873c8b089db5e3edd91b" name="aef832ed14b9f4ad6be314e49d931577fa97b48db0e531873c8b089db5e3edd91b"></a>kFramePart&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
 <p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00025">25</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
@@ -1047,7 +1053,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00284">284</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00301">301</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -1100,6 +1106,46 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00035">35</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a65b3cc35ac84768fed68b25ac300b38f" name="a65b3cc35ac84768fed68b25ac300b38f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a65b3cc35ac84768fed68b25ac300b38f">&#9670;&#160;</a></span>H264SliceStarts()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; uint32_t &gt; spanly::H264SliceStarts </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a></td>          <td class="paramname"><span class="paramname"><em>annex_b</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>H.264: the first macroblock (first_mb_in_slice) of each picture slice in an Annex-B stream. Where an encoder hands a picture over slice by slice, it shows which part of the picture they are. </p>
+
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00374">374</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a0a75655cbc2445a96c88f4a0f6d91e93" name="a0a75655cbc2445a96c88f4a0f6d91e93"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0a75655cbc2445a96c88f4a0f6d91e93">&#9670;&#160;</a></span>IsInput()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool spanly::IsInput </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>type</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The tablet's input (touch, pen, mouse, keys): over Wi-Fi it also comes in UDP datagrams, and the host takes each from whichever path brings it first. </p>
+
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00082">82</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -1166,7 +1212,7 @@ template&lt;class... Args&gt; </div>
 
 <p>Splits an Annex-B stream into NAL units (without start codes). </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00357">357</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00396">396</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -1231,7 +1277,7 @@ template&lt;class... Args&gt; </div>
 
 <p><span class="tt">p</span> is 1 + 10 * count bytes (<a class="el" href="#a036f55e8e38a04eddbdfdbd87f52a0d7" title="Header sanity for messages the host receives.">Plausible()</a> checked it). </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00274">274</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00291">291</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -1256,7 +1302,7 @@ template&lt;class... Args&gt; </div>
 
 <p>Header sanity for messages the host receives. </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00082">82</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00098">98</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -1281,7 +1327,7 @@ template&lt;class... Args&gt; </div>
 
 <p>Header sanity for messages a viewer receives (a computer viewing another). </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00134">134</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00150">150</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -1475,7 +1521,7 @@ template&lt;class... Args&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00336">336</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00353">353</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -1496,7 +1542,7 @@ template&lt;class... Args&gt; </div>
 
 <p>Lowercase hex, two digits a byte (IDs). </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00325">325</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00342">342</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -1819,7 +1865,7 @@ template&lt;class... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00093">93</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00097">97</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -1843,7 +1889,7 @@ template&lt;class... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00117">117</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00124">124</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -1867,7 +1913,7 @@ template&lt;class... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00092">92</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00096">96</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -1917,7 +1963,7 @@ template&lt;class... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00094">94</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00098">98</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -1941,7 +1987,7 @@ template&lt;class... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00118">118</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00125">125</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -1967,7 +2013,7 @@ template&lt;class... Args&gt; </div>
 
 <p>Sizes of the messages whose layout is fixed, as both sides write them. </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00116">116</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00123">123</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -2017,7 +2063,7 @@ template&lt;class... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00037">37</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00040">40</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
 
 </div>
 </div>
@@ -2041,7 +2087,7 @@ template&lt;class... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00038">38</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00041">41</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
 
 </div>
 </div>
@@ -2065,7 +2111,7 @@ template&lt;class... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00035">35</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00038">38</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
 
 </div>
 </div>

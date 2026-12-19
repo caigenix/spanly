@@ -14,6 +14,7 @@ var namespacespanly_1_1crypto =
     [ "Seal", "namespacespanly_1_1crypto.html#a140e00c70ea2c66b10dc1cbb27bccb89", null ],
     [ "ServerKeys", "namespacespanly_1_1crypto.html#a192c87f06630393a1c7ded59955b43f8", null ],
     [ "Sha256", "namespacespanly_1_1crypto.html#a2a6bebd29a8211b632fac35bdcf87a68", null ],
+    [ "UdpInputKey", "namespacespanly_1_1crypto.html#a2d1e12977574147dddeccda3210fb06d", null ],
     [ "UdpKey", "namespacespanly_1_1crypto.html#afa44af5896183c71fa566ca869f50378", null ],
     [ "VerifySignature", "namespacespanly_1_1crypto.html#a9df5a37ebb9127d5dc33a606684d0bfa", null ],
     [ "kIdSize", "namespacespanly_1_1crypto.html#a32ff7a784fa69766535af4b7cbcfbddd", null ],

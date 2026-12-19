@@ -336,120 +336,137 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('viewer__sessio
 <div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>        window_-&gt;ShowFrame(<a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>(p.begin() + 5, p.end()), <a class="code hl_function" href="namespacespanly.html#a93f64031aeb32ee6404c48c87f395a3b">U32At</a>(p, 1));</div>
 <div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>      <span class="keywordflow">break</span>;</div>
 <div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>    }</div>
-<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa251532da726e0997913f0414e64a91e9">Msg::kStreamStop</a>: {</div>
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa97b48db0e531873c8b089db5e3edd91b">Msg::kFramePart</a>: {  <span class="comment">// TCP: the parts come in order</span></div>
 <div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>      std::scoped_lock l(video_m_);</div>
-<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>      <span class="keywordflow">if</span> (window_) window_-&gt;Clear();</div>
-<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>      <span class="keywordflow">break</span>;</div>
-<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>    }</div>
-<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa5c3e0713c17a825a88ee668ce737fa45">Msg::kAudio</a>: {</div>
-<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>      std::scoped_lock l(video_m_);</div>
-<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>      <a class="code hl_typedef" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> pcm = sound_decoder_.Decode(p);</div>
-<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>      <span class="keywordflow">if</span> (sound_ &amp;&amp; !pcm.empty()) sound_-&gt;Play(<a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>(pcm.begin(), pcm.end()));</div>
-<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>      <span class="keywordflow">break</span>;</div>
-<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>    }</div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa7e70b53253f3cd4d709462edcc665d56">Msg::kHelloRequest</a>:</div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>      <a class="code hl_function" href="namespacespanly_1_1platform.html#ab9b9d66baf91a0cef1e9cbb939dc04a3">platform::RunOnMain</a>([weak] {</div>
-<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>        <span class="keywordflow">if</span> (<span class="keyword">auto</span> s = weak.lock()) s-&gt;SendHello();</div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>      });</div>
+<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>      uint32_t <span class="keywordtype">id</span> = <a class="code hl_function" href="namespacespanly.html#a93f64031aeb32ee6404c48c87f395a3b">U32At</a>(p, 1);</div>
+<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>      <span class="keywordflow">if</span> (p[5] == 0) {</div>
+<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>        part_frame_ = id;</div>
+<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>        next_part_ = 0;</div>
+<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>        parts_.clear();</div>
+<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>      }</div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>      <span class="keywordflow">if</span> (<span class="keywordtype">id</span> != part_frame_ || std::cmp_not_equal(p[5], next_part_)) <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>      parts_.insert(parts_.end(), p.begin() + 6, p.end());</div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>      ++next_part_;</div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>      <span class="keywordflow">if</span> ((p[0] &amp; 2U) == 0) <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>      next_part_ = -1;</div>
+<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>      <span class="keywordflow">if</span> (window_) window_-&gt;ShowFrame(parts_, <span class="keywordtype">id</span>);</div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>      parts_.clear();</div>
 <div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>      <span class="keywordflow">break</span>;</div>
-<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fac8c10f0040fd96ba9db834b1e7e4abc0">Msg::kShareStart</a>:  <span class="comment">// a computer&#39;s screen can&#39;t be shown back</span></div>
-<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>      from-&gt;Send(<a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa9f4c5ab10e7a938b617fb490b40015f1">Msg::kShareStatus</a>, <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>{2, 0});</div>
-<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>      <span class="keywordflow">break</span>;</div>
-<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa9fe80010bfc80c2898c7fd8beb65e34a">Msg::kMode</a>: {</div>
-<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>      std::scoped_lock l(m_);</div>
-<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>      choices_.mode = p[0];</div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>      choices_.modes = p[1];</div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>      <span class="keywordflow">break</span>;</div>
-<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>    }</div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa1a1d479aa20f474f6dabaf9c59040a23">Msg::kDisplayOptions</a>: {</div>
-<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>      std::scoped_lock l(m_);</div>
-<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>      choices_.resolution = p[0];</div>
-<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>      choices_.text_size = <span class="keyword">static_cast&lt;</span>uint16_t<span class="keyword">&gt;</span>((p[1] &lt;&lt; 8U) | p[2]);</div>
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>      choices_.frame_rate = p[3];</div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>      choices_.can_choose = p[4];</div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>      choices_.known = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>    }</div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa251532da726e0997913f0414e64a91e9">Msg::kStreamStop</a>: {</div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>      std::scoped_lock l(video_m_);</div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>      <span class="keywordflow">if</span> (window_) window_-&gt;Clear();</div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>      <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>    }</div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa5c3e0713c17a825a88ee668ce737fa45">Msg::kAudio</a>: {</div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>      std::scoped_lock l(video_m_);</div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>      <a class="code hl_typedef" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> pcm = sound_decoder_.Decode(p);</div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>      <span class="keywordflow">if</span> (sound_ &amp;&amp; !pcm.empty()) sound_-&gt;Play(<a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>(pcm.begin(), pcm.end()));</div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>      <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>    }</div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa7e70b53253f3cd4d709462edcc665d56">Msg::kHelloRequest</a>:</div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>      <a class="code hl_function" href="namespacespanly_1_1platform.html#ab9b9d66baf91a0cef1e9cbb939dc04a3">platform::RunOnMain</a>([weak] {</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>        <span class="keywordflow">if</span> (<span class="keyword">auto</span> s = weak.lock()) s-&gt;SendHello();</div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>      });</div>
 <div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>      <span class="keywordflow">break</span>;</div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>    }</div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fac7c5a181d7cc5f5733d84dd9bd778967">Msg::kIdentity</a>: {</div>
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>      std::string name(p.begin() + 16, p.end());</div>
-<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>      <a class="code hl_function" href="namespacespanly_1_1platform.html#ab9b9d66baf91a0cef1e9cbb939dc04a3">platform::RunOnMain</a>([weak, name] {</div>
-<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>        <span class="keyword">auto</span> s = weak.lock();</div>
-<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>        <span class="keywordflow">if</span> (!s || name.empty()) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>        s-&gt;host_name_ = name;</div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>        s-&gt;UpdateTitle();</div>
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>      });</div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>      <span class="keywordflow">break</span>;</div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>    }</div>
-<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa1abc9be3aab35a46bd707e6acaa3e014">Msg::kDenied</a>:</div>
-<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>      from-&gt;Close(<span class="stringliteral">&quot;the other computer didn&#39;t allow it&quot;</span>);</div>
-<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>      <span class="keywordflow">break</span>;</div>
-<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>    <span class="keywordflow">default</span>:  <span class="comment">// NOP, DISPLAY, microphone, UDP, PAIR: nothing for a computer</span></div>
-<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>      <span class="keywordflow">break</span>;</div>
-<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>  }</div>
-<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>}</div>
-<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span> </div>
-<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span><a class="code hl_struct" href="structspanly_1_1platform_1_1ViewerWindow_1_1Input.html">platform::ViewerWindow::Input</a> ViewerSession::WindowInput() {</div>
-<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>  std::weak_ptr&lt;ViewerSession&gt; weak = weak_from_this();</div>
-<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>  platform::ViewerWindow::Input in;</div>
-<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>  in.mouse = [weak](uint8_t action, uint8_t button, <span class="keywordtype">float</span> x, <span class="keywordtype">float</span> y) {</div>
-<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>    <span class="keyword">auto</span> s = weak.lock();</div>
-<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>    <span class="keywordflow">if</span> (!s) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>    <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> p{action, button};</div>
-<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>    <a class="code hl_function" href="namespacespanly_1_1anonymous__namespace_02viewer__session_8cpp_03.html#acfdbf3921e817a42dd067b7ce540cfd4">PutF32</a>(p, x);</div>
-<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>    <a class="code hl_function" href="namespacespanly_1_1anonymous__namespace_02viewer__session_8cpp_03.html#acfdbf3921e817a42dd067b7ce540cfd4">PutF32</a>(p, y);</div>
-<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>    s-&gt;Send(<a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa8529e20f0a7bbe546d11cfe57f37fa0a">Msg::kMouse</a>, p);</div>
-<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>  };</div>
-<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>  in.wheel = [weak](<span class="keywordtype">float</span> x, <span class="keywordtype">float</span> y, <span class="keywordtype">float</span> dx, <span class="keywordtype">float</span> dy) {</div>
-<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>    <span class="keyword">auto</span> s = weak.lock();</div>
-<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>    <span class="keywordflow">if</span> (!s) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>    <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> p;</div>
-<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>    <span class="keywordflow">for</span> (<span class="keywordtype">float</span> f : {x, y, dx, dy}) <a class="code hl_function" href="namespacespanly_1_1anonymous__namespace_02viewer__session_8cpp_03.html#acfdbf3921e817a42dd067b7ce540cfd4">PutF32</a>(p, f);</div>
-<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>    s-&gt;Send(<a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa9b0bb54e01b3421ce5a5ce37f6cd453b">Msg::kWheel</a>, p);</div>
-<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>  };</div>
-<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>  in.key = [weak](<span class="keywordtype">bool</span> pressed, uint16_t usage) {</div>
-<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> s = weak.lock()) {</div>
-<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>      s-&gt;Send(<a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa37a094ab3d6e2812fd18d57125d25c41">Msg::kKey</a>, <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>{3, <span class="keyword">static_cast&lt;</span>uint8_t<span class="keyword">&gt;</span>(pressed ? 1 : 0),</div>
-<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>                               <span class="keyword">static_cast&lt;</span>uint8_t<span class="keyword">&gt;</span>(usage &gt;&gt; 8U),</div>
-<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>                               <span class="keyword">static_cast&lt;</span>uint8_t<span class="keyword">&gt;</span>(usage &amp; 0xFFU)});</div>
-<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>    }</div>
-<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>  };</div>
-<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>  in.shown = [weak](uint32_t id) {</div>
-<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>    <span class="keyword">auto</span> s = weak.lock();</div>
-<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>    <span class="keywordflow">if</span> (!s) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>    <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> p;</div>
-<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>    <a class="code hl_function" href="namespacespanly.html#a8217b1c40c45486aa7ee70f7f854461d">PutU32</a>(p, <span class="keywordtype">id</span>);</div>
-<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>    s-&gt;Send(<a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa2c9a7806160dae81e09e563eb36781b2">Msg::kAck</a>, p);</div>
-<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>  };</div>
-<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>  in.screen_changed = [weak] {</div>
-<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>    <span class="keyword">auto</span> s = weak.lock();</div>
-<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>    <span class="keywordflow">if</span> (!s || !s-&gt;window_) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>    platform::ScreenInfo now = s-&gt;window_-&gt;Screen();</div>
-<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>    <span class="keywordflow">if</span> (now.width != s-&gt;hello_screen_.width ||</div>
-<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>        now.height != s-&gt;hello_screen_.height ||</div>
-<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>        now.dpi != s-&gt;hello_screen_.dpi) {</div>
-<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>      s-&gt;SendHello();</div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fac8c10f0040fd96ba9db834b1e7e4abc0">Msg::kShareStart</a>:  <span class="comment">// a computer&#39;s screen can&#39;t be shown back</span></div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>      from-&gt;Send(<a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa9f4c5ab10e7a938b617fb490b40015f1">Msg::kShareStatus</a>, <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>{2, 0});</div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>      <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa9fe80010bfc80c2898c7fd8beb65e34a">Msg::kMode</a>: {</div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>      std::scoped_lock l(m_);</div>
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>      choices_.mode = p[0];</div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>      choices_.modes = p[1];</div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>      <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    }</div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa1a1d479aa20f474f6dabaf9c59040a23">Msg::kDisplayOptions</a>: {</div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>      std::scoped_lock l(m_);</div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>      choices_.resolution = p[0];</div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>      choices_.text_size = <span class="keyword">static_cast&lt;</span>uint16_t<span class="keyword">&gt;</span>((p[1] &lt;&lt; 8U) | p[2]);</div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>      choices_.frame_rate = p[3];</div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>      choices_.can_choose = p[4];</div>
+<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>      choices_.known = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>      <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>    }</div>
+<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fac7c5a181d7cc5f5733d84dd9bd778967">Msg::kIdentity</a>: {</div>
+<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>      std::string name(p.begin() + 16, p.end());</div>
+<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>      <a class="code hl_function" href="namespacespanly_1_1platform.html#ab9b9d66baf91a0cef1e9cbb939dc04a3">platform::RunOnMain</a>([weak, name] {</div>
+<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>        <span class="keyword">auto</span> s = weak.lock();</div>
+<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>        <span class="keywordflow">if</span> (!s || name.empty()) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>        s-&gt;host_name_ = name;</div>
+<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>        s-&gt;UpdateTitle();</div>
+<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>      });</div>
+<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>      <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>    }</div>
+<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa1abc9be3aab35a46bd707e6acaa3e014">Msg::kDenied</a>:</div>
+<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>      from-&gt;Close(<span class="stringliteral">&quot;the other computer didn&#39;t allow it&quot;</span>);</div>
+<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>      <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>    <span class="keywordflow">default</span>:  <span class="comment">// NOP, DISPLAY, microphone, UDP, PAIR: nothing for a computer</span></div>
+<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>      <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>  }</div>
+<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>}</div>
+<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span> </div>
+<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span><a class="code hl_struct" href="structspanly_1_1platform_1_1ViewerWindow_1_1Input.html">platform::ViewerWindow::Input</a> ViewerSession::WindowInput() {</div>
+<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>  std::weak_ptr&lt;ViewerSession&gt; weak = weak_from_this();</div>
+<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>  platform::ViewerWindow::Input in;</div>
+<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>  in.mouse = [weak](uint8_t action, uint8_t button, <span class="keywordtype">float</span> x, <span class="keywordtype">float</span> y) {</div>
+<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>    <span class="keyword">auto</span> s = weak.lock();</div>
+<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>    <span class="keywordflow">if</span> (!s) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>    <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> p{action, button};</div>
+<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>    <a class="code hl_function" href="namespacespanly_1_1anonymous__namespace_02viewer__session_8cpp_03.html#acfdbf3921e817a42dd067b7ce540cfd4">PutF32</a>(p, x);</div>
+<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>    <a class="code hl_function" href="namespacespanly_1_1anonymous__namespace_02viewer__session_8cpp_03.html#acfdbf3921e817a42dd067b7ce540cfd4">PutF32</a>(p, y);</div>
+<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>    s-&gt;Send(<a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa8529e20f0a7bbe546d11cfe57f37fa0a">Msg::kMouse</a>, p);</div>
+<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>  };</div>
+<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>  in.wheel = [weak](<span class="keywordtype">float</span> x, <span class="keywordtype">float</span> y, <span class="keywordtype">float</span> dx, <span class="keywordtype">float</span> dy) {</div>
+<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>    <span class="keyword">auto</span> s = weak.lock();</div>
+<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>    <span class="keywordflow">if</span> (!s) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>    <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> p;</div>
+<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>    <span class="keywordflow">for</span> (<span class="keywordtype">float</span> f : {x, y, dx, dy}) <a class="code hl_function" href="namespacespanly_1_1anonymous__namespace_02viewer__session_8cpp_03.html#acfdbf3921e817a42dd067b7ce540cfd4">PutF32</a>(p, f);</div>
+<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>    s-&gt;Send(<a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa9b0bb54e01b3421ce5a5ce37f6cd453b">Msg::kWheel</a>, p);</div>
+<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>  };</div>
+<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>  in.key = [weak](<span class="keywordtype">bool</span> pressed, uint16_t usage) {</div>
+<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> s = weak.lock()) {</div>
+<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>      s-&gt;Send(<a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa37a094ab3d6e2812fd18d57125d25c41">Msg::kKey</a>, <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>{3, <span class="keyword">static_cast&lt;</span>uint8_t<span class="keyword">&gt;</span>(pressed ? 1 : 0),</div>
+<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>                               <span class="keyword">static_cast&lt;</span>uint8_t<span class="keyword">&gt;</span>(usage &gt;&gt; 8U),</div>
+<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>                               <span class="keyword">static_cast&lt;</span>uint8_t<span class="keyword">&gt;</span>(usage &amp; 0xFFU)});</div>
 <div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>    }</div>
 <div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>  };</div>
-<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>  in.toggle_full_screen = [weak] {</div>
+<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>  in.shown = [weak](uint32_t id) {</div>
 <div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>    <span class="keyword">auto</span> s = weak.lock();</div>
-<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>    <span class="keywordflow">if</span> (!s || !s-&gt;window_) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>    <span class="keywordtype">bool</span> on = !s-&gt;window_-&gt;FullScreen();</div>
-<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>    s-&gt;window_-&gt;SetFullScreen(on);</div>
-<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>    <span class="keywordflow">if</span> (s-&gt;events_.full_screen) s-&gt;events_.full_screen(on);</div>
+<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>    <span class="keywordflow">if</span> (!s) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>    <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> p;</div>
+<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>    <a class="code hl_function" href="namespacespanly.html#a8217b1c40c45486aa7ee70f7f854461d">PutU32</a>(p, <span class="keywordtype">id</span>);</div>
+<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>    s-&gt;Send(<a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa2c9a7806160dae81e09e563eb36781b2">Msg::kAck</a>, p);</div>
 <div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>  };</div>
-<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>  in.closed = [weak] {</div>
-<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>    <span class="comment">// After the window&#39;s own close has run: end the session then.</span></div>
-<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>    <a class="code hl_function" href="namespacespanly_1_1platform.html#ab9b9d66baf91a0cef1e9cbb939dc04a3">platform::RunOnMain</a>([weak] {</div>
-<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>      <span class="keyword">auto</span> s = weak.lock();</div>
-<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>      <span class="keywordflow">if</span> (!s || s-&gt;stopped_) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>      s-&gt;Stop();</div>
-<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>      <span class="keywordflow">if</span> (s-&gt;events_.closed) s-&gt;events_.closed();</div>
-<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>    });</div>
-<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>  };</div>
-<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>  <span class="keywordflow">return</span> in;</div>
-<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>}</div>
-<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span> </div>
-<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>}  <span class="comment">// namespace spanly</span></div>
+<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>  in.screen_changed = [weak] {</div>
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>    <span class="keyword">auto</span> s = weak.lock();</div>
+<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>    <span class="keywordflow">if</span> (!s || !s-&gt;window_) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>    platform::ScreenInfo now = s-&gt;window_-&gt;Screen();</div>
+<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>    <span class="keywordflow">if</span> (now.width != s-&gt;hello_screen_.width ||</div>
+<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>        now.height != s-&gt;hello_screen_.height ||</div>
+<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>        now.dpi != s-&gt;hello_screen_.dpi) {</div>
+<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>      s-&gt;SendHello();</div>
+<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>    }</div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>  };</div>
+<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>  in.toggle_full_screen = [weak] {</div>
+<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>    <span class="keyword">auto</span> s = weak.lock();</div>
+<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>    <span class="keywordflow">if</span> (!s || !s-&gt;window_) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>    <span class="keywordtype">bool</span> on = !s-&gt;window_-&gt;FullScreen();</div>
+<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>    s-&gt;window_-&gt;SetFullScreen(on);</div>
+<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>    <span class="keywordflow">if</span> (s-&gt;events_.full_screen) s-&gt;events_.full_screen(on);</div>
+<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>  };</div>
+<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>  in.closed = [weak] {</div>
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>    <span class="comment">// After the window&#39;s own close has run: end the session then.</span></div>
+<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>    <a class="code hl_function" href="namespacespanly_1_1platform.html#ab9b9d66baf91a0cef1e9cbb939dc04a3">platform::RunOnMain</a>([weak] {</div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>      <span class="keyword">auto</span> s = weak.lock();</div>
+<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>      <span class="keywordflow">if</span> (!s || s-&gt;stopped_) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>      s-&gt;Stop();</div>
+<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>      <span class="keywordflow">if</span> (s-&gt;events_.closed) s-&gt;events_.closed();</div>
+<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>    });</div>
+<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>  };</div>
+<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>  <span class="keywordflow">return</span> in;</div>
+<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>}</div>
+<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span> </div>
+<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>}  <span class="comment">// namespace spanly</span></div>
 <div class="ttc" id="aclassspanly_1_1ViewerSession_html_a1381eae2365bd06c410607342ebdfcaa"><div class="ttname"><a href="classspanly_1_1ViewerSession.html#a1381eae2365bd06c410607342ebdfcaa">spanly::ViewerSession::~ViewerSession</a></div><div class="ttdeci">~ViewerSession()</div><div class="ttdef"><b>Definition</b> <a href="#l00043">viewer_session.cpp:43</a></div></div>
 <div class="ttc" id="aclassspanly_1_1ViewerSession_html_a161daea40c569fce275d1620ffdebb42"><div class="ttname"><a href="classspanly_1_1ViewerSession.html#a161daea40c569fce275d1620ffdebb42">spanly::ViewerSession::SetResolution</a></div><div class="ttdeci">void SetResolution(uint8_t resolution)</div><div class="ttdef"><b>Definition</b> <a href="#l00133">viewer_session.cpp:133</a></div></div>
 <div class="ttc" id="aclassspanly_1_1ViewerSession_html_a619a7e1b4269fa770271218b70e40dd6"><div class="ttname"><a href="classspanly_1_1ViewerSession.html#a619a7e1b4269fa770271218b70e40dd6">spanly::ViewerSession::Attach</a></div><div class="ttdeci">void Attach(const std::shared_ptr&lt; ViewerLink &gt; &amp;link)</div><div class="ttdoc">Use link (its handshake done) from now on: say HELLO and stream.</div><div class="ttdef"><b>Definition</b> <a href="#l00065">viewer_session.cpp:65</a></div></div>
@@ -488,6 +505,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('viewer__sessio
 <div class="ttc" id="anamespacespanly_html_aef832ed14b9f4ad6be314e49d931577fa7e70b53253f3cd4d709462edcc665d56"><div class="ttname"><a href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa7e70b53253f3cd4d709462edcc665d56">spanly::Msg::kHelloRequest</a></div><div class="ttdeci">@ kHelloRequest</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00032">protocol.hpp:32</a></div></div>
 <div class="ttc" id="anamespacespanly_html_aef832ed14b9f4ad6be314e49d931577fa8529e20f0a7bbe546d11cfe57f37fa0a"><div class="ttname"><a href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa8529e20f0a7bbe546d11cfe57f37fa0a">spanly::Msg::kMouse</a></div><div class="ttdeci">@ kMouse</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00082">protocol.hpp:82</a></div></div>
 <div class="ttc" id="anamespacespanly_html_aef832ed14b9f4ad6be314e49d931577fa92188038626a85b61e744101ff1c40bf"><div class="ttname"><a href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa92188038626a85b61e744101ff1c40bf">spanly::Msg::kSetDisplayOptions</a></div><div class="ttdeci">@ kSetDisplayOptions</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00079">protocol.hpp:79</a></div></div>
+<div class="ttc" id="anamespacespanly_html_aef832ed14b9f4ad6be314e49d931577fa97b48db0e531873c8b089db5e3edd91b"><div class="ttname"><a href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa97b48db0e531873c8b089db5e3edd91b">spanly::Msg::kFramePart</a></div><div class="ttdeci">@ kFramePart</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00093">protocol.hpp:93</a></div></div>
 <div class="ttc" id="anamespacespanly_html_aef832ed14b9f4ad6be314e49d931577fa9b0bb54e01b3421ce5a5ce37f6cd453b"><div class="ttname"><a href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa9b0bb54e01b3421ce5a5ce37f6cd453b">spanly::Msg::kWheel</a></div><div class="ttdeci">@ kWheel</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00083">protocol.hpp:83</a></div></div>
 <div class="ttc" id="anamespacespanly_html_aef832ed14b9f4ad6be314e49d931577fa9f4c5ab10e7a938b617fb490b40015f1"><div class="ttname"><a href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa9f4c5ab10e7a938b617fb490b40015f1">spanly::Msg::kShareStatus</a></div><div class="ttdeci">@ kShareStatus</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00068">protocol.hpp:68</a></div></div>
 <div class="ttc" id="anamespacespanly_html_aef832ed14b9f4ad6be314e49d931577fa9fe80010bfc80c2898c7fd8beb65e34a"><div class="ttname"><a href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa9fe80010bfc80c2898c7fd8beb65e34a">spanly::Msg::kMode</a></div><div class="ttdeci">@ kMode</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00051">protocol.hpp:51</a></div></div>
@@ -498,7 +516,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('viewer__sessio
 <div class="ttc" id="astructspanly_1_1HostChoices_html"><div class="ttname"><a href="structspanly_1_1HostChoices.html">spanly::HostChoices</a></div><div class="ttdoc">What the host said it offers (MODE and DISPLAY_OPTIONS).</div><div class="ttdef"><b>Definition</b> <a href="viewer__session_8hpp_source.html#l00029">viewer_session.hpp:29</a></div></div>
 <div class="ttc" id="astructspanly_1_1HostChoices_html_aaeb07a12c342ca35b2a26ebe86822042"><div class="ttname"><a href="structspanly_1_1HostChoices.html#aaeb07a12c342ca35b2a26ebe86822042">spanly::HostChoices::frame_rate</a></div><div class="ttdeci">uint8_t frame_rate</div><div class="ttdef"><b>Definition</b> <a href="viewer__session_8hpp_source.html#l00034">viewer_session.hpp:34</a></div></div>
 <div class="ttc" id="astructspanly_1_1HostChoices_html_af2665ae0f62cf778eed1ef0174a59ad5"><div class="ttname"><a href="structspanly_1_1HostChoices.html#af2665ae0f62cf778eed1ef0174a59ad5">spanly::HostChoices::text_size</a></div><div class="ttdeci">uint16_t text_size</div><div class="ttdef"><b>Definition</b> <a href="viewer__session_8hpp_source.html#l00033">viewer_session.hpp:33</a></div></div>
-<div class="ttc" id="astructspanly_1_1Message_html"><div class="ttname"><a href="structspanly_1_1Message.html">spanly::Message</a></div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00120">protocol.hpp:120</a></div></div>
+<div class="ttc" id="astructspanly_1_1Message_html"><div class="ttname"><a href="structspanly_1_1Message.html">spanly::Message</a></div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00127">protocol.hpp:127</a></div></div>
 <div class="ttc" id="astructspanly_1_1ViewerSession_1_1Events_html"><div class="ttname"><a href="structspanly_1_1ViewerSession_1_1Events.html">spanly::ViewerSession::Events</a></div><div class="ttdef"><b>Definition</b> <a href="viewer__session_8hpp_source.html#l00041">viewer_session.hpp:41</a></div></div>
 <div class="ttc" id="astructspanly_1_1platform_1_1ScreenInfo_html_a036527c658693767866ffb0c5d278caf"><div class="ttname"><a href="structspanly_1_1platform_1_1ScreenInfo.html#a036527c658693767866ffb0c5d278caf">spanly::platform::ScreenInfo::width</a></div><div class="ttdeci">int width</div><div class="ttdef"><b>Definition</b> <a href="platform_2viewer_8hpp_source.html#l00024">viewer.hpp:24</a></div></div>
 <div class="ttc" id="astructspanly_1_1platform_1_1ViewerWindow_1_1Input_html"><div class="ttname"><a href="structspanly_1_1platform_1_1ViewerWindow_1_1Input.html">spanly::platform::ViewerWindow::Input</a></div><div class="ttdoc">What the window hears from the user. Main thread, except shown.</div><div class="ttdef"><b>Definition</b> <a href="platform_2viewer_8hpp_source.html#l00032">viewer.hpp:32</a></div></div>

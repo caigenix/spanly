@@ -22,8 +22,9 @@ var searchData=
   ['isdigit_19',['IsDigit',['../namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html#a58081aa551f53b8cea3dea2a9a3ad9af',1,'spanly::update::anonymous_namespace{update.cpp}']]],
   ['isid_20',['IsId',['../namespacespanly_1_1anonymous__namespace_02paired_8cpp_03.html#a6974e983bee86118f6ce2b087782f1c0',1,'spanly::anonymous_namespace{paired.cpp}::IsId()'],['../namespacespanly_1_1anonymous__namespace_02viewer__hosts_8cpp_03.html#a2e0a437a29bcedaa19ab307a4f15ffdc',1,'spanly::anonymous_namespace{viewer_hosts.cpp}::IsId()']]],
   ['isidentifierchar_21',['IsIdentifierChar',['../namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html#a6f38a115e69f18856376c12fd7560d02',1,'spanly::update::anonymous_namespace{update.cpp}']]],
-  ['ismodifier_22',['IsModifier',['../namespacespanly_1_1hid.html#a8a8a4d67610d4b193bb03634629c22bf',1,'spanly::hid']]],
-  ['isstream_23',['IsStream',['../properties_8cpp.html#aea0166488751ed8ced6d24d4ed1cc1dc',1,'properties.cpp']]],
-  ['isvirtualname_24',['IsVirtualName',['../namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#ac323438bfc0abed52d3ce44c59a7d92d',1,'spanly::platform::anonymous_namespace{display.cpp}']]],
-  ['item_25',['Item',['../structspanly_1_1platform_1_1MenuItem.html#a4e9cdff63849ee93d363c873fac696f0',1,'spanly::platform::MenuItem::Item()'],['../classspanly_1_1platform_1_1anonymous__namespace_02viewer__dialog_8cpp_03_1_1Template.html#a895ec87135ce39d6009ca37d4cf6096a',1,'spanly::platform::anonymous_namespace{viewer_dialog.cpp}::Template::Item()'],['../structspanly_1_1MenuItem.html#a4e9cdff63849ee93d363c873fac696f0',1,'spanly::MenuItem::Item()']]]
+  ['isinput_22',['IsInput',['../namespacespanly.html#a0a75655cbc2445a96c88f4a0f6d91e93',1,'spanly']]],
+  ['ismodifier_23',['IsModifier',['../namespacespanly_1_1hid.html#a8a8a4d67610d4b193bb03634629c22bf',1,'spanly::hid']]],
+  ['isstream_24',['IsStream',['../properties_8cpp.html#aea0166488751ed8ced6d24d4ed1cc1dc',1,'properties.cpp']]],
+  ['isvirtualname_25',['IsVirtualName',['../namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#ac323438bfc0abed52d3ce44c59a7d92d',1,'spanly::platform::anonymous_namespace{display.cpp}']]],
+  ['item_26',['Item',['../structspanly_1_1platform_1_1MenuItem.html#a4e9cdff63849ee93d363c873fac696f0',1,'spanly::platform::MenuItem::Item()'],['../classspanly_1_1platform_1_1anonymous__namespace_02viewer__dialog_8cpp_03_1_1Template.html#a895ec87135ce39d6009ca37d4cf6096a',1,'spanly::platform::anonymous_namespace{viewer_dialog.cpp}::Template::Item()'],['../structspanly_1_1MenuItem.html#a4e9cdff63849ee93d363c873fac696f0',1,'spanly::MenuItem::Item()']]]
 ];

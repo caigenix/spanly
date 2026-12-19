@@ -208,6 +208,8 @@ Enumerations</h2></td></tr>
 , <a class="el" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa9b0bb54e01b3421ce5a5ce37f6cd453b">spanly::kWheel</a> = 41
 , <a class="el" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa2df4b6b53dc58ddcc1572574c4ddd1ee">spanly::kTouches</a> = 42
 , <a class="el" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa9ee80565b54fb76b664f62d9391c80a9">spanly::kUdpLost</a> = 43
+, <br />
+&#160;&#160;<a class="el" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa97b48db0e531873c8b089db5e3edd91b">spanly::kFramePart</a> = 44
 <br />
  }</td></tr>
 </table><table class="memberdecls">
@@ -222,6 +224,7 @@ Functions</h2></td></tr>
 <tr class="memitem:ad8e0a21f6dc164824e81fc5865dc52a6" id="r_ad8e0a21f6dc164824e81fc5865dc52a6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#ad8e0a21f6dc164824e81fc5865dc52a6">spanly::EncodeTo</a> (<a class="el" href="classspanly_1_1Buffer.html">Buffer</a> &amp;out, <a class="el" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577f">Msg</a> type, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> head, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> body)</td></tr>
 <tr class="memitem:ae561278b32a6b9c08912eb26a3b10ca9" id="r_ae561278b32a6b9c08912eb26a3b10ca9"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#ae561278b32a6b9c08912eb26a3b10ca9">spanly::CopyJoined</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> head, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> body, size_t off, size_t n, uint8_t *out)</td></tr>
 <tr class="memdesc:ae561278b32a6b9c08912eb26a3b10ca9"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> [off, off + n) of <span class="tt">head</span> followed by <span class="tt">body</span>, copied to <span class="tt">out</span>.  <br /></td></tr>
+<tr class="memitem:a0a75655cbc2445a96c88f4a0f6d91e93" id="r_a0a75655cbc2445a96c88f4a0f6d91e93"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a0a75655cbc2445a96c88f4a0f6d91e93">spanly::IsInput</a> (uint8_t type)</td></tr>
 <tr class="memitem:a036f55e8e38a04eddbdfdbd87f52a0d7" id="r_a036f55e8e38a04eddbdfdbd87f52a0d7"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a036f55e8e38a04eddbdfdbd87f52a0d7">spanly::Plausible</a> (uint8_t type, size_t length)</td></tr>
 <tr class="memdesc:a036f55e8e38a04eddbdfdbd87f52a0d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Header sanity for messages the host receives.  <br /></td></tr>
 <tr class="memitem:ab98b58aeda2b460129c287c7f4eec4f6" id="r_ab98b58aeda2b460129c287c7f4eec4f6"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#ab98b58aeda2b460129c287c7f4eec4f6">spanly::PlausibleToViewer</a> (uint8_t type, size_t length)</td></tr>
@@ -234,6 +237,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a354761f4206381d9f37b0fb33d0a70f4" id="r_a354761f4206381d9f37b0fb33d0a70f4"><td class="memItemLeft">std::vector&lt; <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a354761f4206381d9f37b0fb33d0a70f4">spanly::NalUnits</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> s)</td></tr>
 <tr class="memdesc:a354761f4206381d9f37b0fb33d0a70f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Splits an Annex-B stream into NAL units (without start codes).  <br /></td></tr>
 <tr class="memitem:a379d078fa748cd3678b08d211300510b" id="r_a379d078fa748cd3678b08d211300510b"><td class="memItemLeft"><a class="el" href="structspanly_1_1SplitAccessUnit.html">SplitAccessUnit</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a379d078fa748cd3678b08d211300510b">spanly::SplitParameterSets</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> annex_b, bool hevc)</td></tr>
+<tr class="memitem:a65b3cc35ac84768fed68b25ac300b38f" id="r_a65b3cc35ac84768fed68b25ac300b38f"><td class="memItemLeft">std::vector&lt; uint32_t &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a65b3cc35ac84768fed68b25ac300b38f">spanly::H264SliceStarts</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> annex_b)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
