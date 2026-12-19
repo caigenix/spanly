@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
       - uses: ./.github/actions/vcpkg-cache
-      - uses: ./.github/actions/sccache
+      - uses: mozilla-actions/sccache-action@v0.0.11
         if: runner.os != 'Windows'
       - name: Install GStreamer, GLib, GTK and X11 (Linux)
         if: runner.os == 'Linux'
@@ -56,9 +56,6 @@ jobs:
         with:
           name: spanly-windows
           path: out/package/spanly-windows-*
-      - name: sccache statistics
-        if: always() && env.SCCACHE_PATH != ''
-        run: sccache --show-stats
 
   # Windows on ARM (experimental): cross-compiled on x64 and packaged; the tests can't run here.
   build-windows-arm64:
@@ -85,7 +82,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
       - uses: ./.github/actions/vcpkg-cache
-      - uses: ./.github/actions/sccache
+      - uses: mozilla-actions/sccache-action@v0.0.11
       - name: Install tools and libraries
         run: |
           pip install clang-format==23.1.1 clang-tidy==22.1.8 cpplint==2.0.2
@@ -102,9 +99,6 @@ jobs:
           clang-tidy -p out/build/linux-tidy --quiet $(git ls-files 'src/core/*.cpp' 'src/app/*.cpp' 'src/platform/common/*.cpp' \
             'src/platform/linux/*.cpp' 'src/platform/posix/*.cpp' 'tests/*.cpp' 'bench/*.cpp') 2>&1 | tee tidy.log
           ! grep -E "(warning|error):" tidy.log
-      - name: sccache statistics
-        if: always() && env.SCCACHE_PATH != ''
-        run: sccache --show-stats
 
   # Cppcheck on the code built on Linux. The container pins Cppcheck (its findings change between
   # versions) to what the cppcheck target (cmake/Checks.cmake) runs locally on the same Ubuntu release.
@@ -159,13 +153,10 @@ jobs:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
       - uses: ./.github/actions/vcpkg-cache
-      - uses: ./.github/actions/sccache
+      - uses: mozilla-actions/sccache-action@v0.0.11
       # Newer kernels randomise mmap more than the sanitizers' fixed memory layout allows.
       - run: sudo sysctl vm.mmap_rnd_bits=28
       - run: cmake --workflow linux-asan
-      - name: sccache statistics
-        if: always() && env.SCCACHE_PATH != ''
-        run: sccache --show-stats
 
   # The tests (including real TCP links with their reader and writer threads) under ThreadSanitizer.
   tsan:
@@ -174,12 +165,9 @@ jobs:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
       - uses: ./.github/actions/vcpkg-cache
-      - uses: ./.github/actions/sccache
+      - uses: mozilla-actions/sccache-action@v0.0.11
       - run: sudo sysctl vm.mmap_rnd_bits=28
       - run: cmake --workflow linux-tsan
-      - name: sccache statistics
-        if: always() && env.SCCACHE_PATH != ''
-        run: sccache --show-stats
 
   # The tests under Valgrind memcheck too: leaks, uninitialised reads and invalid accesses, without
   # a sanitizer build (it sees what the sanitizers' instrumentation can hide, and the reverse).
@@ -189,12 +177,9 @@ jobs:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
       - uses: ./.github/actions/vcpkg-cache
-      - uses: ./.github/actions/sccache
+      - uses: mozilla-actions/sccache-action@v0.0.11
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends valgrind
       - run: cmake --workflow linux-valgrind
-      - name: sccache statistics
-        if: always() && env.SCCACHE_PATH != ''
-        run: sccache --show-stats
 
   # libFuzzer on everything that parses bytes from other devices, 30 s per fuzzer. The corpus it
   # grows is kept between runs, so each run starts where the last one stopped.
@@ -204,7 +189,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
       - uses: ./.github/actions/vcpkg-cache
-      - uses: ./.github/actions/sccache
+      - uses: mozilla-actions/sccache-action@v0.0.11
       - run: sudo sysctl vm.mmap_rnd_bits=28
       - uses: actions/cache@v4
         with:
@@ -217,9 +202,6 @@ jobs:
         with:
           name: fuzz-crashes
           path: out/build/linux-fuzz/fuzz-crashes
-      - name: sccache statistics
-        if: always() && env.SCCACHE_PATH != ''
-        run: sccache --show-stats
 
   # The benchmarks (bench/, Google Benchmark): built and run once as a test, then measured. A pull
   # request is compared with the latest results from main in the job summary; benchmark-pages adds
@@ -233,7 +215,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-cmake # CMake 4.4 (presets format 12) and Ninja
       - uses: ./.github/actions/vcpkg-cache
-      - uses: ./.github/actions/sccache
+      - uses: mozilla-actions/sccache-action@v0.0.11
       - run: cmake --workflow linux-bench
       - name: Measure
         run: |
@@ -264,9 +246,6 @@ jobs:
           fi
           python3 -I scripts/ci/benchmark_results.py compare --data "$RUNNER_TEMP/data.js" \
             --results bench-median.json --commit "$HEAD_SHA" --threshold 2
-      - name: sccache statistics
-        if: always() && env.SCCACHE_PATH != ''
-        run: sccache --show-stats
 
   # Each commit on main: its benchmark results are added to the gh-pages branch, which GitHub Pages
   # shows as charts (https://caigenix.github.io/spanly/benchmarks/). Only this job can push, and the
@@ -421,17 +400,18 @@ jobs:
                  -exec awk 'END { if (NR > 500) print FILENAME ": " NR " lines" }' {} \;)
           if [ -n "$long" ]; then echo "$long"; exit 1; fi
 
-  # Only GitHub's own actions (actions/*, github/*) and this repository's (.github/actions): every
-  # other step is a script of ours, and each tool it downloads is checked against its SHA-256.
+  # Only actions published by GitHub (actions/*, github/*) or by the company behind the tool
+  # (mozilla-actions/* for sccache, azure/* for Microsoft's signing), and this repository's own
+  # (.github/actions). Anything else becomes a script or local action of ours.
   actions-check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - name: No third-party actions
         run: |
-          other=$(grep -rnE '^\s*(-\s+)?uses:' .github | grep -vE 'uses:\s*["'"'"']?(actions/|github/|\./\.github/)' || true)
+          other=$(grep -rnE '^\s*(-\s+)?uses:' .github | grep -viE 'uses:\s*["'"'"']?(actions/|github/|mozilla-actions/|azure/|\./\.github/)' || true)
           if [ -n "$other" ]; then
             echo "$other"
-            echo "::error::Only actions/*, github/* and ./.github/actions may be used: write a step or a local action instead"
+            echo "::error::Only actions by GitHub, Mozilla or Microsoft (actions/, github/, mozilla-actions/, azure/) and ./.github/actions may be used: write a step or a local action instead"
             exit 1
           fi
