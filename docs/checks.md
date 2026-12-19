@@ -24,6 +24,16 @@ cmake --build --preset linux-tidy --target cppcheck   # Cppcheck (2.19, as on Ub
 - **Memory errors and leaks**: the `<os>-asan` presets build with AddressSanitizer, UBSan and
   LeakSanitizer, and their tests fail on any leak. `cmake --workflow linux-valgrind` runs the
   tests under Valgrind memcheck (suppressions in `tests/valgrind.supp`).
+- **Test coverage**: CI's coverage job builds the tests with GCC's coverage instrumentation and
+  shows, in its summary, how many lines, functions and branches of each file in `src/` they run
+  (the line-by-line report is its `coverage` artifact). It reports only; no minimum fails it.
+  Locally (`pip install gcovr`):
+
+  ```sh
+  cmake --workflow linux-coverage
+  gcovr --root . --object-directory out/build/linux-coverage --filter 'src/' \
+    --exclude-throw-branches --exclude-unreachable-branches --html-details coverage/index.html
+  ```
 
 ## Leak checks while using the app
 

@@ -25,6 +25,14 @@ if(sanitizers)
   target_link_options(spanly_core PUBLIC -fsanitize=${sanitizers})
 endif()
 
+# Test coverage (the linux-coverage preset, GCC): spanly_core and everything linking it record which
+# lines and branches run, for gcovr (CI's coverage job sums it up).
+option(SPANLY_COVERAGE "Build with GCC's coverage instrumentation (gcov), for gcovr" OFF)
+if(SPANLY_COVERAGE)
+  target_compile_options(spanly_core PUBLIC --coverage)
+  target_link_options(spanly_core PUBLIC --coverage)
+endif()
+
 # MSVC's code analysis (/analyze, the windows-analyze preset): its warnings (C6xxx, C26xxx) fail
 # the build like any other. Headers included with <...> (Windows SDK, dependencies) are skipped.
 option(SPANLY_MSVC_ANALYZE "Run MSVC code analysis while compiling" OFF)
