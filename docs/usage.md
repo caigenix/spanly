@@ -80,7 +80,8 @@ with two), else the one chosen last.
 | Show *device*'s Screen on Computer | the device's own screen in a window (Esc = Back); to control it from here, tap **Agree** when the device asks and turn on **Spanly: remote control** in its Accessibility settings (it asks each time its screen is shown while that's off) |
 | Device | which connected Android device to use (only that device is ever touched) |
 | Mode | extend or mirror, for each connected device (a device can also choose on its own screen); with none connected, the mode new devices start in |
-| Resolution, Position | Automatic, Retina or Standard; where the display sits (a computer showing this one gets its own screen's size) |
+| Resolution, Position | Automatic, Retina or Standard (on Windows: Full or Half), for each device; where the display sits (a computer showing this one gets its own screen's size) |
+| Text Size (Windows) | Automatic, or 100% to 200%, for each device that extends the desktop |
 | Frame Rate | Automatic (60, 30 on battery), 30, 60, 90 or 120, for each device, up to its screen's rate |
 | Touch Input (Windows) | Windows Touch (touches as Windows' own) or Mouse Gestures (scrolling with momentum, as on the Mac) |
 | Allow Wi-Fi Connection | on by default |
@@ -88,7 +89,10 @@ with two), else the one chosen last.
 | Show Another Computer's Screen | this computer as the screen of another one running Spanly: the computers around, *Pair with …*, *Connect by Address…*, *Full Screen* |
 | Sound | Computer Only, Computer and *device*, *device* Only (mutes the computer while connected), or Automatic: each app's sound plays where its frontmost window is, on the Mac or on the device (by app, not by tab: a browser's sound follows its front window; when mirroring, both play everything) |
 | Use *device* as Microphone | the device's mic as **Spanly Microphone** (*Install Spanly Microphone…* adds a small audio driver the first time) |
-| Return Pointer After Touch, Open at Login, Show Log, Quit | |
+| Encoder (Windows) | Automatic (the graphics card when it can) or Processor (CPU), which is always H.264 |
+| Return Pointer After Touch, Open at Login | |
+| Check for Updates…, Check for Updates Automatically | see [Updates](#updates); *Install Spanly …* (or *Download Spanly …*) when a new version is out |
+| Show Log, Quit Spanly | |
 
 ## Always running
 
