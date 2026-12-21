@@ -3,7 +3,7 @@
   "$comment": [
     "Spanly's third-party libraries, built by vcpkg as static libraries (cmake/Vcpkg.cmake).",
     "builtin-baseline is the vcpkg commit whose versions are used. vcpkg-configuration.json points",
-    "vcpkg at cmake/vcpkg: Spanly's triplets and its ports (mbedTLS 3.6.7; libusb's CMake build)."
+    "vcpkg at cmake/vcpkg: Spanly's triplets and its ports (mbedTLS 3.6.8; libusb's CMake build)."
   ],
   "name": "spanly",
   "dependencies": [
@@ -20,5 +20,5 @@
       ]
     }
   },
-  "builtin-baseline": "aa51188912cc6622d21fef9663697914f94e2855"
+  "builtin-baseline": "5e414067b97f3bf65f33057b407bc51e56abf413"
 }
