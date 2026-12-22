@@ -132,6 +132,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2check
 <li><b>clang-tidy</b> (<span class="tt">.clang-tidy</span>): every check, on the Linux and Mac code, except other projects' rule sets and the few that <span class="tt">.clang-tidy</span> lists with its reasons (style the Google guide decides otherwise, what the C APIs need, and measures that aren't bugs). The audio driver (<span class="tt">src/driver</span>) isn't checked. MSVC's <span class="tt">/analyze</span> covers the Windows code (<span class="tt">windows-analyze</span> preset), and CodeQL scans for security issues.</li>
 <li><b>Cppcheck</b>: a second static analyzer, with every check on (<span class="tt">--enable=all</span>, inconclusive ones, exhaustive depth). Suppressions, each with its reason, are in <span class="tt">tools/cppcheck-suppressions.txt</span>.</li>
 <li><b>Memory errors and leaks</b>: the <span class="tt">&lt;os&gt;-asan</span> presets build with AddressSanitizer, UBSan and LeakSanitizer, and their tests fail on any leak. <span class="tt">cmake --workflow linux-valgrind</span> runs the tests under Valgrind memcheck (suppressions in <span class="tt">tests/valgrind.supp</span>).</li>
+<li><p class="startli"><b>Test coverage</b>: CI's coverage job builds the tests with GCC's coverage instrumentation and shows, in its summary, how many lines, functions and branches of each file in <span class="tt">src/</span> they run (the line-by-line report is its <span class="tt">coverage</span> artifact). It reports only; no minimum fails it. Locally (<span class="tt">pip install gcovr</span>):</p>
+<div class="fragment"><div class="line">cmake --workflow linux-coverage</div>
+<div class="line">gcovr --root . --object-directory out/build/linux-coverage --filter &#39;src/&#39; \</div>
+<div class="line">  --exclude-throw-branches --exclude-unreachable-branches --html-details coverage/index.html</div>
+</div><!-- fragment --></li>
 </ul>
 <h1 class="doxsection"><a class="anchor" id="leak-checks-while-using-the-app"></a>
 Leak checks while using the app</h1>
