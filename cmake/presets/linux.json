@@ -15,7 +15,9 @@
     { "name": "linux-tsan", "displayName": "Linux debug with ThreadSanitizer", "inherits": ["linux", "ninja-debug", "clang", "tsan"] },
     { "name": "linux-valgrind", "displayName": "Linux debug, tests also under Valgrind memcheck", "inherits": ["linux", "ninja-debug"],
       "cacheVariables": { "SPANLY_VALGRIND": "ON" } },
-    { "name": "linux-fuzz", "displayName": "Linux fuzzers (libFuzzer, AddressSanitizer, UBSan)", "inherits": ["linux", "fuzz", "clang"] }
+    { "name": "linux-fuzz", "displayName": "Linux fuzzers (libFuzzer, AddressSanitizer, UBSan)", "inherits": ["linux", "fuzz", "clang"] },
+    { "name": "linux-coverage", "displayName": "Linux debug with test coverage (gcov, for gcovr)", "inherits": ["linux", "ninja-debug"],
+      "cacheVariables": { "SPANLY_COVERAGE": "ON", "SPANLY_SCCACHE": "OFF" } }
   ],
   "buildPresets": [
     { "name": "linux-only-build", "hidden": true, "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" } },
@@ -26,7 +28,8 @@
     { "name": "linux-tsan", "inherits": "linux-only-build", "configurePreset": "linux-tsan" },
     { "name": "linux-valgrind", "inherits": "linux-only-build", "configurePreset": "linux-valgrind" },
     { "name": "linux-fuzz", "inherits": "linux-only-build", "configurePreset": "linux-fuzz" },
-    { "name": "linux-bench", "inherits": "linux-only-build", "configurePreset": "linux-bench" }
+    { "name": "linux-bench", "inherits": "linux-only-build", "configurePreset": "linux-bench" },
+    { "name": "linux-coverage", "inherits": "linux-only-build", "configurePreset": "linux-coverage" }
   ],
   "testPresets": [
     { "name": "linux-only-test", "hidden": true, "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" } },
@@ -38,7 +41,8 @@
     { "name": "linux-tsan", "inherits": "linux-only-test", "configurePreset": "linux-tsan", "output": { "outputOnFailure": true } },
     { "name": "linux-valgrind", "inherits": "linux-only-test", "configurePreset": "linux-valgrind", "output": { "outputOnFailure": true } },
     { "name": "linux-fuzz", "inherits": "linux-only-test", "configurePreset": "linux-fuzz", "output": { "outputOnFailure": true } },
-    { "name": "linux-bench", "inherits": "linux-only-test", "configurePreset": "linux-bench", "output": { "outputOnFailure": true } }
+    { "name": "linux-bench", "inherits": "linux-only-test", "configurePreset": "linux-bench", "output": { "outputOnFailure": true } },
+    { "name": "linux-coverage", "inherits": "linux-only-test", "configurePreset": "linux-coverage", "output": { "outputOnFailure": true } }
   ],
   "packagePresets": [
     { "name": "linux-only-package", "hidden": true, "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" } },
@@ -63,6 +67,9 @@
       { "type": "test", "name": "linux-fuzz" } ] },
     { "name": "linux-bench", "displayName": "Linux: build the benchmarks and the tests, and run them once", "steps": [
       { "type": "configure", "name": "linux-bench" }, { "type": "build", "name": "linux-bench" },
-      { "type": "test", "name": "linux-bench" } ] }
+      { "type": "test", "name": "linux-bench" } ] },
+    { "name": "linux-coverage", "displayName": "Linux: the tests with coverage (then gcovr; see CI's coverage job)", "steps": [
+      { "type": "configure", "name": "linux-coverage" }, { "type": "build", "name": "linux-coverage" },
+      { "type": "test", "name": "linux-coverage" } ] }
   ]
 }
