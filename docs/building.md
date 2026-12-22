@@ -83,9 +83,11 @@ CI's workflows use only actions published by GitHub (`actions/*`, `github/codeql
 the company behind the tool (Mozilla's `mozilla-actions/sccache-action`, Microsoft's `azure/login`
 and `Azure/artifact-signing-action`), and our own: the repository's in `.github/actions` (the
 vcpkg cache, the Windows downloads) and the shared ones in
-[caigenix/actions](https://github.com/caigenix/actions) (CMake and Ninja, the benchmark results),
-pinned to a full commit SHA. The `actions-check` job fails on any other. CMake and Ninja come from their makers' releases at pinned versions, each
-checked against its SHA-256.
+[caigenix/actions](https://github.com/caigenix/actions) (CMake and Ninja, the benchmark results).
+Each is pinned to a full commit SHA with its version beside it, and the `actions-check` job fails on
+any other. Dependabot opens a pull request each week for newer versions (`.github/dependabot.yml`):
+one for the minor and patch updates, and one for each major version. CMake and Ninja come from their
+makers' releases at pinned versions, each checked against its SHA-256.
 
 CI also runs the benchmarks: <https://caigenix.github.io/spanly/benchmarks/> charts every
 benchmark across the commits on `main`, each point the median of five runs on CI's Linux x86-64
