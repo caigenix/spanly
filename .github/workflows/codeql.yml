@@ -17,8 +17,8 @@ jobs:
   analyze:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # CMake 4.4 (presets format 12) and Ninja
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # v1.0.0
       - name: Install GStreamer, GLib, GTK and X11
         run: |
           sudo apt-get update
@@ -27,12 +27,12 @@ jobs:
       # code is analyzed. Without sccache: CodeQL has to see every file of ours compiled.
       - uses: ./.github/actions/vcpkg-cache
       - run: cmake --preset linux-release -DSPANLY_SCCACHE=OFF
-      - uses: github/codeql-action/init@v4
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: c-cpp
           build-mode: manual
           queries: security-extended
       - run: cmake --build --preset linux-release --parallel
-      - uses: github/codeql-action/analyze@v4
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: /language:c-cpp

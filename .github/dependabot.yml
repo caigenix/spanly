@@ -1,0 +1,23 @@
+# Updates of the GitHub Actions the workflows use, each pinned to a full commit SHA with its version
+# beside it. The third-party libraries (vcpkg.json, cmake/vcpkg) are not here: the weekly upkeep
+# updates those.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/*
+    schedule:
+      interval: weekly
+      day: tuesday
+      time: "09:00"
+      timezone: Asia/Bangkok
+    # A release a week old has had time to be found bad and withdrawn.
+    cooldown:
+      default-days: 7
+    groups:
+      # One pull request for all of them. Each major version, and Microsoft's sign-in and signing
+      # actions, which only a release runs, get one of their own.
+      minor-and-patch:
+        update-types: [minor, patch]
+        exclude-patterns: ["azure/*", "Azure/*"]
