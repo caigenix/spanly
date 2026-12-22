@@ -45,6 +45,8 @@ std::optional<std::string> AskText(const std::string& title,
                         "initWithFrame:", CGRectMake(0, 0, 300, 24)),
                    "autorelease");
   Send<void>(field, "setStringValue:", NsString(initial));
+  // What VoiceOver reads for the text box: the dialog's title.
+  Send<void>(field, "setAccessibilityLabel:", NsString(title));
   Send<void>(alert.get(), "setAccessoryView:", field);
   Send<void>(Send(alert.get(), "window"), "setInitialFirstResponder:", field);
   // NSAlertFirstButtonReturn.

@@ -63,7 +63,8 @@ screens.
    its own, signed by Microsoft). If you install the
    [VB-Audio Virtual Cable](https://vb-audio.com/Cable/) yourself, the menu shows *Use … as
    Microphone*; then pick **CABLE Output** as the microphone in your apps.
-6. The settings are in the tray icon's menu (and `%APPDATA%\Spanly\settings`). Spanly registers
+6. The settings are in the tray icon's menu (and `%APPDATA%\Spanly\settings`), the log in
+   `%LOCALAPPDATA%\Spanly\spanly.log`. Spanly registers
    `spanly://` links for your user the first time it runs.
 
 ## Linux (beta)
