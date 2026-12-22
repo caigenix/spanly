@@ -61,7 +61,7 @@ flowchart TB
     main --> menu["Menu"]
     main --> updater["Updater"]
     main --> viewerApp["Viewer<br/>this computer showing another"]
-    controller --> sessions["TabletSession<br/>one per device"]
+    controller --> sessions["DeviceSession<br/>one per device"]
     controller --> paired["PairedDevices<br/>each device's secret"]
     controller --> settings["Settings"]
     controller --> usbLink["UsbLink<br/>the chosen Android device"]
@@ -82,9 +82,9 @@ flowchart TB
 `UsbLink`, `PlainLink` and `TcpLink` are all a `Link`: a reader thread turns bytes into messages,
 a writer thread sends queued ones, and callbacks (`on_hello`, `on_disconnect`) reach the
 `Controller` on the main thread. The device's ID in HELLO tells the controller which
-`TabletSession` a link belongs to, so a device that moves from USB to Wi-Fi keeps its display.
+`DeviceSession` a link belongs to, so a device that moves from USB to Wi-Fi keeps its display.
 
-Each `TabletSession` gets its pictures from a `Stream` (`src/app/host/stream.hpp`): a capture and
+Each `DeviceSession` gets its pictures from a `Stream` (`src/app/host/stream.hpp`): a capture and
 an encoder. Devices that show the same display at the same size, frame rate and codec, such as two
 on USB mirroring the main screen, share one, so that display is captured and encoded once. They
 keep one pace: a picture is encoded only when every device watching has room for it, at the lowest

@@ -46,7 +46,7 @@ struct StreamSettings {
   bool operator==(const StreamSettings&) const = default;
 };
 
-/// A device a stream streams to (TabletSession), called on the thread each
+/// A device a stream streams to (DeviceSession), called on the thread each
 /// says.
 class StreamMember {
  public:

@@ -20,7 +20,7 @@
 
 namespace spanly {
 
-class TabletSession;
+class DeviceSession;
 
 /// What a send cost the calling thread, for --stats. Video over UDP goes out
 /// there and then; everything else is only queued for the link's writer.
@@ -86,8 +86,8 @@ class Link : public std::enable_shared_from_this<Link> {
   std::optional<bool> viewing_before_hello;
 
   /// The tablet this connection belongs to (known from its HELLO).
-  std::shared_ptr<TabletSession> Session() const;
-  void SetSession(const std::shared_ptr<TabletSession>& s);
+  std::shared_ptr<DeviceSession> Session() const;
+  void SetSession(const std::shared_ptr<DeviceSession>& s);
 
  protected:
   /// What Send does on this kind of link.
@@ -101,7 +101,7 @@ class Link : public std::enable_shared_from_this<Link> {
 
  private:
   mutable std::mutex session_lock_;
-  std::weak_ptr<TabletSession> session_;
+  std::weak_ptr<DeviceSession> session_;
 };
 
 }  // namespace spanly

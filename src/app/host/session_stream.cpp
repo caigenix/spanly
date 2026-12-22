@@ -1,8 +1,8 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// A tablet in its stream (app/host/stream.hpp): what the stream asks of it and
-// tells it, and the pictures it passes on to the tablet.
+// A device in its stream (app/host/stream.hpp): what the stream asks of it and
+// tells it, and the pictures it passes on to the device.
 #include <array>
 #include <format>
 #include <memory>
@@ -18,7 +18,7 @@ namespace spanly {
 
 using platform::Codec;
 
-void TabletSession::OnStreamStarted(const std::shared_ptr<Stream>& s,
+void DeviceSession::OnStreamStarted(const std::shared_ptr<Stream>& s,
                                     const std::string& error) {
   if (s != stream()) return;  // it has left that one since
   if (!error.empty()) {
@@ -43,7 +43,7 @@ void TabletSession::OnStreamStarted(const std::shared_ptr<Stream>& s,
       sound_ ? ", with the computer's sound" : "", shared);
   if (link()->Connected()) {
     flow_.SetMaxInFlight(OnWifi() ? 6 : 3);
-    // Streaming again (e.g. after "Resume Sharing"): the tablet keeps its
+    // Streaming again (e.g. after "Resume Sharing"): the device keeps its
     // screen on.
     Bytes awake{static_cast<uint8_t>(c_.DisplayOn() ? 1 : 0)};
     link()->Send(Msg::kDisplay, awake);
@@ -55,27 +55,27 @@ void TabletSession::OnStreamStarted(const std::shared_ptr<Stream>& s,
   c_.UpdateMicrophone();
 }
 
-/// Capture thread. Nothing to encode for it while the tablet's app is in the
+/// Capture thread. Nothing to encode for it while the device's app is in the
 /// background.
-bool TabletSession::Watching() { return viewing_ && link()->Connected(); }
+bool DeviceSession::Watching() { return viewing_ && link()->Connected(); }
 
 /// Capture thread. Link backed up: skip this capture rather than encode it.
 /// Skipping before the encoder keeps the reference chain intact, so no keyframe
 /// is needed to recover.
-bool TabletSession::Behind() { return flow_.TooManyInFlight(); }
+bool DeviceSession::Behind() { return flow_.TooManyInFlight(); }
 
-void TabletSession::Skipped() { stats_.Drop(); }
+void DeviceSession::Skipped() { stats_.Drop(); }
 
-void TabletSession::Started(const std::shared_ptr<Stream>& s,
+void DeviceSession::Started(const std::shared_ptr<Stream>& s,
                             const std::string& error) {
-  std::weak_ptr<TabletSession> weak = weak_from_this();
+  std::weak_ptr<DeviceSession> weak = weak_from_this();
   platform::RunOnMain([weak, s, error] {
     if (auto self = weak.lock()) self->OnStreamStarted(s, error);
   });
 }
 
-void TabletSession::Stopped(const std::shared_ptr<Stream>& s, bool by_user) {
-  std::weak_ptr<TabletSession> weak = weak_from_this();
+void DeviceSession::Stopped(const std::shared_ptr<Stream>& s, bool by_user) {
+  std::weak_ptr<DeviceSession> weak = weak_from_this();
   platform::RunOnMain([weak, s, by_user] {
     auto self = weak.lock();
     if (!self || self->stream() != s) return;
@@ -87,9 +87,9 @@ void TabletSession::Stopped(const std::shared_ptr<Stream>& s, bool by_user) {
   });
 }
 
-/// HEVC turned out not to work here: H.264 from now on, for this tablet.
-void TabletSession::EncoderFailed(const std::shared_ptr<Stream>& /*s*/) {
-  std::weak_ptr<TabletSession> weak = weak_from_this();
+/// HEVC turned out not to work here: H.264 from now on, for this device.
+void DeviceSession::EncoderFailed(const std::shared_ptr<Stream>& /*s*/) {
+  std::weak_ptr<DeviceSession> weak = weak_from_this();
   platform::RunOnMain([weak] {
     auto s = weak.lock();
     if (!s || s->hevc_failed_.exchange(true)) return;
@@ -98,9 +98,9 @@ void TabletSession::EncoderFailed(const std::shared_ptr<Stream>& /*s*/) {
   });
 }
 
-/// Encoder thread. A shared stream's pictures come while the tablet's app is in
+/// Encoder thread. A shared stream's pictures come while the device's app is in
 /// the background too: from part 0 on, they wait for it to come back.
-void TabletSession::Picture(ByteView au, bool key,
+void DeviceSession::Picture(ByteView au, bool key,
                             const std::optional<Bytes>& config,
                             Clock::time_point captured, uint8_t part,
                             bool last) {

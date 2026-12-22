@@ -151,7 +151,7 @@ void Controller::ApplySettings(bool recreate_display) {
   for (auto& s : sessions_) s->PlaceDisplay(Position(), VirtualDisplays());
 }
 
-void Controller::SetMode(const std::shared_ptr<TabletSession>& s, Mode m) {
+void Controller::SetMode(const std::shared_ptr<DeviceSession>& s, Mode m) {
   bool changed = settings_.ModeFor(s->Id()) != m;
   settings_.SetModeFor(s->Id(), m);
   if (changed) {
@@ -163,7 +163,7 @@ void Controller::SetMode(const std::shared_ptr<TabletSession>& s, Mode m) {
   s->SendDisplayOptions();  // what it can choose depends on the mode
 }
 
-void Controller::SetDisplayOptions(const std::shared_ptr<TabletSession>& s,
+void Controller::SetDisplayOptions(const std::shared_ptr<DeviceSession>& s,
                                    Quality q, int text_size, int fps) {
   bool resolution = settings_.QualityFor(s->Id()) != q;
   bool text = settings_.TextSizeFor(s->Id()) != text_size;
@@ -337,11 +337,11 @@ void Controller::OnHello(const Hello& h, const std::shared_ptr<Link>& l) {
   if (l->kind() == Link::Kind::kWifi) paired_.Used(tablet_id, h.name);
   auto it = std::ranges::find_if(sessions_,
                                  [&](auto& s) { return s->Id() == tablet_id; });
-  std::shared_ptr<TabletSession> s;
+  std::shared_ptr<DeviceSession> s;
   if (it != sessions_.end()) {
     s = *it;
   } else {
-    s = std::make_shared<TabletSession>(tablet_id, *this);
+    s = std::make_shared<DeviceSession>(tablet_id, *this);
     sessions_.push_back(s);
   }
   l->SetSession(s);
@@ -380,7 +380,7 @@ void Controller::Closed(const std::shared_ptr<Link>& l) {
   s->ScheduleTeardown();
 }
 
-void Controller::Remove(const std::shared_ptr<TabletSession>& s) {
+void Controller::Remove(const std::shared_ptr<DeviceSession>& s) {
   std::erase(sessions_, s);
   // The next tablet now plays the sound.
   if (settings_.sound() != Sound::kMac) {
@@ -390,7 +390,7 @@ void Controller::Remove(const std::shared_ptr<TabletSession>& s) {
   UpdateMicrophone();
 }
 
-std::shared_ptr<TabletSession> Controller::Primary() const {
+std::shared_ptr<DeviceSession> Controller::Primary() const {
   auto it = std::ranges::find_if(
       sessions_, [](const auto& s) { return s->link()->Connected(); });
   if (it != sessions_.end()) return *it;
@@ -474,7 +474,7 @@ void Controller::RouteAppSound() {
 /// The first tablet's microphone as "Spanly Microphone", to match the setting
 /// and the connections.
 void Controller::UpdateMicrophone() {
-  std::shared_ptr<TabletSession> target;
+  std::shared_ptr<DeviceSession> target;
   if (settings_.tablet_microphone() && platform::MicrophoneInstalled()) {
     auto p = Primary();
     if (p && p->link()->Connected()) target = p;
