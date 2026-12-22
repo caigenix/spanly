@@ -177,36 +177,33 @@ TEST(InputTest, ViewerSideHeaderChecks) {
 // read as a u32 above 2^31 is negative), so neither reaches the session.
 TEST(InputTest, ScreenSizesAreOnesADeviceCanHave) {
   FedLink link;
-  std::vector<int> hello, share;
-  link.on_hello = [&](const Hello& h) { hello = {h.w, h.h, h.dpi}; };
-  link.on_share_size = [&](int w, int h) { share = {w, h}; };
-  auto said_hello = [&](uint32_t w, uint32_t h, uint32_t dpi) {
-    hello.clear();
+  std::vector<std::vector<int>> hellos, shares;
+  link.on_hello = [&](const Hello& h) { hellos.push_back({h.w, h.h, h.dpi}); };
+  link.on_share_size = [&](int w, int h) { shares.push_back({w, h}); };
+  auto say_hello = [&](uint32_t w, uint32_t h, uint32_t dpi) {
     Hello sent;
     sent.w = static_cast<int>(w);
     sent.h = static_cast<int>(h);
     sent.dpi = static_cast<int>(dpi);
     link.Feed(Encode(Msg::kHello, sent.Encode()));
-    return !hello.empty();
   };
-  EXPECT_TRUE(said_hello(2560, 1600, 320));
-  EXPECT_EQ(hello, (std::vector<int>{2560, 1600, 320}));
-  EXPECT_TRUE(said_hello(16384, 16384, 16384));
-  EXPECT_FALSE(said_hello(0x80000000U, 1600, 320));
-  EXPECT_FALSE(said_hello(2560, 16385, 320));
-  EXPECT_FALSE(said_hello(2560, 1600, 0xFFFFFFFFU));
-  auto shared = [&](uint32_t w, uint32_t h) {
-    share.clear();
+  say_hello(2560, 1600, 320);
+  say_hello(0x80000000U, 1600, 320);
+  say_hello(2560, 16385, 320);
+  say_hello(2560, 1600, 0xFFFFFFFFU);
+  say_hello(16384, 16384, 16384);
+  EXPECT_EQ(hellos, (std::vector<std::vector<int>>{{2560, 1600, 320},
+                                                   {16384, 16384, 16384}}));
+  auto share = [&](uint32_t w, uint32_t h) {
     Bytes p;
     for (uint32_t v : {w, h, 0U}) PutU32(p, v);
     link.Feed(Encode(Msg::kShareSize, p));
-    return !share.empty();
   };
-  EXPECT_TRUE(shared(1080, 2400));
-  EXPECT_EQ(share, (std::vector<int>{1080, 2400}));
-  EXPECT_FALSE(shared(1080, 0));  // the Mac's window divides by it
-  EXPECT_FALSE(shared(0xFFFFFFFFU, 2400));
-  EXPECT_FALSE(shared(1080, 16385));
+  share(1080, 2400);
+  share(1080, 0);  // the Mac's window divides by it
+  share(0xFFFFFFFFU, 2400);
+  share(1080, 16385);
+  EXPECT_EQ(shares, (std::vector<std::vector<int>>{{1080, 2400}}));
 }
 
 TEST(HidTest, MapsEachSystemsKeyCodes) {
