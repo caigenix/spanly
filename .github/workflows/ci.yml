@@ -13,6 +13,12 @@ env:
   # instead of failing the build.
   SCCACHE_IGNORE_SERVER_IO_ERROR: "1"
 
+# A new push to a pull request cancels its older run, whose result no longer matters, so that it
+# doesn't hold runners (Macs above all). Each commit on main has a group of its own and always runs.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   # Build and test on each OS (Mac, Windows, Linux); on the Mac that includes Spanly.app and its
   # microphone driver.
