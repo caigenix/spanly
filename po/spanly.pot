@@ -37,7 +37,7 @@ msgstr ""
 #: src/app/host/controller_pairing.cpp
 #, python-brace-format
 msgid ""
-"On the tablet or phone, open Spanly and tap “{0}” under “Pair with a device nearby”. On another computer, choose Show Another Computer’s Screen › Pair with {0}… in its Spanly menu. Both screens then show a code to compare.\n"
+"On the device, open Spanly and tap “{0}” under “Pair with a device nearby”. On another computer, choose Show Another Computer’s Screen › Pair with {0}… in its Spanly menu. Both screens then show a code to compare.\n"
 "\n"
 "Devices nearby can find this computer while this message is open."
 msgstr ""
@@ -149,7 +149,7 @@ msgid "No device chosen"
 msgstr ""
 
 #: src/app/menu.cpp
-msgid "Connect a tablet or phone with USB, or pair one over Wi-Fi"
+msgid "Connect a device with USB, or pair one over Wi-Fi"
 msgstr ""
 
 #: src/app/menu.cpp

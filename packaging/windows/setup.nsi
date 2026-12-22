@@ -35,7 +35,7 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "LegalCopyright" "Copyright 2026 Prachya Saechua (Caigenix) (GPL-3.0-or-later)"
 
 !define MUI_ABORTWARNING
-!define MUI_WELCOMEPAGE_TEXT "This installs Spanly ${VERSION}, which uses an Android tablet as a second screen, and its USB driver for the tablet's cable connection.$\r$\n$\r$\nOn the tablet, install the Spanly app. To connect with the cable, turn on USB debugging there (Settings > Developer options)."
+!define MUI_WELCOMEPAGE_TEXT "This installs Spanly ${VERSION}, which uses an Android device as a second screen, and its USB driver for the device's cable connection.$\r$\n$\r$\nOn the device, install the Spanly app. To connect with the cable, turn on USB debugging there (Settings > Developer options)."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "${LICENSE}"
 !insertmacro MUI_PAGE_INSTFILES

@@ -3,7 +3,7 @@
 
 #ifndef CORE_LINK_LISTENERS_HPP_
 #define CORE_LINK_LISTENERS_HPP_
-// Where tablets connect over Wi-Fi: port 27184, paired tablets, several at
+// Where devices connect over Wi-Fi: port 27184, paired devices, several at
 // once, encrypted. Each connection is handed out as its own TcpLink; one that
 // asks to pair by code ("SPP1") goes to on_pairing instead.
 

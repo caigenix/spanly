@@ -90,7 +90,7 @@ class GstCapture : public Capture {
                       "video/x-raw,framerate={}/1",
                       fps)
                 : s->Source(fps);
-    // The first caps ask the compositor for a virtual monitor of the tablet's
+    // The first caps ask the compositor for a virtual monitor of the device's
     // size.
     std::string desc = std::format(
         "{} ! capsfilter name=want ! {} ! capsfilter name=raw ! videorate "

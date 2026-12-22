@@ -1,10 +1,10 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// A window on Linux showing the tablet's own screen (the reverse direction):
-// H.264 from the tablet decoded by GStreamer (in hardware when a decoder is
+// A window on Linux showing the device's own screen (the reverse direction):
+// H.264 from the device decoded by GStreamer (in hardware when a decoder is
 // installed) into a GTK window, and mouse and keyboard input there turned into
-// taps, swipes and typing on the tablet.
+// taps, swipes and typing on the device.
 #include <gdk/gdkkeysyms.h>
 #include <gst/app/gstappsrc.h>
 #include <gst/gst.h>
@@ -90,7 +90,7 @@ class GtkVideoWindow : public VideoWindow {
                                 hint.empty() ? nullptr : hint.c_str());
   }
 
-  /// New stream geometry: shape the window like the tablet's screen.
+  /// New stream geometry: shape the window like the device's screen.
   void SetVideoSize(int w, int h) override {
     if (w <= 0 || h <= 0) return;
     video_w_ = w;
@@ -188,7 +188,7 @@ class GtkVideoWindow : public VideoWindow {
     for (auto [icon, label] : buttons) {
       GtkWidget* b = gtk_button_new_from_icon_name(icon, GTK_ICON_SIZE_BUTTON);
       gtk_widget_set_tooltip_text(b, label);
-      gtk_widget_set_can_focus(b, FALSE);  // keys keep going to the tablet
+      gtk_widget_set_can_focus(b, FALSE);  // keys keep going to the device
       g_object_set_data(G_OBJECT(b), "spanly-action",
                         GINT_TO_POINTER(action--));
       g_signal_connect(
@@ -234,7 +234,7 @@ class GtkVideoWindow : public VideoWindow {
     return {(w - vw) / 2, (h - vh) / 2, vw, vh};
   }
 
-  /// A position in the widget as fractions of the tablet's screen.
+  /// A position in the widget as fractions of the device's screen.
   std::pair<float, float> Position(double x, double y) const {
     GdkRectangle r = VideoRect();
     if (r.width <= 0 || r.height <= 0) return {0, 0};
@@ -271,7 +271,7 @@ class GtkVideoWindow : public VideoWindow {
     return TRUE;
   }
 
-  /// Scrolling down moves the content up, like a swipe up on the tablet.
+  /// Scrolling down moves the content up, like a swipe up on the device.
   static gboolean OnScroll(GtkWidget*, GdkEventScroll* e, gpointer self) {
     auto* w = static_cast<GtkVideoWindow*>(self);
     GdkRectangle r = w->VideoRect();
@@ -345,7 +345,7 @@ class GtkVideoWindow : public VideoWindow {
 
 std::unique_ptr<VideoWindow> VideoWindow::Create(const std::string& title,
                                                  Input input) {
-  if (!Supports(Feature::kTabletWindow)) return nullptr;
+  if (!Supports(Feature::kDeviceWindow)) return nullptr;
   return GtkVideoWindow::Make(title, std::move(input));
 }
 

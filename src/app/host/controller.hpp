@@ -4,9 +4,9 @@
 #ifndef APP_HOST_CONTROLLER_HPP_
 #define APP_HOST_CONTROLLER_HPP_
 // Owns the listeners (raw USB, Wi-Fi) and one DeviceSession per connected
-// tablet. Connections are matched to tablets by the ID in their HELLO (over
-// Wi-Fi, the ID the tablet proved), so a tablet moving from USB to Wi-Fi keeps
-// its display, and two tablets (e.g. one on USB, one on Wi-Fi) get one each.
+// device. Connections are matched to devices by the ID in their HELLO (over
+// Wi-Fi, the ID the device proved), so a device moving from USB to Wi-Fi keeps
+// its display, and two devices (e.g. one on USB, one on Wi-Fi) get one each.
 // Also keeps the paired devices: a device is paired once the user has agreed
 // on both sides (chosen in the menu and plugged in, or matching codes), and is
 // not asked about again until it is forgotten. Main thread only, except where
@@ -35,8 +35,8 @@ namespace spanly {
 
 class Controller {
  public:
-  /// Tablets whose app sends no ID (older versions) share this one.
-  static constexpr const char* kAnonymousTablet = "anonymous";
+  /// Devices whose app sends no ID (older versions) share this one.
+  static constexpr const char* kAnonymousDevice = "anonymous";
 
   explicit Controller(Options opts);
   ~Controller();
@@ -52,7 +52,7 @@ class Controller {
   /// share one.
   Streams& streams() { return streams_; }
 
-  /// The tablet sound, microphone and "Show Tablet Screen" go to: the first one
+  /// The device sound, microphone and "Show {}’s Screen" go to: the first one
   /// connected.
   std::shared_ptr<DeviceSession> Primary() const;
   std::string Position() const {
@@ -83,38 +83,38 @@ class Controller {
   void OpenPairing();
   bool PairingOpen() const { return pairable_; }
 
-  void ChooseTablet(const UsbTablet& t);
-  /// The USB serial of the tablet chosen in the menu ("" until one is chosen).
+  void ChooseDevice(const UsbDevice& t);
+  /// The USB serial of the device chosen in the menu ("" until one is chosen).
   std::string ChosenSerial() const;
-  /// This computer's name as tablets know it: in PAIR, as the USB accessory's
+  /// This computer's name as devices know it: in PAIR, as the USB accessory's
   /// description, and in the beacon.
   static std::string PairingName();
-  std::vector<UsbTablet> Tablets() const;
-  /// Each streaming tablet's name and a short description of its stream.
+  std::vector<UsbDevice> UsbDevices() const;
+  /// Each streaming device's name and a short description of its stream.
   std::vector<std::pair<std::string, std::string>> StreamStatus() const;
   /// Re-apply menu settings to running streams.
   void ApplySettings(bool recreate_display);
-  /// Extend or mirror for one tablet (from the menu or the tablet itself).
+  /// Extend or mirror for one device (from the menu or the device itself).
   void SetMode(const std::shared_ptr<DeviceSession>& s, Mode m);
-  /// One tablet's resolution, text size (percent, 0 = the system's) and frame
-  /// rate (0 = Automatic), from the menu or the tablet itself.
+  /// One device's resolution, text size (percent, 0 = the system's) and frame
+  /// rate (0 = Automatic), from the menu or the device itself.
   void SetDisplayOptions(const std::shared_ptr<DeviceSession>& s, Quality q,
                          int text_size, int fps);
   /// Touch Input: Windows Touch (on) or mouse gestures.
   void SetNativeTouch(bool on);
   void RestartCapture();
 
-  // The tablet's own screen in a window (controller_share.cpp).
+  // The device's own screen in a window (controller_share.cpp).
   bool Sharing() const { return window_ != nullptr; }
-  void ShowTabletScreen();
-  void HideTabletScreen();
+  void ShowDeviceScreen();
+  void HideDeviceScreen();
   void OpenUrl(const std::string& url);
 
  private:
   void Wire(const std::shared_ptr<Link>& l);
   void OnHello(const Hello& h, const std::shared_ptr<Link>& l);
   void Closed(const std::shared_ptr<Link>& l);
-  void RememberTablet(const Hello& h);
+  void RememberDevice(const Hello& h);
   void Unpair(const PairedDevice& d);
   /// A device asking to pair by code (on the listener's thread, for as long as
   /// it takes).
@@ -146,7 +146,7 @@ class Controller {
   std::mutex mic_lock_;
   std::unique_ptr<platform::VideoWindow> window_;
   std::weak_ptr<DeviceSession> share_session_;
-  // The tablet's own sound, while shown.
+  // The device's own sound, while shown.
   std::shared_ptr<platform::PcmPlayer> share_sound_;
   // Guards share_session_ and share_sound_ for link threads.
   std::mutex share_lock_;

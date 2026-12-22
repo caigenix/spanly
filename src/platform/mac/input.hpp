@@ -3,7 +3,7 @@
 
 #ifndef PLATFORM_MAC_INPUT_HPP_
 #define PLATFORM_MAC_INPUT_HPP_
-// The tablet's keyboard and pen on macOS, for MacPointer (pointer.cpp). Main
+// The device's keyboard and pen on macOS, for MacPointer (pointer.cpp). Main
 // thread only.
 
 #include <ApplicationServices/ApplicationServices.h>
@@ -33,16 +33,16 @@ class Keyboard {
   CGEventFlags flags_ = 0;
 };
 
-/// A pen as a tablet: proximity events when it comes into range and leaves
-/// (drawing apps look for them before they read pressure), then tablet-point
-/// mouse events with pressure, tilt and the barrel button.
+/// A pen as a graphics tablet: proximity events when it comes into range and
+/// leaves (drawing apps look for them before they read pressure), then
+/// tablet-point mouse events with pressure, tilt and the barrel button.
 class Pen {
  public:
   /// Posts `e` at `p`; `clicks`: the click count for a press; `flags`: the
   /// modifiers held.
   void Post(const PenEvent& e, CGPoint p, int clicks, CGEventFlags flags);
   bool Down() const { return down_; }
-  /// It left (or the tablet went away): out of proximity, button up.
+  /// It left (or the device went away): out of proximity, button up.
   void Leave(CGPoint p);
 
  private:

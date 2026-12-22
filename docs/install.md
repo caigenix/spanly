@@ -28,8 +28,8 @@ whether to connect to this Mac. That pairs them: neither asks again
 to let Spanly record other apps' sound (*System Audio Recording Only*); if that is turned off,
 every app's sound stays on the Mac.
 
-The log is at `~/Library/Logs/Spanly.log`. `open spanly://show-tablet` and
-`open spanly://hide-tablet` work from Shortcuts. Tip: in System Settings → Desktop & Dock, set
+The log is at `~/Library/Logs/Spanly.log`. `open spanly://show-device` and
+`open spanly://hide-device` work from Shortcuts. Tip: in System Settings → Desktop & Dock, set
 *Click wallpaper to reveal desktop* to *Only in Stage Manager*, or a tap on an empty part of the
 device's screen hides your windows; turn off *Displays have separate Spaces* to let a window span both
 screens.

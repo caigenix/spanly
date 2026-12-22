@@ -3,7 +3,7 @@
 
 // Hardware H.264/HEVC encoding on macOS (VideoToolbox), tuned for latency:
 // real-time, no B-frames, low-latency rate control. Output is Annex-B for the
-// tablet's MediaCodec.
+// device's MediaCodec.
 #include <CoreMedia/CoreMedia.h>
 #include <VideoToolbox/VideoToolbox.h>
 
@@ -22,7 +22,7 @@ namespace {
 constexpr uint8_t kStartCode[] = {0, 0, 0, 1};
 
 /// Scales a frame to the encoder's size on the GPU: needed briefly when the
-/// stream changes size (e.g. the tablet moved to Wi-Fi) while frames of the old
+/// stream changes size (e.g. the device moved to Wi-Fi) while frames of the old
 /// size are still arriving.
 class Scaler {
  public:

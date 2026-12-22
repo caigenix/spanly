@@ -1,7 +1,7 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// The tablet's input over Wi-Fi comes twice: over TCP, where every input
+// The device's input over Wi-Fi comes twice: over TCP, where every input
 // message counts as the next one, and in UDP datagrams numbered the same way,
 // each with the input before it as well, so one that is lost comes with the
 // next. Whichever brings an input first delivers it; TCP still brings

@@ -1,10 +1,10 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// A window on the Mac showing the tablet's own screen (the reverse direction):
-// H.264 from the tablet shown by an AVSampleBufferDisplayLayer (hardware
+// A window on the Mac showing the device's own screen (the reverse direction):
+// H.264 from the device shown by an AVSampleBufferDisplayLayer (hardware
 // decoding), and mouse and keyboard input turned into taps, swipes and typing
-// on the tablet.
+// on the device.
 #include <CoreGraphics/CoreGraphics.h>
 #include <CoreMedia/CoreMedia.h>
 #include <dispatch/dispatch.h>
@@ -58,7 +58,7 @@ class MacVideoWindow : public VideoWindow {
       : input_(std::move(input)) {
     Pool pool;
     queue_ =
-        dispatch_queue_create("spanly.tablet-video", DISPATCH_QUEUE_SERIAL);
+        dispatch_queue_create("spanly.device-video", DISPATCH_QUEUE_SERIAL);
     CGRect frame = CGRectMake(0, 0, 900, 563);
     window_ = Ref(Send(Send(Cls("NSWindow"), "alloc"),
                        "initWithContentRect:styleMask:backing:defer:", frame,
@@ -104,7 +104,7 @@ class MacVideoWindow : public VideoWindow {
     Send<void>(window_.get(), "setSubtitle:", NsString(hint));
   }
 
-  /// New stream geometry: shape the window like the tablet's screen.
+  /// New stream geometry: shape the window like the device's screen.
   void SetVideoSize(int w, int h) override {
     video_w_ = w;
     video_h_ = h;
@@ -207,7 +207,7 @@ class MacVideoWindow : public VideoWindow {
     CFRelease(sb);
   }
 
-  /// Position within the letterboxed video as fractions of the tablet's screen.
+  /// Position within the letterboxed video as fractions of the device's screen.
   std::pair<float, float> Position(Obj event) const {
     auto p = Send<CGPoint>(view_.get(), "convertPoint:fromView:",
                            Send<CGPoint>(event, "locationInWindow"), nullptr);
@@ -306,7 +306,7 @@ class MacVideoWindow : public VideoWindow {
   }
 
   static Class ViewClass() {
-    return ClassBuilder("SpanlyTabletView", "NSView")
+    return ClassBuilder("SpanlyDeviceView", "NSView")
         .AddProtocol("NSWindowDelegate")
         .AddMethod(
             "acceptsFirstResponder", +[](Obj, SEL) -> BOOL { return YES; },

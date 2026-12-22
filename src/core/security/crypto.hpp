@@ -22,7 +22,7 @@ namespace spanly::crypto {
 
 using Key = std::array<uint8_t, 32>;
 
-// The tablet's first bytes on a Wi-Fi connection, followed by its ID and nonce;
+// The device's first bytes on a Wi-Fi connection, followed by its ID and nonce;
 // the host answers with its own ID and nonce.
 constexpr std::string_view kMagic = "SPW3";
 constexpr size_t kIdSize = 16;
@@ -45,9 +45,9 @@ Keys ServerKeys(ByteView secret, ByteView client_nonce, ByteView server_nonce);
 /// swapped.
 Keys ClientKeys(ByteView secret, ByteView client_nonce, ByteView server_nonce);
 
-/// The key for video datagrams (host to tablet) of one Wi-Fi session.
+/// The key for video datagrams (host to device) of one Wi-Fi session.
 Key UdpKey(ByteView secret, ByteView client_nonce, ByteView server_nonce);
-/// The key for input datagrams (tablet to host) of the same session.
+/// The key for input datagrams (device to host) of the same session.
 Key UdpInputKey(ByteView secret, ByteView client_nonce, ByteView server_nonce);
 
 /// AES-256-GCM with one key, set up once: what the per-frame paths use, since

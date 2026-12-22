@@ -24,7 +24,7 @@ using ByteView = std::span<const uint8_t>;
 
 enum class Msg : uint8_t {
   kNop = 0,  // heartbeat / padding, both directions
-  // Host -> tablet
+  // Host -> device
   kSize = 1,
   kConfig = 2,
   kFrame = 3,
@@ -44,17 +44,17 @@ enum class Msg : uint8_t {
   kUdpReady = 30,  // video and sound now come over UDP
   kStreamStop =
       32,  // sharing stopped (paused): drop the picture until the next SIZE
-  // This computer's ID (16) + name; only to tablets whose HELLO has caps bit 2.
+  // This computer's ID (16) + name; only to devices whose HELLO has caps bit 2.
   kIdentity = 33,
   // Mode u8 (0 extend, 1 mirror), choices u8 (bit 0 extend, bit 1 mirror),
-  // flags u8 (bit 0: the host is a touch screen); caps bit 3 tablets only.
+  // flags u8 (bit 0: the host is a touch screen); caps bit 3 devices only.
   kMode = 34,
   // Resolution u8 (0 auto, 1 sharpest, 2 lightest), text size u16 (percent,
   // 0 = the system's choice), frame rate u8 (0 automatic), choices u8 (bit 0
-  // resolution, bit 1 text size, bit 2 frame rate); caps bit 4 tablets only.
+  // resolution, bit 1 text size, bit 2 frame rate); caps bit 4 devices only.
   kDisplayOptions = 38,
   kDenied = 37,  // the host's user didn't allow this device: link closes
-  // Tablet -> host
+  // Device -> host
   kTouch = 10,
   kHello = 11,
   kAck = 12,
@@ -70,14 +70,14 @@ enum class Msg : uint8_t {
   kMicAudio = 25,
   kStandby = 28,
   kKeyframeRequest = 31,  // a frame was lost (video over UDP): send a keyframe
-  kSetMode = 35,  // mode u8: the tablet's own choice of extend or mirror
+  kSetMode = 35,  // mode u8: the device's own choice of extend or mirror
   // Kind u8 + data: 0 UTF-8 text; 1 Android key code u16 and 2 global action
   // (touch-screen hosts); 3 key: pressed u8 + USB HID usage u16 (computers).
   kKey = 36,
   // Resolution u8 + text size u16 + frame rate u8, as in DISPLAY_OPTIONS: the
-  // tablet's choice.
+  // device's choice.
   kSetDisplayOptions = 39,
-  // A mouse on the tablet: action u8 (0 move, 1 down, 2 up), button u8 (0 left,
+  // A mouse on the device: action u8 (0 move, 1 down, 2 up), button u8 (0 left,
   // 1 right, 2 middle, 3 back, 4 forward), x f32, y f32.
   kMouse = 40,
   kWheel = 41,  // x, y, dx, dy (f32; deltas in wheel notches)
@@ -85,9 +85,9 @@ enum class Msg : uint8_t {
   // action u8 (0 down, 1 move, 2 up, 3 cancel), x f32, y f32.
   kTouches = 42,
   // Wi-Fi: nothing has come over UDP for 1.5 s; send the video and sound over
-  // TCP until the tablet hears the host's UDP pings again.
+  // TCP until the device hears the host's UDP pings again.
   kUdpLost = 43,
-  // Host -> tablet: part of a frame, sent as soon as the encoder has it (where
+  // Host -> device: part of a frame, sent as soon as the encoder has it (where
   // it gives a frame in slices): flags u8 (bit 0 keyframe, bit 1 the frame's
   // last part), frame id u32, part u8 (from 0), then whole NAL units.
   kFramePart = 44,
@@ -125,7 +125,7 @@ void EncodeTo(Buffer& out, Msg type, ByteView head = {}, ByteView body = {});
 void CopyJoined(ByteView head, ByteView body, size_t off, size_t n,
                 uint8_t* out);
 
-/// The tablet's input (touch, pen, mouse, keys): over Wi-Fi it also comes in
+/// The device's input (touch, pen, mouse, keys): over Wi-Fi it also comes in
 /// UDP datagrams, and the host takes each from whichever path brings it first.
 bool IsInput(uint8_t type);
 /// Header sanity for messages the host receives.
@@ -135,7 +135,7 @@ bool PlausibleToViewer(uint8_t type, size_t length);
 
 /// Sizes of the messages whose layout is fixed, as both sides write them.
 constexpr size_t kPenSize = 22;
-constexpr size_t kHelloFixed = 44;  // HELLO before the tablet's name
+constexpr size_t kHelloFixed = 44;  // HELLO before the device's name
 constexpr size_t kMaxTouches = 10;
 
 struct Message {
@@ -157,8 +157,8 @@ class Reader {
   size_t start_ = 0;
 };
 
-/// A tablet's HELLO: its screen, decoder, and (newer apps) a stable ID telling
-/// tablets apart.
+/// A device's HELLO: its screen, decoder, and (newer apps) a stable ID telling
+/// devices apart.
 struct Hello {
   int w = 0, h = 0, dpi = 0;
   // Bit 0: hardware HEVC; 1: video over UDP; 2: understands IDENTITY;
@@ -168,8 +168,8 @@ struct Hello {
   // Largest size its hardware decoder handles at 60 fps (0 = unknown)
   int max_w = 0, max_h = 0;
   int refresh = 60;  // its screen's highest refresh rate, Hz
-  std::string id;    // hex of the tablet's 16-byte ID ("" for older apps)
-  std::string name;  // the tablet's name, when it fits after the ID
+  std::string id;    // hex of the device's 16-byte ID ("" for older apps)
+  std::string name;  // the device's name, when it fits after the ID
 
   // `p` has at least kHelloFixed bytes (Plausible() checked it).
   static Hello Parse(ByteView p);
@@ -180,7 +180,7 @@ struct Hello {
   Bytes Encode() const;
 };
 
-// MARK: Input from the tablet (PROTOCOL.md, "Input")
+// MARK: Input from the device (PROTOCOL.md, "Input")
 
 /// PEN: a stylus. Tilt in degrees (W3C Pointer Events: x positive leaning
 /// right, y positive leaning down).
@@ -198,7 +198,7 @@ struct PenEvent {
   Bytes Encode() const;
 };
 
-/// MOUSE: a mouse or touchpad on the tablet (or the viewing computer's own).
+/// MOUSE: a mouse or touchpad on the device (or the viewing computer's own).
 struct MouseEvent {
   // A wire value, kept in a uint8_t field; the struct scopes the names.
   // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)

@@ -80,14 +80,14 @@ void DeviceSession::Resume() {
 std::string DeviceSession::Name() const {
   // On the Android accessory: the name the device has on USB.
   if (auto usb = c_.Usb(); usb && link() == usb) {
-    if (auto t = usb->Tablet()) return t->name;
+    if (auto t = usb->Device()) return t->name;
   }
   if (last_hello_ && !last_hello_->name.empty()) return last_hello_->name;
   return c_.settings().device_name().value_or("Android device");
 }
 
 uint32_t DeviceSession::Serial() const {
-  if (id_ == Controller::kAnonymousTablet) return 1;
+  if (id_ == Controller::kAnonymousDevice) return 1;
   uint32_t hash = std::accumulate(
       id_.begin(), id_.end(), 2166136261U, [](uint32_t h, char ch) {  // FNV-1a
         return (h ^ static_cast<unsigned char>(ch)) * 16777619U;
@@ -233,7 +233,7 @@ bool DeviceSession::CapturesSound() const {
     case Sound::kMac:
       return false;
     case Sound::kBoth:
-    case Sound::kTablet:
+    case Sound::kDevice:
       return true;
     case Sound::kAuto:
       return Mirroring() || !platform::Supports(platform::Feature::kAppSound);

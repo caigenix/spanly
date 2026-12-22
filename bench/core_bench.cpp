@@ -84,7 +84,7 @@ void EncodeIntoBuffer(benchmark::State& state) {
 }
 BENCHMARK(EncodeIntoBuffer)->Arg(kAudio)->Arg(kFrame)->Arg(kKeyframe);
 
-/// Messages from the tablet read back in 16 KiB pieces, as a link delivers
+/// Messages from the device read back in 16 KiB pieces, as a link delivers
 /// them.
 void ReadMessages(benchmark::State& state) {
   Bytes stream;
@@ -282,7 +282,7 @@ void SendOverLoopbackUdp(benchmark::State& state) {
       ++datagrams;
       if (!net::SendTo(sender, to, d)) ++refused;
     }
-    // The receiver keeps up between frames, as a tablet would.
+    // The receiver keeps up between frames, as a device would.
     state.PauseTiming();
     net::Address from;
     while (net::ReceiveFrom(receiver, buf.data(), buf.size(), from, 0) > 0) {

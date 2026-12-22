@@ -1,7 +1,7 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Showing the tablet's own screen in a window, and controlling the tablet from
+// Showing the device's own screen in a window, and controlling the device from
 // there.
 #include <memory>
 #include <string>
@@ -13,7 +13,7 @@
 
 namespace spanly {
 
-void Controller::ShowTabletScreen() {
+void Controller::ShowDeviceScreen() {
   auto s = Primary();
   if (!s || !s->link()->Connected()) return;
   if (window_) return window_->Show();
@@ -40,7 +40,7 @@ void Controller::ShowTabletScreen() {
       .closed =
           [this, send] {
             send(Msg::kShareStop, {});
-            platform::RunOnMain([this] { HideTabletScreen(); });
+            platform::RunOnMain([this] { HideDeviceScreen(); });
           },
   };
   window_ = platform::VideoWindow::Create(s->Name(), std::move(input));
@@ -57,7 +57,7 @@ void Controller::ShowTabletScreen() {
   Log("asked the device to share its screen");
 }
 
-void Controller::HideTabletScreen() {
+void Controller::HideDeviceScreen() {
   if (!window_) return;
   {
     std::scoped_lock l(share_lock_);
@@ -70,13 +70,13 @@ void Controller::HideTabletScreen() {
   w.reset();
 }
 
-/// spanly://show-tablet and spanly://hide-tablet (e.g. from Shortcuts).
+/// spanly://show-device and spanly://hide-device (e.g. from Shortcuts).
 void Controller::OpenUrl(const std::string& url) {
-  if (url.ends_with("show-tablet")) ShowTabletScreen();
-  if (url.ends_with("hide-tablet")) HideTabletScreen();
+  if (url.ends_with("show-device")) ShowDeviceScreen();
+  if (url.ends_with("hide-device")) HideDeviceScreen();
 }
 
-/// Only the tablet being shown reaches the window. Link threads.
+/// Only the device being shown reaches the window. Link threads.
 void Controller::WireShare(const std::shared_ptr<Link>& l) {
   std::weak_ptr<Link> weak = l;
   auto shown = [this, weak] {
@@ -94,7 +94,7 @@ void Controller::WireShare(const std::shared_ptr<Link>& l) {
     });
   };
   // The window decodes on its own queue; it outlives these calls (closed on the
-  // main thread only after the tablet stops sending).
+  // main thread only after the device stops sending).
   l->on_share_config = [this, shown](const Bytes& d) {
     if (shown()) {
       platform::RunOnMain([this, d] {
@@ -119,7 +119,7 @@ void Controller::WireShare(const std::shared_ptr<Link>& l) {
     if (!shown()) return;
     platform::RunOnMain([this, state, control] {
       if (!window_) return;
-      // The tablet asks about control right after its screen-capture consent
+      // The device asks about control right after its screen-capture consent
       // (Google Play wants its disclosure before Accessibility settings), and
       // again each time its screen is shown while control is off.
       if (state == 1) {
@@ -130,7 +130,7 @@ void Controller::WireShare(const std::shared_ptr<Link>& l) {
                          "control”"));
       }
       if (state == 2) Log("the device declined to share its screen");
-      HideTabletScreen();
+      HideDeviceScreen();
     });
   };
 }

@@ -3,7 +3,7 @@
 
 #ifndef CORE_PROTOCOL_FLOW_HPP_
 #define CORE_PROTOCOL_FLOW_HPP_
-// Frames sent but not yet decoded on the tablet (it ACKs each one), the latency
+// Frames sent but not yet decoded on the device (it ACKs each one), the latency
 // those ACKs reveal, and the adaptive bitrate built on them.
 
 #include <chrono>
@@ -32,11 +32,11 @@ class FlowControl {
   /// Id for a frame about to be sent; `captured` is when its picture was taken.
   uint32_t RegisterFrame(Clock::time_point captured);
 
-  /// The tablet decoded frame `id` (and so everything before it): its latency
+  /// The device decoded frame `id` (and so everything before it): its latency
   /// in ms.
   std::optional<double> Acked(uint32_t id);
 
-  /// True while the tablet is behind (skip this capture). Stops waiting after
+  /// True while the device is behind (skip this capture). Stops waiting after
   /// 250 ms without ACKs.
   bool TooManyInFlight();
 

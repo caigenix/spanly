@@ -156,7 +156,7 @@ class MacPcmPlayer : public PcmPlayer {
     static_cast<MacPcmPlayer*>(self)->Fill(b);
   }
 
-  /// Next 10 ms: queued sound, then silence if the tablet is behind.
+  /// Next 10 ms: queued sound, then silence if the device is behind.
   void Fill(AudioQueueBufferRef b) {
     auto* out = static_cast<int16_t*>(b->mAudioData);
     size_t want = kBufferFrames * channels_;

@@ -3,7 +3,7 @@
 
 // Input on Linux, through the desktop portal's RemoteDesktop session (Wayland)
 // or XTEST (X11), in evdev codes: touch gestures and the pen as a mouse
-// (neither has a pen), the tablet's own mouse and keyboard as a mouse and
+// (neither has a pen), the device's own mouse and keyboard as a mouse and
 // keyboard.
 #include <chrono>
 #include <iterator>
@@ -176,7 +176,7 @@ class ScreenPointer : public Pointer {
 
   bool down_ = false;
   int pen_button_ = 0;     // the button a pen holds down, 0: none
-  std::set<int> buttons_;  // the tablet mouse's, evdev
+  std::set<int> buttons_;  // its own mouse's, evdev
   std::set<int> keys_;     // held keys, evdev
   Clock::time_point last_touch_;
 };

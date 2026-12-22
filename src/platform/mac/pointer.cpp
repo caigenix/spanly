@@ -1,7 +1,7 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Touch input from the tablet (already recognised as gestures by the app) as
+// Touch input from the device (already recognised as gestures by the app) as
 // the mouse, scroll and keyboard events macOS understands (macOS has no touch
 // input):
 //
@@ -10,8 +10,9 @@
 //   2-finger drag            -> continuous (trackpad-style) scrolling, with
 //                               momentum
 //   pinch                    -> Cmd+= / Cmd+- in the app under the fingers
-//   pen                      -> a tablet: proximity, pressure, tilt (input.cpp)
-//   the tablet's mouse, keys -> a mouse and keyboard (modifiers kept here)
+//   pen                      -> a pen tablet: proximity, pressure, tilt
+//                               (input.cpp)
+//   the device's mouse, keys -> a mouse and keyboard (modifiers kept here)
 //
 // macOS has one cursor, so a gesture borrows it and puts it back when it ends.
 // Main thread only.
@@ -79,7 +80,7 @@ class MacPointer : public Pointer {
     pen_.Post(e, p, clicks_, keyboard_.Flags());
   }
 
-  /// The tablet's own mouse: it moves the cursor for good (no borrowing).
+  /// The device's own mouse: it moves the cursor for good (no borrowing).
   void Mouse(const MouseEvent& m) override {
     if (m.button > MouseEvent::kForward) return;  // not a button we know
     CGPoint p = ScreenPoint(m.x, m.y);
@@ -159,7 +160,7 @@ class MacPointer : public Pointer {
   }
 
   /// kind 0 = fingers, 1 = momentum after they lift; phase 1 began, 2 changed,
-  /// 4 ended. Deltas are fractions of the tablet view, positive when the
+  /// 4 ended. Deltas are fractions of the device view, positive when the
   /// fingers move right/down.
   void Scroll(uint8_t kind, uint8_t phase, bool, float x, float y, float dx,
               float dy) override {
@@ -239,7 +240,7 @@ class MacPointer : public Pointer {
       CGEventSetIntegerValueField(e, kCGMouseEventButtonNumber, button);
     CGEventSetIntegerValueField(e, kCGMouseEventClickState,
                                 std::max(clicks_, 1));
-    // E.g. Command held on the tablet's keyboard while tapping.
+    // E.g. Command held on the device's keyboard while tapping.
     if (keyboard_.Flags() != 0) CGEventSetFlags(e, keyboard_.Flags());
     CGEventPost(kCGHIDEventTap, e);
     CFRelease(e);
@@ -303,7 +304,7 @@ class MacPointer : public Pointer {
   }
 
   bool down_ = false;
-  unsigned buttons_ = 0;  // the tablet mouse's buttons held, a bit each
+  unsigned buttons_ = 0;  // its own mouse's buttons held, a bit each
   mac::Keyboard keyboard_;
   mac::Pen pen_;
   int clicks_ = 0;

@@ -79,7 +79,7 @@ void UsbLink::WriteLoop(libusb_device_handle* h, uint8_t ep, size_t packet) {
   Buffer batch;
   while (queue_.Take(batch) == SendQueue::Taken::kBatch) {
     // A transfer that is an exact multiple of the packet size would need a
-    // zero-length packet to complete on the tablet; pad with a NOP message
+    // zero-length packet to complete on the device; pad with a NOP message
     // instead.
     if (batch.size() % packet == 0) EncodeTo(batch, Msg::kNop);
     size_t off = 0;
@@ -99,7 +99,7 @@ void UsbLink::WriteLoop(libusb_device_handle* h, uint8_t ep, size_t packet) {
 }
 
 /// Until the app says HELLO, keep asking for it (it may still hold a session
-/// from before the link reopened). After that a NOP keeps the tablet's blocking
+/// from before the link reopened). After that a NOP keeps the device's blocking
 /// read responsive, and a write that stops being accepted tells us the app went
 /// away.
 void UsbLink::HeartbeatLoop(libusb_device_handle* h) {

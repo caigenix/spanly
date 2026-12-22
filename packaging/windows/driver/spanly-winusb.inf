@@ -1,5 +1,5 @@
 ;
-; Microsoft's WinUSB driver for Android tablets in USB accessory mode, so Spanly can use the USB
+; Microsoft's WinUSB driver for Android devices in USB accessory mode, so Spanly can use the USB
 ; cable on Windows. Follows Microsoft's universal WinUSB INF template
 ; (https://learn.microsoft.com/windows-hardware/drivers/usbcon/winusb-installation). The Spanly
 ; installer adds it (driver.ps1); CI makes and signs its catalog (scripts/windows).
@@ -45,5 +45,5 @@ HKR,,DeviceInterfaceGUIDs,0x10000,"{1BD742FE-992B-4ACE-B399-2048B012C509}"
 [Strings]
 ManufacturerName = "Spanly"
 ClassName        = "Universal Serial Bus devices"
-DeviceName       = "Spanly tablet (USB accessory)"
+DeviceName       = "Spanly device (USB accessory)"
 REG_MULTI_SZ     = 0x00010000

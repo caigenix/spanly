@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Spanly Microphone: a CoreAudio server plug-in with one loopback device.
-// Spanly plays the tablet's microphone into the device's output; apps record it
+// Spanly plays the device's microphone into the device's output; apps record it
 // from the device's input. Loaded by coreaudiod from
 // /Library/Audio/Plug-Ins/HAL; no kernel extension.
 #ifndef DRIVER_DRIVER_HPP_

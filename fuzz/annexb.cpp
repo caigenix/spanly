@@ -1,7 +1,7 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// H.264 streams the tablet sends when it shares its screen (the Mac shows them
+// H.264 streams the device sends when it shares its screen (the Mac shows them
 // with VideoToolbox after splitting them into NAL units), and the parameter-set
 // split used on the encoders' output.
 #include "core/protocol/protocol.hpp"

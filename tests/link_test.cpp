@@ -1,7 +1,7 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// TcpLink end to end over loopback, with the test playing the tablet: the
+// TcpLink end to end over loopback, with the test playing the device: the
 // reader and writer threads, the Wi-Fi handshake and records, and closing. Run
 // under ThreadSanitizer in CI.
 #include <gtest/gtest.h>
@@ -50,11 +50,11 @@ struct Events {
 
 struct Connection {
   std::shared_ptr<TcpLink> link;
-  net::Socket tablet;
+  net::Socket device;
 };
 
-// The paired tablet the tests play, and the host it connects to.
-Bytes TabletId() {
+// The paired device the tests play, and the host it connects to.
+Bytes DeviceIdBytes() {
   Bytes id(16, 0x5A);  // not {16, 0x5A}: that would be two bytes
   return id;
 }
@@ -65,10 +65,10 @@ Bytes HostId() {
 
 Connection Connect(const Bytes& secret, Events& ev) {
   net::Socket listener = net::ListenTcp(0, true);
-  net::Socket tablet = net::ConnectLoopback(net::LocalPort(listener));
+  net::Socket device = net::ConnectLoopback(net::LocalPort(listener));
   net::Socket host = net::Accept(listener, 2000);
   auto lookup = [secret](const std::string& id) -> std::optional<Bytes> {
-    if (id == ToHex(TabletId())) return secret;
+    if (id == ToHex(DeviceIdBytes())) return secret;
     return std::nullopt;
   };
   auto link =
@@ -79,8 +79,8 @@ Connection Connect(const Bytes& secret, Events& ev) {
   };
   link->on_closed = [&ev] { ev.Apply([&] { ev.closed = true; }); };
   link->Start();
-  net::SetReceiveTimeout(tablet, 5000);
-  return {link, std::move(tablet)};
+  net::SetReceiveTimeout(device, 5000);
+  return {link, std::move(device)};
 }
 
 Bytes HelloPayload() {
@@ -107,8 +107,8 @@ bool ReceiveExactly(const net::Socket& s, uint8_t* out, size_t n) {
 }
 
 /// The next ACK the host sends (skipping heartbeats). ACK is a type the Reader
-/// accepts, so the test uses it for host -> tablet messages.
-std::optional<uint32_t> NextAck(const net::Socket& tablet,
+/// accepts, so the test uses it for host -> device messages.
+std::optional<uint32_t> NextAck(const net::Socket& device,
                                 RecordOpener& opener) {
   Reader reader;
   Bytes raw;
@@ -118,7 +118,7 @@ std::optional<uint32_t> NextAck(const net::Socket& tablet,
       if (m->type == static_cast<uint8_t>(Msg::kAck))
         return U32At(m->payload, 0);
     }
-    int64_t n = net::Receive(tablet, buf, sizeof buf);
+    int64_t n = net::Receive(device, buf, sizeof buf);
     if (n <= 0) return std::nullopt;
     raw.insert(raw.end(), buf, buf + n);
     if (!opener.Open(raw, reader)) return std::nullopt;
@@ -127,7 +127,7 @@ std::optional<uint32_t> NextAck(const net::Socket& tablet,
 }
 
 /// The next `n` ACKs the host sends, in order (fewer if they stop coming).
-std::vector<uint32_t> NextAcks(const net::Socket& tablet, RecordOpener& opener,
+std::vector<uint32_t> NextAcks(const net::Socket& device, RecordOpener& opener,
                                size_t n) {
   Reader reader;
   Bytes raw;
@@ -139,7 +139,7 @@ std::vector<uint32_t> NextAcks(const net::Socket& tablet, RecordOpener& opener,
         ids.push_back(U32At(m->payload, 0));
     }
     if (ids.size() >= n) break;
-    int64_t got = net::Receive(tablet, buf, sizeof buf);
+    int64_t got = net::Receive(device, buf, sizeof buf);
     if (got <= 0) break;
     raw.insert(raw.end(), buf, buf + got);
     if (!opener.Open(raw, reader)) break;
@@ -152,11 +152,11 @@ Bytes Secret(uint8_t fill) {
   return key;
 }
 
-/// The tablet's side of the Wi-Fi handshake: its keys, or none if the host hung
+/// The device's side of the Wi-Fi handshake: its keys, or none if the host hung
 /// up. The host says its ID before its nonce.
-std::optional<crypto::Keys> Handshake(const net::Socket& tablet,
+std::optional<crypto::Keys> Handshake(const net::Socket& device,
                                       const Bytes& key,
-                                      const Bytes& id = TabletId()) {
+                                      const Bytes& id = DeviceIdBytes()) {
   Bytes client_nonce = crypto::Random(crypto::kNonceSize);
   // Sized once: growing a 4-byte vector here, GCC 15 at -O3 wrongly warns
   // that the copy writes past it (-Warray-bounds).
@@ -164,20 +164,20 @@ std::optional<crypto::Keys> Handshake(const net::Socket& tablet,
   auto out = std::ranges::copy(crypto::kMagic, first.begin()).out;
   out = std::ranges::copy(id, out).out;
   std::ranges::copy(client_nonce, out);
-  if (!net::SendAll(tablet, first)) return std::nullopt;
+  if (!net::SendAll(device, first)) return std::nullopt;
   Bytes reply(crypto::kIdSize + crypto::kNonceSize);
-  if (!ReceiveExactly(tablet, reply.data(), reply.size())) return std::nullopt;
+  if (!ReceiveExactly(device, reply.data(), reply.size())) return std::nullopt;
   EXPECT_EQ(Bytes(reply.begin(), reply.begin() + crypto::kIdSize), HostId());
   Bytes server_nonce(reply.begin() + crypto::kIdSize, reply.end());
-  // The tablet's send key is the host's receive key.
+  // The device's send key is the host's receive key.
   return crypto::ClientKeys(key, client_nonce, server_nonce);
 }
 
 TEST(TcpLinkTest, WifiLinkReassemblesSplitRecordsAndNoticesClosing) {
   Events ev;
   Bytes key = Secret(7);
-  auto [link, tablet] = Connect(key, ev);
-  auto keys = Handshake(tablet, key);
+  auto [link, device] = Connect(key, ev);
+  auto keys = Handshake(device, key);
   ASSERT_TRUE(keys.has_value());
   RecordSealer sealer(keys->send);
   RecordOpener opener(keys->receive);
@@ -185,18 +185,18 @@ TEST(TcpLinkTest, WifiLinkReassemblesSplitRecordsAndNoticesClosing) {
   Bytes second = sealer.Seal(Ack(7));
   both.insert(both.end(), second.begin(), second.end());
   // Split mid-record: the reader must put it back together.
-  ASSERT_TRUE(net::SendAll(tablet, ByteView(both).first(10)));
-  ASSERT_TRUE(net::SendAll(tablet, ByteView(both).subspan(10)));
+  ASSERT_TRUE(net::SendAll(device, ByteView(both).first(10)));
+  ASSERT_TRUE(net::SendAll(device, ByteView(both).subspan(10)));
   ASSERT_TRUE(ev.Wait([&] { return ev.hello && !ev.acks.empty(); }));
   EXPECT_EQ(ev.hello->w, 2560);
   EXPECT_EQ(ev.hello->dpi, 320);
   EXPECT_TRUE(link->Connected());
-  EXPECT_EQ(link->DeviceId(), ToHex(TabletId()));
+  EXPECT_EQ(link->DeviceId(), ToHex(DeviceIdBytes()));
 
   link->Send(Msg::kAck, ByteView(Ack(42)).subspan(kHeader));
-  EXPECT_EQ(NextAck(tablet, opener), 42U);
+  EXPECT_EQ(NextAck(device, opener), 42U);
 
-  tablet.Close();
+  device.Close();
   ASSERT_TRUE(ev.Wait([&] { return ev.closed; }));
   EXPECT_FALSE(link->Connected());
 }
@@ -204,34 +204,34 @@ TEST(TcpLinkTest, WifiLinkReassemblesSplitRecordsAndNoticesClosing) {
 TEST(TcpLinkTest, WifiLinkEncryptsBothWays) {
   Events ev;
   Bytes key = Secret(7);
-  auto [link, tablet] = Connect(key, ev);
-  auto keys = Handshake(tablet, key);
+  auto [link, device] = Connect(key, ev);
+  auto keys = Handshake(device, key);
   ASSERT_TRUE(keys.has_value());
   RecordSealer sealer(keys->send);
   RecordOpener opener(keys->receive);
-  ASSERT_TRUE(net::SendAll(tablet, sealer.Seal(HelloPayload())));
-  ASSERT_TRUE(net::SendAll(tablet, sealer.Seal(Ack(9))));
+  ASSERT_TRUE(net::SendAll(device, sealer.Seal(HelloPayload())));
+  ASSERT_TRUE(net::SendAll(device, sealer.Seal(Ack(9))));
   ASSERT_TRUE(ev.Wait([&] { return ev.hello && !ev.acks.empty(); }));
   EXPECT_EQ(ev.acks.front(), 9U);
 
   link->Send(Msg::kAck, ByteView(Ack(43)).subspan(kHeader));
-  EXPECT_EQ(NextAck(tablet, opener), 43U);
+  EXPECT_EQ(NextAck(device, opener), 43U);
 
   Bytes tampered = sealer.Seal(Ack(10));
   tampered.back() ^= 1U;
-  ASSERT_TRUE(net::SendAll(tablet, tampered));
+  ASSERT_TRUE(net::SendAll(device, tampered));
   ASSERT_TRUE(ev.Wait([&] { return ev.closed; }));
   EXPECT_EQ(ev.acks.size(), 1U);
 }
 
 TEST(TcpLinkTest, WifiLinkSendsABurstInOrder) {
   Events ev;
-  auto [link, tablet] = Connect(Secret(7), ev);
-  auto keys = Handshake(tablet, Secret(7));
+  auto [link, device] = Connect(Secret(7), ev);
+  auto keys = Handshake(device, Secret(7));
   ASSERT_TRUE(keys.has_value());
   RecordSealer sealer(keys->send);
   RecordOpener opener(keys->receive);
-  ASSERT_TRUE(net::SendAll(tablet, sealer.Seal(HelloPayload())));
+  ASSERT_TRUE(net::SendAll(device, sealer.Seal(HelloPayload())));
   ASSERT_TRUE(ev.Wait([&] { return ev.hello.has_value(); }));
   // Queued faster than the writer sends: they go out together, each in a
   // record of its own.
@@ -240,20 +240,20 @@ TEST(TcpLinkTest, WifiLinkSendsABurstInOrder) {
     link->Send(Msg::kAck, ByteView(Ack(id)).subspan(kHeader));
     sent.push_back(id);
   }
-  EXPECT_EQ(NextAcks(tablet, opener, sent.size()), sent);
+  EXPECT_EQ(NextAcks(device, opener, sent.size()), sent);
 
-  tablet.Close();  // the link's threads use `ev` until they see it close
+  device.Close();  // the link's threads use `ev` until they see it close
   ASSERT_TRUE(ev.Wait([&] { return ev.closed; }));
 }
 
 TEST(TcpLinkTest, WifiLinkRejectsAnotherPairing) {
   Events ev;
-  auto [link, tablet] = Connect(Secret(7), ev);
+  auto [link, device] = Connect(Secret(7), ev);
   // The host still answers with its nonce.
-  auto keys = Handshake(tablet, Secret(8));
+  auto keys = Handshake(device, Secret(8));
   ASSERT_TRUE(keys.has_value());
   RecordSealer sealer(keys->send);
-  ASSERT_TRUE(net::SendAll(tablet, sealer.Seal(HelloPayload())));
+  ASSERT_TRUE(net::SendAll(device, sealer.Seal(HelloPayload())));
   ASSERT_TRUE(ev.Wait([&] { return ev.closed; }));
   EXPECT_FALSE(ev.hello.has_value());
 }
@@ -370,20 +370,20 @@ TEST(TcpListenerTest, KeepsAtMost64ConnectionsBeforeTheirFirstRecord) {
 
 TEST(TcpLinkTest, WifiLinkRejectsADeviceThatIsNotPaired) {
   Events ev;
-  auto [link, tablet] = Connect(Secret(7), ev);
+  auto [link, device] = Connect(Secret(7), ev);
   // Another device that knows the secret still isn't the paired one: no nonce
   // comes back.
-  EXPECT_FALSE(Handshake(tablet, Secret(7), Bytes(16, 1)).has_value());
+  EXPECT_FALSE(Handshake(device, Secret(7), Bytes(16, 1)).has_value());
   ASSERT_TRUE(ev.Wait([&] { return ev.closed; }));
   EXPECT_EQ(link->DeviceId(), "");
 }
 
 TEST(TcpLinkTest, WifiLinkRejectsAPlainConnection) {
   Events ev;
-  auto [link, tablet] = Connect(Secret(7), ev);
+  auto [link, device] = Connect(Secret(7), ev);
   Bytes plain = HelloPayload();
   plain.resize(crypto::kMagic.size() + crypto::kIdSize + crypto::kNonceSize);
-  ASSERT_TRUE(net::SendAll(tablet, plain));
+  ASSERT_TRUE(net::SendAll(device, plain));
   EXPECT_TRUE(ev.Wait([&] { return ev.closed; }));
 }
 

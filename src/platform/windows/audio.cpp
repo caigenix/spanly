@@ -1,11 +1,11 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Sound on Windows (WASAPI): the computer's sound for the tablet (loopback
+// Sound on Windows (WASAPI): the computer's sound for the device (loopback
 // capture), muting the speakers, playing PCM, and "Spanly Microphone", for
 // which Windows needs a virtual audio cable.
 //
-// Muting the speakers keeps the sound on the tablet: loopback is taken before
+// Muting the speakers keeps the sound on the device: loopback is taken before
 // the endpoint's volume and mute by default (Windows requires drivers to offer
 // that tap point).
 #include "platform/windows/audio.hpp"
@@ -337,7 +337,7 @@ std::unique_ptr<PcmPlayer> PcmPlayer::Create(int channels,
   return p;
 }
 
-/// The tablet's microphone plays into VB-Audio Virtual Cable; apps record from
+/// The device's microphone plays into VB-Audio Virtual Cable; apps record from
 /// "CABLE Output".
 bool MicrophoneInstalled() {
   win::ComScope com;

@@ -21,7 +21,7 @@ void Vectors(Bytes& secret, Bytes& cn, Bytes& sn) {
   }
 }
 
-TEST(CryptoTest, DerivesTheSameKeysAsTheTablet) {
+TEST(CryptoTest, DerivesTheSameKeysAsTheDevice) {
   Bytes secret, cn, sn;
   Vectors(secret, cn, sn);
   auto keys = crypto::ServerKeys(secret, cn, sn);
@@ -31,7 +31,7 @@ TEST(CryptoTest, DerivesTheSameKeysAsTheTablet) {
             "870ed19deb24707f0404ce34e8bb337eaeca4c7422884fe35faa23d1b05cbb57");
 }
 
-TEST(CryptoTest, SealsLikeTheTablet) {
+TEST(CryptoTest, SealsLikeTheDevice) {
   Bytes secret, cn, sn;
   Vectors(secret, cn, sn);
   auto keys = crypto::ServerKeys(secret, cn, sn);

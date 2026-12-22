@@ -4,7 +4,7 @@
 #ifndef PLATFORM_WINDOWS_INPUT_HPP_
 #define PLATFORM_WINDOWS_INPUT_HPP_
 // Pen and touch as Windows' own (synthetic pointer devices, Windows 10 1809
-// and later), and the tablet's keyboard, for WinPointer (pointer.cpp). Main
+// and later), and the device's keyboard, for WinPointer (pointer.cpp). Main
 // thread only.
 
 #include <windows.h>
@@ -55,7 +55,7 @@ class SyntheticPen {
   bool Ready() const { return device_ != nullptr; }
   /// `at`: the point in screen pixels.
   void Post(const PenEvent& e, POINT at);
-  /// Out of range (or the tablet left): lifts it first if it is down.
+  /// Out of range (or the device left): lifts it first if it is down.
   void Leave();
 
  private:

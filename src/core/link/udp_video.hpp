@@ -9,14 +9,14 @@
 // packet is rebuilt from parity (or, past that, costs one frame and a
 // keyframe) instead of stalling everything behind it, as TCP would.
 //
-// Registration (tablet -> host, port 27185): "SPU1" + the 16-byte token from
-// UDP_OFFER, + a byte 1 once the tablet hears the host's pings (each
+// Registration (device -> host, port 27185): "SPU1" + the 16-byte token from
+// UDP_OFFER, + a byte 1 once the device hears the host's pings (each
 // registration gets one: seq u64 BE + the tag of an empty AES-256-GCM message).
-// Video (host -> tablet): seq u64 BE + AES-256-GCM(type u8, id u32,
+// Video (host -> device): seq u64 BE + AES-256-GCM(type u8, id u32,
 // length u32, block u16, index u8, parity count u8, shard), nonce = seq, key =
 // HKDF(secret, nonces, "spanly udp s2c"), with parity shards after each
-// block's data so the tablet rebuilds lost datagrams (core/link/fec.hpp).
-// Input (tablet -> host, from the address it registers from): seq u64 BE +
+// block's data so the device rebuilds lost datagrams (core/link/fec.hpp).
+// Input (device -> host, from the address it registers from): seq u64 BE +
 // AES-256-GCM(first input u32, count u8, then each message: type u8, length
 // u16, payload), key "spanly udp c2s": the newest input and the ones before it.
 
@@ -40,7 +40,7 @@ constexpr uint16_t kUdpVideoPort = 27185;
 constexpr size_t kUdpChunk = 1150;
 constexpr size_t kUdpTokenSize = 16;
 
-/// The host end: one socket for every tablet.
+/// The host end: one socket for every device.
 class UdpEndpoint {
  public:
   static UdpEndpoint& Shared();
@@ -48,12 +48,12 @@ class UdpEndpoint {
   /// Off: Wi-Fi video stays on TCP (--no-udp).
   void SetEnabled(bool on) { enabled_ = on; }
   /// Runs on the receive thread for each registration: where it came from,
-  /// and whether the tablet hears the host's pings.
+  /// and whether the device hears the host's pings.
   using Attached = std::function<void(const net::Address&, bool heard)>;
   /// Runs on the receive thread for every other datagram from the address the
-  /// tablet last registered from (hearing the host's pings).
+  /// device last registered from (hearing the host's pings).
   using Datagram = std::function<void(ByteView)>;
-  /// Wait for a tablet presenting `token`.
+  /// Wait for a device presenting `token`.
   void Expect(const Bytes& token, Attached attached, Datagram datagram);
   void Forget(const Bytes& token);
   bool Send(const net::Address& to, ByteView datagram) const {
@@ -78,7 +78,7 @@ class UdpEndpoint {
   std::thread thread_;
 };
 
-/// Splits a message into encrypted datagrams for one tablet, one at a time in
+/// Splits a message into encrypted datagrams for one device, one at a time in
 /// the same memory, with each block's parity datagrams after its data
 /// (core/link/fec.hpp). One thread at a time.
 class UdpPacketizer {

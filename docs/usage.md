@@ -12,10 +12,10 @@
   cable in, the device keeps Wi-Fi ready and carries on over it the moment you unplug. No router?
   Join the device's hotspot: Spanly finds it by itself. How that works:
   [Pairing and security](authentication.md).
-- **Touch like a tablet**: swipe to scroll with momentum, tap to click, hold-and-move to drag, hold
+- **Touch as on the device itself**: swipe to scroll with momentum, tap to click, hold-and-move to drag, hold
   or two-finger tap to right-click, pinch to zoom. On Windows, touches can instead be real Windows
   touches (*Touch Input › Windows Touch*): its own pinch, edge swipes and touch keyboard.
-- **Pen**: pressure, tilt, the barrel button and the eraser, as a real pen on the Mac (tablet
+- **Pen**: pressure, tilt, the barrel button and the eraser, as a real pen on the Mac (graphics tablet
   events) and on Windows (Windows Ink); a precise mouse on Linux. A hand resting on the screen
   while drawing clicks nothing (palm rejection).
 - **Its own mouse and keyboard**: a keyboard cover, Bluetooth keyboard or mouse, or a Chromebook's
@@ -37,7 +37,7 @@
   the screen is captured and encoded once however many show it.
 - **Extend or mirror, per device**: choose in the computer's menu or on the device itself (its ⋮
   button); each device remembers its own.
-- **Android to Android**: a phone or tablet can share its own screen with another one running
+- **Android to Android**: an Android device can share its own screen with another one running
   Spanly ("Share this screen" in the app), over a USB-C cable or Wi-Fi, and be controlled from
   there. That is mirroring only: Android doesn't let an app give other apps a second screen.
 - **Several computers**: a device remembers every computer it was plugged into, shows which one it
@@ -47,8 +47,8 @@
   only, or **Automatic**: each app's sound where its window is), the device's microphone as a
   microphone on the computer, and the device's own screen in a
   window on the computer, controlled with mouse and keyboard.
-- **One at a time**: starting Spanly again, or opening a `spanly://show-tablet` /
-  `spanly://hide-tablet` link, goes to the copy already running.
+- **One at a time**: starting Spanly again, or opening a `spanly://show-device` /
+  `spanly://hide-device` link, goes to the copy already running.
 
 ## What works where
 
@@ -130,7 +130,7 @@ Options override the settings for one run (`spanly --help`), for example `--stat
 rate, latency, bitrate and what sending each frame took the encoder (over Wi-Fi's UDP, also the
 time in the system's `sendto` and the datagrams it refused), `--standard` / `--hidpi`,
 `--position left`, `--bitrate 20`, `--fps 120` (every device), `--no-usb`. `spanly --version`
-prints the version. `spanly spanly://show-tablet` (or `hide-tablet`) passes the link to the
+prints the version. `spanly spanly://show-device` (or `hide-device`) passes the link to the
 running copy.
 
 | Environment variable | |

@@ -3,7 +3,7 @@
 
 #ifndef APP_MENU_HPP_
 #define APP_MENU_HPP_
-// The menu bar / tray menu: status, which tablet to use, settings and updates.
+// The menu bar / tray menu: status, which device to use, settings and updates.
 // First launch: open at login, and a guide to the permissions the app needs.
 
 #include <memory>
@@ -25,7 +25,7 @@ class Menu {
 
  private:
   std::vector<platform::MenuItem> Build();
-  std::vector<platform::MenuItem> TabletItems();
+  std::vector<platform::MenuItem> DeviceItems();
   std::vector<platform::MenuItem> SoundItems(const std::string& device);
   std::vector<platform::MenuItem> ModeItems();
   std::vector<platform::MenuItem> ResolutionItems();
@@ -38,7 +38,7 @@ class Menu {
   Controller& c_;
   Updater& updater_;
   std::unique_ptr<platform::Tray> tray_;
-  std::set<std::string> offered_;  // tablets already offered this session
+  std::set<std::string> offered_;  // devices already offered this session
 };
 
 }  // namespace spanly

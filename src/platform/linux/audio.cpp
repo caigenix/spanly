@@ -6,7 +6,7 @@
 // too), and "Spanly Microphone": a PipeWire loopback, made while it's in use,
 // whose source side apps see as a microphone.
 //
-// Muting the speakers keeps the sound on the tablet: the capture reads the
+// Muting the speakers keeps the sound on the device: the capture reads the
 // output's monitor, which PipeWire and PulseAudio fill before the output's
 // volume and mute apply.
 #include <gst/app/gstappsrc.h>

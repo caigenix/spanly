@@ -65,9 +65,9 @@ void Menu::Tick() {
                   : c_.StreamStatus().empty()
                       ? platform::TrayState::kIdle
                       : platform::TrayState::kStreaming);
-  // With no tablet chosen, offer the first Android device that shows up.
+  // With no device chosen, offer the first Android device that shows up.
   if (c_.ChosenSerial().empty()) {
-    for (const auto& t : c_.Tablets()) {
+    for (const auto& t : c_.UsbDevices()) {
       if (!offered_.insert(t.serial).second) continue;
       if (platform::Ask(Trf("Use “{}” as a second screen?", t.name),
                         Tr("Spanly will switch it into USB accessory mode and "
@@ -77,7 +77,7 @@ void Menu::Tick() {
                            "can also connect over Wi-Fi. You can change the "
                            "device later from the menu."),
                         Tr("Use as Second Screen"), Tr("Not Now"))) {
-        c_.ChooseTablet(t);
+        c_.ChooseDevice(t);
       }
       break;
     }
@@ -129,8 +129,8 @@ std::vector<MenuItem> Menu::Build() {
 
   // Status
   auto streams = c_.StreamStatus();
-  for (const auto& [tablet, detail] : streams) {
-    m.push_back(MenuItem::Label(Trf("Streaming to {}", tablet), true));
+  for (const auto& [device, detail] : streams) {
+    m.push_back(MenuItem::Label(Trf("Streaming to {}", device), true));
     m.push_back(MenuItem::Label(detail));
   }
   for (const auto& session : c_.Sessions()) {
@@ -153,7 +153,7 @@ std::vector<MenuItem> Menu::Build() {
   } else if (streams.empty() && !paused) {
     m.push_back(MenuItem::Label(Tr("No device chosen"), true));
     m.push_back(MenuItem::Label(
-        Tr("Connect a tablet or phone with USB, or pair one over Wi-Fi")));
+        Tr("Connect a device with USB, or pair one over Wi-Fi")));
   }
 
   // Permissions
@@ -170,18 +170,18 @@ std::vector<MenuItem> Menu::Build() {
 
   if (auto p = c_.Primary();
       p && p->link()->Connected() &&
-      platform::Supports(platform::Feature::kTabletWindow)) {
+      platform::Supports(platform::Feature::kDeviceWindow)) {
     m.push_back(MenuItem::Separator());
     m.push_back(
         c_.Sharing()
             ? MenuItem::Item(Trf("Hide {}’s Screen", p->Name()),
-                             [this] { c_.HideTabletScreen(); })
+                             [this] { c_.HideDeviceScreen(); })
             : MenuItem::Item(Trf("Show {}’s Screen on Computer…", p->Name()),
-                             [this] { c_.ShowTabletScreen(); }));
+                             [this] { c_.ShowDeviceScreen(); }));
   }
   m.push_back(MenuItem::Separator());
-  m.push_back(MenuItem::Submenu(Tr("Device"), TabletItems()));
-  // Without extend mode every tablet mirrors, and there is nothing to place.
+  m.push_back(MenuItem::Submenu(Tr("Device"), DeviceItems()));
+  // Without extend mode every device mirrors, and there is nothing to place.
   bool extend = platform::Supports(platform::Feature::kExtend);
   if (extend) m.push_back(MenuItem::Submenu(Tr("Mode"), ModeItems()));
   m.push_back(MenuItem::Submenu(Tr("Resolution"), ResolutionItems()));
@@ -221,11 +221,11 @@ std::vector<MenuItem> Menu::Build() {
     m.push_back(MenuItem::Item(
         Trf("Use {} as Microphone", device),
         [this] {
-          c_.settings().set_tablet_microphone(
-              !c_.settings().tablet_microphone());
+          c_.settings().set_device_microphone(
+              !c_.settings().device_microphone());
           c_.UpdateMicrophone();
         },
-        s.tablet_microphone()));
+        s.device_microphone()));
   } else {
     m.push_back(MenuItem::Item(Tr("Install Spanly Microphone…"),
                                [] { platform::InstallMicrophone(); }));
@@ -272,19 +272,19 @@ std::vector<MenuItem> Menu::Build() {
 
 std::vector<MenuItem> Menu::SoundItems(const std::string& device) {
   const auto& s = c_.settings();
-  std::string sound = s.sound() == Sound::kTablet ? "tablet"
+  std::string sound = s.sound() == Sound::kDevice ? "device"
                       : s.sound() == Sound::kBoth ? "both"
                       : s.sound() == Sound::kAuto ? "auto"
                                                   : "mac";
   std::vector<std::pair<std::string, std::string>> choices = {
       {"mac", Tr("Computer Only")},
       {"both", Trf("Computer and {}", device)},
-      {"tablet", Trf("{} Only (mutes the computer)", device)}};
+      {"device", Trf("{} Only (mutes the computer)", device)}};
   if (platform::Supports(platform::Feature::kAppSound))
     choices.emplace_back("auto", Tr("Automatic (where each app’s window is)"));
   return Choices(choices, sound, [this, sound](const std::string& v) {
     if (v == sound) return;
-    c_.settings().set_sound(v == "tablet" ? Sound::kTablet
+    c_.settings().set_sound(v == "device" ? Sound::kDevice
                             : v == "both" ? Sound::kBoth
                             : v == "auto" ? Sound::kAuto
                                           : Sound::kMac);
@@ -295,26 +295,26 @@ std::vector<MenuItem> Menu::SoundItems(const std::string& device) {
 }
 
 /// Each connected device's mode (it can also choose on its own screen), or with
-/// none connected, the mode new tablets start in: the one chosen last.
+/// none connected, the mode new devices start in: the one chosen last.
 std::vector<MenuItem> Menu::ModeItems() {
-  std::vector<std::shared_ptr<DeviceSession>> tablets;
-  std::ranges::copy_if(c_.Sessions(), std::back_inserter(tablets),
+  std::vector<std::shared_ptr<DeviceSession>> devices;
+  std::ranges::copy_if(c_.Sessions(), std::back_inserter(devices),
                        [](const auto& s) { return s->link()->Connected(); });
-  if (tablets.empty()) {
+  if (devices.empty()) {
     return Choices(
         Modes(), ModeValue(c_.settings().mode()),
         [this](const std::string& v) { c_.settings().set_mode(ModeOf(v)); });
   }
   std::vector<MenuItem> items;
-  for (const auto& s : tablets) {
-    if (tablets.size() > 1) items.push_back(MenuItem::Label(s->Name(), true));
+  for (const auto& s : devices) {
+    if (devices.size() > 1) items.push_back(MenuItem::Label(s->Name(), true));
     std::weak_ptr<DeviceSession> weak = s;
     auto choices = Choices(
         Modes(), ModeValue(c_.settings().ModeFor(s->Id())),
         [this, weak](const std::string& v) {
           auto s = weak.lock();
           if (!s) return;
-          c_.settings().set_mode(ModeOf(v));  // and for the next new tablet
+          c_.settings().set_mode(ModeOf(v));  // and for the next new device
           c_.SetMode(s, ModeOf(v));
         });
     items.insert(items.end(), choices.begin(), choices.end());
@@ -365,14 +365,14 @@ std::vector<MenuItem> Menu::PairedItems() {
   return items;
 }
 
-std::vector<MenuItem> Menu::TabletItems() {
+std::vector<MenuItem> Menu::DeviceItems() {
   std::string chosen = c_.ChosenSerial();
   std::vector<MenuItem> items;
   bool found = false;
-  for (const auto& t : c_.Tablets()) {
+  for (const auto& t : c_.UsbDevices()) {
     found = found || t.serial == chosen;
     items.push_back(MenuItem::Item(
-        t.name, [this, t] { c_.ChooseTablet(t); }, t.serial == chosen));
+        t.name, [this, t] { c_.ChooseDevice(t); }, t.serial == chosen));
   }
   if (!chosen.empty() && !found) {
     items.insert(

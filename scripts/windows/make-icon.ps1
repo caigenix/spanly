@@ -9,7 +9,7 @@ Add-Type -AssemblyName System.Drawing
 $root = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 $source = [Drawing.Image]::FromFile((Join-Path $root 'assets\mac-icon-1024.png'))
 # The rounded square in the 1024 px artwork, a little inside its edge so no shadow shows. Up to
-# 32 px (the tray, menus), closer in on the laptop and tablet, so they stay big enough to make out.
+# 32 px (the tray, menus), closer in on the laptop and device, so they stay big enough to make out.
 $square = [Drawing.Rectangle]::new(100, 100, 824, 824)
 $close = [Drawing.Rectangle]::new(176, 176, 672, 672)
 $sizes = 16, 20, 24, 32, 40, 48, 64, 256

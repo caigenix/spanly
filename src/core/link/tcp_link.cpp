@@ -89,7 +89,7 @@ SendCost TcpLink::Transmit(Msg type, ByteView head, ByteView body) {
   }
   if (picture && need_key_.load()) {
     // Flags byte, bit 0: a keyframe (from its first part). Until one, the
-    // tablet couldn't show it.
+    // device couldn't show it.
     bool first = type == Msg::kFrame || (head.size() >= 6 && head[5] == 0);
     if (head.empty() || (head[0] & 1U) == 0 || !first) {
       NeedKeyframe();
@@ -151,7 +151,7 @@ void TcpLink::OfferUdp() {
   queue_.Push(Msg::kUdpOffer, offer);
 }
 
-/// Every registration gets a ping, so the tablet knows UDP reaches it; once it
+/// Every registration gets a ping, so the device knows UDP reaches it; once it
 /// does, both ways work and the video and sound move over.
 void TcpLink::Registered(const net::Address& from, bool heard) {
   {
@@ -165,7 +165,7 @@ void TcpLink::Registered(const net::Address& from, bool heard) {
   {
     std::scoped_lock l(m_);
     first = !udp_peer_;
-    udp_peer_ = from;  // also follows the tablet if its address changes
+    udp_peer_ = from;  // also follows the device if its address changes
   }
   if (!first) return;
   queue_.Push(Msg::kUdpReady);
@@ -266,7 +266,7 @@ void TcpLink::HandleMessage(const Message& m) {
       hello_seen_ = established_ = true;
     }
     if (first) Log("device connected over Wi-Fi");
-    // Caps bit 1: the tablet can take its video over UDP.
+    // Caps bit 1: the device can take its video over UDP.
     if (first && m.payload.size() >= 16 && (U32At(m.payload, 12) & 2U)) {
       OfferUdp();
     }
@@ -348,9 +348,9 @@ void TcpLink::ReadLoop() {
   }
 }
 
-/// "SPW3" + the tablet's ID + its nonce; we answer with our ID and nonce (the
-/// tablet picks its pairing by our ID: it may have come by address, not by our
-/// beacon) and derive the session keys from that tablet's secret. False if it
+/// "SPW3" + the device's ID + its nonce; we answer with our ID and nonce (the
+/// device picks its pairing by our ID: it may have come by address, not by our
+/// beacon) and derive the session keys from that device's secret. False if it
 /// isn't paired.
 bool TcpLink::Handshake(Bytes& raw) {
   if (std::memcmp(raw.data(), crypto::kMagic.data(), crypto::kMagic.size()) !=
@@ -393,7 +393,7 @@ void TcpLink::WriteLoop() {
     {
       std::scoped_lock l(m_);
       if (closed_) return;
-      // An idle screen sends nothing: heartbeat every 0.5 s so the tablet knows
+      // An idle screen sends nothing: heartbeat every 0.5 s so the device knows
       // we're here.
       if (taken == SendQueue::Taken::kTimeout) {
         if (!established_) continue;

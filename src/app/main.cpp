@@ -1,7 +1,7 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Spanly: use a tablet or phone as a second screen for this computer.
+// Spanly: use a device as a second screen for this computer.
 #include <memory>
 #include <string>
 #include <utility>

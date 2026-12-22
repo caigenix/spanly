@@ -4,7 +4,7 @@
 #ifndef PLATFORM_WINDOWS_H264_DECODER_HPP_
 #define PLATFORM_WINDOWS_H264_DECODER_HPP_
 // The Media Foundation H.264 decoder (software or hardware MFT, synchronous)
-// behind the window that shows the tablet's own screen: NV12 out, converted to
+// behind the window that shows the device's own screen: NV12 out, converted to
 // BGRA for StretchDIBits.
 #include <mftransform.h>
 #include <wrl/client.h>

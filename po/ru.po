@@ -38,11 +38,11 @@ msgstr "Создать пару с устройством по Wi-Fi"
 #: src/app/host/controller_pairing.cpp
 #, python-brace-format
 msgid ""
-"On the tablet or phone, open Spanly and tap “{0}” under “Pair with a device nearby”. On another computer, choose Show Another Computer’s Screen › Pair with {0}… in its Spanly menu. Both screens then show a code to compare.\n"
+"On the device, open Spanly and tap “{0}” under “Pair with a device nearby”. On another computer, choose Show Another Computer’s Screen › Pair with {0}… in its Spanly menu. Both screens then show a code to compare.\n"
 "\n"
 "Devices nearby can find this computer while this message is open."
 msgstr ""
-"На планшете или телефоне откройте Spanly и нажмите «{0}» в разделе «Создать пару с устройством поблизости». На другом компьютере выберите в меню Spanly «Показать экран другого компьютера» › «Создать пару с {0}…». Затем на обоих экранах появится код для сравнения.\n"
+"На устройстве откройте Spanly и нажмите «{0}» в разделе «Создать пару с устройством поблизости». На другом компьютере выберите в меню Spanly «Показать экран другого компьютера» › «Создать пару с {0}…». Затем на обоих экранах появится код для сравнения.\n"
 "\n"
 "Пока это сообщение открыто, устройства поблизости могут найти этот компьютер."
 
@@ -156,8 +156,8 @@ msgid "No device chosen"
 msgstr "Устройство не выбрано"
 
 #: src/app/menu.cpp
-msgid "Connect a tablet or phone with USB, or pair one over Wi-Fi"
-msgstr "Подключите планшет или телефон по USB или создайте пару по Wi-Fi"
+msgid "Connect a device with USB, or pair one over Wi-Fi"
+msgstr "Подключите устройство по USB или создайте пару по Wi-Fi"
 
 #: src/app/menu.cpp
 msgid "⚠︎ Allow Screen Recording…"

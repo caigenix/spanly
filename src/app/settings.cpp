@@ -30,11 +30,11 @@ Mode Settings::mode() const {
 }
 void Settings::set_mode(Mode m) { SetModeAt(*store_, "mode", m); }
 
-Mode Settings::ModeFor(const std::string& tablet) const {
-  return ModeAt(*store_, "mode." + tablet).value_or(mode());
+Mode Settings::ModeFor(const std::string& device) const {
+  return ModeAt(*store_, "mode." + device).value_or(mode());
 }
-void Settings::SetModeFor(const std::string& tablet, Mode m) {
-  SetModeAt(*store_, "mode." + tablet, m);
+void Settings::SetModeFor(const std::string& device, Mode m) {
+  SetModeAt(*store_, "mode." + device, m);
 }
 
 Quality Settings::quality() const {
@@ -44,12 +44,12 @@ void Settings::set_quality(Quality q) {
   store_->Set("quality", std::string(QualityValue(q)));
 }
 
-Quality Settings::QualityFor(const std::string& tablet) const {
-  auto q = store_->String("quality." + tablet);
+Quality Settings::QualityFor(const std::string& device) const {
+  auto q = store_->String("quality." + device);
   return q ? QualityOf(*q) : quality();
 }
-void Settings::SetQualityFor(const std::string& tablet, Quality q) {
-  store_->Set("quality." + tablet, std::string(QualityValue(q)));
+void Settings::SetQualityFor(const std::string& device, Quality q) {
+  store_->Set("quality." + device, std::string(QualityValue(q)));
 }
 
 namespace {
@@ -64,18 +64,18 @@ int IntAt(platform::Store& store, const std::string& key) {
 }
 }  // namespace
 
-int Settings::TextSizeFor(const std::string& tablet) const {
-  return IntAt(*store_, "textSize." + tablet);
+int Settings::TextSizeFor(const std::string& device) const {
+  return IntAt(*store_, "textSize." + device);
 }
-void Settings::SetTextSizeFor(const std::string& tablet, int percent) {
-  store_->Set("textSize." + tablet, std::to_string(percent));
+void Settings::SetTextSizeFor(const std::string& device, int percent) {
+  store_->Set("textSize." + device, std::to_string(percent));
 }
 
-int Settings::FrameRateFor(const std::string& tablet) const {
-  return IntAt(*store_, "frameRate." + tablet);
+int Settings::FrameRateFor(const std::string& device) const {
+  return IntAt(*store_, "frameRate." + device);
 }
-void Settings::SetFrameRateFor(const std::string& tablet, int fps) {
-  store_->Set("frameRate." + tablet, std::to_string(fps));
+void Settings::SetFrameRateFor(const std::string& device, int fps) {
+  store_->Set("frameRate." + device, std::to_string(fps));
 }
 
 bool Settings::native_touch() const {
@@ -121,7 +121,7 @@ Bytes Settings::computer_id() {
 
 Sound Settings::sound() const {
   auto s = store_->String("sound");
-  if (s == "tablet") return Sound::kTablet;
+  if (s == "device") return Sound::kDevice;
   if (s == "auto") return Sound::kAuto;
   if (s == "both") return Sound::kBoth;
   if (s == "mac") return Sound::kMac;
@@ -130,17 +130,17 @@ Sound Settings::sound() const {
              : Sound::kMac;  // earlier on/off setting
 }
 void Settings::set_sound(Sound s) {
-  store_->Set("sound", std::string(s == Sound::kTablet ? "tablet"
+  store_->Set("sound", std::string(s == Sound::kDevice ? "device"
                                    : s == Sound::kBoth ? "both"
                                    : s == Sound::kAuto ? "auto"
                                                        : "mac"));
 }
 
-bool Settings::tablet_microphone() const {
-  return store_->Boolean("tabletMicrophone").value_or(false);
+bool Settings::device_microphone() const {
+  return store_->Boolean("deviceMicrophone").value_or(false);
 }
-void Settings::set_tablet_microphone(bool on) {
-  store_->Set("tabletMicrophone", on);
+void Settings::set_device_microphone(bool on) {
+  store_->Set("deviceMicrophone", on);
 }
 
 bool Settings::cpu_encoding() const {

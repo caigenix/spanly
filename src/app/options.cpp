@@ -19,11 +19,11 @@ constexpr const char* kUsage =
     R"(usage: spanly [--hidpi | --standard] [--codec hevc|h264] [--position right|left|above|below|keep]
               [--display NAME] [--fps N] [--battery-fps N] [--bitrate MBPS] [--max-width PX] [--stats]
               [--no-usb] [--no-udp] [--no-restore-cursor] [--version] [spanly://LINK]
-Options override the menu settings for this run only. A spanly:// link (show-tablet, hide-tablet)
+Options override the menu settings for this run only. A spanly:// link (show-device, hide-device)
 goes to Spanly if it is already running.
   --hidpi        always use a Retina virtual display (Automatic: Retina over USB)
-  --standard     always use a non-Retina display at half the tablet's resolution
-  --codec        hevc (default; h264 if the tablet can't decode HEVC) or h264
+  --standard     always use a non-Retina display at half the device's resolution
+  --codec        hevc (default; h264 if the device can't decode HEVC) or h264
   --position     right|left|above|below next to the main display, or keep
   --display      stream an existing display with this name instead of creating a virtual one
   --fps          frame rate for every device (default: each device's, Automatic = 60)
@@ -32,8 +32,8 @@ goes to Spanly if it is already running.
   --stats        log frame rate, latency and bitrate every 5 seconds
   --max-width    downscale if the display is wider than this many pixels
   --no-usb       don't use USB accessory mode
-  --no-udp       keep Wi-Fi video on TCP (by default it goes over UDP when the tablet can take it)
-  --no-restore-cursor  leave the cursor on the tablet after a touch
+  --no-udp       keep Wi-Fi video on TCP (by default it goes over UDP when the device can take it)
+  --no-restore-cursor  leave the cursor on the device after a touch
 )";
 
 double Number(const char* s) { return s ? std::strtod(s, nullptr) : 0; }

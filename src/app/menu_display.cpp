@@ -1,7 +1,7 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// The menu's display settings, for each connected tablet (or, with none
+// The menu's display settings, for each connected device (or, with none
 // connected, for the next new one): resolution, text size, frame rate, and on
 // Windows how touches arrive.
 #include <algorithm>
@@ -40,23 +40,23 @@ ChoiceList Resolutions() {
 
 std::vector<std::shared_ptr<DeviceSession>> Connected(const Controller& c,
                                                       bool extending = false) {
-  std::vector<std::shared_ptr<DeviceSession>> tablets;
+  std::vector<std::shared_ptr<DeviceSession>> devices;
   std::ranges::copy_if(
-      c.Sessions(), std::back_inserter(tablets), [extending](const auto& s) {
+      c.Sessions(), std::back_inserter(devices), [extending](const auto& s) {
         return s->link()->Connected() && (!extending || !s->Mirroring());
       });
-  return tablets;
+  return devices;
 }
 
-/// Each tablet's choices under its name (when there are several): `make`
-/// gives one tablet's.
-std::vector<MenuItem> PerTablet(
-    const std::vector<std::shared_ptr<DeviceSession>>& tablets,
+/// Each device's choices under its name (when there are several): `make`
+/// gives one device's.
+std::vector<MenuItem> PerDevice(
+    const std::vector<std::shared_ptr<DeviceSession>>& devices,
     const std::function<
         std::vector<MenuItem>(const std::shared_ptr<DeviceSession>&)>& make) {
   std::vector<MenuItem> items;
-  for (const auto& s : tablets) {
-    if (tablets.size() > 1) items.push_back(MenuItem::Label(s->Name(), true));
+  for (const auto& s : devices) {
+    if (devices.size() > 1) items.push_back(MenuItem::Label(s->Name(), true));
     auto choices = make(s);
     items.insert(items.end(), choices.begin(), choices.end());
   }
@@ -65,17 +65,17 @@ std::vector<MenuItem> PerTablet(
 
 }  // namespace
 
-/// Resolution, for each connected tablet (and for the next new one), or with
-/// none connected, for new tablets.
+/// Resolution, for each connected device (and for the next new one), or with
+/// none connected, for new devices.
 std::vector<MenuItem> Menu::ResolutionItems() {
-  auto tablets = Connected(c_);
-  if (tablets.empty()) {
+  auto devices = Connected(c_);
+  if (devices.empty()) {
     return Choices(Resolutions(), QualityValue(c_.settings().quality()),
                    [this](const std::string& v) {
                      c_.settings().set_quality(QualityOf(v));
                    });
   }
-  return PerTablet(tablets, [this](const auto& s) {
+  return PerDevice(devices, [this](const auto& s) {
     std::weak_ptr<DeviceSession> weak = s;
     return Choices(Resolutions(),
                    QualityValue(c_.settings().QualityFor(s->Id())),
@@ -90,10 +90,10 @@ std::vector<MenuItem> Menu::ResolutionItems() {
   });
 }
 
-/// Text size of each connected tablet's screen (they keep it for next time).
+/// Text size of each connected device's screen (they keep it for next time).
 std::vector<MenuItem> Menu::TextSizeItems() {
-  auto tablets = Connected(c_, true);
-  if (tablets.empty())
+  auto devices = Connected(c_, true);
+  if (devices.empty())
     return {MenuItem::Label(Tr("Connect a device in Extend mode to choose"))};
   // TRANSLATORS: a choice under Text Size (Resolution has its own Automatic).
   const std::string automatic = TrC("text size", "Automatic");
@@ -103,7 +103,7 @@ std::vector<MenuItem> Menu::TextSizeItems() {
         return std::pair(std::to_string(percent),
                          percent == 0 ? automatic : Trf("{}%", percent));
       });
-  return PerTablet(tablets, [this, sizes](const auto& s) {
+  return PerDevice(devices, [this, sizes](const auto& s) {
     std::weak_ptr<DeviceSession> weak = s;
     return Choices(sizes, std::to_string(c_.settings().TextSizeFor(s->Id())),
                    [this, weak](const std::string& v) {
@@ -116,17 +116,17 @@ std::vector<MenuItem> Menu::TextSizeItems() {
   });
 }
 
-/// Frames per second for each connected tablet: Automatic (60, 30 on battery),
+/// Frames per second for each connected device: Automatic (60, 30 on battery),
 /// or a fixed rate up to what its screen shows.
 std::vector<MenuItem> Menu::FrameRateItems() {
-  auto tablets = Connected(c_);
-  if (tablets.empty())
+  auto devices = Connected(c_);
+  if (devices.empty())
     return {MenuItem::Label(Tr("Connect a device to choose"))};
   if (c_.Opts().fps) {
     return {MenuItem::Label(
         Trf("{} fps (set on the command line)", *c_.Opts().fps))};
   }
-  return PerTablet(tablets, [this](const auto& s) {
+  return PerDevice(devices, [this](const auto& s) {
     ChoiceList rates;
     for (int fps : kFrameRates) {
       if (fps > s->MaxFps()) continue;
