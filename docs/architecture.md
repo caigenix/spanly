@@ -44,7 +44,7 @@ microphone (MIC_AUDIO) and its own screen (SHARE_*) come back the other way.
 | `src/core/discovery` | the beacon; the viewer finding computers (`discovery`) and the ones it may show (`viewer_hosts`) |
 | `src/core/media` | sound as Opus, and pictures as NV12 |
 | `src/app` | `main`, the menu, settings, updates (`updater`), the translations (from `po/`: see [Translations](translations.md)) |
-| `src/app/host` | one session per device (display, capture, encoder, adaptive bitrate), the controller matching connections to devices, Automatic sound's routing |
+| `src/app/host` | one session per device (display, adaptive bitrate), the streams (capture and encoder, shared by devices showing the same display alike), the controller matching connections to devices, Automatic sound's routing |
 | `src/app/viewer` | the viewer (this computer showing another) |
 | `src/platform/mac` | CGVirtualDisplay, ScreenCaptureKit, VideoToolbox, CGEvent, AppKit menu bar, CoreAudio (and its process taps for Automatic sound): Apple's APIs from C++ through the Objective-C runtime |
 | `src/platform/windows` | DXGI Desktop Duplication, Media Foundation HEVC and H.264 encoding (and H.264 decoding for the device's screen window), synthetic pen and touch, SendInput, WASAPI sound, tray icon |
@@ -70,7 +70,10 @@ flowchart TB
     controller --> beacon["Beacon<br/>UDP 27184"]
     usbMux --> plainLink["PlainLink"]
     listener --> tcpLink["TcpLink"]
-    sessions --> platform["platform::<br/>VirtualDisplay, Capture, Encoder"]
+    controller --> streams["Streams<br/>capture and encoder,<br/>one per display shown alike"]
+    sessions --> platform["platform::<br/>VirtualDisplay"]
+    sessions -. "its stream" .-> streams
+    streams --> encoding["platform::<br/>Capture, Encoder"]
     sessions -. "its current link" .-> usbLink
     sessions -.-> plainLink
     sessions -.-> tcpLink
@@ -80,6 +83,15 @@ flowchart TB
 a writer thread sends queued ones, and callbacks (`on_hello`, `on_disconnect`) reach the
 `Controller` on the main thread. The device's ID in HELLO tells the controller which
 `TabletSession` a link belongs to, so a device that moves from USB to Wi-Fi keeps its display.
+
+Each `TabletSession` gets its pictures from a `Stream` (`src/app/host/stream.hpp`): a capture and
+an encoder. Devices that show the same display at the same size, frame rate and codec, such as two
+on USB mirroring the main screen, share one, so that display is captured and encoded once. They
+keep one pace: a picture is encoded only when every device watching has room for it, at the lowest
+bitrate any of them asks for, and a keyframe one asks for goes to all; each keeps its own link,
+frame IDs, ACKs and stats. A device whose size changes (USB to Wi-Fi, say) moves to a stream of its
+new size, and a restart they all ask for (the display woke, a setting changed) starts the shared
+capture again once.
 
 ## A session
 

@@ -220,7 +220,9 @@ if(TARGET spanly_platform)
     src/app/options.cpp
     src/app/host/session.cpp
     src/app/host/session_hello.cpp
+    src/app/host/session_stream.cpp
     src/app/host/session_tuning.cpp
+    src/app/host/stream.cpp
     src/app/settings.cpp
     src/app/host/stats.cpp
     src/app/updater.cpp
@@ -285,14 +287,16 @@ if(TARGET spanly_platform)
 endif()
 
 # Tests (GoogleTest): the shared protocol, crypto and flow-control rules (same vectors as the
-# Android app) and the links end to end. CTest runs each test on its own.
+# Android app), the links end to end, and the streams devices share. CTest runs each test on its own.
 enable_testing()
 include(GoogleTest)
 add_executable(spanly_tests tests/protocol_test.cpp tests/crypto_test.cpp tests/flow_test.cpp tests/link_test.cpp
   tests/pairing_test.cpp tests/nv12_test.cpp tests/viewer_test.cpp tests/input_test.cpp
   tests/usbmux_test.cpp tests/update_test.cpp tests/fec_test.cpp
   tests/udp_fec_test.cpp tests/audio_test.cpp
-  tests/udp_link_test.cpp)
+  tests/udp_link_test.cpp
+  # Streams need only the platform's interfaces: the tests give their own capture and encoder.
+  tests/stream_test.cpp src/app/host/stream.cpp)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   # The settings file, in a folder the test names itself (platform.hpp's ConfigDirectory).
   target_sources(spanly_tests PRIVATE tests/file_store_test.cpp src/platform/common/file_store.cpp)
