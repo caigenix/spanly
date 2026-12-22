@@ -135,7 +135,7 @@ std::vector<MenuItem> Menu::Build() {
   }
   for (const auto& session : c_.Sessions()) {
     if (!session->Paused()) continue;
-    std::weak_ptr<TabletSession> weak = session;
+    std::weak_ptr<DeviceSession> weak = session;
     m.push_back(
         MenuItem::Label(Trf("Sharing to {} stopped", session->Name()), true));
     m.push_back(MenuItem::Item(Tr("Resume Sharing"), [weak] {
@@ -297,7 +297,7 @@ std::vector<MenuItem> Menu::SoundItems(const std::string& device) {
 /// Each connected device's mode (it can also choose on its own screen), or with
 /// none connected, the mode new tablets start in: the one chosen last.
 std::vector<MenuItem> Menu::ModeItems() {
-  std::vector<std::shared_ptr<TabletSession>> tablets;
+  std::vector<std::shared_ptr<DeviceSession>> tablets;
   std::ranges::copy_if(c_.Sessions(), std::back_inserter(tablets),
                        [](const auto& s) { return s->link()->Connected(); });
   if (tablets.empty()) {
@@ -308,7 +308,7 @@ std::vector<MenuItem> Menu::ModeItems() {
   std::vector<MenuItem> items;
   for (const auto& s : tablets) {
     if (tablets.size() > 1) items.push_back(MenuItem::Label(s->Name(), true));
-    std::weak_ptr<TabletSession> weak = s;
+    std::weak_ptr<DeviceSession> weak = s;
     auto choices = Choices(
         Modes(), ModeValue(c_.settings().ModeFor(s->Id())),
         [this, weak](const std::string& v) {

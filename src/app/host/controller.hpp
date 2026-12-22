@@ -3,7 +3,7 @@
 
 #ifndef APP_HOST_CONTROLLER_HPP_
 #define APP_HOST_CONTROLLER_HPP_
-// Owns the listeners (raw USB, Wi-Fi) and one TabletSession per connected
+// Owns the listeners (raw USB, Wi-Fi) and one DeviceSession per connected
 // tablet. Connections are matched to tablets by the ID in their HELLO (over
 // Wi-Fi, the ID the tablet proved), so a tablet moving from USB to Wi-Fi keeps
 // its display, and two tablets (e.g. one on USB, one on Wi-Fi) get one each.
@@ -45,7 +45,7 @@ class Controller {
   const Options& Opts() const { return opts_; }
   Settings& settings() { return settings_; }
   const Settings& settings() const { return settings_; }
-  const std::vector<std::shared_ptr<TabletSession>>& Sessions() const {
+  const std::vector<std::shared_ptr<DeviceSession>>& Sessions() const {
     return sessions_;
   }
   /// The capture -> encode pipelines: devices showing the same display alike
@@ -54,7 +54,7 @@ class Controller {
 
   /// The tablet sound, microphone and "Show Tablet Screen" go to: the first one
   /// connected.
-  std::shared_ptr<TabletSession> Primary() const;
+  std::shared_ptr<DeviceSession> Primary() const;
   std::string Position() const {
     return opts_.position.value_or(settings_.position());
   }
@@ -62,7 +62,7 @@ class Controller {
   bool DisplayOn() const { return display_on_; }
   std::vector<platform::DisplayId> VirtualDisplays() const;
 
-  void Remove(const std::shared_ptr<TabletSession>& s);
+  void Remove(const std::shared_ptr<DeviceSession>& s);
   void UpdateSpeakers();
   /// "Automatic" sound: each app's sound where its frontmost window is.
   void RouteAppSound();
@@ -95,10 +95,10 @@ class Controller {
   /// Re-apply menu settings to running streams.
   void ApplySettings(bool recreate_display);
   /// Extend or mirror for one tablet (from the menu or the tablet itself).
-  void SetMode(const std::shared_ptr<TabletSession>& s, Mode m);
+  void SetMode(const std::shared_ptr<DeviceSession>& s, Mode m);
   /// One tablet's resolution, text size (percent, 0 = the system's) and frame
   /// rate (0 = Automatic), from the menu or the tablet itself.
-  void SetDisplayOptions(const std::shared_ptr<TabletSession>& s, Quality q,
+  void SetDisplayOptions(const std::shared_ptr<DeviceSession>& s, Quality q,
                          int text_size, int fps);
   /// Touch Input: Windows Touch (on) or mouse gestures.
   void SetNativeTouch(bool on);
@@ -142,10 +142,10 @@ class Controller {
   std::unique_ptr<TcpListener> wifi_;
   std::unique_ptr<Beacon> beacon_;
   std::shared_ptr<platform::PcmPlayer> mic_player_;  // read on link threads
-  std::weak_ptr<TabletSession> mic_session_;
+  std::weak_ptr<DeviceSession> mic_session_;
   std::mutex mic_lock_;
   std::unique_ptr<platform::VideoWindow> window_;
-  std::weak_ptr<TabletSession> share_session_;
+  std::weak_ptr<DeviceSession> share_session_;
   // The tablet's own sound, while shown.
   std::shared_ptr<platform::PcmPlayer> share_sound_;
   // Guards share_session_ and share_sound_ for link threads.
@@ -154,7 +154,7 @@ class Controller {
   Streams streams_{{.capture = [] { return platform::Capture::Create(); },
                     .encoder = platform::Encoder::Create,
                     .on_main = platform::RunOnMain}};
-  std::vector<std::shared_ptr<TabletSession>> sessions_;
+  std::vector<std::shared_ptr<DeviceSession>> sessions_;
 
   // Pairing by code. A device's code waits in code_question_ while the "Pair a
   // Device" message is being closed.

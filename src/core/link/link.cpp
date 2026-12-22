@@ -25,12 +25,12 @@ const char* Link::KindName(Kind k) {
   }
 }
 
-std::shared_ptr<TabletSession> Link::Session() const {
+std::shared_ptr<DeviceSession> Link::Session() const {
   std::scoped_lock l(session_lock_);
   return session_.lock();
 }
 
-void Link::SetSession(const std::shared_ptr<TabletSession>& s) {
+void Link::SetSession(const std::shared_ptr<DeviceSession>& s) {
   std::scoped_lock l(session_lock_);
   session_ = s;
 }

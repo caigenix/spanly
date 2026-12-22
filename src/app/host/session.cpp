@@ -19,13 +19,13 @@ namespace spanly {
 
 using platform::Codec;
 
-TabletSession::TabletSession(std::string id, Controller& controller)
+DeviceSession::DeviceSession(std::string id, Controller& controller)
     : id_(std::move(id)), c_(controller) {}
 
 /// Normally out of its stream by now (Stop). If not, it leaves on the main
 /// thread: the last one out stops the capture, which can't be done from the
 /// capture's own thread, where this may run.
-TabletSession::~TabletSession() {
+DeviceSession::~DeviceSession() {
   app_sound_.reset();  // waits for the sound it is still sending
   if (!stream_) return;
   const StreamMember* me = this;  // only compared, never used, once gone
@@ -34,35 +34,35 @@ TabletSession::~TabletSession() {
 
 // MARK: Link
 
-void TabletSession::Activate(const std::shared_ptr<Link>& l) {
+void DeviceSession::Activate(const std::shared_ptr<Link>& l) {
   std::scoped_lock lock(m_);
   active_ = l;
 }
 
-std::shared_ptr<Link> TabletSession::link() const {
+std::shared_ptr<Link> DeviceSession::link() const {
   std::scoped_lock lock(m_);
   auto l = active_.lock();
   return l && l->Connected() ? l : Link::None();
 }
 
-std::shared_ptr<Stream> TabletSession::stream() const {
+std::shared_ptr<Stream> DeviceSession::stream() const {
   std::scoped_lock lock(m_);
   return stream_;
 }
 
-bool TabletSession::Streaming() const {
+bool DeviceSession::Streaming() const {
   return !paused_ && link()->Connected() && stream();
 }
 
-void TabletSession::Pause() {
-  std::weak_ptr<TabletSession> weak = weak_from_this();
+void DeviceSession::Pause() {
+  std::weak_ptr<DeviceSession> weak = weak_from_this();
   platform::RunOnMain([weak] {
     auto s = weak.lock();
     if (!s || s->paused_.exchange(true)) return;
     Log("stopped sharing to {}; choose \"Resume Sharing\" in the Spanly menu "
         "to share again",
         s->Name());
-    s->link()->Send(Msg::kStreamStop);  // the tablet drops the last picture
+    s->link()->Send(Msg::kStreamStop);  // the device drops the last picture
     Bytes off{0};
     s->link()->Send(Msg::kDisplay, off);  // and may let its screen sleep
     s->Stop([weak] {
@@ -71,13 +71,13 @@ void TabletSession::Pause() {
   });
 }
 
-void TabletSession::Resume() {
+void DeviceSession::Resume() {
   if (!paused_.exchange(false)) return;
   Log("sharing to {} again", Name());
   if (last_hello_ && link()->Connected()) OnHello(*last_hello_);
 }
 
-std::string TabletSession::Name() const {
+std::string DeviceSession::Name() const {
   // On the Android accessory: the name the device has on USB.
   if (auto usb = c_.Usb(); usb && link() == usb) {
     if (auto t = usb->Tablet()) return t->name;
@@ -86,7 +86,7 @@ std::string TabletSession::Name() const {
   return c_.settings().device_name().value_or("Android device");
 }
 
-uint32_t TabletSession::Serial() const {
+uint32_t DeviceSession::Serial() const {
   if (id_ == Controller::kAnonymousTablet) return 1;
   uint32_t hash = std::accumulate(
       id_.begin(), id_.end(), 2166136261U, [](uint32_t h, char ch) {  // FNV-1a
@@ -95,19 +95,19 @@ uint32_t TabletSession::Serial() const {
   return std::max<uint32_t>(2, hash & 0x7fffffffU);
 }
 
-platform::Codec TabletSession::codec() const {
+platform::Codec DeviceSession::codec() const {
   auto s = stream();
   return s ? s->codec() : Codec::kH264;
 }
 
-std::optional<platform::DisplayId> TabletSession::VirtualDisplayId() const {
+std::optional<platform::DisplayId> DeviceSession::VirtualDisplayId() const {
   return virtual_ ? std::optional(virtual_->Id()) : std::nullopt;
 }
 
 // MARK: Pipeline
 
 std::optional<std::tuple<platform::DisplayId, int, int>>
-TabletSession::FindDisplay() const {
+DeviceSession::FindDisplay() const {
   platform::DisplayId id = 0;
   if (Mirroring()) {
     id = platform::MainDisplay();
@@ -125,10 +125,10 @@ TabletSession::FindDisplay() const {
   return std::tuple{id, px->first, px->second};
 }
 
-/// The size to encode at: the display's pixels, within the tablet's decoder
+/// The size to encode at: the display's pixels, within the device's decoder
 /// limits, and smaller on Wi-Fi (fewer pixels at a Wi-Fi bitrate: smoother,
 /// with less lag).
-std::pair<int, int> TabletSession::StreamSize() const {
+std::pair<int, int> DeviceSession::StreamSize() const {
   auto [w, h] = pixels_;
   auto fit = [&](int max_w, int max_h) {
     if (max_w <= 0 || max_h <= 0 || (w <= max_w && h <= max_h)) return;
@@ -138,7 +138,7 @@ std::pair<int, int> TabletSession::StreamSize() const {
     h = static_cast<int>(h * scale);
   };
   if (c_.Opts().max_width > 0) fit(c_.Opts().max_width, 1 << 20);
-  // The tablet decoder's limit, e.g. 2560x1440 on MediaTek.
+  // The device's decoder limit, e.g. 2560x1440 on MediaTek.
   if (last_hello_) fit(last_hello_->max_w, last_hello_->max_h);
   // Unless the user asked for every pixel (Retina, or Full: e.g. a computer
   // viewing this one on a fast network).
@@ -147,7 +147,7 @@ std::pair<int, int> TabletSession::StreamSize() const {
   return {w & ~15, h & ~15};  // whole macroblocks
 }
 
-void TabletSession::StartPipeline() {
+void DeviceSession::StartPipeline() {
   if (paused_) return;
   // A sleeping display can't be captured; waking restarts us.
   if (!c_.DisplayOn()) return;
@@ -185,10 +185,10 @@ void TabletSession::StartPipeline() {
   size_ = {w, h};
 }
 
-void TabletSession::ScheduleRestart(double delay) { Reschedule(delay, true); }
+void DeviceSession::ScheduleRestart(double delay) { Reschedule(delay, true); }
 
-void TabletSession::Reschedule(double delay, bool fresh) {
-  std::weak_ptr<TabletSession> weak = weak_from_this();
+void DeviceSession::Reschedule(double delay, bool fresh) {
+  std::weak_ptr<DeviceSession> weak = weak_from_this();
   platform::RunOnMain([weak, delay, fresh] {
     auto s = weak.lock();
     if (!s) return;
@@ -207,7 +207,7 @@ void TabletSession::Reschedule(double delay, bool fresh) {
   });
 }
 
-void TabletSession::LeaveStream(std::function<void()> done) {
+void DeviceSession::LeaveStream(std::function<void()> done) {
   std::shared_ptr<Stream> s;
   {
     std::scoped_lock lock(m_);
@@ -220,7 +220,7 @@ void TabletSession::LeaveStream(std::function<void()> done) {
   }
 }
 
-void TabletSession::RestartCapture() {
+void DeviceSession::RestartCapture() {
   if (!stream()) return;
   size_ = {0, 0};  // re-send SIZE and a keyframe once capture restarts
   ScheduleRestart(0.1);
@@ -228,7 +228,7 @@ void TabletSession::RestartCapture() {
 
 /// "Automatic" takes each app's sound instead (FollowApps), except when
 /// mirroring: the picture is on both screens, and so is the sound.
-bool TabletSession::CapturesSound() const {
+bool DeviceSession::CapturesSound() const {
   switch (c_.settings().sound()) {
     case Sound::kMac:
       return false;
@@ -242,7 +242,7 @@ bool TabletSession::CapturesSound() const {
 }
 
 /// Capture thread: Opus, one AUDIO per 10 ms (over UDP on Wi-Fi).
-void TabletSession::SendAudio(const Bytes& pcm) {
+void DeviceSession::SendAudio(const Bytes& pcm) {
   auto l = link();
   if (!l->Connected()) return;
   if (c_.Opts().stats) stats_.Audio(pcm);
@@ -251,7 +251,7 @@ void TabletSession::SendAudio(const Bytes& pcm) {
                       [&l](ByteView packet) { l->Send(Msg::kAudio, packet); });
 }
 
-void TabletSession::FollowApps(
+void DeviceSession::FollowApps(
     const std::optional<std::vector<platform::App>>& apps) {
   if (!apps) {
     if (app_sound_) Log("{} no longer plays apps' sound", Name());
@@ -281,11 +281,11 @@ void TabletSession::FollowApps(
   app_sound_->SetApps(pids);
 }
 
-/// The tablet moved to another link (e.g. the cable came out): new bitrate, and
+/// The device moved to another link (e.g. the cable came out): new bitrate, and
 /// a new stream size if that link wants one. A stream of its own keeps its
 /// capture running, resized in place; from a shared one it moves to a stream of
 /// that size.
-void TabletSession::FollowLink() {
+void DeviceSession::FollowLink() {
   auto [w, h] = StreamSize();
   auto s = stream();
   int bps = static_cast<int>(BitrateMbps() * 1'000'000);
@@ -308,10 +308,10 @@ void TabletSession::FollowLink() {
   StartStream();
 }
 
-void TabletSession::Stop(std::function<void()> done) {
+void DeviceSession::Stop(std::function<void()> done) {
   ++restart_generation_;
   ++teardown_generation_;
-  std::weak_ptr<TabletSession> weak = weak_from_this();
+  std::weak_ptr<DeviceSession> weak = weak_from_this();
   LeaveStream([weak, done = std::move(done)] {
     platform::RunOnMain([weak, done] {
       if (auto s = weak.lock()) {
@@ -323,20 +323,20 @@ void TabletSession::Stop(std::function<void()> done) {
   });
 }
 
-void TabletSession::SetViewing(bool on) {
+void DeviceSession::SetViewing(bool on) {
   if (on == viewing_.exchange(on)) return;
   if (on && stream()) StartStream();
 }
 
-void TabletSession::RequestKeyframe() {
+void DeviceSession::RequestKeyframe() {
   if (auto s = stream()) s->RequestKeyframe();
 }
 
-void TabletSession::Acked(uint32_t frame_id) {
+void DeviceSession::Acked(uint32_t frame_id) {
   if (auto ms = flow_.Acked(frame_id)) stats_.Latency(*ms);
 }
 
-void TabletSession::StartStream() {
+void DeviceSession::StartStream() {
   c_.UpdateSpeakers();
   c_.UpdateMicrophone();
   flow_.Reset(OnWifi() ? 6 : 3);
@@ -350,7 +350,7 @@ void TabletSession::StartStream() {
   }
 }
 
-void TabletSession::SendSize() const {
+void DeviceSession::SendSize() const {
   Bytes p;
   PutU32(p, static_cast<uint32_t>(size_.first));
   PutU32(p, static_cast<uint32_t>(size_.second));
@@ -358,10 +358,10 @@ void TabletSession::SendSize() const {
   link()->Send(Msg::kSize, p);
 }
 
-/// Show the cursor on the tablet only when the computer's own mouse put it
+/// Show the cursor on the device only when the computer's own mouse put it
 /// there, never because a touch borrowed it (that would leave a stray pointer
 /// in the picture).
-void TabletSession::UpdateCursorVisibility(platform::Point cursor,
+void DeviceSession::UpdateCursorVisibility(platform::Point cursor,
                                            bool touch_active) {
   auto s = stream();
   if (!s) return;
@@ -369,14 +369,14 @@ void TabletSession::UpdateCursorVisibility(platform::Point cursor,
                     !touch_active);
 }
 
-void TabletSession::PlaceDisplay(
+void DeviceSession::PlaceDisplay(
     const std::string& position,
     const std::vector<platform::DisplayId>& others) {
   if (virtual_) virtual_->Place(position, others);
 }
 
-void TabletSession::SetDisplayAwake(bool on) {
-  if (paused_) return;  // the tablet already knows it may sleep
+void DeviceSession::SetDisplayAwake(bool on) {
+  if (paused_) return;  // the device already knows it may sleep
   Bytes p{static_cast<uint8_t>(on ? 1 : 0)};
   link()->Send(Msg::kDisplay, p);
   if (on && stream()) ScheduleRestart(0.5);

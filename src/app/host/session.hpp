@@ -3,7 +3,7 @@
 
 #ifndef APP_HOST_SESSION_HPP_
 #define APP_HOST_SESSION_HPP_
-// One tablet: the connection it is using (the one it last said HELLO on), its
+// One device: the connection it is using (the one it last said HELLO on), its
 // virtual display, and the stream it is in (app/host/stream.hpp: the capture
 // -> encode pipeline, its own or one it shares). Main thread, except for the
 // stream's callbacks.
@@ -28,17 +28,17 @@ namespace spanly {
 
 class Controller;
 
-class TabletSession : public std::enable_shared_from_this<TabletSession>,
+class DeviceSession : public std::enable_shared_from_this<DeviceSession>,
                       public StreamMember {
  public:
-  TabletSession(std::string id, Controller& controller);
-  TabletSession(const TabletSession&) = delete;
-  TabletSession& operator=(const TabletSession&) = delete;
-  ~TabletSession() override;
+  DeviceSession(std::string id, Controller& controller);
+  DeviceSession(const DeviceSession&) = delete;
+  DeviceSession& operator=(const DeviceSession&) = delete;
+  ~DeviceSession() override;
 
   const std::string& Id() const { return id_; }
 
-  /// The tablet said HELLO on `l`: that is where it listens now.
+  /// The device said HELLO on `l`: that is where it listens now.
   void Activate(const std::shared_ptr<Link>& l);
   /// Its current connection (Link::none() when it has none).
   std::shared_ptr<Link> link() const;
@@ -51,25 +51,25 @@ class TabletSession : public std::enable_shared_from_this<TabletSession>,
   void Pause();
   void Resume();
   std::string Name() const;
-  /// Serial number of its virtual display: the OS keeps each tablet's
+  /// Serial number of its virtual display: the OS keeps each device's
   /// arrangement.
   uint32_t Serial() const;
 
   void OnHello(const Hello& h);
   /// Mirror mode shows the main screen instead of a virtual display of its own.
   bool Mirroring() const;
-  /// Tell the tablet its mode and the choices (tablets that understand MODE).
+  /// Tell the device its mode and the choices (devices that understand MODE).
   void SendMode() const;
-  /// Tell the tablet its resolution and text size and which it can choose
-  /// (tablets that understand DISPLAY_OPTIONS).
+  /// Tell the device its resolution and text size and which it can choose
+  /// (devices that understand DISPLAY_OPTIONS).
   void SendDisplayOptions() const;
   /// Give its display the text size chosen for it.
   void ApplyTextSize();
   void SetViewing(bool on);
   void Acked(uint32_t frame_id);
-  /// The tablet lost a frame (video over UDP).
+  /// The device lost a frame (video over UDP).
   void RequestKeyframe();
-  /// Make the display again (e.g. Retina switched on), keeping the tablet
+  /// Make the display again (e.g. Retina switched on), keeping the device
   /// connected.
   void RecreateDisplay();
   /// Restart capture with the current settings (e.g. sound on/off), keeping the
@@ -95,7 +95,7 @@ class TabletSession : public std::enable_shared_from_this<TabletSession>,
   std::pair<int, int> Size() const { return size_; }
   platform::Codec codec() const;
   Stats& stats() { return stats_; }
-  /// Frames per second now, and the most this tablet can take.
+  /// Frames per second now, and the most this device can take.
   int CurrentFps() const;
   int MaxFps() const;
   /// Its virtual display refreshes this often, at least the frame rate.
@@ -161,7 +161,7 @@ class TabletSession : public std::enable_shared_from_this<TabletSession>,
   std::pair<int, int> size_{0, 0};
   std::pair<int, int> pixels_{0, 0};  // the captured display's size in pixels
   platform::DisplayId display_id_ = 0;
-  bool tablet_hevc_ = false;
+  bool device_hevc_ = false;
   std::atomic<bool> hevc_failed_{false};  // HEVC was tried here and failed
   double active_bitrate_ = 0;
   double current_bitrate_ = 0;

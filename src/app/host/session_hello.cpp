@@ -1,7 +1,7 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// A tablet announcing itself (HELLO): make or reshape its display, or just
+// A device announcing itself (HELLO): make or reshape its display, or just
 // resume the stream.
 #include <algorithm>
 #include <memory>
@@ -12,7 +12,7 @@
 
 namespace spanly {
 
-void TabletSession::OnHello(const Hello& h) {
+void DeviceSession::OnHello(const Hello& h) {
   last_hello_ = h;
   ++teardown_generation_;
   if (paused_) {  // reconnecting doesn't undo the user's "stop sharing"
@@ -22,8 +22,8 @@ void TabletSession::OnHello(const Hello& h) {
     return;
   }
   bool hevc = (h.caps & 1U) != 0;
-  if (hevc != tablet_hevc_) {
-    tablet_hevc_ = hevc;
+  if (hevc != device_hevc_) {
+    device_hevc_ = hevc;
     if (stream() && codec() != WantedCodec()) {
       size_ = {// Force a SIZE (with the new codec) once the pipeline restarts.
                0, 0};
@@ -41,14 +41,14 @@ void TabletSession::OnHello(const Hello& h) {
     }
     return;
   }
-  int tw = h.w, th = h.h;  // as the tablet is held: landscape or portrait
+  int tw = h.w, th = h.h;  // as the device is held: landscape or portrait
   if (virtual_ && virtual_->HiDpi() == WantHiDpi() &&
       virtual_->TabletW() == th && virtual_->TabletH() == tw) {
-    // The tablet turned: reshape the same display so its windows stay on it.
+    // The device turned: reshape the same display so its windows stay on it.
     if (virtual_->Resize(tw, th)) {
       Log("{} rotated: display is now {}x{}", Name(), tw, th);
       size_ = {0, 0};
-      std::weak_ptr<TabletSession> weak = weak_from_this();
+      std::weak_ptr<DeviceSession> weak = weak_from_this();
       platform::RunAfter(0.5, [weak] {
         auto s = weak.lock();
         if (!s || !s->virtual_) return;
@@ -74,7 +74,7 @@ void TabletSession::OnHello(const Hello& h) {
     // Usually the previous display (same serial) hasn't finished going away
     // yet.
     Log("could not create virtual display; retrying");
-    std::weak_ptr<TabletSession> weak = weak_from_this();
+    std::weak_ptr<DeviceSession> weak = weak_from_this();
     platform::RunAfter(1, [weak] {
       auto s = weak.lock();
       if (s && !s->virtual_ && s->link()->Connected() && s->last_hello_)
@@ -86,7 +86,7 @@ void TabletSession::OnHello(const Hello& h) {
       Name(), tw, th, virtual_->HiDpi() ? "HiDPI" : "standard",
       Link::KindName(link()->kind()));
   // The OS needs a moment to publish the new display's modes and geometry.
-  std::weak_ptr<TabletSession> weak = weak_from_this();
+  std::weak_ptr<DeviceSession> weak = weak_from_this();
   platform::RunAfter(0.5, [weak] {
     auto s = weak.lock();
     if (!s || !s->virtual_) return;
@@ -97,14 +97,14 @@ void TabletSession::OnHello(const Hello& h) {
   });
 }
 
-/// Where there is no extend mode (Linux on X11), every tablet mirrors.
-bool TabletSession::Mirroring() const {
+/// Where there is no extend mode (Linux on X11), every device mirrors.
+bool DeviceSession::Mirroring() const {
   return !c_.Opts().display_name &&
          (c_.settings().ModeFor(id_) == Mode::kMirror ||
           !platform::Supports(platform::Feature::kExtend));
 }
 
-void TabletSession::SendMode() const {
+void DeviceSession::SendMode() const {
   if (!last_hello_ || (last_hello_->caps & 8U) == 0) return;
   // A display named on the command line leaves nothing to choose; without
   // extend mode, mirror is the one choice.
@@ -120,11 +120,11 @@ void TabletSession::SendMode() const {
   link()->Send(Msg::kMode, mode);
 }
 
-void TabletSession::SendDisplayOptions() const {
+void DeviceSession::SendDisplayOptions() const {
   if (!last_hello_ || (last_hello_->caps & 16U) == 0) return;
   Quality q = c_.settings().QualityFor(id_);
   int text = c_.settings().TextSizeFor(id_);
-  // The rate chosen, as far as this tablet can take it (0: Automatic).
+  // The rate chosen, as far as this device can take it (0: Automatic).
   int fps = std::min(c_.settings().FrameRateFor(id_), MaxFps());
   // Mirror shows the main screen as it is; command-line options override.
   bool own = !Mirroring() && !c_.Opts().display_name;
@@ -140,7 +140,7 @@ void TabletSession::SendDisplayOptions() const {
   link()->Send(Msg::kDisplayOptions, options);
 }
 
-void TabletSession::ApplyFrameRate() {
+void DeviceSession::ApplyFrameRate() {
   if (!stream()) return;
   if (virtual_ && virtual_->Refresh() < DisplayRefresh()) {
     RecreateDisplay();  // a faster display, then capture at the new rate
@@ -149,14 +149,14 @@ void TabletSession::ApplyFrameRate() {
   }
 }
 
-void TabletSession::ApplyTextSize() {
+void DeviceSession::ApplyTextSize() {
   if (virtual_ && platform::Supports(platform::Feature::kTextSize))
     virtual_->SetTextSize(c_.settings().TextSizeFor(id_));
 }
 
-void TabletSession::RecreateDisplay() {
+void DeviceSession::RecreateDisplay() {
   if (!last_hello_ || !link()->Connected()) return;
-  std::weak_ptr<TabletSession> weak = weak_from_this();
+  std::weak_ptr<DeviceSession> weak = weak_from_this();
   Stop([weak] {
     // Give the OS a moment to remove the old display before making the new one.
     platform::RunAfter(0.5, [weak] {
@@ -168,9 +168,9 @@ void TabletSession::RecreateDisplay() {
 
 /// Keep the display briefly across reconnects so windows don't jump around;
 /// then let go.
-void TabletSession::ScheduleTeardown() {
+void DeviceSession::ScheduleTeardown() {
   uint64_t gen = ++teardown_generation_;
-  std::weak_ptr<TabletSession> weak = weak_from_this();
+  std::weak_ptr<DeviceSession> weak = weak_from_this();
   platform::RunAfter(c_.Opts().linger_seconds, [weak, gen] {
     auto s = weak.lock();
     if (!s || gen != s->teardown_generation_ || s->link()->Connected()) return;

@@ -17,7 +17,7 @@ void Controller::ShowTabletScreen() {
   auto s = Primary();
   if (!s || !s->link()->Connected()) return;
   if (window_) return window_->Show();
-  std::weak_ptr<TabletSession> weak = s;
+  std::weak_ptr<DeviceSession> weak = s;
   auto send = [weak](Msg type, const Bytes& payload) {
     if (auto s = weak.lock()) s->link()->Send(type, payload);
   };

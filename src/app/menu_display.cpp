@@ -38,9 +38,9 @@ ChoiceList Resolutions() {
 #endif
 }
 
-std::vector<std::shared_ptr<TabletSession>> Connected(const Controller& c,
+std::vector<std::shared_ptr<DeviceSession>> Connected(const Controller& c,
                                                       bool extending = false) {
-  std::vector<std::shared_ptr<TabletSession>> tablets;
+  std::vector<std::shared_ptr<DeviceSession>> tablets;
   std::ranges::copy_if(
       c.Sessions(), std::back_inserter(tablets), [extending](const auto& s) {
         return s->link()->Connected() && (!extending || !s->Mirroring());
@@ -51,9 +51,9 @@ std::vector<std::shared_ptr<TabletSession>> Connected(const Controller& c,
 /// Each tablet's choices under its name (when there are several): `make`
 /// gives one tablet's.
 std::vector<MenuItem> PerTablet(
-    const std::vector<std::shared_ptr<TabletSession>>& tablets,
+    const std::vector<std::shared_ptr<DeviceSession>>& tablets,
     const std::function<
-        std::vector<MenuItem>(const std::shared_ptr<TabletSession>&)>& make) {
+        std::vector<MenuItem>(const std::shared_ptr<DeviceSession>&)>& make) {
   std::vector<MenuItem> items;
   for (const auto& s : tablets) {
     if (tablets.size() > 1) items.push_back(MenuItem::Label(s->Name(), true));
@@ -76,7 +76,7 @@ std::vector<MenuItem> Menu::ResolutionItems() {
                    });
   }
   return PerTablet(tablets, [this](const auto& s) {
-    std::weak_ptr<TabletSession> weak = s;
+    std::weak_ptr<DeviceSession> weak = s;
     return Choices(Resolutions(),
                    QualityValue(c_.settings().QualityFor(s->Id())),
                    [this, weak](const std::string& v) {
@@ -104,7 +104,7 @@ std::vector<MenuItem> Menu::TextSizeItems() {
                          percent == 0 ? automatic : Trf("{}%", percent));
       });
   return PerTablet(tablets, [this, sizes](const auto& s) {
-    std::weak_ptr<TabletSession> weak = s;
+    std::weak_ptr<DeviceSession> weak = s;
     return Choices(sizes, std::to_string(c_.settings().TextSizeFor(s->Id())),
                    [this, weak](const std::string& v) {
                      auto s = weak.lock();
@@ -135,7 +135,7 @@ std::vector<MenuItem> Menu::FrameRateItems() {
                          : fps == 30 ? Tr("30 fps (lighter)")
                                      : Trf("{} fps", fps));
     }
-    std::weak_ptr<TabletSession> weak = s;
+    std::weak_ptr<DeviceSession> weak = s;
     return Choices(rates, std::to_string(c_.settings().FrameRateFor(s->Id())),
                    [this, weak](const std::string& v) {
                      auto s = weak.lock();
