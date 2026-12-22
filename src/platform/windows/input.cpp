@@ -9,7 +9,7 @@
 #include <utility>
 #include <vector>
 
-#include "core/hid.hpp"
+#include "core/protocol/hid.hpp"
 #include "platform/platform.hpp"
 #include "platform/windows/win.hpp"
 

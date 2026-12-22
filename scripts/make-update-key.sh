@@ -1,5 +1,5 @@
 #!/bin/bash
-# Makes the key pair that signs Spanly's update files (src/core/update.hpp, make-update-file.sh):
+# Makes the key pair that signs Spanly's update files (src/core/security/update.hpp, make-update-file.sh):
 # the private key, for the release workflow alone (the UPDATE_SIGNING_KEY secret), and its public
 # half, packaging/update-key.pem, which every build of Spanly checks update files with. Run it once.
 #

@@ -3,12 +3,12 @@
 
 #ifndef APP_UPDATER_HPP_
 #define APP_UPDATER_HPP_
-// New versions of Spanly (core/update.hpp). Once a day, unless that is turned
-// off in the menu, Spanly reads the latest release's update file. A newer
-// version is offered in a message, but only while no device is connected, so
-// a restart never takes a screen away in the middle of its use. Once the user
-// agrees, its download is fetched and checked, then installed over this copy
-// (platform::InstallUpdate), and the new version opens in Spanly's place.
+// New versions of Spanly (core/security/update.hpp). Once a day, unless that is
+// turned off in the menu, Spanly reads the latest release's update file. A
+// newer version is offered in a message, but only while no device is connected,
+// so a restart never takes a screen away in the middle of its use. Once the
+// user agrees, its download is fetched and checked, then installed over this
+// copy (platform::InstallUpdate), and the new version opens in Spanly's place.
 // Where this copy can't be updated in place (platform::UpdateDownload), the
 // release's download page opens instead. "Check for Updates…" in the menu
 // looks at once, and also says when there is nothing new. Main thread, apart
@@ -22,7 +22,7 @@
 #include <vector>
 
 #include "app/settings.hpp"
-#include "core/update.hpp"
+#include "core/security/update.hpp"
 #include "platform/platform.hpp"
 
 namespace spanly {

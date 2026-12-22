@@ -34,7 +34,7 @@ set(DOXYGEN_MARKDOWN_ID_STYLE GITHUB) # #arm-pcs-experimental, as GitHub names h
 set(DOXYGEN_MERMAID_RENDER_MODE CLIENT_SIDE) # drawn by mermaid.js in the browser, no mmdc
 set(DOXYGEN_FULL_PATH_NAMES YES)
 set(DOXYGEN_STRIP_FROM_PATH "${PROJECT_SOURCE_DIR}")
-set(DOXYGEN_STRIP_FROM_INC_PATH "${PROJECT_SOURCE_DIR}/src") # #include "core/crypto.hpp"
+set(DOXYGEN_STRIP_FROM_INC_PATH "${PROJECT_SOURCE_DIR}/src") # #include "core/security/crypto.hpp"
 set(DOXYGEN_FILE_PATTERNS *.hpp *.cpp *.md)
 set(DOXYGEN_EXTRACT_ALL YES) # most declarations have a comment, but not all
 set(DOXYGEN_EXTRACT_STATIC YES)

@@ -1,13 +1,13 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "core/crypto.hpp"
+#include "core/security/crypto.hpp"
 
 #include <gtest/gtest.h>
 
 #include <string>
 
-#include "core/udp_video.hpp"
+#include "core/link/udp_video.hpp"
 
 namespace spanly {
 namespace {

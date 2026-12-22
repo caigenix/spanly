@@ -19,9 +19,9 @@
 #include <utility>
 #include <vector>
 
-#include "core/records.hpp"
-#include "core/tcp_client.hpp"
-#include "core/tcp_link.hpp"
+#include "core/link/tcp_client.hpp"
+#include "core/link/tcp_link.hpp"
+#include "core/security/records.hpp"
 
 namespace spanly {
 using std::chrono_literals::operator""ms;

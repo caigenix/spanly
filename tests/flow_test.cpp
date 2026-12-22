@@ -1,7 +1,7 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "core/flow.hpp"
+#include "core/protocol/flow.hpp"
 
 #include <gtest/gtest.h>
 

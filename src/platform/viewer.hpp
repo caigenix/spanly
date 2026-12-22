@@ -15,7 +15,7 @@
 #include <optional>
 #include <string>
 
-#include "core/protocol.hpp"
+#include "core/protocol/protocol.hpp"
 
 namespace spanly::platform {
 

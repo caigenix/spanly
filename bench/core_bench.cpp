@@ -16,14 +16,14 @@
 #include <cstdint>
 #include <vector>
 
-#include "core/crypto.hpp"
-#include "core/fec.hpp"
-#include "core/net.hpp"
-#include "core/nv12.hpp"
-#include "core/protocol.hpp"
-#include "core/records.hpp"
-#include "core/send_queue.hpp"
-#include "core/udp_video.hpp"
+#include "core/link/fec.hpp"
+#include "core/link/net.hpp"
+#include "core/link/send_queue.hpp"
+#include "core/link/udp_video.hpp"
+#include "core/media/nv12.hpp"
+#include "core/protocol/protocol.hpp"
+#include "core/security/crypto.hpp"
+#include "core/security/records.hpp"
 
 namespace spanly {
 namespace {

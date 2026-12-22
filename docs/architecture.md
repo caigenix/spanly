@@ -37,8 +37,15 @@ microphone (MIC_AUDIO) and its own screen (SHARE_*) come back the other way.
 
 | Folder | |
 |---|---|
-| `src/core` | the protocol ([PROTOCOL.md](PROTOCOL.md)), Wi-Fi crypto (mbedTLS), flow control, USB accessory (libusb), iPad and iPhone over usbmuxd, and Wi-Fi links, the beacon, keys as USB HID usages; the viewer's side (`tcp_client`, `discovery`); signed update files (`update`) |
-| `src/app` | one session per device (display, capture, encoder, adaptive bitrate), the controller matching connections to devices, the menu, settings, Automatic sound's routing, the viewer (showing another computer), updates (`updater`), the translations (from `po/`: see [Translations](translations.md)) |
+| `src/core` | what the host and the viewer share, with no system's API in it: the log, and the buffers the per-frame paths fill again and again (`buffer`) |
+| `src/core/protocol` | the messages ([PROTOCOL.md](PROTOCOL.md)), flow control, keys as USB HID usages |
+| `src/core/link` | the links: USB accessory (libusb), iPad and iPhone over usbmuxd, Wi-Fi (TCP, and video over UDP with its parity, `fec`), the sockets, the queue each link's writer takes from; the viewer's side (`tcp_client`) |
+| `src/core/security` | Wi-Fi crypto (mbedTLS) and its records, pairing by code, the devices this computer trusts (`paired`), signed update files (`update`) |
+| `src/core/discovery` | the beacon; the viewer finding computers (`discovery`) and the ones it may show (`viewer_hosts`) |
+| `src/core/media` | sound as Opus, and pictures as NV12 |
+| `src/app` | `main`, the menu, settings, updates (`updater`), the translations (from `po/`: see [Translations](translations.md)) |
+| `src/app/host` | one session per device (display, capture, encoder, adaptive bitrate), the controller matching connections to devices, Automatic sound's routing |
+| `src/app/viewer` | the viewer (this computer showing another) |
 | `src/platform/mac` | CGVirtualDisplay, ScreenCaptureKit, VideoToolbox, CGEvent, AppKit menu bar, CoreAudio (and its process taps for Automatic sound): Apple's APIs from C++ through the Objective-C runtime |
 | `src/platform/windows` | DXGI Desktop Duplication, Media Foundation HEVC and H.264 encoding (and H.264 decoding for the device's screen window), synthetic pen and touch, SendInput, WASAPI sound, tray icon |
 | `src/platform/linux` | xdg-desktop-portal (screen, virtual monitor, input) over D-Bus, or on X11 ximagesrc and XTEST, GStreamer/PipeWire, PulseAudio/PipeWire sound, the tray (StatusNotifierItem over D-Bus), GTK dialogs and the device's screen window |
@@ -50,7 +57,7 @@ reference for all of it is made by Doxygen ([Building](building.md#api-documenta
 
 ```mermaid
 flowchart TB
-    main["main.cpp"] --> controller["Controller<br/>(src/app)"]
+    main["main.cpp"] --> controller["Controller<br/>(src/app/host)"]
     main --> menu["Menu"]
     main --> updater["Updater"]
     main --> viewerApp["Viewer<br/>this computer showing another"]

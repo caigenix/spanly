@@ -22,8 +22,8 @@
 #include <string>
 #include <utility>
 
-#include "core/hid.hpp"
 #include "core/log.hpp"
+#include "core/protocol/hid.hpp"
 #include "platform/platform.hpp"
 #include "platform/viewer.hpp"
 

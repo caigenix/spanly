@@ -8,7 +8,7 @@
 #include <cstring>
 #include <vector>
 
-#include "core/link.hpp"
+#include "core/link/link.hpp"
 #include "core/log.hpp"
 
 namespace spanly::fuzz {

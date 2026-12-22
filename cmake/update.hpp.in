@@ -6,7 +6,7 @@
 
 namespace spanly {
 
-/// The latest release's update file (core/update.hpp).
+/// The latest release's update file (core/security/update.hpp).
 inline constexpr std::string_view kUpdateUrl = "@SPANLY_UPDATE_URL@";
 /// The public key its signature is checked with (PEM); empty: no updates.
 inline constexpr std::string_view kUpdateKey = R"(@SPANLY_UPDATE_KEY_PEM@)";

@@ -23,7 +23,7 @@
 #include <vector>
 
 #include "core/log.hpp"
-#include "core/nv12.hpp"
+#include "core/media/nv12.hpp"
 #include "platform/platform.hpp"
 #include "platform/windows/audio.hpp"
 #include "platform/windows/d3d.hpp"

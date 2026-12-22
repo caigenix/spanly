@@ -18,7 +18,7 @@
 #include <utility>
 #include <vector>
 
-#include "core/hid.hpp"
+#include "core/protocol/hid.hpp"
 #include "platform/mac/cursor.hpp"
 #include "platform/mac/objc.hpp"
 #include "platform/platform.hpp"

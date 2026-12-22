@@ -1,9 +1,9 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// BGRA -> NV12 (core/nv12.hpp): the SIMD code against the plain one, byte for
-// byte, and the colours themselves.
-#include "core/nv12.hpp"
+// BGRA -> NV12 (core/media/nv12.hpp): the SIMD code against the plain one, byte
+// for byte, and the colours themselves.
+#include "core/media/nv12.hpp"
 
 #include <gtest/gtest.h>
 

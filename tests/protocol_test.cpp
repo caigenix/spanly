@@ -1,7 +1,7 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "core/protocol.hpp"
+#include "core/protocol/protocol.hpp"
 
 #include <gtest/gtest.h>
 
@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-#include "core/beacon.hpp"
+#include "core/discovery/beacon.hpp"
 
 namespace spanly {
 namespace {

@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-#include "core/hid.hpp"
+#include "core/protocol/hid.hpp"
 
 namespace spanly::mac {
 

@@ -12,7 +12,7 @@
 #include <array>
 #include <memory>
 
-#include "core/protocol.hpp"
+#include "core/protocol/protocol.hpp"
 #include "platform/platform.hpp"
 
 namespace spanly::platform::win {

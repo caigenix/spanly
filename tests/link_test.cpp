@@ -17,10 +17,10 @@
 #include <utility>
 #include <vector>
 
-#include "core/listeners.hpp"
-#include "core/records.hpp"
-#include "core/send_queue.hpp"
-#include "core/tcp_link.hpp"
+#include "core/link/listeners.hpp"
+#include "core/link/send_queue.hpp"
+#include "core/link/tcp_link.hpp"
+#include "core/security/records.hpp"
 
 namespace spanly {
 using std::chrono_literals::operator""s;

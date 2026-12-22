@@ -1,5 +1,5 @@
 #!/bin/bash
-# The update file of a release, spanly-update.txt (src/core/update.hpp): its version, its page, and
+# The update file of a release, spanly-update.txt (src/core/security/update.hpp): its version, its page, and
 # each download's name, size, SHA-256 and address, signed with the update signing key
 # (scripts/make-update-key.sh). Spanly reads the latest release's to find out whether there is a
 # newer version, and installs a download only if the file is signed by that key and the download

@@ -53,7 +53,7 @@ packages tell them apart.
 
 Each release also has `spanly-update.txt`: its version and each download's size, SHA-256 and
 address, signed with a P-256 key (`scripts/make-update-file.sh`; the format is in
-`src/core/update.hpp`). Spanly reads the latest release's
+`src/core/security/update.hpp`). Spanly reads the latest release's
 (`releases/latest/download/spanly-update.txt`, so pre-releases are never offered; this needs the
 releases to be public) and installs a download only if the file's signature checks out with the
 public key built into it, `packaging/update-key.pem`, its version is newer, and the download

@@ -9,9 +9,9 @@
 #include <random>
 #include <vector>
 
-#include "core/crypto.hpp"
-#include "core/fec.hpp"
-#include "core/udp_video.hpp"
+#include "core/link/fec.hpp"
+#include "core/link/udp_video.hpp"
+#include "core/security/crypto.hpp"
 
 namespace spanly {
 namespace {

@@ -1,15 +1,15 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Update files (core/update.hpp), which Spanly fetches from the internet: read
-// without the signature, so the parser sees every shape a file can take, and
-// with it (a key nobody has), which must refuse them all.
-#include "core/update.hpp"
+// Update files (core/security/update.hpp), which Spanly fetches from the
+// internet: read without the signature, so the parser sees every shape a file
+// can take, and with it (a key nobody has), which must refuse them all.
+#include "core/security/update.hpp"
 
 #include <string>
 #include <string_view>
 
-#include "core/crypto.hpp"
+#include "core/security/crypto.hpp"
 
 namespace spanly {
 
