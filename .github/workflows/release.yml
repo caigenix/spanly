@@ -62,7 +62,7 @@ jobs:
           rm "$RUNNER_TEMP/notary.p8"
           xcrun stapler staple out/package/Spanly-mac.dmg
 
-      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: spanly-mac
           path: out/package/Spanly-mac.dmg
@@ -93,7 +93,7 @@ jobs:
       # The third-party libraries are built from source here (vcpkg.json), never taken from a cache.
       - name: Build, test and package (CPack)
         run: cmake --workflow ${{ matrix.preset }}
-      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: spanly-linux-${{ matrix.arch }}
           path: out/package/spanly-linux-${{ matrix.arch }}.*
@@ -138,7 +138,7 @@ jobs:
           signing-endpoint: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
           signing-account: ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
           signing-profile: ${{ vars.ARTIFACT_SIGNING_PROFILE }}
-      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: spanly-windows-${{ matrix.arch }}
           path: out/package/spanly-windows-*

@@ -43,7 +43,7 @@ jobs:
           os=$(echo "$RUNNER_OS" | tr '[:upper:]' '[:lower:]')
           cmake --workflow "$os-release"
       # The Linux .deb, .rpm and .tar.gz, kept with the run.
-      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: runner.os == 'Linux'
         with:
           name: spanly-linux-${{ runner.arch }}
@@ -51,7 +51,7 @@ jobs:
       # The Windows setup program, MSI and ZIP, unsigned (releases sign them), kept with the run.
       - uses: ./.github/actions/windows-downloads
         if: runner.os == 'Windows'
-      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: runner.os == 'Windows'
         with:
           name: spanly-windows
@@ -69,7 +69,7 @@ jobs:
         with:
           arch: arm64
           build: out/build/windows-arm64
-      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: spanly-windows-arm64
           path: out/package/spanly-windows-arm64*
@@ -197,7 +197,7 @@ jobs:
           key: fuzz-corpus-${{ github.run_id }}
           restore-keys: fuzz-corpus-
       - run: cmake --workflow linux-fuzz
-      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: fuzz-crashes
@@ -225,7 +225,7 @@ jobs:
           gcovr --root . --object-directory out/build/linux-coverage --filter 'src/' \
             --exclude-throw-branches --exclude-unreachable-branches --print-summary \
             --markdown "$GITHUB_STEP_SUMMARY" --html-details coverage/index.html --cobertura coverage/coverage.xml
-      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage
           path: coverage/
@@ -248,7 +248,7 @@ jobs:
         run: |
           out/build/linux-bench/spanly_benchmarks --benchmark_repetitions=5 --benchmark_report_aggregates_only=true \
             --benchmark_out=bench.json --benchmark_out_format=json
-      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: benchmarks
           path: bench.json
@@ -312,7 +312,7 @@ jobs:
         run: |
           cmake --preset docs -DSPANLY_DOCS_WERROR=ON -DSPANLY_DOCS_VERSION=main
           cmake --build --preset docs
-      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: docs-html
           path: out/build/docs/docs/html
