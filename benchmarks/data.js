@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797876881658,
+  "lastUpdate": 1797958004045,
   "repoUrl": "https://github.com/caigenix/spanly",
   "entries": {
     "Spanly core": [
@@ -1727,7 +1727,7 @@ window.BENCHMARK_DATA = {
           },
           "distinct": true,
           "id": "efbc58aaf3d640bcc03079460736bff33f43b99b",
-          "message": "Translations in gettext .po files, made into C++ by the build\n\nThe menu and messages' translations move from C++ tables in\nsrc/app/translations to po/<language>.po, the gettext files any PO\neditor (Poedit, ...) opens. The build makes them into C++ in the build\nfolder, so a changed translation needs nothing but a build. Everything\nis done by cmake/Translations.cmake, with no tool but CMake (Python is\nno longer needed: scripts/make-translation.py is gone):\n\n- cmake -P cmake/Translations.cmake update, after changing texts in\n  src/app: collects the English of Tr, Trf and TrC calls and Translated\n  lists into po/spanly.pot, each with the files it is in and the\n  `// TRANSLATORS:` comment above it, and merges it into every .po. A\n  new text starts empty; when English changes, the old translation is\n  kept but marked fuzzy, and shows in English until a translator checks\n  it. Files are laid out as msgcat --no-wrap writes them.\n- check is the CTest test translations_up_to_date; add starts a new\n  language; tables is the build's step.\n- Texts with {} are marked python-brace-format, which PO editors and\n  msgfmt -c check the way std::format reads them.\n\nTrC(context, english) gives one English text separate entries: Automatic\nunder Resolution and under Text Size, so each can agree with its noun\n(Spanish, Italian and Portuguese now say Automática or Automatica for the\nresolution). The viewer's Resolution menu calls TrC itself, instead of\nlooking Automatic up by a variable. \"Your Device\" and \"your device\" have\nnotes for translators on where they appear.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "message": "Translations in gettext .po files, made into C++ by the build\n\nThe menu and messages' translations move from C++ tables in\nsrc/app/translations to po/<language>.po, the gettext files any PO\neditor (Poedit, ...) opens. The build makes them into C++ in the build\nfolder, so a changed translation needs nothing but a build. Everything\nis done by cmake/Translations.cmake, with no tool but CMake (Python is\nno longer needed: scripts/make-translation.py is gone):\n\n- cmake -P cmake/Translations.cmake update, after changing texts in\n  src/app: collects the English of Tr, Trf and TrC calls and Translated\n  lists into po/spanly.pot, each with the files it is in and the\n  `// TRANSLATORS:` comment above it, and merges it into every .po. A\n  new text starts empty; when English changes, the old translation is\n  kept but marked fuzzy, and shows in English until a translator checks\n  it. Files are laid out as msgcat --no-wrap writes them.\n- check is the CTest test translations_up_to_date; add starts a new\n  language; tables is the build's step.\n- Texts with {} are marked python-brace-format, which PO editors and\n  msgfmt -c check the way std::format reads them.\n\nTrC(context, english) gives one English text separate entries: Automatic\nunder Resolution and under Text Size, so each can agree with its noun\n(Spanish, Italian and Portuguese now say Autom\u00e1tica or Automatica for the\nresolution). The viewer's Resolution menu calls TrC itself, instead of\nlooking Automatic up by a variable. \"Your Device\" and \"your device\" have\nnotes for translators on where they appear.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
           "timestamp": "2026-12-09T22:53:22-08:00",
           "tree_id": "2457c5c3a2774c70c276b4b5b922a0749db4ca59",
           "url": "https://github.com/caigenix/spanly/commit/efbc58aaf3d640bcc03079460736bff33f43b99b"
@@ -1889,7 +1889,7 @@ window.BENCHMARK_DATA = {
           },
           "distinct": true,
           "id": "569f8c88358910f35bea6c655cc90fb522c8927f",
-          "message": "Installing on the Mac signs with an Apple Development identity first\n\nWithout a Team ID, macOS ties the launchd agent behind Open at Login to\nthe exact build that registered it. After the next install it stops\nthe agent's Spanly at every start (a launch constraint violation),\nfails to repair its record (\"doesn't have a Team ID\") and keeps trying\nevery 10 s, and the record stays broken until the background items are\nreset (sfltool resetbtm). Signed with a Team ID, the login item keeps\nopening each new install.\n\nMacSign.cmake now takes a valid \"Apple Development\" identity from the\nkeychain (Xcode › Settings › Accounts; a free Apple ID will do) when\n$SPANLY_SIGN_IDENTITY isn't set, before the self-signed \"Spanly Local\nSigning\" one, and says why in the README. Only valid identities count,\nso an expired certificate, or one whose intermediate (Apple WWDR G3) is\nmissing, falls back to the next.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "message": "Installing on the Mac signs with an Apple Development identity first\n\nWithout a Team ID, macOS ties the launchd agent behind Open at Login to\nthe exact build that registered it. After the next install it stops\nthe agent's Spanly at every start (a launch constraint violation),\nfails to repair its record (\"doesn't have a Team ID\") and keeps trying\nevery 10 s, and the record stays broken until the background items are\nreset (sfltool resetbtm). Signed with a Team ID, the login item keeps\nopening each new install.\n\nMacSign.cmake now takes a valid \"Apple Development\" identity from the\nkeychain (Xcode \u203a Settings \u203a Accounts; a free Apple ID will do) when\n$SPANLY_SIGN_IDENTITY isn't set, before the self-signed \"Spanly Local\nSigning\" one, and says why in the README. Only valid identities count,\nso an expired certificate, or one whose intermediate (Apple WWDR G3) is\nmissing, falls back to the next.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
           "timestamp": "2026-12-10T14:44:16+07:00",
           "tree_id": "1c8dc857e9e51ef2ed7df35a4b879000a775095b",
           "url": "https://github.com/caigenix/spanly/commit/569f8c88358910f35bea6c655cc90fb522c8927f"
@@ -2375,7 +2375,7 @@ window.BENCHMARK_DATA = {
           },
           "distinct": true,
           "id": "a45419837941836bf07ef3b7a8e2d273b3a82564",
-          "message": "Spanly updates itself, after asking\n\nOnce a day (Check for Updates Automatically, in the menu) Spanly reads\nthe latest release's spanly-update.txt. A newer version is offered in a\nmessage, held back while a device is connected; Install and Restart\ndownloads it, installs it over this copy and opens it again. Check for\nUpdates… looks at once and also says when there is nothing new. A copy\nthat can't be updated in place (the disk image, the .zip, a build)\nopens the download page instead.\n\nThe update file lists the version and each download's size and SHA-256,\nsigned with a P-256 key (scripts/make-update-file.sh, in the release\nworkflow). Spanly installs a download only if the file's signature\nchecks out with the public key built into it (packaging/update-key.pem),\nthe version is newer and the download matches: the Windows downloads\naren't code-signed yet, so HTTPS alone would be all that stood between\na changed release and every copy. Until that key exists\n(scripts/make-update-key.sh, and the UPDATE_SIGNING_KEY secret) builds\noffer no updates, and neither do builds between releases.\n\n- Mac: NSURLSession; the disk image's Spanly.app must be validly signed,\n  by this copy's team when it has one (so permissions and the login\n  item carry over), then takes this one's place (with the administrator\n  password only where the user can't write there) and opens through the\n  login item's agent when that started this copy.\n- Windows: WinHTTP; the setup runs with /S /UPDATE (UAC asks), waits\n  for Spanly and its KeepRunning parent to end (their mutexes), installs\n  with Windows Installer's progress bar and starts the new version.\n- Linux: libcurl, loaded at run time (the .deb and .rpm now depend on\n  it); the .deb and .rpm install through pkexec (apt-get or dpkg; dnf,\n  zypper or rpm), the .tar.gz's spanly replaces this one in place; the\n  new version opens through spanly.service when that runs Spanly.\n\nTested: update file parsing and signatures (tests/update_test.cpp, and\na new fuzzer); on macOS the whole install against a disk image (a good\none installed and opened, a wrongly signed one refused, the image\nunmounted either way); on Linux downloads and the .tar.gz install in a\ncontainer. The Windows code is compiled (MinGW) but not yet run on a PC.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "message": "Spanly updates itself, after asking\n\nOnce a day (Check for Updates Automatically, in the menu) Spanly reads\nthe latest release's spanly-update.txt. A newer version is offered in a\nmessage, held back while a device is connected; Install and Restart\ndownloads it, installs it over this copy and opens it again. Check for\nUpdates\u2026 looks at once and also says when there is nothing new. A copy\nthat can't be updated in place (the disk image, the .zip, a build)\nopens the download page instead.\n\nThe update file lists the version and each download's size and SHA-256,\nsigned with a P-256 key (scripts/make-update-file.sh, in the release\nworkflow). Spanly installs a download only if the file's signature\nchecks out with the public key built into it (packaging/update-key.pem),\nthe version is newer and the download matches: the Windows downloads\naren't code-signed yet, so HTTPS alone would be all that stood between\na changed release and every copy. Until that key exists\n(scripts/make-update-key.sh, and the UPDATE_SIGNING_KEY secret) builds\noffer no updates, and neither do builds between releases.\n\n- Mac: NSURLSession; the disk image's Spanly.app must be validly signed,\n  by this copy's team when it has one (so permissions and the login\n  item carry over), then takes this one's place (with the administrator\n  password only where the user can't write there) and opens through the\n  login item's agent when that started this copy.\n- Windows: WinHTTP; the setup runs with /S /UPDATE (UAC asks), waits\n  for Spanly and its KeepRunning parent to end (their mutexes), installs\n  with Windows Installer's progress bar and starts the new version.\n- Linux: libcurl, loaded at run time (the .deb and .rpm now depend on\n  it); the .deb and .rpm install through pkexec (apt-get or dpkg; dnf,\n  zypper or rpm), the .tar.gz's spanly replaces this one in place; the\n  new version opens through spanly.service when that runs Spanly.\n\nTested: update file parsing and signatures (tests/update_test.cpp, and\na new fuzzer); on macOS the whole install against a disk image (a good\none installed and opened, a wrongly signed one refused, the image\nunmounted either way); on Linux downloads and the .tar.gz install in a\ncontainer. The Windows code is compiled (MinGW) but not yet run on a PC.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
           "timestamp": "2026-12-10T17:58:18+07:00",
           "tree_id": "7b789d4c092746a8761a9d25b8b16bba6e31e492",
           "url": "https://github.com/caigenix/spanly/commit/a45419837941836bf07ef3b7a8e2d273b3a82564"
@@ -4704,6 +4704,270 @@ window.BENCHMARK_DATA = {
             "value": 2350089.30536918,
             "unit": "ns/iter",
             "extra": "iterations: 5\ncpu: 2349966.060402709 ns\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "blackb1rd.mov@gmail.com",
+            "name": "Prachya Saechua",
+            "username": "blackb1rd"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "6db50bea253ecbb51bea3bd9c38bf9c406bac645",
+          "message": "CI: our own CMake and benchmark actions (caigenix/actions), and a vcpkg cache that hits again (#15)\n\nThe workflows use only actions published by GitHub, Mozilla or Microsoft, and our own: setup-cmake and\nbenchmark come from caigenix/actions, pinned to a full commit SHA. actions-check fails on any other.\nvcpkg-cache has CMake's version in its key, so a new CMake no longer hits a cache it can't use.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-22T23:41:19+07:00",
+          "tree_id": "7ad75637ed51a5514a36826c5e8b99c4f5554ac2",
+          "url": "https://github.com/caigenix/spanly/commit/6db50bea253ecbb51bea3bd9c38bf9c406bac645"
+        },
+        "date": 1797958004045,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "EncodeMessage/1920",
+            "value": 65.6156512482132,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 65.60522913876846 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/83000",
+            "value": 1680.445217633763,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 1680.3099460904773 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/1048576",
+            "value": 28343.090476769692,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 28338.613786936556 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeIntoBuffer/1920",
+            "value": 26.90245633601728,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 26.900332149886196 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeIntoBuffer/83000",
+            "value": 1652.7015182794755,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 1652.470173534514 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeIntoBuffer/1048576",
+            "value": 28224.159093663788,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 28216.1830041601 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1920",
+            "value": 660.635750178532,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 660.2924453647405 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/83000",
+            "value": 34905.44520342955,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 34901.88776426 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1048576",
+            "value": 535601.0704777113,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 535504.8332028174 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1920",
+            "value": 6207.216533654609,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 6206.69249847204 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/83000",
+            "value": 256443.26319646608,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 256410.31231671438 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1048576",
+            "value": 3256761.9581395457,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3256439.939534888 ns\nthreads: 1"
+          },
+          {
+            "name": "SealInPlace/1920",
+            "value": 5979.556760220499,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5979.192097056697 ns\nthreads: 1"
+          },
+          {
+            "name": "SealInPlace/83000",
+            "value": 255361.20240698842,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 255328.11451495183 ns\nthreads: 1"
+          },
+          {
+            "name": "SealInPlace/1048576",
+            "value": 3226781.972350343,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3226549.0691244216 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1920",
+            "value": 5920.558171768725,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5920.0760129139335 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/83000",
+            "value": 243187.49531087402,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 243174.75651267875 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1048576",
+            "value": 3087386.339207205,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3087117.2378854835 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenRecords/1920",
+            "value": 49244.59687631615,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 49239.8862389193 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenRecords/83000",
+            "value": 2010566.5890804534,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2010475.2471264373 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenRecords/1048576",
+            "value": 25953120.814813666,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 25950315.703703888 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1920",
+            "value": 6143.167065362725,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 6142.468664251054 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/83000",
+            "value": 263162.9785067868,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 263138.9087481146 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1048576",
+            "value": 3313778.862559448,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3313311.01421803 ns\nthreads: 1"
+          },
+          {
+            "name": "ParityMulAdd/1150/0",
+            "value": 500.4535101606225,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 500.396327945368 ns\nthreads: 1"
+          },
+          {
+            "name": "ParityMulAdd/1150/1",
+            "value": 54.457789905259844,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 54.45237930802724 ns\nthreads: 1"
+          },
+          {
+            "name": "ParityMulAdd/1150/2",
+            "value": 38.20258572441603,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 38.200318117274215 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/83000/15",
+            "value": 334509.5750478061,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 334484.76290630817 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/1048576/15",
+            "value": 4375620.218750242,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 4375378.612499947 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/1048576/50",
+            "value": 6645249.076190598,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 6644747.9142857175 ns\nthreads: 1"
+          },
+          {
+            "name": "QueueAndSealForTcp/83000",
+            "value": 277059.6791930401,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 277040.48061709024 ns\nthreads: 1"
+          },
+          {
+            "name": "QueueAndSealForTcp/1048576",
+            "value": 3359570.3413461954,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3359207.754807691 ns\nthreads: 1"
+          },
+          {
+            "name": "SendOverLoopbackUdp/83000",
+            "value": 715831.6044843601,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 715801.6829762581 ns\nthreads: 1"
+          },
+          {
+            "name": "SendOverLoopbackUdp/1048576",
+            "value": 9202641.236842025,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 9202239.723683866 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/83000",
+            "value": 51917.66259982154,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 51915.02062999166 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/1048576",
+            "value": 657032.3127340806,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 656998.7153558112 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/83000",
+            "value": 55340.30137740949,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 55337.11255411338 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/1048576",
+            "value": 717428.8222452952,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 717399.6309771335 ns\nthreads: 1"
+          },
+          {
+            "name": "BgraToNv12/simd",
+            "value": 2642314.8803089773,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2642088.2664092546 ns\nthreads: 1"
+          },
+          {
+            "name": "BgraToNv12/plain",
+            "value": 3468962.5693068476,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3468710.7128713476 ns\nthreads: 1"
           }
         ]
       }
