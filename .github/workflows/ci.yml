@@ -26,7 +26,7 @@ jobs:
         os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2022, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # v1.0.0
       - uses: ./.github/actions/vcpkg-cache
       - uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
@@ -61,7 +61,7 @@ jobs:
   build-windows-arm64:
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # v1.0.0
       - uses: ./.github/actions/vcpkg-cache
       - run: cmake --workflow windows-arm64-release
@@ -79,7 +79,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # v1.0.0
       - uses: ./.github/actions/vcpkg-cache
       - uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
@@ -111,7 +111,7 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends git ca-certificates cmake ninja-build clang g++ pkg-config cppcheck \
             curl zip unzip tar libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev libgtk-3-dev libx11-dev libxrandr-dev libxtst-dev
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/vcpkg-cache
       - name: Configure (for compile_commands.json)
         run: cmake -S . -B out/build/linux-tidy -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DSPANLY_BENCHMARKS=ON
@@ -121,7 +121,7 @@ jobs:
   lint-mac:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # v1.0.0
       - uses: ./.github/actions/vcpkg-cache
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -140,7 +140,7 @@ jobs:
   analyze-windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # v1.0.0
       - uses: ./.github/actions/vcpkg-cache
       - run: cmake --preset windows-analyze
@@ -150,7 +150,7 @@ jobs:
   sanitize:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # v1.0.0
       - uses: ./.github/actions/vcpkg-cache
       - uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
@@ -162,7 +162,7 @@ jobs:
   tsan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # v1.0.0
       - uses: ./.github/actions/vcpkg-cache
       - uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
@@ -174,7 +174,7 @@ jobs:
   valgrind:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # v1.0.0
       - uses: ./.github/actions/vcpkg-cache
       - uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
@@ -186,7 +186,7 @@ jobs:
   fuzz:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # v1.0.0
       - uses: ./.github/actions/vcpkg-cache
       - uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
@@ -210,7 +210,7 @@ jobs:
   coverage:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # v1.0.0
       - uses: ./.github/actions/vcpkg-cache
       - name: Install GStreamer, GLib, GTK and X11, and gcovr
@@ -239,7 +239,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # v1.0.0
       - uses: ./.github/actions/vcpkg-cache
       - uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
@@ -272,7 +272,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         with:
           name: benchmarks
@@ -299,7 +299,7 @@ jobs:
       DOXYGEN_VERSION: "1.18.0"
       DOXYGEN_SHA256: 14fa81bdc34171edb5f1f02b1d60e74802f0439b77fa44e592565d517d72df90
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # v1.0.0
       - name: Install Doxygen ${{ env.DOXYGEN_VERSION }}
         run: |
@@ -335,7 +335,7 @@ jobs:
       group: docs-pages
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         with:
           name: docs-html
@@ -372,7 +372,7 @@ jobs:
   file-length:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: No source file over 500 lines
         run: |
           long=$(find src tests fuzz bench scripts -type f \( -name '*.cpp' -o -name '*.hpp' -o -name '*.sh' -o -name '*.py' \) \
@@ -387,7 +387,7 @@ jobs:
   actions-check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: No third-party actions
         run: |
           other=$(grep -rnE '^\s*(-\s+)?uses:' .github | grep -viE 'uses:\s*["'"'"']?(\./\.github/|(actions|github|mozilla-actions|azure|caigenix/actions)/[a-z/-]+@[0-9a-f]{40} # v[0-9])' || true)

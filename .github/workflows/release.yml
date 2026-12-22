@@ -26,7 +26,7 @@ jobs:
       NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
       NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # v1.0.0
 
       - name: Import Developer ID certificate
@@ -82,7 +82,7 @@ jobs:
             arch: aarch64
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # v1.0.0
       - name: Install GStreamer, GLib, GTK and X11
         if: runner.os == 'Linux'
@@ -119,7 +119,7 @@ jobs:
       contents: read
       id-token: write # the Azure sign-in for signing
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # v1.0.0
       # The third-party libraries are built from source here (vcpkg.json), never taken from a cache.
       - name: Build (and test, on x64)
@@ -147,7 +147,7 @@ jobs:
     needs: [mac, desktop, windows]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: |
             packaging/release-notes.md
