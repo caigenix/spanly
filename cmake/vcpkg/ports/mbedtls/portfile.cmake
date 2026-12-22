@@ -1,5 +1,5 @@
-# vcpkg's mbedtls port (https://github.com/microsoft/vcpkg, MIT license) at 3.6.7, newer than
-# the 3.6.5 in Spanly's vcpkg baseline. Delete this folder once vcpkg's own port reaches 3.6.7.
+# vcpkg's mbedtls port (https://github.com/microsoft/vcpkg, MIT license) at 3.6.8, the same as
+# the port in Spanly's vcpkg baseline. Delete this folder once Spanly no longer needs to pin it.
 
 if(VCPKG_TARGET_IS_WINDOWS)
     vcpkg_check_linkage(ONLY_STATIC_LIBRARY) # https://github.com/Mbed-TLS/mbedtls/issues/470
@@ -9,7 +9,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Mbed-TLS/mbedtls
     REF "v${VERSION}"
-    SHA512 f972c40dddf265dfef108a64ce9c50a0117a2c8d0129248b7e936945bd63d69285153d9bc9c154dd940822452008fdcab9110d9d4f2c35498c03c1ff532d1f06
+    SHA512 cb5af08fbcad576bb81212171b55d2a3d8dbc9612268c1dd3fd1e5c0cac3aa5f13c37656f94a9fbed6c3c1aff8c63d4f37e49d5dcce6b7be7fdc405cc2746cad
     HEAD_REF development
     PATCHES
         enable-pthread.patch
