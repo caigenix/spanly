@@ -205,7 +205,7 @@ jobs:
 
   # The benchmarks (bench/, Google Benchmark): built and run once as a test, then measured. A pull
   # request is compared with the latest results from main in the job summary; benchmark-pages adds
-  # each commit on main to the charts on GitHub Pages (both by scripts/ci/benchmark_results.py).
+  # each commit on main to the charts on GitHub Pages (both by .github/actions/benchmark).
   # CI machines differ: read them as trends.
   benchmarks:
     runs-on: ubuntu-latest
@@ -221,35 +221,23 @@ jobs:
         run: |
           out/build/linux-bench/spanly_benchmarks --benchmark_repetitions=5 --benchmark_report_aggregates_only=true \
             --benchmark_out=bench.json --benchmark_out_format=json
-          # The charts take one value per benchmark: the median of the five runs.
-          jq '.benchmarks |= map(select(.aggregate_name == "median") | .name = .run_name)' bench.json > bench-median.json
       - uses: actions/upload-artifact@v5
         with:
           name: benchmarks
-          path: bench*.json
-      - name: Is there a gh-pages branch to compare with?
-        id: pages
-        if: github.event_name == 'pull_request'
-        run: |
-          if git ls-remote --exit-code --heads origin gh-pages > /dev/null; then echo "ready=true" >> "$GITHUB_OUTPUT"; fi
+          path: bench.json
       # A benchmark that takes over twice as long as main's latest results gets a warning, and
-      # nothing fails (scripts/ci/benchmark_results.py).
+      # nothing fails.
       - name: Compare with main
-        if: steps.pages.outputs.ready == 'true'
-        env:
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          git fetch --depth=1 origin gh-pages
-          if ! git show FETCH_HEAD:benchmarks/data.js > "$RUNNER_TEMP/data.js"; then
-            echo "gh-pages has no benchmark results yet"
-            exit 0
-          fi
-          python3 -I scripts/ci/benchmark_results.py compare --data "$RUNNER_TEMP/data.js" \
-            --results bench-median.json --commit "$HEAD_SHA" --threshold 2
+        if: github.event_name == 'pull_request'
+        uses: ./.github/actions/benchmark
+        with:
+          mode: compare
+          name: Spanly core
+          results: bench.json
 
   # Each commit on main: its benchmark results are added to the gh-pages branch, which GitHub Pages
-  # shows as charts (https://caigenix.github.io/spanly/benchmarks/). Only this job can push, and the
-  # only code of ours it runs is main's own scripts/ci/benchmark_results.py, never a build.
+  # shows as charts (https://caigenix.github.io/spanly/benchmarks/). Only this job can push, and it
+  # runs no build: only the action, on the benchmarks job's results.
   benchmark-pages:
     needs: benchmarks
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -261,51 +249,15 @@ jobs:
       - uses: actions/download-artifact@v5
         with:
           name: benchmarks
-      - name: Make the gh-pages branch (first run only)
-        run: |
-          if ! git ls-remote --exit-code --heads origin gh-pages > /dev/null; then
-            # One page that leads to the charts.
-            blob=$(printf '<!doctype html>\n<meta http-equiv="refresh" content="0; url=benchmarks/">\n<a href="benchmarks/">Spanly benchmarks</a>\n' |
-                   git hash-object -w --stdin)
-            tree=$(printf '100644 blob %s\tindex.html\n' "$blob" | git mktree)
-            commit=$(git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-                     commit-tree "$tree" -m "GitHub Pages: benchmark results (benchmarks/)")
-            git push origin "$commit:refs/heads/gh-pages"
-          fi
-      # The results join benchmarks/data.js, and the charts' page (scripts/ci/benchmark-page.html)
-      # goes beside it. Shared CI machines vary a lot: only a benchmark twice as slow as last time
-      # is flagged, with a comment on the commit, and nothing fails. docs-pages may push between
-      # our fetch and our push: then start again from its commit.
+      # Shared CI machines vary a lot: only a benchmark twice as slow as last time is flagged, with a
+      # comment on the commit, and nothing fails. docs-pages may push to gh-pages at the same time:
+      # the action then starts again from its commit.
       - name: Add the results to gh-pages
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          pages="$RUNNER_TEMP/gh-pages"
-          for try in 1 2 3 4 5; do
-            rm -rf "$pages" "$RUNNER_TEMP/alert.md"
-            git fetch --depth=1 origin gh-pages
-            git worktree prune
-            git worktree add -q --detach "$pages" FETCH_HEAD
-            python3 -I scripts/ci/benchmark_results.py append --data "$pages/benchmarks/data.js" \
-              --results bench-median.json --event "$GITHUB_EVENT_PATH" --threshold 2 \
-              --alert "$RUNNER_TEMP/alert.md" --summary "$RUNNER_TEMP/summary.md"
-            cp scripts/ci/benchmark-page.html "$pages/benchmarks/index.html"
-            git -C "$pages" add benchmarks/data.js benchmarks/index.html
-            git -C "$pages" -c user.name="github-actions[bot]" \
-              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-              commit -q -m "GitHub Pages: benchmark results for ${GITHUB_SHA::7} (benchmarks/)"
-            if git -C "$pages" push -q origin HEAD:gh-pages; then
-              cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
-              if [[ -f "$RUNNER_TEMP/alert.md" ]]; then
-                gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/comments" -F "body=@$RUNNER_TEMP/alert.md" > /dev/null
-              fi
-              exit 0
-            fi
-            rm -f "$RUNNER_TEMP/summary.md"
-            sleep $((try * 5))
-          done
-          echo "::error::Couldn't push the benchmark results to gh-pages"
-          exit 1
+        uses: ./.github/actions/benchmark
+        with:
+          mode: publish
+          name: Spanly core
+          results: bench.json
 
   # The documentation (README.md, docs/ and the API reference from src/, by Doxygen: cmake/Docs.cmake)
   # for every change, with Doxygen's warnings as errors; kept with the run as docs-html. Doxygen

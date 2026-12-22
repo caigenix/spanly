@@ -1,14 +1,14 @@
 <!doctype html>
 <!-- Copyright 2026 Prachya Saechua (Caigenix)
      SPDX-License-Identifier: GPL-3.0-or-later
-     The benchmark charts on GitHub Pages (benchmarks/index.html on gh-pages): one chart per
-     benchmark from data.js (scripts/ci/benchmark_results.py), drawn here without any library.
-     CI's benchmark-pages job copies this file there with each commit on main. -->
+     The benchmark charts (index.html beside data.js): one chart per benchmark from data.js
+     (results.py), drawn here without any library. publish.sh copies this file with each
+     published commit. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spanly benchmarks</title>
+<title>Benchmarks</title>
 <style>
   :root { color-scheme: light dark; --line: #3b82f6; --grid: #8884; }
   body { font: 14px/1.4 system-ui, sans-serif; margin: 2rem auto; max-width: 64rem; padding: 0 1rem; }
@@ -19,8 +19,8 @@
 </style>
 </head>
 <body>
-<h1>Spanly benchmarks</h1>
-<p class="note">Real time per iteration, median of five runs, for each commit on main. Smaller is
+<h1 id="title">Benchmarks</h1>
+<p class="note">Real time per iteration (the median of the repeated runs) for each commit. Smaller is
 better. Shared CI machines vary, so read these as trends. Each point links to its commit.</p>
 <p class="note" id="updated"></p>
 <div id="suites"></div>
@@ -60,6 +60,8 @@ function chart(points, unit) {
   return svg;
 }
 
+const repo = data.repoUrl.split("/").pop();
+document.title = document.getElementById("title").textContent = `${repo} benchmarks`;
 document.getElementById("updated").textContent =
   "Last updated " + new Date(data.lastUpdate).toLocaleString() + ".";
 const root = document.getElementById("suites");

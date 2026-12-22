@@ -1,65 +1,10 @@
 # Copyright 2026 Prachya Saechua (Caigenix)
 name: CMake and Ninja
 description: >
-  Puts CMake 4.4 (presets format 12) and Ninja on the PATH, from Kitware's and Ninja's own
-  releases on GitHub, each checked against its SHA-256 before use (Kitware publishes them with
-  each release; Ninja's were taken from its release files). For GitHub's Linux (x64, ARM64), Mac
-  and Windows (x64) runners. To move to a newer release, change the versions and every SHA-256.
+  Puts CMake 4.4 and Ninja on the PATH, from Kitware's and Ninja's own releases on GitHub, each
+  checked against its SHA-256. For Linux (x64, ARM64), Mac and Windows (x64) runners.
 runs:
   using: composite
   steps:
     - shell: bash
-      env:
-        CMAKE_VERSION: "4.4.6"
-        NINJA_VERSION: "1.13.2"
-      run: |
-        set -euo pipefail
-        case "$RUNNER_OS-$RUNNER_ARCH" in
-          Linux-X64)
-            cmake_file=linux-x86_64.tar.gz cmake_sha=6d70949b8a8c62c17cab98491393f25c416928ef55dabd200082a3a62714fe2c cmake_bin=bin
-            ninja_file=ninja-linux.zip ninja_sha=5749cbc4e668273514150a80e387a957f933c6ed3f5f11e03fb30955e2bbead6 ;;
-          Linux-ARM64)
-            cmake_file=linux-aarch64.tar.gz cmake_sha=ea5acf4417ff97ff7fc6f3428d7e0784818e60f27de644b48a65b569d072d4f1 cmake_bin=bin
-            ninja_file=ninja-linux-aarch64.zip ninja_sha=fd2cacc8050a7f12a16a2e48f9e06fca5c14fc4c2bee2babb67b58be17a607fc ;;
-          macOS-*)
-            cmake_file=macos-universal.tar.gz cmake_sha=74b500ff75fee53923b87a83699b31a01dd9381893ad19a9c7efe053757169b1 cmake_bin=CMake.app/Contents/bin
-            ninja_file=ninja-mac.zip ninja_sha=c99048673aa765960a99cf10c6ddb9f1fad506099ff0a0e137ad8960a88f321b ;;
-          Windows-X64)
-            cmake_file=windows-x86_64.zip cmake_sha=fb1f767933b9a3c4676599457844abbd8e02c2ad5d363adb60883257836d9938 cmake_bin=bin
-            ninja_file=ninja-win.zip ninja_sha=07fc8261b42b20e71d1720b39068c2e14ffcee6396b76fb7a795fb460b78dc65 ;;
-          *) echo "::error::No CMake and Ninja for a $RUNNER_OS $RUNNER_ARCH runner (.github/actions/setup-cmake)"; exit 1 ;;
-        esac
-        temp=$RUNNER_TEMP
-        [[ "$RUNNER_OS" == Windows ]] && temp=$(cygpath -u "$RUNNER_TEMP")
-        dir="$temp/setup-cmake"
-        rm -rf "$dir" && mkdir -p "$dir/ninja"
-
-        # Download $1 to $2 and stop unless its SHA-256 is $3.
-        fetch() {
-          curl -fsSL --retry 3 -o "$2" "$1"
-          if command -v sha256sum > /dev/null; then sum=$(sha256sum "$2"); else sum=$(shasum -a 256 "$2"); fi
-          if [[ "${sum%% *}" != "$3" ]]; then
-            echo "::error::$1 has SHA-256 ${sum%% *}, not the expected $3"
-            exit 1
-          fi
-        }
-        unpack_zip() {
-          if [[ "$RUNNER_OS" == Windows ]]; then
-            pwsh -NoProfile -Command "Expand-Archive -LiteralPath '$(cygpath -w "$1")' -DestinationPath '$(cygpath -w "$2")' -Force"
-          else
-            unzip -q -o "$1" -d "$2"
-          fi
-        }
-
-        name="cmake-$CMAKE_VERSION-${cmake_file%%.*}"
-        fetch "https://github.com/Kitware/CMake/releases/download/v$CMAKE_VERSION/cmake-$CMAKE_VERSION-$cmake_file" "$dir/$cmake_file" "$cmake_sha"
-        if [[ "$cmake_file" == *.zip ]]; then unpack_zip "$dir/$cmake_file" "$dir"; else tar -xzf "$dir/$cmake_file" -C "$dir"; fi
-        fetch "https://github.com/ninja-build/ninja/releases/download/v$NINJA_VERSION/$ninja_file" "$dir/$ninja_file" "$ninja_sha"
-        unpack_zip "$dir/$ninja_file" "$dir/ninja"
-        chmod +x "$dir/ninja/ninja"* 2> /dev/null || true
-
-        for bin in "$dir/$name/$cmake_bin" "$dir/ninja"; do
-          if [[ "$RUNNER_OS" == Windows ]]; then cygpath -w "$bin"; else echo "$bin"; fi >> "$GITHUB_PATH"
-        done
-        "$dir/$name/$cmake_bin/cmake" --version | head -1
-        "$dir/ninja/ninja" --version
+      run: '"$GITHUB_ACTION_PATH/setup.sh"'

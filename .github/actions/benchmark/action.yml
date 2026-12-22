@@ -1,0 +1,46 @@
+# Copyright 2026 Prachya Saechua (Caigenix)
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Benchmark results
+description: >
+  Google Benchmark's results, compared with the latest published ones in the job summary, or
+  published as charts on GitHub Pages. Needs the repository checked out and python3; publishing
+  needs contents: write.
+inputs:
+  mode:
+    description: >
+      compare: a table in the job summary, and a warning for each benchmark over the threshold.
+      publish (from a push): add the results to the charts, and comment on the commit when a
+      benchmark is over the threshold. Neither fails for a slow benchmark.
+    required: true
+  results:
+    description: Google Benchmark's JSON output (with repetitions, the median is taken)
+    required: true
+  name:
+    description: The suite's name, its key in data.js
+    required: true
+  threshold:
+    description: How many times as long as before counts as slower
+    default: "2"
+  branch:
+    description: The branch GitHub Pages serves; publish makes it when there is none
+    default: gh-pages
+  directory:
+    description: The branch's folder with data.js and index.html
+    default: benchmarks
+  token:
+    description: For the comment on the commit
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        MODE: ${{ inputs.mode }}
+        RESULTS: ${{ inputs.results }}
+        NAME: ${{ inputs.name }}
+        THRESHOLD: ${{ inputs.threshold }}
+        BRANCH: ${{ inputs.branch }}
+        DIR: ${{ inputs.directory }}
+        COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        GH_TOKEN: ${{ inputs.token }}
+      run: '"$GITHUB_ACTION_PATH/publish.sh" "$MODE"'

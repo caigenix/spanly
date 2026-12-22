@@ -82,17 +82,17 @@ Compiler warnings are errors. Style and static analysis: [Code style and checks]
 CI's workflows use only actions published by GitHub (`actions/*`, `github/codeql-action`) or by
 the company behind the tool (Mozilla's `mozilla-actions/sccache-action`, Microsoft's `azure/login`
 and `Azure/artifact-signing-action`), and the repository's own in `.github/actions` (CMake and
-Ninja, the vcpkg cache, the Windows downloads); the `actions-check` job fails on any other. CMake
-and Ninja come from their makers' releases at pinned versions, each checked against its SHA-256.
+Ninja, the vcpkg cache, the benchmark results, the Windows downloads); the `actions-check` job
+fails on any other. CMake and Ninja come from their makers' releases at pinned versions, each
+checked against its SHA-256.
 
 CI also runs the benchmarks: <https://caigenix.github.io/spanly/benchmarks/> charts every
 benchmark across the commits on `main`, each point the median of five runs on CI's Linux x86-64
 runner. GitHub Pages serves the charts from the `gh-pages` branch (`benchmarks/data.js` holds every
 result; a fork turns Pages on once, under Settings › Pages › Deploy from a branch › `gh-pages`). A
 pull request's job summary compares it with the latest results from `main`, and a commit that makes
-a benchmark twice as slow gets a comment. `scripts/ci/benchmark_results.py` does the comparing and
-keeps `data.js`, and `scripts/ci/benchmark-page.html` is the charts' page. The runners vary from run
-to run, so read the charts as trends.
+a benchmark twice as slow gets a comment. `.github/actions/benchmark` does the comparing and
+keeps `data.js` and the charts' page. The runners vary from run to run, so read the charts as trends.
 
 ## API documentation
 
