@@ -292,6 +292,7 @@ var namespacespanly =
     [ "kMaxAudioPacket", "namespacespanly.html#a704688351a6b4692d11b0b9797251823", null ],
     [ "kMaxInputValue", "namespacespanly.html#a0cab8b7f144005b8165915ca3f6d3417", null ],
     [ "kMaxRecord", "namespacespanly.html#ab4262b8491440bcf5c3acc384bfbe2ca", null ],
+    [ "kMaxScreenSide", "namespacespanly.html#a6adeea1c8320c507e5b2b536c885b08d", null ],
     [ "kMaxTouches", "namespacespanly.html#ab20c8aaee750db16a1aa7aa35a139aae", null ],
     [ "kPenSize", "namespacespanly.html#a8606c7ee31973537ae56cbdbba59f017", null ],
     [ "kTextSizes", "namespacespanly.html#a4a751e680ddf7bfff6db8e4f102816c1", null ],

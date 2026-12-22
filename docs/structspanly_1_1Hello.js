@@ -2,6 +2,7 @@ var structspanly_1_1Hello =
 [
     [ "Encode", "structspanly_1_1Hello.html#a72ccd3f24086dfe2c3178240d1213645", null ],
     [ "Parse", "structspanly_1_1Hello.html#a63b8c9b6a6a9bef93d3e800014777b58", null ],
+    [ "PlausibleScreen", "structspanly_1_1Hello.html#abe04d73cf63ac90ad1a2c9c31c77971a", null ],
     [ "caps", "structspanly_1_1Hello.html#a7cc1e8058792252c18bb8c302ba4660b", null ],
     [ "dpi", "structspanly_1_1Hello.html#ae8c3492135d853c2be13c0aa7fac8db0", null ],
     [ "h", "structspanly_1_1Hello.html#a5fed294d07015b27db7a6ec0158f47e9", null ],

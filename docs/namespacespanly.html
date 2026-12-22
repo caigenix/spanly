@@ -385,6 +385,7 @@ Variables</h2></td></tr>
 <tr class="memitem:afa297428370e332ab5e10e09beea92e5" id="r_afa297428370e332ab5e10e09beea92e5"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#afa297428370e332ab5e10e09beea92e5">kHeader</a> = 6</td></tr>
 <tr class="memitem:ab4262b8491440bcf5c3acc384bfbe2ca" id="r_ab4262b8491440bcf5c3acc384bfbe2ca"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#ab4262b8491440bcf5c3acc384bfbe2ca">kMaxRecord</a> = 20u &lt;&lt; 20</td></tr>
 <tr class="memitem:a0cab8b7f144005b8165915ca3f6d3417" id="r_a0cab8b7f144005b8165915ca3f6d3417"><td class="memItemLeft">constexpr float&#160;</td><td class="memItemRight"><a class="el" href="#a0cab8b7f144005b8165915ca3f6d3417">kMaxInputValue</a> = 1000</td></tr>
+<tr class="memitem:a6adeea1c8320c507e5b2b536c885b08d" id="r_a6adeea1c8320c507e5b2b536c885b08d"><td class="memItemLeft">constexpr uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#a6adeea1c8320c507e5b2b536c885b08d">kMaxScreenSide</a> = 16384</td></tr>
 <tr class="memitem:a8606c7ee31973537ae56cbdbba59f017" id="r_a8606c7ee31973537ae56cbdbba59f017"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#a8606c7ee31973537ae56cbdbba59f017">kPenSize</a> = 22</td></tr>
 <tr class="memdesc:a8606c7ee31973537ae56cbdbba59f017"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sizes of the messages whose layout is fixed, as both sides write them.  <br /></td></tr>
 <tr class="memitem:ab84877227cb756c8a34da023f21b4f60" id="r_ab84877227cb756c8a34da023f21b4f60"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#ab84877227cb756c8a34da023f21b4f60">kHelloFixed</a> = 44</td></tr>
@@ -1055,7 +1056,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00314">314</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00319">319</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -1127,7 +1128,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>H.264: the first macroblock (first_mb_in_slice) of each picture slice in an Annex-B stream. Where an encoder hands a picture over slice by slice, it shows which part of the picture they are. </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00387">387</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00392">392</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -1238,7 +1239,7 @@ template&lt;class... Args&gt; </div>
 
 <p>Splits an Annex-B stream into NAL units (without start codes). </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00409">409</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00414">414</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -1303,7 +1304,7 @@ template&lt;class... Args&gt; </div>
 
 <p><span class="tt">p</span> is 1 + 10 * count bytes (<a class="el" href="#a036f55e8e38a04eddbdfdbd87f52a0d7" title="Header sanity for messages the host receives.">Plausible()</a> checked it). </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00303">303</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00308">308</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -1547,7 +1548,7 @@ template&lt;class... Args&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00366">366</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00371">371</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -1568,7 +1569,7 @@ template&lt;class... Args&gt; </div>
 
 <p>Lowercase hex, two digits a byte (IDs). </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00355">355</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00360">360</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -1915,7 +1916,7 @@ template&lt;class... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00133">133</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00138">138</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -2018,6 +2019,31 @@ template&lt;class... Args&gt; </div>
 
 </div>
 </div>
+<a id="a6adeea1c8320c507e5b2b536c885b08d" name="a6adeea1c8320c507e5b2b536c885b08d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6adeea1c8320c507e5b2b536c885b08d">&#9670;&#160;</a></span>kMaxScreenSide</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t spanly::kMaxScreenSide = 16384</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Largest width, height or DPI a device's screen can have (HELLO and SHARE_SIZE). Anything past it is a broken or hostile device: those sizes become ints, a display's pixels and a window's size. </p>
+
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00118">118</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+
+</div>
+</div>
 <a id="ab20c8aaee750db16a1aa7aa35a139aae" name="ab20c8aaee750db16a1aa7aa35a139aae"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab20c8aaee750db16a1aa7aa35a139aae">&#9670;&#160;</a></span>kMaxTouches</h2>
 
@@ -2038,7 +2064,7 @@ template&lt;class... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00134">134</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00139">139</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -2064,7 +2090,7 @@ template&lt;class... Args&gt; </div>
 
 <p>Sizes of the messages whose layout is fixed, as both sides write them. </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00132">132</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00137">137</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>

@@ -159,14 +159,14 @@ var NAVTREEINDEX =
 "classspanly_1_1platform_1_1anonymous__namespace_02viewer__dialog_8cpp_03_1_1Template.html",
 "classspanly_1_1platform_1_1win_1_1SyntheticTouch.html#a66b699e77763b19448f8926400ce5400",
 "i18n_8cpp_source.html",
-"namespacespanly.html#a704688351a6b4692d11b0b9797251823",
-"namespacespanly_1_1mac.html",
-"namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#a5966c5fc57752a36bff0fe6f8cf892ee",
-"namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html#a6f38a115e69f18856376c12fd7560d02",
-"structspanly_1_1KeyEvent.html#af30305e362a21a638d1d3f3c64621650",
-"structspanly_1_1crypto_1_1Keys.html",
-"structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#ab2eaa6366175842597d6ae0e9b35c12f",
-"viewer__session_8hpp_source.html"
+"namespacespanly.html#a6c0c2f26b8587a6dd11b323f634f6cd0",
+"namespacespanly_1_1hid_1_1anonymous__namespace_02hid_8cpp_03.html#ad27c2b2ad4f1a83221cce0e719e783f8",
+"namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#a55a9a291eafc273b23877835752864d0",
+"namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html#a641b3b01ac73900c70143c91322ed1b2",
+"structspanly_1_1KeyEvent.html#acca269b1c7ffc38b656105d2314ac4cd",
+"structspanly_1_1crypto_1_1EcKey_1_1State.html#ae7f37129bdcb574cc8284f54ad33e041",
+"structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#aae67748b3df52023746758528a46bbbb",
+"viewer__session_8cpp.html"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

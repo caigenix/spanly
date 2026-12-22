@@ -79,6 +79,7 @@ var protocol_8hpp =
     [ "spanly::kMarker", "namespacespanly.html#a17bf76ab9647606921276773f80e2806", null ],
     [ "spanly::kMaxInputValue", "namespacespanly.html#a0cab8b7f144005b8165915ca3f6d3417", null ],
     [ "spanly::kMaxRecord", "namespacespanly.html#ab4262b8491440bcf5c3acc384bfbe2ca", null ],
+    [ "spanly::kMaxScreenSide", "namespacespanly.html#a6adeea1c8320c507e5b2b536c885b08d", null ],
     [ "spanly::kMaxTouches", "namespacespanly.html#ab20c8aaee750db16a1aa7aa35a139aae", null ],
     [ "spanly::kPenSize", "namespacespanly.html#a8606c7ee31973537ae56cbdbba59f017", null ]
 ];
