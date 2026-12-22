@@ -148,13 +148,13 @@ class Stream : public std::enable_shared_from_this<Stream> {
   friend class Streams;
   struct Entry {
     std::weak_ptr<StreamMember> member;
-    const StreamMember* id;
-    bool sound;
-    int bitrate;
+    const StreamMember* id = nullptr;
+    bool sound = false;
+    int bitrate = 0;
   };
   using Entries = std::vector<Entry>;
 
-  Stream(std::shared_ptr<StreamShared> shared, StreamSettings settings);
+  Stream(std::shared_ptr<StreamShared> shared, const StreamSettings& settings);
   /// Adds `e`; whether the capture is still starting.
   bool Add(Entry e);
   /// The encoder runs at the lowest bitrate asked for.
