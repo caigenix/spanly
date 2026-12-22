@@ -36,7 +36,7 @@ runs:
       run: scripts/windows/make-payload.ps1 -Build "${{ inputs.build }}" -Out payload -Arch ${{ inputs.arch }}
     - name: Sign spanly.exe, libusb-1.0.dll and the driver catalog
       if: inputs.signing-account != ''
-      uses: Azure/artifact-signing-action@v2
+      uses: Azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
       with:
         endpoint: ${{ inputs.signing-endpoint }}
         signing-account-name: ${{ inputs.signing-account }}
@@ -50,7 +50,7 @@ runs:
       run: scripts/windows/make-msi.ps1 -Payload payload -Out out/package/${{ env.SPANLY_DOWNLOAD }}.msi -Arch ${{ inputs.arch }}
     - name: Sign the MSI
       if: inputs.signing-account != ''
-      uses: Azure/artifact-signing-action@v2
+      uses: Azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
       with:
         endpoint: ${{ inputs.signing-endpoint }}
         signing-account-name: ${{ inputs.signing-account }}
@@ -61,7 +61,7 @@ runs:
       run: scripts/windows/make-setup.ps1 -Payload payload -Msi out/package/${{ env.SPANLY_DOWNLOAD }}.msi -OutDir out/package -Arch ${{ inputs.arch }}
     - name: Sign the setup program
       if: inputs.signing-account != ''
-      uses: Azure/artifact-signing-action@v2
+      uses: Azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
       with:
         endpoint: ${{ inputs.signing-endpoint }}
         signing-account-name: ${{ inputs.signing-account }}

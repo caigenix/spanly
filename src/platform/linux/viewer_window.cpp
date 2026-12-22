@@ -415,6 +415,8 @@ std::optional<std::string> AskText(const std::string& title,
   GtkWidget* entry = gtk_entry_new();
   gtk_entry_set_text(GTK_ENTRY(entry), initial.c_str());
   gtk_entry_set_activates_default(GTK_ENTRY(entry), TRUE);
+  // The message labels the text box for screen readers (no visible mnemonic).
+  gtk_label_set_mnemonic_widget(GTK_LABEL(label), entry);
   gtk_box_pack_start(GTK_BOX(area), label, FALSE, FALSE, 0);
   gtk_box_pack_start(GTK_BOX(area), entry, FALSE, FALSE, 0);
   gtk_widget_show_all(dialog);

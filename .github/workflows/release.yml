@@ -26,8 +26,8 @@ jobs:
       NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
       NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # CMake 4.4 (presets format 12) and Ninja
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # v1.0.0
 
       - name: Import Developer ID certificate
         if: env.MACOS_CERTIFICATE_P12 != ''
@@ -62,7 +62,7 @@ jobs:
           rm "$RUNNER_TEMP/notary.p8"
           xcrun stapler staple out/package/Spanly-mac.dmg
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: spanly-mac
           path: out/package/Spanly-mac.dmg
@@ -82,8 +82,8 @@ jobs:
             arch: aarch64
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # CMake 4.4 (presets format 12) and Ninja
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # v1.0.0
       - name: Install GStreamer, GLib, GTK and X11
         if: runner.os == 'Linux'
         run: |
@@ -93,7 +93,7 @@ jobs:
       # The third-party libraries are built from source here (vcpkg.json), never taken from a cache.
       - name: Build, test and package (CPack)
         run: cmake --workflow ${{ matrix.preset }}
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: spanly-linux-${{ matrix.arch }}
           path: out/package/spanly-linux-${{ matrix.arch }}.*
@@ -119,14 +119,14 @@ jobs:
       contents: read
       id-token: write # the Azure sign-in for signing
     steps:
-      - uses: actions/checkout@v5
-      - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # CMake 4.4 (presets format 12) and Ninja
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # v1.0.0
       # The third-party libraries are built from source here (vcpkg.json), never taken from a cache.
       - name: Build (and test, on x64)
         run: cmake --workflow ${{ matrix.workflow }}
       - name: Sign in to Azure
         if: vars.ARTIFACT_SIGNING_ACCOUNT != ''
-        uses: azure/login@v2
+        uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2.3.2
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
@@ -138,7 +138,7 @@ jobs:
           signing-endpoint: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
           signing-account: ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
           signing-profile: ${{ vars.ARTIFACT_SIGNING_PROFILE }}
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: spanly-windows-${{ matrix.arch }}
           path: out/package/spanly-windows-*
@@ -147,13 +147,13 @@ jobs:
     needs: [mac, desktop, windows]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5 # just the release notes, and the script that signs the update file
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           sparse-checkout: |
             packaging/release-notes.md
             scripts/make-update-file.sh
           sparse-checkout-cone-mode: false
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         with:
           pattern: "spanly-*"
           merge-multiple: true

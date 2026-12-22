@@ -112,6 +112,11 @@ constexpr float kMaxInputValue = 1000;
 /// can turn it into pixels and wheel steps without overflowing an integer.
 float InputF32At(ByteView p, size_t i);
 
+/// Largest width, height or DPI a device's screen can have (HELLO and
+/// SHARE_SIZE). Anything past it is a broken or hostile device: those sizes
+/// become ints, a display's pixels and a window's size.
+constexpr uint32_t kMaxScreenSide = 16384;
+
 Bytes Encode(Msg type, ByteView payload = {});
 /// Appends one message to `out`, its payload `head` followed by `body`: a
 /// header goes in front of a frame without first copying the two together.
@@ -168,6 +173,9 @@ struct Hello {
 
   // `p` has at least kHelloFixed bytes (Plausible() checked it).
   static Hello Parse(ByteView p);
+  /// Whether the HELLO payload `p` names a screen a device can have: width,
+  /// height and DPI within kMaxScreenSide. A link passes on no other.
+  static bool PlausibleScreen(ByteView p);
   /// The HELLO payload a viewer sends.
   Bytes Encode() const;
 };
