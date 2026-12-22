@@ -552,18 +552,20 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('linux_2viewer_
 <div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>  GtkWidget* entry = gtk_entry_new();</div>
 <div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span>  gtk_entry_set_text(GTK_ENTRY(entry), initial.c_str());</div>
 <div class="line"><a id="l00417" name="l00417"></a><span class="lineno">  417</span>  gtk_entry_set_activates_default(GTK_ENTRY(entry), TRUE);</div>
-<div class="line"><a id="l00418" name="l00418"></a><span class="lineno">  418</span>  gtk_box_pack_start(GTK_BOX(area), label, FALSE, FALSE, 0);</div>
-<div class="line"><a id="l00419" name="l00419"></a><span class="lineno">  419</span>  gtk_box_pack_start(GTK_BOX(area), entry, FALSE, FALSE, 0);</div>
-<div class="line"><a id="l00420" name="l00420"></a><span class="lineno">  420</span>  gtk_widget_show_all(dialog);</div>
-<div class="line"><a id="l00421" name="l00421"></a><span class="lineno">  421</span>  std::optional&lt;std::string&gt; out;</div>
-<div class="line"><a id="l00422" name="l00422"></a><span class="lineno">  422</span>  <span class="keywordflow">if</span> (gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_OK)</div>
-<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span>    out = gtk_entry_get_text(GTK_ENTRY(entry));</div>
-<div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>  gtk_widget_destroy(dialog);</div>
-<div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>  <span class="keywordflow">return</span> out;</div>
-<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>}</div>
+<div class="line"><a id="l00418" name="l00418"></a><span class="lineno">  418</span>  <span class="comment">// The message labels the text box for screen readers (no visible mnemonic).</span></div>
+<div class="line"><a id="l00419" name="l00419"></a><span class="lineno">  419</span>  gtk_label_set_mnemonic_widget(GTK_LABEL(label), entry);</div>
+<div class="line"><a id="l00420" name="l00420"></a><span class="lineno">  420</span>  gtk_box_pack_start(GTK_BOX(area), label, FALSE, FALSE, 0);</div>
+<div class="line"><a id="l00421" name="l00421"></a><span class="lineno">  421</span>  gtk_box_pack_start(GTK_BOX(area), entry, FALSE, FALSE, 0);</div>
+<div class="line"><a id="l00422" name="l00422"></a><span class="lineno">  422</span>  gtk_widget_show_all(dialog);</div>
+<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span>  std::optional&lt;std::string&gt; out;</div>
+<div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>  <span class="keywordflow">if</span> (gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_OK)</div>
+<div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>    out = gtk_entry_get_text(GTK_ENTRY(entry));</div>
+<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>  gtk_widget_destroy(dialog);</div>
+<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span>  <span class="keywordflow">return</span> out;</div>
+<div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>}</div>
 </div>
-<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span> </div>
-<div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>}  <span class="comment">// namespace spanly::platform</span></div>
+<div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span> </div>
+<div class="line"><a id="l00430" name="l00430"></a><span class="lineno">  430</span>}  <span class="comment">// namespace spanly::platform</span></div>
 <div class="ttc" id="aclassspanly_1_1platform_1_1ViewerWindow_html"><div class="ttname"><a href="classspanly_1_1platform_1_1ViewerWindow.html">spanly::platform::ViewerWindow</a></div><div class="ttdef"><b>Definition</b> <a href="platform_2viewer_8hpp_source.html#l00029">viewer.hpp:29</a></div></div>
 <div class="ttc" id="aclassspanly_1_1platform_1_1ViewerWindow_html_aa99d26de58e8d72cf0a4936f9357034c"><div class="ttname"><a href="classspanly_1_1platform_1_1ViewerWindow.html#aa99d26de58e8d72cf0a4936f9357034c">spanly::platform::ViewerWindow::Create</a></div><div class="ttdeci">static std::unique_ptr&lt; ViewerWindow &gt; Create(const std::string &amp;title, Input input)</div><div class="ttdoc">Null where the system can&#39;t show video (Linux without GStreamer/GTK).</div><div class="ttdef"><b>Definition</b> <a href="#l00390">viewer_window.cpp:390</a></div></div>
 <div class="ttc" id="aclassspanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03_1_1GtkViewerWindow_html"><div class="ttname"><a href="classspanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03_1_1GtkViewerWindow.html">spanly::platform::anonymous_namespace{viewer_window.cpp}::GtkViewerWindow</a></div><div class="ttdef"><b>Definition</b> <a href="#l00038">viewer_window.cpp:38</a></div></div>
