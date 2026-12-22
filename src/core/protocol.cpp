@@ -241,6 +241,11 @@ Hello Hello::Parse(ByteView p) {
   return h;
 }
 
+bool Hello::PlausibleScreen(ByteView p) {
+  return p.size() >= kHelloFixed && U32At(p, 0) <= kMaxScreenSide &&
+         U32At(p, 4) <= kMaxScreenSide && U32At(p, 8) <= kMaxScreenSide;
+}
+
 Bytes Hello::Encode() const {
   Bytes p;
   for (int v : {w, h, dpi}) PutU32(p, static_cast<uint32_t>(v));

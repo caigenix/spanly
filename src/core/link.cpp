@@ -82,12 +82,15 @@ void Link::HandleMessage(const Message& m) {
     case Msg::kViewing:
       if (on_viewing) on_viewing(p[0] != 0);
       break;
-    case Msg::kShareSize:
-      if (on_share_size) {
-        on_share_size(static_cast<int>(U32At(p, 0)),
-                      static_cast<int>(U32At(p, 4)));
+    case Msg::kShareSize: {
+      uint32_t w = U32At(p, 0), h = U32At(p, 4);
+      // A window of that shape: none for a size no screen has.
+      if (on_share_size && w > 0 && h > 0 && w <= kMaxScreenSide &&
+          h <= kMaxScreenSide) {
+        on_share_size(static_cast<int>(w), static_cast<int>(h));
       }
       break;
+    }
     case Msg::kShareConfig:
       if (on_share_config) on_share_config(p);
       break;
@@ -117,7 +120,8 @@ void Link::HandleMessage(const Message& m) {
         on_set_display_options(p[0], (p[1] << 8) | p[2], p[3]);
       break;
     case Msg::kHello:
-      if (on_hello) on_hello(Hello::Parse(p));
+      // Its size shapes a display of its own: none for a size no screen has.
+      if (on_hello && Hello::PlausibleScreen(p)) on_hello(Hello::Parse(p));
       break;
     default:  // NOP, STANDBY (handled by the Wi-Fi link)
       break;
