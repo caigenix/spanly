@@ -10,32 +10,32 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: src/app/controller_mux.cpp
+#: src/app/host/controller_mux.cpp
 msgid "iPad or iPhone"
 msgstr "iPad ou iPhone"
 
-#: src/app/controller_mux.cpp src/app/menu.cpp
+#: src/app/host/controller_mux.cpp src/app/menu.cpp
 #, python-brace-format
 msgid "Use “{}” as a second screen?"
 msgstr "Usar “{}” como segunda tela?"
 
-#: src/app/controller_mux.cpp
+#: src/app/host/controller_mux.cpp
 msgid "It is plugged into this computer with Spanly open. Both then remember each other, and it can also connect over Wi-Fi."
 msgstr "Ele está conectado a este computador com o Spanly aberto. Depois, os dois vão se lembrar um do outro, e ele também poderá se conectar por Wi-Fi."
 
-#: src/app/controller_mux.cpp src/app/menu.cpp
+#: src/app/host/controller_mux.cpp src/app/menu.cpp
 msgid "Use as Second Screen"
 msgstr "Usar como segunda tela"
 
-#: src/app/controller_mux.cpp
+#: src/app/host/controller_mux.cpp
 msgid "Don't Allow"
 msgstr "Não permitir"
 
-#: src/app/controller_pairing.cpp
+#: src/app/host/controller_pairing.cpp
 msgid "Pair a Device over Wi-Fi"
 msgstr "Parear um dispositivo por Wi-Fi"
 
-#: src/app/controller_pairing.cpp
+#: src/app/host/controller_pairing.cpp
 #, python-brace-format
 msgid ""
 "On the tablet or phone, open Spanly and tap “{0}” under “Pair with a device nearby”. On another computer, choose Show Another Computer’s Screen › Pair with {0}… in its Spanly menu. Both screens then show a code to compare.\n"
@@ -46,16 +46,16 @@ msgstr ""
 "\n"
 "Dispositivos próximos podem encontrar este computador enquanto esta mensagem estiver aberta."
 
-#: src/app/controller_pairing.cpp
+#: src/app/host/controller_pairing.cpp
 msgid "Stop Pairing"
 msgstr "Parar de parear"
 
-#: src/app/controller_pairing.cpp src/app/viewer.cpp
+#: src/app/host/controller_pairing.cpp src/app/viewer/viewer.cpp
 #, python-brace-format
 msgid "Pair with “{}”?"
 msgstr "Parear com “{}”?"
 
-#: src/app/controller_pairing.cpp
+#: src/app/host/controller_pairing.cpp
 #, python-brace-format
 msgid ""
 "Code: {} {}\n"
@@ -66,15 +66,15 @@ msgstr ""
 "\n"
 "Verifique se “{}” mostra o mesmo código e depois escolha Parear aqui e no dispositivo."
 
-#: src/app/controller_pairing.cpp src/app/viewer.cpp
+#: src/app/host/controller_pairing.cpp src/app/viewer/viewer.cpp
 msgid "Pair"
 msgstr "Parear"
 
-#: src/app/controller_pairing.cpp src/app/menu.cpp src/app/updater.cpp src/app/viewer.cpp
+#: src/app/host/controller_pairing.cpp src/app/menu.cpp src/app/updater.cpp src/app/viewer/viewer.cpp
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: src/app/controller_share.cpp
+#: src/app/host/controller_share.cpp
 msgid "View only: to control it from here, tap Agree when the device asks, then turn on “Spanly: remote control”"
 msgstr "Só visualização: para controlá-lo daqui, toque em Concordar quando o dispositivo perguntar e depois ative “Spanly: controle remoto”"
 
@@ -83,11 +83,11 @@ msgstr "Só visualização: para controlá-lo daqui, toque em Concordar quando o
 msgid "Your Device"
 msgstr "seu dispositivo"
 
-#: src/app/menu.cpp src/app/viewer_menu.cpp
+#: src/app/menu.cpp src/app/viewer/viewer_menu.cpp
 msgid "Extend (separate second screen)"
 msgstr "Estender (segunda tela separada)"
 
-#: src/app/menu.cpp src/app/viewer_menu.cpp
+#: src/app/menu.cpp src/app/viewer/viewer_menu.cpp
 msgid "Mirror (same as the main screen)"
 msgstr "Espelhar (igual à tela principal)"
 
@@ -185,7 +185,7 @@ msgstr "Dispositivo"
 msgid "Mode"
 msgstr "Modo"
 
-#: src/app/menu.cpp src/app/viewer_menu.cpp
+#: src/app/menu.cpp src/app/viewer/viewer_menu.cpp
 msgid "Resolution"
 msgstr "Resolução"
 
@@ -361,16 +361,16 @@ msgid "No devices connected"
 msgstr "Nenhum dispositivo conectado"
 
 #. a choice under Resolution (Text Size has its own Automatic).
-#: src/app/menu_display.cpp src/app/viewer_menu.cpp
+#: src/app/menu_display.cpp src/app/viewer/viewer_menu.cpp
 msgctxt "resolution"
 msgid "Automatic"
 msgstr "Automática"
 
-#: src/app/menu_display.cpp src/app/viewer_menu.cpp
+#: src/app/menu_display.cpp src/app/viewer/viewer_menu.cpp
 msgid "Full (sharpest)"
 msgstr "Completa (mais nítida)"
 
-#: src/app/menu_display.cpp src/app/viewer_menu.cpp
+#: src/app/menu_display.cpp src/app/viewer/viewer_menu.cpp
 msgid "Half (larger, lightest)"
 msgstr "Metade (maior, mais leve)"
 
@@ -449,7 +449,7 @@ msgstr "O Spanly não conseguiu procurar atualizações"
 msgid "Check the internet connection, or try again later."
 msgstr "Verifique a conexão com a internet ou tente novamente mais tarde."
 
-#: src/app/updater.cpp src/app/viewer.cpp
+#: src/app/updater.cpp src/app/viewer/viewer.cpp
 msgid "OK"
 msgstr "OK"
 
@@ -521,50 +521,50 @@ msgstr "Procurar atualizações…"
 msgid "Check for Updates Automatically"
 msgstr "Procurar atualizações automaticamente"
 
-#: src/app/viewer.cpp
+#: src/app/viewer/viewer.cpp
 msgid "Other computer"
 msgstr "Outro computador"
 
-#: src/app/viewer.cpp
+#: src/app/viewer/viewer.cpp
 msgid "Can't show another computer's screen here"
 msgstr "Não é possível mostrar aqui a tela de outro computador"
 
-#: src/app/viewer.cpp
+#: src/app/viewer/viewer.cpp
 msgid "This computer has no way to show video in a window (on Linux, GStreamer and GTK are needed)."
 msgstr "Este computador não consegue mostrar vídeo em uma janela (no Linux, são necessários o GStreamer e o GTK)."
 
-#: src/app/viewer.cpp
+#: src/app/viewer/viewer.cpp
 #, python-brace-format
 msgid "Couldn't reach {}"
 msgstr "Não foi possível conectar a {}"
 
-#: src/app/viewer.cpp
+#: src/app/viewer/viewer.cpp
 msgid "Check that the other computer is on, that Spanly runs there with “Allow Wi-Fi Connection” on, and that this computer can reach it (TCP port 27184)."
 msgstr "Verifique se o outro computador está ligado, se o Spanly está aberto nele com “Permitir conexão por Wi-Fi” ativado e se este computador consegue acessá-lo (porta TCP 27184)."
 
-#: src/app/viewer.cpp
+#: src/app/viewer/viewer.cpp
 msgid "Another computer answered at that address."
 msgstr "Outro computador respondeu nesse endereço."
 
-#: src/app/viewer.cpp
+#: src/app/viewer/viewer.cpp
 #, python-brace-format
 msgid "{} didn't accept this computer"
 msgstr "{} não aceitou este computador"
 
-#: src/app/viewer.cpp
+#: src/app/viewer/viewer.cpp
 msgid "Pair this computer with it first: on the other computer, choose Paired Devices › Pair a Device over Wi-Fi…, then choose “Pair with …” here."
 msgstr "Primeiro pareie este computador com ele: no outro computador, escolha Dispositivos pareados › Parear um dispositivo por Wi-Fi… e depois escolha “Parear com …” aqui."
 
-#: src/app/viewer.cpp
+#: src/app/viewer/viewer.cpp
 #, python-brace-format
 msgid "Lost the connection to {}"
 msgstr "A conexão com {} foi perdida"
 
-#: src/app/viewer.cpp
+#: src/app/viewer/viewer.cpp
 msgid "Its screen is no longer shown here."
 msgstr "A tela dele não é mais mostrada aqui."
 
-#: src/app/viewer.cpp
+#: src/app/viewer/viewer.cpp
 #, python-brace-format
 msgid ""
 "Code: {} {}\n"
@@ -575,29 +575,29 @@ msgstr ""
 "\n"
 "Verifique se “{}” mostra o mesmo código e depois escolha Parear aqui e no outro computador."
 
-#: src/app/viewer.cpp
+#: src/app/viewer/viewer.cpp
 #, python-brace-format
 msgid "Couldn't pair with {}"
 msgstr "Não foi possível parear com {}"
 
-#: src/app/viewer.cpp
+#: src/app/viewer/viewer.cpp
 msgid "Keep “Pair a Device over Wi-Fi…” open on the other computer, then try again."
 msgstr "Mantenha “Parear um dispositivo por Wi-Fi…” aberto no outro computador e tente de novo."
 
-#: src/app/viewer.cpp
+#: src/app/viewer/viewer.cpp
 #, python-brace-format
 msgid "{} wasn't paired"
 msgstr "{} não foi pareado"
 
-#: src/app/viewer.cpp
+#: src/app/viewer/viewer.cpp
 msgid "Pairing needs both computers to agree."
 msgstr "O pareamento precisa da confirmação dos dois computadores."
 
-#: src/app/viewer.cpp
+#: src/app/viewer/viewer.cpp
 msgid "Connect by Address"
 msgstr "Conectar por endereço"
 
-#: src/app/viewer.cpp
+#: src/app/viewer/viewer.cpp
 msgid ""
 "The other computer's name or IP address, as this computer can reach it: through a VPN such as Tailscale, or a port forwarded to it. Add :port if it isn't 27184.\n"
 "\n"
@@ -607,78 +607,78 @@ msgstr ""
 "\n"
 "Este computador já precisa estar pareado com ele."
 
-#: src/app/viewer.cpp
+#: src/app/viewer/viewer.cpp
 msgid "Connect"
 msgstr "Conectar"
 
-#: src/app/viewer.cpp
+#: src/app/viewer/viewer.cpp
 msgid "That isn't an address"
 msgstr "Isso não é um endereço"
 
-#: src/app/viewer.cpp
+#: src/app/viewer/viewer.cpp
 msgid "Type a name or an IP address, with :port if needed."
 msgstr "Digite um nome ou endereço IP, com :porta se necessário."
 
-#: src/app/viewer.cpp
+#: src/app/viewer/viewer.cpp
 #, python-brace-format
 msgid "Forget {}?"
 msgstr "Esquecer {}?"
 
-#: src/app/viewer.cpp
+#: src/app/viewer/viewer.cpp
 msgid "To show its screen here again, pair with it again."
 msgstr "Para mostrar a tela dele aqui de novo, pareie com ele outra vez."
 
-#: src/app/viewer.cpp src/app/viewer_menu.cpp
+#: src/app/viewer/viewer.cpp src/app/viewer/viewer_menu.cpp
 msgid "Forget"
 msgstr "Esquecer"
 
-#: src/app/viewer_menu.cpp
+#: src/app/viewer/viewer_menu.cpp
 #, python-brace-format
 msgid "{} (at {})"
 msgstr "{} (em {})"
 
-#: src/app/viewer_menu.cpp
+#: src/app/viewer/viewer_menu.cpp
 #, python-brace-format
 msgid "Pair with {}…"
 msgstr "Parear com {}…"
 
-#: src/app/viewer_menu.cpp
+#: src/app/viewer/viewer_menu.cpp
 msgid "No computers nearby"
 msgstr "Nenhum computador por perto"
 
-#: src/app/viewer_menu.cpp
+#: src/app/viewer/viewer_menu.cpp
 msgid "To pair, choose Paired Devices › Pair a Device over Wi-Fi… on the other computer"
 msgstr "Para parear, escolha Dispositivos pareados › Parear um dispositivo por Wi-Fi… no outro computador"
 
-#: src/app/viewer_menu.cpp
+#: src/app/viewer/viewer_menu.cpp
 msgid "Connect by Address…"
 msgstr "Conectar por endereço…"
 
-#: src/app/viewer_menu.cpp
+#: src/app/viewer/viewer_menu.cpp
 msgid "Full Screen"
 msgstr "Tela cheia"
 
-#: src/app/viewer_menu.cpp
+#: src/app/viewer/viewer_menu.cpp
 #, python-brace-format
 msgid "{}…"
 msgstr "{}…"
 
-#: src/app/viewer_menu.cpp
+#: src/app/viewer/viewer_menu.cpp
 #, python-brace-format
 msgid "Showing {}"
 msgstr "Mostrando {}"
 
-#: src/app/viewer_menu.cpp
+#: src/app/viewer/viewer_menu.cpp
 #, python-brace-format
 msgid "Reconnecting to {}…"
 msgstr "Reconectando a {}…"
 
-#: src/app/viewer_menu.cpp
+#: src/app/viewer/viewer_menu.cpp
 #, python-brace-format
 msgid "Stop Showing {}"
 msgstr "Parar de mostrar {}"
 
-#: src/app/viewer_session.cpp
+#: src/app/viewer/viewer_session.cpp
 #, python-brace-format
 msgid "{} (reconnecting…)"
 msgstr "{} (reconectando…)"

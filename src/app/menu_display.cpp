@@ -11,11 +11,11 @@
 #include <utility>
 #include <vector>
 
-#include "app/controller.hpp"
+#include "app/host/controller.hpp"
+#include "app/host/session.hpp"
 #include "app/i18n.hpp"
 #include "app/menu.hpp"
 #include "app/menu_choices.hpp"
-#include "app/session.hpp"
 
 namespace spanly {
 

@@ -12,7 +12,7 @@
 #include <set>
 #include <string>
 
-#include "core/protocol.hpp"
+#include "core/protocol/protocol.hpp"
 
 namespace spanly::mac {
 

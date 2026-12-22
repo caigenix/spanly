@@ -13,9 +13,9 @@
 #include <cstdlib>
 #include <new>
 
-#include "core/records.hpp"
-#include "core/send_queue.hpp"
-#include "core/udp_video.hpp"
+#include "core/link/send_queue.hpp"
+#include "core/link/udp_video.hpp"
+#include "core/security/records.hpp"
 
 namespace {
 

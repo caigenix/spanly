@@ -1,9 +1,9 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// usbmuxd's messages (core/usbmux.hpp): the header and the plists, as Apple's
-// daemon writes and reads them.
-#include "core/usbmux.hpp"
+// usbmuxd's messages (core/link/usbmux.hpp): the header and the plists, as
+// Apple's daemon writes and reads them.
+#include "core/link/usbmux.hpp"
 
 #include <gtest/gtest.h>
 

@@ -18,11 +18,11 @@
 #include <utility>
 #include <vector>
 
-#include "core/code_pairing.hpp"
-#include "core/discovery.hpp"
-#include "core/tcp_client.hpp"
-#include "core/tcp_link.hpp"
-#include "core/viewer_hosts.hpp"
+#include "core/discovery/discovery.hpp"
+#include "core/discovery/viewer_hosts.hpp"
+#include "core/link/tcp_client.hpp"
+#include "core/link/tcp_link.hpp"
+#include "core/security/code_pairing.hpp"
 
 namespace spanly {
 using std::chrono_literals::operator""s;

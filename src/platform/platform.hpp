@@ -15,8 +15,8 @@
 #include <utility>
 #include <vector>
 
-#include "core/flow.hpp"
-#include "core/protocol.hpp"
+#include "core/protocol/flow.hpp"
+#include "core/protocol/protocol.hpp"
 
 namespace spanly::platform {
 

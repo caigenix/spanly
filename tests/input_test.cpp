@@ -15,9 +15,9 @@
 #include <vector>
 
 #include "app/i18n.hpp"
-#include "core/hid.hpp"
-#include "core/link.hpp"
-#include "core/protocol.hpp"
+#include "core/link/link.hpp"
+#include "core/protocol/hid.hpp"
+#include "core/protocol/protocol.hpp"
 
 namespace spanly {
 namespace {

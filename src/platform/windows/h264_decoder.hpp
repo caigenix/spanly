@@ -13,7 +13,7 @@
 #include <functional>
 #include <vector>
 
-#include "core/protocol.hpp"
+#include "core/protocol/protocol.hpp"
 
 namespace spanly::platform::win {
 

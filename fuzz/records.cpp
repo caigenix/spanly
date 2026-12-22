@@ -6,7 +6,7 @@
 // authentication failures). Mode 1: the input cut into messages that are
 // properly sealed, then split again as a network would, so what's inside the
 // records reaches the Reader and the message handlers too.
-#include "core/records.hpp"
+#include "core/security/records.hpp"
 
 #include <algorithm>
 #include <memory>

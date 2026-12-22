@@ -7,7 +7,7 @@
 #include <optional>
 #include <string>
 
-#include "core/crypto.hpp"
+#include "core/security/crypto.hpp"
 #include "platform/platform.hpp"
 
 namespace spanly {

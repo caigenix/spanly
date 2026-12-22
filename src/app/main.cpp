@@ -6,11 +6,11 @@
 #include <string>
 #include <utility>
 
-#include "app/controller.hpp"
+#include "app/host/controller.hpp"
 #include "app/i18n.hpp"
 #include "app/menu.hpp"
 #include "app/updater.hpp"
-#include "app/viewer.hpp"
+#include "app/viewer/viewer.hpp"
 #include "core/log.hpp"
 #include "platform/platform.hpp"
 

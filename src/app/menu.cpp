@@ -11,12 +11,12 @@
 #include <utility>
 #include <vector>
 
-#include "app/controller.hpp"
+#include "app/host/controller.hpp"
+#include "app/host/session.hpp"
 #include "app/i18n.hpp"
 #include "app/menu_choices.hpp"
-#include "app/session.hpp"
 #include "app/updater.hpp"
-#include "app/viewer.hpp"
+#include "app/viewer/viewer.hpp"
 #include "platform/platform.hpp"
 #include "spanly/version.hpp"
 

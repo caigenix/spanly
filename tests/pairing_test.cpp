@@ -11,9 +11,9 @@
 #include <thread>
 #include <utility>
 
-#include "core/beacon.hpp"
-#include "core/code_pairing.hpp"
-#include "core/paired.hpp"
+#include "core/discovery/beacon.hpp"
+#include "core/security/code_pairing.hpp"
+#include "core/security/paired.hpp"
 
 namespace spanly {
 namespace {

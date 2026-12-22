@@ -47,32 +47,32 @@ set(CMAKE_COMPILE_WARNING_AS_ERROR ${SPANLY_WERROR})
 
 add_library(spanly_core STATIC
   src/core/log.cpp
-  src/core/protocol.cpp
-  src/core/crypto.cpp
-  src/core/code_pairing.cpp
-  src/core/paired.cpp
-  src/core/flow.cpp
-  src/core/link.cpp
-  src/core/net.cpp
-  src/core/tcp_link.cpp
-  src/core/tcp_link_input.cpp
-  src/core/listeners.cpp
-  src/core/beacon.cpp
-  src/core/usb.cpp
-  src/core/usb_io.cpp
-  src/core/udp_video.cpp
-  src/core/fec.cpp
-  src/core/audio_codec.cpp
-  src/core/records.cpp
-  src/core/send_queue.cpp
-  src/core/nv12.cpp
-  src/core/hid.cpp
-  src/core/plain_link.cpp
-  src/core/usbmux.cpp
-  src/core/tcp_client.cpp
-  src/core/discovery.cpp
-  src/core/viewer_hosts.cpp
-  src/core/update.cpp
+  src/core/protocol/protocol.cpp
+  src/core/security/crypto.cpp
+  src/core/security/code_pairing.cpp
+  src/core/security/paired.cpp
+  src/core/protocol/flow.cpp
+  src/core/link/link.cpp
+  src/core/link/net.cpp
+  src/core/link/tcp_link.cpp
+  src/core/link/tcp_link_input.cpp
+  src/core/link/listeners.cpp
+  src/core/discovery/beacon.cpp
+  src/core/link/usb.cpp
+  src/core/link/usb_io.cpp
+  src/core/link/udp_video.cpp
+  src/core/link/fec.cpp
+  src/core/media/audio_codec.cpp
+  src/core/security/records.cpp
+  src/core/link/send_queue.cpp
+  src/core/media/nv12.cpp
+  src/core/protocol/hid.cpp
+  src/core/link/plain_link.cpp
+  src/core/link/usbmux.cpp
+  src/core/link/tcp_client.cpp
+  src/core/discovery/discovery.cpp
+  src/core/discovery/viewer_hosts.cpp
+  src/core/security/update.cpp
 )
 target_include_directories(spanly_core PUBLIC src "${PROJECT_BINARY_DIR}/generated")
 # The menu's translations, apart from the platform so the tests can check them:
@@ -211,22 +211,22 @@ endif()
 if(TARGET spanly_platform)
   add_executable(spanly
     src/app/main.cpp
-    src/app/controller.cpp
-    src/app/controller_pairing.cpp
-    src/app/controller_mux.cpp
-    src/app/controller_share.cpp
+    src/app/host/controller.cpp
+    src/app/host/controller_pairing.cpp
+    src/app/host/controller_mux.cpp
+    src/app/host/controller_share.cpp
     src/app/menu.cpp
     src/app/menu_display.cpp
     src/app/options.cpp
-    src/app/session.cpp
-    src/app/session_hello.cpp
-    src/app/session_tuning.cpp
+    src/app/host/session.cpp
+    src/app/host/session_hello.cpp
+    src/app/host/session_tuning.cpp
     src/app/settings.cpp
-    src/app/stats.cpp
+    src/app/host/stats.cpp
     src/app/updater.cpp
-    src/app/viewer.cpp
-    src/app/viewer_menu.cpp
-    src/app/viewer_session.cpp
+    src/app/viewer/viewer.cpp
+    src/app/viewer/viewer_menu.cpp
+    src/app/viewer/viewer_session.cpp
   )
   target_link_libraries(spanly PRIVATE spanly_platform spanly_i18n)
   if(WIN32)

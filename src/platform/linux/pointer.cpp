@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-#include "core/hid.hpp"
+#include "core/protocol/hid.hpp"
 #include "platform/linux/screen.hpp"
 #include "platform/platform.hpp"
 

@@ -10,10 +10,10 @@
 #include <numeric>
 #include <vector>
 
-#include "core/audio_codec.hpp"
-#include "core/crypto.hpp"
-#include "core/protocol.hpp"
-#include "core/udp_video.hpp"
+#include "core/link/udp_video.hpp"
+#include "core/media/audio_codec.hpp"
+#include "core/protocol/protocol.hpp"
+#include "core/security/crypto.hpp"
 
 namespace spanly {
 namespace {
