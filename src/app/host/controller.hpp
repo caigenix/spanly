@@ -21,6 +21,7 @@
 #include <vector>
 
 #include "app/host/session.hpp"
+#include "app/host/stream.hpp"
 #include "app/options.hpp"
 #include "app/settings.hpp"
 #include "core/discovery/beacon.hpp"
@@ -47,6 +48,9 @@ class Controller {
   const std::vector<std::shared_ptr<TabletSession>>& Sessions() const {
     return sessions_;
   }
+  /// The capture -> encode pipelines: devices showing the same display alike
+  /// share one.
+  Streams& streams() { return streams_; }
 
   /// The tablet sound, microphone and "Show Tablet Screen" go to: the first one
   /// connected.
@@ -146,6 +150,10 @@ class Controller {
   std::shared_ptr<platform::PcmPlayer> share_sound_;
   // Guards share_session_ and share_sound_ for link threads.
   std::mutex share_lock_;
+  // The system's captures and encoders; outlives the sessions in them.
+  Streams streams_{{.capture = [] { return platform::Capture::Create(); },
+                    .encoder = platform::Encoder::Create,
+                    .on_main = platform::RunOnMain}};
   std::vector<std::shared_ptr<TabletSession>> sessions_;
 
   // Pairing by code. A device's code waits in code_question_ while the "Pair a

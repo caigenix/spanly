@@ -4,8 +4,9 @@
 #ifndef APP_HOST_SESSION_HPP_
 #define APP_HOST_SESSION_HPP_
 // One tablet: the connection it is using (the one it last said HELLO on), its
-// virtual display, and the capture -> encode -> send pipeline for it. Main
-// thread, except for the capture and encoder callbacks.
+// virtual display, and the stream it is in (app/host/stream.hpp: the capture
+// -> encode pipeline, its own or one it shares). Main thread, except for the
+// stream's callbacks.
 
 #include <atomic>
 #include <chrono>
@@ -17,6 +18,7 @@
 #include <vector>
 
 #include "app/host/stats.hpp"
+#include "app/host/stream.hpp"
 #include "core/link/link.hpp"
 #include "core/media/audio_codec.hpp"
 #include "core/protocol/flow.hpp"
@@ -26,12 +28,13 @@ namespace spanly {
 
 class Controller;
 
-class TabletSession : public std::enable_shared_from_this<TabletSession> {
+class TabletSession : public std::enable_shared_from_this<TabletSession>,
+                      public StreamMember {
  public:
   TabletSession(std::string id, Controller& controller);
   TabletSession(const TabletSession&) = delete;
   TabletSession& operator=(const TabletSession&) = delete;
-  ~TabletSession();
+  ~TabletSession() override;
 
   const std::string& Id() const { return id_; }
 
@@ -101,24 +104,39 @@ class TabletSession : public std::enable_shared_from_this<TabletSession> {
   /// again at the new rate.
   void ApplyFrameRate();
 
+  // StreamMember: what its stream asks of it, and tells it.
+  bool Watching() override;
+  bool Behind() override;
+  void Skipped() override;
+  /// A picture, or part `part` of one (FRAME_PART, unless it's all of it).
+  void Picture(ByteView au, bool key, const std::optional<Bytes>& config,
+               Clock::time_point captured, uint8_t part, bool last) override;
+  void Sound(const Bytes& pcm) override { SendAudio(pcm); }
+  void Started(const std::shared_ptr<Stream>& stream,
+               const std::string& error) override;
+  void Stopped(const std::shared_ptr<Stream>& stream, bool by_user) override;
+  void EncoderFailed(const std::shared_ptr<Stream>& stream) override;
+
  private:
   void StartPipeline();
+  /// Main thread: the stream it joined runs.
+  void OnStreamStarted(const std::shared_ptr<Stream>& stream,
+                       const std::string& error);
+  /// Start the pipeline again after `delay`. `fresh`: in a capture started
+  /// since (the reason may be the capture itself); otherwise any stream with
+  /// the right settings will do.
+  void Reschedule(double delay, bool fresh);
+  /// Out of its stream; `done` (any thread) once out.
+  void LeaveStream(std::function<void()> done);
   /// Capture the computer's whole sound with the screen (not "Automatic").
   bool CapturesSound() const;
   void SendAudio(const Bytes& pcm);
   void FollowLink();
   void StartStream();
   void SendSize() const;
-  /// A picture, or part `part` of one (FRAME_PART, unless it's all of it).
-  void Send(ByteView au, bool key, const std::optional<Bytes>& config,
-            Clock::time_point captured, uint8_t part = 0, bool last = true);
-  void OnCapturedFrame(const platform::Frame& f);
   std::optional<std::tuple<platform::DisplayId, int, int>> FindDisplay() const;
   std::pair<int, int> StreamSize() const;
-  std::shared_ptr<platform::Encoder> MakeEncoder(int w, int h,
-                                                 double bitrate_mbps,
-                                                 platform::DisplayId display);
-  std::shared_ptr<platform::Encoder> encoder() const;
+  std::shared_ptr<Stream> stream() const;
   bool WantHiDpi() const;
   double BitrateMbps() const;
   double MaxBitrateMbps() const;
@@ -126,7 +144,6 @@ class TabletSession : public std::enable_shared_from_this<TabletSession> {
 
   const std::string id_;
   Controller& c_;
-  std::unique_ptr<platform::Capture> capture_;
   std::unique_ptr<platform::AppSound> app_sound_;
   std::vector<std::string> app_names_;  // whose sound plays here, for the log
   std::unique_ptr<platform::VirtualDisplay> virtual_;
@@ -138,7 +155,7 @@ class TabletSession : public std::enable_shared_from_this<TabletSession> {
 
   mutable std::mutex m_;  // guards the fields other threads read
   std::weak_ptr<Link> active_;
-  std::shared_ptr<platform::Encoder> encoder_;
+  std::shared_ptr<Stream> stream_;
 
   std::optional<Hello> last_hello_;
   std::pair<int, int> size_{0, 0};
@@ -149,7 +166,10 @@ class TabletSession : public std::enable_shared_from_this<TabletSession> {
   double active_bitrate_ = 0;
   double current_bitrate_ = 0;
   uint64_t restart_generation_ = 0;
+  uint64_t restart_mark_ = 0;  // Streams::Mark, when a fresh restart was asked
   uint64_t teardown_generation_ = 0;
+  bool send_size_ = false;  // SIZE once its stream runs
+  bool sound_ = false;      // its stream brings it the computer's sound
   std::atomic<bool> viewing_{true};
   std::atomic<bool> paused_{false};
   std::atomic<bool> waiting_for_key_{false};

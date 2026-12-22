@@ -33,6 +33,8 @@
 - **In your language**: English, Chinese (Simplified and Traditional), French, German, Italian,
   Japanese, Korean, Portuguese, Russian and Spanish.
 - **Two devices at once**: one on USB and one on Wi-Fi (or both on Wi-Fi), each with its own display.
+  Devices mirroring the main screen at the same size and frame rate share one capture and encoder:
+  the screen is captured and encoded once however many show it.
 - **Extend or mirror, per device**: choose in the computer's menu or on the device itself (its ⋮
   button); each device remembers its own.
 - **Android to Android**: a phone or tablet can share its own screen with another one running

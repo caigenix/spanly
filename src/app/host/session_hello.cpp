@@ -24,10 +24,10 @@ void TabletSession::OnHello(const Hello& h) {
   bool hevc = (h.caps & 1U) != 0;
   if (hevc != tablet_hevc_) {
     tablet_hevc_ = hevc;
-    if (encoder() && codec() != WantedCodec()) {
+    if (stream() && codec() != WantedCodec()) {
       size_ = {// Force a SIZE (with the new codec) once the pipeline restarts.
                0, 0};
-      ScheduleRestart(0.2);
+      Reschedule(0.2, false);  // into a stream in that codec
       return;
     }
   }
@@ -37,7 +37,7 @@ void TabletSession::OnHello(const Hello& h) {
       FollowLink();
     } else {
       size_ = {0, 0};
-      ScheduleRestart(0.1);
+      Reschedule(0.1, false);  // another device's stream of it will do
     }
     return;
   }
@@ -141,7 +141,7 @@ void TabletSession::SendDisplayOptions() const {
 }
 
 void TabletSession::ApplyFrameRate() {
-  if (!encoder()) return;
+  if (!stream()) return;
   if (virtual_ && virtual_->Refresh() < DisplayRefresh()) {
     RecreateDisplay();  // a faster display, then capture at the new rate
   } else {

@@ -74,13 +74,13 @@ platform::Codec TabletSession::WantedCodec() const {
 }
 
 void TabletSession::AdaptBitrate() {
-  auto e = encoder();
-  if (!e || !link()->Connected()) return;
+  auto s = stream();
+  if (!s || !link()->Connected()) return;
   auto target = spanly::AdaptBitrate(current_bitrate_, MaxBitrateMbps(),
                                      flow_.TakeWindow());
   if (!target) return;
   current_bitrate_ = *target;
-  e->SetBitrate(static_cast<int>(*target * 1'000'000));
+  s->SetBitrate(this, static_cast<int>(*target * 1'000'000));
   if (c_.Opts().stats) Log("{}: bitrate -> {:.1f} Mbit/s", Name(), *target);
 }
 

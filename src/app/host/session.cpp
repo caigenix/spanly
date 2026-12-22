@@ -4,8 +4,8 @@
 #include "app/host/session.hpp"
 
 #include <algorithm>
-#include <array>
 #include <cmath>
+#include <functional>
 #include <memory>
 #include <numeric>
 #include <string>
@@ -20,25 +20,16 @@ namespace spanly {
 using platform::Codec;
 
 TabletSession::TabletSession(std::string id, Controller& controller)
-    : id_(std::move(id)),
-      c_(controller),
-      capture_(platform::Capture::Create()) {
-  capture_->on_frame = [this](const platform::Frame& f) { OnCapturedFrame(f); };
-  capture_->on_stop = [this](bool by_user) {
-    if (by_user) {
-      Pause();
-    } else {
-      ScheduleRestart();
-    }
-  };
-  capture_->on_audio = [this](const Bytes& pcm) { SendAudio(pcm); };
-}
+    : id_(std::move(id)), c_(controller) {}
 
+/// Normally out of its stream by now (Stop). If not, it leaves on the main
+/// thread: the last one out stops the capture, which can't be done from the
+/// capture's own thread, where this may run.
 TabletSession::~TabletSession() {
   app_sound_.reset();  // waits for the sound it is still sending
-  capture_->on_frame = nullptr;
-  capture_->on_audio = nullptr;
-  capture_->on_stop = nullptr;
+  if (!stream_) return;
+  const StreamMember* me = this;  // only compared, never used, once gone
+  platform::RunOnMain([s = std::move(stream_), me] { s->Leave(me, nullptr); });
 }
 
 // MARK: Link
@@ -54,13 +45,13 @@ std::shared_ptr<Link> TabletSession::link() const {
   return l && l->Connected() ? l : Link::None();
 }
 
-std::shared_ptr<platform::Encoder> TabletSession::encoder() const {
+std::shared_ptr<Stream> TabletSession::stream() const {
   std::scoped_lock lock(m_);
-  return encoder_;
+  return stream_;
 }
 
 bool TabletSession::Streaming() const {
-  return !paused_ && link()->Connected() && encoder();
+  return !paused_ && link()->Connected() && stream();
 }
 
 void TabletSession::Pause() {
@@ -105,8 +96,8 @@ uint32_t TabletSession::Serial() const {
 }
 
 platform::Codec TabletSession::codec() const {
-  auto e = encoder();
-  return e ? e->codec() : Codec::kH264;
+  auto s = stream();
+  return s ? s->codec() : Codec::kH264;
 }
 
 std::optional<platform::DisplayId> TabletSession::VirtualDisplayId() const {
@@ -156,40 +147,6 @@ std::pair<int, int> TabletSession::StreamSize() const {
   return {w & ~15, h & ~15};  // whole macroblocks
 }
 
-std::shared_ptr<platform::Encoder> TabletSession::MakeEncoder(
-    int w, int h, double bitrate_mbps, platform::DisplayId display) {
-  int bps = static_cast<int>(bitrate_mbps * 1'000'000);
-  std::shared_ptr<platform::Encoder> enc = platform::Encoder::Create(
-      w, h, CurrentFps(), bps, WantedCodec(), display);
-  if (!enc && WantedCodec() != Codec::kH264) {
-    enc = platform::Encoder::Create(w, h, CurrentFps(), bps, Codec::kH264,
-                                    display);
-  }
-  if (!enc) return nullptr;
-  active_bitrate_ = current_bitrate_ = bitrate_mbps;
-  std::weak_ptr<TabletSession> weak = weak_from_this();
-  enc->on_frame = [weak](const Bytes& au, bool key,
-                         const std::optional<Bytes>& config,
-                         Clock::time_point captured) {
-    if (auto s = weak.lock()) s->Send(au, key, config, captured);
-  };
-  enc->on_part = [weak](const Bytes& data, bool key,
-                        const std::optional<Bytes>& config,
-                        Clock::time_point captured, uint8_t part, bool last) {
-    if (auto s = weak.lock()) s->Send(data, key, config, captured, part, last);
-  };
-  // HEVC turned out not to work here: H.264 from now on, for this tablet.
-  enc->on_failure = [weak] {
-    platform::RunOnMain([weak] {
-      auto s = weak.lock();
-      if (!s || s->hevc_failed_.exchange(true)) return;
-      Log("{}: HEVC isn't available for this display; using H.264", s->Name());
-      s->RestartCapture();
-    });
-  };
-  return enc;
-}
-
 void TabletSession::StartPipeline() {
   if (paused_) return;
   // A sleeping display can't be captured; waking restarts us.
@@ -206,65 +163,42 @@ void TabletSession::StartPipeline() {
   pixels_ = {pw, ph};
   auto [w, h] = StreamSize();
   double mbps = BitrateMbps();
-  auto enc = MakeEncoder(w, h, mbps, id);
-  if (!enc) return;
-  bool size_changed = size_ != std::pair{w, h};
+  // Only the first device plays the computer's sound: two would echo.
+  sound_ = CapturesSound() && c_.Primary().get() == this;
+  waiting_for_key_ = true;  // a stream running already: from its next keyframe
+  StreamSettings settings{.display = id,
+                          .width = w,
+                          .height = h,
+                          .fps = CurrentFps(),
+                          .codec = WantedCodec()};
+  auto joined = c_.streams().Join(settings, shared_from_this(),
+                                  static_cast<int>(mbps * 1'000'000), sound_,
+                                  std::exchange(restart_mark_, 0));
+  if (!joined) return;
+  active_bitrate_ = current_bitrate_ = mbps;
+  send_size_ = size_ != std::pair{w, h};
   {
     std::scoped_lock lock(m_);
-    encoder_ = enc;
+    stream_ = joined;
   }
   display_id_ = id;
   size_ = {w, h};
-  // Only the first device plays the computer's sound: two would echo.
-  bool audio = CapturesSound() && c_.Primary().get() == this;
-  int fps = CurrentFps();
-  std::weak_ptr<TabletSession> weak = weak_from_this();
-  capture_->Start(
-      id, w, h, fps, audio,
-      [weak, id, w, h, fps, mbps, size_changed, enc,
-       audio](const std::string& error) {
-        platform::RunOnMain(
-            [weak, id, w, h, fps, mbps, size_changed, enc, audio, error] {
-              auto s = weak.lock();
-              if (!s) return;
-              if (!error.empty()) {
-                Log("capture failed: {}{}", error,
-                    platform::ScreenRecordingAllowed()
-                        ? ""
-                        : " (allow Spanly in Screen Recording settings)");
-                s->ScheduleRestart(3);
-                return;
-              }
-              Log("capturing display {} at {}x{} @ {} fps{}, {}, {} Mbit/s{}",
-                  id, w, h, fps, s->c_.OnBattery() ? " (on battery)" : "",
-                  enc->codec() == Codec::kHevc ? "hevc" : "h264", mbps,
-                  audio ? ", with the computer's sound" : "");
-              if (s->link()->Connected()) {
-                s->flow_.SetMaxInFlight(s->OnWifi() ? 6 : 3);
-                // Streaming again (e.g. after "Resume Sharing"): the tablet
-                // keeps its screen on.
-                Bytes awake{static_cast<uint8_t>(s->c_.DisplayOn() ? 1 : 0)};
-                s->link()->Send(Msg::kDisplay, awake);
-                if (size_changed) s->SendSize();
-                enc->RequestKeyframe();
-              }
-              s->c_.UpdateSpeakers();
-              s->c_.UpdateMicrophone();
-            });
-      });
 }
 
-void TabletSession::ScheduleRestart(double delay) {
+void TabletSession::ScheduleRestart(double delay) { Reschedule(delay, true); }
+
+void TabletSession::Reschedule(double delay, bool fresh) {
   std::weak_ptr<TabletSession> weak = weak_from_this();
-  platform::RunOnMain([weak, delay] {
+  platform::RunOnMain([weak, delay, fresh] {
     auto s = weak.lock();
     if (!s) return;
     uint64_t gen = ++s->restart_generation_;
+    if (fresh) s->restart_mark_ = s->c_.streams().Mark();
     platform::RunAfter(delay, [weak, gen] {
       auto s = weak.lock();
       // Replaced by a later restart.
       if (!s || gen != s->restart_generation_) return;
-      s->capture_->Stop([weak] {
+      s->LeaveStream([weak] {
         platform::RunOnMain([weak] {
           if (auto s = weak.lock()) s->StartPipeline();
         });
@@ -273,8 +207,21 @@ void TabletSession::ScheduleRestart(double delay) {
   });
 }
 
+void TabletSession::LeaveStream(std::function<void()> done) {
+  std::shared_ptr<Stream> s;
+  {
+    std::scoped_lock lock(m_);
+    s = std::exchange(stream_, nullptr);
+  }
+  if (s) {
+    s->Leave(this, std::move(done));
+  } else if (done) {
+    done();
+  }
+}
+
 void TabletSession::RestartCapture() {
-  if (!encoder()) return;
+  if (!stream()) return;
   size_ = {0, 0};  // re-send SIZE and a keyframe once capture restarts
   ScheduleRestart(0.1);
 }
@@ -335,25 +282,28 @@ void TabletSession::FollowApps(
 }
 
 /// The tablet moved to another link (e.g. the cable came out): new bitrate, and
-/// a new stream size if that link wants one. Capture keeps running and is
-/// resized in place.
+/// a new stream size if that link wants one. A stream of its own keeps its
+/// capture running, resized in place; from a shared one it moves to a stream of
+/// that size.
 void TabletSession::FollowLink() {
   auto [w, h] = StreamSize();
-  if (size_ != std::pair{w, h} && pixels_.first > 0) {
-    if (auto enc = MakeEncoder(w, h, BitrateMbps(), display_id_)) {
-      {
-        std::scoped_lock lock(m_);
-        encoder_ = enc;
-      }
-      size_ = {w, h};
-      capture_->Resize(w, h);
-      Log("{}: streaming at {}x{}, {} Mbit/s over {}", Name(), w, h,
-          BitrateMbps(), Link::KindName(link()->kind()));
+  auto s = stream();
+  int bps = static_cast<int>(BitrateMbps() * 1'000'000);
+  if (s && size_ != std::pair{w, h} && pixels_.first > 0) {
+    if (!c_.streams().Resize(s, this, w, h)) {
+      flow_.Reset(OnWifi() ? 6 : 3);
+      size_ = {0, 0};  // SIZE and a keyframe once it is in the other
+      Reschedule(0.1, false);
+      return;
     }
-  } else if (active_bitrate_ != BitrateMbps()) {
+    size_ = {w, h};
     active_bitrate_ = current_bitrate_ = BitrateMbps();
-    if (auto e = encoder())
-      e->SetBitrate(static_cast<int>(BitrateMbps() * 1'000'000));
+    s->SetBitrate(this, bps);
+    Log("{}: streaming at {}x{}, {} Mbit/s over {}", Name(), w, h,
+        BitrateMbps(), Link::KindName(link()->kind()));
+  } else if (s && active_bitrate_ != BitrateMbps()) {
+    active_bitrate_ = current_bitrate_ = BitrateMbps();
+    s->SetBitrate(this, bps);
   }
   StartStream();
 }
@@ -362,13 +312,9 @@ void TabletSession::Stop(std::function<void()> done) {
   ++restart_generation_;
   ++teardown_generation_;
   std::weak_ptr<TabletSession> weak = weak_from_this();
-  capture_->Stop([weak, done = std::move(done)] {
+  LeaveStream([weak, done = std::move(done)] {
     platform::RunOnMain([weak, done] {
       if (auto s = weak.lock()) {
-        {
-          std::scoped_lock lock(s->m_);
-          s->encoder_.reset();
-        }
         s->virtual_.reset();
         s->size_ = {0, 0};
       }
@@ -379,11 +325,11 @@ void TabletSession::Stop(std::function<void()> done) {
 
 void TabletSession::SetViewing(bool on) {
   if (on == viewing_.exchange(on)) return;
-  if (on && encoder()) StartStream();
+  if (on && stream()) StartStream();
 }
 
 void TabletSession::RequestKeyframe() {
-  if (auto e = encoder()) e->RequestKeyframe();
+  if (auto s = stream()) s->RequestKeyframe();
 }
 
 void TabletSession::Acked(uint32_t frame_id) {
@@ -398,8 +344,10 @@ void TabletSession::StartStream() {
   Bytes on{static_cast<uint8_t>(c_.DisplayOn() ? 1 : 0)};
   link()->Send(Msg::kDisplay, on);
   waiting_for_key_ = true;
-  if (auto e = encoder()) e->RequestKeyframe();
-  capture_->ResendLast();
+  if (auto s = stream()) {
+    s->RequestKeyframe();
+    s->ResendLast();
+  }
 }
 
 void TabletSession::SendSize() const {
@@ -410,67 +358,15 @@ void TabletSession::SendSize() const {
   link()->Send(Msg::kSize, p);
 }
 
-/// Capture thread.
-void TabletSession::OnCapturedFrame(const platform::Frame& f) {
-  // Nothing to encode while the tablet's app is in the background.
-  if (!viewing_ || !link()->Connected()) return;
-  // Link backed up: skip this capture rather than encode it. Skipping before
-  // the encoder keeps the reference chain intact, so no keyframe is needed to
-  // recover.
-  if (flow_.TooManyInFlight()) {
-    stats_.Drop();
-    return;
-  }
-  if (auto e = encoder()) e->Encode(f);
-}
-
-/// Encoder thread.
-void TabletSession::Send(ByteView au, bool key,
-                         const std::optional<Bytes>& config,
-                         Clock::time_point captured, uint8_t part, bool last) {
-  auto l = link();
-  if (!l->Connected()) return;
-  if (part == 0) {
-    skipping_parts_ = !key && waiting_for_key_;
-    if (skipping_parts_) return;
-    waiting_for_key_ = false;
-    part_frame_ = flow_.RegisterFrame(captured);
-    part_bytes_ = 0;
-    part_cost_ = {};
-    part_time_ = {};
-  } else if (skipping_parts_) {
-    return;
-  }
-  bool measure = c_.Opts().stats;
-  Clock::time_point start = measure ? Clock::now() : Clock::time_point{};
-  SendCost cost;
-  if (config) cost = l->Send(Msg::kConfig, *config);
-  // Flags (bit 0 keyframe, bit 1 the last part), frame ID, part number, then
-  // the picture as it is. All of it at once: a FRAME, without the part.
-  bool whole = part == 0 && last;
-  std::array<uint8_t, 6> head{
-      static_cast<uint8_t>((key ? 1U : 0U) | (last && !whole ? 2U : 0U))};
-  PutU32(head.data() + 1, part_frame_);
-  head[5] = part;
-  ByteView h(head.data(), whole ? 5 : 6);
-  SendCost sent = l->Send(whole ? Msg::kFrame : Msg::kFramePart, h, au);
-  if (!measure) return;
-  part_cost_.datagrams += cost.datagrams + sent.datagrams;
-  part_cost_.refused += cost.refused + sent.refused;
-  part_cost_.in_system += cost.in_system + sent.in_system;
-  part_bytes_ += h.size() + au.size();
-  part_time_ += Clock::now() - start;
-  if (last) stats_.CountFrame(part_bytes_, part_time_, part_cost_);
-}
-
 /// Show the cursor on the tablet only when the computer's own mouse put it
 /// there, never because a touch borrowed it (that would leave a stray pointer
 /// in the picture).
 void TabletSession::UpdateCursorVisibility(platform::Point cursor,
                                            bool touch_active) {
-  if (!encoder()) return;
-  capture_->SetShowsCursor(
-      platform::DisplayBounds(display_id_).Contains(cursor) && !touch_active);
+  auto s = stream();
+  if (!s) return;
+  s->SetShowsCursor(platform::DisplayBounds(display_id_).Contains(cursor) &&
+                    !touch_active);
 }
 
 void TabletSession::PlaceDisplay(
@@ -483,7 +379,7 @@ void TabletSession::SetDisplayAwake(bool on) {
   if (paused_) return;  // the tablet already knows it may sleep
   Bytes p{static_cast<uint8_t>(on ? 1 : 0)};
   link()->Send(Msg::kDisplay, p);
-  if (on && encoder()) ScheduleRestart(0.5);
+  if (on && stream()) ScheduleRestart(0.5);
 }
 
 }  // namespace spanly
