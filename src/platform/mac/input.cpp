@@ -15,8 +15,8 @@ namespace spanly::mac {
 
 namespace {
 
-// One tablet, one pen: the IDs only have to agree between the proximity
-// events and the points.
+// One graphics tablet, one pen: the IDs only have to agree between the
+// proximity events and the points.
 constexpr int64_t kDeviceId = 0x5350;  // "SP"
 constexpr int64_t kPenCapabilities =
     NX_TABLET_CAPABILITY_DEVICEIDMASK | NX_TABLET_CAPABILITY_ABSXMASK |
@@ -62,7 +62,7 @@ void Keyboard::Key(uint16_t usage, bool pressed) {
   if (pressed) {
     down_.insert(usage);
   } else if (down_.erase(usage) == 0) {
-    return;  // never pressed here (e.g. held before the tablet connected)
+    return;  // never pressed here (e.g. held before the device connected)
   }
   UpdateFlags();
   CGEventRef e = CGEventCreateKeyboardEvent(nullptr, key->mac, pressed);

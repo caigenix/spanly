@@ -3,18 +3,18 @@
 
 #ifndef CORE_LINK_TCP_LINK_HPP_
 #define CORE_LINK_TCP_LINK_HPP_
-// One tablet connection over Wi-Fi (TCP), encrypted with keys derived from that
-// tablet's own pairing secret (see crypto.hpp): it says its ID first, and a
-// tablet that isn't paired, or doesn't know the secret, gets nowhere. A reader
+// One device connection over Wi-Fi (TCP), encrypted with keys derived from that
+// device's own pairing secret (see crypto.hpp): it says its ID first, and a
+// device that isn't paired, or doesn't know the secret, gets nowhere. A reader
 // thread turns bytes into messages; a writer thread sends queued ones, so
 // callers never block on the network. Heartbeats both ways every 0.5 s: 4 s of
-// silence from the tablet means it is gone.
+// silence from the device means it is gone.
 //
-// Video and sound go over UDP when the tablet can take them: held for up to
-// 0.5 s at the start while the tablet registers, over TCP if UDP doesn't get
-// through both ways, and back on TCP whenever the tablet says UDP went quiet
+// Video and sound go over UDP when the device can take them: held for up to
+// 0.5 s at the start while the device registers, over TCP if UDP doesn't get
+// through both ways, and back on TCP whenever the device says UDP went quiet
 // (UDP_LOST) until it hears our pings again. A keyframe follows each switch.
-// The tablet's input comes both ways, over TCP and in UDP datagrams that also
+// The device's input comes both ways, over TCP and in UDP datagrams that also
 // carry the input just before it: each goes to the callbacks once, in order,
 // from whichever path brings it first (tcp_link_input.cpp).
 
@@ -43,7 +43,7 @@ class TcpLink : public Link {
       std::function<std::optional<Bytes>(const std::string& id)>;
 
   /// `preread`: the connection's first bytes, already read by the listener.
-  /// `host_id`: this computer's 16-byte ID, told to the tablet in the
+  /// `host_id`: this computer's 16-byte ID, told to the device in the
   /// handshake (it picks its pairing by it). `place`: the listener's count of
   /// connections that have proven nothing yet, let go of once this one has or
   /// ends.
@@ -62,7 +62,7 @@ class TcpLink : public Link {
   Kind kind() const override { return Kind::kWifi; }
   bool Connected() const override;
 
-  /// Called once when the connection ends, whether or not the tablet said
+  /// Called once when the connection ends, whether or not the device said
   /// HELLO.
   std::function<void()> on_closed;
 
@@ -75,18 +75,18 @@ class TcpLink : public Link {
   void WriteLoop();
   bool Handshake(Bytes& raw);
   void OfferUdp();
-  /// The tablet registered over UDP (receive thread).
+  /// The device registered over UDP (receive thread).
   void Registered(const net::Address& from, bool heard);
   /// True while video and sound wait for UDP at the start (then dropped).
   bool HoldingForUdp();
   /// The path changed: no picture until a keyframe, which is asked for.
   void NeedKeyframe();
-  /// None if the tablet isn't on UDP (send over TCP instead).
+  /// None if the device isn't on UDP (send over TCP instead).
   std::optional<SendCost> SendUdp(Msg type, ByteView head, ByteView body);
   std::optional<SendCost> SendAudioUdp(ByteView packet);
-  /// A datagram from the tablet's UDP address (receive thread): its input.
+  /// A datagram from the device's UDP address (receive thread): its input.
   void InputDatagram(ByteView datagram);
-  /// The tablet's input number `index`, from either path, under input_m_.
+  /// The device's input number `index`, from either path, under input_m_.
   void Input(uint32_t index, const Message& m);
 
   net::Socket socket_;
@@ -110,7 +110,7 @@ class TcpLink : public Link {
   std::atomic<Clock::rep> last_receive_{
       Clock::now().time_since_epoch().count()};
 
-  // Video and sound over UDP, when the tablet can take it.
+  // Video and sound over UDP, when the device can take it.
   crypto::Key udp_key_{};
   Bytes udp_token_;
   std::optional<net::Address> udp_peer_;  // guarded by m_
@@ -118,7 +118,7 @@ class TcpLink : public Link {
   // replaced may still be finishing a frame).
   std::mutex udp_m_;
   std::unique_ptr<UdpPacketizer> packetizer_;
-  // How much parity to send: raised by the reader thread when the tablet
+  // How much parity to send: raised by the reader thread when the device
   // still loses a frame, read by the encoder's.
   std::mutex fec_m_;
   fec::FecOverhead fec_overhead_;  // guarded by fec_m_

@@ -33,7 +33,7 @@ constexpr UINT kQuitMessage = WM_APP + 3;
 HICON AppIcon(bool small_size);
 
 /// Takes the Virtual Display Driver's monitor off the desktop, if it is on it
-/// (display.cpp): it is there only while a tablet extends it.
+/// (display.cpp): it is there only while a device extends it.
 void DetachVirtualMonitor();
 
 /// COM on this thread for as long as it lives (multithreaded apartment).

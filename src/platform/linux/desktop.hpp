@@ -12,7 +12,7 @@
 
 namespace spanly::platform::desktop {
 
-/// GTK is up (there is a graphical session): dialogs and the tablet's window
+/// GTK is up (there is a graphical session): dialogs and the device's window
 /// can be shown.
 bool GtkReady();
 /// The full path of a program on $PATH, or "" if it isn't installed.

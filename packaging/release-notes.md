@@ -14,4 +14,4 @@
 > automatically. Expect problems, and please report what works and what doesn't in the Issues.
 > Macs with Apple silicon are fully supported.
 
-On the tablet, install the Spanly app.
+On the device, install the Spanly app.

@@ -43,7 +43,7 @@ void DeviceSession::OnHello(const Hello& h) {
   }
   int tw = h.w, th = h.h;  // as the device is held: landscape or portrait
   if (virtual_ && virtual_->HiDpi() == WantHiDpi() &&
-      virtual_->TabletW() == th && virtual_->TabletH() == tw) {
+      virtual_->DeviceW() == th && virtual_->DeviceH() == tw) {
     // The device turned: reshape the same display so its windows stay on it.
     if (virtual_->Resize(tw, th)) {
       Log("{} rotated: display is now {}x{}", Name(), tw, th);
@@ -58,7 +58,7 @@ void DeviceSession::OnHello(const Hello& h) {
       return;
     }
   }
-  if (virtual_ && virtual_->TabletW() == tw && virtual_->TabletH() == th &&
+  if (virtual_ && virtual_->DeviceW() == tw && virtual_->DeviceH() == th &&
       virtual_->HiDpi() == WantHiDpi()) {
     // A repeated HELLO while the display is still being set up: the pipeline
     // start will send SIZE and a keyframe when it's ready.

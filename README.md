@@ -2,7 +2,7 @@
 
 # Spanly
 
-Use an Android tablet or phone, an iPad or iPhone, or another computer as a second display for
+Use an Android device, an iPad or iPhone, or another computer as a second display for
 your computer, over a USB cable or Wi-Fi, with touch, pen, mouse and keyboard. One C++ app for
 **macOS**, **Windows** (beta) and **Linux** (beta).
 

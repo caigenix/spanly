@@ -2,17 +2,17 @@
 #   driver.ps1 install    after the files are in place (also on repair)
 #   driver.ps1 uninstall  before they are removed (also when upgrading)
 #
-# 1. The USB driver package (spanly-winusb.inf: Microsoft's WinUSB for Android tablets in USB
+# 1. The USB driver package (spanly-winusb.inf: Microsoft's WinUSB for Android devices in USB
 #    accessory mode). Windows installs a driver package only from a signed catalog, by a publisher
 #    it trusts. A release signed in CI brings its own signature, and this trusts that certificate.
 #    Otherwise it does what Zadig does: a certificate made here, on this PC, signs the catalog,
 #    Windows is told to trust it, and its private key is deleted at once, so it can never sign
 #    anything else. Uninstalling removes the driver and the certificate.
 # 2. The Virtual Display Driver (vdd\, github.com/VirtualDrivers/Virtual-Display-Driver, MIT,
-#    signed by the SignPath Foundation): the monitor Extend mode shows the tablet as. Its device
+#    signed by the SignPath Foundation): the monitor Extend mode shows the device as. Its device
 #    (Root\MttVDD) is made here, its settings live in %ProgramData%\Spanly\VirtualDisplayDriver,
-#    where Spanly adds the tablet's resolution, and Spanly attaches its monitor to the desktop only
-#    while a tablet extends it (src/platform/windows/display.cpp). If the driver was installed
+#    where Spanly adds the device's resolution, and Spanly attaches its monitor to the desktop only
+#    while a device extends it (src/platform/windows/display.cpp). If the driver was installed
 #    before Spanly (on its own), it is left as it is. Uninstalling removes only what this added.
 #
 # What it did goes to %windir%\Temp\spanly-driver.log.
@@ -114,7 +114,7 @@ function Install-Vdd {
   if (-not (Test-Path $inf)) { Write-Output 'Virtual Display Driver: not in this package.'; return }
   New-Item -Path $key -Force | Out-Null
 
-  # Its settings: Spanly (the user) adds the tablet's resolutions, the driver (Local Service)
+  # Its settings: Spanly (the user) adds the device's resolutions, the driver (Local Service)
   # rewrites the file when told to.
   New-Item -ItemType Directory -Force -Path $vddConfig | Out-Null
   $settings = Join-Path $vddConfig 'vdd_settings.xml'
@@ -210,7 +210,7 @@ try {
     }
   }
 
-  # Stages the package, and installs it on a tablet already plugged in in accessory mode.
+  # Stages the package, and installs it on a device already plugged in in accessory mode.
   & $pnputil /add-driver (Join-Path $package 'spanly-winusb.inf') /install
   # 259: staged, but no such device is plugged in right now; 3010: a restart finishes it.
   if ($LASTEXITCODE -notin 0, 259, 3010) { throw "pnputil failed ($LASTEXITCODE)" }

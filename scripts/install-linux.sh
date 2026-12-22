@@ -1,6 +1,6 @@
 #!/bin/bash
 # Install Spanly for this user: the program in ~/.local/bin, its menu entry and icon (which also
-# make spanly:// links open it), and the udev rule that lets it switch tablets into USB accessory
+# make spanly:// links open it), and the udev rule that lets it switch devices into USB accessory
 # mode (asks for your password once). Works from the release download or from a build.
 #
 # Usage: ./install-linux.sh [path/to/spanly]   install and start (default: the release's or build's spanly)

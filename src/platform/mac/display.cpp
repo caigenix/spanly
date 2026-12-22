@@ -1,7 +1,7 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Displays on macOS, and the virtual one sized to the tablet: the private
+// Displays on macOS, and the virtual one sized to the device: the private
 // CGVirtualDisplay API (macOS 11+, the same classes BetterDisplay and
 // Chromium's test harness use).
 #include <CoreGraphics/CoreGraphics.h>
@@ -72,7 +72,7 @@ std::optional<DisplayId> DisplayNamed(const std::string& fragment) {
 
 namespace {
 
-/// Below this many dots per inch (a computer's monitor, not a tablet's
+/// Below this many dots per inch (a computer's monitor, not a device's
 /// screen), the desktop is the screen's own size, one point per pixel.
 constexpr int kLowDpi = 150;
 
@@ -87,20 +87,20 @@ class MacVirtualDisplay : public VirtualDisplay {
         refresh_(refresh),
         scale_(scale) {}
 
-  /// Points per pixel of the tablet's screen, each way: 2 for a tablet (its
+  /// Points per pixel of the device's screen, each way: 2 for a device (its
   /// screen is dense), 1 for a monitor.
   static int ScaleFor(int dpi) { return dpi > 0 && dpi < kLowDpi ? 1 : 2; }
 
   DisplayId Id() const override {
     return Send<unsigned>(display_.get(), "displayID");
   }
-  int TabletW() const override { return w_; }
-  int TabletH() const override { return h_; }
+  int DeviceW() const override { return w_; }
+  int DeviceH() const override { return h_; }
   bool HiDpi() const override { return hi_dpi_; }
   int Refresh() const override { return refresh_; }
 
-  /// On a tablet the desktop "looks like" half its resolution either way; with
-  /// hiDPI macOS renders it at 2x (the tablet's full resolution), which is just
+  /// On a device the desktop "looks like" half its resolution either way; with
+  /// hiDPI macOS renders it at 2x (the device's full resolution), which is just
   /// sharper. On a monitor (`scale` 1) it is the monitor's own size.
   static bool Apply(Obj display, int w, int h, bool hi_dpi, int refresh,
                     int scale) {

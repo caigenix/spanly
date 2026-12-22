@@ -99,7 +99,7 @@ Bytes PairedDevices::Pair(const std::string& id, const std::string& name,
     changed = true;
   }
   Bytes secret = it->secret;
-  // A tablet says HELLO again each time it turns: save at most once a minute.
+  // A device says HELLO again each time it turns: save at most once a minute.
   int64_t now = Now();
   if (changed || now - it->last_used >= 60) {
     it->last_used = now;

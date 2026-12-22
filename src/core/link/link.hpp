@@ -3,7 +3,7 @@
 
 #ifndef CORE_LINK_LINK_HPP_
 #define CORE_LINK_LINK_HPP_
-// A connection to a tablet: raw USB accessory (UsbLink) or encrypted Wi-Fi
+// A connection to a device: raw USB accessory (UsbLink) or encrypted Wi-Fi
 // (TcpLink). All carry the same messages; received ones arrive
 // through the callbacks below, on the link's own thread.
 
@@ -36,9 +36,9 @@ class Link : public std::enable_shared_from_this<Link> {
 
   virtual ~Link() = default;
   virtual Kind kind() const { return Kind::kNone; }
-  /// The tablet's app has said HELLO on it and it is still open.
+  /// The device's app has said HELLO on it and it is still open.
   virtual bool Connected() const { return false; }
-  /// Queue a message for the tablet (dropped if the link isn't open). Its
+  /// Queue a message for the device (dropped if the link isn't open). Its
   /// payload is `head` followed by `body`, so a header can go in front of a
   /// frame without copying the frame.
   SendCost Send(Msg type, ByteView head = {}, ByteView body = {}) {
@@ -74,18 +74,18 @@ class Link : public std::enable_shared_from_this<Link> {
   std::function<void(const Bytes&)> on_share_audio;
   std::function<void(const Bytes&)> on_mic_audio;
   std::function<void()> on_keyframe_request;
-  /// The tablet chose extend (0) or mirror (1) for itself.
+  /// The device chose extend (0) or mirror (1) for itself.
   std::function<void(uint8_t mode)> on_set_mode;
-  /// The tablet chose its resolution (0 auto, 1 sharpest, 2 lightest), text
+  /// The device chose its resolution (0 auto, 1 sharpest, 2 lightest), text
   /// size (percent; 0 the system's choice) and frame rate (0 automatic).
   std::function<void(uint8_t resolution, int text_size, int fps)>
       on_set_display_options;
 
-  /// VIEWING that came before the tablet's HELLO, for its session once there
+  /// VIEWING that came before the device's HELLO, for its session once there
   /// is one. Main thread.
   std::optional<bool> viewing_before_hello;
 
-  /// The tablet this connection belongs to (known from its HELLO).
+  /// The device this connection belongs to (known from its HELLO).
   std::shared_ptr<DeviceSession> Session() const;
   void SetSession(const std::shared_ptr<DeviceSession>& s);
 

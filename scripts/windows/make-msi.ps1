@@ -5,7 +5,7 @@
 #
 # What the package installs, for all users (64-bit Windows 10 or 11): Program Files\Spanly\spanly.exe,
 # libusb-1.0.dll, README.md, LICENSE and a Start menu shortcut; and Program Files\Spanly\driver\:
-# the USB driver package (Microsoft's WinUSB for tablets in USB accessory mode) and, in vdd\, the
+# the USB driver package (Microsoft's WinUSB for devices in USB accessory mode) and, in vdd\, the
 # Virtual Display Driver for Extend mode. driver.ps1 adds both to Windows after the files are copied
 # (signing the USB one on the PC if the build isn't signed) and removes them before they go. A newer
 # version replaces an older one (same UpgradeCode); an older one doesn't install over a newer one.

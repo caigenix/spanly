@@ -51,8 +51,8 @@ void UdpEndpoint::Forget(const Bytes& token) {
   expected_.erase(*t);
 }
 
-/// Registrations: "SPU1" + token (+ 1: the tablet hears our pings), which
-/// tablets keep sending, as keepalives too. Anything else is a tablet's own
+/// Registrations: "SPU1" + token (+ 1: the device hears our pings), which
+/// devices keep sending, as keepalives too. Anything else is a device's own
 /// datagram (its input), known by where it comes from.
 void UdpEndpoint::ReceiveLoop() {
   constexpr int64_t kSize = 4 + static_cast<int64_t>(kUdpTokenSize);

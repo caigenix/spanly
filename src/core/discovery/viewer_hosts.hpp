@@ -5,7 +5,7 @@
 #define CORE_DISCOVERY_VIEWER_HOSTS_HPP_
 // The computers this one may show the screen of (PROTOCOL.md, "A computer as
 // the viewer"): each paired by code, with the secret it handed over, kept by
-// its ID as a tablet keeps its hosts. Separate from the devices this computer
+// its ID as a device keeps its hosts. Separate from the devices this computer
 // is the host for (PairedDevices): the two directions are paired on their
 // own. The 8 most recently used are kept. Thread-safe: a connection looks its
 // host's secret up from its own thread.

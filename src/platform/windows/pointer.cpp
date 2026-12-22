@@ -3,7 +3,7 @@
 
 // Input on Windows, positioned on the streamed monitor: touch gestures as
 // mouse input (SendInput), or every finger as a real touch (Touch Input:
-// Windows Touch); the pen as a real pen with pressure and tilt; the tablet's
+// Windows Touch); the pen as a real pen with pressure and tilt; the device's
 // own mouse and keyboard as a mouse and keyboard (input.cpp).
 #include <windows.h>
 
@@ -67,7 +67,7 @@ class WinPointer : public Pointer {
     touch_.Post(changed);
   }
 
-  /// The tablet's own mouse: the cursor stays where it is put.
+  /// The device's own mouse: the cursor stays where it is put.
   void Mouse(const MouseEvent& m) override {
     std::vector<INPUT> in{MoveTo(m.x, m.y)};
     if (m.action != MouseEvent::kMove) {
@@ -213,7 +213,7 @@ class WinPointer : public Pointer {
 
   bool down_ = false;
   DWORD pen_down_ = 0;    // the button-up flag a mouse-style pen must send
-  unsigned buttons_ = 0;  // the tablet mouse's buttons held, by MouseEvent
+  unsigned buttons_ = 0;  // its own mouse's buttons held, by MouseEvent
   float wheel_rest_x_ = 0, wheel_rest_y_ = 0;
   win::SyntheticPen pen_;
   win::SyntheticTouch touch_;

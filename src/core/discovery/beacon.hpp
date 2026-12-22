@@ -4,9 +4,9 @@
 #ifndef CORE_DISCOVERY_BEACON_HPP_
 #define CORE_DISCOVERY_BEACON_HPP_
 // Announces this computer with a small UDP message every second on each network
-// it is on, so a tablet finds it where Bonjour doesn't reach, notably when the
-// computer has joined the tablet's own hotspot. Two packets: "SPB1" + the name
-// the tablet knows from pairing (what older tablet apps look for), and "SPB2" +
+// it is on, so a device finds it where Bonjour doesn't reach, notably when the
+// computer has joined the device's own hotspot. Two packets: "SPB1" + the name
+// the device knows from pairing (what older device apps look for), and "SPB2" +
 // this computer's 16-byte ID + the name, which tells computers with the same
 // name apart. While the user has pairing open, also "SPB3" + ID + name: devices
 // nearby list this computer to pair with by code. Each goes as an IPv4

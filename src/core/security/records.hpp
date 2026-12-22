@@ -20,7 +20,7 @@ class RecordSealer {
   /// Each message in `messages` (back to back, as EncodeTo writes them) as a
   /// record of its own, appended to `out`.
   void SealMessages(Buffer& out, ByteView messages);
-  /// One record in new memory (the tests, playing the tablet).
+  /// One record in new memory (the tests, playing the device).
   Bytes Seal(ByteView plain);
 
  private:

@@ -1,7 +1,7 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Bytes from a tablet (USB, or decrypted Wi-Fi records) through the Reader
+// Bytes from a device (USB, or decrypted Wi-Fi records) through the Reader
 // and every message handler. The first byte picks how the rest is split into
 // pushes, as a network would split it.
 #include <algorithm>

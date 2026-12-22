@@ -3,7 +3,7 @@
 
 // H.264 and HEVC encoding on Linux with GStreamer, preferring hardware encoders
 // (VA-API, NVENC) and falling back to software for H.264 (x264, OpenH264). HEVC
-// is hardware only: it is what the tablet asks for when it can decode it, and
+// is hardware only: it is what the device asks for when it can decode it, and
 // the session falls back to H.264 when it isn't available here. Low latency: no
 // B-frames, constant bitrate, keyframes on request.
 #include <gst/app/gstappsink.h>
@@ -204,7 +204,7 @@ std::unique_ptr<Encoder> Build(GstCaps* frame_caps, int width, int height,
   // Frames in system memory arrive in the desktop's RGB: NVENC takes that as it
   // is (videoconvert passes it through) and encodes 4:2:0. Software encoders
   // need it converted, on every core, and to 4:2:0 explicitly: given RGB, x264
-  // would pick 4:4:4, which tablets' decoders can't play.
+  // would pick 4:4:4, which devices' decoders can't play.
   bool nvenc = std::string_view(choice.first).starts_with("nv");
   const char* convert =
       va      ? ""

@@ -1,10 +1,10 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// A window on Windows showing the tablet's own screen (the reverse direction):
-// H.264 from the tablet decoded by Media Foundation on a worker thread and
+// A window on Windows showing the device's own screen (the reverse direction):
+// H.264 from the device decoded by Media Foundation on a worker thread and
 // drawn letterboxed, and mouse and keyboard input there turned into taps,
-// swipes and typing on the tablet.
+// swipes and typing on the device.
 #include <mfapi.h>
 #include <windowsx.h>  // GET_X_LPARAM
 #include <wrl/client.h>
@@ -32,7 +32,7 @@ using Microsoft::WRL::ComPtr;
 
 namespace {
 
-constexpr const wchar_t* kClass = L"SpanlyTablet";
+constexpr const wchar_t* kClass = L"SpanlyDevice";
 // Menu commands = REMOTE_KEY global actions.
 constexpr UINT kBack = 1, kHome = 2, kRecents = 3;
 // Window pixels one mouse-wheel notch scrolls.
@@ -100,7 +100,7 @@ class WinVideoWindow : public VideoWindow {
     SetWindowTextW(hwnd_, t.c_str());
   }
 
-  /// New stream geometry: shape the window like the tablet's screen, and start
+  /// New stream geometry: shape the window like the device's screen, and start
   /// a new decoder.
   void SetVideoSize(int w, int h) override {
     if (w <= 0 || h <= 0) return;

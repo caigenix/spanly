@@ -1,10 +1,10 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Video and sound over UDP on a Wi-Fi link, with the test playing the tablet
-// over loopback: held at the start while the tablet registers, a ping for each
-// registration, UDP once the tablet hears them, TCP after UDP_LOST or when UDP
-// never gets through, and a keyframe after each switch. And the tablet's input
+// Video and sound over UDP on a Wi-Fi link, with the test playing the device
+// over loopback: held at the start while the device registers, a ping for each
+// registration, UDP once the device hears them, TCP after UDP_LOST or when UDP
+// never gets through, and a keyframe after each switch. And the device's input
 // over both paths: each delivered once, in order, whichever brings it first.
 #include <gtest/gtest.h>
 
@@ -33,20 +33,20 @@ Bytes Secret() {
   Bytes key(32, 7);  // not {32, 7}: that would be two bytes
   return key;
 }
-Bytes TabletId() {
+Bytes DeviceIdBytes() {
   Bytes id(16, 0x5A);
   return id;
 }
 
-/// The tablet the test plays: its TCP connection, keys and UDP socket.
-class Tablet {
+/// The device the test plays: its TCP connection, keys and UDP socket.
+class Device {
  public:
-  Tablet() {
+  Device() {
     net::Socket listener = net::ListenTcp(0, true);
     tcp_ = net::ConnectLoopback(net::LocalPort(listener));
     net::Socket host = net::Accept(listener, 2000);
     auto lookup = [](const std::string& id) -> std::optional<Bytes> {
-      if (id == ToHex(TabletId())) return Secret();
+      if (id == ToHex(DeviceIdBytes())) return Secret();
       return std::nullopt;
     };
     Bytes host_id(16, 0xC0);
@@ -59,18 +59,18 @@ class Tablet {
     link_->Start();
     net::SetReceiveTimeout(tcp_, 5000);
   }
-  ~Tablet() {
+  ~Device() {
     link_->Close("test over");
     tcp_.Close();
   }
-  Tablet(const Tablet&) = delete;
-  Tablet& operator=(const Tablet&) = delete;
+  Device(const Device&) = delete;
+  Device& operator=(const Device&) = delete;
 
   /// The handshake, then HELLO saying it takes video over UDP.
   bool Join() {
     Bytes nonce = crypto::Random(crypto::kNonceSize);
     Bytes first(crypto::kMagic.begin(), crypto::kMagic.end());
-    Bytes id = TabletId();
+    Bytes id = DeviceIdBytes();
     first.insert(first.end(), id.begin(), id.end());
     first.insert(first.end(), nonce.begin(), nonce.end());
     if (!net::SendAll(tcp_, first)) return false;
@@ -217,16 +217,16 @@ Bytes Touch(float x) {
 
 TEST(UdpLinkTest, StartsOnUdpAndFallsBackToTcpWhenItGoesQuiet) {
   if (!UdpEndpoint::Shared().Available()) GTEST_SKIP() << "UDP port taken";
-  Tablet t;
+  Device t;
   ASSERT_TRUE(t.Join());
   auto offer = t.Next(Msg::kUdpOffer);
   ASSERT_TRUE(offer.has_value());
   Bytes token(offer->payload.begin(), offer->payload.begin() + kUdpTokenSize);
 
-  // Held while the tablet registers: nothing goes out, and it waits for a key.
+  // Held while the device registers: nothing goes out, and it waits for a key.
   t.link().Send(Msg::kFrame, FrameHead(true, 1), Bytes(100, 1));
 
-  // A ping for each registration; UDP once the tablet says it hears them.
+  // A ping for each registration; UDP once the device says it hears them.
   t.Register(token, false);
   auto ping = t.NextDatagram();
   ASSERT_TRUE(ping.has_value());
@@ -245,7 +245,7 @@ TEST(UdpLinkTest, StartsOnUdpAndFallsBackToTcpWhenItGoesQuiet) {
   EXPECT_EQ(U32At(*shard, 1), 3U);  // the keyframe, not the frame before it
   EXPECT_EQ(t.keyframe_requests.load(), 2);  // asked again for frame 2
 
-  // UDP went quiet for the tablet: back to TCP, from a keyframe.
+  // UDP went quiet for the device: back to TCP, from a keyframe.
   ASSERT_TRUE(t.Send(Msg::kUdpLost));
   for (auto end = Clock::now() + 5s;
        t.keyframe_requests.load() < 3 && Clock::now() < end;) {
@@ -260,7 +260,7 @@ TEST(UdpLinkTest, StartsOnUdpAndFallsBackToTcpWhenItGoesQuiet) {
 
 TEST(UdpLinkTest, UsesTcpWhenUdpNeverGetsThrough) {
   if (!UdpEndpoint::Shared().Available()) GTEST_SKIP() << "UDP port taken";
-  Tablet t;
+  Device t;
   ASSERT_TRUE(t.Join());
   ASSERT_TRUE(t.Next(Msg::kUdpOffer).has_value());
   t.link().Send(Msg::kFrame, FrameHead(true, 1), Bytes(100, 1));  // held
@@ -276,7 +276,7 @@ TEST(UdpLinkTest, UsesTcpWhenUdpNeverGetsThrough) {
 
 TEST(UdpLinkTest, TakesEachInputOnceFromWhicheverPathBringsItFirst) {
   if (!UdpEndpoint::Shared().Available()) GTEST_SKIP() << "UDP port taken";
-  Tablet t;
+  Device t;
   ASSERT_TRUE(t.Join());
   auto offer = t.Next(Msg::kUdpOffer);
   ASSERT_TRUE(offer.has_value());

@@ -20,12 +20,12 @@ struct Options {
   bool stats = false;
   std::optional<std::string> position;
   double linger_seconds = 10;
-  std::optional<int> fps;  // instead of each tablet's frame rate
+  std::optional<int> fps;  // instead of each device's frame rate
   std::optional<double> bitrate_mbps;
   int max_width = 0;
   std::optional<bool> restore_cursor;
   bool usb = true;
-  bool udp = true;  // Wi-Fi video over UDP when the tablet can take it
+  bool udp = true;  // Wi-Fi video over UDP when the device can take it
   // A spanly:// link to open (handed to the running app, if any)
   std::optional<std::string> url;
 

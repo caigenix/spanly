@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Real-time I/O: a ring buffer that the output side (Spanly playing the
-// tablet's microphone) writes and the input side (apps recording) reads, on one
+// device's microphone) writes and the input side (apps recording) reads, on one
 // shared clock.
 #include <mach/mach_time.h>
 #include <string.h>

@@ -4,7 +4,7 @@
 #ifndef PLATFORM_PLATFORM_HPP_
 #define PLATFORM_PLATFORM_HPP_
 // What each operating system provides to the shared core: the main thread,
-// displays (and a virtual one sized to the tablet), screen capture, hardware
+// displays (and a virtual one sized to the device), screen capture, hardware
 // video encoding, input injection, settings storage and permissions.
 // src/platform/<os>/ implements it.
 
@@ -43,12 +43,12 @@ struct Rect {
 /// kPenPressure: pen pressure and tilt reach apps (not on Linux: the desktop
 /// portal has no pen).
 /// kHighFrameRate: virtual displays refresh faster than 60 Hz (the Mac).
-/// kExtend: a virtual display for each tablet (extend mode); without it every
-/// tablet mirrors the main screen (Linux on X11).
+/// kExtend: a virtual display for each device (extend mode); without it every
+/// device mirrors the main screen (Linux on X11).
 enum class Feature {
   kSound,
   kMicrophone,
-  kTabletWindow,
+  kDeviceWindow,
   kTray,
   kAppSound,
   kTextSize,
@@ -81,26 +81,26 @@ Rect DisplayBounds(DisplayId id);  // in points, global coordinates
 std::optional<DisplayId> DisplayNamed(const std::string& fragment);
 Point CursorLocation();
 
-/// A display that exists only while Spanly needs it, sized to the tablet. A
-/// fixed serial number per tablet lets the OS remember where it was arranged.
+/// A display that exists only while Spanly needs it, sized to the device. A
+/// fixed serial number per device lets the OS remember where it was arranged.
 class VirtualDisplay {
  public:
   /// `refresh`: in Hz, where Supports(Feature::kHighFrameRate) (else 60).
-  static std::unique_ptr<VirtualDisplay> Create(int tablet_w, int tablet_h,
+  static std::unique_ptr<VirtualDisplay> Create(int device_w, int device_h,
                                                 int dpi, bool hi_dpi,
                                                 uint32_t serial, int refresh);
   virtual ~VirtualDisplay() = default;
   virtual DisplayId Id() const = 0;
-  virtual int TabletW() const = 0;
-  virtual int TabletH() const = 0;
+  virtual int DeviceW() const = 0;
+  virtual int DeviceH() const = 0;
   virtual bool HiDpi() const = 0;
   virtual int Refresh() const { return 60; }
-  /// Reshape in place (the tablet turned), keeping its windows.
-  virtual bool Resize(int tablet_w, int tablet_h) = 0;
-  /// Pick the mode matching the tablet (the OS may choose another generated
+  /// Reshape in place (the device turned), keeping its windows.
+  virtual bool Resize(int device_w, int device_h) = 0;
+  /// Pick the mode matching the device (the OS may choose another generated
   /// one).
   virtual void SelectMode() = 0;
-  /// Move it next to the main display, beyond `others` (the other tablets'
+  /// Move it next to the main display, beyond `others` (the other devices'
   /// displays).
   virtual void Place(const std::string& position,
                      const std::vector<DisplayId>& others) = 0;
@@ -184,8 +184,8 @@ class Encoder {
 
 // MARK: Input
 
-/// Input from the tablet: touch gestures as mouse, scroll and keyboard events;
-/// a pen as the system's pen where it has one; and the tablet's own mouse and
+/// Input from the device: touch gestures as mouse, scroll and keyboard events;
+/// a pen as the system's pen where it has one; and the device's own mouse and
 /// keyboard as a mouse and keyboard.
 class Pointer {
  public:
@@ -216,20 +216,20 @@ class Pointer {
   /// Let go of every key, button and finger still held (the device left).
   virtual void ReleaseAll() = 0;
   /// A touch gesture is using the cursor (so the stream leaves it out of the
-  /// picture). A mouse on the tablet doesn't: the picture shows the cursor, as
-  /// on a monitor, and the tablet hides its own pointer.
+  /// picture). A mouse on the device doesn't: the picture shows the cursor, as
+  /// on a monitor, and the device hides its own pointer.
   virtual bool TouchActive() const = 0;
 };
 
 // MARK: Sound
 
-/// "Tablet Only" sound: mute the computer's own output (the captured sound
-/// still reaches the tablet), remembering that we did; restore undoes it (also
+/// "Device Only" sound: mute the computer's own output (the captured sound
+/// still reaches the device), remembering that we did; restore undoes it (also
 /// after a crash, on next launch).
 void MuteSpeakers();
 void RestoreSpeakers();
 
-/// Plays 48 kHz 16-bit PCM from the tablet (its own sound, or its microphone
+/// Plays 48 kHz 16-bit PCM from the device (its own sound, or its microphone
 /// into the virtual microphone device). Keeps at most ~150 ms queued so it
 /// never drifts behind.
 class PcmPlayer {
@@ -271,9 +271,9 @@ constexpr const char* kMicrophoneUid = "com.caigenix.spanly.microphone";
 bool MicrophoneInstalled();
 void InstallMicrophone();  // asks for the administrator password
 
-// MARK: The tablet's own screen
+// MARK: The device's own screen
 
-/// A window showing the tablet's screen (H.264 from the tablet), turning mouse
+/// A window showing the device's screen (H.264 from the device), turning mouse
 /// and keyboard input into taps, swipes and typing there. Main thread, except
 /// config/frame (any thread).
 class VideoWindow {
@@ -292,14 +292,14 @@ class VideoWindow {
   virtual void Show() = 0;
   virtual void Close() = 0;
   virtual void SetVideoSize(int width, int height) = 0;
-  /// Shown with the title while the tablet can't be controlled from here (its
+  /// Shown with the title while the device can't be controlled from here (its
   /// accessibility service is off); empty once it can.
   virtual void SetControlHint(const std::string& hint) = 0;
   virtual void Config(const Bytes& annex_b) = 0;     // SPS + PPS
   virtual void ShowFrame(const Bytes& annex_b) = 0;  // one access unit
 };
 
-/// spanly:// links (e.g. from Shortcuts, or `spanly spanly://show-tablet`):
+/// spanly:// links (e.g. from Shortcuts, or `spanly spanly://show-device`):
 /// called with the whole URL.
 void OnOpenUrl(std::function<void(const std::string&)> handler);
 /// When Spanly is already running for this user, hand it `url` (a spanly://

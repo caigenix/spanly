@@ -4,8 +4,8 @@
 // Displays on Windows. Windows can't create a monitor without a driver: extend
 // mode uses the Virtual Display Driver's monitor
 // (github.com/VirtualDrivers/Virtual-Display-Driver; the installer adds it,
-// packaging/windows/driver/driver.ps1), set to the tablet's resolution. The
-// monitor is on the desktop only while a tablet extends it: attached when the
+// packaging/windows/driver/driver.ps1), set to the device's resolution. The
+// monitor is on the desktop only while a device extends it: attached when the
 // session starts, detached when it ends (and at startup, if a run before
 // stopped without). Display ids are hashes of the monitor's device name
 // (\\.\DISPLAY2).
@@ -190,7 +190,7 @@ bool ReloadVdd() {
   return ok != 0;
 }
 
-/// Lists each size among the driver's resolutions (each tablet's own, as it
+/// Lists each size among the driver's resolutions (each device's own, as it
 /// first connects) and has it reload them. False if it can't.
 bool AddVddResolutions(const std::vector<std::pair<int, int>>& sizes) {
   std::wstring path = VddSettingsFile();
@@ -321,7 +321,7 @@ void SetScale(const std::wstring& device, int percent) {
   }
 }
 
-/// The monitor's pixels for a tablet: all of its own (hi_dpi, "Retina"), or
+/// The monitor's pixels for a device: all of its own (hi_dpi, "Retina"), or
 /// half each way ("Standard": larger things, fewer pixels to send).
 std::pair<int, int> PixelsFor(int w, int h, bool hi_dpi) {
   if (hi_dpi) return {w, h};
@@ -333,12 +333,12 @@ class WinVirtualDisplay : public VirtualDisplay {
   WinVirtualDisplay(Monitor m, int w, int h, bool hi_dpi)
       : m_(std::move(m)), w_(w), h_(h), hi_dpi_(hi_dpi) {}
   ~WinVirtualDisplay() override {
-    // Off the desktop until a tablet extends it again.
+    // Off the desktop until a device extends it again.
     if (SetAttached(m_.device, 0, 0)) Log("virtual monitor detached");
   }
   DisplayId Id() const override { return m_.id; }
-  int TabletW() const override { return w_; }
-  int TabletH() const override { return h_; }
+  int DeviceW() const override { return w_; }
+  int DeviceH() const override { return h_; }
   bool HiDpi() const override { return hi_dpi_; }
   bool Resize(int w, int h) override {
     auto [pw, ph] = PixelsFor(w, h, hi_dpi_);
@@ -382,15 +382,15 @@ class WinVirtualDisplay : public VirtualDisplay {
 
  private:
   Monitor m_;
-  int w_, h_;  // the tablet's
+  int w_, h_;  // the device's
   bool hi_dpi_;
   int text_size_ = 0;
 };
 
 }  // namespace
 
-std::unique_ptr<VirtualDisplay> VirtualDisplay::Create(int tablet_w,
-                                                       int tablet_h, int,
+std::unique_ptr<VirtualDisplay> VirtualDisplay::Create(int device_w,
+                                                       int device_h, int,
                                                        bool hi_dpi, uint32_t,
                                                        int) {
   auto adapter = VirtualAdapter();
@@ -403,8 +403,8 @@ std::unique_ptr<VirtualDisplay> VirtualDisplay::Create(int tablet_w,
     told = true;
     return nullptr;
   }
-  auto [w, h] = PixelsFor(tablet_w, tablet_h, hi_dpi);
-  // The tablet's resolution, both ways up (it may turn): listed for the driver
+  auto [w, h] = PixelsFor(device_w, device_h, hi_dpi);
+  // The device's resolution, both ways up (it may turn): listed for the driver
   // the first time, after which the driver restarts its monitor (its device
   // name can change).
   if ((!HasMode(adapter->device, w, h) || !HasMode(adapter->device, h, w)) &&
@@ -431,7 +431,7 @@ std::unique_ptr<VirtualDisplay> VirtualDisplay::Create(int tablet_w,
     return nullptr;
   }
   Log("using {} as the second screen ({}x{})", adapter->description, w, h);
-  return std::make_unique<WinVirtualDisplay>(*it, tablet_w, tablet_h, hi_dpi);
+  return std::make_unique<WinVirtualDisplay>(*it, device_w, device_h, hi_dpi);
 }
 
 namespace win {
@@ -439,7 +439,7 @@ namespace win {
 void DetachVirtualMonitor() {
   auto adapter = VirtualAdapter();
   if (adapter && adapter->attached && SetAttached(adapter->device, 0, 0))
-    Log("virtual monitor detached (no tablet is using it)");
+    Log("virtual monitor detached (no device is using it)");
 }
 
 }  // namespace win

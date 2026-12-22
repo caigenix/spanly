@@ -57,11 +57,11 @@ TEST(ProtocolTest, ResynchronisesPastGarbage) {
 TEST(ProtocolTest, RejectsImplausibleHeaders) {
   EXPECT_TRUE(Plausible(static_cast<uint8_t>(Msg::kAck), 4));
   EXPECT_FALSE(Plausible(static_cast<uint8_t>(Msg::kAck), 5));
-  // Host -> tablet only.
+  // Host -> device only.
   EXPECT_FALSE(Plausible(static_cast<uint8_t>(Msg::kFrame), 100));
   EXPECT_TRUE(Plausible(static_cast<uint8_t>(Msg::kStandby), 16));
   EXPECT_FALSE(Plausible(static_cast<uint8_t>(Msg::kMicAudio), 3));
-  // The tablet's choice of mode, and keys meant for touch-screen hosts.
+  // The device's choice of mode, and keys meant for touch-screen hosts.
   EXPECT_TRUE(Plausible(static_cast<uint8_t>(Msg::kSetMode), 1));
   EXPECT_FALSE(Plausible(static_cast<uint8_t>(Msg::kSetMode), 2));
   EXPECT_TRUE(Plausible(static_cast<uint8_t>(Msg::kKey), 2));
@@ -70,7 +70,7 @@ TEST(ProtocolTest, RejectsImplausibleHeaders) {
   EXPECT_FALSE(Plausible(static_cast<uint8_t>(Msg::kMode), 3));
 }
 
-TEST(ProtocolTest, ParsesHelloWithTabletIdAndName) {
+TEST(ProtocolTest, ParsesHelloWithDeviceIdAndName) {
   Bytes p;
   for (uint32_t v : {1600U, 2560U, 360U, 1U, 2304U, 1440U, 120U}) PutU32(p, v);
   for (uint8_t i = 0; i < 16; ++i) p.push_back(i);
@@ -157,7 +157,7 @@ TEST(BeaconTest, SaysNameAndId) {
   EXPECT_EQ(packets[1][3], '2');
   EXPECT_EQ(packets[1][4], 0xab);
   EXPECT_EQ(packets[1][20], 's');
-  // No ID: only what older tablets read.
+  // No ID: only what older devices read.
   EXPECT_EQ(Beacon::Packets("x", {}).size(), 1U);
   EXPECT_EQ(Beacon::Packets(std::string(300, 'n'), id)[0].size(), 4U + 200);
 }

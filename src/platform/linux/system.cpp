@@ -62,7 +62,7 @@ bool Supports(Feature f) {
     case Feature::kMicrophone:
       return desktop::HasElement("pulsesink") &&
              !desktop::FindProgram("pw-loopback").empty();
-    case Feature::kTabletWindow:
+    case Feature::kDeviceWindow:
       return desktop::GtkReady() && desktop::HasElement("gtksink");
     case Feature::kTray: {
       GDBusConnection* bus = desktop::SessionBus();
@@ -333,7 +333,7 @@ void SetLoginItem(bool enabled) {
     std::ofstream(ServiceFile())
         << "# Spanly, started at login by its autostart entry (Open at Login "
            "in its menu).\n"
-           "[Unit]\nDescription=Spanly (an Android tablet as a second "
+           "[Unit]\nDescription=Spanly (an Android device as a second "
            "screen)\nPartOf=graphical-session.target\n"
            "After=graphical-session.target\n\n"
            "[Service]\nExecStart=\""

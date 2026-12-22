@@ -32,8 +32,8 @@ class PortalDisplay : public VirtualDisplay {
   PortalDisplay(std::unique_ptr<PortalSession> s, int w, int h)
       : s_(std::move(s)), w_(w), h_(h) {}
   DisplayId Id() const override { return s_->Id(); }
-  int TabletW() const override { return w_; }
-  int TabletH() const override { return h_; }
+  int DeviceW() const override { return w_; }
+  int DeviceH() const override { return h_; }
   bool HiDpi() const override { return false; }
   /// The virtual monitor takes the size the capture asks for (see capture.cpp).
   bool Resize(int w, int h) override {
@@ -53,13 +53,13 @@ class PortalDisplay : public VirtualDisplay {
 }  // namespace
 
 /// Never asked on X11 (Supports(Feature::kExtend) is false there).
-std::unique_ptr<VirtualDisplay> VirtualDisplay::Create(int tablet_w,
-                                                       int tablet_h, int, bool,
+std::unique_ptr<VirtualDisplay> VirtualDisplay::Create(int device_w,
+                                                       int device_h, int, bool,
                                                        uint32_t, int) {
   if (screen::OnX11()) return nullptr;
   auto s = PortalSession::Open(true);
   if (!s) return nullptr;
-  return std::make_unique<PortalDisplay>(std::move(s), tablet_w, tablet_h);
+  return std::make_unique<PortalDisplay>(std::move(s), device_w, device_h);
 }
 
 /// Each capture starts here, so on X11 it follows the main monitor's changes.

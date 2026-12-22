@@ -26,7 +26,7 @@ namespace {
 
 constexpr uint16_t kGoogle = 0x18D1;
 constexpr uint16_t kApple = 0x05AC;
-// Vendors that make Android phones/tablets (used together with interface
+// Vendors that make Android phones/devices (used together with interface
 // sniffing).
 constexpr std::array<uint16_t, 22> kAndroidVendors = {
     0x18D1, 0x2717, 0x04E8, 0x22B8, 0x2A70, 0x12D1, 0x0BB4, 0x1004,
@@ -87,7 +87,7 @@ bool LooksLikeAndroid(libusb_device* dev, const libusb_device_descriptor& d) {
 
 /// Why an Android device can't be opened, said once per kind of device. On
 /// Windows the cause is known: libusb only reaches devices through a
-/// WinUSB-style driver, and a tablet in its normal mode has one only for its
+/// WinUSB-style driver, and a device in its normal mode has one only for its
 /// USB debugging (adb) interface.
 void ExplainUnreachable(const libusb_device_descriptor& d) {
 #ifdef _WIN32
@@ -149,7 +149,7 @@ bool UsbLink::Connected() const {
   return handle_ && hello_seen_;
 }
 
-std::optional<UsbTablet> UsbLink::Tablet() const {
+std::optional<UsbDevice> UsbLink::Device() const {
   std::scoped_lock l(m_);
   return hello_seen_ ? open_ : std::nullopt;
 }
@@ -197,7 +197,7 @@ void UsbLink::Scan() {
     }
     if (redo) {
       // Android keeps the accessory it has until it sees a disconnect: reset
-      // the port, and set accessory mode up again once the tablet is back in
+      // the port, and set accessory mode up again once the device is back in
       // its normal mode.
       Log("the device doesn't answer on its accessory link; resetting it");
       libusb_device_handle* r = nullptr;
@@ -215,8 +215,8 @@ void UsbLink::Scan() {
   if (list) libusb_free_device_list(list, 1);
 }
 
-std::vector<UsbTablet> UsbLink::Tablets() {
-  std::vector<UsbTablet> found;
+std::vector<UsbDevice> UsbLink::Devices() {
+  std::vector<UsbDevice> found;
   std::set<std::string> seen;
   libusb_device** list = nullptr;
   ssize_t n = libusb_get_device_list(ctx_, &list);
@@ -234,7 +234,7 @@ std::vector<UsbTablet> UsbLink::Tablets() {
       if (!open_) ExplainUnreachable(d);
       continue;
     }
-    UsbTablet t{Text(h, d.iSerialNumber), DisplayName(h, d), IsAccessory(d)};
+    UsbDevice t{Text(h, d.iSerialNumber), DisplayName(h, d), IsAccessory(d)};
     libusb_close(h);
     if (!t.serial.empty() && seen.insert(t.serial).second) found.push_back(t);
   }
@@ -285,7 +285,7 @@ void UsbLink::Open(libusb_device* dev) {
   if (libusb_open(dev, &h) != 0) return;
   libusb_device_descriptor d{};
   libusb_get_device_descriptor(dev, &d);
-  UsbTablet info{Text(h, d.iSerialNumber), DisplayName(h, d), true};
+  UsbDevice info{Text(h, d.iSerialNumber), DisplayName(h, d), true};
 
   // Interface 0 is the accessory interface (interface 1, if present, is adb).
   libusb_config_descriptor* cfg = nullptr;
@@ -329,7 +329,7 @@ void UsbLink::Open(libusb_device* dev) {
   queue_.Reopen();
   // The reader owns the handle: it starts the writer and heartbeat, and cleans
   // up after both. (The previous session has ended: open() runs only once it
-  // has let go of the tablet.)
+  // has let go of the device.)
   if (session_.joinable()) session_.join();
   session_ = std::thread([this, h, in, out, packet] {
     std::thread writer([this, h, out, packet] { WriteLoop(h, out, packet); });
@@ -340,7 +340,7 @@ void UsbLink::Open(libusb_device* dev) {
     libusb_release_interface(h, 0);
     libusb_close(h);
     std::scoped_lock l(m_);
-    open_.reset();  // the scanner may open the tablet again
+    open_.reset();  // the scanner may open the device again
   });
 }
 

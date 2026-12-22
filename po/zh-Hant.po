@@ -38,11 +38,11 @@ msgstr "透過 Wi-Fi 配對裝置"
 #: src/app/host/controller_pairing.cpp
 #, python-brace-format
 msgid ""
-"On the tablet or phone, open Spanly and tap “{0}” under “Pair with a device nearby”. On another computer, choose Show Another Computer’s Screen › Pair with {0}… in its Spanly menu. Both screens then show a code to compare.\n"
+"On the device, open Spanly and tap “{0}” under “Pair with a device nearby”. On another computer, choose Show Another Computer’s Screen › Pair with {0}… in its Spanly menu. Both screens then show a code to compare.\n"
 "\n"
 "Devices nearby can find this computer while this message is open."
 msgstr ""
-"在平板電腦或手機上開啟 Spanly，然後輕觸「與附近的裝置配對」下方的「{0}」。在另一台電腦上，從其 Spanly 選單中選擇「顯示另一台電腦的螢幕 › 與 {0} 配對…」。接著兩邊的螢幕都會顯示配對碼，供你核對。\n"
+"在裝置上開啟 Spanly，然後輕觸「與附近的裝置配對」下方的「{0}」。在另一台電腦上，從其 Spanly 選單中選擇「顯示另一台電腦的螢幕 › 與 {0} 配對…」。接著兩邊的螢幕都會顯示配對碼，供你核對。\n"
 "\n"
 "此對話框開啟期間，附近的裝置可以找到這台電腦。"
 
@@ -156,8 +156,8 @@ msgid "No device chosen"
 msgstr "未選擇裝置"
 
 #: src/app/menu.cpp
-msgid "Connect a tablet or phone with USB, or pair one over Wi-Fi"
-msgstr "以 USB 連接平板電腦或手機，或透過 Wi-Fi 配對"
+msgid "Connect a device with USB, or pair one over Wi-Fi"
+msgstr "以 USB 連接裝置，或透過 Wi-Fi 配對"
 
 #: src/app/menu.cpp
 msgid "⚠︎ Allow Screen Recording…"

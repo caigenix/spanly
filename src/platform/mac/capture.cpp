@@ -3,7 +3,7 @@
 
 // Screen and sound capture on macOS: ScreenCaptureKit, driven through the
 // Objective-C runtime. Frames arrive as CVPixelBuffers (NV12, GPU memory) on a
-// serial queue; audio as float PCM, converted to the 16-bit stereo the tablet
+// serial queue; audio as float PCM, converted to the 16-bit stereo the device
 // plays.
 #include <CoreMedia/CoreMedia.h>
 #include <CoreVideo/CoreVideo.h>

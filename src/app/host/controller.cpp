@@ -49,7 +49,7 @@ void Controller::Start() {
       opts_.restore_cursor.value_or(settings_.restore_cursor());
   if (usb_) {
     Wire(usb_);
-    // Only now: a tablet that is already waiting answers at once.
+    // Only now: a device that is already waiting answers at once.
     usb_->Start();
   }
   if (opts_.usb) StartMux();
@@ -110,7 +110,7 @@ void Controller::Every(double seconds, std::function<void()> fn) {
 }
 
 std::string Controller::PairingName() {
-  // SPANLY_COMPUTER_NAME pretends to be another computer, e.g. to try a tablet
+  // SPANLY_COMPUTER_NAME pretends to be another computer, e.g. to try a device
   // paired with two.
   return Env("SPANLY_COMPUTER_NAME")
       .value_or(platform::ComputerName())
@@ -121,8 +121,8 @@ std::string Controller::ChosenSerial() const {
   return settings_.device_serial().value_or("");
 }
 
-std::vector<UsbTablet> Controller::Tablets() const {
-  return usb_ ? usb_->Tablets() : std::vector<UsbTablet>{};
+std::vector<UsbDevice> Controller::UsbDevices() const {
+  return usb_ ? usb_->Devices() : std::vector<UsbDevice>{};
 }
 
 std::vector<std::pair<std::string, std::string>> Controller::StreamStatus()
@@ -207,14 +207,14 @@ void Controller::CheckPower() {
   }
 }
 
-void Controller::ChooseTablet(const UsbTablet& t) {
+void Controller::ChooseDevice(const UsbDevice& t) {
   settings_.SetDevice(t.serial, t.name);
   Log("using {} ({}) as the second screen", t.name, t.serial);
 }
 
 // MARK: Links
 
-/// Route a connection's messages to the tablet it belongs to. Callbacks arrive
+/// Route a connection's messages to the device it belongs to. Callbacks arrive
 /// on the link's thread.
 void Controller::Wire(const std::shared_ptr<Link>& l) {
   std::weak_ptr<Link> weak = l;
@@ -236,7 +236,7 @@ void Controller::Wire(const std::shared_ptr<Link>& l) {
     auto l = weak.lock();
     if (auto s = l ? l->Session() : nullptr) s->Acked(frame_id);
   };
-  // Input goes to the display of the tablet it came from.
+  // Input goes to the display of the device it came from.
   auto input = [this, weak](std::function<void(platform::Pointer&)> event) {
     auto l = weak.lock();
     auto s = l ? l->Session() : nullptr;
@@ -306,7 +306,7 @@ void Controller::Wire(const std::shared_ptr<Link>& l) {
       Quality q = resolution == 1   ? Quality::kRetina
                   : resolution == 2 ? Quality::kStandard
                                     : Quality::kAuto;
-      settings_.set_quality(q);  // and for the next new tablet
+      settings_.set_quality(q);  // and for the next new device
       SetDisplayOptions(s, q, offered(kTextSizes, text),
                         offered(kFrameRates, fps));
     });
@@ -324,38 +324,38 @@ void Controller::Wire(const std::shared_ptr<Link>& l) {
 }
 
 void Controller::OnHello(const Hello& h, const std::shared_ptr<Link>& l) {
-  // Over Wi-Fi the tablet proved who it is: that is its ID, whatever its HELLO
+  // Over Wi-Fi the device proved who it is: that is its ID, whatever its HELLO
   // says.
   // An iPad or iPhone on the cable streams once trusted (asked the first time).
   if (auto cable = std::dynamic_pointer_cast<PlainLink>(l);
       cable && !TrustCable(h, cable)) {
     return;
   }
-  std::string tablet_id = l->DeviceId();
-  if (tablet_id.empty()) tablet_id = h.id;
-  if (tablet_id.empty()) tablet_id = kAnonymousTablet;
-  if (l->kind() == Link::Kind::kWifi) paired_.Used(tablet_id, h.name);
+  std::string device_id = l->DeviceId();
+  if (device_id.empty()) device_id = h.id;
+  if (device_id.empty()) device_id = kAnonymousDevice;
+  if (l->kind() == Link::Kind::kWifi) paired_.Used(device_id, h.name);
   auto it = std::ranges::find_if(sessions_,
-                                 [&](auto& s) { return s->Id() == tablet_id; });
+                                 [&](auto& s) { return s->Id() == device_id; });
   std::shared_ptr<DeviceSession> s;
   if (it != sessions_.end()) {
     s = *it;
   } else {
-    s = std::make_shared<DeviceSession>(tablet_id, *this);
+    s = std::make_shared<DeviceSession>(device_id, *this);
     sessions_.push_back(s);
   }
   l->SetSession(s);
   s->Activate(l);
   if (auto v = std::exchange(l->viewing_before_hello, std::nullopt))
     s->SetViewing(*v);
-  // Who this computer is, for tablets that tell computers apart by ID (before
+  // Who this computer is, for devices that tell computers apart by ID (before
   // PAIR, which it names).
   if ((h.caps & 4U) != 0) {
     Bytes identity = computer_id_;
     identity.insert(identity.end(), name_.begin(), name_.end());
     l->Send(Msg::kIdentity, identity);
   }
-  if (l == usb_) RememberTablet(h);
+  if (l == usb_) RememberDevice(h);
   s->OnHello(h);
   s->SendMode();
   s->SendDisplayOptions();
@@ -373,7 +373,7 @@ void Controller::Closed(const std::shared_ptr<Link>& l) {
     std::unique_lock lock(share_lock_);
     bool shown = s == share_session_.lock();
     lock.unlock();
-    if (shown) HideTabletScreen();
+    if (shown) HideDeviceScreen();
   }
   UpdateSpeakers();
   UpdateMicrophone();
@@ -382,7 +382,7 @@ void Controller::Closed(const std::shared_ptr<Link>& l) {
 
 void Controller::Remove(const std::shared_ptr<DeviceSession>& s) {
   std::erase(sessions_, s);
-  // The next tablet now plays the sound.
+  // The next device now plays the sound.
   if (settings_.sound() != Sound::kMac) {
     if (auto p = Primary()) p->RestartCapture();
   }
@@ -405,12 +405,12 @@ std::vector<platform::DisplayId> Controller::VirtualDisplays() const {
   return ids;
 }
 
-/// The tablet on the cable is the one the user chose ("Use … as a second
-/// screen?" or the Device menu; Spanly touches no other), and the tablet asked
+/// The device on the cable is the one the user chose ("Use … as a second
+/// screen?" or the Device menu; Spanly touches no other), and the device asked
 /// its own user before saying HELLO: that pairs it. It gets its own Wi-Fi
 /// secret, so it can connect wirelessly later, and neither side asks again.
-void Controller::RememberTablet(const Hello& h) {
-  auto t = usb_ ? usb_->Tablet() : std::nullopt;
+void Controller::RememberDevice(const Hello& h) {
+  auto t = usb_ ? usb_->Device() : std::nullopt;
   if (!t || t->serial.empty() || t->serial != ChosenSerial()) return;
   if (h.id.empty()) {
     Log("{} didn't say its ID: update Spanly on it to pair it", t->name);
@@ -430,7 +430,7 @@ void Controller::SetWifi(bool enabled) {
   settings_.set_wifi(enabled);
   wifi_->SetEnabled(enabled);
   if (enabled) {
-    // For tablets Bonjour doesn't reach (e.g. on the tablet's hotspot)
+    // For devices Bonjour doesn't reach (e.g. on the device's hotspot)
     beacon_->Start();
     Log("accepting paired devices over Wi-Fi on port {}",
         TcpListener::kWifiPort);
@@ -447,11 +447,11 @@ void Controller::SetDisplayAwake(bool on) {
   for (auto& s : sessions_) s->SetDisplayAwake(on);
 }
 
-/// "Tablet Only" sound mutes the computer while it streams to a tablet.
+/// "Device Only" sound mutes the computer while it streams to a device.
 void Controller::UpdateSpeakers() {
   bool streaming =
       std::ranges::any_of(sessions_, [](auto& s) { return s->Streaming(); });
-  if (settings_.sound() == Sound::kTablet && streaming) {
+  if (settings_.sound() == Sound::kDevice && streaming) {
     platform::MuteSpeakers();
   } else {
     platform::RestoreSpeakers();
@@ -471,11 +471,11 @@ void Controller::RouteAppSound() {
   }
 }
 
-/// The first tablet's microphone as "Spanly Microphone", to match the setting
+/// The first device's microphone as "Spanly Microphone", to match the setting
 /// and the connections.
 void Controller::UpdateMicrophone() {
   std::shared_ptr<DeviceSession> target;
-  if (settings_.tablet_microphone() && platform::MicrophoneInstalled()) {
+  if (settings_.device_microphone() && platform::MicrophoneInstalled()) {
     auto p = Primary();
     if (p && p->link()->Connected()) target = p;
   }

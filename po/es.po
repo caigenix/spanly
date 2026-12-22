@@ -38,11 +38,11 @@ msgstr "Vincular un dispositivo por Wi-Fi"
 #: src/app/host/controller_pairing.cpp
 #, python-brace-format
 msgid ""
-"On the tablet or phone, open Spanly and tap “{0}” under “Pair with a device nearby”. On another computer, choose Show Another Computer’s Screen › Pair with {0}… in its Spanly menu. Both screens then show a code to compare.\n"
+"On the device, open Spanly and tap “{0}” under “Pair with a device nearby”. On another computer, choose Show Another Computer’s Screen › Pair with {0}… in its Spanly menu. Both screens then show a code to compare.\n"
 "\n"
 "Devices nearby can find this computer while this message is open."
 msgstr ""
-"En la tablet o el teléfono, abre Spanly y toca “{0}” en “Vincular con un dispositivo cercano”. En otra computadora, elige Mostrar la pantalla de otra computadora › Vincular con {0}… en su menú de Spanly. Luego ambas pantallas mostrarán un código para comparar.\n"
+"En el dispositivo, abre Spanly y toca “{0}” en “Vincular con un dispositivo cercano”. En otra computadora, elige Mostrar la pantalla de otra computadora › Vincular con {0}… en su menú de Spanly. Luego ambas pantallas mostrarán un código para comparar.\n"
 "\n"
 "Los dispositivos cercanos pueden encontrar esta computadora mientras este mensaje esté abierto."
 
@@ -156,8 +156,8 @@ msgid "No device chosen"
 msgstr "Ningún dispositivo elegido"
 
 #: src/app/menu.cpp
-msgid "Connect a tablet or phone with USB, or pair one over Wi-Fi"
-msgstr "Conecta una tablet o un teléfono por USB, o vincula uno por Wi-Fi"
+msgid "Connect a device with USB, or pair one over Wi-Fi"
+msgstr "Conecta un dispositivo por USB, o vincula uno por Wi-Fi"
 
 #: src/app/menu.cpp
 msgid "⚠︎ Allow Screen Recording…"

@@ -1,7 +1,7 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Input from the tablet (PROTOCOL.md, "Input"): the byte layouts both apps
+// Input from the device (PROTOCOL.md, "Input"): the byte layouts both apps
 // write, the key table, and the menu's translations.
 #include <gtest/gtest.h>
 

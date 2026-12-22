@@ -12,7 +12,7 @@ endif()
 set(CPACK_PACKAGE_NAME spanly)
 set(CPACK_PACKAGE_VENDOR caigenix)
 set(CPACK_PACKAGE_VERSION ${SPANLY_VERSION})
-set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Use an Android tablet as a second screen")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Use an Android device as a second screen")
 set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/caigenix/spanly")
 set(CPACK_STRIP_FILES ${UNIX})
 
@@ -79,8 +79,8 @@ string(REGEX REPLACE "^([0-9]+\\.[0-9]+\\.[0-9]+)-([0-9]+)-g" "\\1+\\2.g" packag
 string(REPLACE "-" "~" package_version "${package_version}")
 set(description
     "Spanly streams a screen of this computer to the Spanly app on an
-Android tablet, over USB or Wi-Fi, and turns touches and pen strokes on
-the tablet into mouse and keyboard input here.")
+Android device, over USB or Wi-Fi, and turns touches and pen strokes on
+the device into mouse and keyboard input here.")
 
 # The .deb, for Ubuntu and Debian: apt installs what it needs with it, and the udev rule comes with
 # it (packaging/linux/deb).
@@ -91,7 +91,7 @@ set(CPACK_DEBIAN_PACKAGE_SECTION utils)
 set(CPACK_DEBIAN_PACKAGE_DESCRIPTION "${description}")
 # The libraries it links come from dpkg-shlibdeps; these it loads by name at run time: the
 # GStreamer elements for capture (PipeWire; on X11 ximagesrc, in plugins-good), encoding, sound and
-# the tablet's own screen, the desktop portals, and PipeWire's tools for the speakers and the
+# the device's own screen, the desktop portals, and PipeWire's tools for the speakers and the
 # microphone. (The PulseAudio elements moved into plugins-good in GStreamer 1.28; Ubuntu 24.04 has
 # them separately.)
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
@@ -106,7 +106,7 @@ set(CPACK_DEBIAN_PACKAGE_CONTROL_STRICT_PERMISSION ON)
 # The .rpm, for Fedora: dnf installs what it needs with it, and the udev rule comes with it
 # (packaging/linux/rpm). rpmbuild finds the libraries it links; the rest are the .deb's, by Fedora's
 # names. Fedora's FFmpeg has no H.264, so there OpenH264 (from Cisco's repository, which Fedora
-# turns on) is the software encoder, and the decoder for the tablet's screen; x264 is only in RPM
+# turns on) is the software encoder, and the decoder for the device's screen; x264 is only in RPM
 # Fusion. The older VA-API plugin is left out: plugins-bad-free's va plugin does its work, and on
 # Fedora 45 (GStreamer 1.28) it no longer installs.
 set(CPACK_RPM_PACKAGE_VERSION "${package_version}")

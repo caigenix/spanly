@@ -389,7 +389,7 @@ class GtkViewerWindow : public ViewerWindow {
 
 std::unique_ptr<ViewerWindow> ViewerWindow::Create(const std::string& title,
                                                    Input input) {
-  if (!Supports(Feature::kTabletWindow)) return nullptr;
+  if (!Supports(Feature::kDeviceWindow)) return nullptr;
   return GtkViewerWindow::Make(title, std::move(input));
 }
 

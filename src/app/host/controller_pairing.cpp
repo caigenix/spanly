@@ -66,7 +66,7 @@ void Controller::OpenPairing() {
   close_open_message_ = close;
   platform::Confirm(
       Tr("Pair a Device over Wi-Fi"),
-      Trf("On the tablet or phone, open Spanly and tap “{0}” under “Pair "
+      Trf("On the device, open Spanly and tap “{0}” under “Pair "
           "with a device nearby”. On another computer, choose Show Another "
           "Computer’s Screen › Pair with {0}… in its Spanly menu. Both "
           "screens then show a code to compare.\n\nDevices nearby can find "
