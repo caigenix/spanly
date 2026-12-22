@@ -49,7 +49,7 @@ class FakeCapture : public platform::Capture {
   void ResendLast() override { ++resends; }
 
   /// The screen changed.
-  void Capture() const {
+  void ScreenChanged() const {
     on_frame(platform::Frame{.image = nullptr,
                              .width = width_,
                              .height = height_,
@@ -220,7 +220,7 @@ TEST_F(StreamTest, DevicesShowingTheSameAlikeShareOneCaptureAndEncoder) {
   EXPECT_EQ(a_->started, std::vector<std::string>{""});
   EXPECT_EQ(b_->started, std::vector<std::string>{""});
 
-  Capture().Capture();
+  Capture().ScreenChanged();
   EXPECT_EQ(Encoder().encoded, 1);  // once, for both
   EXPECT_EQ(a_->pictures, 1);
   EXPECT_EQ(b_->pictures, 1);
@@ -248,7 +248,7 @@ TEST_F(StreamTest, TheSlowestDeviceSetsThePaceForAll) {
   Join(a_);
   Join(b_);
   b_->behind = true;
-  Capture().Capture();
+  Capture().ScreenChanged();
   EXPECT_EQ(Encoder().encoded, 0);  // skipped before the encoder, for both
   EXPECT_EQ(a_->asked, 1);
   EXPECT_EQ(b_->asked, 1);
@@ -257,7 +257,7 @@ TEST_F(StreamTest, TheSlowestDeviceSetsThePaceForAll) {
   EXPECT_EQ(a_->pictures, 0);
 
   b_->behind = false;
-  Capture().Capture();
+  Capture().ScreenChanged();
   EXPECT_EQ(Encoder().encoded, 1);
   EXPECT_EQ(a_->pictures, 1);
   EXPECT_EQ(b_->pictures, 1);
@@ -268,13 +268,13 @@ TEST_F(StreamTest, ADeviceNotWatchingHoldsNoOneBack) {
   Join(b_);
   b_->watching = false;
   b_->behind = true;
-  Capture().Capture();
+  Capture().ScreenChanged();
   EXPECT_EQ(Encoder().encoded, 1);
   EXPECT_EQ(b_->asked, 0);
   EXPECT_EQ(b_->skipped, 0);
 
   a_->watching = false;
-  Capture().Capture();
+  Capture().ScreenChanged();
   EXPECT_EQ(Encoder().encoded, 1);  // nobody watching: nothing to encode
 }
 
@@ -294,11 +294,11 @@ TEST_F(StreamTest, TheEncoderRunsAtTheLowestBitrateAskedFor) {
 TEST_F(StreamTest, AKeyframeOneAsksForGoesToAll) {
   auto stream = Join(a_);
   Join(b_);
-  Capture().Capture();  // the first picture is a keyframe
-  Capture().Capture();
+  Capture().ScreenChanged();  // the first picture is a keyframe
+  Capture().ScreenChanged();
   EXPECT_EQ(a_->keyframes, 1);
   stream->RequestKeyframe();
-  Capture().Capture();
+  Capture().ScreenChanged();
   EXPECT_EQ(Encoder().keyframes, 1);
   EXPECT_EQ(a_->keyframes, 2);
   EXPECT_EQ(b_->keyframes, 2);
@@ -369,7 +369,7 @@ TEST_F(StreamTest, OneLeavingLeavesTheOthersStreaming) {
   stream->Leave(a_.get(), [&done] { done = true; });
   EXPECT_TRUE(done);
   EXPECT_EQ(Capture().stops, 0);
-  Capture().Capture();
+  Capture().ScreenChanged();
   EXPECT_EQ(a_->pictures, 0);
   EXPECT_EQ(b_->pictures, 1);
 }
@@ -380,7 +380,7 @@ TEST_F(StreamTest, TheLastToLeaveStopsTheCaptureForTheNextStream) {
   stream->Leave(a_.get(), [&done] { done = true; });
   EXPECT_TRUE(done);
   EXPECT_EQ(Capture().stops, 1);
-  Capture().Capture();  // a picture on its way out reaches no one
+  Capture().ScreenChanged();  // a picture on its way out reaches no one
   EXPECT_EQ(Encoder().encoded, 0);
 
   auto next = Join(b_, Mirror(1280, 720));
@@ -388,7 +388,7 @@ TEST_F(StreamTest, TheLastToLeaveStopsTheCaptureForTheNextStream) {
   EXPECT_NE(next, stream);
   EXPECT_EQ(system_.captures.size(), 1U);  // the same capture, again
   EXPECT_EQ(Capture().starts, 2);
-  Capture().Capture();
+  Capture().ScreenChanged();
   EXPECT_EQ(b_->pictures, 1);
   EXPECT_EQ(Encoder(1).encoded, 1);
 }
@@ -403,7 +403,7 @@ TEST_F(StreamTest, ADeviceAloneChangesSizeInPlace) {
   EXPECT_EQ(Encoder(1).width, 1280);
   EXPECT_EQ(Encoder(1).height, 720);
   EXPECT_EQ(Encoder(1).bitrate, kUsb);
-  Capture().Capture();
+  Capture().ScreenChanged();
   EXPECT_EQ(Encoder(1).encoded, 1);
 }
 

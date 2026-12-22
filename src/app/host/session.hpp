@@ -112,15 +112,15 @@ class DeviceSession : public std::enable_shared_from_this<DeviceSession>,
   void Picture(ByteView au, bool key, const std::optional<Bytes>& config,
                Clock::time_point captured, uint8_t part, bool last) override;
   void Sound(const Bytes& pcm) override { SendAudio(pcm); }
-  void Started(const std::shared_ptr<Stream>& stream,
+  void Started(const std::shared_ptr<Stream>& from,
                const std::string& error) override;
-  void Stopped(const std::shared_ptr<Stream>& stream, bool by_user) override;
-  void EncoderFailed(const std::shared_ptr<Stream>& stream) override;
+  void Stopped(const std::shared_ptr<Stream>& from, bool by_user) override;
+  void EncoderFailed(const std::shared_ptr<Stream>& from) override;
 
  private:
   void StartPipeline();
   /// Main thread: the stream it joined runs.
-  void OnStreamStarted(const std::shared_ptr<Stream>& stream,
+  void OnStreamStarted(const std::shared_ptr<Stream>& from,
                        const std::string& error);
   /// Start the pipeline again after `delay`. `fresh`: in a capture started
   /// since (the reason may be the capture itself); otherwise any stream with

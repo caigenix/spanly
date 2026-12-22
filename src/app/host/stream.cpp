@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <functional>
+#include <iterator>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -209,7 +210,8 @@ Streams::TakeCapture() {
 
 // MARK: Stream
 
-Stream::Stream(std::shared_ptr<StreamShared> shared, StreamSettings settings)
+Stream::Stream(std::shared_ptr<StreamShared> shared,
+               const StreamSettings& settings)
     : shared_(std::move(shared)), settings_(settings) {}
 
 /// Its last device leaving gave its capture back (Release). What is left goes
@@ -236,9 +238,8 @@ void Stream::Leave(const StreamMember* member, std::function<void()> done) {
   {
     std::scoped_lock lock(m_);
     auto rest = std::make_shared<Entries>();
-    for (const auto& e : *entries_) {
-      if (e.id != member) rest->push_back(e);
-    }
+    std::ranges::copy_if(*entries_, std::back_inserter(*rest),
+                         [member](const Entry& e) { return e.id != member; });
     bool found = rest->size() != entries_->size();
     entries_ = std::move(rest);
     last = found && entries_->empty();

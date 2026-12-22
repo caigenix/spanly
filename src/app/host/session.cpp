@@ -208,11 +208,10 @@ void DeviceSession::Reschedule(double delay, bool fresh) {
 }
 
 void DeviceSession::LeaveStream(std::function<void()> done) {
-  std::shared_ptr<Stream> s;
-  {
-    std::scoped_lock lock(m_);
-    s = std::exchange(stream_, nullptr);
-  }
+  std::unique_lock lock(m_);
+  std::shared_ptr<Stream> s = std::move(stream_);
+  stream_ = nullptr;
+  lock.unlock();
   if (s) {
     s->Leave(this, std::move(done));
   } else if (done) {

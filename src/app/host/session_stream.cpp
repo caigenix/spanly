@@ -18,9 +18,9 @@ namespace spanly {
 
 using platform::Codec;
 
-void DeviceSession::OnStreamStarted(const std::shared_ptr<Stream>& s,
+void DeviceSession::OnStreamStarted(const std::shared_ptr<Stream>& from,
                                     const std::string& error) {
-  if (s != stream()) return;  // it has left that one since
+  if (from != stream()) return;  // it has left that one since
   if (!error.empty()) {
     Log("capture failed: {}{}", error,
         platform::ScreenRecordingAllowed()
@@ -29,8 +29,8 @@ void DeviceSession::OnStreamStarted(const std::shared_ptr<Stream>& s,
     ScheduleRestart(3);
     return;
   }
-  const StreamSettings& set = s->settings();
-  size_t members = s->Members();
+  const StreamSettings& set = from->settings();
+  size_t members = from->Members();
   size_t others = members > 1 ? members - 1 : 0;
   std::string shared = others == 0
                            ? ""
@@ -39,7 +39,7 @@ void DeviceSession::OnStreamStarted(const std::shared_ptr<Stream>& s,
   Log("capturing display {} at {}x{} @ {} fps{}, {}, {} Mbit/s{}{}",
       set.display, set.width, set.height, set.fps,
       c_.OnBattery() ? " (on battery)" : "",
-      s->codec() == Codec::kHevc ? "hevc" : "h264", active_bitrate_,
+      from->codec() == Codec::kHevc ? "hevc" : "h264", active_bitrate_,
       sound_ ? ", with the computer's sound" : "", shared);
   if (link()->Connected()) {
     flow_.SetMaxInFlight(OnWifi() ? 6 : 3);
@@ -48,8 +48,8 @@ void DeviceSession::OnStreamStarted(const std::shared_ptr<Stream>& s,
     Bytes awake{static_cast<uint8_t>(c_.DisplayOn() ? 1 : 0)};
     link()->Send(Msg::kDisplay, awake);
     if (std::exchange(send_size_, false)) SendSize();
-    s->RequestKeyframe();
-    s->ResendLast();  // a stream it joined may have nothing new to show
+    from->RequestKeyframe();
+    from->ResendLast();  // a stream it joined may have nothing new to show
   }
   c_.UpdateSpeakers();
   c_.UpdateMicrophone();
@@ -66,19 +66,19 @@ bool DeviceSession::Behind() { return flow_.TooManyInFlight(); }
 
 void DeviceSession::Skipped() { stats_.Drop(); }
 
-void DeviceSession::Started(const std::shared_ptr<Stream>& s,
+void DeviceSession::Started(const std::shared_ptr<Stream>& from,
                             const std::string& error) {
   std::weak_ptr<DeviceSession> weak = weak_from_this();
-  platform::RunOnMain([weak, s, error] {
-    if (auto self = weak.lock()) self->OnStreamStarted(s, error);
+  platform::RunOnMain([weak, from, error] {
+    if (auto self = weak.lock()) self->OnStreamStarted(from, error);
   });
 }
 
-void DeviceSession::Stopped(const std::shared_ptr<Stream>& s, bool by_user) {
+void DeviceSession::Stopped(const std::shared_ptr<Stream>& from, bool by_user) {
   std::weak_ptr<DeviceSession> weak = weak_from_this();
-  platform::RunOnMain([weak, s, by_user] {
+  platform::RunOnMain([weak, from, by_user] {
     auto self = weak.lock();
-    if (!self || self->stream() != s) return;
+    if (!self || self->stream() != from) return;
     if (by_user) {
       self->Pause();
     } else {
@@ -88,7 +88,7 @@ void DeviceSession::Stopped(const std::shared_ptr<Stream>& s, bool by_user) {
 }
 
 /// HEVC turned out not to work here: H.264 from now on, for this device.
-void DeviceSession::EncoderFailed(const std::shared_ptr<Stream>& /*s*/) {
+void DeviceSession::EncoderFailed(const std::shared_ptr<Stream>& /*from*/) {
   std::weak_ptr<DeviceSession> weak = weak_from_this();
   platform::RunOnMain([weak] {
     auto s = weak.lock();
