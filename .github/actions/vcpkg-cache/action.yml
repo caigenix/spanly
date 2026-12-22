@@ -1,7 +1,8 @@
 name: vcpkg binary cache
 description: >
   Keeps the libraries vcpkg builds for Spanly (vcpkg.json) in the Actions cache, so CI compiles
-  each version once per runner image and job instead of on every run. Release builds don't use it.
+  each version once per runner image, CMake version and job instead of on every run. It runs after
+  CMake is on the PATH. Release builds don't use it.
 runs:
   using: composite
   steps:
@@ -14,8 +15,11 @@ runs:
         echo "dir=$dir" >> "$GITHUB_OUTPUT"
         # A new runner image may bring a new compiler, which vcpkg treats as a different build.
         echo "image=${ImageOS:-container}-${ImageVersion:-none}" >> "$GITHUB_OUTPUT"
+        # So is one with another CMake: without its version in the key, a new CMake would hit the old
+        # one's cache, find nothing in it to use, and build every library again on every run.
+        echo "cmake=$(cmake --version | head -n 1 | tr -cd '0-9.')" >> "$GITHUB_OUTPUT"
     - uses: actions/cache@v4
       with:
         path: ${{ steps.setup.outputs.dir }}
-        key: vcpkg-${{ runner.os }}-${{ runner.arch }}-${{ steps.setup.outputs.image }}-${{ github.job }}-${{ hashFiles('vcpkg.json', 'cmake/vcpkg/**') }}
-        restore-keys: vcpkg-${{ runner.os }}-${{ runner.arch }}-${{ steps.setup.outputs.image }}-${{ github.job }}-
+        key: vcpkg-${{ runner.os }}-${{ runner.arch }}-${{ steps.setup.outputs.image }}-cmake${{ steps.setup.outputs.cmake }}-${{ github.job }}-${{ hashFiles('vcpkg.json', 'cmake/vcpkg/**') }}
+        restore-keys: vcpkg-${{ runner.os }}-${{ runner.arch }}-${{ steps.setup.outputs.image }}-cmake${{ steps.setup.outputs.cmake }}-${{ github.job }}-
