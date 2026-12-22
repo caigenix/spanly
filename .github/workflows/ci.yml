@@ -203,6 +203,33 @@ jobs:
           name: fuzz-crashes
           path: out/build/linux-fuzz/fuzz-crashes
 
+  # Test coverage: the tests built with GCC's coverage instrumentation (linux-coverage), summed up
+  # by gcovr in the job summary, file by file; the line-by-line report is the coverage artifact.
+  # Everything in src/ that Linux builds counts, so the app and the Linux code show as untested
+  # where no test reaches them. It reports only: no minimum fails the job.
+  coverage:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: caigenix/actions/setup-cmake@255b424f2e0b49f2d9a6cb947e1c0fde2dc0e493 # v1.0.0
+      - uses: ./.github/actions/vcpkg-cache
+      - name: Install GStreamer, GLib, GTK and X11, and gcovr
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libglib2.0-dev libgtk-3-dev libx11-dev libxrandr-dev libxtst-dev
+          pip install gcovr==8.9
+      - run: cmake --workflow linux-coverage
+      - name: Coverage report
+        run: |
+          mkdir -p coverage
+          gcovr --root . --object-directory out/build/linux-coverage --filter 'src/' \
+            --exclude-throw-branches --exclude-unreachable-branches --print-summary \
+            --markdown "$GITHUB_STEP_SUMMARY" --html-details coverage/index.html --cobertura coverage/coverage.xml
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: coverage
+          path: coverage/
+
   # The benchmarks (bench/, Google Benchmark): built and run once as a test, then measured. A pull
   # request is compared with the latest results from main in the job summary; benchmark-pages adds
   # each commit on main to the charts on GitHub Pages (both by caigenix/actions/benchmark).
