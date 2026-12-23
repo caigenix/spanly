@@ -18,7 +18,7 @@ runs:
         # So is one with another CMake: without its version in the key, a new CMake would hit the old
         # one's cache, find nothing in it to use, and build every library again on every run.
         echo "cmake=$(cmake --version | head -n 1 | tr -cd '0-9.')" >> "$GITHUB_OUTPUT"
-    - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.setup.outputs.dir }}
         key: vcpkg-${{ runner.os }}-${{ runner.arch }}-${{ steps.setup.outputs.image }}-cmake${{ steps.setup.outputs.cmake }}-${{ github.job }}-${{ hashFiles('vcpkg.json', 'cmake/vcpkg/**') }}
