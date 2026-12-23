@@ -211,7 +211,8 @@ A build without the key, or of code between releases, offers no updates.
 | Linux | `~/.config/spanly/settings` |
 | Device | the Spanly app's own storage, by host ID (up to 8 hosts, the least recently used forgotten first) |
 
-The settings are readable by your user account. Anyone who copies a device's secret from them can
+The settings are readable by your user account only (on Linux Spanly keeps the file at mode 0600,
+in a folder at 0700). Anyone who copies a device's secret from them can
 connect as that device: if that may have happened, *Forget This Device…* and pair it again.
 
 ## What the system asks for
