@@ -18,7 +18,7 @@ namespace spanly::platform {
 /// In place of the system's: a folder of the test's own, as it would be with
 /// the settings in it readable by everyone.
 std::string ConfigDirectory() {
-  static const std::string directory = [] {
+  static const std::string kDirectory = [] {
     std::string base =
         (std::filesystem::temp_directory_path() / "spanly-test-XXXXXX")
             .string();
@@ -30,14 +30,14 @@ std::string ConfigDirectory() {
     (void)::chmod((config + "/settings").c_str(), 0644);
     return config;
   }();
-  return directory;
+  return kDirectory;
 }
 
 namespace {
 
 unsigned Mode(const std::string& path) {
-  struct stat s {};
-  return ::stat(path.c_str(), &s) == 0 ? s.st_mode & 0777U : 0U;
+  return static_cast<unsigned>(std::filesystem::status(path).permissions()) &
+         0777U;
 }
 
 TEST(FileStoreTest, OnlyThisUserReadsTheSettings) {
