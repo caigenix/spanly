@@ -219,11 +219,16 @@ Stream::Stream(std::shared_ptr<StreamShared> shared,
 /// capture would wait for itself.
 Stream::~Stream() {
   if (!encoder_ && !capture_) return;
-  shared_->backend.on_main([shared = shared_, route = std::move(route_),
-                            capture = std::move(capture_),
-                            encoder = std::move(encoder_)] {
-    if (capture) GiveBack(shared, route, capture, nullptr);
-  });
+  try {
+    shared_->backend.on_main([shared = shared_, route = std::move(route_),
+                              capture = std::move(capture_),
+                              encoder = std::move(encoder_)] {
+      if (capture) GiveBack(shared, route, capture, nullptr);
+    });
+    // Nothing more to do while going away.
+    // NOLINTNEXTLINE(bugprone-empty-catch)
+  } catch (...) {
+  }
 }
 
 platform::Codec Stream::codec() const {

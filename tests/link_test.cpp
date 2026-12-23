@@ -260,11 +260,11 @@ TEST(TcpLinkTest, WifiLinkRejectsAnotherPairing) {
 
 TEST(TcpLinkTest, WifiLinkTakesOnlyAShortFirstRecord) {
   Events ev;
-  auto [link, tablet] = Connect(Secret(7), ev);
-  ASSERT_TRUE(Handshake(tablet, Secret(8)).has_value());
+  auto [link, device] = Connect(Secret(7), ev);
+  ASSERT_TRUE(Handshake(device, Secret(8)).has_value());
   Bytes header;
   PutU32(header, static_cast<uint32_t>(kMaxRecord));
-  ASSERT_TRUE(net::SendAll(tablet, header));
+  ASSERT_TRUE(net::SendAll(device, header));
   // Closed on the length alone.
   auto sent = Clock::now();
   ASSERT_TRUE(ev.Wait([&] { return ev.closed; }));
@@ -274,33 +274,33 @@ TEST(TcpLinkTest, WifiLinkTakesOnlyAShortFirstRecord) {
 
 TEST(TcpLinkTest, WifiLinkTakesLongRecordsAfterTheFirst) {
   Events ev;
-  auto [link, tablet] = Connect(Secret(7), ev);
-  auto keys = Handshake(tablet, Secret(7));
+  auto [link, device] = Connect(Secret(7), ev);
+  auto keys = Handshake(device, Secret(7));
   ASSERT_TRUE(keys.has_value());
   RecordSealer sealer(keys->send);
-  ASSERT_TRUE(net::SendAll(tablet, sealer.Seal(HelloPayload())));
+  ASSERT_TRUE(net::SendAll(device, sealer.Seal(HelloPayload())));
   Bytes frame = Encode(Msg::kShareFrame, Bytes(300000, 1));
-  ASSERT_TRUE(net::SendAll(tablet, sealer.Seal(frame)));
-  ASSERT_TRUE(net::SendAll(tablet, sealer.Seal(Ack(5))));
+  ASSERT_TRUE(net::SendAll(device, sealer.Seal(frame)));
+  ASSERT_TRUE(net::SendAll(device, sealer.Seal(Ack(5))));
   ASSERT_TRUE(ev.Wait([&] { return ev.hello && !ev.acks.empty(); }));
-  tablet.Close();
+  device.Close();
   ASSERT_TRUE(ev.Wait([&] { return ev.closed; }));
 }
 
 TEST(TcpLinkTest, WifiLinkWaits5SecondsForTheFirstRecord) {
   Events ev;
-  auto [link, tablet] = Connect(Secret(7), ev);
-  ASSERT_TRUE(Handshake(tablet, Secret(8)).has_value());
+  auto [link, device] = Connect(Secret(7), ev);
+  ASSERT_TRUE(Handshake(device, Secret(8)).has_value());
   Bytes header;
   PutU32(header, 1000);
-  ASSERT_TRUE(net::SendAll(tablet, header));
+  ASSERT_TRUE(net::SendAll(device, header));
   auto closed = [&] {
     std::scoped_lock l(ev.m);
     return ev.closed;
   };
   auto start = Clock::now();
   while (!closed() && Clock::now() - start < 9s) {
-    (void)net::SendAll(tablet, Bytes{0});
+    (void)net::SendAll(device, Bytes{0});
     std::this_thread::sleep_for(1s);
   }
   EXPECT_TRUE(closed());
