@@ -95,6 +95,27 @@ TEST(DiscoveryTest, ListsHostsNearbyAndThoseOpenToPairing) {
   EXPECT_EQ(nearby[1].address, "192.168.1.5");  // IPv4 first
 }
 
+TEST(DiscoveryTest, RemembersAtMost64Hosts) {
+  Discovery d(ToHex(Filled(16, 9)), 0);
+  for (uint32_t i = 0; i < 10000; ++i) {
+    Bytes id = Filled(16, 1);
+    id[0] = static_cast<uint8_t>(i >> 8U);
+    id[1] = static_cast<uint8_t>(i);
+    d.Hear(Beacon("SPB3", id, "Host"), "192.168.1.5", false);
+  }
+  EXPECT_EQ(d.Nearby().size(), 64U);
+}
+
+TEST(DiscoveryTest, ANameStaysOnOneLine) {
+  auto h =
+      ParseBeacon(Beacon("SPB2", Filled(16, 1), "Desk\nin the\x7F\toffice"));
+  ASSERT_TRUE(h);
+  EXPECT_EQ(h->name, "Desk in the  office");
+  h = ParseBeacon(Beacon("SPB2", Filled(16, 1), "โต๊ะ é"));  // UTF-8 stays
+  ASSERT_TRUE(h);
+  EXPECT_EQ(h->name, "โต๊ะ é");
+}
+
 TEST(ViewerHostsTest, PairsRemembersAndForgets) {
   std::string saved;
   ViewerHosts hosts("", [&](const std::string& s) { saved = s; });

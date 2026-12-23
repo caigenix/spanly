@@ -71,7 +71,8 @@ class Discovery {
   const std::string own_id_;
   const uint16_t port_;
   mutable std::mutex m_;
-  std::map<std::string, Seen> seen_;  // by ID
+  std::map<std::string, Seen> seen_;  // by ID, at most 64; guarded by m_
+  size_t logged_ = 0;                 // hosts logged so far; guarded by m_
   std::atomic<bool> running_{false};
   std::thread thread_;
 };

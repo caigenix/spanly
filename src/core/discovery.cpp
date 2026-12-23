@@ -34,6 +34,10 @@ std::optional<Heard> ParseBeacon(ByteView packet) {
   h.id = ToHex(packet.subspan(4, 16));
   h.name.assign(reinterpret_cast<const char*>(packet.data() + 20),
                 packet.size() - 20);
+  // It goes in the log and the menu, on one line.
+  std::ranges::replace_if(
+      h.name,
+      [](char c) { return static_cast<uint8_t>(c) < 0x20 || c == 0x7F; }, ' ');
   h.pairable = magic == "SPB3";
   return h;
 }
@@ -49,6 +53,9 @@ std::string AddressText(const net::Address& a) {
 }
 
 namespace {
+
+/// Hosts remembered at once, and hosts logged in all.
+constexpr size_t kMaxHeard = 64;
 
 /// A UDP socket on `port` for one address family, shared with any other
 /// listener there (several apps may want the beacons).
@@ -133,9 +140,19 @@ void Discovery::Hear(ByteView packet, const std::string& address, bool ipv6) {
   auto h = ParseBeacon(packet);
   if (!h || h->id == own_id_ || address.empty()) return;
   std::scoped_lock l(m_);
-  Seen& s = seen_[h->id];
   auto now = Clock::now();
-  if (s.name.empty()) Log("viewer: heard {} at {}", h->name, address);
+  if (!seen_.contains(h->id) && seen_.size() >= kMaxHeard) {
+    // Full: the hosts Nearby() no longer lists make room, or this one waits.
+    std::erase_if(seen_, [now](const auto& entry) {
+      return now - std::max(entry.second.v4_at, entry.second.v6_at) >= 5s;
+    });
+    if (seen_.size() >= kMaxHeard) return;
+  }
+  Seen& s = seen_[h->id];
+  if (s.name.empty() && logged_ < kMaxHeard) {
+    ++logged_;
+    Log("viewer: heard {} at {}", h->name, address);
+  }
   s.name = h->name;
   (ipv6 ? s.v6 : s.v4) = address;
   (ipv6 ? s.v6_at : s.v4_at) = now;
