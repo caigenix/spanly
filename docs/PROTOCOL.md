@@ -189,7 +189,7 @@ While on USB, the device keeps a second connection open over Wi-Fi: it sends
 NOP). When the cable comes out it sends HELLO on that connection and the stream carries on over
 Wi-Fi straight away. The computer streams on whichever connection the device last sent HELLO on.
 
-A peer without the secret fails its first record and is dropped. A tablet has 5 s from connecting
+A peer without the secret fails its first record and is dropped. A device has 5 s from connecting
 to send that record, of at most 64 KiB; the computer keeps up to 64 connections that haven't sent
 one, and closes any more at once.
 
