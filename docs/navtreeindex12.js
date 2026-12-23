@@ -1,5 +1,11 @@
 var NAVTREEINDEX12 =
 {
+"namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#aac8f3690eb2b6706cfcf13315786fbb6":[10,0,0,26,2,6],
+"namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html":[10,0,0,26,3],
+"namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#a11376aa3fa495bcba371437226c19852":[10,0,0,26,3,24],
+"namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#a11cffc0116d9514c852712a67cb934bf":[10,0,0,26,3,10],
+"namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#a4b1df0696ea302128fb66382fbcffa87":[10,0,0,26,3,7],
+"namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#a4d171c89bd06c269af4c9d6bb02746ac":[10,0,0,26,3,23],
 "namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#a55a9a291eafc273b23877835752864d0":[10,0,0,26,3,15],
 "namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#a5966c5fc57752a36bff0fe6f8cf892ee":[10,0,0,26,3,14],
 "namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#a5c0ddd5edc4c1236e4020fed6ac7c15f":[10,0,0,26,3,19],
@@ -243,11 +249,5 @@ var NAVTREEINDEX12 =
 "namespacespanly_1_1update.html":[10,0,0,27],
 "namespacespanly_1_1update.html#a306660a29fbee084792574898e4acfdf":[10,0,0,27,7],
 "namespacespanly_1_1update.html#a3d4103c91c170588ffac3207cc9e98af":[10,0,0,27,6],
-"namespacespanly_1_1update.html#aaaebec630fbbe41043e1513c434d06ce":[10,0,0,27,4],
-"namespacespanly_1_1update.html#ac2381524c38604969d20a491577ca65a":[10,0,0,27,5],
-"namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html":[10,0,0,27,0],
-"namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html#a0ee9554191581a5b93c0555863603542":[10,0,0,27,0,12],
-"namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html#a38553674cec92bd248314ef6ec485dcd":[10,0,0,27,0,9],
-"namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html#a458ad07861656c815ac5ccebe11518d7":[10,0,0,27,0,1],
-"namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html#a58081aa551f53b8cea3dea2a9a3ad9af":[10,0,0,27,0,7]
+"namespacespanly_1_1update.html#aaaebec630fbbe41043e1513c434d06ce":[10,0,0,27,4]
 };

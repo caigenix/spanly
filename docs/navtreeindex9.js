@@ -1,5 +1,9 @@
 var NAVTREEINDEX9 =
 {
+"hid_8hpp.html":[12,0,1,1,17],
+"hid_8hpp_source.html":[12,0,1,1,17],
+"hierarchy.html":[11,2],
+"i18n_8cpp.html":[12,0,1,0,5],
 "i18n_8cpp_source.html":[12,0,1,0,5],
 "i18n_8hpp.html":[12,0,1,0,6],
 "i18n_8hpp_source.html":[12,0,1,0,6],
@@ -245,9 +249,5 @@ var NAVTREEINDEX9 =
 "namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac":[10,0,0,106],
 "namespacespanly.html#a56936e02d3af5e6c4bfdbbca88cd425e":[10,0,0,100],
 "namespacespanly.html#a60335b458a917308a3b9cc9c6d312225":[10,0,0,124],
-"namespacespanly.html#a6316ac0f89a5b39576f44da98554c806":[10,0,0,123],
-"namespacespanly.html#a65b3cc35ac84768fed68b25ac300b38f":[10,0,0,103],
-"namespacespanly.html#a65ec78a78adf0d3c3e019411615fb096":[10,0,0,107],
-"namespacespanly.html#a67ab2898e6e8e3cb10324615d903960f":[10,0,0,126],
-"namespacespanly.html#a6adeea1c8320c507e5b2b536c885b08d":[10,0,0,142]
+"namespacespanly.html#a6316ac0f89a5b39576f44da98554c806":[10,0,0,123]
 };

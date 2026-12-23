@@ -140,10 +140,11 @@ Public Attributes</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:a989061b1bfbd995c4fd6dc813410bdea" id="r_a989061b1bfbd995c4fd6dc813410bdea"><td class="memItemLeft">static constexpr uint16_t&#160;</td><td class="memItemRight"><a class="el" href="#a989061b1bfbd995c4fd6dc813410bdea">kWifiPort</a> = 27184</td></tr>
+<tr class="memitem:a7cd5f867fa490d1dedccd901b2bcc892" id="r_a7cd5f867fa490d1dedccd901b2bcc892"><td class="memItemLeft">static constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#a7cd5f867fa490d1dedccd901b2bcc892">kMaxUnproven</a> = 64</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="listeners_8hpp_source.html#l00020">20</a> of file <a class="el" href="listeners_8hpp_source.html">listeners.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="listeners_8hpp_source.html#l00021">21</a> of file <a class="el" href="listeners_8hpp_source.html">listeners.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a02c53427ee72c7721904708a7dfaa4e3" name="a02c53427ee72c7721904708a7dfaa4e3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a02c53427ee72c7721904708a7dfaa4e3">&#9670;&#160;</a></span>TcpListener() <span class="overload">[1/2]</span></h2>
@@ -286,6 +287,31 @@ Static Public Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a7cd5f867fa490d1dedccd901b2bcc892" name="a7cd5f867fa490d1dedccd901b2bcc892"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7cd5f867fa490d1dedccd901b2bcc892">&#9670;&#160;</a></span>kMaxUnproven</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spanly::TcpListener::kMaxUnproven = 64</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Connections at once whose device hasn't yet shown it is paired; more are closed. Devices already connected don't count. </p>
+
+<p class="definition">Definition at line <a class="el" href="listeners_8hpp_source.html#l00026">26</a> of file <a class="el" href="listeners_8hpp_source.html">listeners.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a989061b1bfbd995c4fd6dc813410bdea" name="a989061b1bfbd995c4fd6dc813410bdea"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a989061b1bfbd995c4fd6dc813410bdea">&#9670;&#160;</a></span>kWifiPort</h2>
 
@@ -306,7 +332,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="listeners_8hpp_source.html#l00022">22</a> of file <a class="el" href="listeners_8hpp_source.html">listeners.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="listeners_8hpp_source.html#l00023">23</a> of file <a class="el" href="listeners_8hpp_source.html">listeners.hpp</a>.</p>
 
 </div>
 </div>
@@ -323,7 +349,7 @@ Static Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>A new encrypted connection, before its handshake: wire up its callbacks here. Any thread. </p>
 
-<p class="definition">Definition at line <a class="el" href="listeners_8hpp_source.html#l00033">33</a> of file <a class="el" href="listeners_8hpp_source.html">listeners.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="listeners_8hpp_source.html#l00037">37</a> of file <a class="el" href="listeners_8hpp_source.html">listeners.hpp</a>.</p>
 
 </div>
 </div>
@@ -340,7 +366,7 @@ Static Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>A device asking to pair by code ("SPP1" already read): the socket and its address. Runs on a thread of its own, which it may keep as long as it needs. </p>
 
-<p class="definition">Definition at line <a class="el" href="listeners_8hpp_source.html#l00037">37</a> of file <a class="el" href="listeners_8hpp_source.html">listeners.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="listeners_8hpp_source.html#l00041">41</a> of file <a class="el" href="listeners_8hpp_source.html">listeners.hpp</a>.</p>
 
 </div>
 </div>

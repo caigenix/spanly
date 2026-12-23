@@ -129,6 +129,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classspanly_1_
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a4bf606bfc6e03ef21d9c4606bac8cb73" id="r_a4bf606bfc6e03ef21d9c4606bac8cb73"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a4bf606bfc6e03ef21d9c4606bac8cb73">RecordOpener</a> (const <a class="el" href="namespacespanly_1_1crypto.html#a851a1e23f7267c4f8a36eb39c091a79f">crypto::Key</a> &amp;key)</td></tr>
 <tr class="memitem:a78ef428fc50cd753ca33a0cada7692b3" id="r_a78ef428fc50cd753ca33a0cada7692b3"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a78ef428fc50cd753ca33a0cada7692b3">Open</a> (<a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;raw, <a class="el" href="classspanly_1_1Reader.html">Reader</a> &amp;out)</td></tr>
+<tr class="memitem:abd2d34e73381594f353293c8c9a78aef" id="r_abd2d34e73381594f353293c8c9a78aef"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#abd2d34e73381594f353293c8c9a78aef">Proven</a> () const</td></tr>
+<tr class="memdesc:abd2d34e73381594f353293c8c9a78aef"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a record has opened: the other end knows the secret.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Opens records from a byte stream, one direction. </p>
@@ -184,6 +186,35 @@ Public Member Functions</h2></td></tr>
 <p>Opens every complete record at the front of <span class="tt">raw</span> (and removes it), passing the plaintext to <span class="tt">out</span>. False if a record is too long or fails authentication: the connection is bad. </p>
 
 <p class="definition">Definition at line <a class="el" href="records_8cpp_source.html#l00033">33</a> of file <a class="el" href="records_8cpp_source.html">records.cpp</a>.</p>
+
+</div>
+</div>
+<a id="abd2d34e73381594f353293c8c9a78aef" name="abd2d34e73381594f353293c8c9a78aef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abd2d34e73381594f353293c8c9a78aef">&#9670;&#160;</a></span>Proven()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool spanly::RecordOpener::Proven </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Whether a record has opened: the other end knows the secret. </p>
+
+<p class="definition">Definition at line <a class="el" href="records_8hpp_source.html#l00040">40</a> of file <a class="el" href="records_8hpp_source.html">records.hpp</a>.</p>
 
 </div>
 </div>

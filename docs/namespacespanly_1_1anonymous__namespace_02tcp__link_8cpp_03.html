@@ -123,6 +123,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespacespanl
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a955d0d92d66106b7f1f0a7f624c4282f" id="r_a955d0d92d66106b7f1f0a7f624c4282f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a955d0d92d66106b7f1f0a7f624c4282f">LogUnpaired</a> (const std::string &amp;peer)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:aecc7dab89f83d2250e1d3f55803c4c81" id="r_aecc7dab89f83d2250e1d3f55803c4c81"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#aecc7dab89f83d2250e1d3f55803c4c81">kMaxFirstRecord</a> = size_t{64} * 1024</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a955d0d92d66106b7f1f0a7f624c4282f" name="a955d0d92d66106b7f1f0a7f624c4282f"></a>
@@ -140,6 +144,32 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>A device with an old or wrong pairing retries every half second: say so once a minute. </p>
+
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00029">29</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="aecc7dab89f83d2250e1d3f55803c4c81" name="aecc7dab89f83d2250e1d3f55803c4c81"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aecc7dab89f83d2250e1d3f55803c4c81">&#9670;&#160;</a></span>kMaxFirstRecord</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t spanly::anonymous_namespace{tcp_link.cpp}::kMaxFirstRecord = size_t{64} * 1024</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The largest first record a device may send: a HELLO or STANDBY is far smaller. </p>
 
 <p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00025">25</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 

@@ -1,5 +1,11 @@
 var NAVTREEINDEX16 =
 {
+"structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a89c2fd16d063355ca2c13f6cde830c05":[10,0,0,26,2,1,14],
+"structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a89c2fd16d063355ca2c13f6cde830c05":[11,0,0,7,2,1,14],
+"structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a920e0826b4444e5baead0d9537696d67":[10,0,0,26,2,1,17],
+"structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a920e0826b4444e5baead0d9537696d67":[11,0,0,7,2,1,17],
+"structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a92dd19386353880bd1c668d0613662d9":[10,0,0,26,2,1,6],
+"structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a92dd19386353880bd1c668d0613662d9":[11,0,0,7,2,1,6],
 "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#aae67748b3df52023746758528a46bbbb":[10,0,0,26,2,1,7],
 "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#aae67748b3df52023746758528a46bbbb":[11,0,0,7,2,1,7],
 "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#ab2eaa6366175842597d6ae0e9b35c12f":[10,0,0,26,2,1,19],
@@ -243,11 +249,5 @@ var NAVTREEINDEX16 =
 "va_8hpp.html":[12,0,1,3,1,14],
 "va_8hpp_source.html":[12,0,1,3,1,14],
 "viewer_8cpp.html":[12,0,1,0,24],
-"viewer_8cpp_source.html":[12,0,1,0,24],
-"viewer__hosts_8cpp.html":[12,0,1,1,52],
-"viewer__hosts_8cpp_source.html":[12,0,1,1,52],
-"viewer__hosts_8hpp.html":[12,0,1,1,53],
-"viewer__hosts_8hpp_source.html":[12,0,1,1,53],
-"viewer__menu_8cpp.html":[12,0,1,0,26],
-"viewer__menu_8cpp_source.html":[12,0,1,0,26]
+"viewer_8cpp_source.html":[12,0,1,0,24]
 };

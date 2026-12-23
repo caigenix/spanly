@@ -1,5 +1,9 @@
 var NAVTREEINDEX4 =
 {
+"classspanly_1_1platform_1_1Encoder.html#a80eadf61ed8c711bb0bcfd1fec908a52":[10,0,0,26,26,7],
+"classspanly_1_1platform_1_1Encoder.html#a80eadf61ed8c711bb0bcfd1fec908a52":[11,0,0,7,21,7],
+"classspanly_1_1platform_1_1Encoder.html#a81c3e24a211a0350d8e58cb707a160a1":[10,0,0,26,26,6],
+"classspanly_1_1platform_1_1Encoder.html#a81c3e24a211a0350d8e58cb707a160a1":[11,0,0,7,21,6],
 "classspanly_1_1platform_1_1Encoder.html#a8800bf23cd769583553dbcfe0fb5f4bf":[10,0,0,26,26,1],
 "classspanly_1_1platform_1_1Encoder.html#a8800bf23cd769583553dbcfe0fb5f4bf":[11,0,0,7,21,1],
 "classspanly_1_1platform_1_1Encoder.html#a8e4bf810ac62ef267959798dbfda02cd":[10,0,0,26,26,4],
@@ -245,9 +249,5 @@ var NAVTREEINDEX4 =
 "classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1Loopback.html#afb8195168b15b508fad7f0380a541be4":[10,0,0,26,1,1,3],
 "classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1Loopback.html#afb8195168b15b508fad7f0380a541be4":[11,0,0,7,1,1,3],
 "classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1MacPcmPlayer.html":[10,0,0,26,1,2],
-"classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1MacPcmPlayer.html":[11,0,0,7,1,2],
-"classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1MacPcmPlayer.html#a42f3c72bf54db7044109295144453ec1":[10,0,0,26,1,2,7],
-"classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1MacPcmPlayer.html#a42f3c72bf54db7044109295144453ec1":[11,0,0,7,1,2,7],
-"classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1MacPcmPlayer.html#a5adfb414ec0686eab75617c6930a5b44":[10,0,0,26,1,2,5],
-"classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1MacPcmPlayer.html#a5adfb414ec0686eab75617c6930a5b44":[11,0,0,7,1,2,5]
+"classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1MacPcmPlayer.html":[11,0,0,7,1,2]
 };

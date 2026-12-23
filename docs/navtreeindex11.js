@@ -1,5 +1,11 @@
 var NAVTREEINDEX11 =
 {
+"namespacespanly_1_1hid.html#ad1cf005e5ff73448ba6f63d163904286":[10,0,0,22,5],
+"namespacespanly_1_1hid.html#ad92a9eb749675928d0a5d40248ff937b":[10,0,0,22,10],
+"namespacespanly_1_1hid.html#aee9cc43bb7b4411b4adb8abec40032ff":[10,0,0,22,8],
+"namespacespanly_1_1hid_1_1anonymous__namespace_02hid_8cpp_03.html":[10,0,0,22,0],
+"namespacespanly_1_1hid_1_1anonymous__namespace_02hid_8cpp_03.html#a5310304b37060efb209372e39d4a328c":[10,0,0,22,0,0],
+"namespacespanly_1_1hid_1_1anonymous__namespace_02hid_8cpp_03.html#a915163e5e7470232f272c8a01e6009c1":[10,0,0,22,0,2],
 "namespacespanly_1_1hid_1_1anonymous__namespace_02hid_8cpp_03.html#ad27c2b2ad4f1a83221cce0e719e783f8":[10,0,0,22,0,1],
 "namespacespanly_1_1mac.html":[10,0,0,23],
 "namespacespanly_1_1mac.html#a213d8d37e76688b8bf89d24ca7d5196c":[10,0,0,23,11],
@@ -243,11 +249,5 @@ var NAVTREEINDEX11 =
 "namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03.html#af718f3769dd415607334638e0946b4c4":[10,0,0,26,1,12],
 "namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03.html#af81fe298a431e39d4a65f56accb143f2":[10,0,0,26,1,22],
 "namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html":[10,0,0,26,2],
-"namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#a66c9793cc3b0f43e058d32447138aaf2":[10,0,0,26,2,5],
-"namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#aac8f3690eb2b6706cfcf13315786fbb6":[10,0,0,26,2,6],
-"namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html":[10,0,0,26,3],
-"namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#a11376aa3fa495bcba371437226c19852":[10,0,0,26,3,24],
-"namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#a11cffc0116d9514c852712a67cb934bf":[10,0,0,26,3,10],
-"namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#a4b1df0696ea302128fb66382fbcffa87":[10,0,0,26,3,7],
-"namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#a4d171c89bd06c269af4c9d6bb02746ac":[10,0,0,26,3,23]
+"namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#a66c9793cc3b0f43e058d32447138aaf2":[10,0,0,26,2,5]
 };

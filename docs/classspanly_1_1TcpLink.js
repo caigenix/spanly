@@ -1,7 +1,7 @@
 var classspanly_1_1TcpLink =
 [
     [ "SecretLookup", "classspanly_1_1TcpLink.html#a395a2bb4e7d6719e5af9c31d25366a90", null ],
-    [ "TcpLink", "classspanly_1_1TcpLink.html#a14a809de2352ceb79ea669acd0a29d41", null ],
+    [ "TcpLink", "classspanly_1_1TcpLink.html#a7b5a997dc4e801da05a98870c16dd6a4", null ],
     [ "~TcpLink", "classspanly_1_1TcpLink.html#ac8ab275a80b2928d692005b25c4aa3d6", null ],
     [ "Close", "classspanly_1_1TcpLink.html#a52440a50966e78efc102ea7ae6ca9eb5", null ],
     [ "Connected", "classspanly_1_1TcpLink.html#a44f75b149e55503fa794833bce78fb84", null ],

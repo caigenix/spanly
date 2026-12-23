@@ -1,5 +1,9 @@
 var NAVTREEINDEX6 =
 {
+"classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1WinEncoder.html":[10,0,0,26,4,5],
+"classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1WinEncoder.html":[11,0,0,7,4,5],
+"classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1WinEncoder.html#a2eb0da209d27d13b76547ed394f175d1":[10,0,0,26,4,5,2],
+"classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1WinEncoder.html#a2eb0da209d27d13b76547ed394f175d1":[11,0,0,7,4,5,2],
 "classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1WinEncoder.html#a45216e8bd9d321cab4b6f35a39ab483c":[10,0,0,26,4,5,1],
 "classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1WinEncoder.html#a45216e8bd9d321cab4b6f35a39ab483c":[11,0,0,7,4,5,1],
 "classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1WinEncoder.html#a49bd622b94c72caf30996c54a5343aa7":[10,0,0,26,4,5,5],
@@ -245,9 +249,5 @@ var NAVTREEINDEX6 =
 "classspanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03_1_1WinVideoWindow.html#ad06b9425e7293a76cbb7a3ac2d81b7c0":[10,0,0,26,13,2,1],
 "classspanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03_1_1WinVideoWindow.html#ad06b9425e7293a76cbb7a3ac2d81b7c0":[11,0,0,7,10,2,1],
 "classspanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03_1_1WinVideoWindow.html#ae339be9dd57bf99ab74b02c4d209d8db":[10,0,0,26,13,2,8],
-"classspanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03_1_1WinVideoWindow.html#ae339be9dd57bf99ab74b02c4d209d8db":[11,0,0,7,10,2,8],
-"classspanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03_1_1WinVideoWindow.html#af23a7dcefa9445360ed5c3211a1f3b62":[10,0,0,26,13,2,3],
-"classspanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03_1_1WinVideoWindow.html#af23a7dcefa9445360ed5c3211a1f3b62":[11,0,0,7,10,2,3],
-"classspanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03_1_1WinVideoWindow.html#afba2f5e95a4654035ea620d285dc216f":[10,0,0,26,13,2,2],
-"classspanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03_1_1WinVideoWindow.html#afba2f5e95a4654035ea620d285dc216f":[11,0,0,7,10,2,2]
+"classspanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03_1_1WinVideoWindow.html#ae339be9dd57bf99ab74b02c4d209d8db":[11,0,0,7,10,2,8]
 };

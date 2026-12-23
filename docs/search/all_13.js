@@ -20,7 +20,7 @@ var searchData=
   ['tcp_5flink_2ecpp_17',['tcp_link.cpp',['../tcp__link_8cpp.html',1,'']]],
   ['tcp_5flink_2ehpp_18',['tcp_link.hpp',['../tcp__link_8hpp.html',1,'']]],
   ['tcp_5flink_5finput_2ecpp_19',['tcp_link_input.cpp',['../tcp__link__input_8cpp.html',1,'']]],
-  ['tcplink_20',['TcpLink',['../classspanly_1_1TcpLink.html',1,'spanly::TcpLink'],['../classspanly_1_1TcpLink.html#a14a809de2352ceb79ea669acd0a29d41',1,'spanly::TcpLink::TcpLink()']]],
+  ['tcplink_20',['TcpLink',['../classspanly_1_1TcpLink.html',1,'spanly::TcpLink'],['../classspanly_1_1TcpLink.html#a7b5a997dc4e801da05a98870c16dd6a4',1,'spanly::TcpLink::TcpLink()']]],
   ['tcplistener_21',['TcpListener',['../classspanly_1_1TcpListener.html',1,'spanly::TcpListener'],['../classspanly_1_1TcpListener.html#a02c53427ee72c7721904708a7dfaa4e3',1,'spanly::TcpListener::TcpListener(uint16_t port, TcpLink::SecretLookup secret, Bytes host_id)'],['../classspanly_1_1TcpListener.html#a7692f12edfc8c80c8f12f580658f761b',1,'spanly::TcpListener::TcpListener(const TcpListener &amp;)=delete']]],
   ['tell_22',['Tell',['../namespacespanly_1_1anonymous__namespace_02viewer_8cpp_03.html#a84edf175f3c7f56d7dd39fd5f42ad521',1,'spanly::anonymous_namespace{viewer.cpp}']]],
   ['template_23',['Template',['../classspanly_1_1platform_1_1anonymous__namespace_02viewer__dialog_8cpp_03_1_1Template.html',1,'spanly::platform::anonymous_namespace{viewer_dialog.cpp}']]],

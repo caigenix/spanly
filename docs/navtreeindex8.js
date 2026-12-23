@@ -1,5 +1,9 @@
 var NAVTREEINDEX8 =
 {
+"classspanly_1_1platform_1_1win_1_1SyntheticTouch.html#a2de45d531c1a2c5787c433cacba5152b":[10,0,0,26,20,12,1],
+"classspanly_1_1platform_1_1win_1_1SyntheticTouch.html#a2de45d531c1a2c5787c433cacba5152b":[11,0,0,7,15,10,1],
+"classspanly_1_1platform_1_1win_1_1SyntheticTouch.html#a4fc9d6ccb883bbaf9794f2c24aca50a2":[10,0,0,26,20,12,5],
+"classspanly_1_1platform_1_1win_1_1SyntheticTouch.html#a4fc9d6ccb883bbaf9794f2c24aca50a2":[11,0,0,7,15,10,5],
 "classspanly_1_1platform_1_1win_1_1SyntheticTouch.html#a66b699e77763b19448f8926400ce5400":[10,0,0,26,20,12,2],
 "classspanly_1_1platform_1_1win_1_1SyntheticTouch.html#a66b699e77763b19448f8926400ce5400":[11,0,0,7,15,10,2],
 "classspanly_1_1platform_1_1win_1_1SyntheticTouch.html#a6f78205b9b37fec7eb80a35518e81965":[10,0,0,26,20,12,3],
@@ -245,9 +249,5 @@ var NAVTREEINDEX8 =
 "h264__decoder_8hpp.html":[12,0,1,3,4,9],
 "h264__decoder_8hpp_source.html":[12,0,1,3,4,9],
 "hid_8cpp.html":[12,0,1,1,16],
-"hid_8cpp_source.html":[12,0,1,1,16],
-"hid_8hpp.html":[12,0,1,1,17],
-"hid_8hpp_source.html":[12,0,1,1,17],
-"hierarchy.html":[11,2],
-"i18n_8cpp.html":[12,0,1,0,5]
+"hid_8cpp_source.html":[12,0,1,1,16]
 };

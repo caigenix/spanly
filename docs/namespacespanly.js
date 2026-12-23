@@ -4,7 +4,8 @@ var namespacespanly =
       [ "Answer", "namespacespanly_1_1anonymous__namespace_02controller__pairing_8cpp_03.html#a5a53d94aa3484141ba1fa367b39cd6d8", null ]
     ] ],
     [ "anonymous_namespace{discovery.cpp}", "namespacespanly_1_1anonymous__namespace_02discovery_8cpp_03.html", [
-      [ "Listen", "namespacespanly_1_1anonymous__namespace_02discovery_8cpp_03.html#a037616575ab74b5b66264b23ddd98a5e", null ]
+      [ "Listen", "namespacespanly_1_1anonymous__namespace_02discovery_8cpp_03.html#a037616575ab74b5b66264b23ddd98a5e", null ],
+      [ "kMaxHeard", "namespacespanly_1_1anonymous__namespace_02discovery_8cpp_03.html#ab7c62bd60ff4936c1edb8eff619e57a4", null ]
     ] ],
     [ "anonymous_namespace{i18n.cpp}", "namespacespanly_1_1anonymous__namespace_02i18n_8cpp_03.html", [
       [ "Find", "namespacespanly_1_1anonymous__namespace_02i18n_8cpp_03.html#a42e5775b6e1429c994f2fef9e12acbae", null ],
@@ -62,7 +63,8 @@ var namespacespanly =
       [ "TryConnect", "namespacespanly_1_1anonymous__namespace_02tcp__client_8cpp_03.html#abb531684f5d30934ddd1f8ea429ad687", null ]
     ] ],
     [ "anonymous_namespace{tcp_link.cpp}", "namespacespanly_1_1anonymous__namespace_02tcp__link_8cpp_03.html", [
-      [ "LogUnpaired", "namespacespanly_1_1anonymous__namespace_02tcp__link_8cpp_03.html#a955d0d92d66106b7f1f0a7f624c4282f", null ]
+      [ "LogUnpaired", "namespacespanly_1_1anonymous__namespace_02tcp__link_8cpp_03.html#a955d0d92d66106b7f1f0a7f624c4282f", null ],
+      [ "kMaxFirstRecord", "namespacespanly_1_1anonymous__namespace_02tcp__link_8cpp_03.html#aecc7dab89f83d2250e1d3f55803c4c81", null ]
     ] ],
     [ "anonymous_namespace{tcp_link_input.cpp}", "namespacespanly_1_1anonymous__namespace_02tcp__link__input_8cpp_03.html", [
       [ "kInputHead", "namespacespanly_1_1anonymous__namespace_02tcp__link__input_8cpp_03.html#a1d67bc4eadef74b7ace6ba37f9cde2de", null ],

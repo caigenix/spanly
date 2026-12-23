@@ -1,5 +1,9 @@
 var NAVTREEINDEX5 =
 {
+"classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1MacPcmPlayer.html#a42f3c72bf54db7044109295144453ec1":[10,0,0,26,1,2,7],
+"classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1MacPcmPlayer.html#a42f3c72bf54db7044109295144453ec1":[11,0,0,7,1,2,7],
+"classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1MacPcmPlayer.html#a5adfb414ec0686eab75617c6930a5b44":[10,0,0,26,1,2,5],
+"classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1MacPcmPlayer.html#a5adfb414ec0686eab75617c6930a5b44":[11,0,0,7,1,2,5],
 "classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1MacPcmPlayer.html#a6f7b04b30c5d4830b6a7e1a1b10238e5":[10,0,0,26,1,2,2],
 "classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1MacPcmPlayer.html#a6f7b04b30c5d4830b6a7e1a1b10238e5":[11,0,0,7,1,2,2],
 "classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1MacPcmPlayer.html#a93eb17a4ae97f9c221be480e7258a684":[10,0,0,26,1,2,6],
@@ -245,9 +249,5 @@ var NAVTREEINDEX5 =
 "classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1Scaler.html#a43f42f9097a0596c2a47ddb072aa30ab":[10,0,0,26,4,4,1],
 "classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1Scaler.html#a43f42f9097a0596c2a47ddb072aa30ab":[11,0,0,7,4,4,1],
 "classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1Scaler.html#a782669325dc4ef1cb798efafe65c62ca":[10,0,0,26,4,4,0],
-"classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1Scaler.html#a782669325dc4ef1cb798efafe65c62ca":[11,0,0,7,4,4,0],
-"classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1WinEncoder.html":[10,0,0,26,4,5],
-"classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1WinEncoder.html":[11,0,0,7,4,5],
-"classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1WinEncoder.html#a2eb0da209d27d13b76547ed394f175d1":[10,0,0,26,4,5,2],
-"classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1WinEncoder.html#a2eb0da209d27d13b76547ed394f175d1":[11,0,0,7,4,5,2]
+"classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1Scaler.html#a782669325dc4ef1cb798efafe65c62ca":[11,0,0,7,4,4,0]
 };

@@ -1,5 +1,11 @@
 var NAVTREEINDEX13 =
 {
+"namespacespanly_1_1update.html#ac2381524c38604969d20a491577ca65a":[10,0,0,27,5],
+"namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html":[10,0,0,27,0],
+"namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html#a0ee9554191581a5b93c0555863603542":[10,0,0,27,0,12],
+"namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html#a38553674cec92bd248314ef6ec485dcd":[10,0,0,27,0,9],
+"namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html#a458ad07861656c815ac5ccebe11518d7":[10,0,0,27,0,1],
+"namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html#a58081aa551f53b8cea3dea2a9a3ad9af":[10,0,0,27,0,7],
 "namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html#a641b3b01ac73900c70143c91322ed1b2":[10,0,0,27,0,15],
 "namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html#a6f38a115e69f18856376c12fd7560d02":[10,0,0,27,0,8],
 "namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html#a7ab32afcfaa684a6ecfe3048afc55131":[10,0,0,27,0,4],
@@ -243,11 +249,5 @@ var NAVTREEINDEX13 =
 "structspanly_1_1KeyEvent.html#a95ddeadf7b496c55d42b7a60ad841b3e":[10,0,0,42,0],
 "structspanly_1_1KeyEvent.html#a95ddeadf7b496c55d42b7a60ad841b3e":[11,0,0,22,0],
 "structspanly_1_1KeyEvent.html#a95ddeadf7b496c55d42b7a60ad841b3ea06ce93143bf53bff3d3bade2f35624be":[10,0,0,42,0,1],
-"structspanly_1_1KeyEvent.html#a95ddeadf7b496c55d42b7a60ad841b3ea06ce93143bf53bff3d3bade2f35624be":[11,0,0,22,0,1],
-"structspanly_1_1KeyEvent.html#a95ddeadf7b496c55d42b7a60ad841b3ea23ca4e51ff06257f25263f7237a4922e":[10,0,0,42,0,2],
-"structspanly_1_1KeyEvent.html#a95ddeadf7b496c55d42b7a60ad841b3ea23ca4e51ff06257f25263f7237a4922e":[11,0,0,22,0,2],
-"structspanly_1_1KeyEvent.html#a95ddeadf7b496c55d42b7a60ad841b3eacaf0cd51a8a5f0541faee0248df25c24":[10,0,0,42,0,3],
-"structspanly_1_1KeyEvent.html#a95ddeadf7b496c55d42b7a60ad841b3eacaf0cd51a8a5f0541faee0248df25c24":[11,0,0,22,0,3],
-"structspanly_1_1KeyEvent.html#a95ddeadf7b496c55d42b7a60ad841b3eaf8e3bab9ed3a8a3a08422507f18191e6":[10,0,0,42,0,0],
-"structspanly_1_1KeyEvent.html#a95ddeadf7b496c55d42b7a60ad841b3eaf8e3bab9ed3a8a3a08422507f18191e6":[11,0,0,22,0,0]
+"structspanly_1_1KeyEvent.html#a95ddeadf7b496c55d42b7a60ad841b3ea06ce93143bf53bff3d3bade2f35624be":[11,0,0,22,0,1]
 };
