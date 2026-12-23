@@ -20,6 +20,10 @@ using std::chrono_literals::operator""s;
 
 namespace {
 
+/// The largest first record a device may send: a HELLO or STANDBY is far
+/// smaller.
+constexpr size_t kMaxFirstRecord = size_t{64} * 1024;
+
 /// A device with an old or wrong pairing retries every half second: say so once
 /// a minute.
 void LogUnpaired(const std::string& peer) {
@@ -29,10 +33,12 @@ void LogUnpaired(const std::string& peer) {
     std::map<std::string, Clock::time_point> last;
   };
   static auto& said = *new Said;
+  auto now = Clock::now();
   std::scoped_lock l(said.lock);
-  auto& t = said.last[peer];
-  if (t != Clock::time_point{} && Clock::now() - t < 60s) return;
-  t = Clock::now();
+  std::erase_if(said.last,
+                [now](const auto& e) { return now - e.second >= 60s; });
+  // 64 addresses a minute are plenty to remember, and to log.
+  if (said.last.size() >= 64 || !said.last.emplace(peer, now).second) return;
   Log("Wi-Fi: a device that isn't paired tried to connect ({}); pair it "
       "from the menu (Paired Devices) or plug it in with USB",
       peer);
@@ -41,12 +47,13 @@ void LogUnpaired(const std::string& peer) {
 }  // namespace
 
 TcpLink::TcpLink(net::Socket socket, SecretLookup secret, std::string peer,
-                 Bytes host_id, Bytes preread)
+                 Bytes host_id, Bytes preread, std::shared_ptr<void> place)
     : socket_(std::move(socket)),
       secret_(std::move(secret)),
       peer_(std::move(peer)),
       host_id_(std::move(host_id)),
-      preread_(std::move(preread)) {
+      preread_(std::move(preread)),
+      place_(std::move(place)) {
   net::SetNoDelay(socket_);
 }
 
@@ -293,6 +300,9 @@ void TcpLink::HandleMessage(const Message& m) {
 void TcpLink::ReadLoop() {
   net::SetReceiveTimeout(socket_, 1000);
   Bytes raw = std::move(preread_);
+  // Given back once the device proves it is paired, or when this returns.
+  std::shared_ptr<void> place = std::move(place_);
+  const auto started = Clock::now();
   Reader reader;
   Bytes chunk(64 * 1024);
   bool keys_ready = false;
@@ -303,6 +313,11 @@ void TcpLink::ReadLoop() {
       if (closed_) return;
     }
     if (n == 0) return Close("connection ended");
+    // A device sends its first record as soon as it has our nonce.
+    if (!(opener_ && opener_->Proven()) && Clock::now() - started > 5s) {
+      LogUnpaired(peer_);
+      return Close("not proven in time");
+    }
     if (n < 0) {
       auto silent =
           Clock::now().time_since_epoch().count() - last_receive_.load();
@@ -322,10 +337,13 @@ void TcpLink::ReadLoop() {
       }
       keys_ready = true;
     }
-    if (!opener_ || !opener_->Open(raw, reader)) {
+    bool too_long = opener_ && !opener_->Proven() && raw.size() >= 4 &&
+                    U32At(raw, 0) > kMaxFirstRecord;
+    if (!opener_ || too_long || !opener_->Open(raw, reader)) {
       LogUnpaired(peer_);
       return Close("failed authentication");
     }
+    if (opener_->Proven()) place.reset();
     Drain(reader);
   }
 }

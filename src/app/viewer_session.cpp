@@ -206,6 +206,11 @@ void ViewerSession::Handle(const std::shared_ptr<ViewerLink>& from,
         parts_.clear();
       }
       if (id != part_frame_ || std::cmp_not_equal(p[5], next_part_)) break;
+      if (parts_.size() + p.size() > kMaxRecord) {  // no frame is this big
+        next_part_ = -1;
+        parts_.clear();
+        break;
+      }
       parts_.insert(parts_.end(), p.begin() + 6, p.end());
       ++next_part_;
       if ((p[0] & 2U) == 0) break;

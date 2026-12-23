@@ -293,6 +293,10 @@ add_executable(spanly_tests tests/protocol_test.cpp tests/crypto_test.cpp tests/
   tests/usbmux_test.cpp tests/update_test.cpp tests/fec_test.cpp
   tests/udp_fec_test.cpp tests/audio_test.cpp
   tests/udp_link_test.cpp)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  # The settings file, in a folder the test names itself (platform.hpp's ConfigDirectory).
+  target_sources(spanly_tests PRIVATE tests/file_store_test.cpp src/platform/common/file_store.cpp)
+endif()
 target_link_libraries(spanly_tests PRIVATE spanly_core spanly_i18n GTest::gtest_main)
 if(MSVC AND SPANLY_MSVC_ANALYZE)
   # GoogleTest's EXPECT_EQ with a constant on each side reads as C6326 to the analyzer.

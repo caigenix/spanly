@@ -7,6 +7,7 @@
 // once, encrypted. Each connection is handed out as its own TcpLink; one that
 // asks to pair by code ("SPP1") goes to on_pairing instead.
 
+#include <atomic>
 #include <functional>
 #include <memory>
 #include <string>
@@ -20,6 +21,9 @@ namespace spanly {
 class TcpListener {
  public:
   static constexpr uint16_t kWifiPort = 27184;
+  /// Connections at once whose device hasn't yet shown it is paired; more are
+  /// closed. Devices already connected don't count.
+  static constexpr int kMaxUnproven = 64;
 
   /// `secret` gives each paired device's secret by its ID; `host_id` is this
   /// computer's ID, which the handshake tells each device.
@@ -44,7 +48,8 @@ class TcpListener {
 
  private:
   void AcceptLoop();
-  void Route(net::Socket s, const std::string& peer);
+  void Route(net::Socket s, const std::string& peer,
+             std::shared_ptr<void> place);
 
   const uint16_t port_;
   const TcpLink::SecretLookup secret_;
@@ -54,6 +59,9 @@ class TcpListener {
   std::thread thread_;
   std::atomic<bool> running_{false};
   std::vector<std::weak_ptr<TcpLink>> links_;
+  // Shared: a connection may end after the listener.
+  std::shared_ptr<std::atomic<int>> unproven_ =
+      std::make_shared<std::atomic<int>>(0);
 };
 
 }  // namespace spanly

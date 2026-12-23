@@ -36,6 +36,8 @@ class RecordOpener {
   /// passing the plaintext to `out`. False if a record is too long or fails
   /// authentication: the connection is bad.
   bool Open(Bytes& raw, Reader& out);
+  /// Whether a record has opened: the other end knows the secret.
+  bool Proven() const { return counter_ > 0; }
 
  private:
   crypto::Key key_;
