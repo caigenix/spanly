@@ -17,6 +17,7 @@
 #include <utility>
 #include <vector>
 
+#include "core/listeners.hpp"
 #include "core/records.hpp"
 #include "core/send_queue.hpp"
 #include "core/tcp_link.hpp"
@@ -255,6 +256,116 @@ TEST(TcpLinkTest, WifiLinkRejectsAnotherPairing) {
   ASSERT_TRUE(net::SendAll(tablet, sealer.Seal(HelloPayload())));
   ASSERT_TRUE(ev.Wait([&] { return ev.closed; }));
   EXPECT_FALSE(ev.hello.has_value());
+}
+
+TEST(TcpLinkTest, WifiLinkTakesOnlyAShortFirstRecord) {
+  Events ev;
+  auto [link, tablet] = Connect(Secret(7), ev);
+  ASSERT_TRUE(Handshake(tablet, Secret(8)).has_value());
+  Bytes header;
+  PutU32(header, static_cast<uint32_t>(kMaxRecord));
+  ASSERT_TRUE(net::SendAll(tablet, header));
+  // Closed on the length alone.
+  auto sent = Clock::now();
+  ASSERT_TRUE(ev.Wait([&] { return ev.closed; }));
+  EXPECT_LT(Clock::now() - sent, 2s);
+  EXPECT_FALSE(ev.hello.has_value());
+}
+
+TEST(TcpLinkTest, WifiLinkTakesLongRecordsAfterTheFirst) {
+  Events ev;
+  auto [link, tablet] = Connect(Secret(7), ev);
+  auto keys = Handshake(tablet, Secret(7));
+  ASSERT_TRUE(keys.has_value());
+  RecordSealer sealer(keys->send);
+  ASSERT_TRUE(net::SendAll(tablet, sealer.Seal(HelloPayload())));
+  Bytes frame = Encode(Msg::kShareFrame, Bytes(300000, 1));
+  ASSERT_TRUE(net::SendAll(tablet, sealer.Seal(frame)));
+  ASSERT_TRUE(net::SendAll(tablet, sealer.Seal(Ack(5))));
+  ASSERT_TRUE(ev.Wait([&] { return ev.hello && !ev.acks.empty(); }));
+  tablet.Close();
+  ASSERT_TRUE(ev.Wait([&] { return ev.closed; }));
+}
+
+TEST(TcpLinkTest, WifiLinkWaits5SecondsForTheFirstRecord) {
+  Events ev;
+  auto [link, tablet] = Connect(Secret(7), ev);
+  ASSERT_TRUE(Handshake(tablet, Secret(8)).has_value());
+  Bytes header;
+  PutU32(header, 1000);
+  ASSERT_TRUE(net::SendAll(tablet, header));
+  auto closed = [&] {
+    std::scoped_lock l(ev.m);
+    return ev.closed;
+  };
+  auto start = Clock::now();
+  while (!closed() && Clock::now() - start < 9s) {
+    (void)net::SendAll(tablet, Bytes{0});
+    std::this_thread::sleep_for(1s);
+  }
+  EXPECT_TRUE(closed());
+}
+
+/// How many of `sockets` the host has closed.
+size_t ClosedByHost(const std::vector<net::Socket>& sockets) {
+  size_t closed = 0;
+  for (const auto& s : sockets) {
+    net::SetReceiveTimeout(s, 1);
+    uint8_t byte = 0;
+    if (net::Receive(s, &byte, 1) == 0) ++closed;
+  }
+  return closed;
+}
+
+TEST(TcpListenerTest, KeepsAtMost64ConnectionsBeforeTheirFirstRecord) {
+  // Any free port: taken by a listener of our own, then given to TcpListener.
+  uint16_t port = net::LocalPort(net::ListenTcp(0, true));
+  auto lookup = [](const std::string&) -> std::optional<Bytes> {
+    return Secret(7);
+  };
+  auto listener = std::make_unique<TcpListener>(port, lookup, HostId());
+  std::mutex m;
+  std::vector<std::shared_ptr<TcpLink>> links;
+  listener->on_connection = [&](const std::shared_ptr<TcpLink>& l) {
+    std::scoped_lock lock(m);
+    links.push_back(l);
+  };
+  if (!listener->SetEnabled(true)) GTEST_SKIP() << "no port to listen on";
+
+  // A paired device is connected, and proven.
+  net::Socket paired = net::ConnectLoopback(port);
+  net::SetReceiveTimeout(paired, 5000);
+  auto keys = Handshake(paired, Secret(7));
+  ASSERT_TRUE(keys.has_value());
+  RecordSealer sealer(keys->send);
+  ASSERT_TRUE(net::SendAll(paired, sealer.Seal(HelloPayload())));
+  RecordOpener opener(keys->receive);
+  auto connected = [&] {
+    std::scoped_lock lock(m);
+    return !links.empty() && links.front()->Connected();
+  };
+  for (int i = 0; i < 100 && !connected(); ++i)
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+  ASSERT_TRUE(connected());
+
+  // Connections that say nothing: 64 are kept, the rest closed at once.
+  constexpr size_t kMore = 10;
+  std::vector<net::Socket> silent;
+  for (size_t i = 0; i < TcpListener::kMaxUnproven + kMore; ++i) {
+    silent.push_back(net::ConnectLoopback(port));
+    // The system queues only a few until the listener takes them.
+    if (i % 4 == 3) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+  }
+  std::this_thread::sleep_for(std::chrono::milliseconds(200));
+  EXPECT_EQ(ClosedByHost(silent), kMore);
+  EXPECT_TRUE(connected());  // the paired device is still served
+
+  // They time out and make room: a paired device gets in again.
+  std::this_thread::sleep_for(3s);
+  net::Socket again = net::ConnectLoopback(port);
+  net::SetReceiveTimeout(again, 5000);
+  EXPECT_TRUE(Handshake(again, Secret(7)).has_value());
+  listener->SetEnabled(false);
 }
 
 TEST(TcpLinkTest, WifiLinkRejectsADeviceThatIsNotPaired) {

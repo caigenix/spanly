@@ -72,15 +72,21 @@ void TcpListener::AcceptLoop() {
     std::string peer;
     net::Socket s = net::Accept(socket_, 500, &peer);
     if (!s.Valid()) continue;
+    if (*unproven_ >= kMaxUnproven) continue;  // closes it
+    ++*unproven_;
+    std::shared_ptr<void> place(nullptr,
+                                [count = unproven_](void*) { --*count; });
     // Its first bytes say what it wants: read them on a thread of its own, so
     // a device that says nothing holds up no other.
-    std::thread([this, s = std::move(s), peer]() mutable {
-      Route(std::move(s), peer);
+    std::thread([this, s = std::move(s), peer,
+                 place = std::move(place)]() mutable {
+      Route(std::move(s), peer, std::move(place));
     }).detach();
   }
 }
 
-void TcpListener::Route(net::Socket s, const std::string& peer) {
+void TcpListener::Route(net::Socket s, const std::string& peer,
+                        std::shared_ptr<void> place) {
   net::SetReceiveTimeout(s, 3000);
   Bytes magic(4);
   for (size_t got = 0; got < magic.size();) {
@@ -95,8 +101,8 @@ void TcpListener::Route(net::Socket s, const std::string& peer) {
     return;
   }
   if (first != crypto::kMagic) return;
-  auto link =
-      std::make_shared<TcpLink>(std::move(s), secret_, peer, host_id_, magic);
+  auto link = std::make_shared<TcpLink>(std::move(s), secret_, peer, host_id_,
+                                        magic, std::move(place));
   {
     std::scoped_lock l(m_);
     if (!running_) return;  // stopped meanwhile

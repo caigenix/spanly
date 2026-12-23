@@ -187,7 +187,9 @@ While on USB, the tablet keeps a second connection open over Wi-Fi: it sends
 NOP). When the cable comes out it sends HELLO on that connection and the stream carries on over
 Wi-Fi straight away. The computer streams on whichever connection the tablet last sent HELLO on.
 
-A peer without the secret fails its first record and is dropped.
+A peer without the secret fails its first record and is dropped. A tablet has 5 s from connecting
+to send that record, of at most 64 KiB; the computer keeps up to 64 connections that haven't sent
+one, and closes any more at once.
 
 Finding the computer: a UDP **beacon** it sends every second to port 27184 while Wi-Fi is allowed
 (and on macOS also its Bonjour service): `"SPB1"` + its name (the name from PAIR), and
