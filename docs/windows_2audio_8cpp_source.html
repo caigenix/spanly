@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -122,11 +122,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('windows_2audio
 <a href="windows_2audio_8cpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="comment">// Sound on Windows (WASAPI): the computer&#39;s sound for the tablet (loopback</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="comment">// Sound on Windows (WASAPI): the computer&#39;s sound for the device (loopback</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="comment">// capture), muting the speakers, playing PCM, and &quot;Spanly Microphone&quot;, for</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// which Windows needs a virtual audio cable.</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">//</span></div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// Muting the speakers keeps the sound on the tablet: loopback is taken before</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// Muting the speakers keeps the sound on the device: loopback is taken before</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="comment">// the endpoint&#39;s volume and mute by default (Windows requires drivers to offer</span></div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="comment">// that tap point).</span></div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &quot;<a class="code" href="audio_8hpp.html">platform/windows/audio.hpp</a>&quot;</span></div>

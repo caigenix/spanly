@@ -13,7 +13,7 @@ var settings_8hpp =
     [ "spanly::Sound", "namespacespanly.html#ad42815184a6f1a57fe5a9254ff3342c2", [
       [ "spanly::Sound::kMac", "namespacespanly.html#ad42815184a6f1a57fe5a9254ff3342c2ac8d6329859de25e1422f506e2d48e570", null ],
       [ "spanly::Sound::kBoth", "namespacespanly.html#ad42815184a6f1a57fe5a9254ff3342c2a4f968049bc5e5f7c6e0d89946366fff2", null ],
-      [ "spanly::Sound::kTablet", "namespacespanly.html#ad42815184a6f1a57fe5a9254ff3342c2a969241bd4bc4248b44d8818b96a42db2", null ],
+      [ "spanly::Sound::kDevice", "namespacespanly.html#ad42815184a6f1a57fe5a9254ff3342c2a040394711ad65e20323fe0114e507103", null ],
       [ "spanly::Sound::kAuto", "namespacespanly.html#ad42815184a6f1a57fe5a9254ff3342c2aa8c857c2f1b000c92f9794ebf53888d7", null ]
     ] ],
     [ "spanly::QualityOf", "namespacespanly.html#a4d1b7283f6181776f047e455295ed633", null ],

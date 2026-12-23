@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -193,7 +193,7 @@ Enumerations</h2></td></tr>
 <tr class="memitem:a35ce309a1d1941b86060692a8494d29a" id="r_a35ce309a1d1941b86060692a8494d29a"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a35ce309a1d1941b86060692a8494d29a">Feature</a> { <br />
 &#160;&#160;<a class="el" href="#a35ce309a1d1941b86060692a8494d29aa0a619e07b7c49897c940677681f0b1fb">kSound</a>
 , <a class="el" href="#a35ce309a1d1941b86060692a8494d29aa2b9b896bb0e19355f6b6f543d24724be">kMicrophone</a>
-, <a class="el" href="#a35ce309a1d1941b86060692a8494d29aa3a33c3779a68530072f3a46c2446ab27">kTabletWindow</a>
+, <a class="el" href="#a35ce309a1d1941b86060692a8494d29aaf3ba150a8494164dfff5ace9b02cd883">kDeviceWindow</a>
 , <a class="el" href="#a35ce309a1d1941b86060692a8494d29aaf5c3f2a6f60ff0cd9c23574567e585f9">kTray</a>
 , <br />
 &#160;&#160;<a class="el" href="#a35ce309a1d1941b86060692a8494d29aac8d55ac5ab153cf37fd81e6d3eb1eb78">kAppSound</a>
@@ -679,11 +679,11 @@ Variables</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>What this platform can do beyond streaming (the menu leaves out the rest). kAppSound: "Automatic" sound, each app's sound where its window is. kTextSize: a text size (scale) of Spanly's choosing for its displays (<a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html#a6c905862cd4d2b229787eca6a34ad8ed">VirtualDisplay::SetTextSize</a>). kEncoderChoice: encoding on the CPU instead of the GPU (SetCpuEncoding). kNativeTouch: touches played as the system's own (<a class="el" href="classspanly_1_1platform_1_1Pointer.html#ad9407e743324f179abc0361939aa12b6" title="Every finger as it is, where Supports(Feature::kNativeTouch).">Pointer::Touches</a>), not as mouse gestures (Windows). kPenPressure: pen pressure and tilt reach apps (not on Linux: the desktop portal has no pen). kHighFrameRate: virtual displays refresh faster than 60 Hz (the Mac). kExtend: a virtual display for each tablet (extend mode); without it every tablet mirrors the main screen (Linux on X11). </p>
+<p>What this platform can do beyond streaming (the menu leaves out the rest). kAppSound: "Automatic" sound, each app's sound where its window is. kTextSize: a text size (scale) of Spanly's choosing for its displays (<a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html#a6c905862cd4d2b229787eca6a34ad8ed">VirtualDisplay::SetTextSize</a>). kEncoderChoice: encoding on the CPU instead of the GPU (SetCpuEncoding). kNativeTouch: touches played as the system's own (<a class="el" href="classspanly_1_1platform_1_1Pointer.html#ad9407e743324f179abc0361939aa12b6" title="Every finger as it is, where Supports(Feature::kNativeTouch).">Pointer::Touches</a>), not as mouse gestures (Windows). kPenPressure: pen pressure and tilt reach apps (not on Linux: the desktop portal has no pen). kHighFrameRate: virtual displays refresh faster than 60 Hz (the Mac). kExtend: a virtual display for each device (extend mode); without it every device mirrors the main screen (Linux on X11). </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a35ce309a1d1941b86060692a8494d29aa0a619e07b7c49897c940677681f0b1fb" name="a35ce309a1d1941b86060692a8494d29aa0a619e07b7c49897c940677681f0b1fb"></a>kSound&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a35ce309a1d1941b86060692a8494d29aa2b9b896bb0e19355f6b6f543d24724be" name="a35ce309a1d1941b86060692a8494d29aa2b9b896bb0e19355f6b6f543d24724be"></a>kMicrophone&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a35ce309a1d1941b86060692a8494d29aa3a33c3779a68530072f3a46c2446ab27" name="a35ce309a1d1941b86060692a8494d29aa3a33c3779a68530072f3a46c2446ab27"></a>kTabletWindow&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a35ce309a1d1941b86060692a8494d29aaf3ba150a8494164dfff5ace9b02cd883" name="a35ce309a1d1941b86060692a8494d29aaf3ba150a8494164dfff5ace9b02cd883"></a>kDeviceWindow&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a35ce309a1d1941b86060692a8494d29aaf5c3f2a6f60ff0cd9c23574567e585f9" name="a35ce309a1d1941b86060692a8494d29aaf5c3f2a6f60ff0cd9c23574567e585f9"></a>kTray&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a35ce309a1d1941b86060692a8494d29aac8d55ac5ab153cf37fd81e6d3eb1eb78" name="a35ce309a1d1941b86060692a8494d29aac8d55ac5ab153cf37fd81e6d3eb1eb78"></a>kAppSound&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a35ce309a1d1941b86060692a8494d29aacb378b7e0dcd28ae0c3dbc09f0d9a887" name="a35ce309a1d1941b86060692a8494d29aacb378b7e0dcd28ae0c3dbc09f0d9a887"></a>kTextSize&#160;</td><td class="fielddoc"></td></tr>
@@ -1989,7 +1989,7 @@ template&lt;class T&gt; </div>
 </div><div class="memdoc">
 
 <p>Nothing to install: the loopback needs only PipeWire's own tools. </p>
-<p>The tablet's microphone plays into VB-Audio Virtual Cable; apps record from "CABLE Output". </p>
+<p>The device's microphone plays into VB-Audio Virtual Cable; apps record from "CABLE Output". </p>
 
 <p class="definition">Definition at line <a class="el" href="linux_2audio_8cpp_source.html#l00218">218</a> of file <a class="el" href="linux_2audio_8cpp_source.html">audio.cpp</a>.</p>
 
@@ -2009,7 +2009,7 @@ template&lt;class T&gt; </div>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>"Tablet Only" sound: mute the computer's own output (the captured sound still reaches the tablet), remembering that we did; restore undoes it (also after a crash, on next launch). </p>
+<p>"Device Only" sound: mute the computer's own output (the captured sound still reaches the device), remembering that we did; restore undoes it (also after a crash, on next launch). </p>
 
 <p class="definition">Definition at line <a class="el" href="linux_2audio_8cpp_source.html#l00063">63</a> of file <a class="el" href="linux_2audio_8cpp_source.html">audio.cpp</a>.</p>
 
@@ -2342,7 +2342,7 @@ template&lt;class T&gt; </div>
 <p>The main window's WM_COPYDATA handler keeps <span class="tt">handler</span>. </p>
 <p>The object keeps <span class="tt">handler</span> (GLib frees it with the object), and <span class="tt">bus</span> stays referenced for the object, as long as the app runs.</p>
 <p>spanly:// links arrive as a "get URL" Apple event, or from a second copy (see HandOffToRunningApp). The Apple event manager doesn't keep its handler, so the one made here is kept until the process ends, and <span class="tt">handler</span> with it.</p>
-<p>spanly:// links (e.g. from Shortcuts, or <span class="tt"><a class="el" href="namespacespanly.html">spanly</a> <a class="el" href="namespacespanly.html">spanly</a>://show-tablet</span>): called with the whole URL. </p>
+<p>spanly:// links (e.g. from Shortcuts, or <span class="tt"><a class="el" href="namespacespanly.html">spanly</a> <a class="el" href="namespacespanly.html">spanly</a>://show-device</span>): called with the whole URL. </p>
 
 <p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00422">422</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 

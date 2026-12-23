@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Spanly: src/app/controller_pairing.cpp Source File</title>
+<title>Spanly: src/app/host/controller_pairing.cpp Source File</title>
 <link rel="icon" href="linux-icon-256.png" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -135,10 +135,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('controller__pa
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#include &lt;thread&gt;</span></div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &lt;utility&gt;</span></div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span> </div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &quot;<a class="code" href="controller_8hpp.html">app/controller.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &quot;<a class="code" href="controller_8hpp.html">app/host/controller.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &quot;<a class="code" href="i18n_8hpp.html">app/i18n.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &quot;<a class="code" href="code__pairing_8hpp.html">core/code_pairing.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &quot;<a class="code" href="log_8hpp.html">core/log.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &quot;<a class="code" href="log_8hpp.html">core/log.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &quot;<a class="code" href="code__pairing_8hpp.html">core/security/code_pairing.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacespanly.html">spanly</a> {</div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
@@ -193,7 +193,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('controller__pa
 <div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>  close_open_message_ = close;</div>
 <div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>  <a class="code hl_function" href="namespacespanly_1_1platform.html#a69c030032b18ca9e3f621ba9a67c6e06">platform::Confirm</a>(</div>
 <div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>      <a class="code hl_function" href="namespacespanly.html#a60335b458a917308a3b9cc9c6d312225">Tr</a>(<span class="stringliteral">&quot;Pair a Device over Wi-Fi&quot;</span>),</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>      <a class="code hl_function" href="namespacespanly.html#a01d80e722f11b9c85dfacf4345367357">Trf</a>(<span class="stringliteral">&quot;On the tablet or phone, open Spanly and tap “{0}” under “Pair &quot;</span></div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>      <a class="code hl_function" href="namespacespanly.html#a01d80e722f11b9c85dfacf4345367357">Trf</a>(<span class="stringliteral">&quot;On the device, open Spanly and tap “{0}” under “Pair &quot;</span></div>
 <div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>          <span class="stringliteral">&quot;with a device nearby”. On another computer, choose Show Another &quot;</span></div>
 <div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>          <span class="stringliteral">&quot;Computer’s Screen › Pair with {0}… in its Spanly menu. Both &quot;</span></div>
 <div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>          <span class="stringliteral">&quot;screens then show a code to compare.\n\nDevices nearby can find &quot;</span></div>
@@ -302,11 +302,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('controller__pa
 <div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span> </div>
 <div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>}  <span class="comment">// namespace spanly</span></div>
 <div class="ttc" id="aclassspanly_1_1Controller_html_a33ac32b156e75d4566ae5b8aeb2622be"><div class="ttname"><a href="classspanly_1_1Controller.html#a33ac32b156e75d4566ae5b8aeb2622be">spanly::Controller::ForgetAllDevices</a></div><div class="ttdeci">void ForgetAllDevices()</div><div class="ttdef"><b>Definition</b> <a href="#l00030">controller_pairing.cpp:30</a></div></div>
-<div class="ttc" id="aclassspanly_1_1Controller_html_a975571d6554c41f9195c3fb7943e34c0"><div class="ttname"><a href="classspanly_1_1Controller.html#a975571d6554c41f9195c3fb7943e34c0">spanly::Controller::ChosenSerial</a></div><div class="ttdeci">std::string ChosenSerial() const</div><div class="ttdoc">The USB serial of the tablet chosen in the menu (&quot;&quot; until one is chosen).</div><div class="ttdef"><b>Definition</b> <a href="controller_8cpp_source.html#l00120">controller.cpp:120</a></div></div>
+<div class="ttc" id="aclassspanly_1_1Controller_html_a975571d6554c41f9195c3fb7943e34c0"><div class="ttname"><a href="classspanly_1_1Controller.html#a975571d6554c41f9195c3fb7943e34c0">spanly::Controller::ChosenSerial</a></div><div class="ttdeci">std::string ChosenSerial() const</div><div class="ttdoc">The USB serial of the device chosen in the menu (&quot;&quot; until one is chosen).</div><div class="ttdef"><b>Definition</b> <a href="controller_8cpp_source.html#l00120">controller.cpp:120</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Controller_html_a9846677a81077e0a1fd717b0a78f555d"><div class="ttname"><a href="classspanly_1_1Controller.html#a9846677a81077e0a1fd717b0a78f555d">spanly::Controller::ForgetDevice</a></div><div class="ttdeci">void ForgetDevice(const std::string &amp;id)</div><div class="ttdef"><b>Definition</b> <a href="#l00026">controller_pairing.cpp:26</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Controller_html_aa4ed78753dd007cf6e5b401ed46be01b"><div class="ttname"><a href="classspanly_1_1Controller.html#aa4ed78753dd007cf6e5b401ed46be01b">spanly::Controller::OpenPairing</a></div><div class="ttdeci">void OpenPairing()</div><div class="ttdef"><b>Definition</b> <a href="#l00059">controller_pairing.cpp:59</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Controller_html_acab5ccdaa8d743b001a9a394455eaf88"><div class="ttname"><a href="classspanly_1_1Controller.html#acab5ccdaa8d743b001a9a394455eaf88">spanly::Controller::SetWifi</a></div><div class="ttdeci">void SetWifi(bool enabled)</div><div class="ttdef"><b>Definition</b> <a href="controller_8cpp_source.html#l00429">controller.cpp:429</a></div></div>
-<div class="ttc" id="aclassspanly_1_1Settings_html_a3c178b15acb23f884075e08b8220bf4b"><div class="ttname"><a href="classspanly_1_1Settings.html#a3c178b15acb23f884075e08b8220bf4b">spanly::Settings::ClearDevice</a></div><div class="ttdeci">void ClearDevice()</div><div class="ttdoc">No tablet chosen (it was forgotten): it is used again only once chosen.</div><div class="ttdef"><b>Definition</b> <a href="settings_8cpp_source.html#l00168">settings.cpp:168</a></div></div>
+<div class="ttc" id="aclassspanly_1_1Settings_html_a3c178b15acb23f884075e08b8220bf4b"><div class="ttname"><a href="classspanly_1_1Settings.html#a3c178b15acb23f884075e08b8220bf4b">spanly::Settings::ClearDevice</a></div><div class="ttdeci">void ClearDevice()</div><div class="ttdoc">No device chosen (it was forgotten): it is used again only once chosen.</div><div class="ttdef"><b>Definition</b> <a href="settings_8cpp_source.html#l00168">settings.cpp:168</a></div></div>
 <div class="ttc" id="aclassspanly_1_1net_1_1Socket_html"><div class="ttname"><a href="classspanly_1_1net_1_1Socket.html">spanly::net::Socket</a></div><div class="ttdoc">An owned socket (closed when destroyed).</div><div class="ttdef"><b>Definition</b> <a href="net_8hpp_source.html#l00028">net.hpp:28</a></div></div>
 <div class="ttc" id="acode__pairing_8hpp_html"><div class="ttname"><a href="code__pairing_8hpp.html">code_pairing.hpp</a></div></div>
 <div class="ttc" id="acontroller_8hpp_html"><div class="ttname"><a href="controller_8hpp.html">controller.hpp</a></div></div>
@@ -331,7 +331,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('controller__pa
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_5194e5fea318fda12687127c23f8aba1.html">app</a></li><li class="navelem"><a href="controller__pairing_8cpp.html">controller_pairing.cpp</a></li>
+    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_5194e5fea318fda12687127c23f8aba1.html">app</a></li><li class="navelem"><a href="dir_30ac89976ab4cf7008c0807c62dad1ff.html">host</a></li><li class="navelem"><a href="controller__pairing_8cpp.html">controller_pairing.cpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

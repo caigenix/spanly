@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Spanly: src/core/discovery.hpp Source File</title>
+<title>Spanly: src/core/discovery/discovery.hpp Source File</title>
 <link rel="icon" href="linux-icon-256.png" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -122,8 +122,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('discovery_8hpp
 <a href="discovery_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_DISCOVERY_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_DISCOVERY_HPP_</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_DISCOVERY_DISCOVERY_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_DISCOVERY_DISCOVERY_HPP_</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// The computers nearby, for a computer that shows another one&#39;s screen: it</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// listens for their beacons (PROTOCOL.md, &quot;Wi-Fi&quot;): &quot;SPB2&quot; + ID + name every</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// second from a computer that allows Wi-Fi, and &quot;SPB3&quot; + ID + name while one</span></div>
@@ -139,9 +139,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('discovery_8hpp
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &lt;thread&gt;</span></div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &lt;vector&gt;</span></div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span> </div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &quot;<a class="code" href="flow_8hpp.html">core/flow.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &quot;<a class="code" href="net_8hpp.html">core/net.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &quot;<a class="code" href="protocol_8hpp.html">core/protocol.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &quot;<a class="code" href="net_8hpp.html">core/link/net.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &quot;<a class="code" href="flow_8hpp.html">core/protocol/flow.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &quot;<a class="code" href="protocol_8hpp.html">core/protocol/protocol.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacespanly.html">spanly</a> {</div>
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span></div>
@@ -198,7 +198,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('discovery_8hpp
 <div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span> </div>
 <div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>}  <span class="comment">// namespace spanly</span></div>
 <div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span> </div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_DISCOVERY_HPP_</span></div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_DISCOVERY_DISCOVERY_HPP_</span></div>
 <div class="ttc" id="aclassspanly_1_1Discovery_html_a024d04443b813c7ffcfe157dac1acbbe"><div class="ttname"><a href="classspanly_1_1Discovery.html#a024d04443b813c7ffcfe157dac1acbbe">spanly::Discovery::Hear</a></div><div class="ttdeci">void Hear(ByteView packet, const std::string &amp;address, bool ipv6)</div><div class="ttdoc">A beacon as it arrives (also for the tests).</div><div class="ttdef"><b>Definition</b> <a href="discovery_8cpp_source.html#l00139">discovery.cpp:139</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Discovery_html_a385954f166da2c2b70a8d0da97c675f4"><div class="ttname"><a href="classspanly_1_1Discovery.html#a385954f166da2c2b70a8d0da97c675f4">spanly::Discovery::Nearby</a></div><div class="ttdeci">std::vector&lt; NearbyHost &gt; Nearby() const</div><div class="ttdoc">Hosts heard in the last 5 s (open to pairing: in the last 3 s), by name.</div><div class="ttdef"><b>Definition</b> <a href="discovery_8cpp_source.html#l00162">discovery.cpp:162</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Discovery_html_a89962c2417fee5be94b4ef2f2670a8a5"><div class="ttname"><a href="classspanly_1_1Discovery.html#a89962c2417fee5be94b4ef2f2670a8a5">spanly::Discovery::Discovery</a></div><div class="ttdeci">Discovery(const Discovery &amp;)=delete</div></div>
@@ -229,7 +229,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('discovery_8hpp
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="discovery_8hpp.html">discovery.hpp</a></li>
+    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="dir_ccf660f709f8bd936a103a7e70c413b2.html">discovery</a></li><li class="navelem"><a href="discovery_8hpp.html">discovery.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Spanly: src/core/crypto.hpp Source File</title>
+<title>Spanly: src/core/security/crypto.hpp Source File</title>
 <link rel="icon" href="linux-icon-256.png" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -122,8 +122,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('crypto_8hpp_so
 <a href="crypto_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_CRYPTO_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_CRYPTO_HPP_</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_SECURITY_CRYPTO_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_SECURITY_CRYPTO_HPP_</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// Encryption for the Wi-Fi link (PROTOCOL.md, &quot;Wi-Fi&quot;). Each paired device has</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// its own 32-byte secret, handed over on USB or when pairing by code. A Wi-Fi</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// session starts with the device saying who it is (its 16-byte ID) and both</span></div>
@@ -137,13 +137,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('crypto_8hpp_so
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#include &lt;optional&gt;</span></div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &lt;string_view&gt;</span></div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &quot;<a class="code" href="protocol_8hpp.html">core/protocol.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &quot;<a class="code" href="protocol_8hpp.html">core/protocol/protocol.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span> </div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacespanly_1_1crypto.html">spanly::crypto</a> {</div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno"><a class="line" href="namespacespanly_1_1crypto.html#a851a1e23f7267c4f8a36eb39c091a79f">   23</a></span><span class="keyword">using </span><a class="code hl_typedef" href="namespacespanly_1_1crypto.html#a851a1e23f7267c4f8a36eb39c091a79f">Key</a> = std::array&lt;uint8_t, 32&gt;;</div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="comment">// The tablet&#39;s first bytes on a Wi-Fi connection, followed by its ID and nonce;</span></div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="comment">// The device&#39;s first bytes on a Wi-Fi connection, followed by its ID and nonce;</span></div>
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="comment">// the host answers with its own ID and nonce.</span></div>
 <div class="line"><a id="l00027" name="l00027"></a><span class="lineno"><a class="line" href="namespacespanly_1_1crypto.html#a2a90fdb9153b61fc82ad57e6df424642">   27</a></span><span class="keyword">constexpr</span> std::string_view <a class="code hl_variable" href="namespacespanly_1_1crypto.html#a2a90fdb9153b61fc82ad57e6df424642">kMagic</a> = <span class="stringliteral">&quot;SPW3&quot;</span>;</div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno"><a class="line" href="namespacespanly_1_1crypto.html#a32ff7a784fa69766535af4b7cbcfbddd">   28</a></span><span class="keyword">constexpr</span> <span class="keywordtype">size_t</span> <a class="code hl_variable" href="namespacespanly_1_1crypto.html#a32ff7a784fa69766535af4b7cbcfbddd">kIdSize</a> = 16;</div>
@@ -219,7 +219,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('crypto_8hpp_so
 <div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span> </div>
 <div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>}  <span class="comment">// namespace spanly::crypto</span></div>
 <div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span> </div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_CRYPTO_HPP_</span></div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_SECURITY_CRYPTO_HPP_</span></div>
 <div class="ttc" id="aclassspanly_1_1crypto_1_1Aead_html_a1c5a93c7bbfb387561d65545b2a6536d"><div class="ttname"><a href="classspanly_1_1crypto_1_1Aead.html#a1c5a93c7bbfb387561d65545b2a6536d">spanly::crypto::Aead::Aead</a></div><div class="ttdeci">Aead(Aead &amp;&amp;) noexcept</div></div>
 <div class="ttc" id="aclassspanly_1_1crypto_1_1Aead_html_a95cade596292ef92579a9af4af1ed2fd"><div class="ttname"><a href="classspanly_1_1crypto_1_1Aead.html#a95cade596292ef92579a9af4af1ed2fd">spanly::crypto::Aead::Aead</a></div><div class="ttdeci">Aead(const Key &amp;key)</div><div class="ttdef"><b>Definition</b> <a href="crypto_8cpp_source.html#l00114">crypto.cpp:114</a></div></div>
 <div class="ttc" id="aclassspanly_1_1crypto_1_1Aead_html_aafb5c3a8a8814083412972c77e4bc712"><div class="ttname"><a href="classspanly_1_1crypto_1_1Aead.html#aafb5c3a8a8814083412972c77e4bc712">spanly::crypto::Aead::Aead</a></div><div class="ttdeci">Aead(const Aead &amp;)=delete</div></div>
@@ -240,7 +240,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('crypto_8hpp_so
 <div class="ttc" id="anamespacespanly_1_1crypto_html_a192c87f06630393a1c7ded59955b43f8"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a192c87f06630393a1c7ded59955b43f8">spanly::crypto::ServerKeys</a></div><div class="ttdeci">Keys ServerKeys(ByteView secret, ByteView client_nonce, ByteView server_nonce)</div><div class="ttdoc">Session keys for the host (server) side.</div><div class="ttdef"><b>Definition</b> <a href="crypto_8cpp_source.html#l00064">crypto.cpp:64</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1crypto_html_a2a6bebd29a8211b632fac35bdcf87a68"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a2a6bebd29a8211b632fac35bdcf87a68">spanly::crypto::Sha256</a></div><div class="ttdeci">Bytes Sha256(ByteView data)</div><div class="ttdef"><b>Definition</b> <a href="crypto_8cpp_source.html#l00165">crypto.cpp:165</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1crypto_html_a2a90fdb9153b61fc82ad57e6df424642"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a2a90fdb9153b61fc82ad57e6df424642">spanly::crypto::kMagic</a></div><div class="ttdeci">constexpr std::string_view kMagic</div><div class="ttdef"><b>Definition</b> <a href="#l00027">crypto.hpp:27</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1crypto_html_a2d1e12977574147dddeccda3210fb06d"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a2d1e12977574147dddeccda3210fb06d">spanly::crypto::UdpInputKey</a></div><div class="ttdeci">Key UdpInputKey(ByteView secret, ByteView client_nonce, ByteView server_nonce)</div><div class="ttdoc">The key for input datagrams (tablet to host) of the same session.</div><div class="ttdef"><b>Definition</b> <a href="crypto_8cpp_source.html#l00081">crypto.cpp:81</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1crypto_html_a2d1e12977574147dddeccda3210fb06d"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a2d1e12977574147dddeccda3210fb06d">spanly::crypto::UdpInputKey</a></div><div class="ttdeci">Key UdpInputKey(ByteView secret, ByteView client_nonce, ByteView server_nonce)</div><div class="ttdoc">The key for input datagrams (device to host) of the same session.</div><div class="ttdef"><b>Definition</b> <a href="crypto_8cpp_source.html#l00081">crypto.cpp:81</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1crypto_html_a32ff7a784fa69766535af4b7cbcfbddd"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a32ff7a784fa69766535af4b7cbcfbddd">spanly::crypto::kIdSize</a></div><div class="ttdeci">constexpr size_t kIdSize</div><div class="ttdef"><b>Definition</b> <a href="#l00028">crypto.hpp:28</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1crypto_html_a3db99bd7de02c81003cc96a3152fa130"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a3db99bd7de02c81003cc96a3152fa130">spanly::crypto::kTagSize</a></div><div class="ttdeci">constexpr size_t kTagSize</div><div class="ttdef"><b>Definition</b> <a href="#l00030">crypto.hpp:30</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1crypto_html_a5c67cffe32623cae80f53f747d50dced"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a5c67cffe32623cae80f53f747d50dced">spanly::crypto::Hkdf</a></div><div class="ttdeci">Key Hkdf(ByteView secret, ByteView salt, std::string_view info)</div><div class="ttdef"><b>Definition</b> <a href="crypto_8cpp_source.html#l00055">crypto.cpp:55</a></div></div>
@@ -249,7 +249,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('crypto_8hpp_so
 <div class="ttc" id="anamespacespanly_1_1crypto_html_a9df5a37ebb9127d5dc33a606684d0bfa"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a9df5a37ebb9127d5dc33a606684d0bfa">spanly::crypto::VerifySignature</a></div><div class="ttdeci">bool VerifySignature(ByteView public_key, ByteView message, ByteView signature)</div><div class="ttdef"><b>Definition</b> <a href="crypto_8cpp_source.html#l00265">crypto.cpp:265</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1crypto_html_adcce5f8f2cb914305ae5f0e2e4b3d997"><div class="ttname"><a href="namespacespanly_1_1crypto.html#adcce5f8f2cb914305ae5f0e2e4b3d997">spanly::crypto::Random</a></div><div class="ttdeci">Bytes Random(size_t n)</div><div class="ttdef"><b>Definition</b> <a href="crypto_8cpp_source.html#l00049">crypto.cpp:49</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1crypto_html_af7caef6d8b35b4efae05212961644ebd"><div class="ttname"><a href="namespacespanly_1_1crypto.html#af7caef6d8b35b4efae05212961644ebd">spanly::crypto::ClientKeys</a></div><div class="ttdeci">Keys ClientKeys(ByteView secret, ByteView client_nonce, ByteView server_nonce)</div><div class="ttdef"><b>Definition</b> <a href="crypto_8cpp_source.html#l00070">crypto.cpp:70</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1crypto_html_afa44af5896183c71fa566ca869f50378"><div class="ttname"><a href="namespacespanly_1_1crypto.html#afa44af5896183c71fa566ca869f50378">spanly::crypto::UdpKey</a></div><div class="ttdeci">Key UdpKey(ByteView secret, ByteView client_nonce, ByteView server_nonce)</div><div class="ttdoc">The key for video datagrams (host to tablet) of one Wi-Fi session.</div><div class="ttdef"><b>Definition</b> <a href="crypto_8cpp_source.html#l00075">crypto.cpp:75</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1crypto_html_afa44af5896183c71fa566ca869f50378"><div class="ttname"><a href="namespacespanly_1_1crypto.html#afa44af5896183c71fa566ca869f50378">spanly::crypto::UdpKey</a></div><div class="ttdeci">Key UdpKey(ByteView secret, ByteView client_nonce, ByteView server_nonce)</div><div class="ttdoc">The key for video datagrams (host to device) of one Wi-Fi session.</div><div class="ttdef"><b>Definition</b> <a href="crypto_8cpp_source.html#l00075">crypto.cpp:75</a></div></div>
 <div class="ttc" id="anamespacespanly_html_a02279663a8a445fb2fff9d9793d25864"><div class="ttname"><a href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">spanly::Bytes</a></div><div class="ttdeci">std::vector&lt; uint8_t &gt; Bytes</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00022">protocol.hpp:22</a></div></div>
 <div class="ttc" id="anamespacespanly_html_a33c3a537bdb492d98a6b8c649b098c9b"><div class="ttname"><a href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">spanly::ByteView</a></div><div class="ttdeci">std::span&lt; const uint8_t &gt; ByteView</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00023">protocol.hpp:23</a></div></div>
 <div class="ttc" id="aprotocol_8hpp_html"><div class="ttname"><a href="protocol_8hpp.html">protocol.hpp</a></div></div>
@@ -264,7 +264,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('crypto_8hpp_so
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="crypto_8hpp.html">crypto.hpp</a></li>
+    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="dir_b758f7a0b27044dfb0efa69af3c473f5.html">security</a></li><li class="navelem"><a href="crypto_8hpp.html">crypto.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

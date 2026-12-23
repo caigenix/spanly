@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -127,7 +127,7 @@ Mac</h1>
 <div class="fragment"><div class="line">cmake --workflow macos-release &amp;&amp; cmake --install out/build/macos-release --prefix ~/Applications</div>
 </div><!-- fragment --><p>To remove it, quit it and move it to the Trash; if you installed the <em>Spanly Microphone</em> from its menu, <span class="tt">sudo rm -rf /Library/Audio/Plug-Ins/HAL/SpanlyMicrophone.driver &amp;&amp; sudo killall coreaudiod</span> removes that too.</p>
 <p>Spanly lives in the menu bar and opens at login. On first launch it asks for <b>Screen Recording</b> (to show your screen on the device) and <b>Accessibility</b> (to turn touches into clicks). Then connect the device: the Mac asks whether to use it as a second screen, the device whether to open Spanly for the USB accessory (tick <b>Always</b>), and Spanly on the device whether to connect to this Mac. That pairs them: neither asks again (<a class="el" href="md_docs_2authentication.html" title="Pairing and security">Pairing and security</a>). With Sound set to <b>Automatic</b>, macOS also asks once to let Spanly record other apps' sound (<em>System Audio Recording Only</em>); if that is turned off, every app's sound stays on the Mac.</p>
-<p>The log is at <span class="tt">~/Library/Logs/Spanly.log</span>. <span class="tt">open <a class="el" href="namespacespanly.html">spanly</a>://show-tablet</span> and <span class="tt">open <a class="el" href="namespacespanly.html">spanly</a>://hide-tablet</span> work from Shortcuts. Tip: in System Settings → Desktop &amp; Dock, set <em>Click wallpaper to reveal desktop</em> to <em>Only in Stage Manager</em>, or a tap on an empty part of the device's screen hides your windows; turn off <em>Displays have separate Spaces</em> to let a window span both screens.</p>
+<p>The log is at <span class="tt">~/Library/Logs/Spanly.log</span>. <span class="tt">open <a class="el" href="namespacespanly.html">spanly</a>://show-device</span> and <span class="tt">open <a class="el" href="namespacespanly.html">spanly</a>://hide-device</span> work from Shortcuts. Tip: in System Settings → Desktop &amp; Dock, set <em>Click wallpaper to reveal desktop</em> to <em>Only in Stage Manager</em>, or a tap on an empty part of the device's screen hides your windows; turn off <em>Displays have separate Spaces</em> to let a window span both screens.</p>
 <h1 class="doxsection"><a class="anchor" id="windows-beta"></a>
 Windows (beta)</h1>
 <ol type="1">

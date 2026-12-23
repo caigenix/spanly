@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('linux_2encoder
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="comment">// H.264 and HEVC encoding on Linux with GStreamer, preferring hardware encoders</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="comment">// (VA-API, NVENC) and falling back to software for H.264 (x264, OpenH264). HEVC</span></div>
-<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// is hardware only: it is what the tablet asks for when it can decode it, and</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// is hardware only: it is what the device asks for when it can decode it, and</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// the session falls back to H.264 when it isn&#39;t available here. Low latency: no</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// B-frames, constant bitrate, keyframes on request.</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;gst/app/gstappsink.h&gt;</span></div>
@@ -340,7 +340,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('linux_2encoder
 <div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>  <span class="comment">// Frames in system memory arrive in the desktop&#39;s RGB: NVENC takes that as it</span></div>
 <div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>  <span class="comment">// is (videoconvert passes it through) and encodes 4:2:0. Software encoders</span></div>
 <div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>  <span class="comment">// need it converted, on every core, and to 4:2:0 explicitly: given RGB, x264</span></div>
-<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>  <span class="comment">// would pick 4:4:4, which tablets&#39; decoders can&#39;t play.</span></div>
+<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>  <span class="comment">// would pick 4:4:4, which devices&#39; decoders can&#39;t play.</span></div>
 <div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>  <span class="keywordtype">bool</span> nvenc = std::string_view(choice.first).starts_with(<span class="stringliteral">&quot;nv&quot;</span>);</div>
 <div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>  <span class="keyword">const</span> <span class="keywordtype">char</span>* convert =</div>
 <div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>      <a class="code hl_namespace" href="namespacespanly_1_1platform_1_1va.html">va</a>      ? <span class="stringliteral">&quot;&quot;</span></div>

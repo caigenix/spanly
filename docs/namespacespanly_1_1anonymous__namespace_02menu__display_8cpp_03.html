@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -123,18 +123,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespacespanl
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:ad1630c92b0cb2b370efefe9ab0bd2dfa" id="r_ad1630c92b0cb2b370efefe9ab0bd2dfa"><td class="memItemLeft"><a class="el" href="namespacespanly.html#adcd4dcedd814d6e67f02854a9e975c8f">ChoiceList</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad1630c92b0cb2b370efefe9ab0bd2dfa">Resolutions</a> ()</td></tr>
-<tr class="memitem:a77dfc4a8969db61322b520b4f1c4e234" id="r_a77dfc4a8969db61322b520b4f1c4e234"><td class="memItemLeft">std::vector&lt; std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a77dfc4a8969db61322b520b4f1c4e234">Connected</a> (const <a class="el" href="classspanly_1_1Controller.html">Controller</a> &amp;c, bool extending=false)</td></tr>
-<tr class="memitem:a6c665aa50510bf8410af77b4bc6d9f02" id="r_a6c665aa50510bf8410af77b4bc6d9f02"><td class="memItemLeft">std::vector&lt; <a class="el" href="structspanly_1_1platform_1_1MenuItem.html">MenuItem</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a6c665aa50510bf8410af77b4bc6d9f02">PerTablet</a> (const std::vector&lt; std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt; &gt; &amp;tablets, const std::function&lt; std::vector&lt; <a class="el" href="structspanly_1_1platform_1_1MenuItem.html">MenuItem</a> &gt;(const std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt; &amp;)&gt; &amp;make)</td></tr>
+<tr class="memitem:a69d80dc2979752a1ac04d61a45dab5d2" id="r_a69d80dc2979752a1ac04d61a45dab5d2"><td class="memItemLeft">std::vector&lt; std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a69d80dc2979752a1ac04d61a45dab5d2">Connected</a> (const <a class="el" href="classspanly_1_1Controller.html">Controller</a> &amp;c, bool extending=false)</td></tr>
+<tr class="memitem:a70ff3245e979b61b3253bd75195ee497" id="r_a70ff3245e979b61b3253bd75195ee497"><td class="memItemLeft">std::vector&lt; <a class="el" href="structspanly_1_1platform_1_1MenuItem.html">MenuItem</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a70ff3245e979b61b3253bd75195ee497">PerDevice</a> (const std::vector&lt; std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &gt; &amp;devices, const std::function&lt; std::vector&lt; <a class="el" href="structspanly_1_1platform_1_1MenuItem.html">MenuItem</a> &gt;(const std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &amp;)&gt; &amp;make)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="a77dfc4a8969db61322b520b4f1c4e234" name="a77dfc4a8969db61322b520b4f1c4e234"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a77dfc4a8969db61322b520b4f1c4e234">&#9670;&#160;</a></span>Connected()</h2>
+<a id="a69d80dc2979752a1ac04d61a45dab5d2" name="a69d80dc2979752a1ac04d61a45dab5d2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a69d80dc2979752a1ac04d61a45dab5d2">&#9670;&#160;</a></span>Connected()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">std::vector&lt; std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt; &gt; spanly::anonymous_namespace{menu_display.cpp}::Connected </td>
+          <td class="memname">std::vector&lt; std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &gt; spanly::anonymous_namespace{menu_display.cpp}::Connected </td>
           <td>(</td>
           <td class="paramtype">const <a class="el" href="classspanly_1_1Controller.html">Controller</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>c</em></span>, </td>
         </tr>
@@ -150,25 +150,25 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a6c665aa50510bf8410af77b4bc6d9f02" name="a6c665aa50510bf8410af77b4bc6d9f02"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6c665aa50510bf8410af77b4bc6d9f02">&#9670;&#160;</a></span>PerTablet()</h2>
+<a id="a70ff3245e979b61b3253bd75195ee497" name="a70ff3245e979b61b3253bd75195ee497"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a70ff3245e979b61b3253bd75195ee497">&#9670;&#160;</a></span>PerDevice()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">std::vector&lt; <a class="el" href="structspanly_1_1platform_1_1MenuItem.html">MenuItem</a> &gt; spanly::anonymous_namespace{menu_display.cpp}::PerTablet </td>
+          <td class="memname">std::vector&lt; <a class="el" href="structspanly_1_1platform_1_1MenuItem.html">MenuItem</a> &gt; spanly::anonymous_namespace{menu_display.cpp}::PerDevice </td>
           <td>(</td>
-          <td class="paramtype">const std::vector&lt; std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>tablets</em></span>, </td>
+          <td class="paramtype">const std::vector&lt; std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>devices</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const std::function&lt; std::vector&lt; <a class="el" href="structspanly_1_1platform_1_1MenuItem.html">MenuItem</a> &gt;(const std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt; &amp;)&gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>make</em></span>&#160;)</td>
+          <td class="paramtype">const std::function&lt; std::vector&lt; <a class="el" href="structspanly_1_1platform_1_1MenuItem.html">MenuItem</a> &gt;(const std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &amp;)&gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>make</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Each tablet's choices under its name (when there are several): <span class="tt">make</span> gives one tablet's. </p>
+<p>Each device's choices under its name (when there are several): <span class="tt">make</span> gives one device's. </p>
 
 <p class="definition">Definition at line <a class="el" href="menu__display_8cpp_source.html#l00053">53</a> of file <a class="el" href="menu__display_8cpp_source.html">menu_display.cpp</a>.</p>
 

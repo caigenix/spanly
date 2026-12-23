@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Spanly: src/core/udp_video.cpp Source File</title>
+<title>Spanly: src/core/link/udp_video.cpp Source File</title>
 <link rel="icon" href="linux-icon-256.png" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -122,7 +122,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('udp__video_8cp
 <a href="udp__video_8cpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &quot;<a class="code" href="udp__video_8hpp.html">core/udp_video.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &quot;<a class="code" href="udp__video_8hpp.html">core/link/udp_video.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span> </div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &lt;algorithm&gt;</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;array&gt;</span></div>
@@ -288,7 +288,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('udp__video_8cp
 <div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>}</div>
 <div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span> </div>
 <div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>}  <span class="comment">// namespace spanly</span></div>
-<div class="ttc" id="aclassspanly_1_1UdpEndpoint_html_a1483d6a927014f03bbc15c3f60be2c2c"><div class="ttname"><a href="classspanly_1_1UdpEndpoint.html#a1483d6a927014f03bbc15c3f60be2c2c">spanly::UdpEndpoint::Expect</a></div><div class="ttdeci">void Expect(const Bytes &amp;token, Attached attached, Datagram datagram)</div><div class="ttdoc">Wait for a tablet presenting token.</div><div class="ttdef"><b>Definition</b> <a href="#l00039">udp_video.cpp:39</a></div></div>
+<div class="ttc" id="aclassspanly_1_1UdpEndpoint_html_a1483d6a927014f03bbc15c3f60be2c2c"><div class="ttname"><a href="classspanly_1_1UdpEndpoint.html#a1483d6a927014f03bbc15c3f60be2c2c">spanly::UdpEndpoint::Expect</a></div><div class="ttdeci">void Expect(const Bytes &amp;token, Attached attached, Datagram datagram)</div><div class="ttdoc">Wait for a device presenting token.</div><div class="ttdef"><b>Definition</b> <a href="#l00039">udp_video.cpp:39</a></div></div>
 <div class="ttc" id="aclassspanly_1_1UdpEndpoint_html_a59990eefe6865faa861059bd9b776530"><div class="ttname"><a href="classspanly_1_1UdpEndpoint.html#a59990eefe6865faa861059bd9b776530">spanly::UdpEndpoint::Datagram</a></div><div class="ttdeci">std::function&lt; void(ByteView)&gt; Datagram</div><div class="ttdef"><b>Definition</b> <a href="udp__video_8hpp_source.html#l00055">udp_video.hpp:55</a></div></div>
 <div class="ttc" id="aclassspanly_1_1UdpEndpoint_html_a8cbd9cb7303519e326ec2e9cc95e69c7"><div class="ttname"><a href="classspanly_1_1UdpEndpoint.html#a8cbd9cb7303519e326ec2e9cc95e69c7">spanly::UdpEndpoint::Forget</a></div><div class="ttdeci">void Forget(const Bytes &amp;token)</div><div class="ttdef"><b>Definition</b> <a href="#l00047">udp_video.cpp:47</a></div></div>
 <div class="ttc" id="aclassspanly_1_1UdpEndpoint_html_ab8ec0c72673077bbc95e3b2e36806414"><div class="ttname"><a href="classspanly_1_1UdpEndpoint.html#ab8ec0c72673077bbc95e3b2e36806414">spanly::UdpEndpoint::Shared</a></div><div class="ttdeci">static UdpEndpoint &amp; Shared()</div><div class="ttdef"><b>Definition</b> <a href="#l00015">udp_video.cpp:15</a></div></div>
@@ -323,7 +323,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('udp__video_8cp
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="udp__video_8cpp.html">udp_video.cpp</a></li>
+    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="dir_c3ddc0be15e73574d89f40d30bd4f9dc.html">link</a></li><li class="navelem"><a href="udp__video_8cpp.html">udp_video.cpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

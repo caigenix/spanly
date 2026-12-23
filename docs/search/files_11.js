@@ -2,7 +2,7 @@ var searchData=
 [
   ['udp_5fvideo_2ecpp_0',['udp_video.cpp',['../udp__video_8cpp.html',1,'']]],
   ['udp_5fvideo_2ehpp_1',['udp_video.hpp',['../udp__video_8hpp.html',1,'']]],
-  ['update_2ecpp_2',['update.cpp',['../core_2update_8cpp.html',1,'(Global Namespace)'],['../platform_2linux_2update_8cpp.html',1,'(Global Namespace)'],['../platform_2mac_2update_8cpp.html',1,'(Global Namespace)'],['../platform_2windows_2update_8cpp.html',1,'(Global Namespace)']]],
+  ['update_2ecpp_2',['update.cpp',['../core_2security_2update_8cpp.html',1,'(Global Namespace)'],['../platform_2linux_2update_8cpp.html',1,'(Global Namespace)'],['../platform_2mac_2update_8cpp.html',1,'(Global Namespace)'],['../platform_2windows_2update_8cpp.html',1,'(Global Namespace)']]],
   ['update_2ehpp_3',['update.hpp',['../update_8hpp.html',1,'']]],
   ['updater_2ecpp_4',['updater.cpp',['../updater_8cpp.html',1,'']]],
   ['updater_2ehpp_5',['updater.hpp',['../updater_8hpp.html',1,'']]],

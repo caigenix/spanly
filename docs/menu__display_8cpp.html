@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -125,11 +125,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('menu__display_
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
-<code>#include &quot;<a class="el" href="controller_8hpp_source.html">app/controller.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="controller_8hpp_source.html">app/host/controller.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="session_8hpp_source.html">app/host/session.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="i18n_8hpp_source.html">app/i18n.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="menu_8hpp_source.html">app/menu.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="menu__choices_8hpp_source.html">app/menu_choices.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="session_8hpp_source.html">app/session.hpp</a>&quot;</code><br />
 </div>
 <p><a href="menu__display_8cpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -141,8 +141,8 @@ Namespaces</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:ad1630c92b0cb2b370efefe9ab0bd2dfa" id="r_ad1630c92b0cb2b370efefe9ab0bd2dfa"><td class="memItemLeft"><a class="el" href="namespacespanly.html#adcd4dcedd814d6e67f02854a9e975c8f">ChoiceList</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02menu__display_8cpp_03.html#ad1630c92b0cb2b370efefe9ab0bd2dfa">spanly::anonymous_namespace{menu_display.cpp}::Resolutions</a> ()</td></tr>
-<tr class="memitem:a77dfc4a8969db61322b520b4f1c4e234" id="r_a77dfc4a8969db61322b520b4f1c4e234"><td class="memItemLeft">std::vector&lt; std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02menu__display_8cpp_03.html#a77dfc4a8969db61322b520b4f1c4e234">spanly::anonymous_namespace{menu_display.cpp}::Connected</a> (const <a class="el" href="classspanly_1_1Controller.html">Controller</a> &amp;c, bool extending=false)</td></tr>
-<tr class="memitem:a6c665aa50510bf8410af77b4bc6d9f02" id="r_a6c665aa50510bf8410af77b4bc6d9f02"><td class="memItemLeft">std::vector&lt; <a class="el" href="structspanly_1_1platform_1_1MenuItem.html">MenuItem</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02menu__display_8cpp_03.html#a6c665aa50510bf8410af77b4bc6d9f02">spanly::anonymous_namespace{menu_display.cpp}::PerTablet</a> (const std::vector&lt; std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt; &gt; &amp;tablets, const std::function&lt; std::vector&lt; <a class="el" href="structspanly_1_1platform_1_1MenuItem.html">MenuItem</a> &gt;(const std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt; &amp;)&gt; &amp;make)</td></tr>
+<tr class="memitem:a69d80dc2979752a1ac04d61a45dab5d2" id="r_a69d80dc2979752a1ac04d61a45dab5d2"><td class="memItemLeft">std::vector&lt; std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02menu__display_8cpp_03.html#a69d80dc2979752a1ac04d61a45dab5d2">spanly::anonymous_namespace{menu_display.cpp}::Connected</a> (const <a class="el" href="classspanly_1_1Controller.html">Controller</a> &amp;c, bool extending=false)</td></tr>
+<tr class="memitem:a70ff3245e979b61b3253bd75195ee497" id="r_a70ff3245e979b61b3253bd75195ee497"><td class="memItemLeft">std::vector&lt; <a class="el" href="structspanly_1_1platform_1_1MenuItem.html">MenuItem</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02menu__display_8cpp_03.html#a70ff3245e979b61b3253bd75195ee497">spanly::anonymous_namespace{menu_display.cpp}::PerDevice</a> (const std::vector&lt; std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &gt; &amp;devices, const std::function&lt; std::vector&lt; <a class="el" href="structspanly_1_1platform_1_1MenuItem.html">MenuItem</a> &gt;(const std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &amp;)&gt; &amp;make)</td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -122,10 +122,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('windows_2video
 <a href="windows_2video__window_8cpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="comment">// A window on Windows showing the tablet&#39;s own screen (the reverse direction):</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="comment">// H.264 from the tablet decoded by Media Foundation on a worker thread and</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="comment">// A window on Windows showing the device&#39;s own screen (the reverse direction):</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="comment">// H.264 from the device decoded by Media Foundation on a worker thread and</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// drawn letterboxed, and mouse and keyboard input there turned into taps,</span></div>
-<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// swipes and typing on the tablet.</span></div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// swipes and typing on the device.</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;mfapi.h&gt;</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;windowsx.h&gt;</span>  <span class="comment">// GET_X_LPARAM</span></div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &lt;wrl/client.h&gt;</span></div>
@@ -153,7 +153,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('windows_2video
 <div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span> </div>
 <div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="keyword">namespace </span>{</div>
 <div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span> </div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno"><a class="line" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#aa8931caa3500bbf059909164c6f7c61f">   35</a></span><span class="keyword">constexpr</span> <span class="keyword">const</span> <span class="keywordtype">wchar_t</span>* <a class="code hl_variable" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#aa8931caa3500bbf059909164c6f7c61f">kClass</a> = L<span class="stringliteral">&quot;SpanlyTablet&quot;</span>;</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno"><a class="line" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#aa8931caa3500bbf059909164c6f7c61f">   35</a></span><span class="keyword">constexpr</span> <span class="keyword">const</span> <span class="keywordtype">wchar_t</span>* <a class="code hl_variable" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#aa8931caa3500bbf059909164c6f7c61f">kClass</a> = L<span class="stringliteral">&quot;SpanlyDevice&quot;</span>;</div>
 <div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="comment">// Menu commands = REMOTE_KEY global actions.</span></div>
 <div class="line"><a id="l00037" name="l00037"></a><span class="lineno"><a class="line" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#a80e07942be15bb20b7c73a7d25cc4ca2">   37</a></span><span class="keyword">constexpr</span> UINT <a class="code hl_variable" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#a80e07942be15bb20b7c73a7d25cc4ca2">kBack</a> = 1, <a class="code hl_variable" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#a1002b6e3f3c11480bed269710e5912b5">kHome</a> = 2, <a class="code hl_variable" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#aad5cdddd5814788e1bab3bca98198a09">kRecents</a> = 3;</div>
 <div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span><span class="comment">// Window pixels one mouse-wheel notch scrolls.</span></div>

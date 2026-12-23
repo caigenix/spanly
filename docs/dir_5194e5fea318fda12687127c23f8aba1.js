@@ -1,10 +1,7 @@
 var dir_5194e5fea318fda12687127c23f8aba1 =
 [
-    [ "controller.cpp", "controller_8cpp.html", null ],
-    [ "controller.hpp", "controller_8hpp.html", "controller_8hpp" ],
-    [ "controller_mux.cpp", "controller__mux_8cpp.html", null ],
-    [ "controller_pairing.cpp", "controller__pairing_8cpp.html", "controller__pairing_8cpp" ],
-    [ "controller_share.cpp", "controller__share_8cpp.html", null ],
+    [ "host", "dir_30ac89976ab4cf7008c0807c62dad1ff.html", "dir_30ac89976ab4cf7008c0807c62dad1ff" ],
+    [ "viewer", "dir_b4e903b9aa21e51fe2f428408076c9e0.html", "dir_b4e903b9aa21e51fe2f428408076c9e0" ],
     [ "i18n.cpp", "i18n_8cpp.html", "i18n_8cpp" ],
     [ "i18n.hpp", "i18n_8hpp.html", "i18n_8hpp" ],
     [ "main.cpp", "main_8cpp.html", "main_8cpp" ],
@@ -14,19 +11,8 @@ var dir_5194e5fea318fda12687127c23f8aba1 =
     [ "menu_display.cpp", "menu__display_8cpp.html", "menu__display_8cpp" ],
     [ "options.cpp", "options_8cpp.html", "options_8cpp" ],
     [ "options.hpp", "options_8hpp.html", "options_8hpp" ],
-    [ "session.cpp", "session_8cpp.html", "session_8cpp" ],
-    [ "session.hpp", "session_8hpp.html", "session_8hpp" ],
-    [ "session_hello.cpp", "session__hello_8cpp.html", null ],
-    [ "session_tuning.cpp", "session__tuning_8cpp.html", "session__tuning_8cpp" ],
     [ "settings.cpp", "settings_8cpp.html", "settings_8cpp" ],
     [ "settings.hpp", "settings_8hpp.html", "settings_8hpp" ],
-    [ "stats.cpp", "stats_8cpp.html", null ],
-    [ "stats.hpp", "stats_8hpp.html", "stats_8hpp" ],
     [ "updater.cpp", "updater_8cpp.html", "updater_8cpp" ],
-    [ "updater.hpp", "updater_8hpp.html", "updater_8hpp" ],
-    [ "viewer.cpp", "viewer_8cpp.html", "viewer_8cpp" ],
-    [ "viewer.hpp", "app_2viewer_8hpp.html", "app_2viewer_8hpp" ],
-    [ "viewer_menu.cpp", "viewer__menu_8cpp.html", "viewer__menu_8cpp" ],
-    [ "viewer_session.cpp", "viewer__session_8cpp.html", "viewer__session_8cpp" ],
-    [ "viewer_session.hpp", "viewer__session_8hpp.html", "viewer__session_8hpp" ]
+    [ "updater.hpp", "updater_8hpp.html", "updater_8hpp" ]
 ];

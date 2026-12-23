@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Spanly: src/core/udp_video.hpp Source File</title>
+<title>Spanly: src/core/link/udp_video.hpp Source File</title>
 <link rel="icon" href="linux-icon-256.png" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -122,22 +122,22 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('udp__video_8hp
 <a href="udp__video_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_UDP_VIDEO_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_UDP_VIDEO_HPP_</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_LINK_UDP_VIDEO_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_LINK_UDP_VIDEO_HPP_</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// Video and sound over UDP for Wi-Fi links (PROTOCOL.md, &quot;Video over UDP&quot;).</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// The encrypted TCP connection keeps everything else; frames and sound go as</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// datagrams, so a lost</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="comment">// packet is rebuilt from parity (or, past that, costs one frame and a</span></div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="comment">// keyframe) instead of stalling everything behind it, as TCP would.</span></div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="comment">//</span></div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="comment">// Registration (tablet -&gt; host, port 27185): &quot;SPU1&quot; + the 16-byte token from</span></div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="comment">// UDP_OFFER, + a byte 1 once the tablet hears the host&#39;s pings (each</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="comment">// Registration (device -&gt; host, port 27185): &quot;SPU1&quot; + the 16-byte token from</span></div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="comment">// UDP_OFFER, + a byte 1 once the device hears the host&#39;s pings (each</span></div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="comment">// registration gets one: seq u64 BE + the tag of an empty AES-256-GCM message).</span></div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="comment">// Video (host -&gt; tablet): seq u64 BE + AES-256-GCM(type u8, id u32,</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="comment">// Video (host -&gt; device): seq u64 BE + AES-256-GCM(type u8, id u32,</span></div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="comment">// length u32, block u16, index u8, parity count u8, shard), nonce = seq, key =</span></div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="comment">// HKDF(secret, nonces, &quot;spanly udp s2c&quot;), with parity shards after each</span></div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="comment">// block&#39;s data so the tablet rebuilds lost datagrams (core/fec.hpp).</span></div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="comment">// Input (tablet -&gt; host, from the address it registers from): seq u64 BE +</span></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="comment">// block&#39;s data so the device rebuilds lost datagrams (core/link/fec.hpp).</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="comment">// Input (device -&gt; host, from the address it registers from): seq u64 BE +</span></div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="comment">// AES-256-GCM(first input u32, count u8, then each message: type u8, length</span></div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="comment">// u16, payload), key &quot;spanly udp c2s&quot;: the newest input and the ones before it.</span></div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
@@ -150,9 +150,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('udp__video_8hp
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="preprocessor">#include &lt;optional&gt;</span></div>
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="preprocessor">#include &lt;thread&gt;</span></div>
 <div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span> </div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="preprocessor">#include &quot;<a class="code" href="crypto_8hpp.html">core/crypto.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="preprocessor">#include &quot;<a class="code" href="fec_8hpp.html">core/fec.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="preprocessor">#include &quot;<a class="code" href="net_8hpp.html">core/net.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="preprocessor">#include &quot;<a class="code" href="fec_8hpp.html">core/link/fec.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="preprocessor">#include &quot;<a class="code" href="net_8hpp.html">core/link/net.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="preprocessor">#include &quot;<a class="code" href="crypto_8hpp.html">core/security/crypto.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span> </div>
 <div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacespanly.html">spanly</a> {</div>
 <div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span> </div>
@@ -233,9 +233,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('udp__video_8hp
 <div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span> </div>
 <div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>}  <span class="comment">// namespace spanly</span></div>
 <div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span> </div>
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_UDP_VIDEO_HPP_</span></div>
-<div class="ttc" id="aclassspanly_1_1UdpEndpoint_html"><div class="ttname"><a href="classspanly_1_1UdpEndpoint.html">spanly::UdpEndpoint</a></div><div class="ttdoc">The host end: one socket for every tablet.</div><div class="ttdef"><b>Definition</b> <a href="#l00044">udp_video.hpp:44</a></div></div>
-<div class="ttc" id="aclassspanly_1_1UdpEndpoint_html_a1483d6a927014f03bbc15c3f60be2c2c"><div class="ttname"><a href="classspanly_1_1UdpEndpoint.html#a1483d6a927014f03bbc15c3f60be2c2c">spanly::UdpEndpoint::Expect</a></div><div class="ttdeci">void Expect(const Bytes &amp;token, Attached attached, Datagram datagram)</div><div class="ttdoc">Wait for a tablet presenting token.</div><div class="ttdef"><b>Definition</b> <a href="udp__video_8cpp_source.html#l00039">udp_video.cpp:39</a></div></div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_LINK_UDP_VIDEO_HPP_</span></div>
+<div class="ttc" id="aclassspanly_1_1UdpEndpoint_html"><div class="ttname"><a href="classspanly_1_1UdpEndpoint.html">spanly::UdpEndpoint</a></div><div class="ttdoc">The host end: one socket for every device.</div><div class="ttdef"><b>Definition</b> <a href="#l00044">udp_video.hpp:44</a></div></div>
+<div class="ttc" id="aclassspanly_1_1UdpEndpoint_html_a1483d6a927014f03bbc15c3f60be2c2c"><div class="ttname"><a href="classspanly_1_1UdpEndpoint.html#a1483d6a927014f03bbc15c3f60be2c2c">spanly::UdpEndpoint::Expect</a></div><div class="ttdeci">void Expect(const Bytes &amp;token, Attached attached, Datagram datagram)</div><div class="ttdoc">Wait for a device presenting token.</div><div class="ttdef"><b>Definition</b> <a href="udp__video_8cpp_source.html#l00039">udp_video.cpp:39</a></div></div>
 <div class="ttc" id="aclassspanly_1_1UdpEndpoint_html_a59990eefe6865faa861059bd9b776530"><div class="ttname"><a href="classspanly_1_1UdpEndpoint.html#a59990eefe6865faa861059bd9b776530">spanly::UdpEndpoint::Datagram</a></div><div class="ttdeci">std::function&lt; void(ByteView)&gt; Datagram</div><div class="ttdef"><b>Definition</b> <a href="#l00055">udp_video.hpp:55</a></div></div>
 <div class="ttc" id="aclassspanly_1_1UdpEndpoint_html_a85e745f4f561392f75cbe00d5c8944df"><div class="ttname"><a href="classspanly_1_1UdpEndpoint.html#a85e745f4f561392f75cbe00d5c8944df">spanly::UdpEndpoint::Send</a></div><div class="ttdeci">bool Send(const net::Address &amp;to, ByteView datagram) const</div><div class="ttdef"><b>Definition</b> <a href="#l00059">udp_video.hpp:59</a></div></div>
 <div class="ttc" id="aclassspanly_1_1UdpEndpoint_html_a8cbd9cb7303519e326ec2e9cc95e69c7"><div class="ttname"><a href="classspanly_1_1UdpEndpoint.html#a8cbd9cb7303519e326ec2e9cc95e69c7">spanly::UdpEndpoint::Forget</a></div><div class="ttdeci">void Forget(const Bytes &amp;token)</div><div class="ttdef"><b>Definition</b> <a href="udp__video_8cpp_source.html#l00047">udp_video.cpp:47</a></div></div>
@@ -272,7 +272,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('udp__video_8hp
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="udp__video_8hpp.html">udp_video.hpp</a></li>
+    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="dir_c3ddc0be15e73574d89f40d30bd4f9dc.html">link</a></li><li class="navelem"><a href="udp__video_8hpp.html">udp_video.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

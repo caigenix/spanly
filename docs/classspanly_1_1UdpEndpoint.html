@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -120,10 +120,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classspanly_1_
 </div><!--header-->
 <div class="contents">
 
-<p>The host end: one socket for every tablet.  
+<p>The host end: one socket for every device.  
  <a href="#details">More...</a></p>
 
-<p><code>#include &lt;<a class="el" href="udp__video_8hpp_source.html">core/udp_video.hpp</a>&gt;</code></p>
+<p><code>#include &lt;<a class="el" href="udp__video_8hpp_source.html">core/link/udp_video.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
@@ -136,7 +136,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ac5d24db2c471bed1e4663690030e1072" id="r_ac5d24db2c471bed1e4663690030e1072"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac5d24db2c471bed1e4663690030e1072">SetEnabled</a> (bool on)</td></tr>
 <tr class="memdesc:ac5d24db2c471bed1e4663690030e1072"><td class="mdescLeft">&#160;</td><td class="mdescRight">Off: Wi-Fi video stays on TCP (&ndash;no-udp).  <br /></td></tr>
 <tr class="memitem:a1483d6a927014f03bbc15c3f60be2c2c" id="r_a1483d6a927014f03bbc15c3f60be2c2c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a1483d6a927014f03bbc15c3f60be2c2c">Expect</a> (const <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;token, <a class="el" href="#ac34fe9f65a39b2f03bed71f42f1e9cdd">Attached</a> attached, <a class="el" href="#a59990eefe6865faa861059bd9b776530">Datagram</a> datagram)</td></tr>
-<tr class="memdesc:a1483d6a927014f03bbc15c3f60be2c2c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wait for a tablet presenting <span class="tt">token</span>.  <br /></td></tr>
+<tr class="memdesc:a1483d6a927014f03bbc15c3f60be2c2c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wait for a device presenting <span class="tt">token</span>.  <br /></td></tr>
 <tr class="memitem:a8cbd9cb7303519e326ec2e9cc95e69c7" id="r_a8cbd9cb7303519e326ec2e9cc95e69c7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8cbd9cb7303519e326ec2e9cc95e69c7">Forget</a> (const <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;token)</td></tr>
 <tr class="memitem:a85e745f4f561392f75cbe00d5c8944df" id="r_a85e745f4f561392f75cbe00d5c8944df"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a85e745f4f561392f75cbe00d5c8944df">Send</a> (const <a class="el" href="structspanly_1_1net_1_1Address.html">net::Address</a> &amp;to, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> datagram) const</td></tr>
 </table><table class="memberdecls">
@@ -145,7 +145,7 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memitem:ab8ec0c72673077bbc95e3b2e36806414" id="r_ab8ec0c72673077bbc95e3b2e36806414"><td class="memItemLeft">static UdpEndpoint &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ab8ec0c72673077bbc95e3b2e36806414">Shared</a> ()</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The host end: one socket for every tablet. </p>
+<div class="textblock"><p>The host end: one socket for every device. </p>
 
 <p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00044">44</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
 </div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
@@ -160,7 +160,7 @@ Static Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Runs on the receive thread for each registration: where it came from, and whether the tablet hears the host's pings. </p>
+<p>Runs on the receive thread for each registration: where it came from, and whether the device hears the host's pings. </p>
 
 <p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00052">52</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
 
@@ -177,7 +177,7 @@ Static Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Runs on the receive thread for every other datagram from the address the tablet last registered from (hearing the host's pings). </p>
+<p>Runs on the receive thread for every other datagram from the address the device last registered from (hearing the host's pings). </p>
 
 <p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00055">55</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
 
@@ -235,7 +235,7 @@ Static Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Wait for a tablet presenting <span class="tt">token</span>. </p>
+<p>Wait for a device presenting <span class="tt">token</span>. </p>
 
 <p class="definition">Definition at line <a class="el" href="udp__video_8cpp_source.html#l00039">39</a> of file <a class="el" href="udp__video_8cpp_source.html">udp_video.cpp</a>.</p>
 
@@ -348,8 +348,8 @@ Static Public Member Functions</h2></td></tr>
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following files:<ul>
-<li>src/core/<a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a></li>
-<li>src/core/<a class="el" href="udp__video_8cpp_source.html">udp_video.cpp</a></li>
+<li>src/core/link/<a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a></li>
+<li>src/core/link/<a class="el" href="udp__video_8cpp_source.html">udp_video.cpp</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

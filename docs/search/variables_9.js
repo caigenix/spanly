@@ -2,7 +2,7 @@ var searchData=
 [
   ['kagent_0',['kAgent',['../namespacespanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03.html#aa9f1a2a10bb438701dc68941fb1ccebf',1,'spanly::platform::anonymous_namespace{update.cpp}']]],
   ['kandroidvendors_1',['kAndroidVendors',['../namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#a67c3ef4b75e474da9ad7e4f4259270ad',1,'spanly::anonymous_namespace{usb.cpp}']]],
-  ['kanonymoustablet_2',['kAnonymousTablet',['../classspanly_1_1Controller.html#aff8d8ffae764b70134805bb9f01ddb4d',1,'spanly::Controller']]],
+  ['kanonymousdevice_2',['kAnonymousDevice',['../classspanly_1_1Controller.html#a379a555be55437c965f4ceff2409f126',1,'spanly::Controller']]],
   ['kapple_3',['kApple',['../namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#a013abaaa34a6d00e3bd97895373e569f',1,'spanly::anonymous_namespace{usb.cpp}']]],
   ['kappport_4',['kAppPort',['../namespacespanly_1_1usbmux.html#a858c518b946de6e4c28efa7a1c8019c3',1,'spanly::usbmux']]],
   ['kaudiobitrate_5',['kAudioBitrate',['../namespacespanly.html#a7d8ac8e3c36b608fab0d545b11098e7c',1,'spanly']]],
@@ -61,7 +61,7 @@ var searchData=
   ['kgiveupafter_58',['kGiveUpAfter',['../namespacespanly_1_1anonymous__namespace_02viewer_8cpp_03.html#a7e899b570eafb4761abf9f70cfb2340a',1,'spanly::anonymous_namespace{viewer.cpp}']]],
   ['kgoogle_59',['kGoogle',['../namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#aba0e1fee4dd7f17c7d4fe9a3060926d8',1,'spanly::anonymous_namespace{usb.cpp}']]],
   ['kh264_60',['kH264',['../namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a423bb2f4044bb1a81e6ef6c25f03d7cb',1,'spanly::platform::anonymous_namespace{encoder.cpp}']]],
-  ['kheader_61',['kHeader',['../classspanly_1_1UdpPacketizer.html#aeb5e1e480f99bce2555e03cd3ad6de05',1,'spanly::UdpPacketizer::kHeader'],['../namespacespanly.html#afa297428370e332ab5e10e09beea92e5',1,'spanly::kHeader'],['../namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html#a641b3b01ac73900c70143c91322ed1b2',1,'spanly::update::anonymous_namespace{update.cpp}::kHeader'],['../namespacespanly_1_1usbmux_1_1anonymous__namespace_02usbmux_8cpp_03.html#ae51745a3cfaa917135ff6b7341e5ccae',1,'spanly::usbmux::anonymous_namespace{usbmux.cpp}::kHeader']]],
+  ['kheader_61',['kHeader',['../classspanly_1_1UdpPacketizer.html#aeb5e1e480f99bce2555e03cd3ad6de05',1,'spanly::UdpPacketizer::kHeader'],['../namespacespanly_1_1usbmux_1_1anonymous__namespace_02usbmux_8cpp_03.html#ae51745a3cfaa917135ff6b7341e5ccae',1,'spanly::usbmux::anonymous_namespace{usbmux.cpp}::kHeader'],['../namespacespanly.html#afa297428370e332ab5e10e09beea92e5',1,'spanly::kHeader'],['../namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html#a641b3b01ac73900c70143c91322ed1b2',1,'spanly::update::anonymous_namespace{update.cpp}::kHeader']]],
   ['khellofixed_62',['kHelloFixed',['../namespacespanly.html#ab84877227cb756c8a34da023f21b4f60',1,'spanly']]],
   ['khevc_63',['kHevc',['../namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a79cf583955e5b9eadda4ebfdbd6a8de2',1,'spanly::platform::anonymous_namespace{encoder.cpp}']]],
   ['khome_64',['kHome',['../namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#a1002b6e3f3c11480bed269710e5912b5',1,'spanly::platform::anonymous_namespace{video_window.cpp}']]],

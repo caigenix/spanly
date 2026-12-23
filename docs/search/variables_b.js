@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['m_0',['m',['../structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Anchor.html#a677119e44e9367b69611f726f36cc01f',1,'spanly::platform::anonymous_namespace{capture.cpp}::Anchor']]],
+  ['m_0',['m',['../structspanly_1_1CaptureRoute.html#a419a0c996689c1d787bc5a81ac973d91',1,'spanly::CaptureRoute::m'],['../structspanly_1_1StreamShared.html#a068812e1b8bc75965a79a3e738dcdb75',1,'spanly::StreamShared::m'],['../structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Anchor.html#a677119e44e9367b69611f726f36cc01f',1,'spanly::platform::anonymous_namespace{capture.cpp}::Anchor::m']]],
   ['mac_1',['mac',['../structspanly_1_1hid_1_1Key.html#a2ed30b0ae7980f6531afb64d5a74f71d',1,'spanly::hid::Key']]],
   ['major_2',['major',['../structspanly_1_1update_1_1Version.html#a2e64d67911a0582432d9abe7e957cce4',1,'spanly::update::Version']]],
   ['max_3',['max',['../structspanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03_1_1Sink.html#afee8462dafbb3d8775fe194600a7ea75',1,'spanly::platform::anonymous_namespace{update.cpp}::Sink']]],

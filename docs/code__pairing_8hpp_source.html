@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Spanly: src/core/code_pairing.hpp Source File</title>
+<title>Spanly: src/core/security/code_pairing.hpp Source File</title>
 <link rel="icon" href="linux-icon-256.png" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -122,8 +122,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('code__pairing_
 <a href="code__pairing_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_CODE_PAIRING_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_CODE_PAIRING_HPP_</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_SECURITY_CODE_PAIRING_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_SECURITY_CODE_PAIRING_HPP_</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// Pairing a device over Wi-Fi with no cable (PROTOCOL.md, &quot;Pairing by code&quot;):</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// the host and the device agree on a key (ECDH, P-256), and both show a 6-digit</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// code made from everything exchanged. The user checks the codes match and</span></div>
@@ -138,8 +138,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('code__pairing_
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &lt;string&gt;</span></div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &lt;string_view&gt;</span></div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span> </div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &quot;<a class="code" href="crypto_8hpp.html">core/crypto.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &quot;<a class="code" href="net_8hpp.html">core/net.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &quot;<a class="code" href="net_8hpp.html">core/link/net.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &quot;<a class="code" href="crypto_8hpp.html">core/security/crypto.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacespanly_1_1pairing.html">spanly::pairing</a> {</div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span></div>
@@ -200,7 +200,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('code__pairing_
 <div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span> </div>
 <div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>}  <span class="comment">// namespace spanly::pairing</span></div>
 <div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span> </div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_CODE_PAIRING_HPP_</span></div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_SECURITY_CODE_PAIRING_HPP_</span></div>
 <div class="ttc" id="aclassspanly_1_1crypto_1_1EcKey_html"><div class="ttname"><a href="classspanly_1_1crypto_1_1EcKey.html">spanly::crypto::EcKey</a></div><div class="ttdoc">A P-256 key pair, for agreeing on a key with a device being paired by code.</div><div class="ttdef"><b>Definition</b> <a href="crypto_8hpp_source.html#l00090">crypto.hpp:90</a></div></div>
 <div class="ttc" id="aclassspanly_1_1net_1_1Socket_html"><div class="ttname"><a href="classspanly_1_1net_1_1Socket.html">spanly::net::Socket</a></div><div class="ttdoc">An owned socket (closed when destroyed).</div><div class="ttdef"><b>Definition</b> <a href="net_8hpp_source.html#l00028">net.hpp:28</a></div></div>
 <div class="ttc" id="aclassspanly_1_1pairing_1_1Host_html_a4bd9446c5ee12640a8774638167ebdca"><div class="ttname"><a href="classspanly_1_1pairing_1_1Host.html#a4bd9446c5ee12640a8774638167ebdca">spanly::pairing::Host::ViewerAnswer</a></div><div class="ttdeci">bool ViewerAnswer() const</div><div class="ttdoc">Waits for the device&#39;s user: true if they saw the same code and agreed.</div><div class="ttdef"><b>Definition</b> <a href="code__pairing_8cpp_source.html#l00150">code_pairing.cpp:150</a></div></div>
@@ -232,7 +232,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('code__pairing_
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="code__pairing_8hpp.html">code_pairing.hpp</a></li>
+    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="dir_b758f7a0b27044dfb0efa69af3c473f5.html">security</a></li><li class="navelem"><a href="code__pairing_8hpp.html">code_pairing.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

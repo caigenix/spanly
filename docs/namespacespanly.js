@@ -24,8 +24,8 @@ var namespacespanly =
       [ "ModeValue", "namespacespanly_1_1anonymous__namespace_02menu_8cpp_03.html#a5e3a00382f619055d9e4cd984186d745", null ]
     ] ],
     [ "anonymous_namespace{menu_display.cpp}", "namespacespanly_1_1anonymous__namespace_02menu__display_8cpp_03.html", [
-      [ "Connected", "namespacespanly_1_1anonymous__namespace_02menu__display_8cpp_03.html#a77dfc4a8969db61322b520b4f1c4e234", null ],
-      [ "PerTablet", "namespacespanly_1_1anonymous__namespace_02menu__display_8cpp_03.html#a6c665aa50510bf8410af77b4bc6d9f02", null ],
+      [ "Connected", "namespacespanly_1_1anonymous__namespace_02menu__display_8cpp_03.html#a69d80dc2979752a1ac04d61a45dab5d2", null ],
+      [ "PerDevice", "namespacespanly_1_1anonymous__namespace_02menu__display_8cpp_03.html#a70ff3245e979b61b3253bd75195ee497", null ],
       [ "Resolutions", "namespacespanly_1_1anonymous__namespace_02menu__display_8cpp_03.html#ad1630c92b0cb2b370efefe9ab0bd2dfa", null ]
     ] ],
     [ "anonymous_namespace{nv12.cpp}", "namespacespanly_1_1anonymous__namespace_02nv12_8cpp_03.html", [
@@ -55,6 +55,9 @@ var namespacespanly =
       [ "IntAt", "namespacespanly_1_1anonymous__namespace_02settings_8cpp_03.html#a68c5c7b9fe65cb104c5593d02a094422", null ],
       [ "ModeAt", "namespacespanly_1_1anonymous__namespace_02settings_8cpp_03.html#a65d32599065904ae9cc34fd7eebcd56f", null ],
       [ "SetModeAt", "namespacespanly_1_1anonymous__namespace_02settings_8cpp_03.html#a5b4ad52e4e2fee97832b7e9c1e613660", null ]
+    ] ],
+    [ "anonymous_namespace{stream.cpp}", "namespacespanly_1_1anonymous__namespace_02stream_8cpp_03.html", [
+      [ "GiveBack", "namespacespanly_1_1anonymous__namespace_02stream_8cpp_03.html#a5a0672d272ab687278c95547a2a11bf5", null ]
     ] ],
     [ "anonymous_namespace{tcp_client.cpp}", "namespacespanly_1_1anonymous__namespace_02tcp__client_8cpp_03.html", [
       [ "ConnectPending", "namespacespanly_1_1anonymous__namespace_02tcp__client_8cpp_03.html#a86de13a3e406ffb392c938e7d6b4d517", null ],
@@ -127,8 +130,10 @@ var namespacespanly =
     [ "AudioEncoder", "classspanly_1_1AudioEncoder.html", "classspanly_1_1AudioEncoder" ],
     [ "Beacon", "classspanly_1_1Beacon.html", "classspanly_1_1Beacon" ],
     [ "Buffer", "classspanly_1_1Buffer.html", "classspanly_1_1Buffer" ],
+    [ "CaptureRoute", "structspanly_1_1CaptureRoute.html", "structspanly_1_1CaptureRoute" ],
     [ "Catalog", "structspanly_1_1Catalog.html", "structspanly_1_1Catalog" ],
     [ "Controller", "classspanly_1_1Controller.html", "classspanly_1_1Controller" ],
+    [ "DeviceSession", "classspanly_1_1DeviceSession.html", "classspanly_1_1DeviceSession" ],
     [ "Discovery", "classspanly_1_1Discovery.html", "classspanly_1_1Discovery" ],
     [ "Finger", "structspanly_1_1Finger.html", "structspanly_1_1Finger" ],
     [ "FlowControl", "classspanly_1_1FlowControl.html", "classspanly_1_1FlowControl" ],
@@ -156,16 +161,20 @@ var namespacespanly =
     [ "Settings", "classspanly_1_1Settings.html", "classspanly_1_1Settings" ],
     [ "SplitAccessUnit", "structspanly_1_1SplitAccessUnit.html", "structspanly_1_1SplitAccessUnit" ],
     [ "Stats", "classspanly_1_1Stats.html", "classspanly_1_1Stats" ],
-    [ "TabletSession", "classspanly_1_1TabletSession.html", "classspanly_1_1TabletSession" ],
+    [ "Stream", "classspanly_1_1Stream.html", "classspanly_1_1Stream" ],
+    [ "StreamMember", "classspanly_1_1StreamMember.html", "classspanly_1_1StreamMember" ],
+    [ "Streams", "classspanly_1_1Streams.html", "classspanly_1_1Streams" ],
+    [ "StreamSettings", "structspanly_1_1StreamSettings.html", "structspanly_1_1StreamSettings" ],
+    [ "StreamShared", "structspanly_1_1StreamShared.html", "structspanly_1_1StreamShared" ],
     [ "TcpLink", "classspanly_1_1TcpLink.html", "classspanly_1_1TcpLink" ],
     [ "TcpListener", "classspanly_1_1TcpListener.html", "classspanly_1_1TcpListener" ],
     [ "Translation", "structspanly_1_1Translation.html", "structspanly_1_1Translation" ],
     [ "UdpEndpoint", "classspanly_1_1UdpEndpoint.html", "classspanly_1_1UdpEndpoint" ],
     [ "UdpPacketizer", "classspanly_1_1UdpPacketizer.html", "classspanly_1_1UdpPacketizer" ],
     [ "Updater", "classspanly_1_1Updater.html", "classspanly_1_1Updater" ],
+    [ "UsbDevice", "structspanly_1_1UsbDevice.html", "structspanly_1_1UsbDevice" ],
     [ "UsbLink", "classspanly_1_1UsbLink.html", "classspanly_1_1UsbLink" ],
     [ "UsbMux", "classspanly_1_1UsbMux.html", "classspanly_1_1UsbMux" ],
-    [ "UsbTablet", "structspanly_1_1UsbTablet.html", "structspanly_1_1UsbTablet" ],
     [ "Viewer", "classspanly_1_1Viewer.html", "classspanly_1_1Viewer" ],
     [ "ViewerHost", "structspanly_1_1ViewerHost.html", "structspanly_1_1ViewerHost" ],
     [ "ViewerHosts", "classspanly_1_1ViewerHosts.html", "classspanly_1_1ViewerHosts" ],
@@ -176,6 +185,7 @@ var namespacespanly =
     [ "ByteView", "namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b", null ],
     [ "ChoiceList", "namespacespanly.html#adcd4dcedd814d6e67f02854a9e975c8f", null ],
     [ "Clock", "namespacespanly.html#ac3d87c7024d1609f55b05a0a95977658", null ],
+    [ "Codec", "namespacespanly.html#ad485422a2cebd2b3b47d27e8913465b2", null ],
     [ "Codec", "namespacespanly.html#ad485422a2cebd2b3b47d27e8913465b2", null ],
     [ "Codec", "namespacespanly.html#ad485422a2cebd2b3b47d27e8913465b2", null ],
     [ "Mode", "namespacespanly.html#a149153c4a31ee68e0eb6c779f27bf2c8", [
@@ -237,7 +247,7 @@ var namespacespanly =
     [ "Sound", "namespacespanly.html#ad42815184a6f1a57fe5a9254ff3342c2", [
       [ "kMac", "namespacespanly.html#ad42815184a6f1a57fe5a9254ff3342c2ac8d6329859de25e1422f506e2d48e570", null ],
       [ "kBoth", "namespacespanly.html#ad42815184a6f1a57fe5a9254ff3342c2a4f968049bc5e5f7c6e0d89946366fff2", null ],
-      [ "kTablet", "namespacespanly.html#ad42815184a6f1a57fe5a9254ff3342c2a969241bd4bc4248b44d8818b96a42db2", null ],
+      [ "kDevice", "namespacespanly.html#ad42815184a6f1a57fe5a9254ff3342c2a040394711ad65e20323fe0114e507103", null ],
       [ "kAuto", "namespacespanly.html#ad42815184a6f1a57fe5a9254ff3342c2aa8c857c2f1b000c92f9794ebf53888d7", null ]
     ] ],
     [ "AdaptBitrate", "namespacespanly.html#a8ba0a99217f04b3f875448f7a3ed850f", null ],

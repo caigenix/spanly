@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('linux_2pointer
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="comment">// Input on Linux, through the desktop portal&#39;s RemoteDesktop session (Wayland)</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="comment">// or XTEST (X11), in evdev codes: touch gestures and the pen as a mouse</span></div>
-<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// (neither has a pen), the tablet&#39;s own mouse and keyboard as a mouse and</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// (neither has a pen), the device&#39;s own mouse and keyboard as a mouse and</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// keyboard.</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;chrono&gt;</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;iterator&gt;</span></div>
@@ -133,7 +133,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('linux_2pointer
 <div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#include &lt;string&gt;</span></div>
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#include &lt;vector&gt;</span></div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span> </div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &quot;<a class="code" href="hid_8hpp.html">core/hid.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &quot;<a class="code" href="hid_8hpp.html">core/protocol/hid.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#include &quot;<a class="code" href="screen_8hpp.html">platform/linux/screen.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &quot;<a class="code" href="platform_8hpp.html">platform/platform.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
@@ -320,7 +320,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('linux_2pointer
 <div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span> </div>
 <div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>  <span class="keywordtype">bool</span> down_ = <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>  <span class="keywordtype">int</span> pen_button_ = 0;     <span class="comment">// the button a pen holds down, 0: none</span></div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>  std::set&lt;int&gt; buttons_;  <span class="comment">// the tablet mouse&#39;s, evdev</span></div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>  std::set&lt;int&gt; buttons_;  <span class="comment">// its own mouse&#39;s, evdev</span></div>
 <div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>  std::set&lt;int&gt; keys_;     <span class="comment">// held keys, evdev</span></div>
 <div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>  Clock::time_point last_touch_;</div>
 <div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>};</div>
@@ -367,7 +367,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('linux_2pointer
 <div class="ttc" id="anamespacespanly_1_1platform_html"><div class="ttname"><a href="namespacespanly_1_1platform.html">spanly::platform</a></div><div class="ttdef"><b>Definition</b> <a href="settings_8hpp_source.html#l00017">settings.hpp:17</a></div></div>
 <div class="ttc" id="aplatform_8hpp_html"><div class="ttname"><a href="platform_8hpp.html">platform.hpp</a></div></div>
 <div class="ttc" id="ascreen_8hpp_html"><div class="ttname"><a href="screen_8hpp.html">screen.hpp</a></div></div>
-<div class="ttc" id="astructspanly_1_1MouseEvent_html"><div class="ttname"><a href="structspanly_1_1MouseEvent.html">spanly::MouseEvent</a></div><div class="ttdoc">MOUSE: a mouse or touchpad on the tablet (or the viewing computer&#39;s own).</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00202">protocol.hpp:202</a></div></div>
+<div class="ttc" id="astructspanly_1_1MouseEvent_html"><div class="ttname"><a href="structspanly_1_1MouseEvent.html">spanly::MouseEvent</a></div><div class="ttdoc">MOUSE: a mouse or touchpad on the device (or the viewing computer&#39;s own).</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00202">protocol.hpp:202</a></div></div>
 <div class="ttc" id="astructspanly_1_1MouseEvent_html_a14398dcd1c6d1d570574cf7fa8b689a6"><div class="ttname"><a href="structspanly_1_1MouseEvent.html#a14398dcd1c6d1d570574cf7fa8b689a6">spanly::MouseEvent::button</a></div><div class="ttdeci">uint8_t button</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00210">protocol.hpp:210</a></div></div>
 <div class="ttc" id="astructspanly_1_1MouseEvent_html_a3d75770ec6f79700a13f02d421150234"><div class="ttname"><a href="structspanly_1_1MouseEvent.html#a3d75770ec6f79700a13f02d421150234">spanly::MouseEvent::x</a></div><div class="ttdeci">float x</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00211">protocol.hpp:211</a></div></div>
 <div class="ttc" id="astructspanly_1_1MouseEvent_html_a3fe3a7d92287a2b80a3dd3e55562d322a559893b3a9efbb77a429164fa57fc467"><div class="ttname"><a href="structspanly_1_1MouseEvent.html#a3fe3a7d92287a2b80a3dd3e55562d322a559893b3a9efbb77a429164fa57fc467">spanly::MouseEvent::kDown</a></div><div class="ttdeci">@ kDown</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00205">protocol.hpp:205</a></div></div>

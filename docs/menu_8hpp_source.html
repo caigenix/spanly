@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('menu_8hpp_sour
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef APP_MENU_HPP_</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define APP_MENU_HPP_</span></div>
-<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// The menu bar / tray menu: status, which tablet to use, settings and updates.</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// The menu bar / tray menu: status, which device to use, settings and updates.</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// First launch: open at login, and a guide to the permissions the app needs.</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span> </div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;memory&gt;</span></div>
@@ -147,7 +147,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('menu_8hpp_sour
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span> </div>
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span> <span class="keyword">private</span>:</div>
 <div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>  std::vector&lt;platform::MenuItem&gt; Build();</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>  std::vector&lt;platform::MenuItem&gt; TabletItems();</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>  std::vector&lt;platform::MenuItem&gt; DeviceItems();</div>
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>  std::vector&lt;platform::MenuItem&gt; SoundItems(<span class="keyword">const</span> std::string&amp; device);</div>
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>  std::vector&lt;platform::MenuItem&gt; ModeItems();</div>
 <div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>  std::vector&lt;platform::MenuItem&gt; ResolutionItems();</div>
@@ -160,14 +160,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('menu_8hpp_sour
 <div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>  <a class="code hl_class" href="classspanly_1_1Controller.html">Controller</a>&amp; c_;</div>
 <div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>  <a class="code hl_class" href="classspanly_1_1Updater.html">Updater</a>&amp; updater_;</div>
 <div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>  std::unique_ptr&lt;platform::Tray&gt; tray_;</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>  std::set&lt;std::string&gt; offered_;  <span class="comment">// tablets already offered this session</span></div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>  std::set&lt;std::string&gt; offered_;  <span class="comment">// devices already offered this session</span></div>
 <div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>};</div>
 </div>
 <div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span> </div>
 <div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>}  <span class="comment">// namespace spanly</span></div>
 <div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span> </div>
 <div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="preprocessor">#endif  </span><span class="comment">// APP_MENU_HPP_</span></div>
-<div class="ttc" id="aclassspanly_1_1Controller_html"><div class="ttname"><a href="classspanly_1_1Controller.html">spanly::Controller</a></div><div class="ttdef"><b>Definition</b> <a href="controller_8hpp_source.html#l00035">controller.hpp:35</a></div></div>
+<div class="ttc" id="aclassspanly_1_1Controller_html"><div class="ttname"><a href="classspanly_1_1Controller.html">spanly::Controller</a></div><div class="ttdef"><b>Definition</b> <a href="controller_8hpp_source.html#l00036">controller.hpp:36</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Menu_html_a8f0645f7161781cee8be58c20d646e18"><div class="ttname"><a href="classspanly_1_1Menu.html#a8f0645f7161781cee8be58c20d646e18">spanly::Menu::OnboardIfNeeded</a></div><div class="ttdeci">static void OnboardIfNeeded()</div><div class="ttdef"><b>Definition</b> <a href="menu_8cpp_source.html#l00088">menu.cpp:88</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Menu_html_afc1047b5e93bca3a90c6dfa526025d73"><div class="ttname"><a href="classspanly_1_1Menu.html#afc1047b5e93bca3a90c6dfa526025d73">spanly::Menu::Menu</a></div><div class="ttdeci">Menu(Controller &amp;controller, Updater &amp;updater)</div><div class="ttdef"><b>Definition</b> <a href="menu_8cpp_source.html#l00055">menu.cpp:55</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Updater_html"><div class="ttname"><a href="classspanly_1_1Updater.html">spanly::Updater</a></div><div class="ttdef"><b>Definition</b> <a href="updater_8hpp_source.html#l00030">updater.hpp:30</a></div></div>

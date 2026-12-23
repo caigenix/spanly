@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Spanly: src/core/audio_codec.hpp Source File</title>
+<title>Spanly: src/core/media/audio_codec.hpp Source File</title>
 <link rel="icon" href="linux-icon-256.png" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -122,8 +122,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('audio__codec_8
 <a href="audio__codec_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_AUDIO_CODEC_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_AUDIO_CODEC_HPP_</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_MEDIA_AUDIO_CODEC_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_MEDIA_AUDIO_CODEC_HPP_</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// The computer&#39;s sound as Opus (PROTOCOL.md, AUDIO): 48 kHz stereo in 10 ms</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// frames, in Opus&#39;s restricted low-delay mode (CELT only, 2.5 ms look-ahead),</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// at up to 128 kbit/s. One AUDIO message carries one frame&#39;s packet, so a lost</span></div>
@@ -136,7 +136,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('audio__codec_8
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &lt;memory&gt;</span></div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#include &lt;vector&gt;</span></div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span> </div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &quot;<a class="code" href="protocol_8hpp.html">core/protocol.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &quot;<a class="code" href="protocol_8hpp.html">core/protocol/protocol.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span> </div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="keyword">struct </span>OpusEncoder;</div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="keyword">struct </span>OpusDecoder;</div>
@@ -196,7 +196,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('audio__codec_8
 <div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span> </div>
 <div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>}  <span class="comment">// namespace spanly</span></div>
 <div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span> </div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_AUDIO_CODEC_HPP_</span></div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_MEDIA_AUDIO_CODEC_HPP_</span></div>
 <div class="ttc" id="aclassspanly_1_1AudioDecoder_html_a19cc5026bd60ff35384e0aef5e674f47"><div class="ttname"><a href="classspanly_1_1AudioDecoder.html#a19cc5026bd60ff35384e0aef5e674f47">spanly::AudioDecoder::Decode</a></div><div class="ttdeci">ByteView Decode(ByteView packet)</div><div class="ttdef"><b>Definition</b> <a href="audio__codec_8cpp_source.html#l00066">audio_codec.cpp:66</a></div></div>
 <div class="ttc" id="aclassspanly_1_1AudioDecoder_html_a2251a8253a9851f1ec9badf30a3998e1"><div class="ttname"><a href="classspanly_1_1AudioDecoder.html#a2251a8253a9851f1ec9badf30a3998e1">spanly::AudioDecoder::operator=</a></div><div class="ttdeci">AudioDecoder &amp; operator=(const AudioDecoder &amp;)=delete</div></div>
 <div class="ttc" id="aclassspanly_1_1AudioDecoder_html_a28295ea7246b8928c234e441a28c8bdb"><div class="ttname"><a href="classspanly_1_1AudioDecoder.html#a28295ea7246b8928c234e441a28c8bdb">spanly::AudioDecoder::Conceal</a></div><div class="ttdeci">ByteView Conceal()</div><div class="ttdoc">10 ms in place of a lost packet, made up from the sound before it.</div><div class="ttdef"><b>Definition</b> <a href="audio__codec_8cpp_source.html#l00076">audio_codec.cpp:76</a></div></div>
@@ -223,7 +223,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('audio__codec_8
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="audio__codec_8hpp.html">audio_codec.hpp</a></li>
+    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="dir_34996cb0ef48c1824476a11147ca0b70.html">media</a></li><li class="navelem"><a href="audio__codec_8hpp.html">audio_codec.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

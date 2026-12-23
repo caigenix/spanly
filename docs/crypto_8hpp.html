@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Spanly: src/core/crypto.hpp File Reference</title>
+<title>Spanly: src/core/security/crypto.hpp File Reference</title>
 <link rel="icon" href="linux-icon-256.png" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('crypto_8hpp.ht
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;string_view&gt;</code><br />
-<code>#include &quot;<a class="el" href="protocol_8hpp_source.html">core/protocol.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="protocol_8hpp_source.html">core/protocol/protocol.hpp</a>&quot;</code><br />
 </div>
 <p><a href="crypto_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -153,9 +153,9 @@ Functions</h2></td></tr>
 <tr class="memdesc:a192c87f06630393a1c7ded59955b43f8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Session keys for the host (server) side.  <br /></td></tr>
 <tr class="memitem:af7caef6d8b35b4efae05212961644ebd" id="r_af7caef6d8b35b4efae05212961644ebd"><td class="memItemLeft"><a class="el" href="structspanly_1_1crypto_1_1Keys.html">Keys</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1crypto.html#af7caef6d8b35b4efae05212961644ebd">spanly::crypto::ClientKeys</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> secret, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> client_nonce, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> server_nonce)</td></tr>
 <tr class="memitem:afa44af5896183c71fa566ca869f50378" id="r_afa44af5896183c71fa566ca869f50378"><td class="memItemLeft"><a class="el" href="namespacespanly_1_1crypto.html#a851a1e23f7267c4f8a36eb39c091a79f">Key</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1crypto.html#afa44af5896183c71fa566ca869f50378">spanly::crypto::UdpKey</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> secret, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> client_nonce, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> server_nonce)</td></tr>
-<tr class="memdesc:afa44af5896183c71fa566ca869f50378"><td class="mdescLeft">&#160;</td><td class="mdescRight">The key for video datagrams (host to tablet) of one Wi-Fi session.  <br /></td></tr>
+<tr class="memdesc:afa44af5896183c71fa566ca869f50378"><td class="mdescLeft">&#160;</td><td class="mdescRight">The key for video datagrams (host to device) of one Wi-Fi session.  <br /></td></tr>
 <tr class="memitem:a2d1e12977574147dddeccda3210fb06d" id="r_a2d1e12977574147dddeccda3210fb06d"><td class="memItemLeft"><a class="el" href="namespacespanly_1_1crypto.html#a851a1e23f7267c4f8a36eb39c091a79f">Key</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1crypto.html#a2d1e12977574147dddeccda3210fb06d">spanly::crypto::UdpInputKey</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> secret, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> client_nonce, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> server_nonce)</td></tr>
-<tr class="memdesc:a2d1e12977574147dddeccda3210fb06d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The key for input datagrams (tablet to host) of the same session.  <br /></td></tr>
+<tr class="memdesc:a2d1e12977574147dddeccda3210fb06d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The key for input datagrams (device to host) of the same session.  <br /></td></tr>
 <tr class="memitem:a140e00c70ea2c66b10dc1cbb27bccb89" id="r_a140e00c70ea2c66b10dc1cbb27bccb89"><td class="memItemLeft"><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1crypto.html#a140e00c70ea2c66b10dc1cbb27bccb89">spanly::crypto::Seal</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> plain, const <a class="el" href="namespacespanly_1_1crypto.html#a851a1e23f7267c4f8a36eb39c091a79f">Key</a> &amp;key, uint64_t counter)</td></tr>
 <tr class="memdesc:a140e00c70ea2c66b10dc1cbb27bccb89"><td class="mdescLeft">&#160;</td><td class="mdescRight">ciphertext || tag  <br /></td></tr>
 <tr class="memitem:a01d0d1320f155805dad3da1c34ff24ad" id="r_a01d0d1320f155805dad3da1c34ff24ad"><td class="memItemLeft">std::optional&lt; <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1crypto.html#a01d0d1320f155805dad3da1c34ff24ad">spanly::crypto::Open</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> record, const <a class="el" href="namespacespanly_1_1crypto.html#a851a1e23f7267c4f8a36eb39c091a79f">Key</a> &amp;key, uint64_t counter)</td></tr>
@@ -183,7 +183,7 @@ Variables</h2></td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="crypto_8hpp.html">crypto.hpp</a></li>
+    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="dir_b758f7a0b27044dfb0efa69af3c473f5.html">security</a></li><li class="navelem"><a href="crypto_8hpp.html">crypto.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

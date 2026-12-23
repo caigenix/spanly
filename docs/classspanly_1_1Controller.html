@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -120,7 +120,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classspanly_1_
 </div><!--header-->
 <div class="contents">
 
-<p><code>#include &lt;<a class="el" href="controller_8hpp_source.html">app/controller.hpp</a>&gt;</code></p>
+<p><code>#include &lt;<a class="el" href="controller_8hpp_source.html">app/host/controller.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -130,15 +130,16 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a8f91a4579150b61cd6b424355ba5824b" id="r_a8f91a4579150b61cd6b424355ba5824b"><td class="memItemLeft">const <a class="el" href="structspanly_1_1Options.html">Options</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a8f91a4579150b61cd6b424355ba5824b">Opts</a> () const</td></tr>
 <tr class="memitem:a33d70eae81d94f55bdac675d9a2b6bd9" id="r_a33d70eae81d94f55bdac675d9a2b6bd9"><td class="memItemLeft"><a class="el" href="classspanly_1_1Settings.html">Settings</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a33d70eae81d94f55bdac675d9a2b6bd9">settings</a> ()</td></tr>
 <tr class="memitem:aae0d5da7e17ba4cffc55630bd2ce8f5b" id="r_aae0d5da7e17ba4cffc55630bd2ce8f5b"><td class="memItemLeft">const <a class="el" href="classspanly_1_1Settings.html">Settings</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#aae0d5da7e17ba4cffc55630bd2ce8f5b">settings</a> () const</td></tr>
-<tr class="memitem:a5e2395a171abb2290cf49f85b8d6f3d2" id="r_a5e2395a171abb2290cf49f85b8d6f3d2"><td class="memItemLeft">const std::vector&lt; std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt; &gt; &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a5e2395a171abb2290cf49f85b8d6f3d2">Sessions</a> () const</td></tr>
-<tr class="memitem:ad538b8935d8694daec9e86b79c8fccab" id="r_ad538b8935d8694daec9e86b79c8fccab"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ad538b8935d8694daec9e86b79c8fccab">Primary</a> () const</td></tr>
+<tr class="memitem:aabf153ae871910bf59d79f03040196d5" id="r_aabf153ae871910bf59d79f03040196d5"><td class="memItemLeft">const std::vector&lt; std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &gt; &amp;&#160;</td><td class="memItemRight"><a class="el" href="#aabf153ae871910bf59d79f03040196d5">Sessions</a> () const</td></tr>
+<tr class="memitem:a87e778a3dc6a152f3b0b6b4ce2f3abf7" id="r_a87e778a3dc6a152f3b0b6b4ce2f3abf7"><td class="memItemLeft"><a class="el" href="classspanly_1_1Streams.html">Streams</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a87e778a3dc6a152f3b0b6b4ce2f3abf7">streams</a> ()</td></tr>
+<tr class="memitem:aae9a63bb7a909e5b1b82e0bd2b938ff6" id="r_aae9a63bb7a909e5b1b82e0bd2b938ff6"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aae9a63bb7a909e5b1b82e0bd2b938ff6">Primary</a> () const</td></tr>
 <tr class="memitem:adbd2755e1b7db201437b6d4e46613dec" id="r_adbd2755e1b7db201437b6d4e46613dec"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#adbd2755e1b7db201437b6d4e46613dec">Position</a> () const</td></tr>
 <tr class="memitem:a30bcceb7cdfdf62374ddfa542538bb5f" id="r_a30bcceb7cdfdf62374ddfa542538bb5f"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a30bcceb7cdfdf62374ddfa542538bb5f">OnBattery</a> () const</td></tr>
 <tr class="memitem:ab8a4dca5e542ab16a47f40869c725739" id="r_ab8a4dca5e542ab16a47f40869c725739"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ab8a4dca5e542ab16a47f40869c725739">DisplayOn</a> () const</td></tr>
 <tr class="memitem:a622f8d324b2708fab0127583ae18f91a" id="r_a622f8d324b2708fab0127583ae18f91a"><td class="memItemLeft">std::vector&lt; <a class="el" href="namespacespanly_1_1platform.html#a887945e83644cdcb4b5771e4766ecdea">platform::DisplayId</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a622f8d324b2708fab0127583ae18f91a">VirtualDisplays</a> () const</td></tr>
-<tr class="memitem:a66ebf31dd6bf69d37af7b6ec104afe0f" id="r_a66ebf31dd6bf69d37af7b6ec104afe0f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a66ebf31dd6bf69d37af7b6ec104afe0f">Remove</a> (const std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt; &amp;s)</td></tr>
+<tr class="memitem:aceca5684b794fa597b471a1b43a7a62d" id="r_aceca5684b794fa597b471a1b43a7a62d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aceca5684b794fa597b471a1b43a7a62d">Remove</a> (const std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &amp;s)</td></tr>
 <tr class="memitem:a95a6fd35fb99e0193a72f181d2c89b02" id="r_a95a6fd35fb99e0193a72f181d2c89b02"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a95a6fd35fb99e0193a72f181d2c89b02">UpdateSpeakers</a> ()</td></tr>
-<tr class="memdesc:a95a6fd35fb99e0193a72f181d2c89b02"><td class="mdescLeft">&#160;</td><td class="mdescRight">"Tablet Only" sound mutes the computer while it streams to a tablet.  <br /></td></tr>
+<tr class="memdesc:a95a6fd35fb99e0193a72f181d2c89b02"><td class="mdescLeft">&#160;</td><td class="mdescRight">"Device Only" sound mutes the computer while it streams to a device.  <br /></td></tr>
 <tr class="memitem:a20a7c207d97293c6ec5bc0901cf9a8d5" id="r_a20a7c207d97293c6ec5bc0901cf9a8d5"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a20a7c207d97293c6ec5bc0901cf9a8d5">RouteAppSound</a> ()</td></tr>
 <tr class="memdesc:a20a7c207d97293c6ec5bc0901cf9a8d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">"Automatic" sound: each app's sound where its frontmost window is.  <br /></td></tr>
 <tr class="memitem:ad4f957d8ec7bbb19ba8e92c67fd3b134" id="r_ad4f957d8ec7bbb19ba8e92c67fd3b134"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad4f957d8ec7bbb19ba8e92c67fd3b134">UpdateMicrophone</a> ()</td></tr>
@@ -150,25 +151,25 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a33ac32b156e75d4566ae5b8aeb2622be" id="r_a33ac32b156e75d4566ae5b8aeb2622be"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a33ac32b156e75d4566ae5b8aeb2622be">ForgetAllDevices</a> ()</td></tr>
 <tr class="memitem:aa4ed78753dd007cf6e5b401ed46be01b" id="r_aa4ed78753dd007cf6e5b401ed46be01b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa4ed78753dd007cf6e5b401ed46be01b">OpenPairing</a> ()</td></tr>
 <tr class="memitem:a6b53d50e50c9f59ede7fced07607a82a" id="r_a6b53d50e50c9f59ede7fced07607a82a"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a6b53d50e50c9f59ede7fced07607a82a">PairingOpen</a> () const</td></tr>
-<tr class="memitem:aad91769817821ea0ec32f091534092aa" id="r_aad91769817821ea0ec32f091534092aa"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aad91769817821ea0ec32f091534092aa">ChooseTablet</a> (const <a class="el" href="structspanly_1_1UsbTablet.html">UsbTablet</a> &amp;t)</td></tr>
+<tr class="memitem:a85ce89a39baf056753a717579ae1680b" id="r_a85ce89a39baf056753a717579ae1680b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a85ce89a39baf056753a717579ae1680b">ChooseDevice</a> (const <a class="el" href="structspanly_1_1UsbDevice.html">UsbDevice</a> &amp;t)</td></tr>
 <tr class="memitem:a975571d6554c41f9195c3fb7943e34c0" id="r_a975571d6554c41f9195c3fb7943e34c0"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a975571d6554c41f9195c3fb7943e34c0">ChosenSerial</a> () const</td></tr>
-<tr class="memdesc:a975571d6554c41f9195c3fb7943e34c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">The USB serial of the tablet chosen in the menu ("" until one is chosen).  <br /></td></tr>
-<tr class="memitem:af7b977b2d89dabec2e1972821ac6dab1" id="r_af7b977b2d89dabec2e1972821ac6dab1"><td class="memItemLeft">std::vector&lt; <a class="el" href="structspanly_1_1UsbTablet.html">UsbTablet</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#af7b977b2d89dabec2e1972821ac6dab1">Tablets</a> () const</td></tr>
+<tr class="memdesc:a975571d6554c41f9195c3fb7943e34c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">The USB serial of the device chosen in the menu ("" until one is chosen).  <br /></td></tr>
+<tr class="memitem:a00363ac7c87a0c8291fa9b61eede24b9" id="r_a00363ac7c87a0c8291fa9b61eede24b9"><td class="memItemLeft">std::vector&lt; <a class="el" href="structspanly_1_1UsbDevice.html">UsbDevice</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a00363ac7c87a0c8291fa9b61eede24b9">UsbDevices</a> () const</td></tr>
 <tr class="memitem:a9f703831af48df26cb2106ecb5a9c94a" id="r_a9f703831af48df26cb2106ecb5a9c94a"><td class="memItemLeft">std::vector&lt; std::pair&lt; std::string, std::string &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a9f703831af48df26cb2106ecb5a9c94a">StreamStatus</a> () const</td></tr>
-<tr class="memdesc:a9f703831af48df26cb2106ecb5a9c94a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Each streaming tablet's name and a short description of its stream.  <br /></td></tr>
+<tr class="memdesc:a9f703831af48df26cb2106ecb5a9c94a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Each streaming device's name and a short description of its stream.  <br /></td></tr>
 <tr class="memitem:a3c9bfeb7340441912ea74497503b198a" id="r_a3c9bfeb7340441912ea74497503b198a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3c9bfeb7340441912ea74497503b198a">ApplySettings</a> (bool recreate_display)</td></tr>
 <tr class="memdesc:a3c9bfeb7340441912ea74497503b198a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Re-apply menu settings to running streams.  <br /></td></tr>
-<tr class="memitem:a89f4cdbd38a15286b73cce5faab91195" id="r_a89f4cdbd38a15286b73cce5faab91195"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a89f4cdbd38a15286b73cce5faab91195">SetMode</a> (const std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt; &amp;s, <a class="el" href="namespacespanly.html#a149153c4a31ee68e0eb6c779f27bf2c8">Mode</a> m)</td></tr>
-<tr class="memdesc:a89f4cdbd38a15286b73cce5faab91195"><td class="mdescLeft">&#160;</td><td class="mdescRight">Extend or mirror for one tablet (from the menu or the tablet itself).  <br /></td></tr>
-<tr class="memitem:adb1c4e291a148e94acc183f33b428bbc" id="r_adb1c4e291a148e94acc183f33b428bbc"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#adb1c4e291a148e94acc183f33b428bbc">SetDisplayOptions</a> (const std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt; &amp;s, <a class="el" href="namespacespanly.html#a5269144fedeffd7d21c139a907bd847c">Quality</a> q, int text_size, int fps)</td></tr>
+<tr class="memitem:a77db3fa13efb0982bb9eab48c024f54a" id="r_a77db3fa13efb0982bb9eab48c024f54a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a77db3fa13efb0982bb9eab48c024f54a">SetMode</a> (const std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &amp;s, <a class="el" href="namespacespanly.html#a149153c4a31ee68e0eb6c779f27bf2c8">Mode</a> m)</td></tr>
+<tr class="memdesc:a77db3fa13efb0982bb9eab48c024f54a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Extend or mirror for one device (from the menu or the device itself).  <br /></td></tr>
+<tr class="memitem:a29b342be68b994dcab0115d18d80fd16" id="r_a29b342be68b994dcab0115d18d80fd16"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a29b342be68b994dcab0115d18d80fd16">SetDisplayOptions</a> (const std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &amp;s, <a class="el" href="namespacespanly.html#a5269144fedeffd7d21c139a907bd847c">Quality</a> q, int text_size, int fps)</td></tr>
 <tr class="memitem:af8cd2ab5cf6f29673dd95141b006fb9d" id="r_af8cd2ab5cf6f29673dd95141b006fb9d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af8cd2ab5cf6f29673dd95141b006fb9d">SetNativeTouch</a> (bool on)</td></tr>
 <tr class="memdesc:af8cd2ab5cf6f29673dd95141b006fb9d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Touch Input: Windows Touch (on) or mouse gestures.  <br /></td></tr>
 <tr class="memitem:a259b82eb01eea48c5074fea6fce4bfdc" id="r_a259b82eb01eea48c5074fea6fce4bfdc"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a259b82eb01eea48c5074fea6fce4bfdc">RestartCapture</a> ()</td></tr>
 <tr class="memitem:a1d6ee35dc436b09af96dc982cc3a6393" id="r_a1d6ee35dc436b09af96dc982cc3a6393"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a1d6ee35dc436b09af96dc982cc3a6393">Sharing</a> () const</td></tr>
-<tr class="memitem:ac0f188afeea8695041c04603fca94700" id="r_ac0f188afeea8695041c04603fca94700"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac0f188afeea8695041c04603fca94700">ShowTabletScreen</a> ()</td></tr>
-<tr class="memitem:a8d9a73b45afb06fb6e5729d8feb03275" id="r_a8d9a73b45afb06fb6e5729d8feb03275"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8d9a73b45afb06fb6e5729d8feb03275">HideTabletScreen</a> ()</td></tr>
+<tr class="memitem:aa7f6645ddee101a6162329304fd80a31" id="r_aa7f6645ddee101a6162329304fd80a31"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa7f6645ddee101a6162329304fd80a31">ShowDeviceScreen</a> ()</td></tr>
+<tr class="memitem:acfa3578a0d8f9075f28b8032e72d6777" id="r_acfa3578a0d8f9075f28b8032e72d6777"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#acfa3578a0d8f9075f28b8032e72d6777">HideDeviceScreen</a> ()</td></tr>
 <tr class="memitem:a8aeed6cdd1a9b166f8bd607357885895" id="r_a8aeed6cdd1a9b166f8bd607357885895"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8aeed6cdd1a9b166f8bd607357885895">OpenUrl</a> (const std::string &amp;url)</td></tr>
-<tr class="memdesc:a8aeed6cdd1a9b166f8bd607357885895"><td class="mdescLeft">&#160;</td><td class="mdescRight">spanly://show-tablet and spanly://hide-tablet (e.g. from Shortcuts).  <br /></td></tr>
+<tr class="memdesc:a8aeed6cdd1a9b166f8bd607357885895"><td class="mdescLeft">&#160;</td><td class="mdescRight">spanly://show-device and spanly://hide-device (e.g. from Shortcuts).  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
@@ -176,12 +177,12 @@ Static Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
-<tr class="memitem:aff8d8ffae764b70134805bb9f01ddb4d" id="r_aff8d8ffae764b70134805bb9f01ddb4d"><td class="memItemLeft">static constexpr const char *&#160;</td><td class="memItemRight"><a class="el" href="#aff8d8ffae764b70134805bb9f01ddb4d">kAnonymousTablet</a> = &quot;anonymous&quot;</td></tr>
-<tr class="memdesc:aff8d8ffae764b70134805bb9f01ddb4d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tablets whose app sends no ID (older versions) share this one.  <br /></td></tr>
+<tr class="memitem:a379a555be55437c965f4ceff2409f126" id="r_a379a555be55437c965f4ceff2409f126"><td class="memItemLeft">static constexpr const char *&#160;</td><td class="memItemRight"><a class="el" href="#a379a555be55437c965f4ceff2409f126">kAnonymousDevice</a> = &quot;anonymous&quot;</td></tr>
+<tr class="memdesc:a379a555be55437c965f4ceff2409f126"><td class="mdescLeft">&#160;</td><td class="mdescRight">Devices whose app sends no ID (older versions) share this one.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00035">35</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00036">36</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a0d4f8b782300af9de5fd8b022369678d" name="a0d4f8b782300af9de5fd8b022369678d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0d4f8b782300af9de5fd8b022369678d">&#9670;&#160;</a></span>Controller()</h2>
@@ -257,16 +258,16 @@ Static Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="aad91769817821ea0ec32f091534092aa" name="aad91769817821ea0ec32f091534092aa"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aad91769817821ea0ec32f091534092aa">&#9670;&#160;</a></span>ChooseTablet()</h2>
+<a id="a85ce89a39baf056753a717579ae1680b" name="a85ce89a39baf056753a717579ae1680b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a85ce89a39baf056753a717579ae1680b">&#9670;&#160;</a></span>ChooseDevice()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void spanly::Controller::ChooseTablet </td>
+          <td class="memname">void spanly::Controller::ChooseDevice </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="structspanly_1_1UsbTablet.html">UsbTablet</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>t</em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="structspanly_1_1UsbDevice.html">UsbDevice</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>t</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -291,7 +292,7 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>The USB serial of the tablet chosen in the menu ("" until one is chosen). </p>
+<p>The USB serial of the device chosen in the menu ("" until one is chosen). </p>
 
 <p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00120">120</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
 
@@ -320,7 +321,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00058">58</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00062">62</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
 
 </div>
 </div>
@@ -363,14 +364,14 @@ Static Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a8d9a73b45afb06fb6e5729d8feb03275" name="a8d9a73b45afb06fb6e5729d8feb03275"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8d9a73b45afb06fb6e5729d8feb03275">&#9670;&#160;</a></span>HideTabletScreen()</h2>
+<a id="acfa3578a0d8f9075f28b8032e72d6777" name="acfa3578a0d8f9075f28b8032e72d6777"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acfa3578a0d8f9075f28b8032e72d6777">&#9670;&#160;</a></span>HideDeviceScreen()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void spanly::Controller::HideTabletScreen </td>
+          <td class="memname">void spanly::Controller::HideDeviceScreen </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -405,7 +406,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00057">57</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00061">61</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
 
 </div>
 </div>
@@ -444,7 +445,7 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>spanly://show-tablet and spanly://hide-tablet (e.g. from Shortcuts). </p>
+<p>spanly://show-device and spanly://hide-device (e.g. from Shortcuts). </p>
 
 <p class="definition">Definition at line <a class="el" href="controller__share_8cpp_source.html#l00074">74</a> of file <a class="el" href="controller__share_8cpp_source.html">controller_share.cpp</a>.</p>
 
@@ -473,7 +474,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00044">44</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00045">45</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
 
 </div>
 </div>
@@ -500,7 +501,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00072">72</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00076">76</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
 
 </div>
 </div>
@@ -526,7 +527,7 @@ Static Public Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>This computer's name as tablets know it: in PAIR, as the USB accessory's description, and in the beacon. </p>
+<p>This computer's name as devices know it: in PAIR, as the USB accessory's description, and in the beacon. </p>
 
 <p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00112">112</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
 
@@ -555,7 +556,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00080">80</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00084">84</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
 
 </div>
 </div>
@@ -582,32 +583,32 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00054">54</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00058">58</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
 
 </div>
 </div>
-<a id="ad538b8935d8694daec9e86b79c8fccab" name="ad538b8935d8694daec9e86b79c8fccab"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad538b8935d8694daec9e86b79c8fccab">&#9670;&#160;</a></span>Primary()</h2>
+<a id="aae9a63bb7a909e5b1b82e0bd2b938ff6" name="aae9a63bb7a909e5b1b82e0bd2b938ff6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aae9a63bb7a909e5b1b82e0bd2b938ff6">&#9670;&#160;</a></span>Primary()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt; spanly::Controller::Primary </td>
+          <td class="memname">std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; spanly::Controller::Primary </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>The tablet sound, microphone and "Show Tablet Screen" go to: the first one connected. </p>
+<p>The device sound, microphone and "Show {}’s Screen" go to: the first one connected. </p>
 
 <p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00393">393</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a66ebf31dd6bf69d37af7b6ec104afe0f" name="a66ebf31dd6bf69d37af7b6ec104afe0f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a66ebf31dd6bf69d37af7b6ec104afe0f">&#9670;&#160;</a></span>Remove()</h2>
+<a id="aceca5684b794fa597b471a1b43a7a62d" name="aceca5684b794fa597b471a1b43a7a62d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aceca5684b794fa597b471a1b43a7a62d">&#9670;&#160;</a></span>Remove()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -615,7 +616,7 @@ Static Public Attributes</h2></td></tr>
         <tr>
           <td class="memname">void spanly::Controller::Remove </td>
           <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>s</em></span></td><td>)</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>s</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -665,8 +666,8 @@ Static Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a5e2395a171abb2290cf49f85b8d6f3d2" name="a5e2395a171abb2290cf49f85b8d6f3d2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5e2395a171abb2290cf49f85b8d6f3d2">&#9670;&#160;</a></span>Sessions()</h2>
+<a id="aabf153ae871910bf59d79f03040196d5" name="aabf153ae871910bf59d79f03040196d5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aabf153ae871910bf59d79f03040196d5">&#9670;&#160;</a></span>Sessions()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -675,7 +676,7 @@ Static Public Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">const std::vector&lt; std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt; &gt; &amp; spanly::Controller::Sessions </td>
+          <td class="memname">const std::vector&lt; std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &gt; &amp; spanly::Controller::Sessions </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -688,7 +689,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00047">47</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00048">48</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
 
 </div>
 </div>
@@ -711,8 +712,8 @@ Static Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="adb1c4e291a148e94acc183f33b428bbc" name="adb1c4e291a148e94acc183f33b428bbc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adb1c4e291a148e94acc183f33b428bbc">&#9670;&#160;</a></span>SetDisplayOptions()</h2>
+<a id="a29b342be68b994dcab0115d18d80fd16" name="a29b342be68b994dcab0115d18d80fd16"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a29b342be68b994dcab0115d18d80fd16">&#9670;&#160;</a></span>SetDisplayOptions()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -720,7 +721,7 @@ Static Public Attributes</h2></td></tr>
         <tr>
           <td class="memname">void spanly::Controller::SetDisplayOptions </td>
           <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>s</em></span>, </td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>s</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -739,14 +740,14 @@ Static Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>One tablet's resolution, text size (percent, 0 = the system's) and frame rate (0 = Automatic), from the menu or the tablet itself. </p>
+<p>One device's resolution, text size (percent, 0 = the system's) and frame rate (0 = Automatic), from the menu or the device itself. </p>
 
 <p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00166">166</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a89f4cdbd38a15286b73cce5faab91195" name="a89f4cdbd38a15286b73cce5faab91195"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a89f4cdbd38a15286b73cce5faab91195">&#9670;&#160;</a></span>SetMode()</h2>
+<a id="a77db3fa13efb0982bb9eab48c024f54a" name="a77db3fa13efb0982bb9eab48c024f54a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a77db3fa13efb0982bb9eab48c024f54a">&#9670;&#160;</a></span>SetMode()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -754,7 +755,7 @@ Static Public Attributes</h2></td></tr>
         <tr>
           <td class="memname">void spanly::Controller::SetMode </td>
           <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>s</em></span>, </td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>s</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -764,7 +765,7 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Extend or mirror for one tablet (from the menu or the tablet itself). </p>
+<p>Extend or mirror for one device (from the menu or the device itself). </p>
 
 <p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00154">154</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
 
@@ -814,7 +815,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00045">45</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00046">46</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
 
 </div>
 </div>
@@ -841,7 +842,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00046">46</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00047">47</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
 
 </div>
 </div>
@@ -887,18 +888,18 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00104">104</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00108">108</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
 
 </div>
 </div>
-<a id="ac0f188afeea8695041c04603fca94700" name="ac0f188afeea8695041c04603fca94700"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac0f188afeea8695041c04603fca94700">&#9670;&#160;</a></span>ShowTabletScreen()</h2>
+<a id="aa7f6645ddee101a6162329304fd80a31" name="aa7f6645ddee101a6162329304fd80a31"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa7f6645ddee101a6162329304fd80a31">&#9670;&#160;</a></span>ShowDeviceScreen()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void spanly::Controller::ShowTabletScreen </td>
+          <td class="memname">void spanly::Controller::ShowDeviceScreen </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -929,6 +930,34 @@ Static Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a87e778a3dc6a152f3b0b6b4ce2f3abf7" name="a87e778a3dc6a152f3b0b6b4ce2f3abf7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a87e778a3dc6a152f3b0b6b4ce2f3abf7">&#9670;&#160;</a></span>streams()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classspanly_1_1Streams.html">Streams</a> &amp; spanly::Controller::streams </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The capture -&gt; encode pipelines: devices showing the same display alike share one. </p>
+
+<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00053">53</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a9f703831af48df26cb2106ecb5a9c94a" name="a9f703831af48df26cb2106ecb5a9c94a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9f703831af48df26cb2106ecb5a9c94a">&#9670;&#160;</a></span>StreamStatus()</h2>
 
@@ -944,28 +973,9 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Each streaming tablet's name and a short description of its stream. </p>
+<p>Each streaming device's name and a short description of its stream. </p>
 
 <p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00128">128</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
-
-</div>
-</div>
-<a id="af7b977b2d89dabec2e1972821ac6dab1" name="af7b977b2d89dabec2e1972821ac6dab1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af7b977b2d89dabec2e1972821ac6dab1">&#9670;&#160;</a></span>Tablets()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::vector&lt; <a class="el" href="structspanly_1_1UsbTablet.html">UsbTablet</a> &gt; spanly::Controller::Tablets </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00124">124</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
 
 </div>
 </div>
@@ -983,7 +993,7 @@ Static Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>The first tablet's microphone as "Spanly Microphone", to match the setting and the connections. </p>
+<p>The first device's microphone as "Spanly Microphone", to match the setting and the connections. </p>
 
 <p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00476">476</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
 
@@ -1004,7 +1014,7 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>"Tablet Only" sound mutes the computer while it streams to a tablet. </p>
+<p>"Device Only" sound mutes the computer while it streams to a device. </p>
 
 <p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00451">451</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
 
@@ -1033,7 +1043,26 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00068">68</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00072">72</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a00363ac7c87a0c8291fa9b61eede24b9" name="a00363ac7c87a0c8291fa9b61eede24b9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a00363ac7c87a0c8291fa9b61eede24b9">&#9670;&#160;</a></span>UsbDevices()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; <a class="el" href="structspanly_1_1UsbDevice.html">UsbDevice</a> &gt; spanly::Controller::UsbDevices </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00124">124</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
 
 </div>
 </div>
@@ -1057,8 +1086,8 @@ Static Public Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="aff8d8ffae764b70134805bb9f01ddb4d" name="aff8d8ffae764b70134805bb9f01ddb4d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aff8d8ffae764b70134805bb9f01ddb4d">&#9670;&#160;</a></span>kAnonymousTablet</h2>
+<a id="a379a555be55437c965f4ceff2409f126" name="a379a555be55437c965f4ceff2409f126"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a379a555be55437c965f4ceff2409f126">&#9670;&#160;</a></span>kAnonymousDevice</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1067,7 +1096,7 @@ Static Public Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">const char* spanly::Controller::kAnonymousTablet = &quot;anonymous&quot;</td>
+          <td class="memname">const char* spanly::Controller::kAnonymousDevice = &quot;anonymous&quot;</td>
         </tr>
       </table>
   </td>
@@ -1077,18 +1106,18 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Tablets whose app sends no ID (older versions) share this one. </p>
+<p>Devices whose app sends no ID (older versions) share this one. </p>
 
-<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00038">38</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00039">39</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
 
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following files:<ul>
-<li>src/app/<a class="el" href="controller_8hpp_source.html">controller.hpp</a></li>
-<li>src/app/<a class="el" href="controller_8cpp_source.html">controller.cpp</a></li>
-<li>src/app/<a class="el" href="controller__mux_8cpp_source.html">controller_mux.cpp</a></li>
-<li>src/app/<a class="el" href="controller__pairing_8cpp_source.html">controller_pairing.cpp</a></li>
-<li>src/app/<a class="el" href="controller__share_8cpp_source.html">controller_share.cpp</a></li>
+<li>src/app/host/<a class="el" href="controller_8hpp_source.html">controller.hpp</a></li>
+<li>src/app/host/<a class="el" href="controller_8cpp_source.html">controller.cpp</a></li>
+<li>src/app/host/<a class="el" href="controller__mux_8cpp_source.html">controller_mux.cpp</a></li>
+<li>src/app/host/<a class="el" href="controller__pairing_8cpp_source.html">controller_pairing.cpp</a></li>
+<li>src/app/host/<a class="el" href="controller__share_8cpp_source.html">controller_share.cpp</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

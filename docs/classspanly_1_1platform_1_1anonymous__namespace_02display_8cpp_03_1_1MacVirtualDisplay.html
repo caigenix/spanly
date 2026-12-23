@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -133,12 +133,12 @@ Inheritance diagram for spanly::platform::anonymous_namespace{display.cpp}::MacV
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ad76215253566adc06ee546099d38f1d5" id="r_ad76215253566adc06ee546099d38f1d5"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad76215253566adc06ee546099d38f1d5">MacVirtualDisplay</a> (<a class="el" href="classspanly_1_1mac_1_1Ref.html">Ref</a> display, int w, int h, bool hi_dpi, int refresh, int scale)</td></tr>
 <tr class="memitem:aa617b5f08a09d64bd8f6115184cecb5b" id="r_aa617b5f08a09d64bd8f6115184cecb5b"><td class="memItemLeft"><a class="el" href="namespacespanly_1_1platform.html#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa617b5f08a09d64bd8f6115184cecb5b">Id</a> () const override</td></tr>
-<tr class="memitem:a38144515d97ab4dc96d53c4f3f462a85" id="r_a38144515d97ab4dc96d53c4f3f462a85"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a38144515d97ab4dc96d53c4f3f462a85">TabletW</a> () const override</td></tr>
-<tr class="memitem:a1c503a4fd186476c88822d202e59118d" id="r_a1c503a4fd186476c88822d202e59118d"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a1c503a4fd186476c88822d202e59118d">TabletH</a> () const override</td></tr>
+<tr class="memitem:a45e357d8cc88d639c643e1605be3bdc1" id="r_a45e357d8cc88d639c643e1605be3bdc1"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a45e357d8cc88d639c643e1605be3bdc1">DeviceW</a> () const override</td></tr>
+<tr class="memitem:afa30decc2be538aa4667a427fe1977b3" id="r_afa30decc2be538aa4667a427fe1977b3"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#afa30decc2be538aa4667a427fe1977b3">DeviceH</a> () const override</td></tr>
 <tr class="memitem:a7d4d33c93101aeb710ffe32a878b6c37" id="r_a7d4d33c93101aeb710ffe32a878b6c37"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a7d4d33c93101aeb710ffe32a878b6c37">HiDpi</a> () const override</td></tr>
 <tr class="memitem:a66e5bd6fffbb934c2c674e4a1967cca8" id="r_a66e5bd6fffbb934c2c674e4a1967cca8"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a66e5bd6fffbb934c2c674e4a1967cca8">Refresh</a> () const override</td></tr>
 <tr class="memitem:ab65b7ec10777e3286e7ffde0cc6959a3" id="r_ab65b7ec10777e3286e7ffde0cc6959a3"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ab65b7ec10777e3286e7ffde0cc6959a3">Resize</a> (int w, int h) override</td></tr>
-<tr class="memdesc:ab65b7ec10777e3286e7ffde0cc6959a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reshape in place (the tablet turned), keeping its windows.  <br /></td></tr>
+<tr class="memdesc:ab65b7ec10777e3286e7ffde0cc6959a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reshape in place (the device turned), keeping its windows.  <br /></td></tr>
 <tr class="memitem:a145b8c4b759c52bfb286654ca71ad139" id="r_a145b8c4b759c52bfb286654ca71ad139"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a145b8c4b759c52bfb286654ca71ad139">SelectMode</a> () override</td></tr>
 <tr class="memitem:a9173052dcb1281042bfb4f8d39eb49f3" id="r_a9173052dcb1281042bfb4f8d39eb49f3"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a9173052dcb1281042bfb4f8d39eb49f3">Place</a> (const std::string &amp;position, const std::vector&lt; <a class="el" href="namespacespanly_1_1platform.html#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a> &gt; &amp;others) override</td></tr>
 <tr class="inherit_header pub_methods_classspanly_1_1platform_1_1VirtualDisplay"><td colspan="2">Public Member Functions inherited from <a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html">spanly::platform::VirtualDisplay</a></td></tr>
@@ -150,8 +150,8 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memitem:ad859cb3a2cebfef3d8003fc883f05981" id="r_ad859cb3a2cebfef3d8003fc883f05981"><td class="memItemLeft">static int&#160;</td><td class="memItemRight"><a class="el" href="#ad859cb3a2cebfef3d8003fc883f05981">ScaleFor</a> (int dpi)</td></tr>
 <tr class="memitem:ac638951abe6f1766e0ef93fffc9f1c4c" id="r_ac638951abe6f1766e0ef93fffc9f1c4c"><td class="memItemLeft">static bool&#160;</td><td class="memItemRight"><a class="el" href="#ac638951abe6f1766e0ef93fffc9f1c4c">Apply</a> (<a class="el" href="namespacespanly_1_1mac.html#ab9b4fccab00a61a1d4995f60ec2342c2">Obj</a> display, int w, int h, bool hi_dpi, int refresh, int scale)</td></tr>
 <tr class="inherit_header pub_static_methods_classspanly_1_1platform_1_1VirtualDisplay"><td colspan="2">Static Public Member Functions inherited from <a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html">spanly::platform::VirtualDisplay</a></td></tr>
-<tr class="memitem:a2325ceb5348931ee0f78d364805af7b2 pub_static_methods_classspanly_1_1platform_1_1VirtualDisplay" id="r_a2325ceb5348931ee0f78d364805af7b2"><td class="memItemLeft">static std::unique_ptr&lt; <a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html">VirtualDisplay</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html#a2325ceb5348931ee0f78d364805af7b2">Create</a> (int tablet_w, int tablet_h, int dpi, bool hi_dpi, uint32_t serial, int refresh)</td></tr>
-<tr class="memdesc:a2325ceb5348931ee0f78d364805af7b2 pub_static_methods_classspanly_1_1platform_1_1VirtualDisplay"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">refresh</span>: in Hz, where Supports(Feature::kHighFrameRate) (else 60).  <br /></td></tr>
+<tr class="memitem:a81d48e7f65d1d52e5cbbc8ec091cf61e pub_static_methods_classspanly_1_1platform_1_1VirtualDisplay" id="r_a81d48e7f65d1d52e5cbbc8ec091cf61e"><td class="memItemLeft">static std::unique_ptr&lt; <a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html">VirtualDisplay</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html#a81d48e7f65d1d52e5cbbc8ec091cf61e">Create</a> (int device_w, int device_h, int dpi, bool hi_dpi, uint32_t serial, int refresh)</td></tr>
+<tr class="memdesc:a81d48e7f65d1d52e5cbbc8ec091cf61e pub_static_methods_classspanly_1_1platform_1_1VirtualDisplay"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">refresh</span>: in Hz, where Supports(Feature::kHighFrameRate) (else 60).  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
@@ -255,9 +255,67 @@ Static Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>On a tablet the desktop "looks like" half its resolution either way; with hiDPI macOS renders it at 2x (the tablet's full resolution), which is just sharper. On a monitor (<span class="tt">scale</span> 1) it is the monitor's own size. </p>
+<p>On a device the desktop "looks like" half its resolution either way; with hiDPI macOS renders it at 2x (the device's full resolution), which is just sharper. On a monitor (<span class="tt">scale</span> 1) it is the monitor's own size. </p>
 
 <p class="definition">Definition at line <a class="el" href="mac_2display_8cpp_source.html#l00105">105</a> of file <a class="el" href="mac_2display_8cpp_source.html">display.cpp</a>.</p>
+
+</div>
+</div>
+<a id="afa30decc2be538aa4667a427fe1977b3" name="afa30decc2be538aa4667a427fe1977b3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afa30decc2be538aa4667a427fe1977b3">&#9670;&#160;</a></span>DeviceH()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spanly::platform::anonymous_namespace{display.cpp}::MacVirtualDisplay::DeviceH </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Implements <a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html#a603b9c9480d78412ad8e0def32326414">spanly::platform::VirtualDisplay</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="mac_2display_8cpp_source.html#l00098">98</a> of file <a class="el" href="mac_2display_8cpp_source.html">display.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a45e357d8cc88d639c643e1605be3bdc1" name="a45e357d8cc88d639c643e1605be3bdc1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a45e357d8cc88d639c643e1605be3bdc1">&#9670;&#160;</a></span>DeviceW()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spanly::platform::anonymous_namespace{display.cpp}::MacVirtualDisplay::DeviceW </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Implements <a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html#af8a5a55c88b3af627a165cc64857d8a9">spanly::platform::VirtualDisplay</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="mac_2display_8cpp_source.html#l00097">97</a> of file <a class="el" href="mac_2display_8cpp_source.html">display.cpp</a>.</p>
 
 </div>
 </div>
@@ -345,7 +403,7 @@ Static Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Move it next to the main display, beyond <span class="tt">others</span> (the other tablets' displays). </p>
+<p>Move it next to the main display, beyond <span class="tt">others</span> (the other devices' displays). </p>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html#a63b189bedab41db510b10c917ab22797">spanly::platform::VirtualDisplay</a>.</p>
 
@@ -394,12 +452,12 @@ Static Public Member Functions</h2></td></tr>
         <tr>
           <td class="memname">bool spanly::platform::anonymous_namespace{display.cpp}::MacVirtualDisplay::Resize </td>
           <td>(</td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>tablet_w</em></span>, </td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>device_w</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>tablet_h</em></span>&#160;)</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>device_h</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -409,9 +467,9 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Reshape in place (the tablet turned), keeping its windows. </p>
+<p>Reshape in place (the device turned), keeping its windows. </p>
 
-<p>Implements <a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html#a49f2d104d5b519b2c24b96b405779661">spanly::platform::VirtualDisplay</a>.</p>
+<p>Implements <a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html#a8fc3b973d2ec6cbbf7883936bafd5a86">spanly::platform::VirtualDisplay</a>.</p>
 
 <p class="definition">Definition at line <a class="el" href="mac_2display_8cpp_source.html#l00121">121</a> of file <a class="el" href="mac_2display_8cpp_source.html">display.cpp</a>.</p>
 
@@ -439,7 +497,7 @@ Static Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Points per pixel of the tablet's screen, each way: 2 for a tablet (its screen is dense), 1 for a monitor. </p>
+<p>Points per pixel of the device's screen, each way: 2 for a device (its screen is dense), 1 for a monitor. </p>
 
 <p class="definition">Definition at line <a class="el" href="mac_2display_8cpp_source.html#l00092">92</a> of file <a class="el" href="mac_2display_8cpp_source.html">display.cpp</a>.</p>
 
@@ -467,69 +525,11 @@ Static Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Pick the mode matching the tablet (the OS may choose another generated one). </p>
+<p>Pick the mode matching the device (the OS may choose another generated one). </p>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html#a11d82efce5cdfc961668ab16752df72b">spanly::platform::VirtualDisplay</a>.</p>
 
 <p class="definition">Definition at line <a class="el" href="mac_2display_8cpp_source.html#l00128">128</a> of file <a class="el" href="mac_2display_8cpp_source.html">display.cpp</a>.</p>
-
-</div>
-</div>
-<a id="a1c503a4fd186476c88822d202e59118d" name="a1c503a4fd186476c88822d202e59118d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1c503a4fd186476c88822d202e59118d">&#9670;&#160;</a></span>TabletH()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">int spanly::platform::anonymous_namespace{display.cpp}::MacVirtualDisplay::TabletH </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Implements <a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html#a9a95bc72300d96d09e17088345188809">spanly::platform::VirtualDisplay</a>.</p>
-
-<p class="definition">Definition at line <a class="el" href="mac_2display_8cpp_source.html#l00098">98</a> of file <a class="el" href="mac_2display_8cpp_source.html">display.cpp</a>.</p>
-
-</div>
-</div>
-<a id="a38144515d97ab4dc96d53c4f3f462a85" name="a38144515d97ab4dc96d53c4f3f462a85"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a38144515d97ab4dc96d53c4f3f462a85">&#9670;&#160;</a></span>TabletW()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">int spanly::platform::anonymous_namespace{display.cpp}::MacVirtualDisplay::TabletW </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Implements <a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html#a5f7829ea134e0c8ad856743be72ccd47">spanly::platform::VirtualDisplay</a>.</p>
-
-<p class="definition">Definition at line <a class="el" href="mac_2display_8cpp_source.html#l00097">97</a> of file <a class="el" href="mac_2display_8cpp_source.html">display.cpp</a>.</p>
 
 </div>
 </div>

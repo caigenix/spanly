@@ -2,7 +2,7 @@ var searchData=
 [
   ['label_0',['label',['../structspanly_1_1platform_1_1anonymous__namespace_02tray_8cpp_03_1_1Entry.html#ae3fe23144b09153314ba27f6860c13d3',1,'spanly::platform::anonymous_namespace{tray.cpp}::Entry']]],
   ['language_1',['language',['../structspanly_1_1Catalog.html#adf15b3543dc5e2f04e6ea7b4a51950b2',1,'spanly::Catalog']]],
-  ['last_5fused_2',['last_used',['../structspanly_1_1PairedDevice.html#a2f3957f40105f8e29ebce2e4eeadc933',1,'spanly::PairedDevice::last_used'],['../structspanly_1_1ViewerHost.html#a61bd336ce0f098a1237e06e752bb3316',1,'spanly::ViewerHost::last_used']]],
+  ['last_5fused_2',['last_used',['../structspanly_1_1ViewerHost.html#a61bd336ce0f098a1237e06e752bb3316',1,'spanly::ViewerHost::last_used'],['../structspanly_1_1PairedDevice.html#a2f3957f40105f8e29ebce2e4eeadc933',1,'spanly::PairedDevice::last_used']]],
   ['later_3',['later',['../structspanly_1_1update_1_1Version.html#a40ab810f24c83b0513c0dfd03597a27b',1,'spanly::update::Version']]],
   ['length_4',['length',['../structspanly_1_1fec_1_1Layout.html#aae37f4f022115351ba891ebc96f456e6',1,'spanly::fec::Layout::length'],['../structspanly_1_1net_1_1Address.html#afb8f08d5f27e55c90670f90ac99ec8bc',1,'spanly::net::Address::length']]],
   ['level_5',['level',['../structspanly_1_1platform_1_1x11_1_1anonymous__namespace_02x11_8cpp_03_1_1Found.html#a9e7f912dc87639f6f035662213c97df2',1,'spanly::platform::x11::anonymous_namespace{x11.cpp}::Found']]],

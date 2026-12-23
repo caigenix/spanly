@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Spanly: src/core/hid.hpp Source File</title>
+<title>Spanly: src/core/protocol/hid.hpp Source File</title>
 <link rel="icon" href="linux-icon-256.png" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -122,8 +122,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('hid_8hpp_sourc
 <a href="hid_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_HID_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_HID_HPP_</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_PROTOCOL_HID_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_PROTOCOL_HID_HPP_</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// Keys as they travel (KEY kind 3, PROTOCOL.md &quot;Input&quot;): USB HID usages on the</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// keyboard page (0x07), which name a key&#39;s place on the keyboard, not the</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// character it types. The receiving computer applies its own layout, as it</span></div>
@@ -163,7 +163,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('hid_8hpp_sourc
 <div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span> </div>
 <div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>}  <span class="comment">// namespace spanly::hid</span></div>
 <div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span> </div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_HID_HPP_</span></div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_PROTOCOL_HID_HPP_</span></div>
 <div class="ttc" id="anamespacespanly_1_1hid_html"><div class="ttname"><a href="namespacespanly_1_1hid.html">spanly::hid</a></div><div class="ttdef"><b>Definition</b> <a href="hid_8cpp_source.html#l00009">hid.cpp:9</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1hid_html_a102b8f4cb26deee19c92e297dadeac30"><div class="ttname"><a href="namespacespanly_1_1hid.html#a102b8f4cb26deee19c92e297dadeac30">spanly::hid::ByEvdev</a></div><div class="ttdeci">std::optional&lt; Key &gt; ByEvdev(uint16_t code)</div><div class="ttdef"><b>Definition</b> <a href="hid_8cpp_source.html#l00172">hid.cpp:172</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1hid_html_a203e7ebd82c1b0f236179b8d13bf9e47"><div class="ttname"><a href="namespacespanly_1_1hid.html#a203e7ebd82c1b0f236179b8d13bf9e47">spanly::hid::kRightControl</a></div><div class="ttdeci">constexpr uint16_t kRightControl</div><div class="ttdef"><b>Definition</b> <a href="#l00029">hid.hpp:29</a></div></div>
@@ -189,7 +189,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('hid_8hpp_sourc
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="hid_8hpp.html">hid.hpp</a></li>
+    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="dir_7a4c1261f9931c88d7d0eb4e69cbb9f5.html">protocol</a></li><li class="navelem"><a href="hid_8hpp.html">hid.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Spanly: src/core/listeners.hpp Source File</title>
+<title>Spanly: src/core/link/listeners.hpp Source File</title>
 <link rel="icon" href="linux-icon-256.png" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -122,9 +122,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('listeners_8hpp
 <a href="listeners_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_LISTENERS_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_LISTENERS_HPP_</span></div>
-<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// Where tablets connect over Wi-Fi: port 27184, paired tablets, several at</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_LINK_LISTENERS_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_LINK_LISTENERS_HPP_</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// Where devices connect over Wi-Fi: port 27184, paired devices, several at</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// once, encrypted. Each connection is handed out as its own TcpLink; one that</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// asks to pair by code (&quot;SPP1&quot;) goes to on_pairing instead.</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span> </div>
@@ -135,7 +135,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('listeners_8hpp
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#include &lt;thread&gt;</span></div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &lt;vector&gt;</span></div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span> </div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &quot;<a class="code" href="tcp__link_8hpp.html">core/tcp_link.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &quot;<a class="code" href="tcp__link_8hpp.html">core/link/tcp_link.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacespanly.html">spanly</a> {</div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span> </div>
@@ -177,7 +177,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('listeners_8hpp
 <div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span> </div>
 <div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>}  <span class="comment">// namespace spanly</span></div>
 <div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span> </div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_LISTENERS_HPP_</span></div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_LINK_LISTENERS_HPP_</span></div>
 <div class="ttc" id="aclassspanly_1_1TcpLink_html_a395a2bb4e7d6719e5af9c31d25366a90"><div class="ttname"><a href="classspanly_1_1TcpLink.html#a395a2bb4e7d6719e5af9c31d25366a90">spanly::TcpLink::SecretLookup</a></div><div class="ttdeci">std::function&lt; std::optional&lt; Bytes &gt;(const std::string &amp;id)&gt; SecretLookup</div><div class="ttdef"><b>Definition</b> <a href="tcp__link_8hpp_source.html#l00042">tcp_link.hpp:42</a></div></div>
 <div class="ttc" id="aclassspanly_1_1TcpListener_html_a02c53427ee72c7721904708a7dfaa4e3"><div class="ttname"><a href="classspanly_1_1TcpListener.html#a02c53427ee72c7721904708a7dfaa4e3">spanly::TcpListener::TcpListener</a></div><div class="ttdeci">TcpListener(uint16_t port, TcpLink::SecretLookup secret, Bytes host_id)</div><div class="ttdef"><b>Definition</b> <a href="listeners_8cpp_source.html#l00019">listeners.cpp:19</a></div></div>
 <div class="ttc" id="aclassspanly_1_1TcpListener_html_a73d2d6052959984a8e6578b5c57d881d"><div class="ttname"><a href="classspanly_1_1TcpListener.html#a73d2d6052959984a8e6578b5c57d881d">spanly::TcpListener::CloseDevice</a></div><div class="ttdeci">void CloseDevice(const std::string &amp;id)</div><div class="ttdoc">Close the connections of the device id (it is no longer paired).</div><div class="ttdef"><b>Definition</b> <a href="listeners_8cpp_source.html#l00058">listeners.cpp:58</a></div></div>
@@ -198,7 +198,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('listeners_8hpp
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="listeners_8hpp.html">listeners.hpp</a></li>
+    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="dir_c3ddc0be15e73574d89f40d30bd4f9dc.html">link</a></li><li class="navelem"><a href="listeners_8hpp.html">listeners.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

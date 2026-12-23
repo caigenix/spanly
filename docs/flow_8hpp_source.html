@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Spanly: src/core/flow.hpp Source File</title>
+<title>Spanly: src/core/protocol/flow.hpp Source File</title>
 <link rel="icon" href="linux-icon-256.png" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -122,9 +122,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('flow_8hpp_sour
 <a href="flow_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_FLOW_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_FLOW_HPP_</span></div>
-<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// Frames sent but not yet decoded on the tablet (it ACKs each one), the latency</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_PROTOCOL_FLOW_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_PROTOCOL_FLOW_HPP_</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// Frames sent but not yet decoded on the device (it ACKs each one), the latency</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// those ACKs reveal, and the adaptive bitrate built on them.</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span> </div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;chrono&gt;</span></div>
@@ -176,7 +176,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('flow_8hpp_sour
 <div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span> </div>
 <div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>}  <span class="comment">// namespace spanly</span></div>
 <div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span> </div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_FLOW_HPP_</span></div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_PROTOCOL_FLOW_HPP_</span></div>
 <div class="ttc" id="aclassspanly_1_1FlowControl_html"><div class="ttname"><a href="classspanly_1_1FlowControl.html">spanly::FlowControl</a></div><div class="ttdef"><b>Definition</b> <a href="#l00019">flow.hpp:19</a></div></div>
 <div class="ttc" id="aclassspanly_1_1FlowControl_html_a36ecb6157cca8026ed19070ed153913a"><div class="ttname"><a href="classspanly_1_1FlowControl.html#a36ecb6157cca8026ed19070ed153913a">spanly::FlowControl::RegisterFrame</a></div><div class="ttdeci">uint32_t RegisterFrame(Clock::time_point captured)</div><div class="ttdoc">Id for a frame about to be sent; captured is when its picture was taken.</div><div class="ttdef"><b>Definition</b> <a href="flow_8cpp_source.html#l00024">flow.cpp:24</a></div></div>
 <div class="ttc" id="aclassspanly_1_1FlowControl_html_a42f1b24ba38a2c7e7b4a2139166a7461"><div class="ttname"><a href="classspanly_1_1FlowControl.html#a42f1b24ba38a2c7e7b4a2139166a7461">spanly::FlowControl::TakeWindow</a></div><div class="ttdeci">Window TakeWindow()</div><div class="ttdef"><b>Definition</b> <a href="flow_8cpp_source.html#l00064">flow.cpp:64</a></div></div>
@@ -197,7 +197,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('flow_8hpp_sour
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="flow_8hpp.html">flow.hpp</a></li>
+    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="dir_7a4c1261f9931c88d7d0eb4e69cbb9f5.html">protocol</a></li><li class="navelem"><a href="flow_8hpp.html">flow.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

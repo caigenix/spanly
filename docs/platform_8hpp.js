@@ -24,7 +24,7 @@ var platform_8hpp =
     [ "spanly::platform::Feature", "namespacespanly_1_1platform.html#a35ce309a1d1941b86060692a8494d29a", [
       [ "spanly::platform::Feature::kSound", "namespacespanly_1_1platform.html#a35ce309a1d1941b86060692a8494d29aa0a619e07b7c49897c940677681f0b1fb", null ],
       [ "spanly::platform::Feature::kMicrophone", "namespacespanly_1_1platform.html#a35ce309a1d1941b86060692a8494d29aa2b9b896bb0e19355f6b6f543d24724be", null ],
-      [ "spanly::platform::Feature::kTabletWindow", "namespacespanly_1_1platform.html#a35ce309a1d1941b86060692a8494d29aa3a33c3779a68530072f3a46c2446ab27", null ],
+      [ "spanly::platform::Feature::kDeviceWindow", "namespacespanly_1_1platform.html#a35ce309a1d1941b86060692a8494d29aaf3ba150a8494164dfff5ace9b02cd883", null ],
       [ "spanly::platform::Feature::kTray", "namespacespanly_1_1platform.html#a35ce309a1d1941b86060692a8494d29aaf5c3f2a6f60ff0cd9c23574567e585f9", null ],
       [ "spanly::platform::Feature::kAppSound", "namespacespanly_1_1platform.html#a35ce309a1d1941b86060692a8494d29aac8d55ac5ab153cf37fd81e6d3eb1eb78", null ],
       [ "spanly::platform::Feature::kTextSize", "namespacespanly_1_1platform.html#a35ce309a1d1941b86060692a8494d29aacb378b7e0dcd28ae0c3dbc09f0d9a887", null ],

@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Spanly: src/core/paired.hpp Source File</title>
+<title>Spanly: src/core/security/paired.hpp Source File</title>
 <link rel="icon" href="linux-icon-256.png" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -122,8 +122,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('paired_8hpp_so
 <a href="paired_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_PAIRED_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_PAIRED_HPP_</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_SECURITY_PAIRED_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_SECURITY_PAIRED_HPP_</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// The devices this computer trusts, as Bluetooth keeps its paired devices: each</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// with its own Wi-Fi secret, so one can be forgotten without the others, and</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// none can pass for this computer to another. A device is paired once the user</span></div>
@@ -138,7 +138,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('paired_8hpp_so
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &lt;string&gt;</span></div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &lt;vector&gt;</span></div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span> </div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &quot;<a class="code" href="protocol_8hpp.html">core/protocol.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &quot;<a class="code" href="protocol_8hpp.html">core/protocol/protocol.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacespanly.html">spanly</a> {</div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
@@ -182,7 +182,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('paired_8hpp_so
 <div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span> </div>
 <div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>}  <span class="comment">// namespace spanly</span></div>
 <div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span> </div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_PAIRED_HPP_</span></div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_SECURITY_PAIRED_HPP_</span></div>
 <div class="ttc" id="aclassspanly_1_1PairedDevices_html_a046c097b8dfa28d8fd1cfe8d6619cd63"><div class="ttname"><a href="classspanly_1_1PairedDevices.html#a046c097b8dfa28d8fd1cfe8d6619cd63">spanly::PairedDevices::Decode</a></div><div class="ttdeci">static std::vector&lt; PairedDevice &gt; Decode(const std::string &amp;text)</div><div class="ttdoc">Lines that don&#39;t parse are left out.</div><div class="ttdef"><b>Definition</b> <a href="paired_8cpp_source.html#l00156">paired.cpp:156</a></div></div>
 <div class="ttc" id="aclassspanly_1_1PairedDevices_html_a12d7f3e7af489970e3448dd1f8396f24"><div class="ttname"><a href="classspanly_1_1PairedDevices.html#a12d7f3e7af489970e3448dd1f8396f24">spanly::PairedDevices::SecretFor</a></div><div class="ttdeci">std::optional&lt; Bytes &gt; SecretFor(const std::string &amp;id) const</div><div class="ttdef"><b>Definition</b> <a href="paired_8cpp_source.html#l00074">paired.cpp:74</a></div></div>
 <div class="ttc" id="aclassspanly_1_1PairedDevices_html_a4be2808aee88e906e2b9658999c54ba9"><div class="ttname"><a href="classspanly_1_1PairedDevices.html#a4be2808aee88e906e2b9658999c54ba9">spanly::PairedDevices::Pair</a></div><div class="ttdeci">Bytes Pair(const std::string &amp;id, const std::string &amp;name, const std::string &amp;usb_serial, bool renew)</div><div class="ttdef"><b>Definition</b> <a href="paired_8cpp_source.html#l00080">paired.cpp:80</a></div></div>
@@ -208,7 +208,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('paired_8hpp_so
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="paired_8hpp.html">paired.hpp</a></li>
+    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="dir_b758f7a0b27044dfb0efa69af3c473f5.html">security</a></li><li class="navelem"><a href="paired_8hpp.html">paired.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

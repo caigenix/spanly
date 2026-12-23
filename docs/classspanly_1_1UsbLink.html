@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -120,7 +120,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classspanly_1_
 </div><!--header-->
 <div class="contents">
 
-<p><code>#include &lt;<a class="el" href="usb_8hpp_source.html">core/usb.hpp</a>&gt;</code></p>
+<p><code>#include &lt;<a class="el" href="usb_8hpp_source.html">core/link/usb.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for spanly::UsbLink:</div>
 <div class="dyncontent">
@@ -134,25 +134,25 @@ Inheritance diagram for spanly::UsbLink:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a15b309ef065df1daaae3acd3eb286ee1" id="r_a15b309ef065df1daaae3acd3eb286ee1"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a15b309ef065df1daaae3acd3eb286ee1">Start</a> ()</td></tr>
-<tr class="memdesc:a15b309ef065df1daaae3acd3eb286ee1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Start looking for the tablet (once).  <br /></td></tr>
+<tr class="memdesc:a15b309ef065df1daaae3acd3eb286ee1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Start looking for the device (once).  <br /></td></tr>
 <tr class="memitem:abc4c43c37f2d02009462f787bd9996ce" id="r_abc4c43c37f2d02009462f787bd9996ce"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#abc4c43c37f2d02009462f787bd9996ce">UsbLink</a> (const UsbLink &amp;)=delete</td></tr>
 <tr class="memitem:ae9ec1f6661a9842a489d147d850a9c90" id="r_ae9ec1f6661a9842a489d147d850a9c90"><td class="memItemLeft"><a class="el" href="#abc4c43c37f2d02009462f787bd9996ce">UsbLink</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ae9ec1f6661a9842a489d147d850a9c90">operator=</a> (const <a class="el" href="#abc4c43c37f2d02009462f787bd9996ce">UsbLink</a> &amp;)=delete</td></tr>
 <tr class="memitem:af50c08f82e64a9aef288b478fe1bf700" id="r_af50c08f82e64a9aef288b478fe1bf700"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#af50c08f82e64a9aef288b478fe1bf700">~UsbLink</a> () override</td></tr>
 <tr class="memitem:a3f027ab0d9d9f6b5a61a89ad78821a60" id="r_a3f027ab0d9d9f6b5a61a89ad78821a60"><td class="memItemLeft"><a class="el" href="classspanly_1_1Link.html#a0221b84a9f8817b355354881763a8db5">Kind</a>&#160;</td><td class="memItemRight"><a class="el" href="#a3f027ab0d9d9f6b5a61a89ad78821a60">kind</a> () const override</td></tr>
 <tr class="memitem:a5cfb8a2a48c2d5a0ab49116fa1c065c8" id="r_a5cfb8a2a48c2d5a0ab49116fa1c065c8"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a5cfb8a2a48c2d5a0ab49116fa1c065c8">Connected</a> () const override</td></tr>
-<tr class="memdesc:a5cfb8a2a48c2d5a0ab49116fa1c065c8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The tablet's app has said HELLO on it and it is still open.  <br /></td></tr>
-<tr class="memitem:ad50c0ab93c27830449ebf146c3726053" id="r_ad50c0ab93c27830449ebf146c3726053"><td class="memItemLeft">std::optional&lt; <a class="el" href="structspanly_1_1UsbTablet.html">UsbTablet</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ad50c0ab93c27830449ebf146c3726053">Tablet</a> () const</td></tr>
-<tr class="memdesc:ad50c0ab93c27830449ebf146c3726053"><td class="mdescLeft">&#160;</td><td class="mdescRight">The tablet the accessory link is open to (once its app has said HELLO).  <br /></td></tr>
-<tr class="memitem:a5b714baa82e465823b39d11e4390ed8f" id="r_a5b714baa82e465823b39d11e4390ed8f"><td class="memItemLeft">std::vector&lt; <a class="el" href="structspanly_1_1UsbTablet.html">UsbTablet</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a5b714baa82e465823b39d11e4390ed8f">Tablets</a> ()</td></tr>
-<tr class="memdesc:a5b714baa82e465823b39d11e4390ed8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Android devices currently plugged in, for the device menu.  <br /></td></tr>
+<tr class="memdesc:a5cfb8a2a48c2d5a0ab49116fa1c065c8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The device's app has said HELLO on it and it is still open.  <br /></td></tr>
+<tr class="memitem:a89e8cac717eb713dc6d4583c869bb3f3" id="r_a89e8cac717eb713dc6d4583c869bb3f3"><td class="memItemLeft">std::optional&lt; <a class="el" href="structspanly_1_1UsbDevice.html">UsbDevice</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a89e8cac717eb713dc6d4583c869bb3f3">Device</a> () const</td></tr>
+<tr class="memdesc:a89e8cac717eb713dc6d4583c869bb3f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The device the accessory link is open to (once its app has said HELLO).  <br /></td></tr>
+<tr class="memitem:a827c3bcf3b486bde14b8aacdcfab2cdd" id="r_a827c3bcf3b486bde14b8aacdcfab2cdd"><td class="memItemLeft">std::vector&lt; <a class="el" href="structspanly_1_1UsbDevice.html">UsbDevice</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a827c3bcf3b486bde14b8aacdcfab2cdd">Devices</a> ()</td></tr>
+<tr class="memdesc:a827c3bcf3b486bde14b8aacdcfab2cdd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Android devices currently plugged in, for the device menu.  <br /></td></tr>
 <tr class="memitem:aac1dab9ce1584d52079a864965e1334e" id="r_aac1dab9ce1584d52079a864965e1334e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aac1dab9ce1584d52079a864965e1334e">Disconnect</a> ()</td></tr>
 <tr class="inherit_header pub_methods_classspanly_1_1Link"><td colspan="2">Public Member Functions inherited from <a class="el" href="classspanly_1_1Link.html">spanly::Link</a></td></tr>
 <tr class="memitem:ac034807c2c58806aaa7ba2114f4cdb0b pub_methods_classspanly_1_1Link" id="r_ac034807c2c58806aaa7ba2114f4cdb0b"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#ac034807c2c58806aaa7ba2114f4cdb0b">~Link</a> ()=default</td></tr>
 <tr class="memitem:a7150d0cf1f7ca5ed94a194f3058bee41 pub_methods_classspanly_1_1Link" id="r_a7150d0cf1f7ca5ed94a194f3058bee41"><td class="memItemLeft"><a class="el" href="structspanly_1_1SendCost.html">SendCost</a>&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a7150d0cf1f7ca5ed94a194f3058bee41">Send</a> (<a class="el" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577f">Msg</a> type, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> head={}, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> body={})</td></tr>
 <tr class="memitem:abc22c3d13d1475a77a2306ff692c4f8f pub_methods_classspanly_1_1Link" id="r_abc22c3d13d1475a77a2306ff692c4f8f"><td class="memItemLeft">virtual std::string&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#abc22c3d13d1475a77a2306ff692c4f8f">DeviceId</a> () const</td></tr>
-<tr class="memitem:a7684a893ec4919f47f73e51082f03ae0 pub_methods_classspanly_1_1Link" id="r_a7684a893ec4919f47f73e51082f03ae0"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a7684a893ec4919f47f73e51082f03ae0">Session</a> () const</td></tr>
-<tr class="memdesc:a7684a893ec4919f47f73e51082f03ae0 pub_methods_classspanly_1_1Link"><td class="mdescLeft">&#160;</td><td class="mdescRight">The tablet this connection belongs to (known from its HELLO).  <br /></td></tr>
-<tr class="memitem:a040a2f215f885eb63928147882da2ba2 pub_methods_classspanly_1_1Link" id="r_a040a2f215f885eb63928147882da2ba2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a040a2f215f885eb63928147882da2ba2">SetSession</a> (const std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt; &amp;s)</td></tr>
+<tr class="memitem:a37b8dac3885541b77bb7e2ea9f86be37 pub_methods_classspanly_1_1Link" id="r_a37b8dac3885541b77bb7e2ea9f86be37"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a37b8dac3885541b77bb7e2ea9f86be37">Session</a> () const</td></tr>
+<tr class="memdesc:a37b8dac3885541b77bb7e2ea9f86be37 pub_methods_classspanly_1_1Link"><td class="mdescLeft">&#160;</td><td class="mdescRight">The device this connection belongs to (known from its HELLO).  <br /></td></tr>
+<tr class="memitem:a5b499baa07afaf438f6fb1bfe4f87b9b pub_methods_classspanly_1_1Link" id="r_a5b499baa07afaf438f6fb1bfe4f87b9b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a5b499baa07afaf438f6fb1bfe4f87b9b">SetSession</a> (const std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &amp;s)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
@@ -205,7 +205,7 @@ Additional Inherited Members</h2></td></tr>
 <tr class="memitem:a26da20935624477453a092dff1018a9d pub_attribs_classspanly_1_1Link" id="r_a26da20935624477453a092dff1018a9d"><td class="memItemLeft">std::function&lt; void(const <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;)&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a26da20935624477453a092dff1018a9d">on_mic_audio</a></td></tr>
 <tr class="memitem:a0f93deb651f71018a5735e0503e71c4d pub_attribs_classspanly_1_1Link" id="r_a0f93deb651f71018a5735e0503e71c4d"><td class="memItemLeft">std::function&lt; void()&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a0f93deb651f71018a5735e0503e71c4d">on_keyframe_request</a></td></tr>
 <tr class="memitem:a71bb8a3c818c97d8d1f0c2f699f75d01 pub_attribs_classspanly_1_1Link" id="r_a71bb8a3c818c97d8d1f0c2f699f75d01"><td class="memItemLeft">std::function&lt; void(uint8_t mode)&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a71bb8a3c818c97d8d1f0c2f699f75d01">on_set_mode</a></td></tr>
-<tr class="memdesc:a71bb8a3c818c97d8d1f0c2f699f75d01 pub_attribs_classspanly_1_1Link"><td class="mdescLeft">&#160;</td><td class="mdescRight">The tablet chose extend (0) or mirror (1) for itself.  <br /></td></tr>
+<tr class="memdesc:a71bb8a3c818c97d8d1f0c2f699f75d01 pub_attribs_classspanly_1_1Link"><td class="mdescLeft">&#160;</td><td class="mdescRight">The device chose extend (0) or mirror (1) for itself.  <br /></td></tr>
 <tr class="memitem:a98ca2dca66ea147dad4ed09e5175319d pub_attribs_classspanly_1_1Link" id="r_a98ca2dca66ea147dad4ed09e5175319d"><td class="memItemLeft">std::function&lt; void(uint8_t resolution, int text_size, int fps)&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a98ca2dca66ea147dad4ed09e5175319d">on_set_display_options</a></td></tr>
 <tr class="memitem:a3ebfc666fc758717493fa3f3e6f721a3 pub_attribs_classspanly_1_1Link" id="r_a3ebfc666fc758717493fa3f3e6f721a3"><td class="memItemLeft">std::optional&lt; bool &gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a3ebfc666fc758717493fa3f3e6f721a3">viewing_before_hello</a></td></tr>
 </table>
@@ -289,7 +289,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>The tablet's app has said HELLO on it and it is still open. </p>
+<p>The device's app has said HELLO on it and it is still open. </p>
 
 <p>Reimplemented from <a class="el" href="classspanly_1_1Link.html#ab9562b24c633c234ccdca8ce4821b67f">spanly::Link</a>.</p>
 
@@ -328,9 +328,51 @@ Additional Inherited Members</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p><span class="tt">serial</span> names the tablet to use (the chosen one); empty: none. <span class="tt">computerName</span> and <span class="tt">computerId</span> (hex) go to the tablet as the accessory's description and serial, so it knows which computer is on the cable before it connects (and can ask before leaving another one). Nothing is opened until start(): set the callbacks first, or a tablet that answers at once loses its HELLO. </p>
+<p><span class="tt">serial</span> names the device to use (the chosen one); empty: none. <span class="tt">computerName</span> and <span class="tt">computerId</span> (hex) go to the device as the accessory's description and serial, so it knows which computer is on the cable before it connects (and can ask before leaving another one). Nothing is opened until start(): set the callbacks first, or a device that answers at once loses its HELLO. </p>
 
 <p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00116">116</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a89e8cac717eb713dc6d4583c869bb3f3" name="a89e8cac717eb713dc6d4583c869bb3f3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a89e8cac717eb713dc6d4583c869bb3f3">&#9670;&#160;</a></span>Device()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; <a class="el" href="structspanly_1_1UsbDevice.html">UsbDevice</a> &gt; spanly::UsbLink::Device </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The device the accessory link is open to (once its app has said HELLO). </p>
+
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00152">152</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a827c3bcf3b486bde14b8aacdcfab2cdd" name="a827c3bcf3b486bde14b8aacdcfab2cdd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a827c3bcf3b486bde14b8aacdcfab2cdd">&#9670;&#160;</a></span>Devices()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; <a class="el" href="structspanly_1_1UsbDevice.html">UsbDevice</a> &gt; spanly::UsbLink::Devices </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Android devices currently plugged in, for the device menu. </p>
+
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00218">218</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -348,7 +390,7 @@ Additional Inherited Members</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Let go of the open tablet now (it was forgotten); it is opened again only once it is chosen again. </p>
+<p>Let go of the open device now (it was forgotten); it is opened again only once it is chosen again. </p>
 
 <p class="definition">Definition at line <a class="el" href="usb__io_8cpp_source.html#l00119">119</a> of file <a class="el" href="usb__io_8cpp_source.html">usb_io.cpp</a>.</p>
 
@@ -452,51 +494,9 @@ Additional Inherited Members</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Start looking for the tablet (once). </p>
+<p>Start looking for the device (once). </p>
 
 <p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00128">128</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
-
-</div>
-</div>
-<a id="ad50c0ab93c27830449ebf146c3726053" name="ad50c0ab93c27830449ebf146c3726053"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad50c0ab93c27830449ebf146c3726053">&#9670;&#160;</a></span>Tablet()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::optional&lt; <a class="el" href="structspanly_1_1UsbTablet.html">UsbTablet</a> &gt; spanly::UsbLink::Tablet </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>The tablet the accessory link is open to (once its app has said HELLO). </p>
-
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00152">152</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
-
-</div>
-</div>
-<a id="a5b714baa82e465823b39d11e4390ed8f" name="a5b714baa82e465823b39d11e4390ed8f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5b714baa82e465823b39d11e4390ed8f">&#9670;&#160;</a></span>Tablets()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::vector&lt; <a class="el" href="structspanly_1_1UsbTablet.html">UsbTablet</a> &gt; spanly::UsbLink::Tablets </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Android devices currently plugged in, for the device menu. </p>
-
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00218">218</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -590,9 +590,9 @@ Additional Inherited Members</h2></td></tr>
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following files:<ul>
-<li>src/core/<a class="el" href="usb_8hpp_source.html">usb.hpp</a></li>
-<li>src/core/<a class="el" href="usb_8cpp_source.html">usb.cpp</a></li>
-<li>src/core/<a class="el" href="usb__io_8cpp_source.html">usb_io.cpp</a></li>
+<li>src/core/link/<a class="el" href="usb_8hpp_source.html">usb.hpp</a></li>
+<li>src/core/link/<a class="el" href="usb_8cpp_source.html">usb.cpp</a></li>
+<li>src/core/link/<a class="el" href="usb__io_8cpp_source.html">usb_io.cpp</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

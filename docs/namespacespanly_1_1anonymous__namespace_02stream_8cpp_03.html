@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Spanly: src/app/viewer.hpp File Reference</title>
+<title>Spanly: spanly::anonymous_namespace{stream.cpp} Namespace Reference</title>
 <link rel="icon" href="linux-icon-256.png" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
   </div>
 </div>
 <script type="text/javascript">
-document.addEventListener('DOMContentLoaded',() => { initNavTree('app_2viewer_8hpp.html','',''); });
+document.addEventListener('DOMContentLoaded',() => { initNavTree('namespacespanly_1_1anonymous__namespace_02stream_8cpp_03.html','',''); });
 </script>
 <div id="container">
 <div id="doc-content">
@@ -116,34 +116,49 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('app_2viewer_8h
 </div>
 
 <div class="header">
-  <div class="headertitle"><div class="title">viewer.hpp File Reference</div></div>
+  <div class="headertitle"><div class="title">spanly::anonymous_namespace{stream.cpp} Namespace Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;atomic&gt;</code><br />
-<code>#include &lt;memory&gt;</code><br />
-<code>#include &lt;optional&gt;</code><br />
-<code>#include &lt;string&gt;</code><br />
-<code>#include &lt;vector&gt;</code><br />
-<code>#include &quot;<a class="el" href="viewer__session_8hpp_source.html">app/viewer_session.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="discovery_8hpp_source.html">core/discovery.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="viewer__hosts_8hpp_source.html">core/viewer_hosts.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="platform_8hpp_source.html">platform/platform.hpp</a>&quot;</code><br />
-</div>
-<p><a href="app_2viewer_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
-Classes</h2></td></tr>
-<tr class="memitem:spanly_3A_3AViewer" id="r_spanly_3A_3AViewer"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Viewer.html">spanly::Viewer</a></td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
-Namespaces</h2></td></tr>
-<tr class="memitem:spanly" id="r_spanly"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html">spanly</a></td></tr>
-</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:ac3ac49ef4e88eca7fc4b574486784920" id="r_ac3ac49ef4e88eca7fc4b574486784920"><td class="memItemLeft">std::vector&lt; <a class="el" href="structspanly_1_1platform_1_1MenuItem.html">platform::MenuItem</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#ac3ac49ef4e88eca7fc4b574486784920">spanly::ViewerMenu</a> ()</td></tr>
-<tr class="memdesc:ac3ac49ef4e88eca7fc4b574486784920"><td class="mdescLeft">&#160;</td><td class="mdescRight">The submenu, or nothing before the viewer runs (<a class="el" href="menu_8cpp.html">menu.cpp</a>).  <br /></td></tr>
+<tr class="memitem:a5a0672d272ab687278c95547a2a11bf5" id="r_a5a0672d272ab687278c95547a2a11bf5"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5a0672d272ab687278c95547a2a11bf5">GiveBack</a> (const std::shared_ptr&lt; <a class="el" href="structspanly_1_1StreamShared.html">StreamShared</a> &gt; &amp;shared, const std::shared_ptr&lt; <a class="el" href="structspanly_1_1CaptureRoute.html">CaptureRoute</a> &gt; &amp;route, const std::shared_ptr&lt; <a class="el" href="classspanly_1_1platform_1_1Capture.html">platform::Capture</a> &gt; &amp;capture, std::function&lt; void()&gt; done)</td></tr>
 </table>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a5a0672d272ab687278c95547a2a11bf5" name="a5a0672d272ab687278c95547a2a11bf5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5a0672d272ab687278c95547a2a11bf5">&#9670;&#160;</a></span>GiveBack()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void spanly::anonymous_namespace{stream.cpp}::GiveBack </td>
+          <td>(</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structspanly_1_1StreamShared.html">StreamShared</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>shared</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structspanly_1_1CaptureRoute.html">CaptureRoute</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>route</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="classspanly_1_1platform_1_1Capture.html">platform::Capture</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>capture</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::function&lt; void()&gt;</td>          <td class="paramname"><span class="paramname"><em>done</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Stops <span class="tt">capture</span> (main thread), then keeps it for the next stream; <span class="tt">done</span> (any thread) then. </p>
+
+<p class="definition">Definition at line <a class="el" href="stream_8cpp_source.html#l00054">54</a> of file <a class="el" href="stream_8cpp_source.html">stream.cpp</a>.</p>
+
+</div>
+</div>
 </div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
@@ -157,7 +172,7 @@ Functions</h2></td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_5194e5fea318fda12687127c23f8aba1.html">app</a></li><li class="navelem"><a href="app_2viewer_8hpp.html">viewer.hpp</a></li>
+    <li class="navelem"><a href="namespacespanly.html">spanly</a></li><li class="navelem"><a href="namespacespanly_1_1anonymous__namespace_02stream_8cpp_03.html">anonymous_namespace{stream.cpp}</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

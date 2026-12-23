@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -164,7 +164,7 @@ What the programs say about themselves</h1>
 <p>Only <span class="tt">MAJOR.MINOR.PATCH</span> fits the numeric fields (Windows, the Mac's bundle versions, the MSI), so a pre-release and its release share those numbers; the text fields, <span class="tt">--version</span> and the Linux packages tell them apart.</p>
 <h1 class="doxsection"><a class="anchor" id="update-signing"></a>
 Update signing</h1>
-<p>Each release also has <span class="tt">spanly-update.txt</span>: its version and each download's size, SHA-256 and address, signed with a P-256 key (<span class="tt">scripts/make-update-file.sh</span>; the format is in <span class="tt"><a class="el" href="update_8hpp.html">src/core/update.hpp</a></span>). Spanly reads the latest release's (<span class="tt">releases/latest/download/spanly-update.txt</span>, so pre-releases are never offered; this needs the releases to be public) and installs a download only if the file's signature checks out with the public key built into it, <span class="tt">packaging/update-key.pem</span>, its version is newer, and the download matches (<a class="el" href="md_docs_2authentication.html#updates" title="Updates">Pairing and security</a>). A build without that key, or of code between releases, offers no updates. To set it up, once:</p>
+<p>Each release also has <span class="tt">spanly-update.txt</span>: its version and each download's size, SHA-256 and address, signed with a P-256 key (<span class="tt">scripts/make-update-file.sh</span>; the format is in <span class="tt"><a class="el" href="update_8hpp.html">src/core/security/update.hpp</a></span>). Spanly reads the latest release's (<span class="tt">releases/latest/download/spanly-update.txt</span>, so pre-releases are never offered; this needs the releases to be public) and installs a download only if the file's signature checks out with the public key built into it, <span class="tt">packaging/update-key.pem</span>, its version is newer, and the download matches (<a class="el" href="md_docs_2authentication.html#updates" title="Updates">Pairing and security</a>). A build without that key, or of code between releases, offers no updates. To set it up, once:</p>
 <div class="fragment"><div class="line">scripts/make-update-key.sh ~/spanly-update-signing-key.pem   # writes packaging/update-key.pem: commit it</div>
 <div class="line">gh secret set UPDATE_SIGNING_KEY &lt; ~/spanly-update-signing-key.pem</div>
 </div><!-- fragment --><p>Keep the private key safe and out of the repository: anyone who has it can make every copy of Spanly install what they like. Making a new pair cuts off the copies built with the old one: their users then install the next version by hand once. To try an update, build with <span class="tt">-DSPANLY_UPDATE_KEY=&lt;a public key&gt;</span> and run Spanly with <span class="tt">SPANLY_UPDATE_URL</span> pointing at an update file signed with its private key; any version then checks it.</p>

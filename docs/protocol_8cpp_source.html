@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Spanly: src/core/protocol.cpp Source File</title>
+<title>Spanly: src/core/protocol/protocol.cpp Source File</title>
 <link rel="icon" href="linux-icon-256.png" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -122,7 +122,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('protocol_8cpp_
 <a href="protocol_8cpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &quot;<a class="code" href="protocol_8hpp.html">core/protocol.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &quot;<a class="code" href="protocol_8hpp.html">core/protocol/protocol.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span> </div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &lt;algorithm&gt;</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;array&gt;</span></div>
@@ -714,7 +714,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('protocol_8cpp_
 <div class="ttc" id="astructspanly_1_1KeyEvent_html_af30305e362a21a638d1d3f3c64621650"><div class="ttname"><a href="structspanly_1_1KeyEvent.html#af30305e362a21a638d1d3f3c64621650">spanly::KeyEvent::Encode</a></div><div class="ttdeci">Bytes Encode() const</div><div class="ttdef"><b>Definition</b> <a href="#l00347">protocol.cpp:347</a></div></div>
 <div class="ttc" id="astructspanly_1_1KeyEvent_html_afa132b9e706ea07bc8270ecdeef43c96"><div class="ttname"><a href="structspanly_1_1KeyEvent.html#afa132b9e706ea07bc8270ecdeef43c96">spanly::KeyEvent::kind</a></div><div class="ttdeci">uint8_t kind</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00236">protocol.hpp:236</a></div></div>
 <div class="ttc" id="astructspanly_1_1Message_html"><div class="ttname"><a href="structspanly_1_1Message.html">spanly::Message</a></div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00141">protocol.hpp:141</a></div></div>
-<div class="ttc" id="astructspanly_1_1MouseEvent_html"><div class="ttname"><a href="structspanly_1_1MouseEvent.html">spanly::MouseEvent</a></div><div class="ttdoc">MOUSE: a mouse or touchpad on the tablet (or the viewing computer&#39;s own).</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00202">protocol.hpp:202</a></div></div>
+<div class="ttc" id="astructspanly_1_1MouseEvent_html"><div class="ttname"><a href="structspanly_1_1MouseEvent.html">spanly::MouseEvent</a></div><div class="ttdoc">MOUSE: a mouse or touchpad on the device (or the viewing computer&#39;s own).</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00202">protocol.hpp:202</a></div></div>
 <div class="ttc" id="astructspanly_1_1MouseEvent_html_a14398dcd1c6d1d570574cf7fa8b689a6"><div class="ttname"><a href="structspanly_1_1MouseEvent.html#a14398dcd1c6d1d570574cf7fa8b689a6">spanly::MouseEvent::button</a></div><div class="ttdeci">uint8_t button</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00210">protocol.hpp:210</a></div></div>
 <div class="ttc" id="astructspanly_1_1MouseEvent_html_a393bb77a104950c28a08d9f148fb2aa4"><div class="ttname"><a href="structspanly_1_1MouseEvent.html#a393bb77a104950c28a08d9f148fb2aa4">spanly::MouseEvent::Parse</a></div><div class="ttdeci">static MouseEvent Parse(ByteView p)</div><div class="ttdef"><b>Definition</b> <a href="#l00297">protocol.cpp:297</a></div></div>
 <div class="ttc" id="astructspanly_1_1MouseEvent_html_a3d75770ec6f79700a13f02d421150234"><div class="ttname"><a href="structspanly_1_1MouseEvent.html#a3d75770ec6f79700a13f02d421150234">spanly::MouseEvent::x</a></div><div class="ttdeci">float x</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00211">protocol.hpp:211</a></div></div>
@@ -740,7 +740,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('protocol_8cpp_
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="protocol_8cpp.html">protocol.cpp</a></li>
+    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="dir_7a4c1261f9931c88d7d0eb4e69cbb9f5.html">protocol</a></li><li class="navelem"><a href="protocol_8cpp.html">protocol.cpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Spanly: src/core/beacon.hpp Source File</title>
+<title>Spanly: src/core/discovery/beacon.hpp Source File</title>
 <link rel="icon" href="linux-icon-256.png" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -122,12 +122,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('beacon_8hpp_so
 <a href="beacon_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_BEACON_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_BEACON_HPP_</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_DISCOVERY_BEACON_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_DISCOVERY_BEACON_HPP_</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// Announces this computer with a small UDP message every second on each network</span></div>
-<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// it is on, so a tablet finds it where Bonjour doesn&#39;t reach, notably when the</span></div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// computer has joined the tablet&#39;s own hotspot. Two packets: &quot;SPB1&quot; + the name</span></div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="comment">// the tablet knows from pairing (what older tablet apps look for), and &quot;SPB2&quot; +</span></div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// it is on, so a device finds it where Bonjour doesn&#39;t reach, notably when the</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// computer has joined the device&#39;s own hotspot. Two packets: &quot;SPB1&quot; + the name</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="comment">// the device knows from pairing (what older device apps look for), and &quot;SPB2&quot; +</span></div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="comment">// this computer&#39;s 16-byte ID + the name, which tells computers with the same</span></div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="comment">// name apart. While the user has pairing open, also &quot;SPB3&quot; + ID + name: devices</span></div>
 <div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="comment">// nearby list this computer to pair with by code. Each goes as an IPv4</span></div>
@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('beacon_8hpp_so
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &lt;thread&gt;</span></div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &lt;vector&gt;</span></div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span> </div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &quot;<a class="code" href="protocol_8hpp.html">core/protocol.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &quot;<a class="code" href="protocol_8hpp.html">core/protocol/protocol.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacespanly.html">spanly</a> {</div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
@@ -174,7 +174,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('beacon_8hpp_so
 <div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span> </div>
 <div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>}  <span class="comment">// namespace spanly</span></div>
 <div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span> </div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_BEACON_HPP_</span></div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_DISCOVERY_BEACON_HPP_</span></div>
 <div class="ttc" id="aclassspanly_1_1Beacon_html_a0dcc5c0bd3201a36a9c62bd1b1aa1a1f"><div class="ttname"><a href="classspanly_1_1Beacon.html#a0dcc5c0bd3201a36a9c62bd1b1aa1a1f">spanly::Beacon::Start</a></div><div class="ttdeci">void Start()</div><div class="ttdef"><b>Definition</b> <a href="beacon_8cpp_source.html#l00038">beacon.cpp:38</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Beacon_html_a1605df65b58e96b34abe4d5328fefccf"><div class="ttname"><a href="classspanly_1_1Beacon.html#a1605df65b58e96b34abe4d5328fefccf">spanly::Beacon::~Beacon</a></div><div class="ttdeci">~Beacon()</div><div class="ttdef"><b>Definition</b> <a href="#l00033">beacon.hpp:33</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Beacon_html_a2f89bed805963acf183026cd39b193de"><div class="ttname"><a href="classspanly_1_1Beacon.html#a2f89bed805963acf183026cd39b193de">spanly::Beacon::Beacon</a></div><div class="ttdeci">Beacon(const std::string &amp;name, ByteView id, uint16_t port)</div><div class="ttdef"><b>Definition</b> <a href="#l00027">beacon.hpp:27</a></div></div>
@@ -194,7 +194,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('beacon_8hpp_so
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="beacon_8hpp.html">beacon.hpp</a></li>
+    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="dir_ccf660f709f8bd936a103a7e70c413b2.html">discovery</a></li><li class="navelem"><a href="beacon_8hpp.html">beacon.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

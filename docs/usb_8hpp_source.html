@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Spanly: src/core/usb.hpp Source File</title>
+<title>Spanly: src/core/link/usb.hpp Source File</title>
 <link rel="icon" href="linux-icon-256.png" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -122,10 +122,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('usb_8hpp_sourc
 <a href="usb_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_USB_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_USB_HPP_</span></div>
-<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// Raw USB to the tablet in Android Open Accessory (AOA) mode: the fast path</span></div>
-<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// (close to USB 2.0 speed, no per-packet round trips). The chosen tablet</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_LINK_USB_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_LINK_USB_HPP_</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// Raw USB to the device in Android Open Accessory (AOA) mode: the fast path</span></div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// (close to USB 2.0 speed, no per-packet round trips). The chosen device</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// (matched by USB serial number, so no other Android device is ever touched) is</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="comment">// asked to re-enumerate as an accessory; then messages go over its bulk</span></div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="comment">// endpoints.</span></div>
@@ -144,8 +144,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('usb_8hpp_sourc
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &lt;utility&gt;</span></div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="preprocessor">#include &lt;vector&gt;</span></div>
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span> </div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="preprocessor">#include &quot;<a class="code" href="link_8hpp.html">core/link.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="preprocessor">#include &quot;<a class="code" href="send__queue_8hpp.html">core/send_queue.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="preprocessor">#include &quot;<a class="code" href="link_8hpp.html">core/link/link.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="preprocessor">#include &quot;<a class="code" href="send__queue_8hpp.html">core/link/send_queue.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span> </div>
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="keyword">struct </span>libusb_context;</div>
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="keyword">struct </span>libusb_device;</div>
@@ -154,10 +154,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('usb_8hpp_sourc
 <div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacespanly.html">spanly</a> {</div>
 <div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span></div>
 <div class="foldopen" id="foldopen00036" data-start="{" data-end="};">
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno"><a class="line" href="structspanly_1_1UsbTablet.html">   36</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structspanly_1_1UsbTablet.html">UsbTablet</a> {</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno"><a class="line" href="structspanly_1_1UsbTablet.html#a557e58b3c1844d66bebf4bef9545a6f4">   37</a></span>  std::string <a class="code hl_variable" href="structspanly_1_1UsbTablet.html#a557e58b3c1844d66bebf4bef9545a6f4">serial</a>;</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno"><a class="line" href="structspanly_1_1UsbTablet.html#aa177a323073620247fad53ca1c5bb2ed">   38</a></span>  std::string <a class="code hl_variable" href="structspanly_1_1UsbTablet.html#aa177a323073620247fad53ca1c5bb2ed">name</a>;</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno"><a class="line" href="structspanly_1_1UsbTablet.html#a02182ba50f658a416e7e433c6a28637e">   39</a></span>  <span class="keywordtype">bool</span> <a class="code hl_variable" href="structspanly_1_1UsbTablet.html#a02182ba50f658a416e7e433c6a28637e">accessory_mode</a> = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno"><a class="line" href="structspanly_1_1UsbDevice.html">   36</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structspanly_1_1UsbDevice.html">UsbDevice</a> {</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno"><a class="line" href="structspanly_1_1UsbDevice.html#afcb770688b52a176ef6a091560ad66ee">   37</a></span>  std::string <a class="code hl_variable" href="structspanly_1_1UsbDevice.html#afcb770688b52a176ef6a091560ad66ee">serial</a>;</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno"><a class="line" href="structspanly_1_1UsbDevice.html#ae51ad4857e7fd9f9eaec68934e5c50d3">   38</a></span>  std::string <a class="code hl_variable" href="structspanly_1_1UsbDevice.html#ae51ad4857e7fd9f9eaec68934e5c50d3">name</a>;</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno"><a class="line" href="structspanly_1_1UsbDevice.html#ad06fb448f530a54b25a7f49e6dc3e36c">   39</a></span>  <span class="keywordtype">bool</span> <a class="code hl_variable" href="structspanly_1_1UsbDevice.html#ad06fb448f530a54b25a7f49e6dc3e36c">accessory_mode</a> = <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>};</div>
 </div>
 <div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span> </div>
@@ -178,8 +178,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('usb_8hpp_sourc
 <div class="line"><a id="l00062" name="l00062"></a><span class="lineno"><a class="line" href="classspanly_1_1UsbLink.html#a3f027ab0d9d9f6b5a61a89ad78821a60">   62</a></span>  <a class="code hl_enumeration" href="classspanly_1_1Link.html#a0221b84a9f8817b355354881763a8db5">Kind</a> <a class="code hl_function" href="classspanly_1_1UsbLink.html#a3f027ab0d9d9f6b5a61a89ad78821a60">kind</a>()<span class="keyword"> const override </span>{ <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="classspanly_1_1Link.html#a0221b84a9f8817b355354881763a8db5a756b78596d5d52cddc5312a9ee015ada">Kind::kUsb</a>; }</div>
 <div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classspanly_1_1UsbLink.html#a5cfb8a2a48c2d5a0ab49116fa1c065c8">Connected</a>() <span class="keyword">const override</span>;</div>
 <div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span></div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>  std::optional&lt;UsbTablet&gt; <a class="code hl_function" href="classspanly_1_1UsbLink.html#ad50c0ab93c27830449ebf146c3726053">Tablet</a>() <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>  std::vector&lt;UsbTablet&gt; <a class="code hl_function" href="classspanly_1_1UsbLink.html#a5b714baa82e465823b39d11e4390ed8f">Tablets</a>();</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>  std::optional&lt;UsbDevice&gt; <a class="code hl_function" href="classspanly_1_1UsbLink.html#a89e8cac717eb713dc6d4583c869bb3f3">Device</a>() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>  std::vector&lt;UsbDevice&gt; <a class="code hl_function" href="classspanly_1_1UsbLink.html#a827c3bcf3b486bde14b8aacdcfab2cdd">Devices</a>();</div>
 <div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1UsbLink.html#aac1dab9ce1584d52079a864965e1334e">Disconnect</a>();</div>
 <div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span> </div>
 <div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span> <span class="keyword">protected</span>:</div>
@@ -207,7 +207,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('usb_8hpp_sourc
 <div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>  std::string computer_id_;</div>
 <div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>  std::atomic&lt;bool&gt; running_{<span class="keyword">true</span>};</div>
 <div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>  std::thread scanner_;</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>  <span class="comment">// The open tablet&#39;s reader, which runs its writer and heartbeat.</span></div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>  <span class="comment">// The open device&#39;s reader, which runs its writer and heartbeat.</span></div>
 <div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>  std::thread session_;</div>
 <div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>  <span class="comment">// Scanner thread only.</span></div>
 <div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>  std::map&lt;std::string, std::chrono::steady_clock::time_point&gt; last_switch_;</div>
@@ -217,7 +217,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('usb_8hpp_sourc
 <div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>  <span class="keyword">mutable</span> std::mutex m_;</div>
 <div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>  libusb_device_handle* handle_ = <span class="keyword">nullptr</span>;</div>
 <div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>  <span class="keywordtype">bool</span> hello_seen_ = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>  std::optional&lt;UsbTablet&gt; open_;</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>  std::optional&lt;UsbDevice&gt; open_;</div>
 <div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>  std::map&lt;std::string, int&gt; silent_opens_;</div>
 <div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>  std::set&lt;std::string&gt; answered_;</div>
 <div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>  std::set&lt;std::string&gt; reset_;</div>
@@ -226,21 +226,21 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('usb_8hpp_sourc
 <div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span> </div>
 <div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>}  <span class="comment">// namespace spanly</span></div>
 <div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span> </div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_USB_HPP_</span></div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_LINK_USB_HPP_</span></div>
 <div class="ttc" id="aclassspanly_1_1Link_html"><div class="ttname"><a href="classspanly_1_1Link.html">spanly::Link</a></div><div class="ttdef"><b>Definition</b> <a href="link_8hpp_source.html#l00033">link.hpp:33</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Link_html_a0221b84a9f8817b355354881763a8db5"><div class="ttname"><a href="classspanly_1_1Link.html#a0221b84a9f8817b355354881763a8db5">spanly::Link::Kind</a></div><div class="ttdeci">Kind</div><div class="ttdef"><b>Definition</b> <a href="link_8hpp_source.html#l00035">link.hpp:35</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Link_html_a0221b84a9f8817b355354881763a8db5a756b78596d5d52cddc5312a9ee015ada"><div class="ttname"><a href="classspanly_1_1Link.html#a0221b84a9f8817b355354881763a8db5a756b78596d5d52cddc5312a9ee015ada">spanly::Link::Kind::kUsb</a></div><div class="ttdeci">@ kUsb</div><div class="ttdef"><b>Definition</b> <a href="link_8hpp_source.html#l00035">link.hpp:35</a></div></div>
-<div class="ttc" id="aclassspanly_1_1UsbLink_html_a15b309ef065df1daaae3acd3eb286ee1"><div class="ttname"><a href="classspanly_1_1UsbLink.html#a15b309ef065df1daaae3acd3eb286ee1">spanly::UsbLink::Start</a></div><div class="ttdeci">void Start()</div><div class="ttdoc">Start looking for the tablet (once).</div><div class="ttdef"><b>Definition</b> <a href="usb_8cpp_source.html#l00128">usb.cpp:128</a></div></div>
+<div class="ttc" id="aclassspanly_1_1UsbLink_html_a15b309ef065df1daaae3acd3eb286ee1"><div class="ttname"><a href="classspanly_1_1UsbLink.html#a15b309ef065df1daaae3acd3eb286ee1">spanly::UsbLink::Start</a></div><div class="ttdeci">void Start()</div><div class="ttdoc">Start looking for the device (once).</div><div class="ttdef"><b>Definition</b> <a href="usb_8cpp_source.html#l00128">usb.cpp:128</a></div></div>
 <div class="ttc" id="aclassspanly_1_1UsbLink_html_a1ebc28b38518a22f5dd09ec27fe52413"><div class="ttname"><a href="classspanly_1_1UsbLink.html#a1ebc28b38518a22f5dd09ec27fe52413">spanly::UsbLink::HandleMessage</a></div><div class="ttdeci">void HandleMessage(const Message &amp;m) override</div><div class="ttdef"><b>Definition</b> <a href="usb__io_8cpp_source.html#l00019">usb_io.cpp:19</a></div></div>
 <div class="ttc" id="aclassspanly_1_1UsbLink_html_a3f027ab0d9d9f6b5a61a89ad78821a60"><div class="ttname"><a href="classspanly_1_1UsbLink.html#a3f027ab0d9d9f6b5a61a89ad78821a60">spanly::UsbLink::kind</a></div><div class="ttdeci">Kind kind() const override</div><div class="ttdef"><b>Definition</b> <a href="#l00062">usb.hpp:62</a></div></div>
-<div class="ttc" id="aclassspanly_1_1UsbLink_html_a5b714baa82e465823b39d11e4390ed8f"><div class="ttname"><a href="classspanly_1_1UsbLink.html#a5b714baa82e465823b39d11e4390ed8f">spanly::UsbLink::Tablets</a></div><div class="ttdeci">std::vector&lt; UsbTablet &gt; Tablets()</div><div class="ttdoc">Android devices currently plugged in, for the device menu.</div><div class="ttdef"><b>Definition</b> <a href="usb_8cpp_source.html#l00218">usb.cpp:218</a></div></div>
-<div class="ttc" id="aclassspanly_1_1UsbLink_html_a5cfb8a2a48c2d5a0ab49116fa1c065c8"><div class="ttname"><a href="classspanly_1_1UsbLink.html#a5cfb8a2a48c2d5a0ab49116fa1c065c8">spanly::UsbLink::Connected</a></div><div class="ttdeci">bool Connected() const override</div><div class="ttdoc">The tablet&#39;s app has said HELLO on it and it is still open.</div><div class="ttdef"><b>Definition</b> <a href="usb_8cpp_source.html#l00147">usb.cpp:147</a></div></div>
+<div class="ttc" id="aclassspanly_1_1UsbLink_html_a5cfb8a2a48c2d5a0ab49116fa1c065c8"><div class="ttname"><a href="classspanly_1_1UsbLink.html#a5cfb8a2a48c2d5a0ab49116fa1c065c8">spanly::UsbLink::Connected</a></div><div class="ttdeci">bool Connected() const override</div><div class="ttdoc">The device&#39;s app has said HELLO on it and it is still open.</div><div class="ttdef"><b>Definition</b> <a href="usb_8cpp_source.html#l00147">usb.cpp:147</a></div></div>
+<div class="ttc" id="aclassspanly_1_1UsbLink_html_a827c3bcf3b486bde14b8aacdcfab2cdd"><div class="ttname"><a href="classspanly_1_1UsbLink.html#a827c3bcf3b486bde14b8aacdcfab2cdd">spanly::UsbLink::Devices</a></div><div class="ttdeci">std::vector&lt; UsbDevice &gt; Devices()</div><div class="ttdoc">Android devices currently plugged in, for the device menu.</div><div class="ttdef"><b>Definition</b> <a href="usb_8cpp_source.html#l00218">usb.cpp:218</a></div></div>
 <div class="ttc" id="aclassspanly_1_1UsbLink_html_a87cce484248483773ff2b99bb78aecdd"><div class="ttname"><a href="classspanly_1_1UsbLink.html#a87cce484248483773ff2b99bb78aecdd">spanly::UsbLink::kModel</a></div><div class="ttdeci">static constexpr const char * kModel</div><div class="ttdef"><b>Definition</b> <a href="#l00045">usb.hpp:45</a></div></div>
+<div class="ttc" id="aclassspanly_1_1UsbLink_html_a89e8cac717eb713dc6d4583c869bb3f3"><div class="ttname"><a href="classspanly_1_1UsbLink.html#a89e8cac717eb713dc6d4583c869bb3f3">spanly::UsbLink::Device</a></div><div class="ttdeci">std::optional&lt; UsbDevice &gt; Device() const</div><div class="ttdoc">The device the accessory link is open to (once its app has said HELLO).</div><div class="ttdef"><b>Definition</b> <a href="usb_8cpp_source.html#l00152">usb.cpp:152</a></div></div>
 <div class="ttc" id="aclassspanly_1_1UsbLink_html_aac1dab9ce1584d52079a864965e1334e"><div class="ttname"><a href="classspanly_1_1UsbLink.html#aac1dab9ce1584d52079a864965e1334e">spanly::UsbLink::Disconnect</a></div><div class="ttdeci">void Disconnect()</div><div class="ttdef"><b>Definition</b> <a href="usb__io_8cpp_source.html#l00119">usb_io.cpp:119</a></div></div>
 <div class="ttc" id="aclassspanly_1_1UsbLink_html_abb53431f151fbf4c1fc107213695f4b7"><div class="ttname"><a href="classspanly_1_1UsbLink.html#abb53431f151fbf4c1fc107213695f4b7">spanly::UsbLink::Transmit</a></div><div class="ttdeci">SendCost Transmit(Msg type, ByteView head, ByteView body) override</div><div class="ttdoc">What Send does on this kind of link.</div><div class="ttdef"><b>Definition</b> <a href="usb__io_8cpp_source.html#l00068">usb_io.cpp:68</a></div></div>
 <div class="ttc" id="aclassspanly_1_1UsbLink_html_abc4c43c37f2d02009462f787bd9996ce"><div class="ttname"><a href="classspanly_1_1UsbLink.html#abc4c43c37f2d02009462f787bd9996ce">spanly::UsbLink::UsbLink</a></div><div class="ttdeci">UsbLink(const UsbLink &amp;)=delete</div></div>
 <div class="ttc" id="aclassspanly_1_1UsbLink_html_ac029314e2416403db857f9306980d71e"><div class="ttname"><a href="classspanly_1_1UsbLink.html#ac029314e2416403db857f9306980d71e">spanly::UsbLink::Create</a></div><div class="ttdeci">static std::shared_ptr&lt; UsbLink &gt; Create(std::function&lt; std::string()&gt; serial, std::string computer_name, std::string computer_id)</div><div class="ttdef"><b>Definition</b> <a href="usb_8cpp_source.html#l00116">usb.cpp:116</a></div></div>
-<div class="ttc" id="aclassspanly_1_1UsbLink_html_ad50c0ab93c27830449ebf146c3726053"><div class="ttname"><a href="classspanly_1_1UsbLink.html#ad50c0ab93c27830449ebf146c3726053">spanly::UsbLink::Tablet</a></div><div class="ttdeci">std::optional&lt; UsbTablet &gt; Tablet() const</div><div class="ttdoc">The tablet the accessory link is open to (once its app has said HELLO).</div><div class="ttdef"><b>Definition</b> <a href="usb_8cpp_source.html#l00152">usb.cpp:152</a></div></div>
 <div class="ttc" id="aclassspanly_1_1UsbLink_html_ae9ec1f6661a9842a489d147d850a9c90"><div class="ttname"><a href="classspanly_1_1UsbLink.html#ae9ec1f6661a9842a489d147d850a9c90">spanly::UsbLink::operator=</a></div><div class="ttdeci">UsbLink &amp; operator=(const UsbLink &amp;)=delete</div></div>
 <div class="ttc" id="aclassspanly_1_1UsbLink_html_aee5cd126f59ca254cd47a2c6063630c1"><div class="ttname"><a href="classspanly_1_1UsbLink.html#aee5cd126f59ca254cd47a2c6063630c1">spanly::UsbLink::kManufacturer</a></div><div class="ttdeci">static constexpr const char * kManufacturer</div><div class="ttdef"><b>Definition</b> <a href="#l00044">usb.hpp:44</a></div></div>
 <div class="ttc" id="alink_8hpp_html"><div class="ttname"><a href="link_8hpp.html">link.hpp</a></div></div>
@@ -250,17 +250,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('usb_8hpp_sourc
 <div class="ttc" id="asend__queue_8hpp_html"><div class="ttname"><a href="send__queue_8hpp.html">send_queue.hpp</a></div></div>
 <div class="ttc" id="astructspanly_1_1Message_html"><div class="ttname"><a href="structspanly_1_1Message.html">spanly::Message</a></div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00141">protocol.hpp:141</a></div></div>
 <div class="ttc" id="astructspanly_1_1SendCost_html"><div class="ttname"><a href="structspanly_1_1SendCost.html">spanly::SendCost</a></div><div class="ttdef"><b>Definition</b> <a href="link_8hpp_source.html#l00027">link.hpp:27</a></div></div>
-<div class="ttc" id="astructspanly_1_1UsbTablet_html"><div class="ttname"><a href="structspanly_1_1UsbTablet.html">spanly::UsbTablet</a></div><div class="ttdoc">An Android device on USB that could be used as the tablet.</div><div class="ttdef"><b>Definition</b> <a href="#l00036">usb.hpp:36</a></div></div>
-<div class="ttc" id="astructspanly_1_1UsbTablet_html_a02182ba50f658a416e7e433c6a28637e"><div class="ttname"><a href="structspanly_1_1UsbTablet.html#a02182ba50f658a416e7e433c6a28637e">spanly::UsbTablet::accessory_mode</a></div><div class="ttdeci">bool accessory_mode</div><div class="ttdef"><b>Definition</b> <a href="#l00039">usb.hpp:39</a></div></div>
-<div class="ttc" id="astructspanly_1_1UsbTablet_html_a557e58b3c1844d66bebf4bef9545a6f4"><div class="ttname"><a href="structspanly_1_1UsbTablet.html#a557e58b3c1844d66bebf4bef9545a6f4">spanly::UsbTablet::serial</a></div><div class="ttdeci">std::string serial</div><div class="ttdef"><b>Definition</b> <a href="#l00037">usb.hpp:37</a></div></div>
-<div class="ttc" id="astructspanly_1_1UsbTablet_html_aa177a323073620247fad53ca1c5bb2ed"><div class="ttname"><a href="structspanly_1_1UsbTablet.html#aa177a323073620247fad53ca1c5bb2ed">spanly::UsbTablet::name</a></div><div class="ttdeci">std::string name</div><div class="ttdef"><b>Definition</b> <a href="#l00038">usb.hpp:38</a></div></div>
+<div class="ttc" id="astructspanly_1_1UsbDevice_html"><div class="ttname"><a href="structspanly_1_1UsbDevice.html">spanly::UsbDevice</a></div><div class="ttdoc">An Android device on USB that could be used as the device.</div><div class="ttdef"><b>Definition</b> <a href="#l00036">usb.hpp:36</a></div></div>
+<div class="ttc" id="astructspanly_1_1UsbDevice_html_ad06fb448f530a54b25a7f49e6dc3e36c"><div class="ttname"><a href="structspanly_1_1UsbDevice.html#ad06fb448f530a54b25a7f49e6dc3e36c">spanly::UsbDevice::accessory_mode</a></div><div class="ttdeci">bool accessory_mode</div><div class="ttdef"><b>Definition</b> <a href="#l00039">usb.hpp:39</a></div></div>
+<div class="ttc" id="astructspanly_1_1UsbDevice_html_ae51ad4857e7fd9f9eaec68934e5c50d3"><div class="ttname"><a href="structspanly_1_1UsbDevice.html#ae51ad4857e7fd9f9eaec68934e5c50d3">spanly::UsbDevice::name</a></div><div class="ttdeci">std::string name</div><div class="ttdef"><b>Definition</b> <a href="#l00038">usb.hpp:38</a></div></div>
+<div class="ttc" id="astructspanly_1_1UsbDevice_html_afcb770688b52a176ef6a091560ad66ee"><div class="ttname"><a href="structspanly_1_1UsbDevice.html#afcb770688b52a176ef6a091560ad66ee">spanly::UsbDevice::serial</a></div><div class="ttdeci">std::string serial</div><div class="ttdef"><b>Definition</b> <a href="#l00037">usb.hpp:37</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="usb_8hpp.html">usb.hpp</a></li>
+    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="dir_c3ddc0be15e73574d89f40d30bd4f9dc.html">link</a></li><li class="navelem"><a href="usb_8hpp.html">usb.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

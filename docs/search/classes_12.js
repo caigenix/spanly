@@ -16,8 +16,13 @@ var searchData=
   ['state_13',['State',['../structspanly_1_1crypto_1_1Aead_1_1State.html',1,'spanly::crypto::Aead::State'],['../structspanly_1_1crypto_1_1EcKey_1_1State.html',1,'spanly::crypto::EcKey::State']]],
   ['stats_14',['Stats',['../classspanly_1_1Stats.html',1,'spanly']]],
   ['store_15',['Store',['../classspanly_1_1platform_1_1Store.html',1,'spanly::platform']]],
-  ['syntheticapi_16',['SyntheticApi',['../structspanly_1_1platform_1_1win_1_1SyntheticApi.html',1,'spanly::platform::win']]],
-  ['syntheticpen_17',['SyntheticPen',['../classspanly_1_1platform_1_1win_1_1SyntheticPen.html',1,'spanly::platform::win']]],
-  ['synthetictouch_18',['SyntheticTouch',['../classspanly_1_1platform_1_1win_1_1SyntheticTouch.html',1,'spanly::platform::win']]],
-  ['systemevents_19',['SystemEvents',['../structspanly_1_1platform_1_1SystemEvents.html',1,'spanly::platform']]]
+  ['stream_16',['Stream',['../classspanly_1_1Stream.html',1,'spanly']]],
+  ['streammember_17',['StreamMember',['../classspanly_1_1StreamMember.html',1,'spanly']]],
+  ['streams_18',['Streams',['../classspanly_1_1Streams.html',1,'spanly']]],
+  ['streamsettings_19',['StreamSettings',['../structspanly_1_1StreamSettings.html',1,'spanly']]],
+  ['streamshared_20',['StreamShared',['../structspanly_1_1StreamShared.html',1,'spanly']]],
+  ['syntheticapi_21',['SyntheticApi',['../structspanly_1_1platform_1_1win_1_1SyntheticApi.html',1,'spanly::platform::win']]],
+  ['syntheticpen_22',['SyntheticPen',['../classspanly_1_1platform_1_1win_1_1SyntheticPen.html',1,'spanly::platform::win']]],
+  ['synthetictouch_23',['SyntheticTouch',['../classspanly_1_1platform_1_1win_1_1SyntheticTouch.html',1,'spanly::platform::win']]],
+  ['systemevents_24',['SystemEvents',['../structspanly_1_1platform_1_1SystemEvents.html',1,'spanly::platform']]]
 ];

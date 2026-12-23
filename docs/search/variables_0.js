@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['accessory_5fmode_0',['accessory_mode',['../structspanly_1_1UsbTablet.html#a02182ba50f658a416e7e433c6a28637e',1,'spanly::UsbTablet']]],
+  ['accessory_5fmode_0',['accessory_mode',['../structspanly_1_1UsbDevice.html#ad06fb448f530a54b25a7f49e6dc3e36c',1,'spanly::UsbDevice']]],
   ['acks_1',['acks',['../structspanly_1_1FlowControl_1_1Window.html#a5427360d7c33674a5ab3517e65f7c301',1,'spanly::FlowControl::Window']]],
   ['action_2',['action',['../structspanly_1_1PenEvent.html#a47dbc3926edd23e55bb045d92bd64ae1',1,'spanly::PenEvent::action'],['../structspanly_1_1MouseEvent.html#acde9a43e7d3bbdda7e445a994944753d',1,'spanly::MouseEvent::action'],['../structspanly_1_1Finger.html#a30f185703ec0b3e2c934e3b981c372bc',1,'spanly::Finger::action'],['../structspanly_1_1platform_1_1MenuItem.html#aad116d10d57179593fe68769275fa2b1',1,'spanly::platform::MenuItem::action'],['../structspanly_1_1MenuItem.html#aad116d10d57179593fe68769275fa2b1',1,'spanly::MenuItem::action']]],
   ['address_3',['address',['../structspanly_1_1NearbyHost.html#a4c4a86fc838da1d220e0ecc62d408154',1,'spanly::NearbyHost::address'],['../structspanly_1_1ViewerHost.html#a4c0d52d74c3e6b073430d20fe066e8b6',1,'spanly::ViewerHost::address']]],

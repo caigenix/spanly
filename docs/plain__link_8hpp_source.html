@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Spanly: src/core/plain_link.hpp Source File</title>
+<title>Spanly: src/core/link/plain_link.hpp Source File</title>
 <link rel="icon" href="linux-icon-256.png" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -122,8 +122,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('plain__link_8h
 <a href="plain__link_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_PLAIN_LINK_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_PLAIN_LINK_HPP_</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef CORE_LINK_PLAIN_LINK_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CORE_LINK_PLAIN_LINK_HPP_</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// A cable link to an iPad or iPhone: a TCP connection to the Spanly app on it,</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// carried over USB by Apple&#39;s usbmuxd (usbmux.hpp). Like the Android USB</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// accessory, the messages go as they are (the cable is the trust), with</span></div>
@@ -136,10 +136,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('plain__link_8h
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &lt;mutex&gt;</span></div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#include &lt;string&gt;</span></div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span> </div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &quot;<a class="code" href="flow_8hpp.html">core/flow.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &quot;<a class="code" href="link_8hpp.html">core/link.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &quot;<a class="code" href="net_8hpp.html">core/net.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &quot;<a class="code" href="send__queue_8hpp.html">core/send_queue.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &quot;<a class="code" href="link_8hpp.html">core/link/link.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &quot;<a class="code" href="net_8hpp.html">core/link/net.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &quot;<a class="code" href="send__queue_8hpp.html">core/link/send_queue.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &quot;<a class="code" href="flow_8hpp.html">core/protocol/flow.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacespanly.html">spanly</a> {</div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
@@ -185,7 +185,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('plain__link_8h
 <div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span> </div>
 <div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>}  <span class="comment">// namespace spanly</span></div>
 <div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span> </div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_PLAIN_LINK_HPP_</span></div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_LINK_PLAIN_LINK_HPP_</span></div>
 <div class="ttc" id="aclassspanly_1_1Link_html"><div class="ttname"><a href="classspanly_1_1Link.html">spanly::Link</a></div><div class="ttdef"><b>Definition</b> <a href="link_8hpp_source.html#l00033">link.hpp:33</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Link_html_a0221b84a9f8817b355354881763a8db5"><div class="ttname"><a href="classspanly_1_1Link.html#a0221b84a9f8817b355354881763a8db5">spanly::Link::Kind</a></div><div class="ttdeci">Kind</div><div class="ttdef"><b>Definition</b> <a href="link_8hpp_source.html#l00035">link.hpp:35</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Link_html_a0221b84a9f8817b355354881763a8db5a756b78596d5d52cddc5312a9ee015ada"><div class="ttname"><a href="classspanly_1_1Link.html#a0221b84a9f8817b355354881763a8db5a756b78596d5d52cddc5312a9ee015ada">spanly::Link::Kind::kUsb</a></div><div class="ttdeci">@ kUsb</div><div class="ttdef"><b>Definition</b> <a href="link_8hpp_source.html#l00035">link.hpp:35</a></div></div>
@@ -195,7 +195,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('plain__link_8h
 <div class="ttc" id="aclassspanly_1_1PlainLink_html_a6d12f9d7026a244e3c92d5652f4913f6"><div class="ttname"><a href="classspanly_1_1PlainLink.html#a6d12f9d7026a244e3c92d5652f4913f6">spanly::PlainLink::HandleMessage</a></div><div class="ttdeci">void HandleMessage(const Message &amp;m) override</div><div class="ttdef"><b>Definition</b> <a href="plain__link_8cpp_source.html#l00057">plain_link.cpp:57</a></div></div>
 <div class="ttc" id="aclassspanly_1_1PlainLink_html_a9027e52002a0825788c7bf327f7241c8"><div class="ttname"><a href="classspanly_1_1PlainLink.html#a9027e52002a0825788c7bf327f7241c8">spanly::PlainLink::on_closed</a></div><div class="ttdeci">std::function&lt; void()&gt; on_closed</div><div class="ttdoc">Called once when the connection ends, whether or not the app said HELLO.</div><div class="ttdef"><b>Definition</b> <a href="#l00045">plain_link.hpp:45</a></div></div>
 <div class="ttc" id="aclassspanly_1_1PlainLink_html_a98926f9a2e6dbbfca3fa1f750b32e49b"><div class="ttname"><a href="classspanly_1_1PlainLink.html#a98926f9a2e6dbbfca3fa1f750b32e49b">spanly::PlainLink::Serial</a></div><div class="ttdeci">const std::string &amp; Serial() const</div><div class="ttdef"><b>Definition</b> <a href="#l00037">plain_link.hpp:37</a></div></div>
-<div class="ttc" id="aclassspanly_1_1PlainLink_html_a99a47b1f06f240754ab4b138863c4ec3"><div class="ttname"><a href="classspanly_1_1PlainLink.html#a99a47b1f06f240754ab4b138863c4ec3">spanly::PlainLink::Connected</a></div><div class="ttdeci">bool Connected() const override</div><div class="ttdoc">The tablet&#39;s app has said HELLO on it and it is still open.</div><div class="ttdef"><b>Definition</b> <a href="plain__link_8cpp_source.html#l00031">plain_link.cpp:31</a></div></div>
+<div class="ttc" id="aclassspanly_1_1PlainLink_html_a99a47b1f06f240754ab4b138863c4ec3"><div class="ttname"><a href="classspanly_1_1PlainLink.html#a99a47b1f06f240754ab4b138863c4ec3">spanly::PlainLink::Connected</a></div><div class="ttdeci">bool Connected() const override</div><div class="ttdoc">The device&#39;s app has said HELLO on it and it is still open.</div><div class="ttdef"><b>Definition</b> <a href="plain__link_8cpp_source.html#l00031">plain_link.cpp:31</a></div></div>
 <div class="ttc" id="aclassspanly_1_1PlainLink_html_a9ea7d21049d06459e8ce096919c0f297"><div class="ttname"><a href="classspanly_1_1PlainLink.html#a9ea7d21049d06459e8ce096919c0f297">spanly::PlainLink::Close</a></div><div class="ttdeci">void Close(const std::string &amp;reason)</div><div class="ttdef"><b>Definition</b> <a href="plain__link_8cpp_source.html#l00041">plain_link.cpp:41</a></div></div>
 <div class="ttc" id="aclassspanly_1_1PlainLink_html_ab46c02886d5d25a5336f5aad7c8bb374"><div class="ttname"><a href="classspanly_1_1PlainLink.html#ab46c02886d5d25a5336f5aad7c8bb374">spanly::PlainLink::~PlainLink</a></div><div class="ttdeci">~PlainLink() override</div></div>
 <div class="ttc" id="aclassspanly_1_1PlainLink_html_ab5fff09c8844100f6c4f7b9634151045"><div class="ttname"><a href="classspanly_1_1PlainLink.html#ab5fff09c8844100f6c4f7b9634151045">spanly::PlainLink::kind</a></div><div class="ttdeci">Kind kind() const override</div><div class="ttdef"><b>Definition</b> <a href="#l00035">plain_link.hpp:35</a></div></div>
@@ -217,7 +217,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('plain__link_8h
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="plain__link_8hpp.html">plain_link.hpp</a></li>
+    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="dir_c3ddc0be15e73574d89f40d30bd4f9dc.html">link</a></li><li class="navelem"><a href="plain__link_8hpp.html">plain_link.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

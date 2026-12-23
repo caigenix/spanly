@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -149,27 +149,41 @@ The code</h1>
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Folder  </th><th class="markdownTableHeadNone"></th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><span class="tt">src/core</span>  </td><td class="markdownTableBodyNone">the protocol (<a class="el" href="md_docs_2PROTOCOL.html" title="Spanly protocol">PROTOCOL.md</a>), Wi-Fi crypto (mbedTLS), flow control, USB accessory (libusb), iPad and iPhone over usbmuxd, and Wi-Fi links, the beacon, keys as USB HID usages; the viewer's side (<span class="tt">tcp_client</span>, <span class="tt">discovery</span>); signed update files (<span class="tt">update</span>)  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">src/core</span>  </td><td class="markdownTableBodyNone">what the host and the viewer share, with no system's API in it: the log, and the buffers the per-frame paths fill again and again (<span class="tt">buffer</span>)  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><span class="tt">src/app</span>  </td><td class="markdownTableBodyNone">one session per device (display, capture, encoder, adaptive bitrate), the controller matching connections to devices, the menu, settings, Automatic sound's routing, the viewer (showing another computer), updates (<span class="tt">updater</span>), the translations (from <span class="tt">po/</span>: see <a class="el" href="md_docs_2translations.html" title="Translations">Translations</a>)  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">src/core/protocol</span>  </td><td class="markdownTableBodyNone">the messages (<a class="el" href="md_docs_2PROTOCOL.html" title="Spanly protocol">PROTOCOL.md</a>), flow control, keys as USB HID usages  </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">src/core/link</span>  </td><td class="markdownTableBodyNone">the links: USB accessory (libusb), iPad and iPhone over usbmuxd, Wi-Fi (TCP, and video over UDP with its parity, <span class="tt">fec</span>), the sockets, the queue each link's writer takes from; the viewer's side (<span class="tt">tcp_client</span>)  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">src/core/security</span>  </td><td class="markdownTableBodyNone">Wi-Fi crypto (mbedTLS) and its records, pairing by code, the devices this computer trusts (<span class="tt">paired</span>), signed update files (<span class="tt">update</span>)  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">src/core/discovery</span>  </td><td class="markdownTableBodyNone">the beacon; the viewer finding computers (<span class="tt">discovery</span>) and the ones it may show (<span class="tt">viewer_hosts</span>)  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">src/core/media</span>  </td><td class="markdownTableBodyNone">sound as Opus, and pictures as NV12  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">src/app</span>  </td><td class="markdownTableBodyNone"><span class="tt"><a class="el" href="main_8cpp.html#a3c04138a5bfe5d72780bb7e82a18e627">main</a></span>, the menu, settings, updates (<span class="tt">updater</span>), the translations (from <span class="tt">po/</span>: see <a class="el" href="md_docs_2translations.html" title="Translations">Translations</a>)  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">src/app/host</span>  </td><td class="markdownTableBodyNone">one session per device (display, adaptive bitrate), the streams (capture and encoder, shared by devices showing the same display alike), the controller matching connections to devices, Automatic sound's routing  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">src/app/viewer</span>  </td><td class="markdownTableBodyNone">the viewer (this computer showing another)  </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">src/platform/mac</span>  </td><td class="markdownTableBodyNone">CGVirtualDisplay, ScreenCaptureKit, VideoToolbox, CGEvent, AppKit menu bar, CoreAudio (and its process taps for Automatic sound): Apple's APIs from C++ through the Objective-C runtime  </td></tr>
-<tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><span class="tt">src/platform/windows</span>  </td><td class="markdownTableBodyNone">DXGI Desktop Duplication, Media Foundation HEVC and H.264 encoding (and H.264 decoding for the device's screen window), synthetic pen and touch, SendInput, WASAPI sound, tray icon  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><span class="tt">src/platform/linux</span>  </td><td class="markdownTableBodyNone">xdg-desktop-portal (screen, virtual monitor, input) over D-Bus, or on X11 ximagesrc and XTEST, GStreamer/PipeWire, PulseAudio/PipeWire sound, the tray (StatusNotifierItem over D-Bus), GTK dialogs and the device's screen window  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">src/platform/windows</span>  </td><td class="markdownTableBodyNone">DXGI Desktop Duplication, Media Foundation HEVC and H.264 encoding (and H.264 decoding for the device's screen window), synthetic pen and touch, SendInput, WASAPI sound, tray icon  </td></tr>
 <tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">src/platform/linux</span>  </td><td class="markdownTableBodyNone">xdg-desktop-portal (screen, virtual monitor, input) over D-Bus, or on X11 ximagesrc and XTEST, GStreamer/PipeWire, PulseAudio/PipeWire sound, the tray (StatusNotifierItem over D-Bus), GTK dialogs and the device's screen window  </td></tr>
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">src/driver</span>  </td><td class="markdownTableBodyNone">the Mac's "Spanly Microphone" audio driver (an AudioServerPlugIn loopback device)  </td></tr>
 </table>
 <p><span class="tt">src/app</span> uses <span class="tt">src/core</span> and the interface in <span class="tt"><a class="el" href="platform_8hpp.html">src/platform/platform.hpp</a></span>; each system has its own implementation of that interface, and CMake builds the one for the system it builds on. The API reference for all of it is made by Doxygen (<a class="el" href="md_docs_2building.html#api-documentation" title="API documentation">Building</a>).</p>
 <div class="mermaidgraph">
 <pre class="mermaid">
 flowchart TB
-    main[&quot;main.cpp&quot;] --&gt; controller[&quot;Controller&lt;br/&gt;(src/app)&quot;]
+    main[&quot;main.cpp&quot;] --&gt; controller[&quot;Controller&lt;br/&gt;(src/app/host)&quot;]
     main --&gt; menu[&quot;Menu&quot;]
     main --&gt; updater[&quot;Updater&quot;]
     main --&gt; viewerApp[&quot;Viewer&lt;br/&gt;this computer showing another&quot;]
-    controller --&gt; sessions[&quot;TabletSession&lt;br/&gt;one per device&quot;]
+    controller --&gt; sessions[&quot;DeviceSession&lt;br/&gt;one per device&quot;]
     controller --&gt; paired[&quot;PairedDevices&lt;br/&gt;each device&#39;s secret&quot;]
     controller --&gt; settings[&quot;Settings&quot;]
     controller --&gt; usbLink[&quot;UsbLink&lt;br/&gt;the chosen Android device&quot;]
@@ -178,12 +192,16 @@ flowchart TB
     controller --&gt; beacon[&quot;Beacon&lt;br/&gt;UDP 27184&quot;]
     usbMux --&gt; plainLink[&quot;PlainLink&quot;]
     listener --&gt; tcpLink[&quot;TcpLink&quot;]
-    sessions --&gt; platform[&quot;platform::&lt;br/&gt;VirtualDisplay, Capture, Encoder&quot;]
+    controller --&gt; streams[&quot;Streams&lt;br/&gt;capture and encoder,&lt;br/&gt;one per display shown alike&quot;]
+    sessions --&gt; platform[&quot;platform::&lt;br/&gt;VirtualDisplay&quot;]
+    sessions -. &quot;its stream&quot; .-&gt; streams
+    streams --&gt; encoding[&quot;platform::&lt;br/&gt;Capture, Encoder&quot;]
     sessions -. &quot;its current link&quot; .-&gt; usbLink
     sessions -.-&gt; plainLink
     sessions -.-&gt; tcpLink</pre>
 </div>
-<p><span class="tt">UsbLink</span>, <span class="tt">PlainLink</span> and <span class="tt">TcpLink</span> are all a <span class="tt">Link</span>: a reader thread turns bytes into messages, a writer thread sends queued ones, and callbacks (<span class="tt">on_hello</span>, <span class="tt">on_disconnect</span>) reach the <span class="tt">Controller</span> on the main thread. The device's ID in HELLO tells the controller which <span class="tt">TabletSession</span> a link belongs to, so a device that moves from USB to Wi-Fi keeps its display.</p>
+<p><span class="tt">UsbLink</span>, <span class="tt">PlainLink</span> and <span class="tt">TcpLink</span> are all a <span class="tt">Link</span>: a reader thread turns bytes into messages, a writer thread sends queued ones, and callbacks (<span class="tt">on_hello</span>, <span class="tt">on_disconnect</span>) reach the <span class="tt">Controller</span> on the main thread. The device's ID in HELLO tells the controller which <span class="tt">DeviceSession</span> a link belongs to, so a device that moves from USB to Wi-Fi keeps its display.</p>
+<p>Each <span class="tt">DeviceSession</span> gets its pictures from a <span class="tt">Stream</span> (<span class="tt"><a class="el" href="stream_8hpp.html">src/app/host/stream.hpp</a></span>): a capture and an encoder. Devices that show the same display at the same size, frame rate and codec, such as two on USB mirroring the main screen, share one, so that display is captured and encoded once. They keep one pace: a picture is encoded only when every device watching has room for it, at the lowest bitrate any of them asks for, and a keyframe one asks for goes to all; each keeps its own link, frame IDs, ACKs and stats. A device whose size changes (USB to Wi-Fi, say) moves to a stream of its new size, and a restart they all ask for (the display woke, a setting changed) starts the shared capture again once.</p>
 <h1 class="doxsection"><a class="anchor" id="a-session"></a>
 A session</h1>
 <div class="mermaidgraph">

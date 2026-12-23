@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Spanly: src/app/viewer.hpp Source File</title>
+<title>Spanly: src/app/viewer/viewer.hpp Source File</title>
 <link rel="icon" href="linux-icon-256.png" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
   </div>
 </div>
 <script type="text/javascript">
-document.addEventListener('DOMContentLoaded',() => { initNavTree('app_2viewer_8hpp_source.html','',''); });
+document.addEventListener('DOMContentLoaded',() => { initNavTree('app_2viewer_2viewer_8hpp_source.html','',''); });
 </script>
 <div id="container">
 <div id="doc-content">
@@ -119,11 +119,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('app_2viewer_8h
   <div class="headertitle"><div class="title">viewer.hpp</div></div>
 </div><!--header-->
 <div class="contents">
-<a href="app_2viewer_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
+<a href="app_2viewer_2viewer_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef APP_VIEWER_HPP_</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define APP_VIEWER_HPP_</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifndef APP_VIEWER_VIEWER_HPP_</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define APP_VIEWER_VIEWER_HPP_</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">// This computer as the viewer of another one (PROTOCOL.md, &quot;A computer as the</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// viewer&quot;): the menu&#39;s &quot;Show Another Computer&#39;s Screen&quot;. It hears the</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">// computers nearby (their beacons), pairs with one by code (both show a code,</span></div>
@@ -139,9 +139,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('app_2viewer_8h
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &lt;string&gt;</span></div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &lt;vector&gt;</span></div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span> </div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &quot;<a class="code" href="viewer__session_8hpp.html">app/viewer_session.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &quot;<a class="code" href="discovery_8hpp.html">core/discovery.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &quot;<a class="code" href="viewer__hosts_8hpp.html">core/viewer_hosts.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &quot;<a class="code" href="viewer__session_8hpp.html">app/viewer/viewer_session.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &quot;<a class="code" href="discovery_8hpp.html">core/discovery/discovery.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &quot;<a class="code" href="viewer__hosts_8hpp.html">core/discovery/viewer_hosts.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="preprocessor">#include &quot;<a class="code" href="platform_8hpp.html">platform/platform.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span> </div>
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacespanly.html">spanly</a> {</div>
@@ -201,7 +201,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('app_2viewer_8h
 <div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span> </div>
 <div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>}  <span class="comment">// namespace spanly</span></div>
 <div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span> </div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span><span class="preprocessor">#endif  </span><span class="comment">// APP_VIEWER_HPP_</span></div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span><span class="preprocessor">#endif  </span><span class="comment">// APP_VIEWER_VIEWER_HPP_</span></div>
 <div class="ttc" id="aclassspanly_1_1Viewer_html_a5ed528bd44e35e9a6624bf8a3617a924"><div class="ttname"><a href="classspanly_1_1Viewer.html#a5ed528bd44e35e9a6624bf8a3617a924">spanly::Viewer::Viewer</a></div><div class="ttdeci">Viewer(const Viewer &amp;)=delete</div></div>
 <div class="ttc" id="aclassspanly_1_1Viewer_html_a7a43e1afa23533e7cf594b3ba3aa5660"><div class="ttname"><a href="classspanly_1_1Viewer.html#a7a43e1afa23533e7cf594b3ba3aa5660">spanly::Viewer::Viewer</a></div><div class="ttdeci">Viewer(Bytes own_id, std::string own_name)</div><div class="ttdef"><b>Definition</b> <a href="viewer_8cpp_source.html#l00046">viewer.cpp:46</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Viewer_html_a912678bdcc138cb6b55528b0a1e1059a"><div class="ttname"><a href="classspanly_1_1Viewer.html#a912678bdcc138cb6b55528b0a1e1059a">spanly::Viewer::Running</a></div><div class="ttdeci">static Viewer * Running()</div><div class="ttdoc">The one running, for the menu (null before main() makes it).</div><div class="ttdef"><b>Definition</b> <a href="viewer_8cpp_source.html#l00072">viewer.cpp:72</a></div></div>
@@ -224,7 +224,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('app_2viewer_8h
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_5194e5fea318fda12687127c23f8aba1.html">app</a></li><li class="navelem"><a href="app_2viewer_8hpp.html">viewer.hpp</a></li>
+    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_5194e5fea318fda12687127c23f8aba1.html">app</a></li><li class="navelem"><a href="dir_b4e903b9aa21e51fe2f428408076c9e0.html">viewer</a></li><li class="navelem"><a href="app_2viewer_2viewer_8hpp.html">viewer.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

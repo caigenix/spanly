@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Spanly: src/core/plain_link.cpp Source File</title>
+<title>Spanly: src/core/link/plain_link.cpp Source File</title>
 <link rel="icon" href="linux-icon-256.png" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -122,7 +122,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('plain__link_8c
 <a href="plain__link_8cpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &quot;<a class="code" href="plain__link_8hpp.html">core/plain_link.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &quot;<a class="code" href="plain__link_8hpp.html">core/link/plain_link.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span> </div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &lt;memory&gt;</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;string&gt;</span></div>
@@ -244,7 +244,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('plain__link_8c
 <div class="ttc" id="aclassspanly_1_1PlainLink_html_a5c99d3e1c95e1ac109344bb13e2cbb4a"><div class="ttname"><a href="classspanly_1_1PlainLink.html#a5c99d3e1c95e1ac109344bb13e2cbb4a">spanly::PlainLink::SaidHello</a></div><div class="ttdeci">bool SaidHello() const</div><div class="ttdoc">The app said HELLO on it (its user agreed to connect).</div><div class="ttdef"><b>Definition</b> <a href="plain__link_8hpp_source.html#l00039">plain_link.hpp:39</a></div></div>
 <div class="ttc" id="aclassspanly_1_1PlainLink_html_a6d12f9d7026a244e3c92d5652f4913f6"><div class="ttname"><a href="classspanly_1_1PlainLink.html#a6d12f9d7026a244e3c92d5652f4913f6">spanly::PlainLink::HandleMessage</a></div><div class="ttdeci">void HandleMessage(const Message &amp;m) override</div><div class="ttdef"><b>Definition</b> <a href="#l00057">plain_link.cpp:57</a></div></div>
 <div class="ttc" id="aclassspanly_1_1PlainLink_html_a9027e52002a0825788c7bf327f7241c8"><div class="ttname"><a href="classspanly_1_1PlainLink.html#a9027e52002a0825788c7bf327f7241c8">spanly::PlainLink::on_closed</a></div><div class="ttdeci">std::function&lt; void()&gt; on_closed</div><div class="ttdoc">Called once when the connection ends, whether or not the app said HELLO.</div><div class="ttdef"><b>Definition</b> <a href="plain__link_8hpp_source.html#l00045">plain_link.hpp:45</a></div></div>
-<div class="ttc" id="aclassspanly_1_1PlainLink_html_a99a47b1f06f240754ab4b138863c4ec3"><div class="ttname"><a href="classspanly_1_1PlainLink.html#a99a47b1f06f240754ab4b138863c4ec3">spanly::PlainLink::Connected</a></div><div class="ttdeci">bool Connected() const override</div><div class="ttdoc">The tablet&#39;s app has said HELLO on it and it is still open.</div><div class="ttdef"><b>Definition</b> <a href="#l00031">plain_link.cpp:31</a></div></div>
+<div class="ttc" id="aclassspanly_1_1PlainLink_html_a99a47b1f06f240754ab4b138863c4ec3"><div class="ttname"><a href="classspanly_1_1PlainLink.html#a99a47b1f06f240754ab4b138863c4ec3">spanly::PlainLink::Connected</a></div><div class="ttdeci">bool Connected() const override</div><div class="ttdoc">The device&#39;s app has said HELLO on it and it is still open.</div><div class="ttdef"><b>Definition</b> <a href="#l00031">plain_link.cpp:31</a></div></div>
 <div class="ttc" id="aclassspanly_1_1PlainLink_html_a9ea7d21049d06459e8ce096919c0f297"><div class="ttname"><a href="classspanly_1_1PlainLink.html#a9ea7d21049d06459e8ce096919c0f297">spanly::PlainLink::Close</a></div><div class="ttdeci">void Close(const std::string &amp;reason)</div><div class="ttdef"><b>Definition</b> <a href="#l00041">plain_link.cpp:41</a></div></div>
 <div class="ttc" id="aclassspanly_1_1PlainLink_html_ab46c02886d5d25a5336f5aad7c8bb374"><div class="ttname"><a href="classspanly_1_1PlainLink.html#ab46c02886d5d25a5336f5aad7c8bb374">spanly::PlainLink::~PlainLink</a></div><div class="ttdeci">~PlainLink() override</div></div>
 <div class="ttc" id="aclassspanly_1_1PlainLink_html_af691579e1b63e0d8d509a77b16a0f280"><div class="ttname"><a href="classspanly_1_1PlainLink.html#af691579e1b63e0d8d509a77b16a0f280">spanly::PlainLink::Start</a></div><div class="ttdeci">void Start()</div><div class="ttdoc">Start the reader and writer threads (after the callbacks are set).</div><div class="ttdef"><b>Definition</b> <a href="#l00025">plain_link.cpp:25</a></div></div>
@@ -278,7 +278,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('plain__link_8c
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="plain__link_8cpp.html">plain_link.cpp</a></li>
+    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="dir_c3ddc0be15e73574d89f40d30bd4f9dc.html">link</a></li><li class="navelem"><a href="plain__link_8cpp.html">plain_link.cpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

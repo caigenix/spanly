@@ -67,10 +67,10 @@ var NAVTREE =
     ] ],
     [ "Spanly protocol", "md_docs_2PROTOCOL.html", [
       [ "Framing", "md_docs_2PROTOCOL.html#framing", null ],
-      [ "Computer → tablet", "md_docs_2PROTOCOL.html#computer--tablet", null ],
-      [ "Tablet → computer", "md_docs_2PROTOCOL.html#tablet--computer", null ],
+      [ "Computer → device", "md_docs_2PROTOCOL.html#computer--device", null ],
+      [ "Device → computer", "md_docs_2PROTOCOL.html#device--computer", null ],
       [ "Session", "md_docs_2PROTOCOL.html#session", null ],
-      [ "Several tablets", "md_docs_2PROTOCOL.html#several-tablets", null ],
+      [ "Several devices", "md_docs_2PROTOCOL.html#several-devices", null ],
       [ "Rotation", "md_docs_2PROTOCOL.html#rotation", null ],
       [ "Extend or mirror", "md_docs_2PROTOCOL.html#extend-or-mirror", null ],
       [ "Pairing", "md_docs_2PROTOCOL.html#pairing", null ],
@@ -80,7 +80,7 @@ var NAVTREE =
       [ "Android to Android", "md_docs_2PROTOCOL.html#android-to-android", [
         [ "Pairing by code", "md_docs_2PROTOCOL.html#pairing-by-code-1", null ]
       ] ],
-      [ "Showing the tablet on the computer", "md_docs_2PROTOCOL.html#showing-the-tablet-on-the-computer", null ],
+      [ "Showing the device on the computer", "md_docs_2PROTOCOL.html#showing-the-device-on-the-computer", null ],
       [ "Video over UDP (Wi-Fi)", "md_docs_2PROTOCOL.html#video-over-udp-wi-fi", [
         [ "Error correction", "md_docs_2PROTOCOL.html#error-correction", null ],
         [ "Sending slices early", "md_docs_2PROTOCOL.html#sending-slices-early", null ]
@@ -131,7 +131,8 @@ var NAVTREE =
         [ "Variables", "functions_vars.html", "functions_vars" ],
         [ "Typedefs", "functions_type.html", null ],
         [ "Enumerations", "functions_enum.html", null ],
-        [ "Enumerator", "functions_eval.html", null ]
+        [ "Enumerator", "functions_eval.html", null ],
+        [ "Related Symbols", "functions_rela.html", null ]
       ] ]
     ] ],
     [ "Files", "files.html", [
@@ -150,23 +151,23 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"classspanly_1_1Link.html#a7684a893ec4919f47f73e51082f03ae0",
-"classspanly_1_1TabletSession.html#a30eb07e0df879a37ba5ab862e9389c57",
-"classspanly_1_1ViewerLink.html#a38f0d6439b2a2bff81dd5d6eda362c6b",
-"classspanly_1_1platform_1_1Encoder.html#a80eadf61ed8c711bb0bcfd1fec908a52",
-"classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1MacPcmPlayer.html#a42f3c72bf54db7044109295144453ec1",
-"classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1WinEncoder.html",
-"classspanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03_1_1WinVideoWindow.html#af23a7dcefa9445360ed5c3211a1f3b62",
-"classspanly_1_1platform_1_1win_1_1SyntheticTouch.html#a2de45d531c1a2c5787c433cacba5152b",
-"hid_8hpp.html",
-"namespacespanly.html#a65b3cc35ac84768fed68b25ac300b38f",
-"namespacespanly_1_1hid.html#ad1cf005e5ff73448ba6f63d163904286",
-"namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#aac8f3690eb2b6706cfcf13315786fbb6",
-"namespacespanly_1_1update.html#ac2381524c38604969d20a491577ca65a",
-"structspanly_1_1KeyEvent.html#a95ddeadf7b496c55d42b7a60ad841b3ea23ca4e51ff06257f25263f7237a4922e",
-"structspanly_1_1crypto_1_1EcKey_1_1State.html#a9c84dd2e17d9e9708d08a9e2d6fc19d6",
-"structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a89c2fd16d063355ca2c13f6cde830c05",
-"viewer__hosts_8cpp.html"
+"classspanly_1_1DeviceSession.html#acbec10023179a632383bbe6590f5f669",
+"classspanly_1_1Settings.html#a271778cebaf37accd54bcc35a74e4409",
+"classspanly_1_1UsbLink.html#abb53431f151fbf4c1fc107213695f4b7",
+"classspanly_1_1net_1_1Socket.html#ad85953486ab8a176e466478b6341eabb",
+"classspanly_1_1platform_1_1ViewerWindow.html#a7c9acba66404c803df7d9382316bf50d",
+"classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1CpuEncoder.html#adeb5742845c1af370eb7fe4d0d2370b4",
+"classspanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03_1_1Internet.html#a733918c38e0959e22ee156914a2f98b5",
+"classspanly_1_1platform_1_1screen_1_1Session.html#ab581de53a57e52058a685d6b44c7b36f",
+"functions_func_d.html",
+"namespacemembers_c.html",
+"namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#a2af20099f81f4b045fc8a6a0408b95f8",
+"namespacespanly_1_1platform.html#ab9b4fccab00a61a1d4995f60ec2342c2",
+"namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#a8b1e81a81c6154b92309bb7e74347f51",
+"structspanly_1_1Catalog.html",
+"structspanly_1_1PenEvent.html#a47dbc3926edd23e55bb045d92bd64ae1",
+"structspanly_1_1platform_1_1App.html#a74087585affa26161e9e335070e8d2ae",
+"structspanly_1_1platform_1_1win_1_1SyntheticApi.html#a0eadc77713f312b6f62f0f681fca9b8b"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

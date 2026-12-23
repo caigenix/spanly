@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Spanly: src/core/tcp_link.cpp Source File</title>
+<title>Spanly: src/core/link/tcp_link.cpp Source File</title>
 <link rel="icon" href="linux-icon-256.png" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -122,7 +122,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('tcp__link_8cpp
 <a href="tcp__link_8cpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// Copyright 2026 Prachya Saechua (Caigenix)</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">// SPDX-License-Identifier: GPL-3.0-or-later</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &quot;<a class="code" href="tcp__link_8hpp.html">core/tcp_link.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &quot;<a class="code" href="tcp__link_8hpp.html">core/link/tcp_link.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span> </div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &lt;array&gt;</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;cstring&gt;</span></div>
@@ -219,7 +219,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('tcp__link_8cpp
 <div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>  }</div>
 <div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>  <span class="keywordflow">if</span> (picture &amp;&amp; need_key_.load()) {</div>
 <div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>    <span class="comment">// Flags byte, bit 0: a keyframe (from its first part). Until one, the</span></div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>    <span class="comment">// tablet couldn&#39;t show it.</span></div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>    <span class="comment">// device couldn&#39;t show it.</span></div>
 <div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    <span class="keywordtype">bool</span> first = type == <a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa478f2cf6c8d127be348996096888f93a">Msg::kFrame</a> || (head.size() &gt;= 6 &amp;&amp; head[5] == 0);</div>
 <div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    <span class="keywordflow">if</span> (head.empty() || (head[0] &amp; 1U) == 0 || !first) {</div>
 <div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>      NeedKeyframe();</div>
@@ -294,7 +294,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('tcp__link_8cpp
 <div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>  {</div>
 <div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>    std::scoped_lock l(m_);</div>
 <div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>    first = !udp_peer_;</div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>    udp_peer_ = from;  <span class="comment">// also follows the tablet if its address changes</span></div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>    udp_peer_ = from;  <span class="comment">// also follows the device if its address changes</span></div>
 <div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>  }</div>
 <div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>  <span class="keywordflow">if</span> (!first) <span class="keywordflow">return</span>;</div>
 <div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>  queue_.Push(<a class="code hl_enumvalue" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa6e6f02746f86134344e9fea223edb63e">Msg::kUdpReady</a>);</div>
@@ -395,7 +395,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('tcp__link_8cpp
 <div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>      hello_seen_ = established_ = <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>    }</div>
 <div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>    <span class="keywordflow">if</span> (first) <a class="code hl_function" href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">Log</a>(<span class="stringliteral">&quot;device connected over Wi-Fi&quot;</span>);</div>
-<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>    <span class="comment">// Caps bit 1: the tablet can take its video over UDP.</span></div>
+<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>    <span class="comment">// Caps bit 1: the device can take its video over UDP.</span></div>
 <div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>    <span class="keywordflow">if</span> (first &amp;&amp; m.<a class="code hl_variable" href="structspanly_1_1Message.html#a59c797b25502d4144dfff54293188494">payload</a>.size() &gt;= 16 &amp;&amp; (<a class="code hl_function" href="namespacespanly.html#a93f64031aeb32ee6404c48c87f395a3b">U32At</a>(m.<a class="code hl_variable" href="structspanly_1_1Message.html#a59c797b25502d4144dfff54293188494">payload</a>, 12) &amp; 2U)) {</div>
 <div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>      OfferUdp();</div>
 <div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>    }</div>
@@ -518,7 +518,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('tcp__link_8cpp
 <div class="line"><a id="l00393" name="l00393"></a><span class="lineno">  393</span>    {</div>
 <div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span>      std::scoped_lock l(m_);</div>
 <div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span>      <span class="keywordflow">if</span> (closed_) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span>      <span class="comment">// An idle screen sends nothing: heartbeat every 0.5 s so the tablet knows</span></div>
+<div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span>      <span class="comment">// An idle screen sends nothing: heartbeat every 0.5 s so the device knows</span></div>
 <div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span>      <span class="comment">// we&#39;re here.</span></div>
 <div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span>      <span class="keywordflow">if</span> (taken == <a class="code hl_enumvalue" href="classspanly_1_1SendQueue.html#a1c81e0e0abb2657d2cdea486816375a2a7f27861ff1d3f550c6aa77150d7edabd">SendQueue::Taken::kTimeout</a>) {</div>
 <div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>        <span class="keywordflow">if</span> (!established_) <span class="keywordflow">continue</span>;</div>
@@ -545,7 +545,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('tcp__link_8cpp
 <div class="ttc" id="aclassspanly_1_1TcpLink_html_a323a900446c6243c3702db65835b0142"><div class="ttname"><a href="classspanly_1_1TcpLink.html#a323a900446c6243c3702db65835b0142">spanly::TcpLink::Transmit</a></div><div class="ttdeci">SendCost Transmit(Msg type, ByteView head, ByteView body) override</div><div class="ttdoc">What Send does on this kind of link.</div><div class="ttdef"><b>Definition</b> <a href="#l00078">tcp_link.cpp:78</a></div></div>
 <div class="ttc" id="aclassspanly_1_1TcpLink_html_a395a2bb4e7d6719e5af9c31d25366a90"><div class="ttname"><a href="classspanly_1_1TcpLink.html#a395a2bb4e7d6719e5af9c31d25366a90">spanly::TcpLink::SecretLookup</a></div><div class="ttdeci">std::function&lt; std::optional&lt; Bytes &gt;(const std::string &amp;id)&gt; SecretLookup</div><div class="ttdef"><b>Definition</b> <a href="tcp__link_8hpp_source.html#l00042">tcp_link.hpp:42</a></div></div>
 <div class="ttc" id="aclassspanly_1_1TcpLink_html_a43fe8992acf95abbe3ff1f20eba0a093"><div class="ttname"><a href="classspanly_1_1TcpLink.html#a43fe8992acf95abbe3ff1f20eba0a093">spanly::TcpLink::on_closed</a></div><div class="ttdeci">std::function&lt; void()&gt; on_closed</div><div class="ttdef"><b>Definition</b> <a href="tcp__link_8hpp_source.html#l00067">tcp_link.hpp:67</a></div></div>
-<div class="ttc" id="aclassspanly_1_1TcpLink_html_a44f75b149e55503fa794833bce78fb84"><div class="ttname"><a href="classspanly_1_1TcpLink.html#a44f75b149e55503fa794833bce78fb84">spanly::TcpLink::Connected</a></div><div class="ttdeci">bool Connected() const override</div><div class="ttdoc">The tablet&#39;s app has said HELLO on it and it is still open.</div><div class="ttdef"><b>Definition</b> <a href="#l00073">tcp_link.cpp:73</a></div></div>
+<div class="ttc" id="aclassspanly_1_1TcpLink_html_a44f75b149e55503fa794833bce78fb84"><div class="ttname"><a href="classspanly_1_1TcpLink.html#a44f75b149e55503fa794833bce78fb84">spanly::TcpLink::Connected</a></div><div class="ttdeci">bool Connected() const override</div><div class="ttdoc">The device&#39;s app has said HELLO on it and it is still open.</div><div class="ttdef"><b>Definition</b> <a href="#l00073">tcp_link.cpp:73</a></div></div>
 <div class="ttc" id="aclassspanly_1_1TcpLink_html_a52440a50966e78efc102ea7ae6ca9eb5"><div class="ttname"><a href="classspanly_1_1TcpLink.html#a52440a50966e78efc102ea7ae6ca9eb5">spanly::TcpLink::Close</a></div><div class="ttdeci">void Close(const std::string &amp;reason)</div><div class="ttdef"><b>Definition</b> <a href="#l00238">tcp_link.cpp:238</a></div></div>
 <div class="ttc" id="aclassspanly_1_1TcpLink_html_a7b5a997dc4e801da05a98870c16dd6a4"><div class="ttname"><a href="classspanly_1_1TcpLink.html#a7b5a997dc4e801da05a98870c16dd6a4">spanly::TcpLink::TcpLink</a></div><div class="ttdeci">TcpLink(net::Socket socket, SecretLookup secret, std::string peer, Bytes host_id, Bytes preread={}, std::shared_ptr&lt; void &gt; place=nullptr)</div><div class="ttdef"><b>Definition</b> <a href="#l00049">tcp_link.cpp:49</a></div></div>
 <div class="ttc" id="aclassspanly_1_1TcpLink_html_a90a3508446a3cfe965cb1d81ffcfe42f"><div class="ttname"><a href="classspanly_1_1TcpLink.html#a90a3508446a3cfe965cb1d81ffcfe42f">spanly::TcpLink::Start</a></div><div class="ttdeci">void Start()</div><div class="ttdoc">Start the reader and writer threads (after the callbacks are set).</div><div class="ttdef"><b>Definition</b> <a href="#l00067">tcp_link.cpp:67</a></div></div>
@@ -562,10 +562,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('tcp__link_8cpp
 <div class="ttc" id="anamespacespanly_1_1crypto_html_a17454e68c07282c4c3b5fa4161b851f7"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a17454e68c07282c4c3b5fa4161b851f7">spanly::crypto::kNonceSize</a></div><div class="ttdeci">constexpr size_t kNonceSize</div><div class="ttdef"><b>Definition</b> <a href="crypto_8hpp_source.html#l00029">crypto.hpp:29</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1crypto_html_a192c87f06630393a1c7ded59955b43f8"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a192c87f06630393a1c7ded59955b43f8">spanly::crypto::ServerKeys</a></div><div class="ttdeci">Keys ServerKeys(ByteView secret, ByteView client_nonce, ByteView server_nonce)</div><div class="ttdoc">Session keys for the host (server) side.</div><div class="ttdef"><b>Definition</b> <a href="crypto_8cpp_source.html#l00064">crypto.cpp:64</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1crypto_html_a2a90fdb9153b61fc82ad57e6df424642"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a2a90fdb9153b61fc82ad57e6df424642">spanly::crypto::kMagic</a></div><div class="ttdeci">constexpr std::string_view kMagic</div><div class="ttdef"><b>Definition</b> <a href="crypto_8hpp_source.html#l00027">crypto.hpp:27</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1crypto_html_a2d1e12977574147dddeccda3210fb06d"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a2d1e12977574147dddeccda3210fb06d">spanly::crypto::UdpInputKey</a></div><div class="ttdeci">Key UdpInputKey(ByteView secret, ByteView client_nonce, ByteView server_nonce)</div><div class="ttdoc">The key for input datagrams (tablet to host) of the same session.</div><div class="ttdef"><b>Definition</b> <a href="crypto_8cpp_source.html#l00081">crypto.cpp:81</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1crypto_html_a2d1e12977574147dddeccda3210fb06d"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a2d1e12977574147dddeccda3210fb06d">spanly::crypto::UdpInputKey</a></div><div class="ttdeci">Key UdpInputKey(ByteView secret, ByteView client_nonce, ByteView server_nonce)</div><div class="ttdoc">The key for input datagrams (device to host) of the same session.</div><div class="ttdef"><b>Definition</b> <a href="crypto_8cpp_source.html#l00081">crypto.cpp:81</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1crypto_html_a32ff7a784fa69766535af4b7cbcfbddd"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a32ff7a784fa69766535af4b7cbcfbddd">spanly::crypto::kIdSize</a></div><div class="ttdeci">constexpr size_t kIdSize</div><div class="ttdef"><b>Definition</b> <a href="crypto_8hpp_source.html#l00028">crypto.hpp:28</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1crypto_html_adcce5f8f2cb914305ae5f0e2e4b3d997"><div class="ttname"><a href="namespacespanly_1_1crypto.html#adcce5f8f2cb914305ae5f0e2e4b3d997">spanly::crypto::Random</a></div><div class="ttdeci">Bytes Random(size_t n)</div><div class="ttdef"><b>Definition</b> <a href="crypto_8cpp_source.html#l00049">crypto.cpp:49</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1crypto_html_afa44af5896183c71fa566ca869f50378"><div class="ttname"><a href="namespacespanly_1_1crypto.html#afa44af5896183c71fa566ca869f50378">spanly::crypto::UdpKey</a></div><div class="ttdeci">Key UdpKey(ByteView secret, ByteView client_nonce, ByteView server_nonce)</div><div class="ttdoc">The key for video datagrams (host to tablet) of one Wi-Fi session.</div><div class="ttdef"><b>Definition</b> <a href="crypto_8cpp_source.html#l00075">crypto.cpp:75</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1crypto_html_afa44af5896183c71fa566ca869f50378"><div class="ttname"><a href="namespacespanly_1_1crypto.html#afa44af5896183c71fa566ca869f50378">spanly::crypto::UdpKey</a></div><div class="ttdeci">Key UdpKey(ByteView secret, ByteView client_nonce, ByteView server_nonce)</div><div class="ttdoc">The key for video datagrams (host to device) of one Wi-Fi session.</div><div class="ttdef"><b>Definition</b> <a href="crypto_8cpp_source.html#l00075">crypto.cpp:75</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1net_html_a3d1caf97524d35b23ff47d1c805c581d"><div class="ttname"><a href="namespacespanly_1_1net.html#a3d1caf97524d35b23ff47d1c805c581d">spanly::net::Receive</a></div><div class="ttdeci">int64_t Receive(const Socket &amp;s, uint8_t *buf, size_t size)</div><div class="ttdef"><b>Definition</b> <a href="net_8cpp_source.html#l00248">net.cpp:248</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1net_html_a99b842523105b578417fb8cf99372a06"><div class="ttname"><a href="namespacespanly_1_1net.html#a99b842523105b578417fb8cf99372a06">spanly::net::SetNoDelay</a></div><div class="ttdeci">void SetNoDelay(const Socket &amp;s)</div><div class="ttdef"><b>Definition</b> <a href="net_8cpp_source.html#l00211">net.cpp:211</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1net_html_ab5e1692bc5df1ac3943656910ba683a4"><div class="ttname"><a href="namespacespanly_1_1net.html#ab5e1692bc5df1ac3943656910ba683a4">spanly::net::SetReceiveTimeout</a></div><div class="ttdeci">void SetReceiveTimeout(const Socket &amp;s, int ms)</div><div class="ttdef"><b>Definition</b> <a href="net_8cpp_source.html#l00220">net.cpp:220</a></div></div>
@@ -605,7 +605,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('tcp__link_8cpp
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="tcp__link_8cpp.html">tcp_link.cpp</a></li>
+    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_aebb8dcc11953d78e620bbef0b9e2183.html">core</a></li><li class="navelem"><a href="dir_c3ddc0be15e73574d89f40d30bd4f9dc.html">link</a></li><li class="navelem"><a href="tcp__link_8cpp.html">tcp_link.cpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

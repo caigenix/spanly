@@ -34,7 +34,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
   <td id="projectalign">
    <div id="projectname">Spanly<span id="projectnumber">&#160;main</span>
    </div>
-   <div id="projectbrief">A tablet, phone or another computer as a second display</div>
+   <div id="projectbrief">A device or another computer as a second display</div>
   </td>
  </tr>
  </tbody>
@@ -120,7 +120,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classspanly_1_
 </div><!--header-->
 <div class="contents">
 
-<p><code>#include &lt;<a class="el" href="link_8hpp_source.html">core/link.hpp</a>&gt;</code></p>
+<p><code>#include &lt;<a class="el" href="link_8hpp_source.html">core/link/link.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for spanly::Link:</div>
 <div class="dyncontent">
@@ -145,12 +145,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ac034807c2c58806aaa7ba2114f4cdb0b" id="r_ac034807c2c58806aaa7ba2114f4cdb0b"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="#ac034807c2c58806aaa7ba2114f4cdb0b">~Link</a> ()=default</td></tr>
 <tr class="memitem:ad3b4bbfe5bee90a3fe6c437f64671e19" id="r_ad3b4bbfe5bee90a3fe6c437f64671e19"><td class="memItemLeft">virtual <a class="el" href="#a0221b84a9f8817b355354881763a8db5">Kind</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad3b4bbfe5bee90a3fe6c437f64671e19">kind</a> () const</td></tr>
 <tr class="memitem:ab9562b24c633c234ccdca8ce4821b67f" id="r_ab9562b24c633c234ccdca8ce4821b67f"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="#ab9562b24c633c234ccdca8ce4821b67f">Connected</a> () const</td></tr>
-<tr class="memdesc:ab9562b24c633c234ccdca8ce4821b67f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The tablet's app has said HELLO on it and it is still open.  <br /></td></tr>
+<tr class="memdesc:ab9562b24c633c234ccdca8ce4821b67f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The device's app has said HELLO on it and it is still open.  <br /></td></tr>
 <tr class="memitem:a7150d0cf1f7ca5ed94a194f3058bee41" id="r_a7150d0cf1f7ca5ed94a194f3058bee41"><td class="memItemLeft"><a class="el" href="structspanly_1_1SendCost.html">SendCost</a>&#160;</td><td class="memItemRight"><a class="el" href="#a7150d0cf1f7ca5ed94a194f3058bee41">Send</a> (<a class="el" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577f">Msg</a> type, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> head={}, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> body={})</td></tr>
 <tr class="memitem:abc22c3d13d1475a77a2306ff692c4f8f" id="r_abc22c3d13d1475a77a2306ff692c4f8f"><td class="memItemLeft">virtual std::string&#160;</td><td class="memItemRight"><a class="el" href="#abc22c3d13d1475a77a2306ff692c4f8f">DeviceId</a> () const</td></tr>
-<tr class="memitem:a7684a893ec4919f47f73e51082f03ae0" id="r_a7684a893ec4919f47f73e51082f03ae0"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a7684a893ec4919f47f73e51082f03ae0">Session</a> () const</td></tr>
-<tr class="memdesc:a7684a893ec4919f47f73e51082f03ae0"><td class="mdescLeft">&#160;</td><td class="mdescRight">The tablet this connection belongs to (known from its HELLO).  <br /></td></tr>
-<tr class="memitem:a040a2f215f885eb63928147882da2ba2" id="r_a040a2f215f885eb63928147882da2ba2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a040a2f215f885eb63928147882da2ba2">SetSession</a> (const std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt; &amp;s)</td></tr>
+<tr class="memitem:a37b8dac3885541b77bb7e2ea9f86be37" id="r_a37b8dac3885541b77bb7e2ea9f86be37"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a37b8dac3885541b77bb7e2ea9f86be37">Session</a> () const</td></tr>
+<tr class="memdesc:a37b8dac3885541b77bb7e2ea9f86be37"><td class="mdescLeft">&#160;</td><td class="mdescRight">The device this connection belongs to (known from its HELLO).  <br /></td></tr>
+<tr class="memitem:a5b499baa07afaf438f6fb1bfe4f87b9b" id="r_a5b499baa07afaf438f6fb1bfe4f87b9b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5b499baa07afaf438f6fb1bfe4f87b9b">SetSession</a> (const std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &amp;s)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
@@ -181,7 +181,7 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a26da20935624477453a092dff1018a9d" id="r_a26da20935624477453a092dff1018a9d"><td class="memItemLeft">std::function&lt; void(const <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;)&gt;&#160;</td><td class="memItemRight"><a class="el" href="#a26da20935624477453a092dff1018a9d">on_mic_audio</a></td></tr>
 <tr class="memitem:a0f93deb651f71018a5735e0503e71c4d" id="r_a0f93deb651f71018a5735e0503e71c4d"><td class="memItemLeft">std::function&lt; void()&gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0f93deb651f71018a5735e0503e71c4d">on_keyframe_request</a></td></tr>
 <tr class="memitem:a71bb8a3c818c97d8d1f0c2f699f75d01" id="r_a71bb8a3c818c97d8d1f0c2f699f75d01"><td class="memItemLeft">std::function&lt; void(uint8_t mode)&gt;&#160;</td><td class="memItemRight"><a class="el" href="#a71bb8a3c818c97d8d1f0c2f699f75d01">on_set_mode</a></td></tr>
-<tr class="memdesc:a71bb8a3c818c97d8d1f0c2f699f75d01"><td class="mdescLeft">&#160;</td><td class="mdescRight">The tablet chose extend (0) or mirror (1) for itself.  <br /></td></tr>
+<tr class="memdesc:a71bb8a3c818c97d8d1f0c2f699f75d01"><td class="mdescLeft">&#160;</td><td class="mdescRight">The device chose extend (0) or mirror (1) for itself.  <br /></td></tr>
 <tr class="memitem:a98ca2dca66ea147dad4ed09e5175319d" id="r_a98ca2dca66ea147dad4ed09e5175319d"><td class="memItemLeft">std::function&lt; void(uint8_t resolution, int text_size, int fps)&gt;&#160;</td><td class="memItemRight"><a class="el" href="#a98ca2dca66ea147dad4ed09e5175319d">on_set_display_options</a></td></tr>
 <tr class="memitem:a3ebfc666fc758717493fa3f3e6f721a3" id="r_a3ebfc666fc758717493fa3f3e6f721a3"><td class="memItemLeft">std::optional&lt; bool &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a3ebfc666fc758717493fa3f3e6f721a3">viewing_before_hello</a></td></tr>
 </table><table class="memberdecls">
@@ -276,7 +276,7 @@ Protected Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>The tablet's app has said HELLO on it and it is still open. </p>
+<p>The device's app has said HELLO on it and it is still open. </p>
 
 <p>Reimplemented in <a class="el" href="classspanly_1_1PlainLink.html#a99a47b1f06f240754ab4b138863c4ec3">spanly::PlainLink</a>, <a class="el" href="classspanly_1_1TcpLink.html#a44f75b149e55503fa794833bce78fb84">spanly::TcpLink</a>, and <a class="el" href="classspanly_1_1UsbLink.html#a5cfb8a2a48c2d5a0ab49116fa1c065c8">spanly::UsbLink</a>.</p>
 
@@ -486,20 +486,20 @@ Protected Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Queue a message for the tablet (dropped if the link isn't open). Its payload is <span class="tt">head</span> followed by <span class="tt">body</span>, so a header can go in front of a frame without copying the frame. </p>
+<p>Queue a message for the device (dropped if the link isn't open). Its payload is <span class="tt">head</span> followed by <span class="tt">body</span>, so a header can go in front of a frame without copying the frame. </p>
 
 <p class="definition">Definition at line <a class="el" href="link_8hpp_source.html#l00044">44</a> of file <a class="el" href="link_8hpp_source.html">link.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a7684a893ec4919f47f73e51082f03ae0" name="a7684a893ec4919f47f73e51082f03ae0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7684a893ec4919f47f73e51082f03ae0">&#9670;&#160;</a></span>Session()</h2>
+<a id="a37b8dac3885541b77bb7e2ea9f86be37" name="a37b8dac3885541b77bb7e2ea9f86be37"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a37b8dac3885541b77bb7e2ea9f86be37">&#9670;&#160;</a></span>Session()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt; spanly::Link::Session </td>
+          <td class="memname">std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; spanly::Link::Session </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -507,14 +507,14 @@ Protected Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>The tablet this connection belongs to (known from its HELLO). </p>
+<p>The device this connection belongs to (known from its HELLO). </p>
 
 <p class="definition">Definition at line <a class="el" href="link_8cpp_source.html#l00028">28</a> of file <a class="el" href="link_8cpp_source.html">link.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a040a2f215f885eb63928147882da2ba2" name="a040a2f215f885eb63928147882da2ba2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a040a2f215f885eb63928147882da2ba2">&#9670;&#160;</a></span>SetSession()</h2>
+<a id="a5b499baa07afaf438f6fb1bfe4f87b9b" name="a5b499baa07afaf438f6fb1bfe4f87b9b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5b499baa07afaf438f6fb1bfe4f87b9b">&#9670;&#160;</a></span>SetSession()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -522,7 +522,7 @@ Protected Member Functions</h2></td></tr>
         <tr>
           <td class="memname">void spanly::Link::SetSession </td>
           <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="classspanly_1_1TabletSession.html">TabletSession</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>s</em></span></td><td>)</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>s</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -730,7 +730,7 @@ Protected Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>The tablet chose its resolution (0 auto, 1 sharpest, 2 lightest), text size (percent; 0 the system's choice) and frame rate (0 automatic). </p>
+<p>The device chose its resolution (0 auto, 1 sharpest, 2 lightest), text size (percent; 0 the system's choice) and frame rate (0 automatic). </p>
 
 <p class="definition">Definition at line <a class="el" href="link_8hpp_source.html#l00082">82</a> of file <a class="el" href="link_8hpp_source.html">link.hpp</a>.</p>
 
@@ -748,7 +748,7 @@ Protected Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>The tablet chose extend (0) or mirror (1) for itself. </p>
+<p>The device chose extend (0) or mirror (1) for itself. </p>
 
 <p class="definition">Definition at line <a class="el" href="link_8hpp_source.html#l00078">78</a> of file <a class="el" href="link_8hpp_source.html">link.hpp</a>.</p>
 
@@ -927,15 +927,15 @@ Protected Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>VIEWING that came before the tablet's HELLO, for its session once there is one. Main thread. </p>
+<p>VIEWING that came before the device's HELLO, for its session once there is one. Main thread. </p>
 
 <p class="definition">Definition at line <a class="el" href="link_8hpp_source.html#l00086">86</a> of file <a class="el" href="link_8hpp_source.html">link.hpp</a>.</p>
 
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following files:<ul>
-<li>src/core/<a class="el" href="link_8hpp_source.html">link.hpp</a></li>
-<li>src/core/<a class="el" href="link_8cpp_source.html">link.cpp</a></li>
+<li>src/core/link/<a class="el" href="link_8hpp_source.html">link.hpp</a></li>
+<li>src/core/link/<a class="el" href="link_8cpp_source.html">link.cpp</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->
