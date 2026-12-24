@@ -40,13 +40,13 @@ bool RecordOpener::Open(Bytes& raw, Reader& out) {
       break;
     }
     if (raw.size() - off - 4 < len) break;
-    auto plain =
-        crypto::Open(ByteView(raw.data() + off + 4, len), key_, counter_++);
-    if (!plain) {
+    uint8_t* record = raw.data() + off + 4;
+    if (len < crypto::kTagSize ||
+        !aead_.Open(record, len - crypto::kTagSize, record, counter_++)) {
       ok = false;
       break;
     }
-    out.Push(*plain);
+    out.Push(ByteView(record, len - crypto::kTagSize));
     off += 4 + len;
   }
   raw.erase(raw.begin(), raw.begin() + static_cast<ptrdiff_t>(off));

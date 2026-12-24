@@ -131,5 +131,41 @@ TEST(NoAllocationTest, QueueingAndSealing) {
                              picture.size() + 2 * audio.size());
 }
 
+/// Records coming in over Wi-Fi (a device sharing its screen, or the viewer's
+/// video): each is opened where it lies, with the key set up once, so once the
+/// reader's buffer has held the largest burst, opening allocates nothing.
+TEST(NoAllocationTest, OpeningRecords) {
+  RecordSealer sealer(TestKey());
+  RecordOpener opener(TestKey());
+  Reader reader;
+  const Bytes picture(300'000, 7), audio(1920, 1);
+  const std::array<uint8_t, 5> head{1};
+  Buffer messages, wire;
+  Bytes raw;
+  size_t opened = 0, allocations = 0;
+  bool ok = true;
+  auto burst = [&](bool count) {
+    messages.Clear();
+    EncodeTo(messages, Msg::kShareFrame, head, picture);
+    EncodeTo(messages, Msg::kShareAudio, audio);
+    EncodeTo(messages, Msg::kShareAudio, audio);
+    wire.Clear();
+    sealer.SealMessages(wire, messages);
+    ByteView sealed = wire;
+    raw.insert(raw.end(), sealed.begin(), sealed.end());
+    size_t made = AllocationsIn([&] { ok = opener.Open(raw, reader) && ok; });
+    if (count) allocations += made;
+    // Reading the messages back makes each its own payload: not counted.
+    while (auto m = reader.Next()) ++opened;
+  };
+  burst(false);
+  burst(false);
+  for (int i = 0; i < 10; ++i) burst(true);
+  EXPECT_EQ(allocations, 0U);
+  EXPECT_TRUE(ok);
+  EXPECT_TRUE(raw.empty());
+  EXPECT_EQ(opened, 12U * 3);
+}
+
 }  // namespace
 }  // namespace spanly

@@ -244,7 +244,7 @@ void ViewerLink::Close(const std::string& reason) {
 
 void ViewerLink::ReadLoop() {
   if (!receive_key_) return Close("no keys");  // Start() follows Handshake()
-  const crypto::Key& key = *receive_key_;
+  crypto::Aead aead(*receive_key_);  // set up once, not for every record
   net::SetReceiveTimeout(socket_, 1000);
   ViewerReader reader;
   Bytes raw, chunk(64 * 1024);
@@ -260,16 +260,19 @@ void ViewerLink::ReadLoop() {
     }
     last_receive_ = Clock::now().time_since_epoch().count();
     raw.insert(raw.end(), chunk.begin(), chunk.begin() + n);
-    // Records: length u32 + AES-256-GCM(ciphertext || tag).
+    // Records: length u32 + AES-256-GCM(ciphertext || tag), each decrypted
+    // where it lies.
     size_t off = 0;
     while (raw.size() - off >= 4) {
       size_t len = U32At(raw, off);
       if (len > kMaxRecord) return Close("a record too long");
       if (raw.size() - off - 4 < len) break;
-      auto plain = crypto::Open(ByteView(raw.data() + off + 4, len), key,
-                                receive_counter_++);
-      if (!plain) return Close("failed authentication");
-      reader.Push(*plain);
+      uint8_t* record = raw.data() + off + 4;
+      if (len < crypto::kTagSize || !aead.Open(record, len - crypto::kTagSize,
+                                               record, receive_counter_++)) {
+        return Close("failed authentication");
+      }
+      reader.Push(ByteView(record, len - crypto::kTagSize));
       off += 4 + len;
     }
     raw.erase(raw.begin(), raw.begin() + static_cast<ptrdiff_t>(off));

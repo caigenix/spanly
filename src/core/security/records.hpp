@@ -31,16 +31,18 @@ class RecordSealer {
 /// Opens records from a byte stream, one direction.
 class RecordOpener {
  public:
-  explicit RecordOpener(const crypto::Key& key) : key_(key) {}
+  explicit RecordOpener(const crypto::Key& key) : aead_(key) {}
   /// Opens every complete record at the front of `raw` (and removes it),
-  /// passing the plaintext to `out`. False if a record is too long or fails
-  /// authentication: the connection is bad.
+  /// passing the plaintext to `out`. Each record is decrypted where it lies,
+  /// with the key set up once, so this allocates nothing beyond what `out`
+  /// takes. False if a record is too long or fails authentication: the
+  /// connection is bad.
   bool Open(Bytes& raw, Reader& out);
   /// Whether a record has opened: the other end knows the secret.
   bool Proven() const { return counter_ > 0; }
 
  private:
-  crypto::Key key_;
+  crypto::Aead aead_;
   uint64_t counter_ = 0;
 };
 

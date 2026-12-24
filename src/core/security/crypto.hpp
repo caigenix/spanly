@@ -50,9 +50,10 @@ Key UdpKey(ByteView secret, ByteView client_nonce, ByteView server_nonce);
 /// The key for input datagrams (device to host) of the same session.
 Key UdpInputKey(ByteView secret, ByteView client_nonce, ByteView server_nonce);
 
-/// AES-256-GCM with one key, set up once: what the per-frame paths use, since
-/// Seal and Open below set the key up again (mbedtls allocates for it) and
-/// return new memory on every call. One thread at a time.
+/// AES-256-GCM with one key, set up once: what the per-frame and per-record
+/// paths use, since Seal and Open below set the key up again (mbedtls
+/// allocates for it) and return new memory on every call. One thread at a
+/// time.
 class Aead {
  public:
   explicit Aead(const Key& key);
@@ -65,6 +66,11 @@ class Aead {
   /// Encrypts in[0, n) to out[0, n) (`out` may be `in`) and writes the tag
   /// after it, to out[n, n + kTagSize).
   void Seal(const uint8_t* in, size_t n, uint8_t* out, uint64_t counter);
+  /// Decrypts in[0, n), whose tag follows it at in[n, n + kTagSize), to
+  /// out[0, n) (`out` may be `in`). False, with out[0, n) wiped, if the tag
+  /// doesn't match.
+  [[nodiscard]] bool Open(const uint8_t* in, size_t n, uint8_t* out,
+                          uint64_t counter);
 
  private:
   struct State;
