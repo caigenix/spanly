@@ -178,13 +178,13 @@ TEST(UsbMuxTest, UnpluggedWhileConnectedThenPluggedInAgain) {
     ASSERT_TRUE(net::SendAll(app, Encode(Msg::kHello, hello.Encode())));
     for (auto end = Clock::now() + 5s; hellos < id && Clock::now() < end;)
       std::this_thread::sleep_for(5ms);
-    ASSERT_EQ(hellos, id);
-    EXPECT_EQ(disconnects, id - 1);
+    ASSERT_EQ(hellos.load(), id);
+    EXPECT_EQ(disconnects.load(), id - 1);
     ASSERT_TRUE(usbmuxd.Tell("Detached", id, "ipad"));
     EXPECT_TRUE(Ended(app));
   }
   mux.reset();
-  EXPECT_EQ(disconnects, 2);
+  EXPECT_EQ(disconnects.load(), 2);
 }
 
 }  // namespace
