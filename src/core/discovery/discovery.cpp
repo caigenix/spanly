@@ -34,10 +34,7 @@ std::optional<Heard> ParseBeacon(ByteView packet) {
   h.id = ToHex(packet.subspan(4, 16));
   h.name.assign(reinterpret_cast<const char*>(packet.data() + 20),
                 packet.size() - 20);
-  // It goes in the log and the menu, on one line.
-  std::ranges::replace_if(
-      h.name,
-      [](char c) { return static_cast<uint8_t>(c) < 0x20 || c == 0x7F; }, ' ');
+  OneLine(h.name);  // it goes in the log and the menu
   h.pairable = magic == "SPB3";
   return h;
 }

@@ -238,6 +238,7 @@ Hello Hello::Parse(ByteView p) {
   h.id = ToHex(p.subspan(28, 16));
   h.name.assign(reinterpret_cast<const char*>(p.data() + kHelloFixed),
                 p.size() - kHelloFixed);
+  OneLine(h.name);
   return h;
 }
 
@@ -355,6 +356,12 @@ Bytes KeyEvent::Encode() const {
     p.push_back(static_cast<uint8_t>(usage & 0xFFU));
   }
   return p;
+}
+
+void OneLine(std::string& text) {
+  std::ranges::replace_if(
+      text, [](char c) { return static_cast<uint8_t>(c) < 0x20 || c == 0x7F; },
+      ' ');
 }
 
 std::string ToHex(ByteView b) {
