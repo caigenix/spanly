@@ -1,5 +1,15 @@
 var NAVTREEINDEX16 =
 {
+"structspanly_1_1pairing_1_1Agreement.html#a7390b6e0da66afbd79dda0c4c9460ab2":[11,0,0,6,1,2],
+"structspanly_1_1pairing_1_1Peer.html":[10,0,0,26,1],
+"structspanly_1_1pairing_1_1Peer.html":[11,0,0,6,0],
+"structspanly_1_1pairing_1_1Peer.html#a75ad4d7c8a0e474a4d3495d6bb07fb8a":[10,0,0,26,1,1],
+"structspanly_1_1pairing_1_1Peer.html#a75ad4d7c8a0e474a4d3495d6bb07fb8a":[11,0,0,6,0,1],
+"structspanly_1_1pairing_1_1Peer.html#aa0b77ed1e75f46f4357f5e6d8f15a2a8":[10,0,0,26,1,0],
+"structspanly_1_1pairing_1_1Peer.html#aa0b77ed1e75f46f4357f5e6d8f15a2a8":[11,0,0,6,0,0],
+"structspanly_1_1platform_1_1App.html":[10,0,0,27,22],
+"structspanly_1_1platform_1_1App.html":[11,0,0,7,17],
+"structspanly_1_1platform_1_1App.html#a74087585affa26161e9e335070e8d2ae":[10,0,0,27,22,0],
 "structspanly_1_1platform_1_1App.html#a74087585affa26161e9e335070e8d2ae":[11,0,0,7,17,0],
 "structspanly_1_1platform_1_1App.html#adf21e57b446c65eb9dce12c21e4f3134":[10,0,0,27,22,1],
 "structspanly_1_1platform_1_1App.html#adf21e57b446c65eb9dce12c21e4f3134":[11,0,0,7,17,1],
@@ -239,15 +249,5 @@ var NAVTREEINDEX16 =
 "structspanly_1_1platform_1_1anonymous__namespace_02viewer__dialog_8cpp_03_1_1Question.html#aca456fd1edfcd221891150937b62fca9":[11,0,0,7,11,0,2],
 "structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry.html":[10,0,0,27,18,0,0],
 "structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry.html":[11,0,0,7,14,0,0],
-"structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry.html#a22d7b068f474798a9c77e3d244e19352":[10,0,0,27,18,0,0,0],
-"structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry.html#a22d7b068f474798a9c77e3d244e19352":[11,0,0,7,14,0,0,0],
-"structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry.html#a56390599ab6f43b1f375d57caf433ae1":[10,0,0,27,18,0,0,1],
-"structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry.html#a56390599ab6f43b1f375d57caf433ae1":[11,0,0,7,14,0,0,1],
-"structspanly_1_1platform_1_1win_1_1PointerTypeInfo.html":[10,0,0,27,20,8],
-"structspanly_1_1platform_1_1win_1_1PointerTypeInfo.html":[11,0,0,7,15,6],
-"structspanly_1_1platform_1_1win_1_1PointerTypeInfo.html#a4bd6e7627954841b67267a987edc9765":[10,0,0,27,20,8,1],
-"structspanly_1_1platform_1_1win_1_1PointerTypeInfo.html#a4bd6e7627954841b67267a987edc9765":[11,0,0,7,15,6,1],
-"structspanly_1_1platform_1_1win_1_1SyntheticApi.html":[10,0,0,27,20,10],
-"structspanly_1_1platform_1_1win_1_1SyntheticApi.html":[11,0,0,7,15,8],
-"structspanly_1_1platform_1_1win_1_1SyntheticApi.html#a0eadc77713f312b6f62f0f681fca9b8b":[10,0,0,27,20,10,1]
+"structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry.html#a22d7b068f474798a9c77e3d244e19352":[10,0,0,27,18,0,0,0]
 };

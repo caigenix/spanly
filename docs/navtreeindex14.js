@@ -1,5 +1,15 @@
 var NAVTREEINDEX14 =
 {
+"structspanly_1_1CaptureRoute.html":[11,0,0,13],
+"structspanly_1_1CaptureRoute.html#a2912494ba4a67e8bfc9082ade76a013a":[10,0,0,34,1],
+"structspanly_1_1CaptureRoute.html#a2912494ba4a67e8bfc9082ade76a013a":[11,0,0,13,1],
+"structspanly_1_1CaptureRoute.html#a419a0c996689c1d787bc5a81ac973d91":[10,0,0,34,2],
+"structspanly_1_1CaptureRoute.html#a419a0c996689c1d787bc5a81ac973d91":[11,0,0,13,2],
+"structspanly_1_1CaptureRoute.html#abdd970e7d9766019dafa7169c493c2c0":[10,0,0,34,3],
+"structspanly_1_1CaptureRoute.html#abdd970e7d9766019dafa7169c493c2c0":[11,0,0,13,3],
+"structspanly_1_1CaptureRoute.html#af93ddd5dff2416fa26778710ef4efdc2":[10,0,0,34,0],
+"structspanly_1_1CaptureRoute.html#af93ddd5dff2416fa26778710ef4efdc2":[11,0,0,13,0],
+"structspanly_1_1Catalog.html":[10,0,0,35],
 "structspanly_1_1Catalog.html":[11,0,0,14],
 "structspanly_1_1Catalog.html#a2a3d22668e80a21303d0da536125e1a3":[10,0,0,35,0],
 "structspanly_1_1Catalog.html#a2a3d22668e80a21303d0da536125e1a3":[11,0,0,14,0],
@@ -239,15 +249,5 @@ var NAVTREEINDEX14 =
 "structspanly_1_1PairedDevice.html#a2f3957f40105f8e29ebce2e4eeadc933":[11,0,0,32,1],
 "structspanly_1_1PairedDevice.html#a448a16d61afcfb74b2d9faf5c0269204":[10,0,0,53,2],
 "structspanly_1_1PairedDevice.html#a448a16d61afcfb74b2d9faf5c0269204":[11,0,0,32,2],
-"structspanly_1_1PairedDevice.html#a881707839d70c5b9db284f5be3a2b771":[10,0,0,53,4],
-"structspanly_1_1PairedDevice.html#a881707839d70c5b9db284f5be3a2b771":[11,0,0,32,4],
-"structspanly_1_1PairedDevice.html#acafc21fa2e4cbe3438e3b007674a2216":[10,0,0,53,3],
-"structspanly_1_1PairedDevice.html#acafc21fa2e4cbe3438e3b007674a2216":[11,0,0,32,3],
-"structspanly_1_1PairedDevice.html#aeda4d650bd8713a90df5298eb81ef0bf":[10,0,0,53,0],
-"structspanly_1_1PairedDevice.html#aeda4d650bd8713a90df5298eb81ef0bf":[11,0,0,32,0],
-"structspanly_1_1PenEvent.html":[10,0,0,55],
-"structspanly_1_1PenEvent.html":[11,0,0,34],
-"structspanly_1_1PenEvent.html#a1598ae0f2917311e379439b00688a2ef":[10,0,0,55,5],
-"structspanly_1_1PenEvent.html#a1598ae0f2917311e379439b00688a2ef":[11,0,0,34,5],
-"structspanly_1_1PenEvent.html#a47dbc3926edd23e55bb045d92bd64ae1":[10,0,0,55,3]
+"structspanly_1_1PairedDevice.html#a881707839d70c5b9db284f5be3a2b771":[10,0,0,53,4]
 };

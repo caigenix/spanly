@@ -164,6 +164,7 @@ var namespacespanly_1_1platform =
     [ "OnBattery", "namespacespanly_1_1platform.html#a0d8de3755c3e2670ae78487005f895ad", null ],
     [ "OnOpenUrl", "namespacespanly_1_1platform.html#a9caceb1b7bd726a26fcb8f365b5bc2a5", null ],
     [ "OpenFile", "namespacespanly_1_1platform.html#a66b79501b56d8fe7f3562d36e8cdea1f", null ],
+    [ "OpenFileStore", "namespacespanly_1_1platform.html#ac10a7adda8b15d5b6f081df9314a8aad", null ],
     [ "OpenLink", "namespacespanly_1_1platform.html#a4f50f04123bdb8b42110054906065234", null ],
     [ "Owner", "namespacespanly_1_1platform.html#a6c04dd1dd7f95c00684adfce141a1a32", null ],
     [ "Owner", "namespacespanly_1_1platform.html#a6c04dd1dd7f95c00684adfce141a1a32", null ],

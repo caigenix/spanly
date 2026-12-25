@@ -1,5 +1,7 @@
 var NAVTREEINDEX8 =
 {
+"classspanly_1_1platform_1_1screen_1_1Session.html#aa74af9a19a9bd28c30c8657633515895":[10,0,0,27,18,1,0],
+"classspanly_1_1platform_1_1screen_1_1Session.html#aa74af9a19a9bd28c30c8657633515895":[11,0,0,7,14,1,0],
 "classspanly_1_1platform_1_1screen_1_1Session.html#ab581de53a57e52058a685d6b44c7b36f":[10,0,0,27,18,1,15],
 "classspanly_1_1platform_1_1screen_1_1Session.html#ab581de53a57e52058a685d6b44c7b36f":[11,0,0,7,14,1,15],
 "classspanly_1_1platform_1_1screen_1_1Session.html#ac518fbc0044ca5b60262bce99adbd1ae":[10,0,0,27,18,1,12],
@@ -232,6 +234,8 @@ var NAVTREEINDEX8 =
 "fec_8hpp_source.html":[12,0,1,1,1,1],
 "file__store_8cpp.html":[12,0,1,3,0,0],
 "file__store_8cpp_source.html":[12,0,1,3,0,0],
+"file__store_8hpp.html":[12,0,1,3,0,1],
+"file__store_8hpp_source.html":[12,0,1,3,0,1],
 "files.html":[12,0],
 "flow_8cpp.html":[12,0,1,1,3,0],
 "flow_8cpp_source.html":[12,0,1,1,3,0],
@@ -245,9 +249,5 @@ var NAVTREEINDEX8 =
 "functions_e.html":[11,3,0,4],
 "functions_enum.html":[11,3,4],
 "functions_eval.html":[11,3,5],
-"functions_f.html":[11,3,0,5],
-"functions_func.html":[11,3,1],
-"functions_func.html":[11,3,1,0],
-"functions_func_b.html":[11,3,1,1],
-"functions_func_c.html":[11,3,1,2]
+"functions_f.html":[11,3,0,5]
 };

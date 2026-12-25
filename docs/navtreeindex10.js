@@ -1,5 +1,9 @@
 var NAVTREEINDEX10 =
 {
+"menu__display_8cpp_source.html":[12,0,1,0,8],
+"namespacemembers.html":[10,1,0],
+"namespacemembers.html":[10,1,0,0],
+"namespacemembers_b.html":[10,1,0,1],
 "namespacemembers_c.html":[10,1,0,2],
 "namespacemembers_d.html":[10,1,0,3],
 "namespacemembers_e.html":[10,1,0,4],
@@ -213,9 +217,10 @@ var NAVTREEINDEX10 =
 "namespacespanly_1_1anonymous__namespace_02paired_8cpp_03.html":[10,0,0,9],
 "namespacespanly_1_1anonymous__namespace_02paired_8cpp_03.html#a1d0d322e5af9ce65a30adef4a9849f71":[10,0,0,9,1],
 "namespacespanly_1_1anonymous__namespace_02paired_8cpp_03.html#a2ddf040b7727a5d2386175d8be028b29":[10,0,0,9,3],
+"namespacespanly_1_1anonymous__namespace_02paired_8cpp_03.html#a4621615d6c4f85f128fa80b1609ef802":[10,0,0,9,4],
 "namespacespanly_1_1anonymous__namespace_02paired_8cpp_03.html#a6974e983bee86118f6ce2b087782f1c0":[10,0,0,9,2],
 "namespacespanly_1_1anonymous__namespace_02paired_8cpp_03.html#a8fb7672a2e7e293875994ff7762b4962":[10,0,0,9,0],
-"namespacespanly_1_1anonymous__namespace_02paired_8cpp_03.html#aec196823b0a0175d281d76dfac009155":[10,0,0,9,4],
+"namespacespanly_1_1anonymous__namespace_02paired_8cpp_03.html#aec196823b0a0175d281d76dfac009155":[10,0,0,9,5],
 "namespacespanly_1_1anonymous__namespace_02protocol_8cpp_03.html":[10,0,0,10],
 "namespacespanly_1_1anonymous__namespace_02protocol_8cpp_03.html#a7fb0be8d485f1dc5849435087ed3a474":[10,0,0,10,0],
 "namespacespanly_1_1anonymous__namespace_02settings_8cpp_03.html":[10,0,0,11],
@@ -244,10 +249,5 @@ var NAVTREEINDEX10 =
 "namespacespanly_1_1anonymous__namespace_02updater_8cpp_03.html#a7059f1fe92a0077f0614cdf193219b4f":[10,0,0,16,7],
 "namespacespanly_1_1anonymous__namespace_02updater_8cpp_03.html#aa2433d01509cf13b69668dda7bd76816":[10,0,0,16,3],
 "namespacespanly_1_1anonymous__namespace_02updater_8cpp_03.html#ac884c6461acdfa55574775d0fcd69d5f":[10,0,0,16,4],
-"namespacespanly_1_1anonymous__namespace_02updater_8cpp_03.html#ac9620edd03ffb9dea8190cff7ba166a0":[10,0,0,16,1],
-"namespacespanly_1_1anonymous__namespace_02updater_8cpp_03.html#ad3b2d7053c894c9904aeb5a267e5a714":[10,0,0,16,0],
-"namespacespanly_1_1anonymous__namespace_02updater_8cpp_03.html#afa333d0de8f217fc8411a20029f22fd4":[10,0,0,16,2],
-"namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html":[10,0,0,17],
-"namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#a013abaaa34a6d00e3bd97895373e569f":[10,0,0,17,7],
-"namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#a19ef3f17a222c7f7a0b71ddbff181ef1":[10,0,0,17,5]
+"namespacespanly_1_1anonymous__namespace_02updater_8cpp_03.html#ac9620edd03ffb9dea8190cff7ba166a0":[10,0,0,16,1]
 };

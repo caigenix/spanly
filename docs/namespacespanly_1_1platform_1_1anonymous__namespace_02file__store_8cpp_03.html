@@ -123,7 +123,99 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespacespanl
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:FileStore" id="r_FileStore"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02file__store_8cpp_03_1_1FileStore.html">FileStore</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:af990a5b3c0780456f27a295ba28f0939" id="r_af990a5b3c0780456f27a295ba28f0939"><td class="memItemLeft">std::optional&lt; int &gt;&#160;</td><td class="memItemRight"><a class="el" href="#af990a5b3c0780456f27a295ba28f0939">HexDigit</a> (char c)</td></tr>
+<tr class="memitem:ae657c20e44862958947a7bf574f20734" id="r_ae657c20e44862958947a7bf574f20734"><td class="memItemLeft">std::optional&lt; char &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ae657c20e44862958947a7bf574f20734">HexByte</a> (std::string_view s, size_t i)</td></tr>
+<tr class="memdesc:ae657c20e44862958947a7bf574f20734"><td class="mdescLeft">&#160;</td><td class="mdescRight">The byte two hex digits at <span class="tt">i</span> stand for, or none.  <br /></td></tr>
+<tr class="memitem:a87610f80c86c517b93da9a58dc1620c9" id="r_a87610f80c86c517b93da9a58dc1620c9"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a87610f80c86c517b93da9a58dc1620c9">Escape</a> (std::string_view value)</td></tr>
+<tr class="memitem:a2a03dfe5a1478bb19e5d8be0f603c33d" id="r_a2a03dfe5a1478bb19e5d8be0f603c33d"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a2a03dfe5a1478bb19e5d8be0f603c33d">Unescape</a> (std::string_view line)</td></tr>
 </table>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a87610f80c86c517b93da9a58dc1620c9" name="a87610f80c86c517b93da9a58dc1620c9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a87610f80c86c517b93da9a58dc1620c9">&#9670;&#160;</a></span>Escape()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string spanly::platform::anonymous_namespace{file_store.cpp}::Escape </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>A value on one line, whatever is in it: control characters (line breaks too) and backslashes become a backslash and two hex digits. </p>
+
+<p class="definition">Definition at line <a class="el" href="file__store_8cpp_source.html#l00052">52</a> of file <a class="el" href="file__store_8cpp_source.html">file_store.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ae657c20e44862958947a7bf574f20734" name="ae657c20e44862958947a7bf574f20734"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae657c20e44862958947a7bf574f20734">&#9670;&#160;</a></span>HexByte()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; char &gt; spanly::platform::anonymous_namespace{file_store.cpp}::HexByte </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>s</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>i</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The byte two hex digits at <span class="tt">i</span> stand for, or none. </p>
+
+<p class="definition">Definition at line <a class="el" href="file__store_8cpp_source.html#l00043">43</a> of file <a class="el" href="file__store_8cpp_source.html">file_store.cpp</a>.</p>
+
+</div>
+</div>
+<a id="af990a5b3c0780456f27a295ba28f0939" name="af990a5b3c0780456f27a295ba28f0939"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af990a5b3c0780456f27a295ba28f0939">&#9670;&#160;</a></span>HexDigit()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; int &gt; spanly::platform::anonymous_namespace{file_store.cpp}::HexDigit </td>
+          <td>(</td>
+          <td class="paramtype">char</td>          <td class="paramname"><span class="paramname"><em>c</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="file__store_8cpp_source.html#l00035">35</a> of file <a class="el" href="file__store_8cpp_source.html">file_store.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a2a03dfe5a1478bb19e5d8be0f603c33d" name="a2a03dfe5a1478bb19e5d8be0f603c33d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2a03dfe5a1478bb19e5d8be0f603c33d">&#9670;&#160;</a></span>Unescape()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string spanly::platform::anonymous_namespace{file_store.cpp}::Unescape </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>line</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="file__store_8cpp_source.html#l00069">69</a> of file <a class="el" href="file__store_8cpp_source.html">file_store.cpp</a>.</p>
+
+</div>
+</div>
 </div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

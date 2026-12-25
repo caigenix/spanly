@@ -8,6 +8,7 @@ var classspanly_1_1PairedDevices =
     [ "ForgetAll", "classspanly_1_1PairedDevices.html#a8161809e6c0e834c079470d459c8d3b4", null ],
     [ "List", "classspanly_1_1PairedDevices.html#a89d8cea5701fbf5e0c51e698fb1fc050", null ],
     [ "Pair", "classspanly_1_1PairedDevices.html#a4be2808aee88e906e2b9658999c54ba9", null ],
+    [ "PairedOnCable", "classspanly_1_1PairedDevices.html#a85e714039deb360fb02c79f8537bb753", null ],
     [ "SecretFor", "classspanly_1_1PairedDevices.html#a12d7f3e7af489970e3448dd1f8396f24", null ],
     [ "Used", "classspanly_1_1PairedDevices.html#aaf15799529993e7185bd56a70f9206e7", null ]
 ];

@@ -23,7 +23,7 @@ var searchData=
   ['environ_20',['environ',['../process_8cpp.html#aa006daaf11f1e2e45a6ababaf463212b',1,'process.cpp']]],
   ['error_20correction_21',['Error correction',['../md_docs_2PROTOCOL.html#error-correction',1,'']]],
   ['error_5ftext_22',['error_text',['../classspanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03_1_1Curl.html#ac71658e2b18b670e60095eeb7427a061',1,'spanly::platform::anonymous_namespace{update.cpp}::Curl']]],
-  ['escape_23',['Escape',['../namespacespanly_1_1usbmux_1_1anonymous__namespace_02usbmux_8cpp_03.html#a5b25e99215cbae5fdb9e2a6a838e5897',1,'spanly::usbmux::anonymous_namespace{usbmux.cpp}']]],
+  ['escape_23',['Escape',['../namespacespanly_1_1usbmux_1_1anonymous__namespace_02usbmux_8cpp_03.html#a5b25e99215cbae5fdb9e2a6a838e5897',1,'spanly::usbmux::anonymous_namespace{usbmux.cpp}::Escape()'],['../namespacespanly_1_1platform_1_1anonymous__namespace_02file__store_8cpp_03.html#a87610f80c86c517b93da9a58dc1620c9',1,'spanly::platform::anonymous_namespace{file_store.cpp}::Escape()']]],
   ['evdev_24',['evdev',['../structspanly_1_1hid_1_1Key.html#a66954f3af964c1c908060b65a37709cf',1,'spanly::hid::Key']]],
   ['events_25',['Events',['../structspanly_1_1ViewerSession_1_1Events.html',1,'spanly::ViewerSession']]],
   ['events_26',['events',['../structspanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03_1_1Watched.html#a2f321bf6e8b16b9c07c27c7911bc541f',1,'spanly::platform::anonymous_namespace{system.cpp}::Watched']]],

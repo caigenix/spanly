@@ -119,14 +119,19 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('file__store_8c
   <div class="headertitle"><div class="title">file_store.cpp File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;fcntl.h&gt;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="file__store_8hpp_source.html">platform/common/file_store.hpp</a>&quot;</code><br />
+<code>#include &lt;fcntl.h&gt;</code><br />
 <code>#include &lt;sys/stat.h&gt;</code><br />
 <code>#include &lt;unistd.h&gt;</code><br />
 <code>#include &lt;filesystem&gt;</code><br />
 <code>#include &lt;fstream&gt;</code><br />
 <code>#include &lt;map&gt;</code><br />
+<code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;mutex&gt;</code><br />
+<code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
+<code>#include &lt;utility&gt;</code><br />
 <code>#include &quot;<a class="el" href="log_8hpp_source.html">core/log.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="protocol_8hpp_source.html">core/protocol/protocol.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="platform_8hpp_source.html">platform/platform.hpp</a>&quot;</code><br />
@@ -142,6 +147,16 @@ Namespaces</h2></td></tr>
 <tr class="memitem:spanly" id="r_spanly"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html">spanly</a></td></tr>
 <tr class="memitem:spanly_3A_3Aplatform" id="r_spanly_3A_3Aplatform"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform.html">spanly::platform</a></td></tr>
 <tr class="memitem:spanly_3A_3Aplatform_3A_3Aanonymous_5Fnamespace_7Bfile_5Fstore_2Ecpp_7D" id="r_spanly_3A_3Aplatform_3A_3Aanonymous_5Fnamespace_7Bfile_5Fstore_2Ecpp_7D"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02file__store_8cpp_03.html">spanly::platform::anonymous_namespace{file_store.cpp}</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:af990a5b3c0780456f27a295ba28f0939" id="r_af990a5b3c0780456f27a295ba28f0939"><td class="memItemLeft">std::optional&lt; int &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02file__store_8cpp_03.html#af990a5b3c0780456f27a295ba28f0939">spanly::platform::anonymous_namespace{file_store.cpp}::HexDigit</a> (char c)</td></tr>
+<tr class="memitem:ae657c20e44862958947a7bf574f20734" id="r_ae657c20e44862958947a7bf574f20734"><td class="memItemLeft">std::optional&lt; char &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02file__store_8cpp_03.html#ae657c20e44862958947a7bf574f20734">spanly::platform::anonymous_namespace{file_store.cpp}::HexByte</a> (std::string_view s, size_t i)</td></tr>
+<tr class="memdesc:ae657c20e44862958947a7bf574f20734"><td class="mdescLeft">&#160;</td><td class="mdescRight">The byte two hex digits at <span class="tt">i</span> stand for, or none.  <br /></td></tr>
+<tr class="memitem:a87610f80c86c517b93da9a58dc1620c9" id="r_a87610f80c86c517b93da9a58dc1620c9"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02file__store_8cpp_03.html#a87610f80c86c517b93da9a58dc1620c9">spanly::platform::anonymous_namespace{file_store.cpp}::Escape</a> (std::string_view value)</td></tr>
+<tr class="memitem:a2a03dfe5a1478bb19e5d8be0f603c33d" id="r_a2a03dfe5a1478bb19e5d8be0f603c33d"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02file__store_8cpp_03.html#a2a03dfe5a1478bb19e5d8be0f603c33d">spanly::platform::anonymous_namespace{file_store.cpp}::Unescape</a> (std::string_view line)</td></tr>
+<tr class="memitem:ac10a7adda8b15d5b6f081df9314a8aad" id="r_ac10a7adda8b15d5b6f081df9314a8aad"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="classspanly_1_1platform_1_1Store.html">Store</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform.html#ac10a7adda8b15d5b6f081df9314a8aad">spanly::platform::OpenFileStore</a> (const std::string &amp;path)</td></tr>
+<tr class="memdesc:ac10a7adda8b15d5b6f081df9314a8aad"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads what <span class="tt">path</span> holds now; every change is written back to it.  <br /></td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

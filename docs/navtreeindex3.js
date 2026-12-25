@@ -1,5 +1,7 @@
 var NAVTREEINDEX3 =
 {
+"classspanly_1_1UsbLink.html#aac1dab9ce1584d52079a864965e1334e":[10,0,0,77,6],
+"classspanly_1_1UsbLink.html#aac1dab9ce1584d52079a864965e1334e":[11,0,0,56,6],
 "classspanly_1_1UsbLink.html#abb53431f151fbf4c1fc107213695f4b7":[10,0,0,77,11],
 "classspanly_1_1UsbLink.html#abb53431f151fbf4c1fc107213695f4b7":[11,0,0,56,11],
 "classspanly_1_1UsbLink.html#abc4c43c37f2d02009462f787bd9996ce":[10,0,0,77,0],
@@ -247,7 +249,5 @@ var NAVTREEINDEX3 =
 "classspanly_1_1net_1_1Socket.html#a9bfd8510858824bad1a7a6371da93960":[10,0,0,25,0,1],
 "classspanly_1_1net_1_1Socket.html#a9bfd8510858824bad1a7a6371da93960":[11,0,0,5,0,1],
 "classspanly_1_1net_1_1Socket.html#aaeab3a41c1232fce73182c7d062423c7":[10,0,0,25,0,0],
-"classspanly_1_1net_1_1Socket.html#aaeab3a41c1232fce73182c7d062423c7":[11,0,0,5,0,0],
-"classspanly_1_1net_1_1Socket.html#ab9dfb0849895804a67405f644c880fc1":[10,0,0,25,0,4],
-"classspanly_1_1net_1_1Socket.html#ab9dfb0849895804a67405f644c880fc1":[11,0,0,5,0,4]
+"classspanly_1_1net_1_1Socket.html#aaeab3a41c1232fce73182c7d062423c7":[11,0,0,5,0,0]
 };

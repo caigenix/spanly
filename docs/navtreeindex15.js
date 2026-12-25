@@ -1,5 +1,15 @@
 var NAVTREEINDEX15 =
 {
+"structspanly_1_1PairedDevice.html#a881707839d70c5b9db284f5be3a2b771":[11,0,0,32,4],
+"structspanly_1_1PairedDevice.html#acafc21fa2e4cbe3438e3b007674a2216":[10,0,0,53,3],
+"structspanly_1_1PairedDevice.html#acafc21fa2e4cbe3438e3b007674a2216":[11,0,0,32,3],
+"structspanly_1_1PairedDevice.html#aeda4d650bd8713a90df5298eb81ef0bf":[10,0,0,53,0],
+"structspanly_1_1PairedDevice.html#aeda4d650bd8713a90df5298eb81ef0bf":[11,0,0,32,0],
+"structspanly_1_1PenEvent.html":[10,0,0,55],
+"structspanly_1_1PenEvent.html":[11,0,0,34],
+"structspanly_1_1PenEvent.html#a1598ae0f2917311e379439b00688a2ef":[10,0,0,55,5],
+"structspanly_1_1PenEvent.html#a1598ae0f2917311e379439b00688a2ef":[11,0,0,34,5],
+"structspanly_1_1PenEvent.html#a47dbc3926edd23e55bb045d92bd64ae1":[10,0,0,55,3],
 "structspanly_1_1PenEvent.html#a47dbc3926edd23e55bb045d92bd64ae1":[11,0,0,34,3],
 "structspanly_1_1PenEvent.html#a4f965bda0f04e0893892b761d416093d":[10,0,0,55,1],
 "structspanly_1_1PenEvent.html#a4f965bda0f04e0893892b761d416093d":[11,0,0,34,1],
@@ -239,15 +249,5 @@ var NAVTREEINDEX15 =
 "structspanly_1_1pairing_1_1Agreement.html#a099a34672e03cab6e81cd2e7319cb226":[11,0,0,6,1,1],
 "structspanly_1_1pairing_1_1Agreement.html#a3c55ed64da07df4282a14e7655f4910f":[10,0,0,26,2,0],
 "structspanly_1_1pairing_1_1Agreement.html#a3c55ed64da07df4282a14e7655f4910f":[11,0,0,6,1,0],
-"structspanly_1_1pairing_1_1Agreement.html#a7390b6e0da66afbd79dda0c4c9460ab2":[10,0,0,26,2,2],
-"structspanly_1_1pairing_1_1Agreement.html#a7390b6e0da66afbd79dda0c4c9460ab2":[11,0,0,6,1,2],
-"structspanly_1_1pairing_1_1Peer.html":[10,0,0,26,1],
-"structspanly_1_1pairing_1_1Peer.html":[11,0,0,6,0],
-"structspanly_1_1pairing_1_1Peer.html#a75ad4d7c8a0e474a4d3495d6bb07fb8a":[10,0,0,26,1,1],
-"structspanly_1_1pairing_1_1Peer.html#a75ad4d7c8a0e474a4d3495d6bb07fb8a":[11,0,0,6,0,1],
-"structspanly_1_1pairing_1_1Peer.html#aa0b77ed1e75f46f4357f5e6d8f15a2a8":[10,0,0,26,1,0],
-"structspanly_1_1pairing_1_1Peer.html#aa0b77ed1e75f46f4357f5e6d8f15a2a8":[11,0,0,6,0,0],
-"structspanly_1_1platform_1_1App.html":[10,0,0,27,22],
-"structspanly_1_1platform_1_1App.html":[11,0,0,7,17],
-"structspanly_1_1platform_1_1App.html#a74087585affa26161e9e335070e8d2ae":[10,0,0,27,22,0]
+"structspanly_1_1pairing_1_1Agreement.html#a7390b6e0da66afbd79dda0c4c9460ab2":[10,0,0,26,2,2]
 };

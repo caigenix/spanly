@@ -276,7 +276,7 @@ Pairing</h1>
 <li><em>the computer</em> only ever touches the USB device the user chose ("Use … as a second screen?" or the Device menu): that choice is its agreement.</li>
 <li><em>an Android host</em> asks "Allow …?" when a device that isn't paired says HELLO. Until the user answers, the device gets heartbeats only; "Don't allow" sends <b>DENIED</b>.</li>
 </ul>
-<p class="startli">Then the host pairs the device (by the ID in its HELLO) and sends <b>PAIR</b> with that device's secret. A paired device gets PAIR again (the same secret) at each HELLO on the cable.</p>
+<p class="startli">Then the host pairs the device (by the ID in its HELLO) and sends <b>PAIR</b> with that device's secret. A device paired on the cable gets PAIR again (the same secret) at each HELLO there. A computer knows it by its ID and its USB serial number together: a device it paired another way (by code, or as another USB device) is asked about on the cable as a new one is, and PAIR brings it a new secret.</p>
 </li>
 <li><b>Over Wi-Fi</b>, with no cable: pairing by code (below). Both users compare a 6-digit code and agree on their own screen; then the host sends the device a new secret of its own. A computer is open to it while its menu's <em>Paired Devices › Pair a Device over Wi-Fi…</em> message is up; an Android host while its sharing screen is on show.</li>
 <li><b>Forgetting</b> a device on the host (one, or all) removes its secret and ends its connections. It must then pair again; on the computer it must also be chosen again for the cable.</li>
@@ -367,7 +367,7 @@ USB to an iPad or iPhone</h1>
 <ol type="1">
 <li>The computer connects and sends <b>IDENTITY</b> at once (its ID and name), so the device knows which computer is on the cable before it says anything.</li>
 <li>The device asks its user "Connect to …?" before saying HELLO to a computer it isn't paired with (as on Android). Until then it answers heartbeats only.</li>
-<li>The computer asks its own user "Use … as a second screen?" the first time an iPad or iPhone it isn't paired with says HELLO; "Don't allow" sends <b>DENIED</b>, and that device is left alone until it is unplugged. Then the computer pairs it and sends <b>PAIR</b>, as over the USB accessory, and the device can use Wi-Fi from then on.</li>
+<li>The computer asks its own user "Use … as a second screen?" the first time an iPad or iPhone it hasn't paired on the cable says HELLO; "Don't allow" sends <b>DENIED</b>, and that device is left alone until it is unplugged. Then the computer pairs it and sends <b>PAIR</b>, as over the USB accessory, and the device can use Wi-Fi from then on.</li>
 </ol>
 <h1 class="doxsection"><a class="anchor" id="connecting-by-address"></a>
 Connecting by address</h1>

@@ -1,5 +1,7 @@
 var NAVTREEINDEX5 =
 {
+"classspanly_1_1platform_1_1ViewerWindow.html#a78b590ac2ae16454bcb9b938b4fa0ebc":[10,0,0,27,41,9],
+"classspanly_1_1platform_1_1ViewerWindow.html#a78b590ac2ae16454bcb9b938b4fa0ebc":[11,0,0,7,36,9],
 "classspanly_1_1platform_1_1ViewerWindow.html#a7c9acba66404c803df7d9382316bf50d":[10,0,0,27,41,11],
 "classspanly_1_1platform_1_1ViewerWindow.html#a7c9acba66404c803df7d9382316bf50d":[11,0,0,7,36,11],
 "classspanly_1_1platform_1_1ViewerWindow.html#aa99d26de58e8d72cf0a4936f9357034c":[10,0,0,27,41,4],
@@ -247,7 +249,5 @@ var NAVTREEINDEX5 =
 "classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1CpuEncoder.html#a83040fece3067c313681d1edb33f4a3b":[10,0,0,27,4,0,2],
 "classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1CpuEncoder.html#a83040fece3067c313681d1edb33f4a3b":[11,0,0,7,4,0,2],
 "classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1CpuEncoder.html#a85b87050b68326405feba6d8557b6cbd":[10,0,0,27,4,0,5],
-"classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1CpuEncoder.html#a85b87050b68326405feba6d8557b6cbd":[11,0,0,7,4,0,5],
-"classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1CpuEncoder.html#a874f54e4719c64283a32da8fc795cc98":[10,0,0,27,4,0,3],
-"classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1CpuEncoder.html#a874f54e4719c64283a32da8fc795cc98":[11,0,0,7,4,0,3]
+"classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1CpuEncoder.html#a85b87050b68326405feba6d8557b6cbd":[11,0,0,7,4,0,5]
 };

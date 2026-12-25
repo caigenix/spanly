@@ -1,5 +1,15 @@
 var NAVTREEINDEX17 =
 {
+"structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry.html#a22d7b068f474798a9c77e3d244e19352":[11,0,0,7,14,0,0,0],
+"structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry.html#a56390599ab6f43b1f375d57caf433ae1":[10,0,0,27,18,0,0,1],
+"structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry.html#a56390599ab6f43b1f375d57caf433ae1":[11,0,0,7,14,0,0,1],
+"structspanly_1_1platform_1_1win_1_1PointerTypeInfo.html":[10,0,0,27,20,8],
+"structspanly_1_1platform_1_1win_1_1PointerTypeInfo.html":[11,0,0,7,15,6],
+"structspanly_1_1platform_1_1win_1_1PointerTypeInfo.html#a4bd6e7627954841b67267a987edc9765":[10,0,0,27,20,8,1],
+"structspanly_1_1platform_1_1win_1_1PointerTypeInfo.html#a4bd6e7627954841b67267a987edc9765":[11,0,0,7,15,6,1],
+"structspanly_1_1platform_1_1win_1_1SyntheticApi.html":[10,0,0,27,20,10],
+"structspanly_1_1platform_1_1win_1_1SyntheticApi.html":[11,0,0,7,15,8],
+"structspanly_1_1platform_1_1win_1_1SyntheticApi.html#a0eadc77713f312b6f62f0f681fca9b8b":[10,0,0,27,20,10,1],
 "structspanly_1_1platform_1_1win_1_1SyntheticApi.html#a0eadc77713f312b6f62f0f681fca9b8b":[11,0,0,7,15,8,1],
 "structspanly_1_1platform_1_1win_1_1SyntheticApi.html#a2dfa04c23e9681858190fa7496f356d6":[10,0,0,27,20,10,5],
 "structspanly_1_1platform_1_1win_1_1SyntheticApi.html#a2dfa04c23e9681858190fa7496f356d6":[11,0,0,7,15,8,5],
