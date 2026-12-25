@@ -253,6 +253,39 @@ TEST(PairedDevicesTest, PairsKeepsAndForgetsEachDeviceOnItsOwn) {
   EXPECT_TRUE(PairedDevices(saved, {}).List().empty());
 }
 
+TEST(PairedDevicesTest, ASecretStaysOnTheCableItWasPairedOn) {
+  std::string saved;
+  PairedDevices list("", [&](const std::string& s) { saved = s; });
+  EXPECT_FALSE(list.PairedOnCable(kTab, "SERIAL1"));  // not paired
+  Bytes tab = list.Pair(kTab, "Tab", "SERIAL1", false);
+  Bytes phone = list.Pair(kPhone, "Phone", "", true);  // by code
+
+  // Its own cable, also after a restart: known, with the same secret.
+  PairedDevices reloaded(saved, [&](const std::string& s) { saved = s; });
+  EXPECT_TRUE(reloaded.PairedOnCable(kTab, "SERIAL1"));
+  EXPECT_EQ(reloaded.Pair(kTab, "Tab", "SERIAL1", false), tab);
+
+  // Any other USB device with that ID isn't known, and asking changes nothing.
+  EXPECT_FALSE(reloaded.PairedOnCable(kTab, "SERIAL2"));
+  EXPECT_FALSE(reloaded.PairedOnCable(kTab, ""));
+  EXPECT_EQ(reloaded.SecretFor(kTab), tab);
+  // Once the user agrees to it, it gets a secret of its own.
+  Bytes other = reloaded.Pair(kTab, "Tab", "SERIAL2", false);
+  EXPECT_EQ(other.size(), 32U);
+  EXPECT_NE(other, tab);
+  EXPECT_EQ(reloaded.SecretFor(kTab), other);
+  EXPECT_TRUE(reloaded.PairedOnCable(kTab, "SERIAL2"));
+  EXPECT_FALSE(reloaded.PairedOnCable(kTab, "SERIAL1"));
+
+  // Paired by code: known on no cable until it is paired on one.
+  EXPECT_FALSE(reloaded.PairedOnCable(kPhone, "SERIAL3"));
+  EXPECT_FALSE(reloaded.PairedOnCable(kPhone, ""));
+  Bytes plugged = reloaded.Pair(kPhone, "Phone", "SERIAL3", false);
+  EXPECT_NE(plugged, phone);
+  EXPECT_TRUE(reloaded.PairedOnCable(kPhone, "SERIAL3"));
+  EXPECT_EQ(reloaded.Pair(kPhone, "Phone", "SERIAL3", false), plugged);
+}
+
 TEST(PairedDevicesTest, SavedListSurvivesOddNamesAndSkipsBadLines) {
   PairedDevice d{kTab, "My\ttab\nwith breaks", Bytes(32, 9), 1700000000, "S1"};
   PairedDevice e{kPhone, "Phone", Bytes(32, 8), 1800000000, ""};

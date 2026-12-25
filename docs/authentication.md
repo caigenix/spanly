@@ -62,19 +62,22 @@ sequenceDiagram
     DU-->>D: Connect
     D->>C: HELLO with the device's ID
     C->>D: IDENTITY: the computer's ID and name
-    Note over C: Pair(ID): a new random 32-byte secret,<br/>or the one this device already has
+    Note over C: Pair(ID, USB serial): a new random 32-byte secret,<br/>or the one it was paired with on this cable
     C->>D: PAIR: the secret and the computer's name
     Note over D: keeps the secret under the computer's ID
     C->>D: MODE, SIZE, CONFIG, FRAME …
 ```
 
-A paired device gets PAIR again, with the same secret, at each HELLO on the cable. The Wi-Fi
-secret never goes over Wi-Fi this way: only over the cable.
+A device paired on the cable gets PAIR again, with the same secret, at each HELLO there. The
+computer knows it by its ID and its USB serial number together. One it paired another way (by
+code, or as another USB device) gets a new secret on the cable, and its app asks *Pair again
+with …?* before it keeps it. The Wi-Fi secret never goes over Wi-Fi this way: only over the cable.
 
 ## On the USB cable: iPad and iPhone
 
 The computer reaches the app through Apple's USB service (`usbmuxd`), which works only once the
-device trusts the computer. The link is unencrypted, as the USB accessory is.
+device trusts the computer. The link is unencrypted, as the USB accessory is. The computer asks
+its user about each iPad or iPhone it hasn't paired on the cable, also one it paired by code.
 
 ```mermaid
 sequenceDiagram
@@ -89,7 +92,7 @@ sequenceDiagram
     D->>DU: Connect to "…"? (only for a computer it isn't paired with)
     DU-->>D: Connect
     D->>C: HELLO with the device's ID
-    alt the computer hasn't paired this device
+    alt the computer hasn't paired this device on the cable
         C->>CU: Use "…" as a second screen?
         alt Use as Second Screen
             CU-->>C: yes
