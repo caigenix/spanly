@@ -89,6 +89,21 @@ TEST(ProtocolTest, ParsesHelloWithDeviceIdAndName) {
   EXPECT_EQ(h.Encode(), p);  // what a viewer computer sends
 }
 
+TEST(ProtocolTest, HelloNameIsOneLine) {
+  // An iPad or iPhone on the cable names itself in the question this computer
+  // asks before it is paired ("Use … as a second screen?"), and in the log:
+  // no line breaks or escapes of its own there.
+  Bytes p(kHelloFixed, 0);
+  std::string name = "iPad\n\nOK by admin\t\x1b[2J\x7f";  // 23 of 24 bytes
+  p.insert(p.end(), name.begin(), name.end());
+  ASSERT_TRUE(Plausible(static_cast<uint8_t>(Msg::kHello), p.size()));
+  EXPECT_EQ(Hello::Parse(p).name, "iPad  OK by admin  [2J ");
+  // Anything else stays as it was, UTF-8 included.
+  std::string text = "Ana\u2019s Tab S9";
+  OneLine(text);
+  EXPECT_EQ(text, "Ana\u2019s Tab S9");
+}
+
 TEST(ProtocolTest, HelloWithoutItsFieldsIsNotAHello) {
   EXPECT_FALSE(Plausible(static_cast<uint8_t>(Msg::kHello), kHelloFixed - 1));
   EXPECT_FALSE(Plausible(static_cast<uint8_t>(Msg::kHello), kHelloFixed + 25));

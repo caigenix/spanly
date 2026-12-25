@@ -169,7 +169,8 @@ struct Hello {
   int max_w = 0, max_h = 0;
   int refresh = 60;  // its screen's highest refresh rate, Hz
   std::string id;    // hex of the device's 16-byte ID ("" for older apps)
-  std::string name;  // the device's name, when it fits after the ID
+  // The device's name, when it fits after the ID, on one line (OneLine).
+  std::string name;
 
   // `p` has at least kHelloFixed bytes (Plausible() checked it).
   static Hello Parse(ByteView p);
@@ -242,6 +243,11 @@ struct KeyEvent {
   static std::optional<KeyEvent> Parse(ByteView p);
   Bytes Encode() const;
 };
+
+/// Control characters in a name another device sent (line breaks, tabs,
+/// escapes) as spaces: such names go in the log, the menu and the questions
+/// Spanly asks, each on one line.
+void OneLine(std::string& text);
 
 /// Lowercase hex, two digits a byte (IDs).
 std::string ToHex(ByteView b);
