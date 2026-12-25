@@ -122,6 +122,12 @@ void Aead::Seal(const uint8_t* in, size_t n, uint8_t* out, uint64_t counter) {
                             iv.size(), nullptr, 0, in, out, kTagSize, out + n);
 }
 
+bool Aead::Open(const uint8_t* in, size_t n, uint8_t* out, uint64_t counter) {
+  auto iv = Nonce(counter);
+  return mbedtls_gcm_auth_decrypt(&s_->gcm.ctx, n, iv.data(), iv.size(),
+                                  nullptr, 0, in + n, kTagSize, in, out) == 0;
+}
+
 Bytes Seal(ByteView plain, const Key& key, uint64_t counter) {
   Gcm g(key);
   auto iv = Nonce(counter);

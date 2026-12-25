@@ -28,8 +28,10 @@
 namespace spanly {
 namespace {
 
-// Payload sizes: 10 ms of 48 kHz stereo audio, a typical encoded frame (40
-// Mbit/s at 60 fps) and a large keyframe.
+// Payload sizes: an input message (a scroll is 19 bytes), 10 ms of 48 kHz
+// stereo audio, a typical encoded frame (40 Mbit/s at 60 fps) and a large
+// keyframe.
+constexpr int64_t kInput = 19;
 constexpr int64_t kAudio = 1920;
 constexpr int64_t kFrame = 83'000;
 constexpr int64_t kKeyframe = 1 << 20;
@@ -178,7 +180,7 @@ void OpenRecords(benchmark::State& state) {
   state.SetBytesProcessed(state.iterations() *
                           static_cast<int64_t>(stream.size()));
 }
-BENCHMARK(OpenRecords)->Arg(kAudio)->Arg(kFrame)->Arg(kKeyframe);
+BENCHMARK(OpenRecords)->Arg(kInput)->Arg(kAudio)->Arg(kFrame)->Arg(kKeyframe);
 
 /// A framed message sealed into a record, for the Wi-Fi TCP link (into the
 /// writer's memory, used again for every batch).
