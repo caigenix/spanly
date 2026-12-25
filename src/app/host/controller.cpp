@@ -223,10 +223,10 @@ void Controller::Wire(const std::shared_ptr<Link>& l) {
       if (auto l = weak.lock()) OnHello(h, l);
     });
   };
+  // Kept until the main thread has seen it: only the link's own threads hold it
+  // otherwise, and they may end first (the device's display then stayed).
   l->on_disconnect = [this, weak] {
-    platform::RunOnMain([this, weak] {
-      if (auto l = weak.lock()) Closed(l);
-    });
+    if (auto l = weak.lock()) platform::RunOnMain([this, l] { Closed(l); });
   };
   l->on_keyframe_request = [weak] {
     auto l = weak.lock();
