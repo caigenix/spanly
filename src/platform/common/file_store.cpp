@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Settings in a small text file (Windows and Linux): one "key=value" per line;
-// data values are hex. Kept in memory and written back on every change. It
-// holds the pairing secrets, so only this user may read it: on Linux by its
-// mode, on Windows by the profile folder it is in.
+// data values are hex, and what would break a line is escaped. Kept in memory
+// and written back on every change. It holds the pairing secrets, so only this
+// user may read it: on Linux by its mode, on Windows by the profile folder it
+// is in.
+#include "platform/common/file_store.hpp"
+
 #ifndef _WIN32
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -14,8 +17,12 @@
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
+#include <string_view>
+#include <utility>
 
 #include "core/log.hpp"
 #include "core/protocol/protocol.hpp"
@@ -25,16 +32,61 @@ namespace spanly::platform {
 
 namespace {
 
+std::optional<int> HexDigit(char c) {
+  if (c >= '0' && c <= '9') return c - '0';
+  if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+  if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+  return std::nullopt;
+}
+
+/// The byte two hex digits at `i` stand for, or none.
+std::optional<char> HexByte(std::string_view s, size_t i) {
+  if (i + 2 > s.size()) return std::nullopt;
+  auto high = HexDigit(s[i]), low = HexDigit(s[i + 1]);
+  if (!high || !low) return std::nullopt;
+  return static_cast<char>(*high * 16 + *low);
+}
+
+/// A value on one line, whatever is in it: control characters (line breaks
+/// too) and backslashes become a backslash and two hex digits.
+std::string Escape(std::string_view value) {
+  constexpr std::string_view kDigits = "0123456789abcdef";
+  std::string out;
+  out.reserve(value.size());
+  for (char c : value) {
+    auto byte = static_cast<unsigned char>(c);
+    if (byte < 0x20 || byte == 0x7f || c == '\\') {
+      out += '\\';
+      out += kDigits[byte >> 4U];
+      out += kDigits[byte & 15U];
+    } else {
+      out += c;
+    }
+  }
+  return out;
+}
+
+std::string Unescape(std::string_view line) {
+  std::string out;
+  out.reserve(line.size());
+  for (size_t i = 0; i < line.size(); ++i) {
+    auto byte = line[i] == '\\' ? HexByte(line, i + 1) : std::nullopt;
+    out += byte.value_or(line[i]);
+    if (byte) i += 2;
+  }
+  return out;
+}
+
 class FileStore : public Store {
  public:
-  FileStore() : path_(ConfigDirectory() + "/settings") {
+  explicit FileStore(std::string path) : path_(std::move(path)) {
     std::error_code ec;
     if (std::filesystem::exists(path_, ec)) KeepPrivate();
     std::ifstream in(path_);
     for (std::string line; std::getline(in, line);) {
       auto eq = line.find('=');
       if (eq != std::string::npos)
-        values_[line.substr(0, eq)] = line.substr(eq + 1);
+        values_[line.substr(0, eq)] = Unescape(line.substr(eq + 1));
     }
   }
 
@@ -47,8 +99,9 @@ class FileStore : public Store {
     if (!v || v->size() % 2) return std::nullopt;
     Bytes b;
     for (size_t i = 0; i < v->size(); i += 2) {
-      b.push_back(
-          static_cast<uint8_t>(std::stoi(v->substr(i, 2), nullptr, 16)));
+      auto byte = HexByte(*v, i);
+      if (!byte) return std::nullopt;  // the file was changed: as if unset
+      b.push_back(static_cast<uint8_t>(*byte));
     }
     return b;
   }
@@ -110,7 +163,7 @@ class FileStore : public Store {
         std::filesystem::path(path_).parent_path(), ec);
     KeepPrivate();
     std::ofstream out(path_, std::ios::trunc);
-    for (const auto& [k, v] : values_) out << k << '=' << v << '\n';
+    for (const auto& [k, v] : values_) out << k << '=' << Escape(v) << '\n';
     if (!out) Log("could not save settings to {}", path_);
   }
 
@@ -121,8 +174,12 @@ class FileStore : public Store {
 
 }  // namespace
 
+std::unique_ptr<Store> OpenFileStore(const std::string& path) {
+  return std::make_unique<FileStore>(path);
+}
+
 Store& Store::Shared() {
-  static FileStore store;
+  static FileStore store(ConfigDirectory() + "/settings");
   return store;
 }
 
