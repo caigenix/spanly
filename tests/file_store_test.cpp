@@ -9,9 +9,11 @@
 #include <gtest/gtest.h>
 #include <sys/stat.h>
 
+#include <algorithm>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <string>
 #include <vector>
 
@@ -119,8 +121,9 @@ TEST_F(SettingsFileTest, EveryPairedDeviceIsThereAfterARestart) {
     auto store = OpenFileStore(File());
     PairedDevices list(
         "", [&](const std::string& s) { store->Set("pairedDevices", s); });
-    for (const char* id : kIds)
-      secrets.push_back(list.Pair(id, "Tab", "SERIAL", false));
+    std::ranges::transform(
+        kIds, std::back_inserter(secrets),
+        [&](const char* id) { return list.Pair(id, "Tab", "SERIAL", false); });
   }
   for (int restart = 0; restart < 2; ++restart) {
     auto store = OpenFileStore(File());
