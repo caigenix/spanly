@@ -15,7 +15,6 @@
 namespace spanly {
 
 void Controller::StartMux() {
-  mux_ = std::make_unique<UsbMux>();
   mux_->on_link = [this](const std::shared_ptr<PlainLink>& l) {
     Wire(l);
     // Who is on the cable, before the device decides whether to say HELLO.

@@ -21,6 +21,7 @@
 #include "core/link/send_queue.hpp"
 #include "core/link/tcp_link.hpp"
 #include "core/security/records.hpp"
+#include "tests/udp_endpoint.hpp"
 
 namespace spanly {
 using std::chrono_literals::operator""s;
@@ -71,8 +72,8 @@ Connection Connect(const Bytes& secret, Events& ev) {
     if (id == ToHex(DeviceIdBytes())) return secret;
     return std::nullopt;
   };
-  auto link =
-      std::make_shared<TcpLink>(std::move(host), lookup, "test", HostId());
+  auto link = std::make_shared<TcpLink>(std::move(host), lookup, "test",
+                                        HostId(), TestUdp());
   link->on_hello = [&ev](const Hello& h) { ev.Apply([&] { ev.hello = h; }); };
   link->on_ack = [&ev](uint32_t id) {
     ev.Apply([&] { ev.acks.push_back(id); });
@@ -323,7 +324,8 @@ TEST(TcpListenerTest, KeepsAtMost64ConnectionsBeforeTheirFirstRecord) {
   auto lookup = [](const std::string&) -> std::optional<Bytes> {
     return Secret(7);
   };
-  auto listener = std::make_unique<TcpListener>(port, lookup, HostId());
+  auto listener =
+      std::make_unique<TcpListener>(port, lookup, HostId(), TestUdp());
   std::mutex m;
   std::vector<std::shared_ptr<TcpLink>> links;
   listener->on_connection = [&](const std::shared_ptr<TcpLink>& l) {

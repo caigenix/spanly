@@ -21,7 +21,6 @@
 // u16, payload), key "spanly udp c2s": the newest input and the ones before it.
 
 #include <array>
-#include <atomic>
 #include <functional>
 #include <map>
 #include <memory>
@@ -40,13 +39,15 @@ constexpr uint16_t kUdpVideoPort = 27185;
 constexpr size_t kUdpChunk = 1150;
 constexpr size_t kUdpTokenSize = 16;
 
-/// The host end: one socket for every device.
+/// The host end: one socket for every device, opened once and given to the
+/// listener whose links send with it.
 class UdpEndpoint {
  public:
-  static UdpEndpoint& Shared();
+  /// `enabled` false: Wi-Fi video stays on TCP (--no-udp). Never destroyed: its
+  /// receiving thread, and the threads of links that send with it, run until
+  /// the process ends, also while exit() runs the static destructors.
+  static UdpEndpoint& Open(bool enabled);
   bool Available() const { return enabled_ && socket_.Valid(); }
-  /// Off: Wi-Fi video stays on TCP (--no-udp).
-  void SetEnabled(bool on) { enabled_ = on; }
   /// Runs on the receive thread for each registration: where it came from,
   /// and whether the device hears the host's pings.
   using Attached = std::function<void(const net::Address&, bool heard)>;
@@ -61,11 +62,11 @@ class UdpEndpoint {
   }
 
  private:
-  UdpEndpoint();
+  explicit UdpEndpoint(bool enabled);
   void ReceiveLoop();
 
   net::Socket socket_;
-  std::atomic<bool> enabled_{true};
+  const bool enabled_;
   std::mutex m_;
   using Token = std::array<uint8_t, kUdpTokenSize>;
   static std::optional<Token> ParseToken(ByteView bytes);

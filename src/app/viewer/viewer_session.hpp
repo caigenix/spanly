@@ -47,9 +47,19 @@ class ViewerSession : public std::enable_shared_from_this<ViewerSession> {
     std::function<void(bool full_screen)> full_screen;
   };
 
-  /// `own_id` (hex) and `own_name` go in HELLO.
+  /// What a session shows the other computer with: the system's, or a test's.
+  struct Backend {
+    /// platform::ViewerWindow::Create
+    std::function<std::unique_ptr<platform::ViewerWindow>(
+        const std::string& title, platform::ViewerWindow::Input input)>
+        window;
+    /// platform::PcmPlayer::Create
+    std::function<std::unique_ptr<platform::PcmPlayer>(int channels)> player;
+  };
+
+  /// `own_id` (hex) and `own_name` go in HELLO. `backend` outlives it.
   ViewerSession(std::string host_id, std::string host_name, std::string own_id,
-                std::string own_name, Events events);
+                std::string own_name, Events events, const Backend& backend);
   ~ViewerSession();
   ViewerSession(const ViewerSession&) = delete;
   ViewerSession& operator=(const ViewerSession&) = delete;
@@ -81,6 +91,7 @@ class ViewerSession : public std::enable_shared_from_this<ViewerSession> {
   std::string host_name_;
   const std::string own_id_, own_name_;
   Events events_;
+  const Backend& backend_;
   // The window; the connection's thread feeds its decoder, so it goes away
   // only under video_m_.
   std::mutex video_m_;

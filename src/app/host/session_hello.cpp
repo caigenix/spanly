@@ -6,7 +6,6 @@
 #include <algorithm>
 #include <memory>
 
-#include "app/host/controller.hpp"
 #include "app/host/session.hpp"
 #include "core/log.hpp"
 
@@ -31,7 +30,7 @@ void DeviceSession::OnHello(const Hello& h) {
       return;
     }
   }
-  if (c_.Opts().display_name || Mirroring()) {
+  if (opts_.display_name || Mirroring()) {
     virtual_.reset();
     if (size_.first > 0) {
       FollowLink();
@@ -68,8 +67,8 @@ void DeviceSession::OnHello(const Hello& h) {
   }
   virtual_.reset();
   size_ = {0, 0};
-  virtual_ = platform::VirtualDisplay::Create(tw, th, h.dpi, WantHiDpi(),
-                                              Serial(), DisplayRefresh());
+  virtual_ = backend_.virtual_display(tw, th, h.dpi, WantHiDpi(), Serial(),
+                                      DisplayRefresh());
   if (!virtual_) {
     // Usually the previous display (same serial) hasn't finished going away
     // yet.
@@ -91,7 +90,7 @@ void DeviceSession::OnHello(const Hello& h) {
     auto s = weak.lock();
     if (!s || !s->virtual_) return;
     s->virtual_->SelectMode();
-    s->virtual_->Place(s->c_.Position(), s->c_.VirtualDisplays());
+    s->virtual_->Place(s->host_.Position(), s->host_.VirtualDisplays());
     s->ApplyTextSize();
     s->ScheduleRestart(0.5);
   });
@@ -99,8 +98,8 @@ void DeviceSession::OnHello(const Hello& h) {
 
 /// Where there is no extend mode (Linux on X11), every device mirrors.
 bool DeviceSession::Mirroring() const {
-  return !c_.Opts().display_name &&
-         (c_.settings().ModeFor(id_) == Mode::kMirror ||
+  return !opts_.display_name &&
+         (settings_.ModeFor(id_) == Mode::kMirror ||
           !platform::Supports(platform::Feature::kExtend));
 }
 
@@ -108,12 +107,12 @@ void DeviceSession::SendMode() const {
   if (!last_hello_ || (last_hello_->caps & 8U) == 0) return;
   // A display named on the command line leaves nothing to choose; without
   // extend mode, mirror is the one choice.
-  uint8_t choices = c_.Opts().display_name                           ? 0
+  uint8_t choices = opts_.display_name                               ? 0
                     : platform::Supports(platform::Feature::kExtend) ? 3
                                                                      : 2;
   // Flag bit 1: every finger as it is (Touch Input: Windows Touch).
   uint8_t flags = platform::Supports(platform::Feature::kNativeTouch) &&
-                          c_.settings().native_touch()
+                          settings_.native_touch()
                       ? 2
                       : 0;
   Bytes mode{static_cast<uint8_t>(Mirroring() ? 1 : 0), choices, flags};
@@ -122,16 +121,16 @@ void DeviceSession::SendMode() const {
 
 void DeviceSession::SendDisplayOptions() const {
   if (!last_hello_ || (last_hello_->caps & 16U) == 0) return;
-  Quality q = c_.settings().QualityFor(id_);
-  int text = c_.settings().TextSizeFor(id_);
+  Quality q = settings_.QualityFor(id_);
+  int text = settings_.TextSizeFor(id_);
   // The rate chosen, as far as this device can take it (0: Automatic).
-  int fps = std::min(c_.settings().FrameRateFor(id_), MaxFps());
+  int fps = std::min(settings_.FrameRateFor(id_), MaxFps());
   // Mirror shows the main screen as it is; command-line options override.
-  bool own = !Mirroring() && !c_.Opts().display_name;
+  bool own = !Mirroring() && !opts_.display_name;
   uint8_t choices = 0;
-  if (own && !c_.Opts().hi_dpi) choices |= 1;
+  if (own && !opts_.hi_dpi) choices |= 1;
   if (own && platform::Supports(platform::Feature::kTextSize)) choices |= 2;
-  if (!c_.Opts().fps) choices |= 4;
+  if (!opts_.fps) choices |= 4;
   Bytes options{static_cast<uint8_t>(q == Quality::kRetina     ? 1
                                      : q == Quality::kStandard ? 2
                                                                : 0),
@@ -151,7 +150,7 @@ void DeviceSession::ApplyFrameRate() {
 
 void DeviceSession::ApplyTextSize() {
   if (virtual_ && platform::Supports(platform::Feature::kTextSize))
-    virtual_->SetTextSize(c_.settings().TextSizeFor(id_));
+    virtual_->SetTextSize(settings_.TextSizeFor(id_));
 }
 
 void DeviceSession::RecreateDisplay() {
@@ -171,13 +170,13 @@ void DeviceSession::RecreateDisplay() {
 void DeviceSession::ScheduleTeardown() {
   uint64_t gen = ++teardown_generation_;
   std::weak_ptr<DeviceSession> weak = weak_from_this();
-  platform::RunAfter(c_.Opts().linger_seconds, [weak, gen] {
+  platform::RunAfter(opts_.linger_seconds, [weak, gen] {
     auto s = weak.lock();
     if (!s || gen != s->teardown_generation_ || s->link()->Connected()) return;
     s->Stop([weak] {
       if (auto s = weak.lock()) {
         Log("{} gone; stopped streaming", s->Name());
-        s->c_.Remove(s);
+        s->host_.Remove(s);
       }
     });
   });

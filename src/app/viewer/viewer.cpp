@@ -21,14 +21,8 @@ using std::chrono_literals::operator""s;
 
 namespace {
 
-constexpr uint16_t kPort = 27184;  // hosts' Wi-Fi port and beacon
-constexpr const char* kHostsKey = "viewerHosts";
-constexpr const char* kFullScreenKey = "viewerFullScreen";
+constexpr uint16_t kPort = 27184;   // hosts' Wi-Fi port and beacon
 constexpr auto kGiveUpAfter = 30s;  // reconnecting a lost connection
-
-// The viewer the menu reaches (Viewer::Running), main thread.
-// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
-Viewer* g_running = nullptr;
 
 /// As the user would type it back: the port only when it isn't the usual one.
 std::string AddressText(const HostAddress& a) {
@@ -43,24 +37,18 @@ void Tell(const std::string& title, const std::string& message) {
 
 }  // namespace
 
-Viewer::Viewer(Bytes own_id, std::string own_name)
-    : own_id_(std::move(own_id)),
+Viewer::Viewer(Parts parts)
+    : own_id_(std::move(parts.id)),
       own_hex_(ToHex(own_id_)),
-      own_name_(std::move(own_name)),
-      hosts_(std::make_shared<ViewerHosts>(
-          platform::Store::Shared().String(kHostsKey).value_or(""),
-          [](const std::string& s) {
-            platform::Store::Shared().Set(kHostsKey, s);
-          })),
-      discovery_(std::make_unique<Discovery>(own_hex_, kPort)),
-      full_screen_(
-          platform::Store::Shared().Boolean(kFullScreenKey).value_or(true)) {
-  g_running = this;
-}
+      own_name_(std::move(parts.name)),
+      settings_(parts.settings),
+      hosts_(std::move(parts.hosts)),
+      discovery_(std::move(parts.discovery)),
+      backend_(std::move(parts.backend)),
+      full_screen_(settings_.viewer_full_screen()) {}
 
 Viewer::~Viewer() {
   *alive_ = false;
-  if (g_running == this) g_running = nullptr;
   try {
     if (session_) session_->Stop();
     // Nothing more to do while going away.
@@ -68,8 +56,6 @@ Viewer::~Viewer() {
   } catch (...) {
   }
 }
-
-Viewer* Viewer::Running() { return g_running; }
 
 void Viewer::Start() { discovery_->Start(); }
 
@@ -147,8 +133,8 @@ void Viewer::Connected(const Target& t, const std::shared_ptr<ViewerLink>& link,
           },
       .full_screen = [this](bool on) { SetFullScreen(on); },
   };
-  auto session = std::make_shared<ViewerSession>(host_id, name, own_hex_,
-                                                 own_name_, std::move(events));
+  auto session = std::make_shared<ViewerSession>(
+      host_id, name, own_hex_, own_name_, std::move(events), backend_);
   if (!session->Open(full_screen_)) {
     link->Close("no window");
     Tell(Tr("Can't show another computer's screen here"),
@@ -229,7 +215,7 @@ void Viewer::StopShowing() {
 
 void Viewer::SetFullScreen(bool on) {
   full_screen_ = on;
-  platform::Store::Shared().Set(kFullScreenKey, on);
+  settings_.set_viewer_full_screen(on);
   if (session_) session_->SetFullScreen(on);
 }
 

@@ -22,6 +22,7 @@
 #include "core/link/tcp_client.hpp"
 #include "core/link/tcp_link.hpp"
 #include "core/security/records.hpp"
+#include "tests/udp_endpoint.hpp"
 
 namespace spanly {
 using std::chrono_literals::operator""ms;
@@ -50,7 +51,8 @@ class Device {
       return std::nullopt;
     };
     Bytes host_id(16, 0xC0);
-    link_ = std::make_shared<TcpLink>(std::move(host), lookup, "test", host_id);
+    link_ = std::make_shared<TcpLink>(std::move(host), lookup, "test", host_id,
+                                      TestUdp());
     link_->on_keyframe_request = [this] { ++keyframe_requests; };
     link_->on_touch = [this](uint8_t /*action*/, float x, float /*y*/) {
       std::scoped_lock l(touches_m_);
@@ -216,7 +218,7 @@ Bytes Touch(float x) {
 }  // namespace
 
 TEST(UdpLinkTest, StartsOnUdpAndFallsBackToTcpWhenItGoesQuiet) {
-  if (!UdpEndpoint::Shared().Available()) GTEST_SKIP() << "UDP port taken";
+  if (!TestUdp().Available()) GTEST_SKIP() << "UDP port taken";
   Device t;
   ASSERT_TRUE(t.Join());
   auto offer = t.Next(Msg::kUdpOffer);
@@ -259,7 +261,7 @@ TEST(UdpLinkTest, StartsOnUdpAndFallsBackToTcpWhenItGoesQuiet) {
 }
 
 TEST(UdpLinkTest, UsesTcpWhenUdpNeverGetsThrough) {
-  if (!UdpEndpoint::Shared().Available()) GTEST_SKIP() << "UDP port taken";
+  if (!TestUdp().Available()) GTEST_SKIP() << "UDP port taken";
   Device t;
   ASSERT_TRUE(t.Join());
   ASSERT_TRUE(t.Next(Msg::kUdpOffer).has_value());
@@ -275,7 +277,7 @@ TEST(UdpLinkTest, UsesTcpWhenUdpNeverGetsThrough) {
 }
 
 TEST(UdpLinkTest, TakesEachInputOnceFromWhicheverPathBringsItFirst) {
-  if (!UdpEndpoint::Shared().Available()) GTEST_SKIP() << "UDP port taken";
+  if (!TestUdp().Available()) GTEST_SKIP() << "UDP port taken";
   Device t;
   ASSERT_TRUE(t.Join());
   auto offer = t.Next(Msg::kUdpOffer);

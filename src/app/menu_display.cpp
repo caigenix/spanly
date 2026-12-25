@@ -70,22 +70,20 @@ std::vector<MenuItem> PerDevice(
 std::vector<MenuItem> Menu::ResolutionItems() {
   auto devices = Connected(c_);
   if (devices.empty()) {
-    return Choices(Resolutions(), QualityValue(c_.settings().quality()),
-                   [this](const std::string& v) {
-                     c_.settings().set_quality(QualityOf(v));
-                   });
+    return Choices(
+        Resolutions(), QualityValue(settings_.quality()),
+        [this](const std::string& v) { settings_.set_quality(QualityOf(v)); });
   }
   return PerDevice(devices, [this](const auto& s) {
     std::weak_ptr<DeviceSession> weak = s;
-    return Choices(Resolutions(),
-                   QualityValue(c_.settings().QualityFor(s->Id())),
+    return Choices(Resolutions(), QualityValue(settings_.QualityFor(s->Id())),
                    [this, weak](const std::string& v) {
                      auto s = weak.lock();
                      if (!s) return;
-                     c_.settings().set_quality(QualityOf(v));  // and the next
+                     settings_.set_quality(QualityOf(v));  // and the next
                      c_.SetDisplayOptions(s, QualityOf(v),
-                                          c_.settings().TextSizeFor(s->Id()),
-                                          c_.settings().FrameRateFor(s->Id()));
+                                          settings_.TextSizeFor(s->Id()),
+                                          settings_.FrameRateFor(s->Id()));
                    });
   });
 }
@@ -105,13 +103,13 @@ std::vector<MenuItem> Menu::TextSizeItems() {
       });
   return PerDevice(devices, [this, sizes](const auto& s) {
     std::weak_ptr<DeviceSession> weak = s;
-    return Choices(sizes, std::to_string(c_.settings().TextSizeFor(s->Id())),
+    return Choices(sizes, std::to_string(settings_.TextSizeFor(s->Id())),
                    [this, weak](const std::string& v) {
                      auto s = weak.lock();
                      if (!s) return;
-                     c_.SetDisplayOptions(s, c_.settings().QualityFor(s->Id()),
+                     c_.SetDisplayOptions(s, settings_.QualityFor(s->Id()),
                                           std::stoi(v),
-                                          c_.settings().FrameRateFor(s->Id()));
+                                          settings_.FrameRateFor(s->Id()));
                    });
   });
 }
@@ -122,9 +120,9 @@ std::vector<MenuItem> Menu::FrameRateItems() {
   auto devices = Connected(c_);
   if (devices.empty())
     return {MenuItem::Label(Tr("Connect a device to choose"))};
-  if (c_.Opts().fps) {
-    return {MenuItem::Label(
-        Trf("{} fps (set on the command line)", *c_.Opts().fps))};
+  if (opts_.fps) {
+    return {
+        MenuItem::Label(Trf("{} fps (set on the command line)", *opts_.fps))};
   }
   return PerDevice(devices, [this](const auto& s) {
     ChoiceList rates;
@@ -136,12 +134,12 @@ std::vector<MenuItem> Menu::FrameRateItems() {
                                      : Trf("{} fps", fps));
     }
     std::weak_ptr<DeviceSession> weak = s;
-    return Choices(rates, std::to_string(c_.settings().FrameRateFor(s->Id())),
+    return Choices(rates, std::to_string(settings_.FrameRateFor(s->Id())),
                    [this, weak](const std::string& v) {
                      auto s = weak.lock();
                      if (!s) return;
-                     c_.SetDisplayOptions(s, c_.settings().QualityFor(s->Id()),
-                                          c_.settings().TextSizeFor(s->Id()),
+                     c_.SetDisplayOptions(s, settings_.QualityFor(s->Id()),
+                                          settings_.TextSizeFor(s->Id()),
                                           std::stoi(v));
                    });
   });
@@ -153,7 +151,7 @@ std::vector<MenuItem> Menu::TouchItems() {
   return Choices(
       Translated({{"windows", "Windows Touch (pinch, swipe from edges)"},
                   {"mouse", "Mouse Gestures (scroll with momentum)"}}),
-      c_.settings().native_touch() ? "windows" : "mouse",
+      settings_.native_touch() ? "windows" : "mouse",
       [this](const std::string& v) { c_.SetNativeTouch(v == "windows"); });
 }
 

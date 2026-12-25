@@ -43,7 +43,7 @@ microphone (MIC_AUDIO) and its own screen (SHARE_*) come back the other way.
 | `src/core/security` | Wi-Fi crypto (mbedTLS) and its records, pairing by code, the devices this computer trusts (`paired`), signed update files (`update`) |
 | `src/core/discovery` | the beacon; the viewer finding computers (`discovery`) and the ones it may show (`viewer_hosts`) |
 | `src/core/media` | sound as Opus, and pictures as NV12 |
-| `src/app` | `main`, the menu, settings, updates (`updater`), the translations (from `po/`: see [Translations](translations.md)) |
+| `src/app` | `main`, the composition root (`app`: [below](#how-the-parts-are-joined)), the menu, settings, updates (`updater`), the translations (from `po/`: see [Translations](translations.md)) |
 | `src/app/host` | one session per device (display, adaptive bitrate), the streams (capture and encoder, shared by devices showing the same display alike), the controller matching connections to devices, Automatic sound's routing |
 | `src/app/viewer` | the viewer (this computer showing another) |
 | `src/platform/mac` | CGVirtualDisplay, ScreenCaptureKit, VideoToolbox, CGEvent, AppKit menu bar, CoreAudio (and its process taps for Automatic sound): Apple's APIs from C++ through the Objective-C runtime |
@@ -57,13 +57,14 @@ reference for all of it is made by Doxygen ([Building](building.md#api-documenta
 
 ```mermaid
 flowchart TB
-    main["main.cpp"] --> controller["Controller<br/>(src/app/host)"]
-    main --> menu["Menu"]
-    main --> updater["Updater"]
-    main --> viewerApp["Viewer<br/>this computer showing another"]
+    main["main.cpp"] --> app["App<br/>makes and joins the parts"]
+    app --> controller["Controller<br/>(src/app/host)"]
+    app --> menu["Menu"]
+    app --> updater["Updater"]
+    app --> viewerApp["Viewer<br/>this computer showing another"]
+    app --> paired["PairedDevices<br/>each device's secret"]
+    app --> settings["Settings"]
     controller --> sessions["DeviceSession<br/>one per device"]
-    controller --> paired["PairedDevices<br/>each device's secret"]
-    controller --> settings["Settings"]
     controller --> usbLink["UsbLink<br/>the chosen Android device"]
     controller --> usbMux["UsbMux<br/>iPads and iPhones"]
     controller --> listener["TcpListener<br/>TCP 27184"]
@@ -92,6 +93,18 @@ bitrate any of them asks for, and a keyframe one asks for goes to all; each keep
 frame IDs, ACKs and stats. A device whose size changes (USB to Wi-Fi, say) moves to a stream of its
 new size, and a restart they all ask for (the display woke, a setting changed) starts the shared
 capture again once.
+
+## How the parts are joined
+
+`App` (`src/app/app.hpp`) is the composition root: the one place that makes the long-lived parts and
+gives each what it works with, in its constructor. `main.cpp` makes the `App` and runs the event
+loop. No part reaches another through a global, and what one makes while it runs (a display, a
+capture, an encoder, a window) it makes with the functions it was given, its `Backend`. So the tests
+put the host together with parts of their own (`tests/host_test.cpp`). The links belong to the
+`Controller` they call, so their threads end before it does. The parts are joined before any
+picture flows: the capture, encoding, sending and input paths use plain references.
+
+The rules for new code are in [AGENTS.md](https://github.com/caigenix/spanly/blob/main/AGENTS.md).
 
 ## A session
 

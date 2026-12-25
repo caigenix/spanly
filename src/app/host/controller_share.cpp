@@ -43,7 +43,7 @@ void Controller::ShowDeviceScreen() {
             platform::RunOnMain([this] { HideDeviceScreen(); });
           },
   };
-  window_ = platform::VideoWindow::Create(s->Name(), std::move(input));
+  window_ = backend_.video_window(s->Name(), std::move(input));
   if (!window_) {
     Log("showing the device's screen isn't available on this system yet");
     return;
@@ -112,7 +112,7 @@ void Controller::WireShare(const std::shared_ptr<Link>& l) {
   l->on_share_audio = [this, shown](const Bytes& pcm) {
     if (!shown()) return;
     std::scoped_lock lock(share_lock_);
-    if (!share_sound_) share_sound_ = platform::PcmPlayer::Create(2);
+    if (!share_sound_) share_sound_ = backend_.player(2, {});
     if (share_sound_) share_sound_->Play(pcm);
   };
   l->on_share_status = [this, shown](uint8_t state, bool control) {

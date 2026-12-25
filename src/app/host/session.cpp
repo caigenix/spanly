@@ -12,15 +12,19 @@
 #include <utility>
 #include <vector>
 
-#include "app/host/controller.hpp"
 #include "core/log.hpp"
 
 namespace spanly {
 
 using platform::Codec;
 
-DeviceSession::DeviceSession(std::string id, Controller& controller)
-    : id_(std::move(id)), c_(controller) {}
+DeviceSession::DeviceSession(std::string id, const Parts& parts)
+    : id_(std::move(id)),
+      opts_(parts.opts),
+      settings_(parts.settings),
+      streams_(parts.streams),
+      backend_(parts.backend),
+      host_(parts.host) {}
 
 /// Normally out of its stream by now (Stop). If not, it leaves on the main
 /// thread: the last one out stops the capture, which can't be done from the
@@ -66,7 +70,7 @@ void DeviceSession::Pause() {
     Bytes off{0};
     s->link()->Send(Msg::kDisplay, off);  // and may let its screen sleep
     s->Stop([weak] {
-      if (auto s = weak.lock()) s->c_.UpdateSpeakers();
+      if (auto s = weak.lock()) s->host_.UpdateSpeakers();
     });
   });
 }
@@ -79,15 +83,13 @@ void DeviceSession::Resume() {
 
 std::string DeviceSession::Name() const {
   // On the Android accessory: the name the device has on USB.
-  if (auto usb = c_.Usb(); usb && link() == usb) {
-    if (auto t = usb->Device()) return t->name;
-  }
+  if (auto name = host_.AccessoryName(link())) return *name;
   if (last_hello_ && !last_hello_->name.empty()) return last_hello_->name;
-  return c_.settings().device_name().value_or("Android device");
+  return settings_.device_name().value_or("Android device");
 }
 
 uint32_t DeviceSession::Serial() const {
-  if (id_ == Controller::kAnonymousDevice) return 1;
+  if (id_ == kAnonymousDevice) return 1;
   uint32_t hash = std::accumulate(
       id_.begin(), id_.end(), 2166136261U, [](uint32_t h, char ch) {  // FNV-1a
         return (h ^ static_cast<unsigned char>(ch)) * 16777619U;
@@ -111,8 +113,8 @@ DeviceSession::FindDisplay() const {
   platform::DisplayId id = 0;
   if (Mirroring()) {
     id = platform::MainDisplay();
-  } else if (c_.Opts().display_name) {
-    auto named = platform::DisplayNamed(*c_.Opts().display_name);
+  } else if (opts_.display_name) {
+    auto named = platform::DisplayNamed(*opts_.display_name);
     if (!named) return std::nullopt;
     id = *named;
   } else if (virtual_) {
@@ -137,12 +139,12 @@ std::pair<int, int> DeviceSession::StreamSize() const {
     w = static_cast<int>(w * scale);
     h = static_cast<int>(h * scale);
   };
-  if (c_.Opts().max_width > 0) fit(c_.Opts().max_width, 1 << 20);
+  if (opts_.max_width > 0) fit(opts_.max_width, 1 << 20);
   // The device's decoder limit, e.g. 2560x1440 on MediaTek.
   if (last_hello_) fit(last_hello_->max_w, last_hello_->max_h);
   // Unless the user asked for every pixel (Retina, or Full: e.g. a computer
   // viewing this one on a fast network).
-  if (OnWifi() && c_.settings().QualityFor(id_) != Quality::kRetina)
+  if (OnWifi() && settings_.QualityFor(id_) != Quality::kRetina)
     fit(1280, 1280);
   return {w & ~15, h & ~15};  // whole macroblocks
 }
@@ -150,11 +152,11 @@ std::pair<int, int> DeviceSession::StreamSize() const {
 void DeviceSession::StartPipeline() {
   if (paused_) return;
   // A sleeping display can't be captured; waking restarts us.
-  if (!c_.DisplayOn()) return;
+  if (!host_.DisplayOn()) return;
   auto found = FindDisplay();
   if (!found) {
-    if (c_.Opts().display_name) {
-      Log("display \"{}\" not found; retrying", *c_.Opts().display_name);
+    if (opts_.display_name) {
+      Log("display \"{}\" not found; retrying", *opts_.display_name);
       ScheduleRestart(3);
     }
     return;
@@ -164,16 +166,16 @@ void DeviceSession::StartPipeline() {
   auto [w, h] = StreamSize();
   double mbps = BitrateMbps();
   // Only the first device plays the computer's sound: two would echo.
-  sound_ = CapturesSound() && c_.Primary().get() == this;
+  sound_ = CapturesSound() && host_.Primary().get() == this;
   waiting_for_key_ = true;  // a stream running already: from its next keyframe
   StreamSettings settings{.display = id,
                           .width = w,
                           .height = h,
                           .fps = CurrentFps(),
                           .codec = WantedCodec()};
-  auto joined = c_.streams().Join(settings, shared_from_this(),
-                                  static_cast<int>(mbps * 1'000'000), sound_,
-                                  std::exchange(restart_mark_, 0));
+  auto joined = streams_.Join(settings, shared_from_this(),
+                              static_cast<int>(mbps * 1'000'000), sound_,
+                              std::exchange(restart_mark_, 0));
   if (!joined) return;
   active_bitrate_ = current_bitrate_ = mbps;
   send_size_ = size_ != std::pair{w, h};
@@ -193,7 +195,7 @@ void DeviceSession::Reschedule(double delay, bool fresh) {
     auto s = weak.lock();
     if (!s) return;
     uint64_t gen = ++s->restart_generation_;
-    if (fresh) s->restart_mark_ = s->c_.streams().Mark();
+    if (fresh) s->restart_mark_ = s->streams_.Mark();
     platform::RunAfter(delay, [weak, gen] {
       auto s = weak.lock();
       // Replaced by a later restart.
@@ -228,7 +230,7 @@ void DeviceSession::RestartCapture() {
 /// "Automatic" takes each app's sound instead (FollowApps), except when
 /// mirroring: the picture is on both screens, and so is the sound.
 bool DeviceSession::CapturesSound() const {
-  switch (c_.settings().sound()) {
+  switch (settings_.sound()) {
     case Sound::kMac:
       return false;
     case Sound::kBoth:
@@ -244,7 +246,7 @@ bool DeviceSession::CapturesSound() const {
 void DeviceSession::SendAudio(const Bytes& pcm) {
   auto l = link();
   if (!l->Connected()) return;
-  if (c_.Opts().stats) stats_.Audio(pcm);
+  if (opts_.stats) stats_.Audio(pcm);
   std::scoped_lock lock(audio_m_);
   audio_encoder_.Push(pcm,
                       [&l](ByteView packet) { l->Send(Msg::kAudio, packet); });
@@ -259,7 +261,7 @@ void DeviceSession::FollowApps(
     return;
   }
   if (!app_sound_) {
-    app_sound_ = platform::AppSound::Create();
+    app_sound_ = backend_.app_sound();
     if (!app_sound_) return;
     app_sound_->on_audio = [this](const Bytes& pcm) { SendAudio(pcm); };
   }
@@ -289,7 +291,7 @@ void DeviceSession::FollowLink() {
   auto s = stream();
   int bps = static_cast<int>(BitrateMbps() * 1'000'000);
   if (s && size_ != std::pair{w, h} && pixels_.first > 0) {
-    if (!c_.streams().Resize(s, this, w, h)) {
+    if (!streams_.Resize(s, this, w, h)) {
       flow_.Reset(OnWifi() ? 6 : 3);
       size_ = {0, 0};  // SIZE and a keyframe once it is in the other
       Reschedule(0.1, false);
@@ -336,11 +338,11 @@ void DeviceSession::Acked(uint32_t frame_id) {
 }
 
 void DeviceSession::StartStream() {
-  c_.UpdateSpeakers();
-  c_.UpdateMicrophone();
+  host_.UpdateSpeakers();
+  host_.UpdateMicrophone();
   flow_.Reset(OnWifi() ? 6 : 3);
   SendSize();
-  Bytes on{static_cast<uint8_t>(c_.DisplayOn() ? 1 : 0)};
+  Bytes on{static_cast<uint8_t>(host_.DisplayOn() ? 1 : 0)};
   link()->Send(Msg::kDisplay, on);
   waiting_for_key_ = true;
   if (auto s = stream()) {

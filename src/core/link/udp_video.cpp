@@ -12,14 +12,12 @@
 
 namespace spanly {
 
-UdpEndpoint& UdpEndpoint::Shared() {
-  // Never destroyed: its receiving thread runs until the process ends, also
-  // while exit() runs the static destructors.
-  static auto& endpoint = *new UdpEndpoint;
-  return endpoint;
+UdpEndpoint& UdpEndpoint::Open(bool enabled) {
+  return *new UdpEndpoint(enabled);
 }
 
-UdpEndpoint::UdpEndpoint() : socket_(net::BindUdp(kUdpVideoPort)) {
+UdpEndpoint::UdpEndpoint(bool enabled)
+    : socket_(net::BindUdp(kUdpVideoPort)), enabled_(enabled) {
   if (!socket_.Valid()) {
     Log("could not listen on UDP port {}: Wi-Fi video stays on TCP",
         kUdpVideoPort);

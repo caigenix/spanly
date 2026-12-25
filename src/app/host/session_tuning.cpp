@@ -5,7 +5,6 @@
 // how it adapts), the frame rate and the codec.
 #include <algorithm>
 
-#include "app/host/controller.hpp"
 #include "app/host/session.hpp"
 #include "core/log.hpp"
 
@@ -14,8 +13,8 @@ namespace spanly {
 using platform::Codec;
 
 bool DeviceSession::WantHiDpi() const {
-  if (c_.Opts().hi_dpi) return *c_.Opts().hi_dpi;
-  switch (c_.settings().QualityFor(id_)) {
+  if (opts_.hi_dpi) return *opts_.hi_dpi;
+  switch (settings_.QualityFor(id_)) {
     case Quality::kRetina:
       return true;
     case Quality::kStandard:
@@ -34,24 +33,24 @@ bool DeviceSession::WantHiDpi() const {
 /// Starting bitrate. USB carries ~55 Mbit/s before frames back up (Redmi Pad 2,
 /// full-screen noise).
 double DeviceSession::BitrateMbps() const {
-  if (c_.Opts().bitrate_mbps) return *c_.Opts().bitrate_mbps;
+  if (opts_.bitrate_mbps) return *opts_.bitrate_mbps;
   return OnUsb() ? 40 : 12;
 }
 
 /// Wi-Fi varies from a crowded 2.4 GHz channel to fast 5 GHz: it starts low and
 /// finds its level.
 double DeviceSession::MaxBitrateMbps() const {
-  if (c_.Opts().bitrate_mbps) return *c_.Opts().bitrate_mbps;
+  if (opts_.bitrate_mbps) return *opts_.bitrate_mbps;
   return OnWifi() ? 30 : BitrateMbps();
 }
 
 /// The device's chosen frame rate, or Automatic: 60, or the battery rate while
 /// on battery. --fps overrides the choice.
 int DeviceSession::CurrentFps() const {
-  const auto& o = c_.Opts();
-  int chosen = o.fps.value_or(c_.settings().FrameRateFor(id_));
+  const auto& o = opts_;
+  int chosen = o.fps.value_or(settings_.FrameRateFor(id_));
   int fps = chosen > 0 ? chosen : 60;
-  if (chosen <= 0 && c_.OnBattery() && o.battery_fps > 0)
+  if (chosen <= 0 && host_.OnBattery() && o.battery_fps > 0)
     fps = std::min(fps, o.battery_fps);
   return std::clamp(fps, 1, MaxFps());
 }
@@ -68,9 +67,8 @@ int DeviceSession::MaxFps() const {
 int DeviceSession::DisplayRefresh() const { return std::max(60, CurrentFps()); }
 
 platform::Codec DeviceSession::WantedCodec() const {
-  return c_.Opts().codec == "hevc" && device_hevc_ && !hevc_failed_
-             ? Codec::kHevc
-             : Codec::kH264;
+  return opts_.codec == "hevc" && device_hevc_ && !hevc_failed_ ? Codec::kHevc
+                                                                : Codec::kH264;
 }
 
 void DeviceSession::AdaptBitrate() {
@@ -81,7 +79,7 @@ void DeviceSession::AdaptBitrate() {
   if (!target) return;
   current_bitrate_ = *target;
   s->SetBitrate(this, static_cast<int>(*target * 1'000'000));
-  if (c_.Opts().stats) Log("{}: bitrate -> {:.1f} Mbit/s", Name(), *target);
+  if (opts_.stats) Log("{}: bitrate -> {:.1f} Mbit/s", Name(), *target);
 }
 
 }  // namespace spanly

@@ -3,21 +3,24 @@
 
 #ifndef APP_HOST_CONTROLLER_HPP_
 #define APP_HOST_CONTROLLER_HPP_
-// Owns the listeners (raw USB, Wi-Fi) and one DeviceSession per connected
-// device. Connections are matched to devices by the ID in their HELLO (over
-// Wi-Fi, the ID the device proved), so a device moving from USB to Wi-Fi keeps
-// its display, and two devices (e.g. one on USB, one on Wi-Fi) get one each.
-// Also keeps the paired devices: a device is paired once the user has agreed
-// on both sides (chosen in the menu and plugged in, or matching codes), and is
-// not asked about again until it is forgotten. Main thread only, except where
-// noted.
+// Owns the listeners it is given (raw USB, Wi-Fi) and one DeviceSession per
+// connected device. Connections are matched to devices by the ID in their HELLO
+// (over Wi-Fi, the ID the device proved), so a device moving from USB to Wi-Fi
+// keeps its display, and two devices (e.g. one on USB, one on Wi-Fi) get one
+// each. Also keeps the paired devices: a device is paired once the user has
+// agreed on both sides (chosen in the menu and plugged in, or matching codes),
+// and is not asked about again until it is forgotten. Main thread only, except
+// where noted.
 
 #include <atomic>
+#include <functional>
 #include <future>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "app/host/session.hpp"
@@ -33,43 +36,67 @@
 
 namespace spanly {
 
-class Controller {
+class Controller : public SessionHost {
  public:
-  /// Devices whose app sends no ID (older versions) share this one.
-  static constexpr const char* kAnonymousDevice = "anonymous";
+  /// What the controller and its sessions make while they run: the system's
+  /// (App), or a test's.
+  struct Backend {
+    DeviceSession::Backend session;
+    /// platform::PcmPlayer::Create
+    std::function<std::unique_ptr<platform::PcmPlayer>(
+        int channels, const std::string& device_uid)>
+        player;
+    /// platform::VideoWindow::Create
+    std::function<std::unique_ptr<platform::VideoWindow>(
+        const std::string& title, platform::VideoWindow::Input input)>
+        video_window;
+  };
 
-  explicit Controller(Options opts);
-  ~Controller();
+  /// What it works with, made by App. What is only referred to outlives it;
+  /// the rest is its own, so that the threads of the links end before what
+  /// they call.
+  struct Parts {
+    const Options& opts;
+    Settings& settings;
+    PairedDevices& paired;
+    /// This computer as devices know it: its 16-byte ID and its name.
+    Bytes id;
+    std::string name;
+    std::unique_ptr<platform::Pointer> pointer;
+    /// Neither with --no-usb.
+    std::shared_ptr<UsbLink> usb;
+    std::unique_ptr<UsbMux> mux;
+    std::unique_ptr<TcpListener> wifi;
+    std::unique_ptr<Beacon> beacon;
+    Streams streams;
+    Backend backend;
+  };
+
+  explicit Controller(Parts parts);
+  ~Controller() override;
   void Start();
 
-  const Options& Opts() const { return opts_; }
-  Settings& settings() { return settings_; }
-  const Settings& settings() const { return settings_; }
   const std::vector<std::shared_ptr<DeviceSession>>& Sessions() const {
     return sessions_;
   }
-  /// The capture -> encode pipelines: devices showing the same display alike
-  /// share one.
-  Streams& streams() { return streams_; }
 
-  /// The device sound, microphone and "Show {}’s Screen" go to: the first one
-  /// connected.
-  std::shared_ptr<DeviceSession> Primary() const;
-  std::string Position() const {
+  // SessionHost
+  std::shared_ptr<DeviceSession> Primary() const override;
+  std::string Position() const override {
     return opts_.position.value_or(settings_.position());
   }
-  bool OnBattery() const { return on_battery_; }
-  bool DisplayOn() const { return display_on_; }
-  std::vector<platform::DisplayId> VirtualDisplays() const;
+  bool OnBattery() const override { return on_battery_; }
+  bool DisplayOn() const override { return display_on_; }
+  std::vector<platform::DisplayId> VirtualDisplays() const override;
+  std::optional<std::string> AccessoryName(
+      const std::shared_ptr<Link>& link) const override;
+  void Remove(const std::shared_ptr<DeviceSession>& s) override;
+  void UpdateSpeakers() override;
+  void UpdateMicrophone() override;
 
-  void Remove(const std::shared_ptr<DeviceSession>& s);
-  void UpdateSpeakers();
   /// "Automatic" sound: each app's sound where its frontmost window is.
   void RouteAppSound();
-  void UpdateMicrophone();
   void SetDisplayAwake(bool on);
-
-  std::shared_ptr<UsbLink> Usb() const { return usb_; }
   void SetWifi(bool enabled);
 
   // Paired devices.
@@ -86,9 +113,6 @@ class Controller {
   void ChooseDevice(const UsbDevice& t);
   /// The USB serial of the device chosen in the menu ("" until one is chosen).
   std::string ChosenSerial() const;
-  /// This computer's name as devices know it: in PAIR, as the USB accessory's
-  /// description, and in the beacon.
-  static std::string PairingName();
   std::vector<UsbDevice> UsbDevices() const;
   /// Each streaming device's name and a short description of its stream.
   std::vector<std::pair<std::string, std::string>> StreamStatus() const;
@@ -122,7 +146,7 @@ class Controller {
   void ShowCode();
   void TakeBackCode();
   void ClosePairing();
-  static void Every(double seconds, std::function<void()> fn);
+  void Every(double seconds, std::function<void()> fn);
   void CheckPower();
   void WireShare(const std::shared_ptr<Link>& l);
   // iPads and iPhones on the cable (controller_mux.cpp).
@@ -130,11 +154,11 @@ class Controller {
   bool TrustCable(const Hello& h, const std::shared_ptr<PlainLink>& l);
   void CloseCable(const std::string& id);
 
-  Options opts_;
-  Settings settings_;
+  const Options& opts_;
+  Settings& settings_;
   const Bytes computer_id_;
-  const std::string name_;  // PairingName(), for other threads
-  PairedDevices paired_;
+  const std::string name_;
+  PairedDevices& paired_;
   std::unique_ptr<platform::Pointer> pointer_;
   std::shared_ptr<UsbLink> usb_;
   std::unique_ptr<UsbMux> mux_;
@@ -150,10 +174,10 @@ class Controller {
   std::shared_ptr<platform::PcmPlayer> share_sound_;
   // Guards share_session_ and share_sound_ for link threads.
   std::mutex share_lock_;
-  // The system's captures and encoders; outlives the sessions in them.
-  Streams streams_{{.capture = [] { return platform::Capture::Create(); },
-                    .encoder = platform::Encoder::Create,
-                    .on_main = platform::RunOnMain}};
+  const Backend backend_;
+  // The capture -> encode pipelines: devices showing the same display alike
+  // share one. Outlives the sessions in them.
+  Streams streams_;
   std::vector<std::shared_ptr<DeviceSession>> sessions_;
 
   // Pairing by code. A device's code waits in code_question_ while the "Pair a
@@ -168,6 +192,8 @@ class Controller {
   std::shared_ptr<std::function<void()>> close_open_message_;
   std::shared_ptr<std::function<void()>> close_code_;
 
+  // What Every runs, for as long as this lives.
+  std::vector<std::shared_ptr<std::function<void()>>> timers_;
   bool on_battery_ = false;
   bool display_on_ = true;
 };

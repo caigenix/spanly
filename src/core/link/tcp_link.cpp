@@ -47,11 +47,13 @@ void LogUnpaired(const std::string& peer) {
 }  // namespace
 
 TcpLink::TcpLink(net::Socket socket, SecretLookup secret, std::string peer,
-                 Bytes host_id, Bytes preread, std::shared_ptr<void> place)
+                 Bytes host_id, UdpEndpoint& udp, Bytes preread,
+                 std::shared_ptr<void> place)
     : socket_(std::move(socket)),
       secret_(std::move(secret)),
       peer_(std::move(peer)),
       host_id_(std::move(host_id)),
+      udp_(udp),
       preread_(std::move(preread)),
       place_(std::move(place)) {
   net::SetNoDelay(socket_);
@@ -122,8 +124,7 @@ void TcpLink::NeedKeyframe() {
 }
 
 void TcpLink::OfferUdp() {
-  auto& endpoint = UdpEndpoint::Shared();
-  if (!endpoint.Available()) return;
+  if (!udp_.Available()) return;
   udp_token_ = crypto::Random(kUdpTokenSize);
   {
     std::scoped_lock l(udp_m_);
@@ -137,7 +138,7 @@ void TcpLink::OfferUdp() {
   hold_until_ = (Clock::now() + 500ms).time_since_epoch().count();
   std::weak_ptr<TcpLink> weak =
       std::static_pointer_cast<TcpLink>(shared_from_this());
-  endpoint.Expect(
+  udp_.Expect(
       udp_token_,
       [weak](const net::Address& from, bool heard) {
         if (auto self = weak.lock()) self->Registered(from, heard);
@@ -157,7 +158,7 @@ void TcpLink::Registered(const net::Address& from, bool heard) {
   {
     std::scoped_lock l(audio_m_);
     if (audio_packetizer_) {
-      UdpEndpoint::Shared().Send(from, audio_packetizer_->Ping());
+      udp_.Send(from, audio_packetizer_->Ping());
     }
   }
   if (!heard) return;
@@ -195,7 +196,6 @@ std::optional<SendCost> TcpLink::SendUdp(Msg type, ByteView head,
   } else {
     id = ++config_id_;
   }
-  const UdpEndpoint& endpoint = UdpEndpoint::Shared();
   SendCost cost;
   {
     std::scoped_lock fl(fec_m_);
@@ -204,7 +204,7 @@ std::optional<SendCost> TcpLink::SendUdp(Msg type, ByteView head,
   packetizer_->Start(static_cast<uint8_t>(type), id, head, body);
   for (ByteView d = packetizer_->Next(); !d.empty(); d = packetizer_->Next()) {
     auto before = Clock::now();
-    bool sent = endpoint.Send(*peer, d);
+    bool sent = udp_.Send(*peer, d);
     cost.in_system += Clock::now() - before;
     ++cost.datagrams;
     if (!sent) ++cost.refused;
@@ -223,14 +223,13 @@ std::optional<SendCost> TcpLink::SendAudioUdp(ByteView packet) {
   if (!peer) return std::nullopt;
   std::scoped_lock l(audio_m_);
   if (!audio_packetizer_) return std::nullopt;
-  const UdpEndpoint& endpoint = UdpEndpoint::Shared();
   SendCost cost;
   audio_packetizer_->Start(static_cast<uint8_t>(Msg::kAudio), ++audio_id_,
                            packet);
   for (ByteView d = audio_packetizer_->Next(); !d.empty();
        d = audio_packetizer_->Next()) {
     ++cost.datagrams;
-    if (!endpoint.Send(*peer, d)) ++cost.refused;
+    if (!udp_.Send(*peer, d)) ++cost.refused;
   }
   return cost;
 }
@@ -245,7 +244,7 @@ void TcpLink::Close(const std::string& reason) {
   }
   queue_.Close();      // wakes the writer
   socket_.Shutdown();  // wakes the reader
-  if (!udp_token_.empty()) UdpEndpoint::Shared().Forget(udp_token_);
+  if (!udp_token_.empty()) udp_.Forget(udp_token_);
   if (on_closed) on_closed();
   if (!was_up) return;
   Log("Wi-Fi link closed ({})", reason);

@@ -10,6 +10,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -19,6 +20,8 @@
 
 #include "app/host/stats.hpp"
 #include "app/host/stream.hpp"
+#include "app/options.hpp"
+#include "app/settings.hpp"
 #include "core/link/link.hpp"
 #include "core/media/audio_codec.hpp"
 #include "core/protocol/flow.hpp"
@@ -26,12 +29,59 @@
 
 namespace spanly {
 
-class Controller;
+class DeviceSession;
+
+/// What a session needs of the one that keeps them all (Controller). Main
+/// thread.
+class SessionHost {
+ public:
+  virtual ~SessionHost() = default;
+  virtual bool OnBattery() const = 0;
+  /// The computer's display is awake.
+  virtual bool DisplayOn() const = 0;
+  /// Where the devices' displays go beside the main one, and those there now.
+  virtual std::string Position() const = 0;
+  virtual std::vector<platform::DisplayId> VirtualDisplays() const = 0;
+  /// The device sound, microphone and "Show {}’s Screen" go to: the first one
+  /// connected.
+  virtual std::shared_ptr<DeviceSession> Primary() const = 0;
+  /// The name on USB of the device `link` goes to, if `link` is the Android
+  /// accessory.
+  virtual std::optional<std::string> AccessoryName(
+      const std::shared_ptr<Link>& link) const = 0;
+  virtual void UpdateSpeakers() = 0;
+  virtual void UpdateMicrophone() = 0;
+  /// `s` has stopped and its device is gone: let go of it.
+  virtual void Remove(const std::shared_ptr<DeviceSession>& s) = 0;
+};
 
 class DeviceSession : public std::enable_shared_from_this<DeviceSession>,
                       public StreamMember {
  public:
-  DeviceSession(std::string id, Controller& controller);
+  /// Devices whose app sends no ID (older versions) share this one.
+  static constexpr const char* kAnonymousDevice = "anonymous";
+
+  /// What a session makes while it runs: the system's, or a test's.
+  struct Backend {
+    /// platform::VirtualDisplay::Create
+    std::function<std::unique_ptr<platform::VirtualDisplay>(
+        int device_w, int device_h, int dpi, bool hi_dpi, uint32_t serial,
+        int refresh)>
+        virtual_display;
+    /// platform::AppSound::Create
+    std::function<std::unique_ptr<platform::AppSound>()> app_sound;
+  };
+
+  /// What every session is given; all of it outlives them.
+  struct Parts {
+    const Options& opts;
+    const Settings& settings;
+    Streams& streams;
+    const Backend& backend;
+    SessionHost& host;
+  };
+
+  DeviceSession(std::string id, const Parts& parts);
   DeviceSession(const DeviceSession&) = delete;
   DeviceSession& operator=(const DeviceSession&) = delete;
   ~DeviceSession() override;
@@ -143,7 +193,11 @@ class DeviceSession : public std::enable_shared_from_this<DeviceSession>,
   platform::Codec WantedCodec() const;
 
   const std::string id_;
-  Controller& c_;
+  const Options& opts_;
+  const Settings& settings_;
+  Streams& streams_;
+  const Backend& backend_;
+  SessionHost& host_;
   std::unique_ptr<platform::AppSound> app_sound_;
   std::vector<std::string> app_names_;  // whose sound plays here, for the log
   std::unique_ptr<platform::VirtualDisplay> virtual_;

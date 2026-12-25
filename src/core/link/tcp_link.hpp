@@ -44,11 +44,12 @@ class TcpLink : public Link {
 
   /// `preread`: the connection's first bytes, already read by the listener.
   /// `host_id`: this computer's 16-byte ID, told to the device in the
-  /// handshake (it picks its pairing by it). `place`: the listener's count of
-  /// connections that have proven nothing yet, let go of once this one has or
-  /// ends.
+  /// handshake (it picks its pairing by it). `udp`: where video and sound go
+  /// out, for a device that can take them over UDP. `place`: the listener's
+  /// count of connections that have proven nothing yet, let go of once this
+  /// one has or ends.
   TcpLink(net::Socket socket, SecretLookup secret, std::string peer,
-          Bytes host_id, Bytes preread = {},
+          Bytes host_id, UdpEndpoint& udp, Bytes preread = {},
           std::shared_ptr<void> place = nullptr);
   ~TcpLink() override;
 
@@ -93,6 +94,7 @@ class TcpLink : public Link {
   const SecretLookup secret_;
   const std::string peer_;
   const Bytes host_id_;
+  UdpEndpoint& udp_;
   Bytes preread_;
   std::shared_ptr<void> place_;
   // Set up by the handshake (reader thread). The writer thread seals with

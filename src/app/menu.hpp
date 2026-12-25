@@ -6,22 +6,32 @@
 // The menu bar / tray menu: status, which device to use, settings and updates.
 // First launch: open at login, and a guide to the permissions the app needs.
 
+#include <functional>
 #include <memory>
 #include <set>
 #include <string>
 #include <vector>
 
+#include "app/options.hpp"
+#include "app/settings.hpp"
 #include "platform/platform.hpp"
 
 namespace spanly {
 
 class Controller;
 class Updater;
+class Viewer;
 
 class Menu {
  public:
-  Menu(Controller& controller, Updater& updater);
-  static void OnboardIfNeeded();
+  /// Makes the tray icon that shows the menu: platform::Tray::Create.
+  using MakeTray = std::function<std::unique_ptr<platform::Tray>(
+      std::function<std::vector<platform::MenuItem>()> build)>;
+
+  /// Once the event loop runs: the icon shows at once.
+  Menu(const Options& opts, Settings& settings, Controller& controller,
+       Updater& updater, Viewer& viewer, const MakeTray& make_tray);
+  void OnboardIfNeeded();
 
  private:
   std::vector<platform::MenuItem> Build();
@@ -35,8 +45,11 @@ class Menu {
   std::vector<platform::MenuItem> PairedItems();
   void Tick();
 
+  const Options& opts_;
+  Settings& settings_;
   Controller& c_;
   Updater& updater_;
+  Viewer& viewer_;
   std::unique_ptr<platform::Tray> tray_;
   std::set<std::string> offered_;  // devices already offered this session
 };

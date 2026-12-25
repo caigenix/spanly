@@ -36,7 +36,8 @@ Quality QualityOf(const std::string& value);
 
 class Settings {
  public:
-  Settings();
+  /// Kept in `store`, which outlives this.
+  explicit Settings(platform::Store& store) : store_(&store) {}
   /// The mode for devices that have none of their own yet: the one last chosen
   /// in the menu.
   Mode mode() const;
@@ -102,6 +103,16 @@ class Settings {
   /// (the menu still offers it).
   std::string declined_update() const;
   void set_declined_update(const std::string& version);
+
+  /// The computers this one may show the screen of (ViewerHosts::Encode).
+  std::string viewer_hosts() const;
+  void set_viewer_hosts(const std::string& encoded);
+  /// Another computer's screen opens full screen (on unless turned off).
+  bool viewer_full_screen() const;
+  void set_viewer_full_screen(bool on);
+  /// Spanly has run here before (Menu::OnboardIfNeeded).
+  bool onboarded() const;
+  void set_onboarded(bool on);
 
  private:
   platform::Store* store_;  // where they are kept

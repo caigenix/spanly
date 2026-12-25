@@ -211,6 +211,7 @@ endif()
 if(TARGET spanly_platform)
   add_executable(spanly
     src/app/main.cpp
+    src/app/app.cpp
     src/app/host/controller.cpp
     src/app/host/controller_pairing.cpp
     src/app/host/controller_mux.cpp
@@ -296,7 +297,15 @@ add_executable(spanly_tests tests/protocol_test.cpp tests/crypto_test.cpp tests/
   tests/udp_fec_test.cpp tests/audio_test.cpp
   tests/udp_link_test.cpp
   # Streams need only the platform's interfaces: the tests give their own capture and encoder.
-  tests/stream_test.cpp src/app/host/stream.cpp)
+  tests/stream_test.cpp src/app/host/stream.cpp
+  # The host whole (Controller and its sessions), given the tests' parts instead of the system's
+  # (src/app/app.cpp makes those); tests/fake_platform.cpp has the few functions it calls.
+  tests/host_test.cpp tests/fake_platform.cpp
+  src/app/host/controller.cpp src/app/host/controller_mux.cpp src/app/host/controller_pairing.cpp
+  src/app/host/controller_share.cpp src/app/host/session.cpp src/app/host/session_hello.cpp
+  src/app/host/session_stream.cpp src/app/host/session_tuning.cpp src/app/host/stats.cpp
+  src/app/settings.cpp)
+target_include_directories(spanly_tests PRIVATE "${PROJECT_SOURCE_DIR}") # "tests/..."
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   # The settings file, in a folder the test names itself (platform.hpp's ConfigDirectory).
   target_sources(spanly_tests PRIVATE tests/file_store_test.cpp src/platform/common/file_store.cpp)

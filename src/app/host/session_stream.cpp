@@ -10,7 +10,6 @@
 #include <string>
 #include <utility>
 
-#include "app/host/controller.hpp"
 #include "app/host/session.hpp"
 #include "core/log.hpp"
 
@@ -38,21 +37,21 @@ void DeviceSession::OnStreamStarted(const std::shared_ptr<Stream>& from,
                                          others, others == 1 ? "" : "s");
   Log("capturing display {} at {}x{} @ {} fps{}, {}, {} Mbit/s{}{}",
       set.display, set.width, set.height, set.fps,
-      c_.OnBattery() ? " (on battery)" : "",
+      host_.OnBattery() ? " (on battery)" : "",
       from->codec() == Codec::kHevc ? "hevc" : "h264", active_bitrate_,
       sound_ ? ", with the computer's sound" : "", shared);
   if (link()->Connected()) {
     flow_.SetMaxInFlight(OnWifi() ? 6 : 3);
     // Streaming again (e.g. after "Resume Sharing"): the device keeps its
     // screen on.
-    Bytes awake{static_cast<uint8_t>(c_.DisplayOn() ? 1 : 0)};
+    Bytes awake{static_cast<uint8_t>(host_.DisplayOn() ? 1 : 0)};
     link()->Send(Msg::kDisplay, awake);
     if (std::exchange(send_size_, false)) SendSize();
     from->RequestKeyframe();
     from->ResendLast();  // a stream it joined may have nothing new to show
   }
-  c_.UpdateSpeakers();
-  c_.UpdateMicrophone();
+  host_.UpdateSpeakers();
+  host_.UpdateMicrophone();
 }
 
 /// Capture thread. Nothing to encode for it while the device's app is in the
@@ -117,7 +116,7 @@ void DeviceSession::Picture(ByteView au, bool key,
   } else if (skipping_parts_) {
     return;
   }
-  bool measure = c_.Opts().stats;
+  bool measure = opts_.stats;
   Clock::time_point start = measure ? Clock::now() : Clock::time_point{};
   SendCost cost;
   if (config) cost = l->Send(Msg::kConfig, *config);

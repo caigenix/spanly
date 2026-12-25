@@ -33,12 +33,13 @@ std::string Truncated(const std::string& s, size_t max) {
 
 ViewerSession::ViewerSession(std::string host_id, std::string host_name,
                              std::string own_id, std::string own_name,
-                             Events events)
+                             Events events, const Backend& backend)
     : host_id_(std::move(host_id)),
       host_name_(std::move(host_name)),
       own_id_(std::move(own_id)),
       own_name_(std::move(own_name)),
-      events_(std::move(events)) {}
+      events_(std::move(events)),
+      backend_(backend) {}
 
 ViewerSession::~ViewerSession() {
   try {
@@ -50,9 +51,9 @@ ViewerSession::~ViewerSession() {
 }
 
 bool ViewerSession::Open(bool full_screen) {
-  auto window = platform::ViewerWindow::Create(host_name_, WindowInput());
+  auto window = backend_.window(host_name_, WindowInput());
   if (!window) return false;
-  sound_ = platform::PcmPlayer::Create(2);
+  sound_ = backend_.player(2);
   {
     std::scoped_lock l(video_m_);
     window_ = std::move(window);

@@ -36,11 +36,11 @@ Mode ModeOf(const std::string& value) {
 
 /// The device a choice is about: the one that plays the sound and lends its
 /// microphone (the first connected), else the one chosen last.
-std::string DeviceName(const Controller& c) {
+std::string DeviceName(const Controller& c, const Settings& settings) {
   if (auto p = c.Primary()) return p->Name();
   // TRANSLATORS: the device's name until it has one, in “Use {} as
   // Microphone”, “Computer and {}” and “{} Only (mutes the computer)”.
-  return c.settings().device_name().value_or(Tr("Your Device"));
+  return settings.device_name().value_or(Tr("Your Device"));
 }
 
 std::vector<std::pair<std::string, std::string>> Modes() {
@@ -52,9 +52,14 @@ std::vector<std::pair<std::string, std::string>> Modes() {
 
 }  // namespace
 
-Menu::Menu(Controller& controller, Updater& updater)
-    : c_(controller), updater_(updater) {
-  tray_ = platform::Tray::Create([this] { return Build(); });
+Menu::Menu(const Options& opts, Settings& settings, Controller& controller,
+           Updater& updater, Viewer& viewer, const MakeTray& make_tray)
+    : opts_(opts),
+      settings_(settings),
+      c_(controller),
+      updater_(updater),
+      viewer_(viewer) {
+  tray_ = make_tray([this] { return Build(); });
   Tick();
 }
 
@@ -86,9 +91,8 @@ void Menu::Tick() {
 }
 
 void Menu::OnboardIfNeeded() {
-  auto& store = platform::Store::Shared();
-  if (!store.Boolean("onboarded").value_or(false)) {
-    store.Set("onboarded", true);
+  if (!settings_.onboarded()) {
+    settings_.set_onboarded(true);
     // Open at login by default; toggle in the menu.
     platform::SetLoginItem(true);
   } else if (platform::LoginItemEnabled()) {
@@ -124,7 +128,7 @@ void Menu::OnboardIfNeeded() {
 }
 
 std::vector<MenuItem> Menu::Build() {
-  const auto& s = c_.settings();
+  const Settings& s = settings_;
   std::vector<MenuItem> m;
 
   // Status
@@ -200,19 +204,17 @@ std::vector<MenuItem> Menu::Build() {
                         {"below", "Below"},
                         {"keep", "Don't Move (arrange in System Settings)"}}),
             s.position(), [this](const std::string& v) {
-              c_.settings().set_position(v);
+              settings_.set_position(v);
               c_.ApplySettings(false);
             })));
   }
   m.push_back(MenuItem::Item(
-      Tr("Allow Wi-Fi Connection"),
-      [this] { c_.SetWifi(!c_.settings().wifi()); }, s.wifi()));
+      Tr("Allow Wi-Fi Connection"), [this] { c_.SetWifi(!settings_.wifi()); },
+      s.wifi()));
   m.push_back(MenuItem::Submenu(Tr("Paired Devices"), PairedItems()));
-  if (auto viewer = ViewerMenu(); !viewer.empty()) {
-    m.push_back(MenuItem::Submenu(Tr("Show Another Computer's Screen"),
-                                  std::move(viewer)));
-  }
-  std::string device = DeviceName(c_);
+  m.push_back(MenuItem::Submenu(Tr("Show Another Computer's Screen"),
+                                viewer_.MenuItems()));
+  std::string device = DeviceName(c_, settings_);
   if (platform::Supports(platform::Feature::kSound)) {
     m.push_back(MenuItem::Submenu(Tr("Sound"), SoundItems(device)));
   }
@@ -221,8 +223,7 @@ std::vector<MenuItem> Menu::Build() {
     m.push_back(MenuItem::Item(
         Trf("Use {} as Microphone", device),
         [this] {
-          c_.settings().set_device_microphone(
-              !c_.settings().device_microphone());
+          settings_.set_device_microphone(!settings_.device_microphone());
           c_.UpdateMicrophone();
         },
         s.device_microphone()));
@@ -238,8 +239,8 @@ std::vector<MenuItem> Menu::Build() {
                 s.cpu_encoding() ? "cpu" : "auto",
                 [this](const std::string& v) {
                   bool cpu = v == "cpu";
-                  if (cpu == c_.settings().cpu_encoding()) return;
-                  c_.settings().set_cpu_encoding(cpu);
+                  if (cpu == settings_.cpu_encoding()) return;
+                  settings_.set_cpu_encoding(cpu);
                   platform::SetCpuEncoding(cpu);
                   c_.RestartCapture();  // the display stays
                 })));
@@ -247,7 +248,7 @@ std::vector<MenuItem> Menu::Build() {
   m.push_back(MenuItem::Item(
       Tr("Return Pointer After Touch"),
       [this] {
-        c_.settings().set_restore_cursor(!c_.settings().restore_cursor());
+        settings_.set_restore_cursor(!settings_.restore_cursor());
         c_.ApplySettings(false);
       },
       s.restore_cursor()));
@@ -271,7 +272,7 @@ std::vector<MenuItem> Menu::Build() {
 }
 
 std::vector<MenuItem> Menu::SoundItems(const std::string& device) {
-  const auto& s = c_.settings();
+  const Settings& s = settings_;
   std::string sound = s.sound() == Sound::kDevice ? "device"
                       : s.sound() == Sound::kBoth ? "both"
                       : s.sound() == Sound::kAuto ? "auto"
@@ -284,10 +285,10 @@ std::vector<MenuItem> Menu::SoundItems(const std::string& device) {
     choices.emplace_back("auto", Tr("Automatic (where each app’s window is)"));
   return Choices(choices, sound, [this, sound](const std::string& v) {
     if (v == sound) return;
-    c_.settings().set_sound(v == "device" ? Sound::kDevice
-                            : v == "both" ? Sound::kBoth
-                            : v == "auto" ? Sound::kAuto
-                                          : Sound::kMac);
+    settings_.set_sound(v == "device" ? Sound::kDevice
+                        : v == "both" ? Sound::kBoth
+                        : v == "auto" ? Sound::kAuto
+                                      : Sound::kMac);
     c_.UpdateSpeakers();
     c_.RouteAppSound();
     c_.RestartCapture();  // with or without the computer's whole sound
@@ -302,21 +303,21 @@ std::vector<MenuItem> Menu::ModeItems() {
                        [](const auto& s) { return s->link()->Connected(); });
   if (devices.empty()) {
     return Choices(
-        Modes(), ModeValue(c_.settings().mode()),
-        [this](const std::string& v) { c_.settings().set_mode(ModeOf(v)); });
+        Modes(), ModeValue(settings_.mode()),
+        [this](const std::string& v) { settings_.set_mode(ModeOf(v)); });
   }
   std::vector<MenuItem> items;
   for (const auto& s : devices) {
     if (devices.size() > 1) items.push_back(MenuItem::Label(s->Name(), true));
     std::weak_ptr<DeviceSession> weak = s;
-    auto choices = Choices(
-        Modes(), ModeValue(c_.settings().ModeFor(s->Id())),
-        [this, weak](const std::string& v) {
-          auto s = weak.lock();
-          if (!s) return;
-          c_.settings().set_mode(ModeOf(v));  // and for the next new device
-          c_.SetMode(s, ModeOf(v));
-        });
+    auto choices =
+        Choices(Modes(), ModeValue(settings_.ModeFor(s->Id())),
+                [this, weak](const std::string& v) {
+                  auto s = weak.lock();
+                  if (!s) return;
+                  settings_.set_mode(ModeOf(v));  // and for the next new device
+                  c_.SetMode(s, ModeOf(v));
+                });
     items.insert(items.end(), choices.begin(), choices.end());
   }
   return items;
@@ -375,11 +376,10 @@ std::vector<MenuItem> Menu::DeviceItems() {
         t.name, [this, t] { c_.ChooseDevice(t); }, t.serial == chosen));
   }
   if (!chosen.empty() && !found) {
-    items.insert(
-        items.begin(),
-        MenuItem::Item(Trf("{} (not connected)",
-                           c_.settings().device_name().value_or(chosen)),
-                       {}, true, false));
+    items.insert(items.begin(),
+                 MenuItem::Item(Trf("{} (not connected)",
+                                    settings_.device_name().value_or(chosen)),
+                                {}, true, false));
   }
   if (items.empty()) {
     items.push_back(
