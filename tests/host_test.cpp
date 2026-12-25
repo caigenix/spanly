@@ -296,7 +296,8 @@ TEST_F(HostTest, APairedDeviceGetsADisplayOfItsOwnAndItsPicture) {
   auto identity = Next(Msg::kIdentity);
   ASSERT_TRUE(identity.has_value());
   Bytes expected = HostId();
-  for (char c : std::string("Studio")) expected.push_back(c);
+  const std::string name = "Studio";
+  expected.insert(expected.end(), name.begin(), name.end());
   EXPECT_EQ(identity->payload, expected);
   ASSERT_TRUE(Next(Msg::kMode).has_value());
 
