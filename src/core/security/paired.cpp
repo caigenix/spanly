@@ -49,6 +49,10 @@ bool IsId(std::string_view s) {
          });
 }
 
+bool OnCable(const PairedDevice& d, const std::string& usb_serial) {
+  return !d.usb_serial.empty() && d.usb_serial == Clean(usb_serial);
+}
+
 void Sort(std::vector<PairedDevice>& list) {
   std::ranges::stable_sort(list, std::greater{}, &PairedDevice::last_used);
 }
@@ -77,6 +81,12 @@ std::optional<Bytes> PairedDevices::SecretFor(const std::string& id) const {
   return d->secret;
 }
 
+bool PairedDevices::PairedOnCable(const std::string& id,
+                                  const std::string& usb_serial) const {
+  auto d = Find(id);
+  return d && OnCable(*d, usb_serial);
+}
+
 Bytes PairedDevices::Pair(const std::string& id, const std::string& name,
                           const std::string& usb_serial, bool renew) {
   std::scoped_lock l(m_);
@@ -86,7 +96,7 @@ Bytes PairedDevices::Pair(const std::string& id, const std::string& name,
     list_.push_back({id, Clean(name), {}, 0, {}});
     it = std::prev(list_.end());
   }
-  if (renew || it->secret.size() != 32) {
+  if (renew || !OnCable(*it, usb_serial) || it->secret.size() != 32) {
     it->secret = crypto::Random(32);
     changed = true;
   }

@@ -27,14 +27,15 @@ void Controller::StartMux() {
   mux_->Start();
 }
 
-/// Main thread. True once the device on `l` may stream: it is paired, or the
-/// user here just agreed (then it is paired now). Paired devices get PAIR,
-/// their Wi-Fi secret, at each HELLO on the cable.
+/// Main thread. True once the device on `l` may stream: it was paired on the
+/// cable, or the user here just agreed (then it is paired now, with a new
+/// secret if it was paired another way before). It gets PAIR, its Wi-Fi secret,
+/// at each HELLO on the cable.
 bool Controller::TrustCable(const Hello& h,
                             const std::shared_ptr<PlainLink>& l) {
   if (h.id.empty()) return false;
   std::string name = h.name.empty() ? Tr("iPad or iPhone") : h.name;
-  if (!paired_.Find(h.id)) {
+  if (!paired_.PairedOnCable(h.id, l->Serial())) {
     if (!asking_.insert(l->Serial()).second) return false;  // asking already
     bool yes = platform::Confirm(
         Trf("Use “{}” as a second screen?", name),

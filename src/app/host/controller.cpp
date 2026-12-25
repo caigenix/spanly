@@ -406,9 +406,9 @@ std::vector<platform::DisplayId> Controller::VirtualDisplays() const {
 }
 
 /// The device on the cable is the one the user chose ("Use … as a second
-/// screen?" or the Device menu; Spanly touches no other), and the device asked
-/// its own user before saying HELLO: that pairs it. It gets its own Wi-Fi
-/// secret, so it can connect wirelessly later, and neither side asks again.
+/// screen?" or the Device menu; Spanly touches no other), and it asked its own
+/// user before saying HELLO: that pairs it. Its Wi-Fi secret (a new one if it
+/// was paired another way) lets it connect wirelessly later, unasked.
 void Controller::RememberDevice(const Hello& h) {
   auto t = usb_ ? usb_->Device() : std::nullopt;
   if (!t || t->serial.empty() || t->serial != ChosenSerial()) return;
@@ -416,7 +416,7 @@ void Controller::RememberDevice(const Hello& h) {
     Log("{} didn't say its ID: update Spanly on it to pair it", t->name);
     return;
   }
-  bool known = paired_.Find(h.id).has_value();
+  bool known = paired_.PairedOnCable(h.id, t->serial);
   std::string name = h.name.empty() ? t->name : h.name;
   Bytes pair = paired_.Pair(h.id, name, t->serial, false);
   if (!known) Log("paired with {} over USB", name);
