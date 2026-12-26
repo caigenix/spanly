@@ -33,19 +33,25 @@ using Inputs = InplaceVector<INPUT, kMaxInputs>;
 
 class WinPointer : public Pointer {
  public:
-  void Touch(uint8_t action, float x, float y) override {
+  void Touch(TouchAction action, float x, float y) override {
     last_touch_ = Clock::now();
     Inputs in;
     in.push_back(MoveTo(x, y));
-    if (action == kTouchDown) {
-      down_ = true;
-      in.push_back(Mouse(MOUSEEVENTF_LEFTDOWN));
-    } else if (action == kTouchUp && down_) {
-      down_ = false;
-      in.push_back(Mouse(MOUSEEVENTF_LEFTUP));
-    } else if (action == kTouchLongPress) {
-      in.push_back(Mouse(MOUSEEVENTF_RIGHTDOWN));
-      in.push_back(Mouse(MOUSEEVENTF_RIGHTUP));
+    switch (action) {
+      case TouchAction::kDown:
+        down_ = true;
+        in.push_back(Mouse(MOUSEEVENTF_LEFTDOWN));
+        break;
+      case TouchAction::kMove:
+        break;
+      case TouchAction::kUp:
+        if (down_) in.push_back(Mouse(MOUSEEVENTF_LEFTUP));
+        down_ = false;
+        break;
+      case TouchAction::kLongPress:
+        in.push_back(Mouse(MOUSEEVENTF_RIGHTDOWN));
+        in.push_back(Mouse(MOUSEEVENTF_RIGHTUP));
+        break;
     }
     Send(in);
   }
@@ -56,13 +62,20 @@ class WinPointer : public Pointer {
     bool right = (e.buttons & PenEvent::kBarrel) != 0;
     Inputs in;
     in.push_back(MoveTo(e.x, e.y));
-    if (e.action == PenEvent::kDown) {
-      pen_down_ = right ? MOUSEEVENTF_RIGHTUP : MOUSEEVENTF_LEFTUP;
-      in.push_back(Mouse(right ? MOUSEEVENTF_RIGHTDOWN : MOUSEEVENTF_LEFTDOWN));
-    } else if ((e.action == PenEvent::kUp || e.action == PenEvent::kOut) &&
-               pen_down_) {
-      in.push_back(Mouse(pen_down_));
-      pen_down_ = 0;
+    switch (e.action) {
+      case PenEvent::Action::kDown:
+        pen_down_ = right ? MOUSEEVENTF_RIGHTUP : MOUSEEVENTF_LEFTUP;
+        in.push_back(
+            Mouse(right ? MOUSEEVENTF_RIGHTDOWN : MOUSEEVENTF_LEFTDOWN));
+        break;
+      case PenEvent::Action::kUp:
+      case PenEvent::Action::kOut:
+        if (pen_down_) in.push_back(Mouse(pen_down_));
+        pen_down_ = 0;
+        break;
+      case PenEvent::Action::kHover:
+      case PenEvent::Action::kMove:
+        break;
     }
     Send(in);
   }
@@ -76,33 +89,18 @@ class WinPointer : public Pointer {
   void Mouse(const MouseEvent& m) override {
     Inputs in;
     in.push_back(MoveTo(m.x, m.y));
-    if (m.action != MouseEvent::kMove) {
-      bool down = m.action == MouseEvent::kDown;
-      DWORD flags = 0;
-      int data = 0;
-      switch (m.button) {
-        case MouseEvent::kLeft:
-          flags = down ? MOUSEEVENTF_LEFTDOWN : MOUSEEVENTF_LEFTUP;
-          break;
-        case MouseEvent::kRight:
-          flags = down ? MOUSEEVENTF_RIGHTDOWN : MOUSEEVENTF_RIGHTUP;
-          break;
-        case MouseEvent::kMiddle:
-          flags = down ? MOUSEEVENTF_MIDDLEDOWN : MOUSEEVENTF_MIDDLEUP;
-          break;
-        default:  // back, forward
-          flags = down ? MOUSEEVENTF_XDOWN : MOUSEEVENTF_XUP;
-          data = m.button == MouseEvent::kBack ? XBUTTON1 : XBUTTON2;
-      }
-      auto bit = 1U << m.button;
-      if (down) {
+    unsigned bit = ButtonBit(m.button);
+    switch (m.action) {
+      case MouseEvent::Action::kMove:
+        break;
+      case MouseEvent::Action::kDown:
         buttons_ |= bit;
-      } else if ((buttons_ & bit) == 0) {
-        return Send(in);  // never pressed here
-      } else {
+        in.push_back(ButtonInput(m.button, true));
+        break;
+      case MouseEvent::Action::kUp:  // unless it was never pressed here
+        if (buttons_ & bit) in.push_back(ButtonInput(m.button, false));
         buttons_ &= ~bit;
-      }
-      in.push_back(Mouse(flags, data));
+        break;
     }
     Send(in);
   }
@@ -136,13 +134,8 @@ class WinPointer : public Pointer {
     Inputs in;
     if (down_) in.push_back(Mouse(MOUSEEVENTF_LEFTUP));
     if (pen_down_) in.push_back(Mouse(pen_down_));
-    auto held = [this](MouseEvent::Button b) { return buttons_ & (1U << b); };
-    if (held(MouseEvent::kLeft)) in.push_back(Mouse(MOUSEEVENTF_LEFTUP));
-    if (held(MouseEvent::kRight)) in.push_back(Mouse(MOUSEEVENTF_RIGHTUP));
-    if (held(MouseEvent::kMiddle)) in.push_back(Mouse(MOUSEEVENTF_MIDDLEUP));
-    if (held(MouseEvent::kBack)) in.push_back(Mouse(MOUSEEVENTF_XUP, XBUTTON1));
-    if (held(MouseEvent::kForward))
-      in.push_back(Mouse(MOUSEEVENTF_XUP, XBUTTON2));
+    for (MouseEvent::Button b : kEveryMouseButton)
+      if (buttons_ & ButtonBit(b)) in.push_back(ButtonInput(b, false));
     down_ = false;
     pen_down_ = 0;
     buttons_ = 0;
@@ -151,7 +144,7 @@ class WinPointer : public Pointer {
 
   /// Content follows the fingers: fingers down = wheel up, fingers right =
   /// wheel left.
-  void Scroll(uint8_t, uint8_t, bool, float x, float y, float dx,
+  void Scroll(ScrollKind, ScrollPhase, bool, float x, float y, float dx,
               float dy) override {
     last_touch_ = Clock::now();
     Rect b = DisplayBounds(display);
@@ -165,8 +158,8 @@ class WinPointer : public Pointer {
   }
 
   /// Ctrl + plus / minus.
-  void Zoom(int8_t direction, float, float) override {
-    WORD k = direction > 0 ? VK_OEM_PLUS : VK_OEM_MINUS;
+  void Zoom(ZoomStep step, float, float) override {
+    WORD k = step == ZoomStep::kIn ? VK_OEM_PLUS : VK_OEM_MINUS;
     Inputs in;
     in.push_back(KeyInput(VK_CONTROL, false));
     in.push_back(KeyInput(k, false));
@@ -188,6 +181,23 @@ class WinPointer : public Pointer {
     i.mi.mouseData = static_cast<DWORD>(data);
     i.mi.dwFlags = flags;
     return i;
+  }
+
+  /// A mouse button going down or up.
+  static INPUT ButtonInput(MouseEvent::Button button, bool down) {
+    switch (button) {
+      case MouseEvent::Button::kLeft:
+        return Mouse(down ? MOUSEEVENTF_LEFTDOWN : MOUSEEVENTF_LEFTUP);
+      case MouseEvent::Button::kRight:
+        return Mouse(down ? MOUSEEVENTF_RIGHTDOWN : MOUSEEVENTF_RIGHTUP);
+      case MouseEvent::Button::kMiddle:
+        return Mouse(down ? MOUSEEVENTF_MIDDLEDOWN : MOUSEEVENTF_MIDDLEUP);
+      case MouseEvent::Button::kBack:
+        return Mouse(down ? MOUSEEVENTF_XDOWN : MOUSEEVENTF_XUP, XBUTTON1);
+      case MouseEvent::Button::kForward:
+        return Mouse(down ? MOUSEEVENTF_XDOWN : MOUSEEVENTF_XUP, XBUTTON2);
+    }
+    return Mouse(0);
   }
 
   static INPUT KeyInput(WORD vk, bool up) {

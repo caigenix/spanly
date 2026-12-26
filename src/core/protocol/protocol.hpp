@@ -14,10 +14,12 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "core/buffer.hpp"
 #include "core/inplace_vector.hpp"
+#include "core/protocol/choices.hpp"
 #include "core/protocol/payload.hpp"
 
 namespace spanly {
@@ -123,8 +125,9 @@ void CopyJoined(ByteView head, ByteView body, size_t off, size_t n,
 
 /// The device's input (touch, pen, mouse, keys): over Wi-Fi it also comes in
 /// UDP datagrams, and the host takes each from whichever path brings it first.
-bool IsInput(uint8_t type);
-/// Header sanity for messages the host receives.
+bool IsInput(Msg type);
+/// Header sanity for messages the host receives: `type` as it came, which may
+/// be no Msg at all.
 bool Plausible(uint8_t type, size_t length);
 /// Header sanity for messages a viewer receives (a computer viewing another).
 bool PlausibleToViewer(uint8_t type, size_t length);
@@ -183,21 +186,10 @@ constexpr uint32_t kCanDisplayOptions = 1U << 4U;  // and SET_DISPLAY_OPTIONS
 constexpr uint8_t kKeyframeFlag = 1U << 0U;
 constexpr uint8_t kLastPartFlag = 1U << 1U;
 
-/// TOUCH and REMOTE_POINTER actions. A long press is a right click on the
-/// computer.
-constexpr uint8_t kTouchDown = 0, kTouchMove = 1, kTouchUp = 2,
-                  kTouchLongPress = 3;
-/// SCROLL's kind (the fingers, or the momentum after they lift) and phases.
-constexpr uint8_t kScrollFingers = 0, kScrollMomentum = 1;
-constexpr uint8_t kScrollBegan = 1, kScrollChanged = 2, kScrollEnded = 4;
-
-/// SHARE_STATUS: the device's screen isn't shown any more, is, or won't be.
-constexpr uint8_t kShareStopped = 0, kShareOn = 1, kShareDeclined = 2;
-
 /// One message received. Its payload lies in the reader's memory, until that
 /// reader's next Push: whoever keeps it for longer copies it.
 struct Message {
-  uint8_t type = 0;
+  Msg type = Msg::kNop;
   ByteView payload;
 };
 
@@ -248,46 +240,103 @@ struct Hello {
 /// PEN: a stylus. Tilt in degrees (W3C Pointer Events: x positive leaning
 /// right, y positive leaning down).
 struct PenEvent {
-  // A wire value, kept in a uint8_t field; the struct scopes the names.
-  // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
-  enum Action : uint8_t { kHover, kDown, kMove, kUp, kOut };
+  enum class Action : uint8_t {
+    kHover = 0,
+    kDown = 1,
+    kMove = 2,
+    kUp = 3,
+    kOut = 4
+  };
   static constexpr uint8_t kBarrel = 1, kEraser = 2;  // buttons
-  uint8_t action = kHover;
+  Action action = Action::kHover;
   uint8_t buttons = 0;
   float x = 0, y = 0, pressure = 0, tilt_x = 0, tilt_y = 0;
 
-  // `p` has kPenLength bytes (Plausible() checked it).
-  static PenEvent Parse(ByteView p);
+  /// `p` has kPenLength bytes (Plausible() checked it). None if its action
+  /// isn't one of them.
+  static std::optional<PenEvent> Parse(ByteView p);
   FixedBytes<kPenLength> Encode() const;
 };
+constexpr bool Known(PenEvent::Action a) {
+  switch (a) {
+    case PenEvent::Action::kHover:
+    case PenEvent::Action::kDown:
+    case PenEvent::Action::kMove:
+    case PenEvent::Action::kUp:
+    case PenEvent::Action::kOut:
+      return true;
+  }
+  return false;
+}
 
 /// MOUSE: a mouse or touchpad on the device (or the viewing computer's own).
 struct MouseEvent {
-  // A wire value, kept in a uint8_t field; the struct scopes the names.
-  // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
-  enum Action : uint8_t { kMove, kDown, kUp };
-  // A wire value, kept in a uint8_t field; the struct scopes the names.
-  // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
-  enum Button : uint8_t { kLeft, kRight, kMiddle, kBack, kForward };
-  uint8_t action = kMove;
-  uint8_t button = kLeft;
+  enum class Action : uint8_t { kMove = 0, kDown = 1, kUp = 2 };
+  enum class Button : uint8_t {
+    kLeft = 0,
+    kRight = 1,
+    kMiddle = 2,
+    kBack = 3,
+    kForward = 4
+  };
+  Action action = Action::kMove;
+  Button button = Button::kLeft;
   float x = 0, y = 0;
 
-  // `p` has kMouseLength bytes (Plausible() checked it).
-  static MouseEvent Parse(ByteView p);
+  /// `p` has kMouseLength bytes (Plausible() checked it). None if its action or
+  /// button isn't one of them.
+  static std::optional<MouseEvent> Parse(ByteView p);
   FixedBytes<kMouseLength> Encode() const;
 };
+constexpr bool Known(MouseEvent::Action a) {
+  switch (a) {
+    case MouseEvent::Action::kMove:
+    case MouseEvent::Action::kDown:
+    case MouseEvent::Action::kUp:
+      return true;
+  }
+  return false;
+}
+constexpr bool Known(MouseEvent::Button b) {
+  switch (b) {
+    case MouseEvent::Button::kLeft:
+    case MouseEvent::Button::kRight:
+    case MouseEvent::Button::kMiddle:
+    case MouseEvent::Button::kBack:
+    case MouseEvent::Button::kForward:
+      return true;
+  }
+  return false;
+}
+/// In their order.
+inline constexpr MouseEvent::Button kEveryMouseButton[] = {
+    MouseEvent::Button::kLeft, MouseEvent::Button::kRight,
+    MouseEvent::Button::kMiddle, MouseEvent::Button::kBack,
+    MouseEvent::Button::kForward};
+/// Its bit in a set of buttons (those held down).
+constexpr unsigned ButtonBit(MouseEvent::Button b) {
+  return 1U << std::to_underlying(b);
+}
 
 /// One finger of TOUCHES.
 struct Finger {
-  // A wire value, kept in a uint8_t field; the struct scopes the names.
-  // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
-  enum Action : uint8_t { kDown, kMove, kUp, kCancel };
+  enum class Action : uint8_t { kDown = 0, kMove = 1, kUp = 2, kCancel = 3 };
   uint8_t id = 0;
-  uint8_t action = kDown;
+  Action action = Action::kDown;
   float x = 0, y = 0;
 };
-/// `p` is 1 + kFingerLength * count bytes (Plausible() checked it).
+constexpr bool Known(Finger::Action a) {
+  switch (a) {
+    case Finger::Action::kDown:
+    case Finger::Action::kMove:
+    case Finger::Action::kUp:
+    case Finger::Action::kCancel:
+      return true;
+  }
+  return false;
+}
+/// `p` is 1 + kFingerLength * count bytes (Plausible() checked it). A finger
+/// whose action isn't one of them is left out.
 InplaceVector<Finger, kMaxTouches> ParseTouches(ByteView p);
 FixedBytes<1 + kFingerLength * kMaxTouches> EncodeTouches(
     std::span<const Finger> fingers);
@@ -295,18 +344,32 @@ FixedBytes<1 + kFingerLength * kMaxTouches> EncodeTouches(
 /// KEY: text to type (kind 0), or a keyboard key (kind 3) as its HID usage.
 /// Kinds 1 and 2 are for hosts that are touch screens.
 struct KeyEvent {
-  // A wire value, kept in a uint8_t field; the struct scopes the names.
-  // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
-  enum Kind : uint8_t { kText = 0, kAndroidKey = 1, kGlobal = 2, kHid = 3 };
-  uint8_t kind = kText;
+  enum class Kind : uint8_t {
+    kText = 0,
+    kAndroidKey = 1,
+    kGlobal = 2,
+    kHid = 3
+  };
+  Kind kind = Kind::kText;
   bool pressed = false;
   uint16_t usage = 0;
   std::string text;
 
-  /// None if it is malformed (e.g. a kind-3 event of the wrong length).
+  /// None if it is malformed (e.g. a kind-3 event of the wrong length), or of
+  /// no kind there is.
   static std::optional<KeyEvent> Parse(ByteView p);
   FixedBytes<kMaxInputLength> Encode() const;
 };
+constexpr bool Known(KeyEvent::Kind k) {
+  switch (k) {
+    case KeyEvent::Kind::kText:
+    case KeyEvent::Kind::kAndroidKey:
+    case KeyEvent::Kind::kGlobal:
+    case KeyEvent::Kind::kHid:
+      return true;
+  }
+  return false;
+}
 
 /// Lowercase hex, two digits a byte (IDs).
 std::string ToHex(ByteView b);

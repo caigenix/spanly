@@ -10,29 +10,17 @@
 #include <optional>
 #include <string>
 
+#include "app/words.hpp"
 #include "core/protocol/protocol.hpp"
+#include "platform/platform.hpp"
 
 namespace spanly {
-
-namespace platform {
-class Store;
-}  // namespace platform
-
-enum class Mode { kExtend, kMirror };
-enum class Quality { kAuto, kRetina, kStandard };
-/// kAuto: each app's sound where its frontmost window is (on the computer, or
-/// on the device whose display it is on).
-enum class Sound { kMac, kBoth, kDevice, kAuto };
 
 /// The text sizes on offer, in percent (0: the system's own choice).
 inline constexpr int kTextSizes[] = {0, 100, 125, 150, 175, 200};
 /// The frame rates on offer (0: Automatic, 60 or 30 on battery); a device is
 /// offered those its screen can show.
 inline constexpr int kFrameRates[] = {0, 30, 60, 90, 120};
-
-/// "auto", "retina", "standard" (as stored, and in the menu).
-const char* QualityValue(Quality q);
-Quality QualityOf(const std::string& value);
 
 class Settings {
  public:
@@ -62,9 +50,8 @@ class Settings {
   /// otherwise as mouse gestures. On unless turned off.
   bool native_touch() const;
   void set_native_touch(bool on);
-  /// right, left, above, below or keep
-  std::string position() const;
-  void set_position(const std::string& p);
+  platform::Placement position() const;
+  void set_position(platform::Placement p);
   /// Accept paired devices over Wi-Fi (on unless turned off).
   bool wifi() const;
   void set_wifi(bool on);

@@ -391,7 +391,7 @@ void DeviceSession::UpdateCursorVisibility(platform::Point cursor,
 }
 
 void DeviceSession::PlaceDisplay(
-    const std::string& position,
+    platform::Placement position,
     const std::vector<platform::DisplayId>& others) {
   if (virtual_) virtual_->Place(position, others);
 }

@@ -66,9 +66,12 @@ class WinVideoWindow : public VideoWindow {
     c.lpszClassName = kClass;
     RegisterClassW(&c);
     HMENU menu = CreateMenu();  // its commands: what Android is to do
-    AppendMenuW(menu, MF_STRING, remote_key::kBack, L"Back");
-    AppendMenuW(menu, MF_STRING, remote_key::kHome, L"Home");
-    AppendMenuW(menu, MF_STRING, remote_key::kRecents, L"Recents");
+    for (auto [action, label] :
+         {std::pair{remote_key::Action::kBack, L"Back"},
+          std::pair{remote_key::Action::kHome, L"Home"},
+          std::pair{remote_key::Action::kRecents, L"Recents"}}) {
+      AppendMenuW(menu, MF_STRING, std::to_underlying(action), label);
+    }
     hwnd_ =
         CreateWindowExW(0, kClass, title_.c_str(), WS_OVERLAPPEDWINDOW,
                         CW_USEDEFAULT, CW_USEDEFAULT, kFirstWidth, kFirstHeight,
@@ -186,12 +189,12 @@ class WinVideoWindow : public VideoWindow {
     return {std::clamp(x, 0.0F, 1.0F), std::clamp(y, 0.0F, 1.0F)};
   }
 
-  void SendPointer(uint8_t action, LPARAM l) const {
+  void SendPointer(TouchAction action, LPARAM l) const {
     auto [x, y] = Position(l);
     if (input_.pointer) input_.pointer(action, x, y);
   }
 
-  void Action(uint8_t a) const {
+  void Action(remote_key::Action a) const {
     if (input_.key) input_.key(remote_key::Global(a));
   }
 
@@ -230,7 +233,7 @@ class WinVideoWindow : public VideoWindow {
     if (!input_.key || GetKeyState(VK_CONTROL) < 0 || GetKeyState(VK_MENU) < 0)
       return false;  // shortcuts stay
     if (vk == VK_ESCAPE) {
-      Action(remote_key::kBack);
+      Action(remote_key::Action::kBack);
       return true;
     }
     const auto* it =
@@ -275,21 +278,22 @@ class WinVideoWindow : public VideoWindow {
         return 0;
       case WM_LBUTTONDOWN:
         SetCapture(hwnd);
-        self->SendPointer(kTouchDown, l);
+        self->SendPointer(TouchAction::kDown, l);
         return 0;
       case WM_MOUSEMOVE:
-        if (w & MK_LBUTTON) self->SendPointer(kTouchMove, l);
+        if (w & MK_LBUTTON) self->SendPointer(TouchAction::kMove, l);
         return 0;
       case WM_LBUTTONUP:
         ReleaseCapture();
-        self->SendPointer(kTouchUp, l);
+        self->SendPointer(TouchAction::kUp, l);
         return 0;
       case WM_RBUTTONDOWN:
-        self->SendPointer(kTouchLongPress, l);
+        self->SendPointer(TouchAction::kLongPress, l);
         return 0;
       case WM_XBUTTONDOWN:
         // A mouse's back button.
-        if (GET_XBUTTON_WPARAM(w) == XBUTTON1) self->Action(remote_key::kBack);
+        if (GET_XBUTTON_WPARAM(w) == XBUTTON1)
+          self->Action(remote_key::Action::kBack);
         return TRUE;
       case WM_MOUSEWHEEL:
       case WM_MOUSEHWHEEL: {
@@ -322,9 +326,10 @@ class WinVideoWindow : public VideoWindow {
         self->Character(static_cast<wchar_t>(w));
         return 0;
       case WM_COMMAND:
-        if (HIWORD(w) == 0 && LOWORD(w) >= remote_key::kBack &&
-            LOWORD(w) <= remote_key::kRecents)
-          self->Action(static_cast<uint8_t>(LOWORD(w)));
+        if (HIWORD(w) == 0) {  // from the menu
+          auto action = static_cast<remote_key::Action>(LOWORD(w));
+          if (Known(action)) self->Action(action);
+        }
         return 0;
       case WM_CLOSE:
         self->Close();

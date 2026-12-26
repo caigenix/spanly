@@ -40,7 +40,7 @@ class SessionHost {
   /// The computer's display is awake.
   virtual bool DisplayOn() const = 0;
   /// Where the devices' displays go beside the main one, and those there now.
-  virtual std::string Position() const = 0;
+  virtual platform::Placement Position() const = 0;
   virtual std::vector<platform::DisplayId> VirtualDisplays() const = 0;
   /// The device sound, microphone and "Show {}’s Screen" go to: the first one
   /// connected.
@@ -141,7 +141,7 @@ class DeviceSession : public std::enable_shared_from_this<DeviceSession>,
   void AdaptBitrate();
   void UpdateCursorVisibility(platform::Point cursor, bool touch_active);
   void SetDisplayAwake(bool on);
-  void PlaceDisplay(const std::string& position,
+  void PlaceDisplay(platform::Placement position,
                     const std::vector<platform::DisplayId>& others);
 
   platform::DisplayId display_id() const { return display_id_; }

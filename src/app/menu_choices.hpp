@@ -8,28 +8,24 @@
 
 #include <functional>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
-#include "app/i18n.hpp"
 #include "platform/platform.hpp"
 
 namespace spanly {
 
-/// (value, title) pairs.
-using ChoiceList = std::vector<std::pair<std::string, std::string>>;
-
-/// The titles in the user's language.
-inline ChoiceList Translated(ChoiceList choices) {
-  for (auto& [value, title] : choices) title = Tr(title);
-  return choices;
-}
+/// (value, title) pairs, the titles in the user's language.
+template <class T>
+using ChoiceList = std::vector<std::pair<T, std::string>>;
 
 /// One item per choice, the current one checked; picking one calls `choose`
 /// with its value.
-inline std::vector<platform::MenuItem> Choices(
-    const ChoiceList& options, const std::string& current,
-    const std::function<void(const std::string&)>& choose) {
+template <class T>
+std::vector<platform::MenuItem> Choices(
+    const ChoiceList<T>& options, std::type_identity_t<T> current,
+    const std::type_identity_t<std::function<void(T)>>& choose) {
   std::vector<platform::MenuItem> items;
   items.reserve(options.size());
   for (const auto& [value, title] : options) {

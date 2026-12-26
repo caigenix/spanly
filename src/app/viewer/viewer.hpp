@@ -13,6 +13,7 @@
 // One at a time. Main thread, except the connecting and pairing threads.
 
 #include <atomic>
+#include <cstdint>
 #include <memory>
 #include <optional>
 #include <string>
@@ -64,7 +65,10 @@ class Viewer {
   /// Connected and paired: show it (a new session, or the one reconnecting).
   void Connected(const Target& t, const std::shared_ptr<ViewerLink>& link,
                  const std::string& host_id);
-  void Failed(const Target& t, const std::string& why);
+  /// Why connecting didn't work.
+  enum class Failure : uint8_t { kUnreachable, kNotPaired, kOtherComputer };
+  static const char* Reason(Failure why);  // for the log
+  void Failed(const Target& t, Failure why);
   void Lost(const std::string& reason);
   void Retry();
   void StopShowing();

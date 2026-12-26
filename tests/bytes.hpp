@@ -13,7 +13,7 @@ inline Bytes ToBytes(ByteView v) { return {v.begin(), v.end()}; }
 
 /// A message received, kept past its reader's next Push.
 struct KeptMessage {
-  uint8_t type = 0;
+  Msg type = Msg::kNop;
   Bytes payload;
 };
 inline KeptMessage Keep(const Message& m) {

@@ -180,27 +180,28 @@ class GtkVideoWindow : public VideoWindow {
     struct Button {
       const char* icon;
       const char* label;
-      uint8_t action;
+      remote_key::Action action;
     };
     // Packed from the right.
     constexpr Button kButtons[] = {
-        {"view-app-grid-symbolic", "Recents", remote_key::kRecents},
-        {"go-home-symbolic", "Home", remote_key::kHome},
-        {"go-previous-symbolic", "Back", remote_key::kBack}};
+        {"view-app-grid-symbolic", "Recents", remote_key::Action::kRecents},
+        {"go-home-symbolic", "Home", remote_key::Action::kHome},
+        {"go-previous-symbolic", "Back", remote_key::Action::kBack}};
     for (const Button& each : kButtons) {
       GtkWidget* b =
           gtk_button_new_from_icon_name(each.icon, GTK_ICON_SIZE_BUTTON);
       gtk_widget_set_tooltip_text(b, each.label);
       gtk_widget_set_can_focus(b, FALSE);  // keys keep going to the device
       g_object_set_data(G_OBJECT(b), "spanly-action",
-                        GINT_TO_POINTER(each.action));
-      g_signal_connect(
-          b, "clicked", G_CALLBACK(+[](GtkButton* b, gpointer self) {
-            auto a = GPOINTER_TO_INT(
-                g_object_get_data(G_OBJECT(b), "spanly-action"));
-            static_cast<GtkVideoWindow*>(self)->Action(static_cast<uint8_t>(a));
-          }),
-          this);
+                        GINT_TO_POINTER(std::to_underlying(each.action)));
+      g_signal_connect(b, "clicked",
+                       G_CALLBACK(+[](GtkButton* b, gpointer self) {
+                         auto a = GPOINTER_TO_INT(
+                             g_object_get_data(G_OBJECT(b), "spanly-action"));
+                         static_cast<GtkVideoWindow*>(self)->Action(
+                             static_cast<remote_key::Action>(a));
+                       }),
+                       this);
       gtk_header_bar_pack_end(GTK_HEADER_BAR(header_), b);
     }
     gtk_window_set_titlebar(GTK_WINDOW(window_), header_);
@@ -245,12 +246,12 @@ class GtkVideoWindow : public VideoWindow {
             std::clamp(static_cast<float>((y - r.y) / r.height), 0.0F, 1.0F)};
   }
 
-  void SendPointer(uint8_t action, double x, double y) const {
+  void SendPointer(TouchAction action, double x, double y) const {
     auto [fx, fy] = Position(x, y);
     if (input_.pointer) input_.pointer(action, fx, fy);
   }
 
-  void Action(uint8_t a) const {
+  void Action(remote_key::Action a) const {
     if (input_.key) input_.key(remote_key::Global(a));
   }
 
@@ -260,20 +261,21 @@ class GtkVideoWindow : public VideoWindow {
     gtk_widget_grab_focus(w->window_);
     if (e->type == GDK_BUTTON_PRESS) {
       if (e->button == GDK_BUTTON_PRIMARY)
-        w->SendPointer(kTouchDown, e->x, e->y);
+        w->SendPointer(TouchAction::kDown, e->x, e->y);
       if (e->button == GDK_BUTTON_SECONDARY)
-        w->SendPointer(kTouchLongPress, e->x, e->y);
-      if (e->button == gtk::kButtonBack) w->Action(remote_key::kBack);
+        w->SendPointer(TouchAction::kLongPress, e->x, e->y);
+      if (e->button == gtk::kButtonBack) w->Action(remote_key::Action::kBack);
     } else if (e->type == GDK_BUTTON_RELEASE &&
                e->button == GDK_BUTTON_PRIMARY) {
-      w->SendPointer(kTouchUp, e->x, e->y);
+      w->SendPointer(TouchAction::kUp, e->x, e->y);
     }
     return TRUE;
   }
 
   static gboolean OnMotion(GtkWidget*, GdkEventMotion* e, gpointer self) {
     if (e->state & GDK_BUTTON1_MASK)
-      static_cast<GtkVideoWindow*>(self)->SendPointer(kTouchMove, e->x, e->y);
+      static_cast<GtkVideoWindow*>(self)->SendPointer(TouchAction::kMove, e->x,
+                                                      e->y);
     return TRUE;
   }
 
@@ -316,7 +318,8 @@ class GtkVideoWindow : public VideoWindow {
     if (!w->input_.key) return FALSE;
     if (e->state & (GDK_CONTROL_MASK | GDK_MOD1_MASK | GDK_SUPER_MASK))
       return FALSE;  // shortcuts stay here
-    if (e->keyval == GDK_KEY_Escape) return w->Action(remote_key::kBack), TRUE;
+    if (e->keyval == GDK_KEY_Escape)
+      return w->Action(remote_key::Action::kBack), TRUE;
     if (const auto* it = std::ranges::find(kKeys, e->keyval,
                                            &std::pair<guint, uint16_t>::first);
         it != std::end(kKeys)) {

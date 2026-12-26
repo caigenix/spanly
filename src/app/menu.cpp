@@ -23,16 +23,9 @@
 namespace spanly {
 
 using platform::MenuItem;
+using platform::Placement;
 
 namespace {
-
-const char* ModeValue(Mode m) {
-  return m == Mode::kMirror ? "mirror" : "extend";
-}
-
-Mode ModeOf(const std::string& value) {
-  return value == "mirror" ? Mode::kMirror : Mode::kExtend;
-}
 
 /// The device a choice is about: the one that plays the sound and lends its
 /// microphone (the first connected), else the one chosen last.
@@ -43,11 +36,9 @@ std::string DeviceName(const Controller& c, const Settings& settings) {
   return settings.device_name().value_or(Tr("Your Device"));
 }
 
-std::vector<std::pair<std::string, std::string>> Modes() {
-  static const std::vector<std::pair<std::string, std::string>> kModes = {
-      {"extend", "Extend (separate second screen)"},
-      {"mirror", "Mirror (same as the main screen)"}};
-  return Translated(kModes);
+ChoiceList<Mode> Modes() {
+  return {{Mode::kExtend, Tr("Extend (separate second screen)")},
+          {Mode::kMirror, Tr("Mirror (same as the main screen)")}};
 }
 
 }  // namespace
@@ -197,14 +188,14 @@ std::vector<MenuItem> Menu::Build() {
   if (extend) {
     m.push_back(MenuItem::Submenu(
         Tr("Position"),
-        Choices(
-            Translated({{"right", "Right"},
-                        {"left", "Left"},
-                        {"above", "Above"},
-                        {"below", "Below"},
-                        {"keep", "Don't Move (arrange in System Settings)"}}),
-            s.position(), [this](const std::string& v) {
-              settings_.set_position(v);
+        Choices<Placement>(
+            {{Placement::kRight, Tr("Right")},
+             {Placement::kLeft, Tr("Left")},
+             {Placement::kAbove, Tr("Above")},
+             {Placement::kBelow, Tr("Below")},
+             {Placement::kKeep, Tr("Don't Move (arrange in System Settings)")}},
+            s.position(), [this](Placement p) {
+              settings_.set_position(p);
               c_.ApplySettings(false);
             })));
   }
@@ -234,16 +225,14 @@ std::vector<MenuItem> Menu::Build() {
   if (platform::Supports(platform::Feature::kEncoderChoice)) {
     m.push_back(MenuItem::Submenu(
         Tr("Encoder"),
-        Choices(Translated({{"auto", "Automatic (graphics card when it can)"},
-                            {"cpu", "Processor (CPU)"}}),
-                s.cpu_encoding() ? "cpu" : "auto",
-                [this](const std::string& v) {
-                  bool cpu = v == "cpu";
-                  if (cpu == settings_.cpu_encoding()) return;
-                  settings_.set_cpu_encoding(cpu);
-                  platform::SetCpuEncoding(cpu);
-                  c_.RestartCapture();  // the display stays
-                })));
+        Choices<bool>({{false, Tr("Automatic (graphics card when it can)")},
+                       {true, Tr("Processor (CPU)")}},
+                      s.cpu_encoding(), [this](bool cpu) {
+                        if (cpu == settings_.cpu_encoding()) return;
+                        settings_.set_cpu_encoding(cpu);
+                        platform::SetCpuEncoding(cpu);
+                        c_.RestartCapture();  // the display stays
+                      })));
   }
   m.push_back(MenuItem::Item(
       Tr("Return Pointer After Touch"),
@@ -272,23 +261,18 @@ std::vector<MenuItem> Menu::Build() {
 }
 
 std::vector<MenuItem> Menu::SoundItems(const std::string& device) {
-  const Settings& s = settings_;
-  std::string sound = s.sound() == Sound::kDevice ? "device"
-                      : s.sound() == Sound::kBoth ? "both"
-                      : s.sound() == Sound::kAuto ? "auto"
-                                                  : "mac";
-  std::vector<std::pair<std::string, std::string>> choices = {
-      {"mac", Tr("Computer Only")},
-      {"both", Trf("Computer and {}", device)},
-      {"device", Trf("{} Only (mutes the computer)", device)}};
-  if (platform::Supports(platform::Feature::kAppSound))
-    choices.emplace_back("auto", Tr("Automatic (where each app’s window is)"));
-  return Choices(choices, sound, [this, sound](const std::string& v) {
-    if (v == sound) return;
-    settings_.set_sound(v == "device" ? Sound::kDevice
-                        : v == "both" ? Sound::kBoth
-                        : v == "auto" ? Sound::kAuto
-                                      : Sound::kMac);
+  const Sound now = settings_.sound();
+  ChoiceList<Sound> choices = {
+      {Sound::kMac, Tr("Computer Only")},
+      {Sound::kBoth, Trf("Computer and {}", device)},
+      {Sound::kDevice, Trf("{} Only (mutes the computer)", device)}};
+  if (platform::Supports(platform::Feature::kAppSound)) {
+    choices.emplace_back(Sound::kAuto,
+                         Tr("Automatic (where each app’s window is)"));
+  }
+  return Choices(choices, now, [this, now](Sound chosen) {
+    if (chosen == now) return;
+    settings_.set_sound(chosen);
     c_.UpdateSpeakers();
     c_.RouteAppSound();
     c_.RestartCapture();  // with or without the computer's whole sound
@@ -302,22 +286,20 @@ std::vector<MenuItem> Menu::ModeItems() {
   std::ranges::copy_if(c_.Sessions(), std::back_inserter(devices),
                        [](const auto& s) { return s->link()->Connected(); });
   if (devices.empty()) {
-    return Choices(
-        Modes(), ModeValue(settings_.mode()),
-        [this](const std::string& v) { settings_.set_mode(ModeOf(v)); });
+    return Choices(Modes(), settings_.mode(),
+                   [this](Mode m) { settings_.set_mode(m); });
   }
   std::vector<MenuItem> items;
   for (const auto& s : devices) {
     if (devices.size() > 1) items.push_back(MenuItem::Label(s->Name(), true));
     std::weak_ptr<DeviceSession> weak = s;
     auto choices =
-        Choices(Modes(), ModeValue(settings_.ModeFor(s->Id())),
-                [this, weak](const std::string& v) {
-                  auto s = weak.lock();
-                  if (!s) return;
-                  settings_.set_mode(ModeOf(v));  // and for the next new device
-                  c_.SetMode(s, ModeOf(v));
-                });
+        Choices(Modes(), settings_.ModeFor(s->Id()), [this, weak](Mode m) {
+          auto s = weak.lock();
+          if (!s) return;
+          settings_.set_mode(m);  // and for the next new device
+          c_.SetMode(s, m);
+        });
     items.insert(items.end(), choices.begin(), choices.end());
   }
   return items;

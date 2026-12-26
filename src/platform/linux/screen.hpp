@@ -11,6 +11,7 @@
 #include <gst/gst.h>
 
 #include <cstdint>
+#include <iterator>
 #include <optional>
 #include <string>
 
@@ -18,11 +19,12 @@
 
 namespace spanly::platform::screen {
 
-/// evdev's mouse buttons (BTN_LEFT and on), and all in MouseEvent's order:
-/// left, right, middle, back (BTN_SIDE), forward (BTN_EXTRA).
+/// evdev's mouse buttons (BTN_LEFT and on), and all in MouseEvent::Button's
+/// order: left, right, middle, back (BTN_SIDE), forward (BTN_EXTRA).
 constexpr int kButtonLeft = 0x110, kButtonRight = 0x111;
 constexpr int kMouseButtons[] = {kButtonLeft, kButtonRight, 0x112, 0x113,
                                  0x114};
+static_assert(std::size(kMouseButtons) == std::size(kEveryMouseButton));
 
 /// X11 rather than Wayland: chosen once per run, from the session's
 /// environment.

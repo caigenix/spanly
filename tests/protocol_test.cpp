@@ -36,7 +36,7 @@ TEST(ProtocolTest, ReadsConsecutiveAndSplitMessages) {
   r.Push(ByteView(whole.data(), 13));
   auto a = r.Next();
   ASSERT_TRUE(a.has_value());
-  EXPECT_EQ(a->type, static_cast<uint8_t>(Msg::kAck));
+  EXPECT_EQ(a->type, Msg::kAck);
   EXPECT_EQ(U32At(a->payload, 0), 7U);
   EXPECT_FALSE(r.Next().has_value());
   r.Push(ByteView(whole.data() + 13, whole.size() - 13));

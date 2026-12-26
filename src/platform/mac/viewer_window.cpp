@@ -178,17 +178,19 @@ class MacViewerWindow : public ViewerWindow {
             static_cast<float>(std::clamp(y, 0.0, 1.0))};
   }
 
-  void Mouse(uint8_t action, uint8_t button, Obj event) const {
+  void Mouse(MouseEvent::Action action, MouseEvent::Button button,
+             Obj event) const {
     if (!input_.mouse) return;
     auto [x, y] = Position(event);
     input_.mouse(action, button, x, y);
   }
 
   /// NSEvent's buttonNumber counts as MOUSE does.
-  void Other(uint8_t action, Obj event) const {
+  void Other(MouseEvent::Action action, Obj event) const {
     auto n = Send<int64_t>(event, "buttonNumber");
-    if (n >= MouseEvent::kMiddle && n <= MouseEvent::kForward)
-      Mouse(action, static_cast<uint8_t>(n), event);
+    if (n >= std::to_underlying(MouseEvent::Button::kMiddle) &&
+        n <= std::to_underlying(MouseEvent::Button::kForward))
+      Mouse(action, static_cast<MouseEvent::Button>(n), event);
   }
 
   void Wheel(Obj event) {
@@ -285,58 +287,70 @@ Class MacViewerWindow::ViewClass() {
       .AddMethod(
           "mouseMoved:",
           +[](Obj o, SEL, Obj e) {
-            Owner<W>(o)->Mouse(MouseEvent::kMove, MouseEvent::kLeft, e);
+            Owner<W>(o)->Mouse(MouseEvent::Action::kMove,
+                               MouseEvent::Button::kLeft, e);
           },
           "v@:@")
       .AddMethod(
           "mouseDragged:",
           +[](Obj o, SEL, Obj e) {
-            Owner<W>(o)->Mouse(MouseEvent::kMove, MouseEvent::kLeft, e);
+            Owner<W>(o)->Mouse(MouseEvent::Action::kMove,
+                               MouseEvent::Button::kLeft, e);
           },
           "v@:@")
       .AddMethod(
           "rightMouseDragged:",
           +[](Obj o, SEL, Obj e) {
-            Owner<W>(o)->Mouse(MouseEvent::kMove, MouseEvent::kRight, e);
+            Owner<W>(o)->Mouse(MouseEvent::Action::kMove,
+                               MouseEvent::Button::kRight, e);
           },
           "v@:@")
       .AddMethod(
           "otherMouseDragged:",
           +[](Obj o, SEL, Obj e) {
-            Owner<W>(o)->Mouse(MouseEvent::kMove, MouseEvent::kMiddle, e);
+            Owner<W>(o)->Mouse(MouseEvent::Action::kMove,
+                               MouseEvent::Button::kMiddle, e);
           },
           "v@:@")
       .AddMethod(
           "mouseDown:",
           +[](Obj o, SEL, Obj e) {
-            Owner<W>(o)->Mouse(MouseEvent::kDown, MouseEvent::kLeft, e);
+            Owner<W>(o)->Mouse(MouseEvent::Action::kDown,
+                               MouseEvent::Button::kLeft, e);
           },
           "v@:@")
       .AddMethod(
           "mouseUp:",
           +[](Obj o, SEL, Obj e) {
-            Owner<W>(o)->Mouse(MouseEvent::kUp, MouseEvent::kLeft, e);
+            Owner<W>(o)->Mouse(MouseEvent::Action::kUp,
+                               MouseEvent::Button::kLeft, e);
           },
           "v@:@")
       .AddMethod(
           "rightMouseDown:",
           +[](Obj o, SEL, Obj e) {
-            Owner<W>(o)->Mouse(MouseEvent::kDown, MouseEvent::kRight, e);
+            Owner<W>(o)->Mouse(MouseEvent::Action::kDown,
+                               MouseEvent::Button::kRight, e);
           },
           "v@:@")
       .AddMethod(
           "rightMouseUp:",
           +[](Obj o, SEL, Obj e) {
-            Owner<W>(o)->Mouse(MouseEvent::kUp, MouseEvent::kRight, e);
+            Owner<W>(o)->Mouse(MouseEvent::Action::kUp,
+                               MouseEvent::Button::kRight, e);
           },
           "v@:@")
       .AddMethod(
           "otherMouseDown:",
-          +[](Obj o, SEL, Obj e) { Owner<W>(o)->Other(MouseEvent::kDown, e); },
+          +[](Obj o, SEL, Obj e) {
+            Owner<W>(o)->Other(MouseEvent::Action::kDown, e);
+          },
           "v@:@")
       .AddMethod(
           "otherMouseUp:",
-          +[](Obj o, SEL, Obj e) { Owner<W>(o)->Other(MouseEvent::kUp, e); },
+          +[](Obj o, SEL, Obj e) {
+            Owner<W>(o)->Other(MouseEvent::Action::kUp, e);
+          },
           "v@:@")
       .AddMethod(  // the other computer's own cursor is in the picture
           "resetCursorRects",

@@ -127,11 +127,11 @@ void ViewerSession::Send(Msg type, ByteView payload) const {
   if (auto l = Link()) l->Send(type, payload);
 }
 
-void ViewerSession::SetMode(uint8_t mode) {
+void ViewerSession::SetMode(Mode mode) {
   Send(Msg::kSetMode, FixedBytes<1>().U8(mode));
 }
 
-void ViewerSession::SetResolution(uint8_t resolution) {
+void ViewerSession::SetResolution(Quality resolution) {
   HostChoices c = Choices();
   FixedBytes<kSetDisplayOptionsLength> options;
   options.U8(resolution).U16(c.text_size).U8(c.frame_rate);
@@ -179,15 +179,15 @@ void ViewerSession::Handle(const std::shared_ptr<ViewerLink>& from,
   ByteView p = m.payload;
   FieldReader in(p);  // its fields in order (PlausibleToViewer checked them)
   std::weak_ptr<ViewerSession> weak = weak_from_this();
-  switch (static_cast<Msg>(m.type)) {
+  switch (m.type) {
     case Msg::kSize: {
       auto width = static_cast<int>(in.U32());
       auto height = static_cast<int>(in.U32());
-      auto codec = platform::Codec::kH264;
-      if (in.Left() > 0) codec = static_cast<platform::Codec>(in.U32());
+      // None from an older host, which sends H.264.
+      bool hevc = in.Left() > 0 &&
+                  in.U32() == std::to_underlying(platform::Codec::kHevc);
       std::scoped_lock l(video_m_);
-      if (window_)
-        window_->SetVideo(width, height, codec == platform::Codec::kHevc);
+      if (window_) window_->SetVideo(width, height, hevc);
       break;
     }
     case Msg::kConfig: {
@@ -241,18 +241,23 @@ void ViewerSession::Handle(const std::shared_ptr<ViewerLink>& from,
       });
       break;
     case Msg::kShareStart:  // a computer's screen can't be shown back
-      from->Send(Msg::kShareStatus,
-                 FixedBytes<kShareStatusLength>().U8(kShareDeclined).U8(0));
+      from->Send(
+          Msg::kShareStatus,
+          FixedBytes<kShareStatusLength>().U8(ShareState::kDeclined).U8(0));
       break;
     case Msg::kMode: {
+      auto mode = in.Choice<Mode>();
+      if (!mode) break;
       std::scoped_lock l(m_);
-      choices_.mode = in.U8();
+      choices_.mode = *mode;
       choices_.modes = in.U8();
       break;
     }
     case Msg::kDisplayOptions: {
+      auto resolution = in.Choice<Quality>();
+      if (!resolution) break;
       std::scoped_lock l(m_);
-      choices_.resolution = in.U8();
+      choices_.resolution = *resolution;
       choices_.text_size = in.U16();
       choices_.frame_rate = in.U8();
       choices_.can_choose = in.U8();
@@ -281,7 +286,8 @@ void ViewerSession::Handle(const std::shared_ptr<ViewerLink>& from,
 platform::ViewerWindow::Input ViewerSession::WindowInput() {
   std::weak_ptr<ViewerSession> weak = weak_from_this();
   platform::ViewerWindow::Input in;
-  in.mouse = [weak](uint8_t action, uint8_t button, float x, float y) {
+  in.mouse = [weak](MouseEvent::Action action, MouseEvent::Button button,
+                    float x, float y) {
     auto s = weak.lock();
     if (!s) return;
     s->Send(Msg::kMouse, MouseEvent{action, button, x, y}.Encode());
@@ -295,7 +301,7 @@ platform::ViewerWindow::Input ViewerSession::WindowInput() {
   in.key = [weak](bool pressed, uint16_t usage) {
     if (auto s = weak.lock()) {
       FixedBytes<kHidKeyLength> key;
-      key.U8(KeyEvent::kHid).U8(pressed ? 1 : 0).U16(usage);
+      key.U8(KeyEvent::Kind::kHid).U8(pressed ? 1 : 0).U16(usage);
       s->Send(Msg::kKey, key);
     }
   };

@@ -78,8 +78,7 @@ int DeviceSession::DisplayRefresh() const {
 }
 
 platform::Codec DeviceSession::WantedCodec() const {
-  return opts_.codec == "hevc" && device_hevc_ && !hevc_failed_ ? Codec::kHevc
-                                                                : Codec::kH264;
+  return device_hevc_ && !hevc_failed_ ? opts_.codec : Codec::kH264;
 }
 
 void DeviceSession::AdaptBitrate() {

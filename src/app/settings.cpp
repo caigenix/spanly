@@ -12,42 +12,42 @@
 
 namespace spanly {
 
+using platform::Placement;
+
 namespace {
-std::optional<Mode> ModeAt(platform::Store& store, const std::string& key) {
-  auto v = store.String(key);
-  if (!v) return std::nullopt;
-  return *v == "mirror" ? Mode::kMirror : Mode::kExtend;
+/// The choice stored at `key`, `otherwise` where there is none (or a word this
+/// version doesn't know).
+template <class E>
+E ChoiceAt(platform::Store& store, const std::string& key, E otherwise) {
+  auto word = store.String(key);
+  return word ? FromWord<E>(*word).value_or(otherwise) : otherwise;
 }
-void SetModeAt(platform::Store& store, const std::string& key, Mode m) {
-  store.Set(key, std::string(m == Mode::kMirror ? "mirror" : "extend"));
+template <class E>
+void SetChoice(platform::Store& store, const std::string& key, E choice) {
+  store.Set(key, std::string(Word(choice)));
 }
 }  // namespace
 
-Mode Settings::mode() const {
-  return ModeAt(*store_, "mode").value_or(Mode::kExtend);
-}
-void Settings::set_mode(Mode m) { SetModeAt(*store_, "mode", m); }
+Mode Settings::mode() const { return ChoiceAt(*store_, "mode", Mode::kExtend); }
+void Settings::set_mode(Mode m) { SetChoice(*store_, "mode", m); }
 
 Mode Settings::ModeFor(const std::string& device) const {
-  return ModeAt(*store_, "mode." + device).value_or(mode());
+  return ChoiceAt(*store_, "mode." + device, mode());
 }
 void Settings::SetModeFor(const std::string& device, Mode m) {
-  SetModeAt(*store_, "mode." + device, m);
+  SetChoice(*store_, "mode." + device, m);
 }
 
 Quality Settings::quality() const {
-  return QualityOf(store_->String("quality").value_or("auto"));
+  return ChoiceAt(*store_, "quality", Quality::kAuto);
 }
-void Settings::set_quality(Quality q) {
-  store_->Set("quality", std::string(QualityValue(q)));
-}
+void Settings::set_quality(Quality q) { SetChoice(*store_, "quality", q); }
 
 Quality Settings::QualityFor(const std::string& device) const {
-  auto q = store_->String("quality." + device);
-  return q ? QualityOf(*q) : quality();
+  return ChoiceAt(*store_, "quality." + device, quality());
 }
 void Settings::SetQualityFor(const std::string& device, Quality q) {
-  store_->Set("quality." + device, std::string(QualityValue(q)));
+  SetChoice(*store_, "quality." + device, q);
 }
 
 namespace {
@@ -81,23 +81,10 @@ bool Settings::native_touch() const {
 }
 void Settings::set_native_touch(bool on) { store_->Set("nativeTouch", on); }
 
-const char* QualityValue(Quality q) {
-  return q == Quality::kRetina     ? "retina"
-         : q == Quality::kStandard ? "standard"
-                                   : "auto";
+Placement Settings::position() const {
+  return ChoiceAt(*store_, "position", Placement::kRight);
 }
-Quality QualityOf(const std::string& value) {
-  return value == "retina"     ? Quality::kRetina
-         : value == "standard" ? Quality::kStandard
-                               : Quality::kAuto;
-}
-
-std::string Settings::position() const {
-  return store_->String("position").value_or("right");
-}
-void Settings::set_position(const std::string& p) {
-  store_->Set("position", p);
-}
+void Settings::set_position(Placement p) { SetChoice(*store_, "position", p); }
 
 bool Settings::wifi() const { return store_->Boolean("wifi").value_or(true); }
 void Settings::set_wifi(bool on) { store_->Set("wifi", on); }
@@ -119,21 +106,10 @@ Bytes Settings::computer_id() {
 }
 
 Sound Settings::sound() const {
-  auto s = store_->String("sound");
-  if (s == "device") return Sound::kDevice;
-  if (s == "auto") return Sound::kAuto;
-  if (s == "both") return Sound::kBoth;
-  if (s == "mac") return Sound::kMac;
-  return store_->Boolean("audio").value_or(false)
-             ? Sound::kBoth
-             : Sound::kMac;  // earlier on/off setting
+  bool was_on = store_->Boolean("audio").value_or(false);  // earlier setting
+  return ChoiceAt(*store_, "sound", was_on ? Sound::kBoth : Sound::kMac);
 }
-void Settings::set_sound(Sound s) {
-  store_->Set("sound", std::string(s == Sound::kDevice ? "device"
-                                   : s == Sound::kBoth ? "both"
-                                   : s == Sound::kAuto ? "auto"
-                                                       : "mac"));
-}
+void Settings::set_sound(Sound s) { SetChoice(*store_, "sound", s); }
 
 bool Settings::device_microphone() const {
   return store_->Boolean("deviceMicrophone").value_or(false);
