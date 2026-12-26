@@ -188,9 +188,10 @@ class MacViewerWindow : public ViewerWindow {
   /// NSEvent's buttonNumber counts as MOUSE does.
   void Other(MouseEvent::Action action, Obj event) const {
     auto n = Send<int64_t>(event, "buttonNumber");
-    if (n >= std::to_underlying(MouseEvent::Button::kMiddle) &&
-        n <= std::to_underlying(MouseEvent::Button::kForward))
-      Mouse(action, static_cast<MouseEvent::Button>(n), event);
+    using Button = MouseEvent::Button;
+    if (std::cmp_greater_equal(n, std::to_underlying(Button::kMiddle)) &&
+        std::cmp_less_equal(n, std::to_underlying(Button::kForward)))
+      Mouse(action, static_cast<Button>(n), event);
   }
 
   void Wheel(Obj event) {
