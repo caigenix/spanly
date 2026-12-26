@@ -71,7 +71,7 @@ Checks: >
   -cppcoreguidelines-prefer-member-initializer
 CheckOptions:
   # A condition is a bool, or asks whether a pointer, optional or callback is there; a number is
-  # compared (n > 0, (flags & kFlag) != 0). Off for numbers in src/platform (see its .clang-tidy).
+  # compared (n > 0, (flags & kFlag) != 0). Off in src/platform (see its .clang-tidy).
   readability-implicit-bool-conversion.AllowPointerConditions: true
   # A number has a name (AGENTS.md), but for the few that say what they mean where they stand: 0 to
   # 4, twice, half. Off in tests/ and bench/, whose numbers are the examples themselves; the

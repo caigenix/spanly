@@ -286,7 +286,7 @@ class WinVideoWindow : public VideoWindow {
         self->SendPointer(TouchAction::kDown, l);
         return 0;
       case WM_MOUSEMOVE:
-        if (w & MK_LBUTTON) self->SendPointer(TouchAction::kMove, l);
+        if ((w & MK_LBUTTON) != 0) self->SendPointer(TouchAction::kMove, l);
         return 0;
       case WM_LBUTTONUP:
         ReleaseCapture();

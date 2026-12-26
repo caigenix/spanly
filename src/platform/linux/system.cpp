@@ -288,7 +288,8 @@ void WatchSystem(SystemEvents events) {
 bool OnBattery() {
   std::error_code ec;
   for (const auto& e : fs::directory_iterator("/sys/class/power_supply", ec)) {
-    std::ifstream type(e.path() / "type"), online(e.path() / "online");
+    std::ifstream type(e.path() / "type");
+    std::ifstream online(e.path() / "online");
     std::string t;
     int on = 1;
     if (type >> t && t == "Mains" && online >> on) return on == 0;

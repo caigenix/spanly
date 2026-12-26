@@ -229,6 +229,8 @@ class SniTray : public Tray {
     std::vector<Entry> entries(1);
     std::vector<std::function<void()>> actions(1);
     std::string signature;
+    // A menu holds its submenus: as deep as Spanly makes them.
+    // NOLINTNEXTLINE(misc-no-recursion)
     auto add = [&](auto&& self, const std::vector<MenuItem>& items,
                    int parent) -> void {
       for (const auto& i : items) {
@@ -286,6 +288,7 @@ class SniTray : public Tray {
     return g_variant_builder_end(&b);
   }
 
+  // NOLINTNEXTLINE(misc-no-recursion): as deep as the menu
   GVariant* Layout(int id, int depth) const {
     GVariantBuilder children;
     g_variant_builder_init(&children, G_VARIANT_TYPE("av"));

@@ -70,8 +70,8 @@ And these are left out on purpose:
   (`tests/alloc_test.cpp`); the rest of the app may.
 - **No pointer arithmetic, `reinterpret_cast`, unions or variable arguments.** The systems' C APIs,
   sockets and SIMD need them. They stay where those are called.
-- **The conversion warnings in `src/platform`**, and there a number may be a condition: the C APIs'
-  types and macros decide. clang-tidy's other checks are on there.
+- **The checks for conversions and for yes or no conditions in `src/platform`.** The C APIs' types and
+  macros decide there, and many give yes or no as a number. clang-tidy's other checks are on.
 - **A `default` in every `switch`.** Without one, the compiler names each place that a new choice misses.
 - **One `return` per function.** Leaving early keeps the usual case unindented, as the Google guide
   has it.

@@ -99,7 +99,7 @@ class WinPointer : public Pointer {
         in.push_back(ButtonInput(m.button, true));
         break;
       case MouseEvent::Action::kUp:  // unless it was never pressed here
-        if (buttons_ & bit) in.push_back(ButtonInput(m.button, false));
+        if ((buttons_ & bit) != 0) in.push_back(ButtonInput(m.button, false));
         buttons_ &= ~bit;
         break;
     }

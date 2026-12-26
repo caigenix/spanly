@@ -26,9 +26,9 @@
 #include "platform/mac/objc.hpp"
 #include "platform/platform.hpp"
 
-// NSString key in ScreenCaptureKit (Apple's name).
+// One per process: ScreenCaptureKit's constant, an NSString key (Apple's name).
 // NOLINTNEXTLINE(readability-identifier-naming)
-extern "C" const id SCStreamFrameInfoStatus;
+extern "C" id SCStreamFrameInfoStatus;
 
 namespace spanly::platform {
 
@@ -62,7 +62,7 @@ bool InterleavedInt16(CMSampleBufferRef sb, std::vector<int16_t>& out) {
   CMFormatDescriptionRef fmt = CMSampleBufferGetFormatDescription(sb);
   const AudioStreamBasicDescription* asbd =
       fmt ? CMAudioFormatDescriptionGetStreamBasicDescription(fmt) : nullptr;
-  if (!asbd || !(asbd->mFormatFlags & kAudioFormatFlagIsFloat) ||
+  if (!asbd || (asbd->mFormatFlags & kAudioFormatFlagIsFloat) == 0 ||
       asbd->mBitsPerChannel != kFloatBits) {
     return false;
   }
@@ -84,7 +84,7 @@ bool InterleavedInt16(CMSampleBufferRef sb, std::vector<int16_t>& out) {
   }
   auto frames = static_cast<size_t>(CMSampleBufferGetNumSamples(sb));
   auto channels = static_cast<size_t>(asbd->mChannelsPerFrame);
-  bool planar = asbd->mFormatFlags & kAudioFormatFlagIsNonInterleaved;
+  bool planar = (asbd->mFormatFlags & kAudioFormatFlagIsNonInterleaved) != 0;
   constexpr size_t kStereo = 2;
   out.assign(frames * kStereo, 0);
   if (frames > 0 && channels > 0 && list->mNumberBuffers > 0) {

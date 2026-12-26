@@ -253,7 +253,7 @@ std::string UpdateDownload() {
   std::string app = AppBundle();
   struct statfs volume{};
   if (!app.ends_with(".app") || app.contains("/AppTranslocation/") ||
-      statfs(app.c_str(), &volume) != 0 || (volume.f_flags & MNT_RDONLY)) {
+      statfs(app.c_str(), &volume) != 0 || (volume.f_flags & MNT_RDONLY) != 0) {
     return {};
   }
   return kDownload;

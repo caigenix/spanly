@@ -146,9 +146,9 @@ class Controller : public SessionHost {
   void OpenUrl(const std::string& url);
 
  private:
-  void Wire(const std::shared_ptr<Link>& l);
+  void Wire(const std::shared_ptr<Link>& link);
   // The devices' input (controller_input.cpp).
-  void WireInput(const std::shared_ptr<Link>& l);
+  void WireInput(const std::shared_ptr<Link>& link);
   void PlayInput();
   void SendNamed(Link& l, Msg type, ByteView head) const;
   void OnHello(const Hello& h, const std::shared_ptr<Link>& l);
@@ -163,7 +163,7 @@ class Controller : public SessionHost {
   void ClosePairing();
   void Every(double seconds, std::function<void()> fn);
   void CheckPower();
-  void WireShare(const std::shared_ptr<Link>& l);
+  void WireShare(const std::shared_ptr<Link>& link);
   // iPads and iPhones on the cable (controller_mux.cpp).
   void StartMux();
   bool TrustCable(const Hello& h, const std::shared_ptr<PlainLink>& l);

@@ -78,6 +78,7 @@ class MacTray : public Tray {
     Fill(menu_.get(), build_());
   }
 
+  // NOLINTNEXTLINE(misc-no-recursion): as deep as the menu
   void Fill(Obj menu, const std::vector<MenuItem>& items) {
     for (const auto& it : items) {
       if (it.kind == MenuItem::Kind::kSeparator) {

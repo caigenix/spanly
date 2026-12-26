@@ -116,7 +116,7 @@ std::optional<Adapter> VirtualAdapter() {
     DISPLAY_DEVICEW a{};
     a.cb = sizeof a;
     if (!EnumDisplayDevicesW(nullptr, i, &a, 0)) break;
-    if (a.StateFlags & DISPLAY_DEVICE_PRIMARY_DEVICE) continue;
+    if ((a.StateFlags & DISPLAY_DEVICE_PRIMARY_DEVICE) != 0) continue;
     DISPLAY_DEVICEW monitor{};
     monitor.cb = sizeof monitor;
     std::string monitor_name;
