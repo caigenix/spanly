@@ -54,12 +54,12 @@ void Link::HandleMessage(const Message& m) {
       break;
     }
     case Msg::kScroll: {
-      auto kind = in.Choice<ScrollKind>();
+      auto gesture = in.Choice<ScrollKind>();
       auto phase = in.Choice<ScrollPhase>();
       bool last = in.U8() != 0;
       float x = in.Input(), y = in.Input(), dx = in.Input(), dy = in.Input();
-      if (on_scroll && kind && phase)
-        on_scroll(*kind, *phase, last, x, y, dx, dy);
+      if (on_scroll && gesture && phase)
+        on_scroll(*gesture, *phase, last, x, y, dx, dy);
       break;
     }
     case Msg::kZoom: {

@@ -6,7 +6,9 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <initializer_list>
+#include <iterator>
 #include <optional>
 #include <string>
 #include <vector>
@@ -26,7 +28,8 @@ Parsed Parse(std::initializer_list<std::string> args) {
   all.insert(all.end(), args);
   std::vector<char*> argv;
   argv.reserve(all.size());
-  for (std::string& a : all) argv.push_back(a.data());
+  std::ranges::transform(all, std::back_inserter(argv),
+                         [](std::string& a) { return a.data(); });
   Parsed p;
   p.options =
       Options::Parse(static_cast<int>(argv.size()), argv.data(), p.exit_code);
