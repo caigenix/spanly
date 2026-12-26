@@ -273,9 +273,10 @@ class GtkVideoWindow : public VideoWindow {
   }
 
   static gboolean OnMotion(GtkWidget*, GdkEventMotion* e, gpointer self) {
-    if (e->state & GDK_BUTTON1_MASK)
+    if (e->state & GDK_BUTTON1_MASK) {
       static_cast<GtkVideoWindow*>(self)->SendPointer(TouchAction::kMove, e->x,
                                                       e->y);
+    }
     return TRUE;
   }
 
