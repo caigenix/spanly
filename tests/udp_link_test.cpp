@@ -144,7 +144,7 @@ class Device {
     net::Address from;
     int64_t n = net::ReceiveFrom(udp_, buf.data(), buf.size(), from, 2000);
     if (n < 8 + static_cast<int64_t>(crypto::kTagSize)) return std::nullopt;
-    uint64_t seq = LoadBig<uint64_t>(buf.data());
+    auto seq = LoadBig<uint64_t>(buf.data());
     return crypto::Open(ByteView(buf.data() + 8, static_cast<size_t>(n) - 8),
                         udp_key_, seq);
   }
