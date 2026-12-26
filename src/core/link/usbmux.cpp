@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <chrono>
 #include <exception>
+#include <functional>
 #include <map>
 #include <memory>
 #include <string>
@@ -91,14 +92,6 @@ std::optional<std::string> Read(const net::Socket& s) {
   return body;
 }
 
-net::Socket Open() {
-#ifdef _WIN32
-  return net::ConnectLoopback(27015);  // Apple Mobile Device Service
-#else
-  return net::ConnectUnix("/var/run/usbmuxd");
-#endif
-}
-
 std::string Request(const std::string& type,
                     std::map<std::string, int64_t> integers = {}) {
   integers.emplace("kLibUSBMuxVersion", 3);
@@ -152,9 +145,17 @@ std::optional<int64_t> Integer(const std::string& plist,
   }
 }
 
+net::Socket Open() {
+#ifdef _WIN32
+  return net::ConnectLoopback(27015);  // Apple Mobile Device Service
+#else
+  return net::ConnectUnix("/var/run/usbmuxd");
+#endif
+}
+
 }  // namespace usbmux
 
-UsbMux::UsbMux() = default;
+UsbMux::UsbMux(std::function<net::Socket()> open) : open_(std::move(open)) {}
 
 UsbMux::~UsbMux() {
   running_ = false;
@@ -200,7 +201,7 @@ void UsbMux::Leave(const std::string& serial) {
 void UsbMux::Watch() {
   bool told = false;
   while (running_) {
-    net::Socket s = usbmux::Open();
+    net::Socket s = open_();
     if (!s.Valid() || !Listen(s)) {
       if (!told) Log("iPad and iPhone over USB: usbmuxd isn't running");
       told = true;
@@ -238,18 +239,23 @@ void UsbMux::Event(const std::string& plist) {
   auto type = usbmux::String(plist, "MessageType");
   auto id = usbmux::Integer(plist, "DeviceID");
   if (!type || !id) return;
-  std::scoped_lock l(m_);
-  if (*type == "Attached" &&
-      usbmux::String(plist, "ConnectionType").value_or("USB") == "USB") {
-    std::string serial = usbmux::String(plist, "SerialNumber").value_or("");
-    devices_[*id] = Device{serial, {}, 0, {}};
-  } else if (*type == "Detached") {
-    if (auto it = devices_.find(*id); it != devices_.end()) {
-      left_.erase(it->second.serial);  // plugged in again: ask again
-      if (auto link = it->second.link.lock()) link->Close("unplugged");
-      devices_.erase(it);
+  std::shared_ptr<PlainLink> unplugged;
+  {
+    std::scoped_lock l(m_);
+    if (*type == "Attached" &&
+        usbmux::String(plist, "ConnectionType").value_or("USB") == "USB") {
+      std::string serial = usbmux::String(plist, "SerialNumber").value_or("");
+      devices_[*id] = Device{serial, {}, 0, {}};
+    } else if (*type == "Detached") {
+      if (auto it = devices_.find(*id); it != devices_.end()) {
+        left_.erase(it->second.serial);  // plugged in again: ask again
+        unplugged = it->second.link.lock();
+        devices_.erase(it);
+      }
     }
   }
+  // Without the lock, which its on_closed takes.
+  if (unplugged) unplugged->Close("unplugged");
 }
 
 /// Each device plugged in that has no link yet: is the Spanly app open on it?
@@ -268,15 +274,8 @@ void UsbMux::TryDevices() {
     net::Socket s = Connect(id, usbmux::kAppPort);
     if (!s.Valid()) continue;
     auto link = std::make_shared<PlainLink>(std::move(s), serial);
-    int silent = 0;
-    {
-      std::scoped_lock l(m_);
-      auto it = devices_.find(id);
-      if (it == devices_.end()) continue;  // unplugged meanwhile
-      it->second.link = link;
-      silent = it->second.silent;
-    }
     std::weak_ptr<PlainLink> weak = link;
+    // Set before the watcher can find the link, and close it.
     link->on_closed = [this, id, weak] {
       auto l = weak.lock();
       bool hello = l && l->SaidHello();
@@ -290,14 +289,22 @@ void UsbMux::TryDevices() {
       d.next_try =
           std::chrono::steady_clock::now() + std::chrono::seconds(wait);
     };
+    int silent = 0;
+    {
+      std::scoped_lock l(m_);
+      auto it = devices_.find(id);
+      if (it == devices_.end()) continue;  // unplugged meanwhile
+      it->second.link = link;
+      silent = it->second.silent;
+    }
     if (silent == 0)
       Log("Spanly answered on the iPad or iPhone on USB ({})", serial);
     if (on_link) on_link(link);
   }
 }
 
-net::Socket UsbMux::Connect(int64_t id, uint16_t port) {
-  net::Socket s = usbmux::Open();
+net::Socket UsbMux::Connect(int64_t id, uint16_t port) const {
+  net::Socket s = open_();
   if (!s.Valid()) return {};
   net::SetReceiveTimeout(s, 3000);
   // usbmuxd wants the port in network byte order, read as a host integer.
