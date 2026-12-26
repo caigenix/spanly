@@ -298,8 +298,7 @@ std::unique_ptr<win::SoundCapture> win::SoundCapture::Start(
   return c;
 }
 
-void MuteSpeakers() {
-  auto& store = Store::Shared();
+void MuteSpeakers(Store& store) {
   if (store.Boolean(kMutedKey).value_or(false)) return;
   win::ComScope com;
   auto volume = OutputVolume();
@@ -311,8 +310,7 @@ void MuteSpeakers() {
   Log("speakers muted: sound plays on the device only");
 }
 
-void RestoreSpeakers() {
-  auto& store = Store::Shared();
+void RestoreSpeakers(Store& store) {
   if (!store.Boolean(kMutedKey).value_or(false)) return;
   store.Set(kMutedKey, false);
   win::ComScope com;

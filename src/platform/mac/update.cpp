@@ -14,6 +14,7 @@
 #include <sys/mount.h>
 #include <unistd.h>
 
+#include <array>
 #include <cstdint>
 #include <cstdlib>
 #include <filesystem>
@@ -55,9 +56,10 @@ std::string AppBundle() {
 std::string FromCf(CFStringRef s) {
   if (!s) return {};
   constexpr size_t kLongest = 256;  // of a name in a signature
-  char buf[kLongest] = {};
-  return CFStringGetCString(s, buf, sizeof buf, kCFStringEncodingUTF8) ? buf
-                                                                       : "";
+  std::array<char, kLongest> buf{};
+  return CFStringGetCString(s, buf.data(), buf.size(), kCFStringEncodingUTF8)
+             ? buf.data()
+             : "";
 }
 
 /// The team ID this copy is signed by, or empty (ad-hoc or self-signed).

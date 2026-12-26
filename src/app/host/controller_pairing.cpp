@@ -68,14 +68,15 @@ void Controller::OpenPairing() {
   auto close = std::make_shared<std::function<void()>>();
   close_open_message_ = close;
   platform::Confirm(
-      Tr("Pair a Device over Wi-Fi"),
-      Trf("On the device, open Spanly and tap “{0}” under “Pair "
+      text_.Tr("Pair a Device over Wi-Fi"),
+      text_.Trf(
+          "On the device, open Spanly and tap “{0}” under “Pair "
           "with a device nearby”. On another computer, choose Show Another "
           "Computer’s Screen › Pair with {0}… in its Spanly menu. Both "
           "screens then show a code to compare.\n\nDevices nearby can find "
           "this computer while this message is open.",
           name_),
-      Tr("Stop Pairing"), "", close);
+      text_.Tr("Stop Pairing"), "", close);
   if (close_open_message_ == close) close_open_message_.reset();
   if (code_question_) return ShowCode();  // a device asked: its code now
   // The user stopped: a device still on its way gets no.
@@ -96,11 +97,12 @@ void Controller::ShowCode() {
   auto close = std::make_shared<std::function<void()>>();
   close_code_ = close;
   bool yes = platform::Confirm(
-      Trf("Pair with “{}”?", q->name),
-      Trf("Code: {} {}\n\nCheck that “{}” shows the same code, then choose "
+      text_.Trf("Pair with “{}”?", q->name),
+      text_.Trf(
+          "Code: {} {}\n\nCheck that “{}” shows the same code, then choose "
           "Pair here and on the device.",
           q->code.substr(0, 3), q->code.substr(3), q->name),
-      Tr("Pair"), Tr("Cancel"), close);
+      text_.Tr("Pair"), text_.Tr("Cancel"), close);
   if (close_code_ == close) close_code_.reset();
   q->answer->set_value(yes);
 }

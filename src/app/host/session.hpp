@@ -63,7 +63,7 @@ class DeviceSession : public std::enable_shared_from_this<DeviceSession>,
 
   /// What a session makes while it runs: the system's, or a test's.
   struct Backend {
-    /// platform::VirtualDisplay::Create
+    /// platform::Desktop::MakeDisplay
     std::function<std::unique_ptr<platform::VirtualDisplay>(
         int device_w, int device_h, int dpi, bool hi_dpi, uint32_t serial,
         int refresh)>
@@ -77,6 +77,7 @@ class DeviceSession : public std::enable_shared_from_this<DeviceSession>,
     const Options& opts;
     const Settings& settings;
     Streams& streams;
+    platform::Displays& displays;
     const Backend& backend;
     SessionHost& host;
   };
@@ -90,7 +91,7 @@ class DeviceSession : public std::enable_shared_from_this<DeviceSession>,
 
   /// The device said HELLO on `l`: that is where it listens now.
   void Activate(const std::shared_ptr<Link>& l);
-  /// Its current connection (Link::none() when it has none).
+  /// Its current connection (one that goes nowhere when it has none).
   std::shared_ptr<Link> link() const;
   bool OnUsb() const { return link()->kind() == Link::Kind::kUsb; }
   bool OnWifi() const { return link()->kind() == Link::Kind::kWifi; }
@@ -204,6 +205,9 @@ class DeviceSession : public std::enable_shared_from_this<DeviceSession>,
   const Options& opts_;
   const Settings& settings_;
   Streams& streams_;
+  platform::Displays& displays_;
+  /// What it is when it has no connection.
+  const std::shared_ptr<Link> none_ = std::make_shared<Link>();
   const Backend& backend_;
   SessionHost& host_;
   std::unique_ptr<platform::AppSound> app_sound_;

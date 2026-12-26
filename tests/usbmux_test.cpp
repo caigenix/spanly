@@ -8,6 +8,7 @@
 
 #include <gtest/gtest.h>
 
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
@@ -77,11 +78,11 @@ class FakeUsbmuxd {
   void Serve(net::Socket s) {
     net::SetReceiveTimeout(s, 5000);
     std::string request;
-    uint8_t buf[1024];
+    std::array<uint8_t, 1024> buf{};
     while (!request.contains("</plist>")) {
-      int64_t n = net::Receive(s, buf, sizeof buf);
+      int64_t n = net::Receive(s, buf.data(), buf.size());
       if (n <= 0) return;
-      request.append(buf, buf + n);
+      request.append(buf.data(), buf.data() + n);
     }
     if (!net::SendAll(s, usbmux::Packet(usbmux::Plist({}, {{"Number", 0}}), 1)))
       return;
@@ -106,10 +107,10 @@ class FakeUsbmuxd {
 /// The computer let go of the app's connection, within a few seconds.
 bool Ended(const net::Socket& app) {
   net::SetReceiveTimeout(app, 5000);
-  uint8_t buf[1024];
+  std::array<uint8_t, 1024> buf{};
   int64_t n = 1;
   for (auto end = Clock::now() + 5s; n > 0 && Clock::now() < end;)
-    n = net::Receive(app, buf, sizeof buf);
+    n = net::Receive(app, buf.data(), buf.size());
   return n == 0;
 }
 
@@ -154,7 +155,8 @@ TEST(UsbMuxTest, ReadsAnAttachedEvent) {
 // it then must not stop the watcher, which would miss every device after that.
 TEST(UsbMuxTest, UnpluggedWhileConnectedThenPluggedInAgain) {
   FakeUsbmuxd usbmuxd;
-  std::atomic<int> hellos = 0, disconnects = 0;
+  std::atomic<int> hellos = 0;
+  std::atomic<int> disconnects = 0;
   auto mux = std::make_unique<UsbMux>([&] { return usbmuxd.Open(); });
   mux->on_link = [&](const std::shared_ptr<PlainLink>& l) {
     l->on_hello = [&](const Hello& /*h*/) { ++hellos; };

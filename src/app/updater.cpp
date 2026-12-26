@@ -27,9 +27,9 @@ namespace {
 
 constexpr double kFirstCheck = 30;  // seconds after Spanly starts
 constexpr double kTick = 60;
-constexpr int64_t kCheckEvery = 24 * 60 * 60;
-constexpr int64_t kRetryEvery = 60 * 60;  // after a check that failed
-constexpr size_t kMaxUpdateFile = 64 * 1024;
+constexpr int64_t kCheckEvery = int64_t{24} * 60 * 60;
+constexpr int64_t kRetryEvery = int64_t{60} * 60;  // after a check that failed
+constexpr size_t kMaxUpdateFile = size_t{64} * 1024;
 
 int64_t Now() {
   return std::chrono::duration_cast<std::chrono::seconds>(
@@ -67,21 +67,24 @@ std::string Save(const std::string& name, const std::string& data) {
 }
 
 /// Says the new version couldn't be installed, and offers its download page.
-void ShowFailure(const std::string& version, const std::string& page) {
+void ShowFailure(const Language& text, const std::string& version,
+                 const std::string& page) {
   // TRANSLATORS: {} is the new version, e.g. 1.3.0.
-  std::string title = Trf("Spanly {} couldn't be installed", version);
-  if (platform::Ask(title,
-                    Tr("Try again later, or get it from its download page. "
-                       "Spanly's log says what went wrong."),
-                    Tr("Open Download Page"), Tr("Cancel"))) {
+  std::string title = text.Trf("Spanly {} couldn't be installed", version);
+  if (platform::Ask(
+          title,
+          text.Tr("Try again later, or get it from its download page. "
+                  "Spanly's log says what went wrong."),
+          text.Tr("Open Download Page"), text.Tr("Cancel"))) {
     platform::OpenLink(page);
   }
 }
 
 }  // namespace
 
-Updater::Updater(Settings& settings, std::function<bool()> busy)
+Updater::Updater(Settings& settings, Language text, std::function<bool()> busy)
     : settings_(settings),
+      text_(text),
       busy_(std::move(busy)),
       version_(update::Version::Parse(kVersion)),
       key_(update::FromPem(kUpdateKey).value_or(Bytes{})),
@@ -153,10 +156,10 @@ void Updater::Checked(std::optional<update::Release> release, bool asked) {
   state_ = State::kIdle;
   if (!release) {
     if (asked) {
-      platform::Confirm(Tr("Spanly couldn't check for updates"),
-                        Tr("Check the internet connection, or try again "
-                           "later."),
-                        Tr("OK"), "");
+      platform::Confirm(text_.Tr("Spanly couldn't check for updates"),
+                        text_.Tr("Check the internet connection, or try again "
+                                 "later."),
+                        text_.Tr("OK"), "");
     }
     return;
   }
@@ -166,8 +169,9 @@ void Updater::Checked(std::optional<update::Release> release, bool asked) {
     Log("updates: {} is the newest ({} here)", release->version_text, kVersion);
     if (asked) {
       // TRANSLATORS: {} is the version installed now, e.g. 1.2.3.
-      std::string message = Trf("Version {} is the newest.", kVersion);
-      platform::Confirm(Tr("Spanly is up to date"), message, Tr("OK"), "");
+      std::string message = text_.Trf("Version {} is the newest.", kVersion);
+      platform::Confirm(text_.Tr("Spanly is up to date"), message,
+                        text_.Tr("OK"), "");
     }
     return;
   }
@@ -183,7 +187,8 @@ void Updater::Checked(std::optional<update::Release> release, bool asked) {
 }
 
 bool Updater::CanInstall() const {
-  return available_ && !download_.empty() && available_->Find(download_);
+  return available_ && !download_.empty() &&
+         available_->Find(download_) != nullptr;
 }
 
 void Updater::Offer() {
@@ -194,23 +199,25 @@ void Updater::Offer() {
   const update::Release offered = *available_;
   bool here = CanInstall();
   // TRANSLATORS: {} is the new version, e.g. 1.3.0.
-  std::string title = Trf("Spanly {} is available", offered.version_text);
+  std::string title = text_.Trf("Spanly {} is available", offered.version_text);
   std::string message =
       here
           // TRANSLATORS: {} is the version installed now, e.g. 1.2.3.
-          ? Trf("You have version {}. Spanly installs the new one and opens "
+          ? text_.Trf(
+                "You have version {}. Spanly installs the new one and opens "
                 "again; devices connected to it disconnect for a moment and "
                 "then reconnect by themselves.",
                 kVersion)
           // TRANSLATORS: {} is the version installed now, e.g. 1.2.3.
-          : Trf("You have version {}. Get the new one from its download "
+          : text_.Trf(
+                "You have version {}. Get the new one from its download "
                 "page.",
                 kVersion);
   asking_ = true;
-  bool yes =
-      platform::Ask(title, message,
-                    here ? Tr("Install and Restart") : Tr("Open Download Page"),
-                    Tr("Not Now"));
+  bool yes = platform::Ask(
+      title, message,
+      here ? text_.Tr("Install and Restart") : text_.Tr("Open Download Page"),
+      text_.Tr("Not Now"));
   asking_ = false;
   if (!yes) {
     settings_.set_declined_update(offered.version_text);
@@ -226,7 +233,8 @@ void Updater::Install() {
   const update::Download* found = available_->Find(download_);
   if (!found) return;
   const update::Download d = *found;
-  std::string version = available_->version_text, page = available_->page;
+  std::string version = available_->version_text;
+  std::string page = available_->page;
   state_ = State::kDownloading;
   Log("updates: downloading {}", d.url);
   std::thread([this, d, version, page, alive = alive_] {
@@ -252,7 +260,7 @@ void Updater::Downloaded(const std::string& path, const std::string& version,
                          const std::string& page) {
   if (path.empty()) {
     state_ = State::kIdle;
-    ShowFailure(version, page);
+    ShowFailure(text_, version, page);
     return;
   }
   state_ = State::kInstalling;
@@ -264,7 +272,7 @@ void Updater::Downloaded(const std::string& path, const std::string& version,
         if (cancelled) {
           Log("updates: not installed: the password was not given");
         } else {
-          ShowFailure(version, page);
+          ShowFailure(text_, version, page);
         }
       });
 }
@@ -276,30 +284,31 @@ std::vector<MenuItem> Updater::MenuItems() {
     const std::string& v = available_->version_text;
     if (state_ == State::kDownloading) {
       // TRANSLATORS: {} is the new version, e.g. 1.3.0.
-      std::string title = Trf("Downloading Spanly {}…", v);
+      std::string title = text_.Trf("Downloading Spanly {}…", v);
       items.push_back(MenuItem::Item(title, {}, false, false));
     } else if (state_ == State::kInstalling) {
       // TRANSLATORS: {} is the new version, e.g. 1.3.0.
-      std::string title = Trf("Installing Spanly {}…", v);
+      std::string title = text_.Trf("Installing Spanly {}…", v);
       items.push_back(MenuItem::Item(title, {}, false, false));
     } else if (CanInstall()) {
       // TRANSLATORS: {} is the new version, e.g. 1.3.0.
-      std::string title = Trf("Install Spanly {}…", v);
+      std::string title = text_.Trf("Install Spanly {}…", v);
       items.push_back(MenuItem::Item(title, [this] { Offer(); }));
     } else {
       // TRANSLATORS: {} is the new version, e.g. 1.3.0. Opens its download
       // page.
-      std::string title = Trf("Download Spanly {}…", v);
+      std::string title = text_.Trf("Download Spanly {}…", v);
       items.push_back(MenuItem::Item(
           title, [page = available_->page] { platform::OpenLink(page); }));
     }
   }
   bool checking = state_ == State::kChecking;
   items.push_back(MenuItem::Item(
-      checking ? Tr("Checking for Updates…") : Tr("Check for Updates…"),
+      checking ? text_.Tr("Checking for Updates…")
+               : text_.Tr("Check for Updates…"),
       [this] { Check(true); }, false, state_ == State::kIdle));
   items.push_back(MenuItem::Item(
-      Tr("Check for Updates Automatically"),
+      text_.Tr("Check for Updates Automatically"),
       [this] { settings_.set_update_checks(!settings_.update_checks()); },
       settings_.update_checks()));
   return items;

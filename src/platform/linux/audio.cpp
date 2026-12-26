@@ -14,6 +14,7 @@
 #include <sys/prctl.h>
 #include <sys/wait.h>
 
+#include <array>
 #include <csignal>
 #include <format>
 #include <memory>
@@ -61,8 +62,7 @@ void SetSpeakersMuted(bool on) {
 
 }  // namespace
 
-void MuteSpeakers() {
-  auto& store = Store::Shared();
+void MuteSpeakers(Store& store) {
   if (store.Boolean(kMutedKey).value_or(false)) return;
   // Already muted by the user (or no way to tell): leave it.
   if (SpeakersMuted().value_or(true)) return;
@@ -71,8 +71,7 @@ void MuteSpeakers() {
   Log("speakers muted: sound plays on the device only");
 }
 
-void RestoreSpeakers() {
-  auto& store = Store::Shared();
+void RestoreSpeakers(Store& store) {
   if (!store.Boolean(kMutedKey).value_or(false)) return;
   store.Set(kMutedKey, false);
   SetSpeakersMuted(false);
@@ -99,16 +98,10 @@ class Loopback {
         "Microphone\" audio.position=[MONO] priority.session=1 "
         "priority.driver=1",
         kMicrophoneSource);
-    const gchar* argv[] = {program.c_str(),
-                           "--name",
-                           "spanly-microphone",
-                           "--channels",
-                           "1",
-                           "--capture-props",
-                           capture.c_str(),
-                           "--playback-props",
-                           playback.c_str(),
-                           nullptr};
+    auto argv = std::to_array<const gchar*>(
+        {program.c_str(), "--name", "spanly-microphone", "--channels", "1",
+         "--capture-props", capture.c_str(), "--playback-props",
+         playback.c_str(), nullptr});
     GPid pid = 0;
     GError* error = nullptr;
     // It goes when Spanly does, even after a crash: an orphan would leave the
@@ -118,8 +111,8 @@ class Loopback {
         GSpawnFlags(G_SPAWN_DO_NOT_REAP_CHILD | G_SPAWN_STDOUT_TO_DEV_NULL);
     // g_spawn_async takes gchar**, but doesn't write through it.
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
-    if (!g_spawn_async(nullptr, const_cast<gchar**>(argv), nullptr, flags,
-                       die_with_parent, nullptr, &pid, &error)) {
+    if (!g_spawn_async(nullptr, const_cast<gchar**>(argv.data()), nullptr,
+                       flags, die_with_parent, nullptr, &pid, &error)) {
       Log("Spanly Microphone: {}",
           error ? error->message : "pw-loopback did not start");
       if (error) g_error_free(error);

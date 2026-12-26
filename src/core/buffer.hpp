@@ -35,6 +35,7 @@ class Buffer {
   void Clear() { size_ = 0; }
   void Reserve(size_t n) {
     if (n <= capacity_) return;
+    // NOLINTNEXTLINE(modernize-avoid-c-arrays): its size is known as it runs
     auto bigger = std::make_unique_for_overwrite<uint8_t[]>(n);
     if (size_ > 0) std::memcpy(bigger.get(), data_.get(), size_);
     data_ = std::move(bigger);
@@ -55,6 +56,7 @@ class Buffer {
   operator std::span<const uint8_t>() const { return {data_.get(), size_}; }
 
  private:
+  // NOLINTNEXTLINE(modernize-avoid-c-arrays): its size is known as it runs
   std::unique_ptr<uint8_t[]> data_;
   size_t size_ = 0;
   size_t capacity_ = 0;

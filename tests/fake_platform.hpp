@@ -4,9 +4,9 @@
 #ifndef TESTS_FAKE_PLATFORM_HPP_
 #define TESTS_FAKE_PLATFORM_HPP_
 // A system for the tests of the host: the functions of platform.hpp it calls
-// (the main thread, one 2560x1440 display, every permission given), linked in
-// place of src/platform/<os>. What the system makes (displays, captures,
-// encoders, sound) isn't here: the tests hand it over (Controller::Backend).
+// (the main thread, every permission given), linked in place of
+// src/platform/<os>. The displays, and what the system makes (captures,
+// encoders, sound), aren't here: the tests hand them over (Controller::Parts).
 
 #include <chrono>
 #include <functional>

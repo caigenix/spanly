@@ -4,6 +4,7 @@
 #include "platform/mac/video_layer.hpp"
 
 #include <algorithm>
+#include <array>
 #include <iterator>
 #include <utility>
 
@@ -20,9 +21,9 @@ constexpr int kLengthSize = sizeof(uint32_t);
 constexpr int64_t kFailed = 2;  // AVQueuedSampleBufferRenderingStatusFailed
 
 // What a decoder is set up with, in the order Core Media wants.
-constexpr unsigned kH264Sets[] = {h264::kSps, h264::kPps};
-constexpr unsigned kHevcSets[] = {hevc::kVps, hevc::kSps, hevc::kPps};
-constexpr size_t kMaxSets = std::size(kHevcSets);
+constexpr std::array kH264Sets = {h264::kSps, h264::kPps};
+constexpr std::array kHevcSets = {hevc::kVps, hevc::kSps, hevc::kPps};
+constexpr size_t kMaxSets = kHevcSets.size();
 
 bool IsPicture(ByteView nal, bool hevc) {
   unsigned type = NalType(nal, hevc);

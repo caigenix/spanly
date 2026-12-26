@@ -23,6 +23,7 @@
 #include "core/protocol/nal.hpp"
 #include "platform/platform.hpp"
 #include "platform/windows/d3d.hpp"
+#include "platform/windows/win_desktop.hpp"
 
 namespace spanly::platform {
 
@@ -86,8 +87,8 @@ class CpuEncoder : public Encoder {
  private:
   bool Open() {
     MFStartup(MF_VERSION, MFSTARTUP_FULL);
-    MFT_REGISTER_TYPE_INFO in{MFMediaType_Video, MFVideoFormat_NV12},
-        out{MFMediaType_Video, MFVideoFormat_H264};
+    MFT_REGISTER_TYPE_INFO in{MFMediaType_Video, MFVideoFormat_NV12};
+    MFT_REGISTER_TYPE_INFO out{MFMediaType_Video, MFVideoFormat_H264};
     IMFActivate** list = nullptr;
     UINT32 count = 0;
     MFTEnumEx(MFT_CATEGORY_VIDEO_ENCODER,
@@ -101,10 +102,11 @@ class CpuEncoder : public Encoder {
       Log("no H.264 encoder (Media Foundation) available");
       return false;
     }
-    UINT64 size = Pack2UINT32AsUINT64(static_cast<UINT32>(w_),
-                                      static_cast<UINT32>(h_)),
-           rate = Pack2UINT32AsUINT64(static_cast<UINT32>(fps_), 1);
-    ComPtr<IMFMediaType> o, i;
+    UINT64 size =
+        Pack2UINT32AsUINT64(static_cast<UINT32>(w_), static_cast<UINT32>(h_));
+    UINT64 rate = Pack2UINT32AsUINT64(static_cast<UINT32>(fps_), 1);
+    ComPtr<IMFMediaType> o;
+    ComPtr<IMFMediaType> i;
     MFCreateMediaType(&o);
     o->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
     o->SetGUID(MF_MT_SUBTYPE, MFVideoFormat_H264);
@@ -173,7 +175,9 @@ class CpuEncoder : public Encoder {
     }
   }
 
-  int w_, h_, fps_;
+  int w_;
+  int h_;
+  int fps_;
   std::atomic<int> bitrate_;
   int applied_bitrate_ = 0;
   std::atomic<bool> force_key_{true};
@@ -231,7 +235,10 @@ class WinEncoder : public Encoder {
   }
 
  private:
-  int w_, h_, fps_, bitrate_;
+  int w_;
+  int h_;
+  int fps_;
+  int bitrate_;
   const Codec codec_;
   std::unique_ptr<Encoder> inner_;  // capture thread
   bool failed_ = false;             // capture thread
@@ -239,11 +246,15 @@ class WinEncoder : public Encoder {
 
 }  // namespace
 
-std::unique_ptr<Encoder> Encoder::Create(int width, int height, int fps,
-                                         int bitrate, Codec codec,
-                                         DisplayId display) {
-  // HEVC where the display's GPU encodes it; else the session asks for H.264.
-  if (codec == Codec::kHevc && !win::HevcEncoderFor(display)) return nullptr;
+std::unique_ptr<Encoder> WinDesktop::MakeEncoder(int width, int height, int fps,
+                                                 int bitrate, Codec codec,
+                                                 DisplayId display) {
+  // HEVC where the display's GPU encodes it (the software encoder has H.264
+  // only); else the session asks for H.264.
+  if (codec == Codec::kHevc &&
+      (*cpu_encoding_ || !win::HevcEncoderFor(display))) {
+    return nullptr;
+  }
   return std::make_unique<WinEncoder>(width, height, fps, bitrate, codec);
 }
 

@@ -7,6 +7,7 @@
 #include <SystemConfiguration/SystemConfiguration.h>
 #include <dispatch/dispatch.h>
 
+#include <array>
 #include <cstdlib>
 #include <memory>
 #include <string>
@@ -33,8 +34,6 @@ bool Supports(Feature f) {
   if (f == Feature::kHighFrameRate) return true;   // up to 120 Hz
   return f != Feature::kAppSound || AppSoundAvailable();
 }
-
-void SetCpuEncoding(bool) {}
 
 // MARK: Main thread
 
@@ -97,10 +96,10 @@ void RequestScreenRecording() {
 bool AccessibilityAllowed() { return AXIsProcessTrusted(); }
 
 void RequestAccessibility() {
-  const void* keys[] = {kAXTrustedCheckOptionPrompt};
-  const void* values[] = {kCFBooleanTrue};
-  CFDictionaryRef opts = CFDictionaryCreate(nullptr, keys, values, 1,
-                                            &kCFTypeDictionaryKeyCallBacks,
+  std::array<const void*, 1> keys = {kAXTrustedCheckOptionPrompt};
+  std::array<const void*, 1> values = {kCFBooleanTrue};
+  CFDictionaryRef opts = CFDictionaryCreate(nullptr, keys.data(), values.data(),
+                                            1, &kCFTypeDictionaryKeyCallBacks,
                                             &kCFTypeDictionaryValueCallBacks);
   AXIsProcessTrustedWithOptions(opts);
   CFRelease(opts);
@@ -112,10 +111,10 @@ std::string ComputerName() {
   CFStringRef name = SCDynamicStoreCopyComputerName(nullptr, nullptr);
   if (!name) return "Mac";
   constexpr size_t kLongestName = 256;
-  char buf[kLongestName] = {};
-  CFStringGetCString(name, buf, sizeof buf, kCFStringEncodingUTF8);
+  std::array<char, kLongestName> buf{};
+  CFStringGetCString(name, buf.data(), buf.size(), kCFStringEncodingUTF8);
   CFRelease(name);
-  return buf;
+  return buf.data();
 }
 
 std::vector<std::string> PreferredLanguages() {
@@ -125,9 +124,9 @@ std::vector<std::string> PreferredLanguages() {
   for (CFIndex i = 0; i < CFArrayGetCount(list); ++i) {
     const auto* tag = static_cast<CFStringRef>(CFArrayGetValueAtIndex(list, i));
     constexpr size_t kLongestTag = 64;
-    char buf[kLongestTag] = {};
-    if (CFStringGetCString(tag, buf, sizeof buf, kCFStringEncodingUTF8))
-      out.emplace_back(buf);
+    std::array<char, kLongestTag> buf{};
+    if (CFStringGetCString(tag, buf.data(), buf.size(), kCFStringEncodingUTF8))
+      out.emplace_back(buf.data());
   }
   CFRelease(list);
   return out;
@@ -150,10 +149,10 @@ class MacStore : public Store {
     std::optional<std::string> out;
     if (v && CFGetTypeID(v) == CFStringGetTypeID()) {
       constexpr size_t kLongestSetting = 1024;
-      char buf[kLongestSetting] = {};
-      if (CFStringGetCString(static_cast<CFStringRef>(v), buf, sizeof buf,
-                             kCFStringEncodingUTF8)) {
-        out = buf;
+      std::array<char, kLongestSetting> buf{};
+      if (CFStringGetCString(static_cast<CFStringRef>(v), buf.data(),
+                             buf.size(), kCFStringEncodingUTF8)) {
+        out = buf.data();
       }
     }
     if (v) CFRelease(v);
@@ -232,9 +231,6 @@ class MacStore : public Store {
 
 }  // namespace
 
-Store& Store::Shared() {
-  static MacStore store;
-  return store;
-}
+std::unique_ptr<Store> Store::Create() { return std::make_unique<MacStore>(); }
 
 }  // namespace spanly::platform

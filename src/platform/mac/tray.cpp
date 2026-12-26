@@ -144,7 +144,9 @@ class MacTray : public Tray {
 
   std::function<std::vector<MenuItem>()> build_;
   std::vector<std::function<void()>> actions_;
-  Ref target_, item_, menu_;
+  Ref target_;
+  Ref item_;
+  Ref menu_;
   TrayState state_ = TrayState::kIdle;
   bool has_icon_ = false;
 };

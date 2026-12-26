@@ -8,6 +8,7 @@
 // marker matches and whose length is plausible for its type, so it can
 // resynchronise after a reconnect (stale bytes can still be in the USB pipe).
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -218,10 +219,13 @@ struct Hello {
   /// What an unknown refresh rate counts as, Hz.
   static constexpr int kUsualRefresh = 60;
 
-  int w = 0, h = 0, dpi = 0;
+  int w = 0;
+  int h = 0;
+  int dpi = 0;
   uint32_t caps = 0;  // kCanHevc and so on
   // Largest size its hardware decoder handles at 60 fps (0 = unknown)
-  int max_w = 0, max_h = 0;
+  int max_w = 0;
+  int max_h = 0;
   int refresh = kUsualRefresh;  // its screen's highest refresh rate, Hz
   std::string id;    // hex of the device's 16-byte ID ("" for older apps)
   std::string name;  // the device's name, when it fits after the ID
@@ -247,10 +251,16 @@ struct PenEvent {
     kUp = 3,
     kOut = 4
   };
-  static constexpr uint8_t kBarrel = 1, kEraser = 2;  // buttons
+  // buttons
+  static constexpr uint8_t kBarrel = 1;
+  static constexpr uint8_t kEraser = 2;
   Action action = Action::kHover;
   uint8_t buttons = 0;
-  float x = 0, y = 0, pressure = 0, tilt_x = 0, tilt_y = 0;
+  float x = 0;
+  float y = 0;
+  float pressure = 0;
+  float tilt_x = 0;
+  float tilt_y = 0;
 
   /// `p` has kPenLength bytes (Plausible() checked it). None if its action
   /// isn't one of them.
@@ -281,7 +291,8 @@ struct MouseEvent {
   };
   Action action = Action::kMove;
   Button button = Button::kLeft;
-  float x = 0, y = 0;
+  float x = 0;
+  float y = 0;
 
   /// `p` has kMouseLength bytes (Plausible() checked it). None if its action or
   /// button isn't one of them.
@@ -309,7 +320,7 @@ constexpr bool Known(MouseEvent::Button b) {
   return false;
 }
 /// In their order.
-inline constexpr MouseEvent::Button kEveryMouseButton[] = {
+inline constexpr std::array kEveryMouseButton = {
     MouseEvent::Button::kLeft, MouseEvent::Button::kRight,
     MouseEvent::Button::kMiddle, MouseEvent::Button::kBack,
     MouseEvent::Button::kForward};
@@ -323,7 +334,8 @@ struct Finger {
   enum class Action : uint8_t { kDown = 0, kMove = 1, kUp = 2, kCancel = 3 };
   uint8_t id = 0;
   Action action = Action::kDown;
-  float x = 0, y = 0;
+  float x = 0;
+  float y = 0;
 };
 constexpr bool Known(Finger::Action a) {
   switch (a) {

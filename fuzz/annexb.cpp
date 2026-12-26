@@ -18,6 +18,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
     total += nal.size();
   }
   if (total > size) __builtin_trap();
+  // One per process: used again for every input, as the encoder uses its own.
   static SplitAccessUnit split;
   for (bool hevc : {false, true}) {
     split.Split(s, hevc);

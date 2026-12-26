@@ -21,7 +21,12 @@ cmake --build --preset linux-tidy --target cppcheck   # Cppcheck (2.19, as on Ub
   `tests/` and `bench/`. The audio driver (`src/driver`) isn't checked. MSVC's `/analyze` covers the
   Windows code (`windows-analyze` preset), and CodeQL scans for security issues.
 - **Compiler warnings**: every one is an error in CI (`SPANLY_WERROR`). A `switch` that misses one of
-  an enum's choices is among them (`-Wswitch`; C4062 with MSVC, which `/W4` leaves out).
+  an enum's choices is among them (`-Wswitch`; C4062 with MSVC, which `/W4` leaves out). The shared
+  code, the tests and the benchmarks have more of GCC's and Clang's (`spanly_strict_warnings` in
+  `CMakeLists.txt`).
+- **No globals** (`python3 scripts/check-globals.py`): no mutable global and no `using namespace`
+  ([AGENTS.md](https://github.com/caigenix/spanly/blob/main/AGENTS.md), "No globals"). It reads all of
+  the code, also what clang-tidy doesn't.
 - **Cppcheck**: a second static analyzer, with every check on (`--enable=all`, inconclusive ones,
   exhaustive depth). Suppressions, each with its reason, are in `tools/cppcheck-suppressions.txt`.
 - **Memory errors and leaks**: the `<os>-asan` presets build with AddressSanitizer, UBSan and
@@ -37,6 +42,43 @@ cmake --build --preset linux-tidy --target cppcheck   # Cppcheck (2.19, as on Ub
   gcovr --root . --object-directory out/build/linux-coverage --filter 'src/' \
     --exclude-throw-branches --exclude-unreachable-branches --html-details coverage/index.html
   ```
+
+## Rules from safety-critical code
+
+Spanly takes some of its rules from the kind that standards for safety-critical C++, such as MISRA C++,
+have. It isn't checked against any of those standards and doesn't claim to follow one. The rules are in
+[AGENTS.md](https://github.com/caigenix/spanly/blob/main/AGENTS.md) in our own words; these checks, all
+free, hold the code to them:
+
+| Rule | Checked by |
+|---|---|
+| No mutable globals, no `using namespace` | `scripts/check-globals.py`; clang-tidy's `cppcoreguidelines-avoid-non-const-global-variables`, `google-build-using-namespace` |
+| One variable per declaration, and it has a value | `readability-isolate-declaration`, `cppcoreguidelines-init-variables`, `cppcoreguidelines-pro-type-member-init` |
+| Conditions are yes or no | `readability-implicit-bool-conversion` |
+| No conversion that loses something by itself | `-Wconversion`, `-Wsign-conversion`, `-Wdouble-promotion`; `bugprone-implicit-widening-of-multiplication-result` |
+| `std::array` instead of C arrays | `modernize-avoid-c-arrays` |
+| No name hides another | `-Wshadow` |
+| No C casts, none that takes `const` away | `-Wold-style-cast`, `-Wcast-qual`; `cppcoreguidelines-pro-type-const-cast` |
+| No recursion | `misc-no-recursion` |
+| Every choice of an enum in its `switch` | `-Wswitch`, C4062 |
+| Numbers have names | `readability-magic-numbers` |
+| No unused, unreachable or repeated code | `-Wall -Wextra`, `misc-unused-*`, `bugprone-*`, Cppcheck |
+
+And these are left out on purpose:
+
+- **No heap after the start.** The paths each picture, sound and touch takes allocate nothing once warm
+  (`tests/alloc_test.cpp`); the rest of the app may.
+- **No pointer arithmetic, `reinterpret_cast`, unions or variable arguments.** The systems' C APIs,
+  sockets and SIMD need them. They stay where those are called.
+- **The conversion warnings in `src/platform`**, and there a number may be a condition: the C APIs'
+  types and macros decide. clang-tidy's other checks are on there.
+- **A `default` in every `switch`.** Without one, the compiler names each place that a new choice misses.
+- **One `return` per function.** Leaving early keeps the usual case unindented, as the Google guide
+  has it.
+- **Parentheses around every part of a sum or a condition.** `a + b * c` and `a && !b` are clear as they
+  are.
+- **`const` on every local variable.** Constants have it; on the rest it would be there only for the rule.
+- **Limits on templates, lambdas and exceptions.** Spanly throws none itself; the standard library may.
 
 ## Leak checks while using the app
 

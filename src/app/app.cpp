@@ -39,16 +39,19 @@ std::string PairingName() {
 
 App::App(Options opts, platform::Store& store)
     : opts_(std::move(opts)),
+      store_(store),
+      text_(BestCatalog(platform::PreferredLanguages())),
       settings_(store),
       id_(settings_.computer_id()),
       name_(PairingName()),
       paired_(
           settings_.paired_devices(),
           [this](const std::string& s) { settings_.set_paired_devices(s); }),
+      desktop_(platform::Desktop::Create(store)),
       controller_(HostParts()),
       viewer_(ViewerParts()),
       // A new version waits while a device is connected or shown.
-      updater_(settings_, [this] {
+      updater_(settings_, text_, [this] {
         return !controller_.Sessions().empty() || controller_.Sharing();
       }) {}
 
@@ -70,21 +73,43 @@ Controller::Parts App::HostParts() {
       .opts = opts_,
       .settings = settings_,
       .paired = paired_,
+      .displays = *desktop_,
+      .text = text_,
       .id = id_,
       .name = name_,
-      .pointer = platform::Pointer::Create(),
+      .pointer = desktop_->MakePointer(),
       .usb = std::move(usb),
       .mux = std::move(mux),
       .wifi = std::move(wifi),
       .beacon = std::move(beacon),
-      .streams = Streams({.capture = platform::Capture::Create,
-                          .encoder = platform::Encoder::Create,
-                          .on_main = platform::RunOnMain}),
-      .backend = {.session = {.virtual_display =
-                                  platform::VirtualDisplay::Create,
-                              .app_sound = platform::AppSound::Create},
-                  .player = platform::PcmPlayer::Create,
-                  .video_window = platform::VideoWindow::Create},
+      .streams = Streams(
+          {.capture = [this] { return desktop_->MakeCapture(); },
+           .encoder =
+               [this](int width, int height, int fps, int bitrate,
+                      platform::Codec codec, platform::DisplayId display) {
+                 return desktop_->MakeEncoder(width, height, fps, bitrate,
+                                              codec, display);
+               },
+           .on_main = platform::RunOnMain}),
+      .backend = {
+          .session = {.virtual_display =
+                          [this](int w, int h, int dpi, bool hi_dpi,
+                                 uint32_t serial, int refresh) {
+                            return desktop_->MakeDisplay(w, h, dpi, hi_dpi,
+                                                         serial, refresh);
+                          },
+                      .app_sound = platform::AppSound::Create},
+          .player = platform::PcmPlayer::Create,
+          .video_window = platform::VideoWindow::Create,
+          .cpu_encoding = [this](bool on) { desktop_->SetCpuEncoding(on); },
+          .speakers =
+              [this](bool on) {
+                if (on) {
+                  platform::RestoreSpeakers(store_);
+                } else {
+                  platform::MuteSpeakers(store_);
+                }
+              }},
   };
 }
 
@@ -98,6 +123,7 @@ Viewer::Parts App::ViewerParts() {
       .id = id_,
       .name = name_,
       .settings = settings_,
+      .text = text_,
       .hosts = std::move(hosts),
       .discovery = std::move(discovery),
       .backend = {.window = platform::ViewerWindow::Create,
@@ -116,7 +142,7 @@ void App::Start() {
   viewer_.Start();
   updater_.Start();
   menu_ = std::make_unique<Menu>(opts_, settings_, controller_, updater_,
-                                 viewer_, platform::Tray::Create);
+                                 viewer_, text_, platform::Tray::Create);
   menu_->OnboardIfNeeded();
 }
 

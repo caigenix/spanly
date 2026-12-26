@@ -79,12 +79,33 @@ class MemoryStore : public platform::Store {
 /// What the host made of the system it was given. Main thread.
 struct Made {
   int displays = 0;  // there now
-  int display_w = 0, display_h = 0;
+  int display_w = 0;
+  int display_h = 0;
+  bool speakers = true;   // the computer's own sound is on
+  bool on_cpu = false;    // the menu chose the CPU to encode
   uint32_t captured = 0;  // the display being captured, 0: none
   std::vector<std::pair<uint32_t, float>> touches;  // display, x
 };
 
 constexpr platform::DisplayId kVirtual = 7;
+
+/// One 2560x1440 display.
+class FakeDisplays : public platform::Displays {
+ public:
+  platform::DisplayId Main() override { return 1; }
+  std::optional<std::pair<int, int>> Pixels(
+      platform::DisplayId /*id*/) const override {
+    return std::pair{2560, 1440};
+  }
+  platform::Rect Bounds(platform::DisplayId /*id*/) const override {
+    return {.x = 0, .y = 0, .w = 2560, .h = 1440};
+  }
+  std::optional<platform::DisplayId> Named(
+      const std::string& /*fragment*/) const override {
+    return std::nullopt;
+  }
+  platform::Point Cursor() const override { return {}; }
+};
 
 class FakeDisplay : public platform::VirtualDisplay {
  public:
@@ -107,7 +128,8 @@ class FakeDisplay : public platform::VirtualDisplay {
 
  private:
   Made& made_;
-  int w_, h_;
+  int w_;
+  int h_;
 };
 
 /// A still screen: a picture only when asked for the last one.
@@ -139,7 +161,8 @@ class FakeCapture : public platform::Capture {
 
  private:
   Made& made_;
-  int width_ = 0, height_ = 0;
+  int width_ = 0;
+  int height_ = 0;
 };
 
 /// Every picture a keyframe.
@@ -156,7 +179,8 @@ class FakeEncoder : public platform::Encoder {
   void SetBitrate(int /*bits_per_second*/) override {}
 
  private:
-  int width_, height_;
+  int width_;
+  int height_;
 };
 
 class FakePointer : public platform::Pointer {
@@ -196,6 +220,8 @@ class HostTest : public ::testing::Test {
         .opts = opts_,
         .settings = settings_,
         .paired = paired_,
+        .displays = displays_,
+        .text = Language(),
         .id = HostId(),
         .name = "Studio",
         .pointer = std::move(pointer),
@@ -225,7 +251,9 @@ class HostTest : public ::testing::Test {
                 [](const std::string& /*title*/,
                    const platform::VideoWindow::Input& /*input*/) {
                   return nullptr;
-                }},
+                },
+            .cpu_encoding = [this](bool on) { made_.on_cpu = on; },
+            .speakers = [this](bool on) { made_.speakers = on; }},
     });
   }
 
@@ -282,6 +310,7 @@ class HostTest : public ::testing::Test {
       "", [this](const std::string& s) { settings_.set_paired_devices(s); }};
   Bytes secret_;
   Made made_;
+  FakeDisplays displays_;
   FakePointer* pointer_ = nullptr;  // the controller's
   std::unique_ptr<Controller> controller_;
   std::shared_ptr<ViewerLink> device_;
@@ -367,6 +396,30 @@ TEST_F(HostTest, UsesTheSettingsItIsGiven) {
   opts_.restore_cursor = true;  // the command line comes first
   controller_->ApplySettings(false);
   EXPECT_TRUE(pointer_->restore_cursor);
+}
+
+TEST_F(HostTest, HandsOverTheChoiceOfEncoder) {
+  settings_.set_cpu_encoding(true);
+  controller_->Start();
+  EXPECT_TRUE(made_.on_cpu);  // as chosen before
+  controller_->SetCpuEncoding(false);
+  EXPECT_FALSE(made_.on_cpu);
+  EXPECT_FALSE(settings_.cpu_encoding());
+}
+
+TEST_F(HostTest, TheComputerIsSilentOnlyWhileADevicePlaysItsSound) {
+  settings_.set_sound(Sound::kDevice);
+  controller_->Start();
+  controller_->UpdateSpeakers();
+  EXPECT_TRUE(made_.speakers);  // no device streams yet
+  Join();
+  if (IsSkipped()) return;
+  ASSERT_TRUE(Next(Msg::kFrame).has_value());
+  EXPECT_FALSE(made_.speakers);
+  device_->Close("left");
+  EXPECT_TRUE(fake::RunMainUntil(
+      [this] { return controller_->Sessions().empty(); }, 10s));
+  EXPECT_TRUE(made_.speakers);
 }
 
 TEST(SettingsTest, KeepsWhatIsSetInItsStore) {

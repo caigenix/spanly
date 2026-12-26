@@ -95,7 +95,9 @@ std::optional<std::string> Fetch(const std::string& url, size_t max_bytes) {
   Internet session(WinHttpOpen(L"Spanly", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
                                WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS,
                                0));
-  constexpr int kConnect = 30'000, kAnswer = 60'000;  // ms
+  // ms
+  constexpr int kConnect = 30'000;
+  constexpr int kAnswer = 60'000;
   if (session)
     WinHttpSetTimeouts(session.get(), 0, kConnect, kConnect, kAnswer);
   Internet connection(
@@ -107,7 +109,8 @@ std::optional<std::string> Fetch(const std::string& url, size_t max_bytes) {
                                WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES,
                                WINHTTP_FLAG_SECURE)
           : nullptr);
-  DWORD status = 0, size = sizeof status;
+  DWORD status = 0;
+  DWORD size = sizeof status;
   if (!request ||
       !WinHttpSendRequest(request.get(), WINHTTP_NO_ADDITIONAL_HEADERS, 0,
                           WINHTTP_NO_REQUEST_DATA, 0, 0, 0) ||

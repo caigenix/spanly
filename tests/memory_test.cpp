@@ -85,7 +85,8 @@ static std::vector<int16_t> Rising(size_t n, int16_t& next) {
 
 TEST(PcmQueueTest, KeepsTheOrderAroundTheRing) {
   auto queue = std::make_unique<PcmQueue>(2);  // too large for a stack
-  int16_t next = 0, expected = 0;
+  int16_t next = 0;
+  int16_t expected = 0;
   std::array<int16_t, 960> out{};
   // Many times round, now and then with some left for later.
   for (int i = 0; i < 400; ++i) {

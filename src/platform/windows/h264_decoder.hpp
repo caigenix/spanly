@@ -33,7 +33,9 @@ class H264Decoder {
 
   Microsoft::WRL::ComPtr<IMFTransform> mft_;
   LONGLONG time_ = 0;
-  int width_ = 0, height_ = 0, plane_rows_ = 0;
+  int width_ = 0;
+  int height_ = 0;
+  int plane_rows_ = 0;
   std::vector<uint32_t> bgra_;
 };
 

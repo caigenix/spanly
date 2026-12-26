@@ -100,7 +100,8 @@ TEST(UpdateTest, ReadsASignedUpdateFile) {
   EXPECT_EQ(d->url, "https://example.com/Spanly-mac.dmg");
   EXPECT_EQ(r->Find("spanly-windows-x86_64-setup.exe"), nullptr);
 
-  std::string hello = "hello", other = "hellO";
+  std::string hello = "hello";
+  std::string other = "hellO";
   EXPECT_TRUE(Matches(
       ByteView(reinterpret_cast<const uint8_t*>(hello.data()), hello.size()),
       *d));

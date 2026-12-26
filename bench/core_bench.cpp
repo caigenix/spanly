@@ -93,7 +93,7 @@ void ReadMessages(benchmark::State& state) {
     Bytes message = Encode(Msg::kShareFrame, Payload(state.range(0)));
     stream.insert(stream.end(), message.begin(), message.end());
   }
-  constexpr size_t kPiece = 16 * 1024;
+  constexpr size_t kPiece = size_t{16} * 1024;
   for ([[maybe_unused]] auto iteration : state) {
     Reader reader;
     for (size_t off = 0; off < stream.size(); off += kPiece) {
@@ -158,7 +158,7 @@ void OpenRecords(benchmark::State& state) {
         sealer.Seal(Encode(Msg::kShareFrame, Payload(state.range(0))));
     stream.insert(stream.end(), record.begin(), record.end());
   }
-  constexpr size_t kPiece = 64 * 1024;
+  constexpr size_t kPiece = size_t{64} * 1024;
   for ([[maybe_unused]] auto iteration : state) {
     RecordOpener opener(TestKey());
     Reader reader;
@@ -240,8 +240,10 @@ BENCHMARK(PacketizeForUdp)
 void QueueAndSealForTcp(benchmark::State& state) {
   SendQueue queue;
   RecordSealer sealer(TestKey());
-  Buffer batch, wire;
-  const Bytes picture = Payload(state.range(0)), audio = Payload(kAudio);
+  Buffer batch;
+  Buffer wire;
+  const Bytes picture = Payload(state.range(0));
+  const Bytes audio = Payload(kAudio);
   const std::array<uint8_t, 5> head{1};
   for ([[maybe_unused]] auto iteration : state) {
     queue.Push(Msg::kFrame, head, picture);
@@ -263,7 +265,8 @@ BENCHMARK(QueueAndSealForTcp)->Arg(kFrame)->Arg(kKeyframe);
 void SendOverLoopbackUdp(benchmark::State& state) {
   // The receiver's address, as the video socket sees it: from its first
   // datagram.
-  net::Socket sender = net::BindUdp(0), receiver = net::Udp(false);
+  net::Socket sender = net::BindUdp(0);
+  net::Socket receiver = net::Udp(false);
   const std::array<uint8_t, 1> ping{0};
   net::SendBroadcast(receiver, {127, 0, 0, 1}, net::LocalPort(sender), ping);
   std::array<uint8_t, 2048> buf{};
@@ -276,7 +279,8 @@ void SendOverLoopbackUdp(benchmark::State& state) {
   Bytes payload = Payload(state.range(0));
   UdpPacketizer packetizer(TestKey());
   uint32_t id = 0;
-  int64_t datagrams = 0, refused = 0;
+  int64_t datagrams = 0;
+  int64_t refused = 0;
   for ([[maybe_unused]] auto iteration : state) {
     packetizer.Start(Msg::kFrame, id++, payload);
     for (ByteView d = packetizer.Next(); !d.empty(); d = packetizer.Next()) {
@@ -339,14 +343,18 @@ BENCHMARK(SplitKeyframe)->Arg(kFrame)->Arg(kKeyframe);
 // A captured 2560x1600 screen to the 2304x1440 stream (Windows' CPU path), with
 // SIMD and without.
 template <void (*kConvert)(const uint8_t*, int, int, int, int, int,
-                           spanly::Bytes&)>
+                           spanly::Nv12Rows&, spanly::Bytes&)>
 static void ConvertNv12(benchmark::State& state) {
-  const int sw = 2560, sh = 1600, w = 2304, h = 1440;
+  const int sw = 2560;
+  const int sh = 1600;
+  const int w = 2304;
+  const int h = 1440;
   std::vector<uint8_t> src(static_cast<size_t>(sw) * sh * 4);
   for (size_t i = 0; i < src.size(); ++i) src[i] = static_cast<uint8_t>(i * 31);
   spanly::Bytes out;
+  spanly::Nv12Rows rows;
   for (auto _ : state) {
-    kConvert(src.data(), sw, sh, sw * 4, w, h, out);
+    kConvert(src.data(), sw, sh, sw * 4, w, h, rows, out);
     benchmark::DoNotOptimize(out.data());
   }
 }

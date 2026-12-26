@@ -8,6 +8,7 @@
 #include <CoreGraphics/CoreGraphics.h>
 
 #include <algorithm>
+#include <array>
 #include <iterator>
 #include <memory>
 #include <string>
@@ -40,11 +41,17 @@ namespace {
 class MacVideoWindow;
 
 // Carbon's kVK_*, and what each is on Android.
-constexpr uint16_t kMacReturn = 36, kMacTab = 48, kMacDelete = 51,
-                   kMacEscape = 53, kMacKeypadEnter = 76,
-                   kMacForwardDelete = 117, kMacLeft = 123, kMacRight = 124,
-                   kMacDown = 125, kMacUp = 126;
-constexpr std::pair<uint16_t, uint16_t> kKeys[] = {
+constexpr uint16_t kMacReturn = 36;
+constexpr uint16_t kMacTab = 48;
+constexpr uint16_t kMacDelete = 51;
+constexpr uint16_t kMacEscape = 53;
+constexpr uint16_t kMacKeypadEnter = 76;
+constexpr uint16_t kMacForwardDelete = 117;
+constexpr uint16_t kMacLeft = 123;
+constexpr uint16_t kMacRight = 124;
+constexpr uint16_t kMacDown = 125;
+constexpr uint16_t kMacUp = 126;
+constexpr auto kKeys = std::to_array<std::pair<uint16_t, uint16_t>>({
     {kMacReturn, remote_key::kEnter},
     {kMacKeypadEnter, remote_key::kEnter},
     {kMacDelete, remote_key::kBackspace},
@@ -54,9 +61,11 @@ constexpr std::pair<uint16_t, uint16_t> kKeys[] = {
     {kMacRight, remote_key::kRight},
     {kMacDown, remote_key::kDown},
     {kMacUp, remote_key::kUp},
-};
+});
 
-constexpr double kFirstWidth = 900, kFirstHeight = 563;  // points, 16:10
+// points, 16:10
+constexpr double kFirstWidth = 900;
+constexpr double kFirstHeight = 563;
 constexpr double kNoScreenHeight = 700;
 // A mouse wheel scrolls in lines; this many points each.
 constexpr double kLine = 12;
@@ -143,7 +152,8 @@ class MacVideoWindow : public VideoWindow {
     auto b = Send<CGRect>(view_.get(), "bounds");
     if (video_w_ <= 0 || video_h_ <= 0) return b;
     double scale = std::min(b.size.width / video_w_, b.size.height / video_h_);
-    double w = video_w_ * scale, h = video_h_ * scale;
+    double w = video_w_ * scale;
+    double h = video_h_ * scale;
     return CGRectMake(b.origin.x + (b.size.width - w) / 2,
                       b.origin.y + (b.size.height - h) / 2, w, h);
   }
@@ -198,10 +208,10 @@ class MacVideoWindow : public VideoWindow {
       const char* label;
       remote_key::Action action;
     };
-    constexpr Button kButtons[] = {
-        {"chevron.backward", "Back", remote_key::Action::kBack},
-        {"circle", "Home", remote_key::Action::kHome},
-        {"square.on.square", "Recents", remote_key::Action::kRecents}};
+    constexpr auto kButtons = std::to_array<Button>(
+        {{"chevron.backward", "Back", remote_key::Action::kBack},
+         {"circle", "Home", remote_key::Action::kHome},
+         {"square.on.square", "Recents", remote_key::Action::kRecents}});
     constexpr uint64_t kTexturedRounded = 7;  // NSBezelStyle
     constexpr int64_t kTrailing = 2;          // NSLayoutAttribute
     for (auto [symbol, label, action] : kButtons) {
@@ -292,8 +302,11 @@ class MacVideoWindow : public VideoWindow {
 
   Input input_;
   mac::VideoLayer video_;
-  Ref window_, view_;
-  int video_w_ = 0, video_h_ = 0;  // none yet
+  Ref window_;
+  Ref view_;
+  // none yet
+  int video_w_ = 0;
+  int video_h_ = 0;
 };
 
 }  // namespace

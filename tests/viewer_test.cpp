@@ -77,7 +77,9 @@ TEST(ConnectTcpTest, ReachesAListenerAndGivesUpOnNone) {
 }
 
 TEST(DiscoveryTest, ListsHostsNearbyAndThoseOpenToPairing) {
-  Bytes own = Filled(16, 9), studio = Filled(16, 1), desk = Filled(16, 2);
+  Bytes own = Filled(16, 9);
+  Bytes studio = Filled(16, 1);
+  Bytes desk = Filled(16, 2);
   Discovery d(ToHex(own), 0);  // not started: the test plays the network
   d.Hear(Beacon("SPB2", studio, "Studio"), "192.168.1.5", false);
   d.Hear(Beacon("SPB2", studio, "Studio"), "fe80::5%en0", true);
@@ -120,7 +122,8 @@ TEST(DiscoveryTest, ANameStaysOnOneLine) {
 TEST(ViewerHostsTest, PairsRemembersAndForgets) {
   std::string saved;
   ViewerHosts hosts("", [&](const std::string& s) { saved = s; });
-  std::string a = ToHex(Filled(16, 1)), b = ToHex(Filled(16, 2));
+  std::string a = ToHex(Filled(16, 1));
+  std::string b = ToHex(Filled(16, 2));
   hosts.Pair(a, "Studio", Filled(32, 7));
   hosts.Remember(a, "100.64.0.2");
   hosts.Pair(b, "Desk", Filled(32, 8));
@@ -159,7 +162,8 @@ namespace {
 /// Pairing by code over loopback: this computer as the viewer against the
 /// host's own side. The host's user agrees; the viewer's says `viewer_yes`.
 struct Paired {
-  std::optional<pairing::Agreement> viewer, host;
+  std::optional<pairing::Agreement> viewer;
+  std::optional<pairing::Agreement> host;
   std::optional<Bytes> secret;
 };
 

@@ -22,12 +22,13 @@
 
 #include "core/log.hpp"
 #include "core/media/audio_codec.hpp"
+#include "platform/mac/mac_desktop.hpp"
 #include "platform/mac/objc.hpp"
 #include "platform/platform.hpp"
 
 // NSString key in ScreenCaptureKit (Apple's name).
 // NOLINTNEXTLINE(readability-identifier-naming)
-extern "C" id SCStreamFrameInfoStatus;
+extern "C" const id SCStreamFrameInfoStatus;
 
 namespace spanly::platform {
 
@@ -45,7 +46,9 @@ using mac::ToString;
 
 namespace {
 
-constexpr int64_t kScreenOutput = 0, kAudioOutput = 1;  // SCStreamOutputType
+// SCStreamOutputType
+constexpr int64_t kScreenOutput = 0;
+constexpr int64_t kAudioOutput = 1;
 constexpr int64_t kQueueDepth = 5;  // pictures ScreenCaptureKit may hold
 constexpr int kFrameComplete = 0;   // SCFrameStatusComplete
 
@@ -335,7 +338,7 @@ class MacCapture : public Capture {
 
 }  // namespace
 
-std::unique_ptr<Capture> Capture::Create() {
+std::unique_ptr<Capture> MacDesktop::MakeCapture() {
   return std::make_unique<MacCapture>();
 }
 

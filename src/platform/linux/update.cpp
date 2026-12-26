@@ -309,7 +309,8 @@ std::optional<std::string> Fetch(const std::string& url, size_t max_bytes) {
   void* easy = curl.init();
   if (!easy) return std::nullopt;
   // Seconds; gives up when less than a byte a second arrives for so long.
-  constexpr int64_t kConnectTimeout = 30, kSilence = 60;
+  constexpr int64_t kConnectTimeout = 30;
+  constexpr int64_t kSilence = 60;
   constexpr int64_t kMaxRedirects = 10;
   Sink sink{{}, max_bytes};
   curl.setopt(easy, kCurlUrl, url.c_str());
@@ -378,7 +379,8 @@ void InstallUpdate(const std::string& path,
     // Before the update replaces it.
     fs::path exe = ThisExe();
     Kind kind = InstallKind();
-    bool done = false, cancelled = false;
+    bool done = false;
+    bool cancelled = false;
     if (kind == Kind::kArchive) {
       done = InstallArchive(path);
     } else if (kind != Kind::kNone) {

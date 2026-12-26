@@ -24,7 +24,8 @@ void Vectors(Bytes& secret, crypto::SessionNonce& cn,
 
 TEST(CryptoTest, DerivesTheSameKeysAsTheDevice) {
   Bytes secret;
-  crypto::SessionNonce cn{}, sn{};
+  crypto::SessionNonce cn{};
+  crypto::SessionNonce sn{};
   Vectors(secret, cn, sn);
   auto keys = crypto::ServerKeys(secret, cn, sn);
   EXPECT_EQ(ToHex(keys.receive),
@@ -35,7 +36,8 @@ TEST(CryptoTest, DerivesTheSameKeysAsTheDevice) {
 
 TEST(CryptoTest, SealsLikeTheDevice) {
   Bytes secret;
-  crypto::SessionNonce cn{}, sn{};
+  crypto::SessionNonce cn{};
+  crypto::SessionNonce sn{};
   Vectors(secret, cn, sn);
   auto keys = crypto::ServerKeys(secret, cn, sn);
   std::string text = "hello tablet";

@@ -21,7 +21,8 @@ constexpr double kScreenShare = 0.8;
 constexpr GdkRectangle kUnknownArea{0, 0, 1280, 800};
 
 // A mouse's side buttons, which GDK has no names for.
-constexpr guint kButtonBack = 8, kButtonForward = 9;
+constexpr guint kButtonBack = 8;
+constexpr guint kButtonForward = 9;
 
 /// Puts CONFIG's parameter sets in front of the picture after them, where
 /// GStreamer's parser wants them. Any thread.

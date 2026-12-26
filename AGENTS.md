@@ -16,8 +16,8 @@ new code, and change old code, the same way:
   updater, menu) and passes them on. A new one is a member of `App`, or made in `HostParts()` or
   `ViewerParts()` and handed over there.
 - **No globals to reach a part by**: no `Shared()`, `Instance()` or static pointer to "the running
-  one". `platform::Store::Shared()` is for `main.cpp` and the platform's own code; in `src/app`,
-  settings come as a `Settings&`.
+  one" ([below](#no-globals)). `main.cpp` makes the store and gives it to `App`; everything else gets
+  its settings as a `Settings&`.
 - **What a class makes while it runs, it makes with functions it is given**: its `Backend`
   (`Streams::Backend`, `DeviceSession::Backend`, `Controller::Backend`, `ViewerSession::Backend`), not
   `platform::X::Create()`.
@@ -34,7 +34,47 @@ new code, and change old code, the same way:
 What stays as it is: a class makes its own small helpers itself when they need nothing from outside
 (`FlowControl`, `Stats`); functions that keep no state of Spanly's (`platform::RunOnMain`,
 `platform::Supports`, `crypto::…`) are called directly, and the build picks the system's
-(`src/platform/<os>`); the log and the menu's language are set once, in `main.cpp`.
+(`src/platform/<os>`); the log is one for the whole process.
+
+## No globals
+
+State belongs to an object that somebody made and handed over. There is none at namespace scope, none in
+a `static` class member and none in a `static` or `thread_local` inside a function:
+
+- **A constant is fine**: `constexpr`, or a `static const` made once by the first call (a table, what
+  the processor can do).
+- **State several objects share** (the screens now open, a graphics device) is a class of its own. The
+  part that makes those objects owns it and gives each a reference or a `shared_ptr`, as the Linux
+  desktop does with `screen::Screens`.
+- **Memory used again** is a member of the one who uses it again, not a `thread_local`.
+- **What there really is only one of** may stay, with the reason above it in a comment that says "One per
+  process:". There are few: the log, the loop or window that `RunOnMain` posts to, what a system calls
+  with nothing of ours in hand (the Mac's audio driver).
+- **No `using namespace`**, in a header or a `.cpp`, for our own namespaces or anyone else's. Name what
+  you use, in the `.cpp`: `using std::chrono_literals::operator""ms;`, `using Microsoft::WRL::ComPtr;`.
+
+`scripts/check-globals.py` finds what breaks this (CI runs it), and clang-tidy most of it.
+
+## Rules from safety-critical code
+
+Spanly isn't safety-critical, and it doesn't claim to follow MISRA C++ or any standard like it. It does
+take from them the rules that prevent mistakes at no cost in speed, and has the tools check them:
+
+- **One declaration, one variable**, each with its value: `int w = 0;` and `int h = 0;`, not
+  `int w = 0, h = 0;`.
+- **A condition is a yes or no.** Compare a number: `count > 0`, `(flags & kFlag) != 0`. A pointer, an
+  `optional` or a callback may be asked whether it is there: `if (link)`.
+- **No conversion that loses something by itself.** Signed to unsigned, a wide number to a narrow one or
+  a `double` to a `float` takes a `static_cast`, after a check where the number comes from outside.
+  Work out a big size in the type it ends up in: `size_t{64} * 1024`.
+- **`std::array`, not `T x[n]`**: `std::array kSizes = {1, 2};`, or `std::to_array<T>({…})` for structs.
+- **A name means one thing at a time**: don't give a variable or parameter the name of one around it.
+- **No C casts and no recursion** (but over a menu inside a menu, which is as deep as we make it).
+- **Every `switch` over an enum has every choice** ([above](#fixed-choices-are-enums)), and memory that a
+  picture or message needs is there before it comes ([below](#stack-before-heap)).
+
+What checks each, and which such rules Spanly leaves out and why, is in
+[docs/checks.md](docs/checks.md#rules-from-safety-critical-code).
 
 ## Numbers have names
 

@@ -12,6 +12,7 @@
 #include <mbedtls/sha256.h>
 
 #include <algorithm>
+#include <array>
 #include <climits>
 #include <memory>
 #include <stdexcept>

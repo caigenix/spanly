@@ -31,15 +31,21 @@ constexpr std::array<uint16_t, 22> kAndroidVendors = {
     0x22D9, 0x2D95, 0x2AE5, 0x29A9, 0x1949, 0x2916};
 
 /// The product IDs a device has in accessory mode.
-constexpr uint16_t kFirstAccessory = 0x2D00, kLastAccessory = 0x2D05;
+constexpr uint16_t kFirstAccessory = 0x2D00;
+constexpr uint16_t kLastAccessory = 0x2D05;
 
 /// An adb interface's class, subclass and protocol; PTP and MTP's class.
-constexpr uint8_t kAdbClass = 0xFF, kAdbSubClass = 0x42, kAdbProtocol = 0x01;
+constexpr uint8_t kAdbClass = 0xFF;
+constexpr uint8_t kAdbSubClass = 0x42;
+constexpr uint8_t kAdbProtocol = 0x01;
 constexpr uint8_t kImageClass = 0x06;
 
 /// Android Open Accessory's requests to the device (USB control transfers).
-constexpr uint8_t kVendorIn = 0xC0, kVendorOut = 0x40;
-constexpr uint8_t kGetProtocol = 51, kSendString = 52, kStart = 53;
+constexpr uint8_t kVendorIn = 0xC0;
+constexpr uint8_t kVendorOut = 0x40;
+constexpr uint8_t kGetProtocol = 51;
+constexpr uint8_t kSendString = 52;
+constexpr uint8_t kStart = 53;
 constexpr unsigned kControlTimeoutMs = 1000;
 
 constexpr std::chrono::seconds kScanEvery{1};
@@ -61,7 +67,7 @@ std::string Text(libusb_device_handle* h, uint8_t index) {
                                              static_cast<int>(buf.size()));
   if (n <= 0) return {};
   std::string s(reinterpret_cast<char*>(buf.data()), static_cast<size_t>(n));
-  while (!s.empty() && std::isspace(static_cast<unsigned char>(s.back())))
+  while (!s.empty() && std::isspace(static_cast<unsigned char>(s.back())) != 0)
     s.pop_back();
   return s;
 }
@@ -75,7 +81,8 @@ std::string Lower(std::string s) {
 
 std::string DisplayName(libusb_device_handle* h,
                         const libusb_device_descriptor& d) {
-  std::string maker = Text(h, d.iManufacturer), product = Text(h, d.iProduct);
+  std::string maker = Text(h, d.iManufacturer);
+  std::string product = Text(h, d.iProduct);
   if (product.empty()) product = "Android device";
   return maker.empty() || Lower(product).starts_with(Lower(maker))
              ? product
@@ -103,16 +110,13 @@ bool LooksLikeAndroid(libusb_device* dev, const libusb_device_descriptor& d) {
   return found;
 }
 
-/// Why an Android device can't be opened, said once per kind of device. On
-/// Windows the cause is known: libusb only reaches devices through a
-/// WinUSB-style driver, and a device in its normal mode has one only for its
+/// Why an Android device can't be opened, said once per kind of device
+/// (`told`). On Windows the cause is known: libusb only reaches devices through
+/// a WinUSB-style driver, and a device in its normal mode has one only for its
 /// USB debugging (adb) interface.
-void ExplainUnreachable(const libusb_device_descriptor& d) {
+void ExplainUnreachable(const libusb_device_descriptor& d, SaidOnce& told) {
 #ifdef _WIN32
-  static std::mutex m;
-  static std::set<uint32_t> told;
-  std::scoped_lock l(m);
-  if (!told.insert((uint32_t{d.idVendor} << 16U) | d.idProduct).second) return;
+  if (!told.First((uint32_t{d.idVendor} << 16U) | d.idProduct)) return;
   if (IsAccessory(d)) {
     Log("can't open the device's USB accessory link: it needs the WinUSB "
         "driver "
@@ -126,6 +130,7 @@ void ExplainUnreachable(const libusb_device_descriptor& d) {
   }
 #else
   (void)d;
+  (void)told;
 #endif
 }
 
@@ -164,7 +169,7 @@ UsbLink::~UsbLink() {
 
 bool UsbLink::Connected() const {
   std::scoped_lock l(m_);
-  return handle_ && hello_seen_;
+  return handle_ != nullptr && hello_seen_;
 }
 
 std::optional<UsbDevice> UsbLink::Device() const {
@@ -177,7 +182,7 @@ void UsbLink::ScanLoop() {
     bool idle = false;
     {
       std::scoped_lock l(m_);
-      idle = !handle_ && !open_;
+      idle = handle_ == nullptr && !open_;
     }
     if (idle) Scan();
     std::this_thread::sleep_for(kScanEvery);
@@ -197,7 +202,7 @@ void UsbLink::Scan() {
       continue;
     }
     if (libusb_open(list[i], &h) != 0) {
-      if (LooksLikeAndroid(list[i], d)) ExplainUnreachable(d);
+      if (LooksLikeAndroid(list[i], d)) ExplainUnreachable(d, unreachable_);
       continue;
     }
     std::string serial = Text(h, d.iSerialNumber);
@@ -249,7 +254,7 @@ std::vector<UsbDevice> UsbLink::Devices() {
       // Already claimed by us (the open accessory link): report what we know.
       std::scoped_lock l(m_);
       if (open_ && seen.insert(open_->serial).second) found.push_back(*open_);
-      if (!open_) ExplainUnreachable(d);
+      if (!open_) ExplainUnreachable(d, unreachable_);
       continue;
     }
     UsbDevice t{Text(h, d.iSerialNumber), DisplayName(h, d), IsAccessory(d)};
@@ -269,9 +274,9 @@ void UsbLink::SwitchToAccessory(libusb_device* dev, const std::string& serial) {
   }
   libusb_device_handle* h = nullptr;
   if (libusb_open(dev, &h) != 0) return;
-  unsigned char version[2] = {};
-  if (libusb_control_transfer(h, kVendorIn, kGetProtocol, 0, 0, version, 2,
-                              kControlTimeoutMs) != 2 ||
+  std::array<unsigned char, 2> version{};
+  if (libusb_control_transfer(h, kVendorIn, kGetProtocol, 0, 0, version.data(),
+                              2, kControlTimeoutMs) != 2 ||
       version[0] < 1) {
     Log("the device does not support USB accessory mode");
     last_switch_[serial] = std::chrono::steady_clock::now() + kLeaveAlone;
@@ -312,15 +317,17 @@ void UsbLink::Open(libusb_device* dev) {
   libusb_config_descriptor* cfg = nullptr;
   // The endpoint's packet size: USB 2.0's for bulk transfers, and USB 1.1's
   // (the least there is).
-  constexpr size_t kUsb2Packet = 512, kUsb1Packet = 64;
-  uint8_t in = 0, out = 0;
+  constexpr size_t kUsb2Packet = 512;
+  constexpr size_t kUsb1Packet = 64;
+  uint8_t in = 0;
+  uint8_t out = 0;
   size_t packet = kUsb2Packet;
   if (libusb_get_active_config_descriptor(dev, &cfg) == 0) {
     const auto& alt = cfg->interface[0].altsetting[0];
     for (unsigned e = 0; e < alt.bNumEndpoints; ++e) {
       const auto& ep = alt.endpoint[e];
       if ((ep.bmAttributes & 3) != LIBUSB_TRANSFER_TYPE_BULK) continue;
-      if (ep.bEndpointAddress & LIBUSB_ENDPOINT_IN) {
+      if ((ep.bEndpointAddress & LIBUSB_ENDPOINT_IN) != 0) {
         in = ep.bEndpointAddress;
       } else {
         out = ep.bEndpointAddress;
@@ -330,8 +337,8 @@ void UsbLink::Open(libusb_device* dev) {
     libusb_free_config_descriptor(cfg);
   }
   libusb_set_auto_detach_kernel_driver(h, 1);  // Linux only; harmless elsewhere
-  int claimed =
-      in && out ? libusb_claim_interface(h, 0) : LIBUSB_ERROR_NOT_FOUND;
+  int claimed = in != 0 && out != 0 ? libusb_claim_interface(h, 0)
+                                    : LIBUSB_ERROR_NOT_FOUND;
   if (claimed != 0) {
     Log("could not claim the device's accessory interface: {}{}",
         libusb_error_name(claimed),

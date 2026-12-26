@@ -35,7 +35,8 @@ constexpr int kEvdevF = 33;  // KEY_F, for the full-screen chord
 // GDK's hardware key codes are X11's: evdev + 8.
 constexpr int kX11Offset = 8;
 
-constexpr int kFirstWidth = 1280, kFirstHeight = 800;
+constexpr int kFirstWidth = 1280;
+constexpr int kFirstHeight = 800;
 constexpr double kMillimetersPerInch = 25.4;
 constexpr int kSlowestRefresh = 30;
 
@@ -237,11 +238,13 @@ class GtkViewerWindow : public ViewerWindow {
 
   /// A position in the widget as fractions of the letterboxed picture.
   std::pair<float, float> Position(double x, double y) const {
-    double w = gtk_widget_get_allocated_width(video_),
-           h = gtk_widget_get_allocated_height(video_);
-    double vw = video_w_, vh = video_h_;
+    double w = gtk_widget_get_allocated_width(video_);
+    double h = gtk_widget_get_allocated_height(video_);
+    double vw = video_w_;
+    double vh = video_h_;
     double scale = std::min(w / vw, h / vh);
-    double pw = vw * scale, ph = vh * scale;
+    double pw = vw * scale;
+    double ph = vh * scale;
     if (pw <= 0 || ph <= 0) return {0, 0};
     return {
         std::clamp(static_cast<float>((x - (w - pw) / 2) / pw), 0.0F, 1.0F),
@@ -313,7 +316,8 @@ class GtkViewerWindow : public ViewerWindow {
   static gboolean OnScroll(GtkWidget*, GdkEventScroll* e, gpointer self) {
     auto* w = static_cast<GtkViewerWindow*>(self);
     if (!w->input_.wheel) return TRUE;
-    double dx = 0, dy = 0;
+    double dx = 0;
+    double dy = 0;
     switch (e->direction) {
       case GDK_SCROLL_UP:
         dy = 1;
@@ -385,8 +389,10 @@ class GtkViewerWindow : public ViewerWindow {
   GtkWidget* window_ = nullptr;
   GdkMonitor* monitor_ = nullptr;
   bool full_ = false;
-  hid::KeySet held_;                          // main thread
-  std::atomic<int> video_w_{1}, video_h_{1};  // until SetVideo
+  hid::KeySet held_;  // main thread
+  // until SetVideo
+  std::atomic<int> video_w_{1};
+  std::atomic<int> video_h_{1};
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
 
   gtk::AccessUnits units_;
@@ -423,8 +429,10 @@ std::optional<std::string> AskText(const std::string& title,
       GTK_RESPONSE_CANCEL, ok.c_str(), GTK_RESPONSE_OK, nullptr);
   gtk_dialog_set_default_response(GTK_DIALOG(dialog), GTK_RESPONSE_OK);
   GtkWidget* area = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
-  constexpr guint kBorder = 12;             // pixels
-  constexpr int kSpacing = 8, kWidth = 50;  // pixels, characters
+  constexpr guint kBorder = 12;  // pixels
+  // pixels, characters
+  constexpr int kSpacing = 8;
+  constexpr int kWidth = 50;
   gtk_container_set_border_width(GTK_CONTAINER(area), kBorder);
   gtk_box_set_spacing(GTK_BOX(area), kSpacing);
   GtkWidget* label = gtk_label_new(message.c_str());

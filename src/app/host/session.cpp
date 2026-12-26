@@ -32,6 +32,7 @@ DeviceSession::DeviceSession(std::string id, const Parts& parts)
       opts_(parts.opts),
       settings_(parts.settings),
       streams_(parts.streams),
+      displays_(parts.displays),
       backend_(parts.backend),
       host_(parts.host) {}
 
@@ -55,7 +56,7 @@ void DeviceSession::Activate(const std::shared_ptr<Link>& l) {
 std::shared_ptr<Link> DeviceSession::link() const {
   std::scoped_lock lock(m_);
   auto l = active_.lock();
-  return l && l->Connected() ? l : Link::None();
+  return l && l->Connected() ? l : none_;
 }
 
 std::shared_ptr<Stream> DeviceSession::stream() const {
@@ -78,7 +79,7 @@ void DeviceSession::Pause() {
     s->link()->Send(Msg::kStreamStop);  // the device drops the last picture
     s->SendDisplay(false);              // and may let its screen sleep
     s->Stop([weak] {
-      if (auto s = weak.lock()) s->host_.UpdateSpeakers();
+      if (auto stopped = weak.lock()) stopped->host_.UpdateSpeakers();
     });
   });
 }
@@ -99,7 +100,8 @@ std::string DeviceSession::Name() const {
 uint32_t DeviceSession::Serial() const {
   if (id_ == kAnonymousDevice) return 1;
   // FNV-1a of its ID, as a positive int.
-  constexpr uint32_t kOffsetBasis = 2166136261, kPrime = 16777619;
+  constexpr uint32_t kOffsetBasis = 2166136261;
+  constexpr uint32_t kPrime = 16777619;
   constexpr uint32_t kMaxSerial = std::numeric_limits<int32_t>::max();
   uint32_t hash = std::accumulate(
       id_.begin(), id_.end(), kOffsetBasis, [](uint32_t h, char ch) {
@@ -123,9 +125,9 @@ std::optional<std::tuple<platform::DisplayId, int, int>>
 DeviceSession::FindDisplay() const {
   platform::DisplayId id = 0;
   if (Mirroring()) {
-    id = platform::MainDisplay();
+    id = displays_.Main();
   } else if (opts_.display_name) {
-    auto named = platform::DisplayNamed(*opts_.display_name);
+    auto named = displays_.Named(*opts_.display_name);
     if (!named) return std::nullopt;
     id = *named;
   } else if (virtual_) {
@@ -133,7 +135,7 @@ DeviceSession::FindDisplay() const {
   } else {
     return std::nullopt;
   }
-  auto px = platform::DisplayPixels(id);
+  auto px = displays_.Pixels(id);
   if (!px) return std::nullopt;
   return std::tuple{id, px->first, px->second};
 }
@@ -210,12 +212,12 @@ void DeviceSession::Reschedule(double delay, bool fresh) {
     uint64_t gen = ++s->restart_generation_;
     if (fresh) s->restart_mark_ = s->streams_.Mark();
     platform::RunAfter(delay, [weak, gen] {
-      auto s = weak.lock();
+      auto due = weak.lock();
       // Replaced by a later restart.
-      if (!s || gen != s->restart_generation_) return;
-      s->LeaveStream([weak] {
+      if (!due || gen != due->restart_generation_) return;
+      due->LeaveStream([weak] {
         platform::RunOnMain([weak] {
-          if (auto s = weak.lock()) s->StartPipeline();
+          if (auto left = weak.lock()) left->StartPipeline();
         });
       });
     });
@@ -386,7 +388,7 @@ void DeviceSession::UpdateCursorVisibility(platform::Point cursor,
                                            bool touch_active) {
   auto s = stream();
   if (!s) return;
-  s->SetShowsCursor(platform::DisplayBounds(display_id_).Contains(cursor) &&
+  s->SetShowsCursor(displays_.Bounds(display_id_).Contains(cursor) &&
                     !touch_active);
 }
 

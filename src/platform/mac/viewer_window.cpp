@@ -37,12 +37,16 @@ using mac::SendSuper;
 
 namespace {
 
-constexpr uint16_t kKeyF = 3, kCapsLock = 0x39;  // kVK_ANSI_F, kVK_CapsLock
-constexpr uint64_t kKeyDownEvent = 10;           // NSEventTypeKeyDown
+// kVK_ANSI_F, kVK_CapsLock
+constexpr uint16_t kKeyF = 3;
+constexpr uint16_t kCapsLock = 0x39;
+constexpr uint64_t kKeyDownEvent = 10;  // NSEventTypeKeyDown
 // NSWindowCollectionBehaviorFullScreenPrimary.
 constexpr uint64_t kFullScreenPrimary = 1U << 7U;
 
-constexpr double kFirstWidth = 1280, kFirstHeight = 800;  // points
+// points
+constexpr double kFirstWidth = 1280;
+constexpr double kFirstHeight = 800;
 constexpr double kMillimetersPerInch = 25.4;
 constexpr double kUsualDpi = 110;  // of a Mac's screen, before scaling
 constexpr int kSlowestRefresh = 30;
@@ -142,7 +146,8 @@ class MacViewerWindow : public ViewerWindow {
       // A window shaped like the other computer's display.
       Obj screen = Send(window_.get(), "screen");
       if (!screen) screen = Send(Cls("NSScreen"), "mainScreen");
-      double max_w = kFirstWidth, max_h = kFirstHeight;
+      double max_w = kFirstWidth;
+      double max_h = kFirstHeight;
       if (screen) {
         auto v = Send<CGRect>(screen, "visibleFrame");
         max_w = v.size.width * mac::kScreenShare;
@@ -168,9 +173,11 @@ class MacViewerWindow : public ViewerWindow {
     auto p = Send<CGPoint>(view_.get(), "convertPoint:fromView:",
                            Send<CGPoint>(event, "locationInWindow"), nullptr);
     auto b = Send<CGRect>(view_.get(), "bounds");
-    double vw = video_w_, vh = video_h_;
+    double vw = video_w_;
+    double vh = video_h_;
     double scale = std::min(b.size.width / vw, b.size.height / vh);
-    double w = vw * scale, h = vh * scale;
+    double w = vw * scale;
+    double h = vh * scale;
     if (w <= 0 || h <= 0) return {0, 0};
     double x = (p.x - (b.size.width - w) / 2) / w;
     double y = 1 - (p.y - (b.size.height - h) / 2) / h;  // AppKit's y is up
@@ -265,10 +272,13 @@ class MacViewerWindow : public ViewerWindow {
   Input input_;
   mac::VideoLayer video_;
   Ref blank_cursor_{mac::NewBlankCursor()};  // outlives the view using it
-  Ref window_, view_;
+  Ref window_;
+  Ref view_;
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
-  std::atomic<int> video_w_{1}, video_h_{1};  // until SetVideo
-  hid::KeySet held_;                          // main thread
+  // until SetVideo
+  std::atomic<int> video_w_{1};
+  std::atomic<int> video_h_{1};
+  hid::KeySet held_;  // main thread
 };
 
 template <void (MacViewerWindow::*kMethod)(Obj)>

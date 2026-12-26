@@ -1,0 +1,6 @@
+# The platform's code uses the project's checks (../../.clang-tidy) with one exception: many of the
+# C APIs it calls (GLib, GTK, X11, Core Foundation) give their yes or no as an int, so a number may
+# be a condition there.
+InheritParentConfig: true
+CheckOptions:
+  readability-implicit-bool-conversion.AllowIntegerConditions: true

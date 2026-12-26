@@ -48,7 +48,8 @@ std::optional<int> HexDigit(char c) {
 /// The byte two hex digits at `i` stand for, or none.
 std::optional<char> HexByte(std::string_view s, size_t i) {
   if (i + 2 > s.size()) return std::nullopt;
-  auto high = HexDigit(s[i]), low = HexDigit(s[i + 1]);
+  auto high = HexDigit(s[i]);
+  auto low = HexDigit(s[i + 1]);
   if (!high || !low) return std::nullopt;
   return static_cast<char>(*high * kHexBase + *low);
 }
@@ -103,7 +104,7 @@ class FileStore : public Store {
 
   std::optional<Bytes> Data(const std::string& key) override {
     auto v = Get(key);
-    if (!v || v->size() % 2) return std::nullopt;
+    if (!v || v->size() % 2 != 0) return std::nullopt;
     Bytes b;
     for (size_t i = 0; i < v->size(); i += 2) {
       auto byte = HexByte(*v, i);
@@ -185,9 +186,8 @@ std::unique_ptr<Store> OpenFileStore(const std::string& path) {
   return std::make_unique<FileStore>(path);
 }
 
-Store& Store::Shared() {
-  static FileStore store(ConfigDirectory() + "/settings");
-  return store;
+std::unique_ptr<Store> Store::Create() {
+  return OpenFileStore(ConfigDirectory() + "/settings");
 }
 
 }  // namespace spanly::platform

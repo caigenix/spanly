@@ -11,6 +11,7 @@
 namespace spanly {
 
 inline UdpEndpoint& TestUdp() {
+  // One per process: see above.
   static UdpEndpoint& endpoint = UdpEndpoint::Open(true);
   return endpoint;
 }

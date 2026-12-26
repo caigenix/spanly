@@ -28,6 +28,7 @@
 #include <utility>
 
 #include "platform/mac/input.hpp"
+#include "platform/mac/mac_desktop.hpp"
 #include "platform/mac/objc.hpp"
 #include "platform/platform.hpp"
 
@@ -41,7 +42,8 @@ using mac::Send;
 namespace {
 
 // kVK_ANSI_Equal, kVK_ANSI_Minus.
-constexpr CGKeyCode kKeyEqual = 24, kKeyMinus = 27;
+constexpr CGKeyCode kKeyEqual = 24;
+constexpr CGKeyCode kKeyMinus = 27;
 constexpr CGEventFlags kNoModifiers = 0;
 // A second click this far from the first, in points, isn't a double click.
 constexpr double kClickSlop = 12;
@@ -125,10 +127,10 @@ class MacPointer : public Pointer {
     constexpr double kPixelsPerNotch = 40;
     // A wheel turned away from the user scrolls up (positive axis 1); axis 2
     // is positive to the left.
-    double fy = dy * kPixelsPerNotch + wheel_rest_.y,
-           fx = -dx * kPixelsPerNotch + wheel_rest_.x;
-    auto iy = static_cast<int32_t>(std::trunc(fy)),
-         ix = static_cast<int32_t>(std::trunc(fx));
+    double fy = dy * kPixelsPerNotch + wheel_rest_.y;
+    double fx = -dx * kPixelsPerNotch + wheel_rest_.x;
+    auto iy = static_cast<int32_t>(std::trunc(fy));
+    auto ix = static_cast<int32_t>(std::trunc(fx));
     wheel_rest_ = {fy - iy, fx - ix};
     if (ix == 0 && iy == 0) return;
     CGEventRef e = CGEventCreateScrollWheelEvent2(
@@ -170,8 +172,8 @@ class MacPointer : public Pointer {
     // Content follows the fingers, like a trackpad with natural scrolling.
     double fx = static_cast<double>(dx) * b.size.width + remainder_.x;
     double fy = static_cast<double>(dy) * b.size.height + remainder_.y;
-    auto ix = static_cast<int32_t>(std::trunc(fx)),
-         iy = static_cast<int32_t>(std::trunc(fy));
+    auto ix = static_cast<int32_t>(std::trunc(fx));
+    auto iy = static_cast<int32_t>(std::trunc(fy));
     remainder_ = {fx - ix, fy - iy};
     CGEventRef e = CGEventCreateScrollWheelEvent2(
         nullptr, kCGScrollEventUnitPixel, 2, iy, ix, 0);
@@ -306,7 +308,8 @@ class MacPointer : public Pointer {
     for (CFIndex i = 0; i < CFArrayGetCount(windows); ++i) {  // front to back
       const auto* w =
           static_cast<CFDictionaryRef>(CFArrayGetValueAtIndex(windows, i));
-      int layer = -1, pid = 0;
+      int layer = -1;
+      int pid = 0;
       CGRect r;
       const auto* layer_ref =
           static_cast<CFNumberRef>(CFDictionaryGetValue(w, kCGWindowLayer));
@@ -338,20 +341,23 @@ class MacPointer : public Pointer {
   mac::Pen pen_;
   int clicks_ = 0;
   int borrowed_ = 0;
-  Clock::time_point last_down_, last_touch_;
+  Clock::time_point last_down_;
+  Clock::time_point last_touch_;
   CGPoint last_down_point_{};
   std::optional<CGPoint> saved_;
   struct {
-    double x = 0, y = 0;
+    double x = 0;
+    double y = 0;
   } remainder_;
   struct {
-    double y = 0, x = 0;
+    double y = 0;
+    double x = 0;
   } wheel_rest_;
 };
 
 }  // namespace
 
-std::unique_ptr<Pointer> Pointer::Create() {
+std::unique_ptr<Pointer> MacDesktop::MakePointer() {
   return std::make_unique<MacPointer>();
 }
 

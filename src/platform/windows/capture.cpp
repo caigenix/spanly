@@ -30,16 +30,13 @@
 #include "platform/windows/audio.hpp"
 #include "platform/windows/d3d.hpp"
 #include "platform/windows/win.hpp"
+#include "platform/windows/win_desktop.hpp"
 
 namespace spanly::platform {
 
 using Microsoft::WRL::ComPtr;
 
 namespace {
-
-/// The menu's "Encoder: CPU" (SetCpuEncoding): pictures stay on the CPU, so
-/// the software encoder takes them (WinEncoder goes by where they are).
-std::atomic<bool> g_cpu_encoding{false};
 
 constexpr size_t kPixel = 4;    // bytes: B, G, R, A
 constexpr size_t kAlphaAt = 3;  // and before it the colours
@@ -78,11 +75,14 @@ struct Duplicator {
   ComPtr<ID3D11DeviceContext> context;
   ComPtr<IDXGIOutputDuplication> dup;
   ComPtr<ID3D11Texture2D> staging;
-  UINT staging_w = 0, staging_h = 0;
+  UINT staging_w = 0;
+  UINT staging_h = 0;
   bool gpu = false;  // the GPU path (see the top of the file)
   std::unique_ptr<win::GpuConverter> converter;
+  Nv12Rows scaled;  // the CPU path's
 
-  bool Open(const std::wstring& device_name) {
+  /// `on_cpu`: the pictures stay on the CPU, chosen in the menu.
+  bool Open(const std::wstring& device_name, bool on_cpu) {
     ComPtr<IDXGIFactory1> factory;
     if (FAILED(CreateDXGIFactory1(IID_PPV_ARGS(&factory)))) return false;
     ComPtr<IDXGIAdapter1> adapter;
@@ -105,10 +105,10 @@ struct Duplicator {
         }
         if (ComPtr<ID3D10Multithread> mt; SUCCEEDED(device.As(&mt)))
           mt->SetMultithreadProtected(TRUE);
-        gpu = !g_cpu_encoding && win::HardwareEncoderAvailable(adapter.Get());
+        gpu = !on_cpu && win::HardwareEncoderAvailable(adapter.Get());
         if (!gpu) {
           Log("screen capture: on the CPU ({}; colour conversion {})",
-              g_cpu_encoding ? "chosen in the menu" : "no hardware encoder",
+              on_cpu ? "chosen in the menu" : "no hardware encoder",
               BgraToNv12UsesSimd() ? "SSSE3" : "plain");
         }
         return SUCCEEDED(output1->DuplicateOutput(device.Get(), &dup));
@@ -120,8 +120,11 @@ struct Duplicator {
   // The mouse pointer: Desktop Duplication leaves it out of the picture and
   // reports its shape and position instead, so it is drawn in here (on a copy
   // of the picture: `desktop` stays clean for the pointer's next position).
-  ComPtr<ID3D11Texture2D> desktop, composed, patch;
-  UINT patch_w = 0, patch_h = 0;
+  ComPtr<ID3D11Texture2D> desktop;
+  ComPtr<ID3D11Texture2D> composed;
+  ComPtr<ID3D11Texture2D> patch;
+  UINT patch_w = 0;
+  UINT patch_h = 0;
   std::vector<uint8_t> shape;
   DXGI_OUTDUPL_POINTER_SHAPE_INFO shape_info{};
   POINT pointer{};
@@ -142,7 +145,8 @@ struct Duplicator {
       if (hr != DXGI_ERROR_WAIT_TIMEOUT || Clock::now() >= end) break;
       std::this_thread::sleep_for(kBetweenLooks);
     }
-    bool picture = false, pointer_moved = false;
+    bool picture = false;
+    bool pointer_moved = false;
     if (hr == DXGI_ERROR_WAIT_TIMEOUT) {
       // Nothing new, but the pointer may have to come or go.
     } else if (FAILED(hr)) {
@@ -222,7 +226,7 @@ struct Duplicator {
       return -1;
     BgraToNv12(static_cast<const uint8_t*>(mapped.pData),
                static_cast<int>(d.Width), static_cast<int>(d.Height),
-               static_cast<int>(mapped.RowPitch), w, h, out.nv12);
+               static_cast<int>(mapped.RowPitch), w, h, scaled, out.nv12);
     context->Unmap(staging.Get(), 0);
     return 1;
   }
@@ -262,7 +266,8 @@ struct Duplicator {
     bool mono = shape_info.Type == DXGI_OUTDUPL_POINTER_SHAPE_TYPE_MONOCHROME;
     int sw = static_cast<int>(shape_info.Width);
     int sh = static_cast<int>(mono ? shape_info.Height / 2 : shape_info.Height);
-    int left = std::max<int>(pointer.x, 0), top = std::max<int>(pointer.y, 0);
+    int left = std::max<int>(pointer.x, 0);
+    int top = std::max<int>(pointer.y, 0);
     int right = std::min<int>(pointer.x + sw, static_cast<int>(d.Width));
     int bottom = std::min<int>(pointer.y + sh, static_cast<int>(d.Height));
     if (right <= left || bottom <= top) return;
@@ -334,6 +339,8 @@ struct Duplicator {
 
 class DxgiCapture : public Capture {
  public:
+  explicit DxgiCapture(std::shared_ptr<const std::atomic<bool>> cpu_encoding)
+      : cpu_encoding_(std::move(cpu_encoding)) {}
   ~DxgiCapture() override { Halt(); }
 
   void Start(DisplayId id, int width, int height, int fps, bool audio,
@@ -391,7 +398,7 @@ class DxgiCapture : public Capture {
             const std::function<void(const std::string&)>& done) {
     win::ComScope com;  // the encoder runs on this thread too
     Duplicator dup;
-    if (!dup.Open(device)) {
+    if (!dup.Open(device, *cpu_encoding_)) {
       running_ = false;
       done("screen capture (DXGI) could not start");
       return;
@@ -404,9 +411,11 @@ class DxgiCapture : public Capture {
     // the pointer stopped, must not be lost).
     FramePool frames;
     std::shared_ptr<win::WinFrame> pending;
-    int pending_w = 0, pending_h = 0;
+    int pending_w = 0;
+    int pending_h = 0;
     while (running_) {
-      int w = w_, h = h_;
+      int w = w_;
+      int h = h_;
       auto buffer = frames.Next();
       UINT wait = kLongestWait;
       if (pending) {
@@ -427,7 +436,8 @@ class DxgiCapture : public Capture {
         std::this_thread::sleep_for(kBeforeRetry);
         pending.reset();
         dup = Duplicator{};
-        if (!dup.Open(device)) Log("screen capture interrupted; retrying");
+        if (!dup.Open(device, *cpu_encoding_))
+          Log("screen capture interrupted; retrying");
         continue;
       }
       if (r == 0) continue;
@@ -448,10 +458,13 @@ class DxgiCapture : public Capture {
     }
   }
 
+  /// WinDesktop's: whether the menu chose the CPU.
+  const std::shared_ptr<const std::atomic<bool>> cpu_encoding_;
   std::thread thread_;
   std::unique_ptr<win::SoundCapture> sound_;
   std::atomic<bool> running_{false};
-  std::atomic<int> w_{0}, h_{0};
+  std::atomic<int> w_{0};
+  std::atomic<int> h_{0};
   std::atomic<bool> show_pointer_{false};
   std::mutex m_;
   std::optional<Frame> last_;
@@ -459,12 +472,8 @@ class DxgiCapture : public Capture {
 
 }  // namespace
 
-void SetCpuEncoding(bool on) { g_cpu_encoding = on; }
-
-bool win::CpuEncodingChosen() { return g_cpu_encoding; }
-
-std::unique_ptr<Capture> Capture::Create() {
-  return std::make_unique<DxgiCapture>();
+std::unique_ptr<Capture> WinDesktop::MakeCapture() {
+  return std::make_unique<DxgiCapture>(cpu_encoding_);
 }
 
 }  // namespace spanly::platform

@@ -10,6 +10,7 @@
 #include <wrl/client.h>
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <iterator>
 #include <memory>
@@ -37,7 +38,7 @@ constexpr const wchar_t* kClass = L"SpanlyDevice";
 constexpr double kWheelStep = 40;
 
 // Virtual keys, and what each is on Android.
-constexpr std::pair<WPARAM, uint16_t> kKeys[] = {
+constexpr auto kKeys = std::to_array<std::pair<WPARAM, uint16_t>>({
     {VK_RETURN, remote_key::kEnter},
     {VK_BACK, remote_key::kBackspace},
     {VK_DELETE, remote_key::kForwardDelete},
@@ -46,9 +47,10 @@ constexpr std::pair<WPARAM, uint16_t> kKeys[] = {
     {VK_RIGHT, remote_key::kRight},
     {VK_DOWN, remote_key::kDown},
     {VK_UP, remote_key::kUp},
-};
+});
 
-constexpr int kFirstWidth = 900, kFirstHeight = 600;
+constexpr int kFirstWidth = 900;
+constexpr int kFirstHeight = 600;
 constexpr double kScreenShare = 0.8;  // of the work area's height
 constexpr WORD kBitsPerPixel = 32;
 
@@ -171,11 +173,14 @@ class WinVideoWindow : public VideoWindow {
   RECT VideoRect() const {
     RECT c{};
     GetClientRect(hwnd_, &c);
-    int vw = video_w_, vh = video_h_;
+    int vw = video_w_;
+    int vh = video_h_;
     double scale = std::min(static_cast<double>(c.right) / vw,
                             static_cast<double>(c.bottom) / vh);
-    auto w = static_cast<LONG>(vw * scale), h = static_cast<LONG>(vh * scale);
-    LONG x = (c.right - w) / 2, y = (c.bottom - h) / 2;
+    auto w = static_cast<LONG>(vw * scale);
+    auto h = static_cast<LONG>(vh * scale);
+    LONG x = (c.right - w) / 2;
+    LONG y = (c.bottom - h) / 2;
     return {x, y, x + w, y + h};
   }
 
@@ -205,10 +210,11 @@ class WinVideoWindow : public VideoWindow {
     GetClientRect(hwnd_, &c);
     RECT v = VideoRect();
     auto black = static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH));
-    const RECT bars[] = {{0, 0, c.right, v.top},
-                         {0, v.bottom, c.right, c.bottom},
-                         {0, v.top, v.left, v.bottom},
-                         {v.right, v.top, c.right, v.bottom}};
+    const auto bars =
+        std::to_array<RECT>({{0, 0, c.right, v.top},
+                             {0, v.bottom, c.right, c.bottom},
+                             {0, v.top, v.left, v.bottom},
+                             {v.right, v.top, c.right, v.bottom}});
     for (const RECT& b : bars) FillRect(dc, &b, black);
     std::scoped_lock l(picture_);
     if (pixels_.empty()) {
@@ -236,8 +242,7 @@ class WinVideoWindow : public VideoWindow {
       Action(remote_key::Action::kBack);
       return true;
     }
-    const auto* it =
-        std::ranges::find(kKeys, vk, &std::pair<WPARAM, uint16_t>::first);
+    auto it = std::ranges::find(kKeys, vk, &std::pair<WPARAM, uint16_t>::first);
     // Typed characters come as WM_CHAR.
     if (it == std::end(kKeys)) return false;
     input_.key(remote_key::AndroidKey(it->second));
@@ -345,13 +350,16 @@ class WinVideoWindow : public VideoWindow {
   HWND hwnd_ = nullptr;
   wchar_t surrogate_ = 0;
 
-  std::atomic<int> video_w_{1}, video_h_{1};  // until the first stream
+  // until the first stream
+  std::atomic<int> video_w_{1};
+  std::atomic<int> video_h_{1};
   win::PictureQueue pictures_;
   std::thread decoder_;
 
   std::mutex picture_;  // the last decoded picture, painted on the main thread
   std::vector<uint32_t> pixels_;
-  int pixels_w_ = 0, pixels_h_ = 0;
+  int pixels_w_ = 0;
+  int pixels_h_ = 0;
 };
 
 }  // namespace

@@ -22,9 +22,13 @@ namespace spanly::platform {
 /// The screen a window is on, as the other computer should make its display.
 struct ScreenInfo {
   // Where the system can't say: a usual monitor.
-  static constexpr int kUsualWidth = 1920, kUsualHeight = 1080, kUsualDpi = 96;
+  static constexpr int kUsualWidth = 1920;
+  static constexpr int kUsualHeight = 1080;
+  static constexpr int kUsualDpi = 96;
 
-  int width = kUsualWidth, height = kUsualHeight;  // pixels
+  // pixels
+  int width = kUsualWidth;
+  int height = kUsualHeight;
   int dpi = kUsualDpi;
   int refresh = Hello::kUsualRefresh;  // Hz
 };

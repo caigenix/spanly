@@ -55,7 +55,7 @@ double Rms(ByteView pcm) {
     std::memcpy(&s, pcm.data() + (2 * i), 2);
     sum += static_cast<double>(s) * s;
   }
-  return n ? std::sqrt(sum / static_cast<double>(n)) : 0;
+  return n > 0 ? std::sqrt(sum / static_cast<double>(n)) : 0;
 }
 
 TEST(AudioCodecTest, OnePacketPerTenMilliseconds) {

@@ -29,6 +29,7 @@ struct Count {
   size_t allocations = 0;
 };
 Count& ThisThread() {
+  // One per thread, for operator new, which can't be handed anything.
   thread_local Count count;
   return count;
 }
@@ -111,8 +112,10 @@ TEST(NoAllocationTest, VideoOverUdp) {
 TEST(NoAllocationTest, QueueingAndSealing) {
   SendQueue queue;
   RecordSealer sealer(TestKey());
-  Buffer batch, wire;
-  const Bytes picture(300'000, 7), audio(1920, 1);
+  Buffer batch;
+  Buffer wire;
+  const Bytes picture(300'000, 7);
+  const Bytes audio(1920, 1);
   const std::array<uint8_t, 5> head{1};
   bool ok = true;
   auto burst = [&] {

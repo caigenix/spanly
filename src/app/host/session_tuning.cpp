@@ -15,7 +15,9 @@ using platform::Codec;
 namespace {
 
 /// Bitrates in Mbit/s: where each link starts, and the most Wi-Fi rises to.
-constexpr double kUsbMbps = 40, kWifiMbps = 12, kWifiMaxMbps = 30;
+constexpr double kUsbMbps = 40;
+constexpr double kWifiMbps = 12;
+constexpr double kWifiMaxMbps = 30;
 /// The most frames per second, where displays go faster than the standard.
 constexpr int kMaxFrameRate = 120;
 

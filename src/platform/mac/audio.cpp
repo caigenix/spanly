@@ -46,7 +46,8 @@ constexpr AudioObjectPropertyAddress kMute{kAudioDevicePropertyMute,
                                            kAudioObjectPropertyElementMain};
 
 bool Muted() {
-  UInt32 v = 0, size = sizeof v;
+  UInt32 v = 0;
+  UInt32 size = sizeof v;
   AudioObjectID d = DefaultOutput();
   return d != kAudioObjectUnknown &&
          AudioObjectGetPropertyData(d, &kMute, 0, nullptr, &size, &v) ==
@@ -78,16 +79,14 @@ constexpr const char* kMutedKey = "mutedMacSpeakers";
 
 }  // namespace
 
-void MuteSpeakers() {
-  auto& store = Store::Shared();
+void MuteSpeakers(Store& store) {
   if (store.Boolean(kMutedKey).value_or(false) || Muted()) return;
   store.Set(kMutedKey, true);
   SetMuted(true);
   Log("speakers muted: sound plays on the device only");
 }
 
-void RestoreSpeakers() {
-  auto& store = Store::Shared();
+void RestoreSpeakers(Store& store) {
   if (!store.Boolean(kMutedKey).value_or(false)) return;
   store.Set(kMutedKey, false);
   SetMuted(false);

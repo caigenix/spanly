@@ -17,7 +17,8 @@ namespace {
 /// At most `max` bytes of UTF-8, not cutting a character in two.
 std::string Truncated(const std::string& s, size_t max) {
   // What every byte of a character but its first starts with, in bits.
-  constexpr uint8_t kLeadingBits = 0xC0, kContinuation = 0x80;
+  constexpr uint8_t kLeadingBits = 0xC0;
+  constexpr uint8_t kContinuation = 0x80;
   if (s.size() <= max) return s;
   size_t n = max;
   while (n > 0 &&
@@ -31,11 +32,13 @@ std::string Truncated(const std::string& s, size_t max) {
 
 ViewerSession::ViewerSession(std::string host_id, std::string host_name,
                              std::string own_id, std::string own_name,
-                             Events events, const Backend& backend)
+                             Language text, Events events,
+                             const Backend& backend)
     : host_id_(std::move(host_id)),
       host_name_(std::move(host_name)),
       own_id_(std::move(own_id)),
       own_name_(std::move(own_name)),
+      text_(text),
       events_(std::move(events)),
       backend_(backend) {}
 
@@ -145,7 +148,7 @@ void ViewerSession::SetFullScreen(bool on) {
 void ViewerSession::UpdateTitle() {
   if (!window_) return;
   window_->SetTitle(Connected() ? host_name_
-                                : Trf("{} (reconnecting…)", host_name_));
+                                : text_.Trf("{} (reconnecting…)", host_name_));
 }
 
 /// The screen this window is on, as the host should shape its display: all

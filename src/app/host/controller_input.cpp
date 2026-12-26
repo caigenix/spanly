@@ -45,30 +45,30 @@ void Play(platform::Pointer& p, const TouchesEvent& e) { p.Touches(e); }
 }  // namespace
 
 /// Link threads.
-void Controller::WireInput(const std::shared_ptr<Link>& l) {
-  auto input = [this, weak = std::weak_ptr<Link>(l)](auto event) {
+void Controller::WireInput(const std::shared_ptr<Link>& link) {
+  auto input = [this, weak = std::weak_ptr<Link>(link)](auto event) {
     auto l = weak.lock();
     auto s = l ? l->Session() : nullptr;
     if (s && input_.Push({std::move(s), std::move(event)}))
       platform::RunOnMain([this] { PlayInput(); });
   };
-  l->on_touch = [input](TouchAction action, float x, float y) {
+  link->on_touch = [input](TouchAction action, float x, float y) {
     input(TouchEvent{action, x, y});
   };
-  l->on_scroll = [input](ScrollKind kind, ScrollPhase phase, bool last, float x,
-                         float y, float dx, float dy) {
+  link->on_scroll = [input](ScrollKind kind, ScrollPhase phase, bool last,
+                            float x, float y, float dx, float dy) {
     input(ScrollEvent{kind, phase, last, x, y, dx, dy});
   };
-  l->on_zoom = [input](ZoomStep step, float x, float y) {
+  link->on_zoom = [input](ZoomStep step, float x, float y) {
     input(ZoomEvent{step, x, y});
   };
-  l->on_pen = input;
-  l->on_mouse = input;
-  l->on_wheel = [input](float x, float y, float dx, float dy) {
+  link->on_pen = input;
+  link->on_mouse = input;
+  link->on_wheel = [input](float x, float y, float dx, float dy) {
     input(WheelEvent{x, y, dx, dy});
   };
-  l->on_key = input;
-  l->on_touches = [input](std::span<const Finger> fingers) {
+  link->on_key = input;
+  link->on_touches = [input](std::span<const Finger> fingers) {
     TouchesEvent event;
     event.Append(fingers.first(std::min(fingers.size(), kMaxTouches)));
     input(event);

@@ -21,6 +21,7 @@
 #include <string>
 #include <vector>
 
+#include "app/i18n.hpp"
 #include "app/settings.hpp"
 #include "core/security/update.hpp"
 #include "platform/platform.hpp"
@@ -31,7 +32,7 @@ class Updater {
  public:
   /// `busy`: a device is connected, or its screen shown: a new version found
   /// by the daily check waits until it isn't before it is offered.
-  Updater(Settings& settings, std::function<bool()> busy);
+  Updater(Settings& settings, Language text, std::function<bool()> busy);
   ~Updater();
   Updater(const Updater&) = delete;
   Updater& operator=(const Updater&) = delete;
@@ -63,6 +64,7 @@ class Updater {
                   const std::string& page);
 
   Settings& settings_;
+  const Language text_;
   std::function<bool()> busy_;
   const std::optional<update::Version> version_;  // this copy's
   const Bytes key_;

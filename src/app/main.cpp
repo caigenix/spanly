@@ -6,7 +6,6 @@
 #include <utility>
 
 #include "app/app.hpp"
-#include "app/i18n.hpp"
 #include "app/options.hpp"
 #include "core/log.hpp"
 #include "platform/platform.hpp"
@@ -23,10 +22,10 @@ int Main(int argc, char** argv) {
   // One Spanly per user.
   if (platform::HandOffToRunningApp(opts->url.value_or(""))) return 0;
   SetLogFile(platform::LogFilePath());
-  SetLanguages(platform::PreferredLanguages());  // the menu's language
+  const auto store = platform::Store::Create();
   // In case an earlier run stopped while muting them.
-  platform::RestoreSpeakers();
-  App app(std::move(*opts), platform::Store::Shared());
+  platform::RestoreSpeakers(*store);
+  App app(std::move(*opts), *store);
   return platform::RunApp([&app] { app.Start(); });
 }
 

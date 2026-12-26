@@ -65,6 +65,9 @@ class TcpListener {
   // Shared: a connection may end after the listener.
   std::shared_ptr<std::atomic<int>> unproven_ =
       std::make_shared<std::atomic<int>>(0);
+  // Likewise, for the connections to say it with.
+  const std::shared_ptr<UnpairedLog> unpaired_ =
+      std::make_shared<UnpairedLog>();
 };
 
 }  // namespace spanly

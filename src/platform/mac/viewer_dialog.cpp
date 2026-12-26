@@ -42,7 +42,9 @@ std::optional<std::string> AskText(const std::string& title,
   Send<void>(alert.get(), "setInformativeText:", NsString(message));
   Send(alert.get(), "addButtonWithTitle:", NsString(ok));
   Send(alert.get(), "addButtonWithTitle:", NsString(cancel));
-  constexpr double kFieldWidth = 300, kFieldHeight = 24;  // points
+  // points
+  constexpr double kFieldWidth = 300;
+  constexpr double kFieldHeight = 24;
   Obj field =
       Send(Send(Send(Cls("NSTextField"), "alloc"),
                 "initWithFrame:", CGRectMake(0, 0, kFieldWidth, kFieldHeight)),

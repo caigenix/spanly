@@ -126,12 +126,17 @@ class UdpPacketizer {
   uint64_t seq_;
   Msg type_ = Msg::kNop;
   uint32_t id_ = 0;
-  ByteView head_, body_;
+  ByteView head_;
+  ByteView body_;
   std::array<uint8_t, kMaxDatagram> datagram_{};
 
   double overhead_ = fec::kBaseOverhead;
   fec::Layout layout_{0, kUdpChunk};
-  size_t block_ = 0, index_ = 0, k_ = 0, m_ = 0, parity_length_ = 0;
+  size_t block_ = 0;
+  size_t index_ = 0;
+  size_t k_ = 0;
+  size_t m_ = 0;
+  size_t parity_length_ = 0;
   /// The current block's parity, made as its data goes out.
   std::array<std::array<uint8_t, kUdpChunk>, fec::kMaxParity> parity_{};
 };

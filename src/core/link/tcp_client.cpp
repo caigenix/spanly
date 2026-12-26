@@ -34,7 +34,8 @@ std::optional<HostAddress> ParseAddress(std::string_view text,
   while (!text.empty() && is_space(text.front())) text.remove_prefix(1);
   while (!text.empty() && is_space(text.back())) text.remove_suffix(1);
   if (text.empty()) return std::nullopt;
-  std::string_view host = text, port;
+  std::string_view host = text;
+  std::string_view port;
   bool has_port = false;
   if (text.front() == '[') {  // [v6]:port
     size_t close = text.find(']');
@@ -77,6 +78,8 @@ bool SetBlocking(net::Handle h, bool blocking) {
   return ioctlsocket(static_cast<SOCKET>(h), FIONBIO, &mode) == 0;
 }
 bool ConnectPending() { return WSAGetLastError() == WSAEWOULDBLOCK; }
+/// What connect takes an address's length as.
+using AddressLength = int;
 int PollWrite(net::Handle h, int timeout_ms) {
   WSAPOLLFD p{static_cast<SOCKET>(h), POLLWRNORM, 0};
   return WSAPoll(&p, 1, timeout_ms);
@@ -89,6 +92,8 @@ bool SetBlocking(net::Handle h, bool blocking) {
   return fcntl(h, F_SETFL, flags) == 0;
 }
 bool ConnectPending() { return errno == EINPROGRESS; }
+/// What connect takes an address's length as.
+using AddressLength = socklen_t;
 int PollWrite(net::Handle h, int timeout_ms) {
   pollfd p{h, POLLOUT, 0};
   return ::poll(&p, 1, timeout_ms);
@@ -100,7 +105,8 @@ net::Socket TryConnect(const addrinfo* a, int timeout_ms) {
   net::Socket s(static_cast<net::Handle>(
       ::socket(a->ai_family, a->ai_socktype, a->ai_protocol)));
   if (!s.Valid() || !SetBlocking(s.handle(), false)) return {};
-  if (::connect(s.handle(), a->ai_addr, static_cast<int>(a->ai_addrlen)) != 0) {
+  if (::connect(s.handle(), a->ai_addr,
+                static_cast<AddressLength>(a->ai_addrlen)) != 0) {
     if (!ConnectPending() || PollWrite(s.handle(), timeout_ms) <= 0) return {};
     int error = 0;
 #ifdef _WIN32
@@ -259,7 +265,8 @@ void ViewerLink::ReadLoop() {
 
 /// Everything queued goes out together, each message in its own record.
 void ViewerLink::WriteLoop() {
-  Buffer batch, wire;
+  Buffer batch;
+  Buffer wire;
   while (true) {
     SendQueue::Taken taken = queue_.Take(batch, kHeartbeatEvery);
     if (taken == SendQueue::Taken::kClosed) return;

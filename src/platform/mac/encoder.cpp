@@ -18,6 +18,7 @@
 #include "core/big_endian.hpp"
 #include "core/buffer.hpp"
 #include "core/log.hpp"
+#include "platform/mac/mac_desktop.hpp"
 #include "platform/platform.hpp"
 
 namespace spanly::platform {
@@ -54,15 +55,15 @@ class Scaler {
       CFDictionaryRef io = CFDictionaryCreate(nullptr, nullptr, nullptr, 0,
                                               &kCFTypeDictionaryKeyCallBacks,
                                               &kCFTypeDictionaryValueCallBacks);
-      const void* keys[] = {kCVPixelBufferPixelFormatTypeKey,
-                            kCVPixelBufferWidthKey, kCVPixelBufferHeightKey,
-                            kCVPixelBufferIOSurfacePropertiesKey};
-      const void* values[] = {f, cw, ch, io};
+      std::array<const void*, 4> keys = {
+          kCVPixelBufferPixelFormatTypeKey, kCVPixelBufferWidthKey,
+          kCVPixelBufferHeightKey, kCVPixelBufferIOSurfacePropertiesKey};
+      std::array<const void*, 4> values = {f, cw, ch, io};
       CFDictionaryRef attrs = CFDictionaryCreate(
-          nullptr, keys, values, std::size(keys),
+          nullptr, keys.data(), values.data(), keys.size(),
           &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
       CVPixelBufferPoolCreate(nullptr, nullptr, attrs, &pool_);
-      const CFTypeRef owned[] = {f, cw, ch, io, attrs};
+      const std::array<CFTypeRef, 5> owned = {f, cw, ch, io, attrs};
       for (CFTypeRef o : owned) CFRelease(o);
       w_ = w;
       h_ = h;
@@ -83,7 +84,8 @@ class Scaler {
  private:
   VTPixelTransferSessionRef session_ = nullptr;
   CVPixelBufferPoolRef pool_ = nullptr;
-  int w_ = 0, h_ = 0;
+  int w_ = 0;
+  int h_ = 0;
 };
 
 class MacEncoder : public Encoder {
@@ -119,9 +121,9 @@ class MacEncoder : public Encoder {
     }
     CFDictionaryRef props = nullptr;
     if (force_key_.exchange(false)) {
-      const void* keys[] = {kVTEncodeFrameOptionKey_ForceKeyFrame};
-      const void* values[] = {kCFBooleanTrue};
-      props = CFDictionaryCreate(nullptr, keys, values, 1,
+      std::array<const void*, 1> keys = {kVTEncodeFrameOptionKey_ForceKeyFrame};
+      std::array<const void*, 1> values = {kCFBooleanTrue};
+      props = CFDictionaryCreate(nullptr, keys.data(), values.data(), 1,
                                  &kCFTypeDictionaryKeyCallBacks,
                                  &kCFTypeDictionaryValueCallBacks);
     }
@@ -185,12 +187,14 @@ class MacEncoder : public Encoder {
 
   VTCompressionSessionRef session_;
   Codec codec_;
-  int w_, h_;
+  int w_;
+  int h_;
   std::atomic<bool> force_key_{true};
   std::mutex scaler_lock_;
   Scaler scaler_;
   // Used again for every picture (VideoToolbox's thread).
-  Buffer picture_, config_;
+  Buffer picture_;
+  Buffer config_;
 };
 
 void SetNumber(VTCompressionSessionRef s, CFStringRef key, int value) {
@@ -202,13 +206,14 @@ void SetNumber(VTCompressionSessionRef s, CFStringRef key, int value) {
 
 }  // namespace
 
-std::unique_ptr<Encoder> Encoder::Create(int width, int height, int fps,
-                                         int bitrate, Codec codec, DisplayId) {
-  const void* keys[] = {
+std::unique_ptr<Encoder> MacDesktop::MakeEncoder(int width, int height, int fps,
+                                                 int bitrate, Codec codec,
+                                                 DisplayId) {
+  std::array<const void*, 1> keys = {
       kVTVideoEncoderSpecification_EnableLowLatencyRateControl};
-  const void* values[] = {kCFBooleanTrue};
-  CFDictionaryRef spec = CFDictionaryCreate(nullptr, keys, values, 1,
-                                            &kCFTypeDictionaryKeyCallBacks,
+  std::array<const void*, 1> values = {kCFBooleanTrue};
+  CFDictionaryRef spec = CFDictionaryCreate(nullptr, keys.data(), values.data(),
+                                            1, &kCFTypeDictionaryKeyCallBacks,
                                             &kCFTypeDictionaryValueCallBacks);
   VTCompressionSessionRef s = nullptr;
   OSStatus status = VTCompressionSessionCreate(

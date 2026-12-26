@@ -20,7 +20,8 @@ namespace {
 std::mt19937 Repeatable(uint32_t seed) { return std::mt19937(seed); }
 
 struct Shard {
-  size_t index, m;
+  size_t index;
+  size_t m;
   Bytes bytes;
 };
 
@@ -45,9 +46,11 @@ std::optional<Bytes> Reassemble(const std::vector<Bytes>& datagrams,
   for (size_t b = 0; b < layout.blocks; ++b) {
     auto& got = blocks[b];
     if (got.empty()) return std::nullopt;
-    size_t k = layout.BlockData(b), m = got[0].m;
+    size_t k = layout.BlockData(b);
+    size_t m = got[0].m;
     size_t plen = layout.ParityLength(b);
     std::vector<Bytes> shards(k + m, Bytes(plen));
+    // NOLINTNEXTLINE(modernize-avoid-c-arrays): vector<bool> has no bools
     std::unique_ptr<bool[]> present(new bool[k + m]());
     for (auto& s : got) {
       std::ranges::copy(s.bytes, shards[s.index].begin());

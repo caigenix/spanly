@@ -11,6 +11,7 @@
 #include <gtk/gtk.h>
 #include <unistd.h>
 
+#include <array>
 #include <climits>
 #include <csignal>
 #include <cstdlib>
@@ -84,12 +85,10 @@ bool Supports(Feature f) {
   return false;
 }
 
-void SetCpuEncoding(bool) {}
-
 namespace {
 
-/// RunApp's loop, which Quit ends: the one thing Quit needs to find, made by
-/// the first call (RunApp's) and kept until the process ends.
+/// RunApp's loop, which Quit ends. One per process: the one thing Quit needs to
+/// find, made by the first call (RunApp's) and kept until the process ends.
 GMainLoop* MainLoop() {
   static GMainLoop* const kLoop = g_main_loop_new(nullptr, FALSE);
   return kLoop;
@@ -145,9 +144,9 @@ bool AccessibilityAllowed() { return true; }
 void RequestAccessibility() {}
 
 std::string ComputerName() {
-  char name[HOST_NAME_MAX + 1] = {};
-  gethostname(name, sizeof name - 1);
-  return name;
+  std::array<char, HOST_NAME_MAX + 1> name{};
+  gethostname(name.data(), name.size() - 1);
+  return name.data();
 }
 
 std::string ConfigDirectory() {

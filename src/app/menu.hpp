@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "app/i18n.hpp"
 #include "app/options.hpp"
 #include "app/settings.hpp"
 #include "platform/platform.hpp"
@@ -30,7 +31,8 @@ class Menu {
 
   /// Once the event loop runs: the icon shows at once.
   Menu(const Options& opts, Settings& settings, Controller& controller,
-       Updater& updater, Viewer& viewer, const MakeTray& make_tray);
+       Updater& updater, Viewer& viewer, Language text,
+       const MakeTray& make_tray);
   void OnboardIfNeeded();
 
  private:
@@ -50,6 +52,7 @@ class Menu {
   Controller& c_;
   Updater& updater_;
   Viewer& viewer_;
+  const Language text_;
   std::unique_ptr<platform::Tray> tray_;
   std::set<std::string> offered_;  // devices already offered this session
 };

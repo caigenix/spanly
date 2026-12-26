@@ -40,7 +40,9 @@ using TypedText = InplaceVector<UniChar, kMaxTyped>;
 /// Up to an event's worth off the front of UTF-8 `text`.
 TypedText NextTyped(std::string_view& text) {
   // UTF-16 writes characters past the first 65536 as two units.
-  constexpr uint32_t kFirstPair = 0x10000, kHigh = 0xD800, kLow = 0xDC00;
+  constexpr uint32_t kFirstPair = 0x10000;
+  constexpr uint32_t kHigh = 0xD800;
+  constexpr uint32_t kLow = 0xDC00;
   constexpr unsigned kHalfBits = 10;
   TypedText out;
   while (!text.empty() && out.size() + 2 <= kMaxTyped) {

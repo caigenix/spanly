@@ -211,7 +211,8 @@ constexpr int kHexBase = 16;
 
 Hello Hello::Parse(ByteView p) {
   // No screen refreshes slower or faster: another number is nonsense.
-  constexpr int kSlowest = 30, kFastest = 480;
+  constexpr int kSlowest = 30;
+  constexpr int kFastest = 480;
   Hello h;
   if (p.size() < kHelloFixed) return h;
   FieldReader in(p);
@@ -233,7 +234,9 @@ Hello Hello::Parse(ByteView p) {
 bool Hello::PlausibleScreen(ByteView p) {
   if (p.size() < kHelloFixed) return false;
   FieldReader in(p);
-  uint32_t width = in.U32(), height = in.U32(), dpi = in.U32();
+  uint32_t width = in.U32();
+  uint32_t height = in.U32();
+  uint32_t dpi = in.U32();
   return std::max({width, height, dpi}) <= kMaxScreenSide;
 }
 
@@ -295,7 +298,8 @@ InplaceVector<Finger, kMaxTouches> ParseTouches(ByteView p) {
   for (size_t i = 0; i < count; ++i) {
     uint8_t id = in.U8();
     auto action = in.Choice<Finger::Action>();
-    float x = in.Input(), y = in.Input();
+    float x = in.Input();
+    float y = in.Input();
     if (action) out.push_back({id, *action, x, y});
   }
   return out;
@@ -345,7 +349,7 @@ FixedBytes<kMaxInputLength> KeyEvent::Encode() const {
 }
 
 std::string ToHex(ByteView b) {
-  static constexpr char kHex[] = "0123456789abcdef";
+  constexpr std::string_view kHex = "0123456789abcdef";
   constexpr unsigned kLowHalf = 0x0F;
   std::string s;
   s.reserve(b.size() * 2);

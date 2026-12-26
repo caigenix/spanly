@@ -57,7 +57,8 @@ std::optional<std::string> Stats::Report(double seconds) {
         "{:.0f} fps, glass-to-decoded avg {:.1f} ms / max {:.1f} ms, {:.1f} "
         "Mbit/s, {} skipped",
         static_cast<double>(frames_) / seconds,
-        acks_ ? latency_ms_ / static_cast<double>(acks_) : 0.0, max_latency_ms_,
+        acks_ > 0 ? latency_ms_ / static_cast<double>(acks_) : 0.0,
+        max_latency_ms_,
         static_cast<double>(bytes_) * CHAR_BIT / seconds / kMega, dropped_);
     // What sending took the encoder's thread (over UDP, the datagrams go out
     // right there: so much of it was in the system's send calls).

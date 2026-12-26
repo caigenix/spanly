@@ -19,12 +19,19 @@ using Microsoft::WRL::ComPtr;
 namespace {
 
 // BT.601 limited range to full-range RGB, in 1/256.
-constexpr int kBits = 8, kHalf = 1 << (kBits - 1);
-constexpr int kBlack = 16, kGray = 128;  // luma and chroma of black
-constexpr int kLuma = 298, kRedV = 409, kGreenU = 100, kGreenV = 208,
-              kBlueU = 516;
+constexpr int kBits = 8;
+constexpr int kHalf = 1 << (kBits - 1);
+// luma and chroma of black
+constexpr int kBlack = 16;
+constexpr int kGray = 128;
+constexpr int kLuma = 298;
+constexpr int kRedV = 409;
+constexpr int kGreenU = 100;
+constexpr int kGreenV = 208;
+constexpr int kBlueU = 516;
 constexpr uint32_t kOpaque = 0xFF000000U;
-constexpr unsigned kRedShift = 16, kGreenShift = 8;
+constexpr unsigned kRedShift = 16;
+constexpr unsigned kGreenShift = 8;
 
 // The decoder shows pictures as it gets them; it only asks for some times.
 constexpr LONGLONG kFrameTime = kMediaSecond / 60;
@@ -41,15 +48,16 @@ void Nv12ToBgra(const BYTE* src, LONG pitch, int w, int h, int plane_rows,
         uv + static_cast<size_t>(y / 2) * static_cast<size_t>(pitch);
     for (int x = 0; x < w; ++x) {
       int c = (row[x] - kBlack) * kLuma;
-      int d = uv_row[x & ~1] - kGray, e = uv_row[(x & ~1) + 1] - kGray;
+      int d = uv_row[x & ~1] - kGray;
+      int e = uv_row[(x & ~1) + 1] - kGray;
       auto clamp = [](int v) {
         constexpr int kWhite = std::numeric_limits<uint8_t>::max();
         return static_cast<uint32_t>(
             std::clamp((v + kHalf) >> kBits, 0, kWhite));
       };
-      uint32_t r = clamp(c + kRedV * e),
-               g = clamp(c - kGreenU * d - kGreenV * e),
-               b = clamp(c + kBlueU * d);
+      uint32_t r = clamp(c + kRedV * e);
+      uint32_t g = clamp(c - kGreenU * d - kGreenV * e);
+      uint32_t b = clamp(c + kBlueU * d);
       out[static_cast<size_t>(y) * static_cast<size_t>(w) +
           static_cast<size_t>(x)] =
           kOpaque | (r << kRedShift) | (g << kGreenShift) | b;
@@ -112,7 +120,8 @@ bool H264Decoder::SelectOutput() {
     if (SUCCEEDED(t->GetGUID(MF_MT_SUBTYPE, &sub)) &&
         sub == MFVideoFormat_NV12) {
       if (FAILED(mft_->SetOutputType(0, t.Get(), 0))) return false;
-      UINT32 w = 0, h = 0;
+      UINT32 w = 0;
+      UINT32 h = 0;
       (void)MFGetAttributeSize(t.Get(), MF_MT_FRAME_SIZE, &w, &h);
       plane_rows_ = static_cast<int>(h);
       width_ = static_cast<int>(w);

@@ -12,6 +12,7 @@
 #include <gst/video/video.h>
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <format>
 #include <memory>
@@ -24,6 +25,7 @@
 #include "core/log.hpp"
 #include "core/protocol/nal.hpp"
 #include "core/ring.hpp"
+#include "platform/linux/linux_desktop.hpp"
 #include "platform/linux/va.hpp"
 #include "platform/platform.hpp"
 
@@ -37,19 +39,19 @@ using EncoderChoice = std::pair<const char*, bool>;
 constexpr int kKilo = 1000;  // bits: some encoders count in kbit/s
 
 /// In order of preference.
-constexpr EncoderChoice kH264[] = {
+constexpr auto kH264 = std::to_array<EncoderChoice>({
     {"vah264lpenc", true},   // VA-API low-power (Intel, AMD)
     {"vah264enc", true},     // VA-API
     {"vaapih264enc", true},  // older VA-API plugin
     {"nvh264enc", true},     // NVIDIA NVENC
     {"x264enc", true},       // software
     {"openh264enc", false},  // software, bit/s
-};
+});
 /// Software HEVC is too slow for a live screen.
-constexpr EncoderChoice kHevc[] = {{"vah265lpenc", true},
-                                   {"vah265enc", true},
-                                   {"vaapih265enc", true},
-                                   {"nvh265enc", true}};
+constexpr auto kHevc = std::to_array<EncoderChoice>({{"vah265lpenc", true},
+                                                     {"vah265enc", true},
+                                                     {"vaapih265enc", true},
+                                                     {"nvh265enc", true}});
 
 /// Whether this element can really be made here. The plugin registry can list
 /// one whose plugin no longer loads (a GPU driver update, or NVENC in a process
@@ -156,7 +158,8 @@ class GstEncoder : public Encoder {
   GstElement* enc_;
   bool kbps_;
   Codec codec_;
-  int w_, h_;
+  int w_;
+  int h_;
   std::atomic<bool> force_key_{true};
   std::mutex m_;
   // When the pictures in the encoder were captured; it holds far fewer.
@@ -178,9 +181,10 @@ bool HevcAvailable() {
 }
 
 /// The encoder pipeline for frames with these caps: VA-API for GPU frames (same
-/// VA display as the capture), else the best encoder installed.
+/// VA display as the capture, `va_display`), else the best encoder installed.
 std::unique_ptr<Encoder> Build(GstCaps* frame_caps, int width, int height,
-                               int fps, int bitrate, Codec codec) {
+                               int fps, int bitrate, Codec codec,
+                               const va::SharedDisplay& va_display) {
   bool hevc = codec == Codec::kHevc;
   bool va = gst_caps_features_contains(gst_caps_get_features(frame_caps, 0),
                                        "memory:VAMemory");
@@ -236,7 +240,7 @@ std::unique_ptr<Encoder> Build(GstCaps* frame_caps, int width, int height,
     return nullptr;
   }
   if (error) g_error_free(error);
-  if (GstContext* ctx = va ? va::DisplayContext() : nullptr) {
+  if (GstContext* ctx = va ? va_display.Get() : nullptr) {
     // The capture's VA display: no copy between them.
     gst_element_set_context(pipeline, ctx);
     gst_context_unref(ctx);
@@ -264,8 +268,14 @@ std::unique_ptr<Encoder> Build(GstCaps* frame_caps, int width, int height,
 /// Built with the first frame, whose caps say whether it is in GPU memory.
 class LazyEncoder : public Encoder {
  public:
-  LazyEncoder(int w, int h, int fps, int bitrate, Codec codec)
-      : w_(w), h_(h), fps_(fps), bitrate_(bitrate), codec_(codec) {}
+  LazyEncoder(int w, int h, int fps, int bitrate, Codec codec,
+              std::shared_ptr<const va::SharedDisplay> va)
+      : w_(w),
+        h_(h),
+        fps_(fps),
+        bitrate_(bitrate),
+        codec_(codec),
+        va_(std::move(va)) {}
   Codec codec() const override { return codec_; }
   int Width() const override { return w_; }
   int Height() const override { return h_; }
@@ -280,7 +290,8 @@ class LazyEncoder : public Encoder {
     if (!inner_ && !failed_) {
       GstCaps* caps =
           gst_sample_get_caps(static_cast<GstSample*>(frame.image.get()));
-      inner_ = caps ? Build(caps, w_, h_, fps_, bitrate_, codec_) : nullptr;
+      inner_ =
+          caps ? Build(caps, w_, h_, fps_, bitrate_, codec_, *va_) : nullptr;
       failed_ = !inner_;
       if (inner_) {
         inner_->on_frame = [this](ByteView au, bool key, ByteView config,
@@ -293,20 +304,25 @@ class LazyEncoder : public Encoder {
   }
 
  private:
-  int w_, h_, fps_, bitrate_;
+  int w_;
+  int h_;
+  int fps_;
+  int bitrate_;
   Codec codec_;
+  const std::shared_ptr<const va::SharedDisplay> va_;
   bool failed_ = false;
   std::unique_ptr<Encoder> inner_;  // capture thread
 };
 
 }  // namespace
 
-std::unique_ptr<Encoder> Encoder::Create(int width, int height, int fps,
-                                         int bitrate, Codec codec, DisplayId) {
+std::unique_ptr<Encoder> LinuxDesktop::MakeEncoder(int width, int height,
+                                                   int fps, int bitrate,
+                                                   Codec codec, DisplayId) {
   gst_init(nullptr, nullptr);
   // The session falls back to H.264.
   if (codec == Codec::kHevc && !HevcAvailable()) return nullptr;
-  return std::make_unique<LazyEncoder>(width, height, fps, bitrate, codec);
+  return std::make_unique<LazyEncoder>(width, height, fps, bitrate, codec, va_);
 }
 
 }  // namespace spanly::platform

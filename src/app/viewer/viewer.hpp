@@ -19,6 +19,7 @@
 #include <string>
 #include <vector>
 
+#include "app/i18n.hpp"
 #include "app/settings.hpp"
 #include "app/viewer/viewer_session.hpp"
 #include "core/discovery/discovery.hpp"
@@ -36,6 +37,7 @@ class Viewer {
     Bytes id;
     std::string name;
     Settings& settings;
+    Language text;
     /// Shared with the connecting threads, which may outlive a menu click.
     std::shared_ptr<ViewerHosts> hosts;
     std::unique_ptr<Discovery> discovery;
@@ -77,6 +79,8 @@ class Viewer {
   void Forget(const ViewerHost& host);
   void SetFullScreen(bool on);
   std::string DisplayName(const std::string& host_id) const;
+  /// A message with one button.
+  void Tell(const std::string& title, const std::string& message) const;
   /// Where a paired host can be reached now: its beacon, else the address the
   /// user gave for it.
   std::optional<HostAddress> AddressOf(const ViewerHost& h) const;
@@ -84,8 +88,10 @@ class Viewer {
   std::vector<platform::MenuItem> SessionItems();
 
   const Bytes own_id_;
-  const std::string own_hex_, own_name_;
+  const std::string own_hex_;
+  const std::string own_name_;
   Settings& settings_;
+  const Language text_;
   const std::shared_ptr<ViewerHosts> hosts_;
   const std::unique_ptr<Discovery> discovery_;
   const ViewerSession::Backend backend_;
