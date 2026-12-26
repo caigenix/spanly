@@ -187,11 +187,13 @@ class GtkVideoWindow : public VideoWindow {
         {"view-app-grid-symbolic", "Recents", remote_key::kRecents},
         {"go-home-symbolic", "Home", remote_key::kHome},
         {"go-previous-symbolic", "Back", remote_key::kBack}};
-    for (auto [icon, label, action] : kButtons) {
-      GtkWidget* b = gtk_button_new_from_icon_name(icon, GTK_ICON_SIZE_BUTTON);
-      gtk_widget_set_tooltip_text(b, label);
+    for (const Button& each : kButtons) {
+      GtkWidget* b =
+          gtk_button_new_from_icon_name(each.icon, GTK_ICON_SIZE_BUTTON);
+      gtk_widget_set_tooltip_text(b, each.label);
       gtk_widget_set_can_focus(b, FALSE);  // keys keep going to the device
-      g_object_set_data(G_OBJECT(b), "spanly-action", GINT_TO_POINTER(action));
+      g_object_set_data(G_OBJECT(b), "spanly-action",
+                        GINT_TO_POINTER(each.action));
       g_signal_connect(
           b, "clicked", G_CALLBACK(+[](GtkButton* b, gpointer self) {
             auto a = GPOINTER_TO_INT(

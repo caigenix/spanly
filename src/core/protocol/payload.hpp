@@ -60,7 +60,6 @@ class FieldReader {
   uint8_t U8() { return *at_++; }
   uint16_t U16() { return Number<uint16_t>(); }
   uint32_t U32() { return Number<uint32_t>(); }
-  uint64_t U64() { return Number<uint64_t>(); }
   /// A float in a device's input: NaN as 0 and the rest within
   /// ±kMaxInputValue, so that each system can turn it into pixels and wheel
   /// steps without overflowing an integer.

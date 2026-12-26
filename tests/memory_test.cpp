@@ -5,8 +5,10 @@
 // heap.
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
+#include <span>
 #include <string_view>
 #include <vector>
 
@@ -73,20 +75,27 @@ TEST(KeySetTest, EachKeyIsDownOnce) {
   EXPECT_FALSE(keys.Contains(4));
 }
 
+/// The samples from [next] on, one more each: what comes out as it went in.
+std::vector<int16_t> Rising(size_t n, int16_t& next) {
+  std::vector<int16_t> samples(n);
+  std::ranges::generate(samples, [&next] { return next++; });
+  return samples;
+}
+
 TEST(PcmQueueTest, KeepsTheOrderAroundTheRing) {
   PcmQueue queue(2);
   int16_t next = 0, expected = 0;
   std::array<int16_t, 960> out{};
   // Many times round, now and then with some left for later.
   for (int i = 0; i < 400; ++i) {
-    std::vector<int16_t> in(960);
-    for (int16_t& s : in) s = next++;
+    std::vector<int16_t> in = Rising(960, next);
     queue.Push(AsBytes(in));
-    size_t n = queue.Pop(out.data(), i % 10 == 0 ? 480 : out.size());
-    for (size_t k = 0; k < n; ++k) ASSERT_EQ(out[k], expected++);
+    std::span got(out.data(),
+                  queue.Pop(out.data(), i % 10 == 0 ? 480 : out.size()));
+    ASSERT_TRUE(std::ranges::equal(got, Rising(got.size(), expected)));
     if (i % 10 == 9) {  // catches up
-      n = queue.Pop(out.data(), 480);
-      for (size_t k = 0; k < n; ++k) ASSERT_EQ(out[k], expected++);
+      got = got.first(queue.Pop(out.data(), 480));
+      ASSERT_TRUE(std::ranges::equal(got, Rising(got.size(), expected)));
     }
   }
 }

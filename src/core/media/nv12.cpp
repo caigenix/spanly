@@ -102,8 +102,10 @@ SPANLY_TARGET_SSSE3 inline __m128i ByteWeights(const Weights& w) {
 
 /// 4 pixels -> their 4 sums (32 bits each, rounded and shifted).
 SPANLY_TARGET_SSSE3 inline __m128i Luma4(const uint8_t* p) {
-  const __m128i weights =
-      _mm_setr_epi16(kY.b, kY.g, kY.r, 0, kY.b, kY.g, kY.r, 0);
+  constexpr auto kB = static_cast<int16_t>(kY.b),
+                 kG = static_cast<int16_t>(kY.g),
+                 kR = static_cast<int16_t>(kY.r);
+  const __m128i weights = _mm_setr_epi16(kB, kG, kR, 0, kB, kG, kR, 0);
   const __m128i zero = _mm_setzero_si128();
   __m128i px = Load(p);
   __m128i lo = _mm_madd_epi16(_mm_unpacklo_epi8(px, zero), weights);

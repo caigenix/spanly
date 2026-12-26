@@ -27,7 +27,8 @@ constexpr auto kGiveUpAfter = 30s;  // reconnecting a lost connection
 constexpr int kConnectMs = 4000, kPairConnectMs = 3000, kPairStepMs = 5000;
 /// How long the users have to compare the codes.
 constexpr auto kAskFor = 130s;
-constexpr int kAskForMs = std::chrono::milliseconds(kAskFor).count();
+constexpr auto kAskForMs =
+    static_cast<int>(std::chrono::milliseconds(kAskFor).count());
 
 /// As the user would type it back: the port only when it isn't the usual one.
 std::string AddressText(const HostAddress& a) {

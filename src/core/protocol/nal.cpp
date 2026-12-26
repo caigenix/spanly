@@ -73,12 +73,12 @@ NalUnits::Iterator& NalUnits::Iterator::operator++() {
     done_ = true;
     return *this;
   }
-  size_t end = FindStartCode(left_);
-  more_ = end < left_.size();
+  size_t code = FindStartCode(left_);
+  more_ = code < left_.size();
   // A fourth byte in front of the next start code is that code's, not data.
-  size_t length = more_ && end > 0 && left_[end - 1] == 0 ? end - 1 : end;
+  size_t length = more_ && code > 0 && left_[code - 1] == 0 ? code - 1 : code;
   nal_ = left_.first(length);
-  if (more_) left_ = left_.subspan(end + kStartCode.size());
+  if (more_) left_ = left_.subspan(code + kStartCode.size());
   return *this;
 }
 

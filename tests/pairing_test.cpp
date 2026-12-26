@@ -79,11 +79,10 @@ TEST(CodePairingTest, CodeAndCommitmentMatchTheAndroidApp) {
             "414365");
   EXPECT_EQ(ToHex(pairing::Commitment(Unhex(kKey2), hn)),
             "66d06111ea7e173c072a7e070420717acd4a2df764beb28fa9f525294ed10ffc");
-  constexpr size_t kNonce = crypto::kNonceSize;
-  EXPECT_EQ(
-      ToHex(crypto::PairingKey(Unhex(kShared), ByteView(vn).first<kNonce>(),
-                               ByteView(hn).first<kNonce>())),
-      "88ae97e90eaf9e0a47bb6fa56d79eae324d152137f51ccc83b80e6ea34f4a737");
+  EXPECT_EQ(ToHex(crypto::PairingKey(Unhex(kShared),
+                                     ByteView(vn).first<crypto::kNonceSize>(),
+                                     ByteView(hn).first<crypto::kNonceSize>())),
+            "88ae97e90eaf9e0a47bb6fa56d79eae324d152137f51ccc83b80e6ea34f4a737");
   // Any part changed: another code.
   EXPECT_NE(pairing::Code(Unhex(kKey2), Unhex(kKey1), vn, hn, viewer, host),
             "414365");

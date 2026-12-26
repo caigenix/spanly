@@ -103,7 +103,10 @@ TEST(ProtocolTest, HelloWithoutItsFieldsIsNotAHello) {
 TEST(ProtocolTest, SplitsAnnexB) {
   Bytes s{0, 0, 0, 1, 0x67, 1, 2, 0, 0, 1, 0x68, 3, 0, 0, 0, 1, 0x65, 4, 5};
   std::vector<ByteView> nals;
-  for (ByteView nal : NalUnits(s)) nals.push_back(nal);
+  for (ByteView nal : NalUnits(s)) {
+    EXPECT_FALSE(nal.empty());
+    nals.push_back(nal);
+  }
   ASSERT_EQ(nals.size(), 3U);
   EXPECT_EQ(nals[0].size(), 3U);
   EXPECT_EQ(nals[0][0], 0x67);
