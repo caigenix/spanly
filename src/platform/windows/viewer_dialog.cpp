@@ -19,6 +19,22 @@ constexpr WORD kEdit = 100;
 // Predefined window classes in a dialog template.
 constexpr WORD kButton = 0x0080, kEditClass = 0x0081, kStatic = 0x0082;
 
+// In a dialog template: what follows is a predefined class; an item nobody
+// asks for.
+constexpr WORD kPredefined = 0xFFFF, kNoId = 0xFFFF;
+
+// The layout, in dialog units (a quarter of a character wide, an eighth high):
+// the message, the text box under it, the buttons under that on the right.
+constexpr int16_t kMargin = 7, kContentWidth = 266;
+constexpr int16_t kMessageHeight = 56, kEditTop = 68, kButtonTop = 90;
+constexpr int16_t kLineHeight = 14, kButtonWidth = 50, kButtonGap = 4;
+constexpr int16_t kDialogWidth = kContentWidth + 2 * kMargin,
+                  kDialogHeight = 112;
+constexpr int16_t kCancelLeft = kDialogWidth - kMargin - kButtonWidth,
+                  kOkLeft = kCancelLeft - kButtonGap - kButtonWidth;
+constexpr WORD kFontPoints = 9;
+constexpr WORD kItems = 4;
+
 struct Question {
   std::wstring title, message, text, ok, cancel;
 };
@@ -27,15 +43,15 @@ struct Question {
 class Template {
  public:
   void Word(WORD w) {
-    bytes_.push_back(static_cast<uint8_t>(w & 0xFF));
-    bytes_.push_back(static_cast<uint8_t>(w >> 8));
+    bytes_.push_back(LOBYTE(w));
+    bytes_.push_back(HIBYTE(w));
   }
   void Text(const std::wstring& s) {
     for (wchar_t c : s) Word(static_cast<WORD>(c));
     Word(0);
   }
   void Align() {
-    while (bytes_.size() % 4 != 0) bytes_.push_back(0);
+    while (bytes_.size() % sizeof(DWORD) != 0) bytes_.push_back(0);
   }
   template <class T>
   void Raw(const T& v) {
@@ -47,7 +63,7 @@ class Template {
     Align();
     DLGITEMTEMPLATE item{style | WS_CHILD | WS_VISIBLE, 0, x, y, cx, cy, id};
     Raw(item);
-    Word(0xFFFF);
+    Word(kPredefined);
     Word(cls);
     Text(text);
     Word(0);  // no creation data
@@ -106,23 +122,25 @@ std::optional<std::string> AskText(const std::string& title,
   DLGTEMPLATE head{DS_MODALFRAME | DS_CENTER | DS_SETFONT | WS_POPUP |
                        WS_CAPTION | WS_SYSMENU,
                    0,
-                   4,
+                   kItems,
                    0,
                    0,
-                   280,
-                   112};
+                   kDialogWidth,
+                   kDialogHeight};
   t.Raw(head);
   t.Word(0);  // no menu
   t.Word(0);  // the standard dialog class
   t.Text(q.title);
-  t.Word(9);  // the font, in points
+  t.Word(kFontPoints);
   t.Text(L"Segoe UI");
-  t.Item(0, 7, 7, 266, 56, 0xFFFF, kStatic, q.message);
-  t.Item(ES_AUTOHSCROLL | WS_BORDER | WS_TABSTOP, 7, 68, 266, 14, kEdit,
-         kEditClass, L"");
-  t.Item(BS_DEFPUSHBUTTON | WS_TABSTOP, 169, 90, 50, 14, IDOK, kButton, q.ok);
-  t.Item(BS_PUSHBUTTON | WS_TABSTOP, 223, 90, 50, 14, IDCANCEL, kButton,
-         q.cancel);
+  t.Item(0, kMargin, kMargin, kContentWidth, kMessageHeight, kNoId, kStatic,
+         q.message);
+  t.Item(ES_AUTOHSCROLL | WS_BORDER | WS_TABSTOP, kMargin, kEditTop,
+         kContentWidth, kLineHeight, kEdit, kEditClass, L"");
+  t.Item(BS_DEFPUSHBUTTON | WS_TABSTOP, kOkLeft, kButtonTop, kButtonWidth,
+         kLineHeight, IDOK, kButton, q.ok);
+  t.Item(BS_PUSHBUTTON | WS_TABSTOP, kCancelLeft, kButtonTop, kButtonWidth,
+         kLineHeight, IDCANCEL, kButton, q.cancel);
   INT_PTR answer =
       DialogBoxIndirectParamW(GetModuleHandleW(nullptr), t.Data(), nullptr,
                               Proc, reinterpret_cast<LPARAM>(&q));

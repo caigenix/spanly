@@ -24,7 +24,7 @@ class H264Decoder {
 
   bool Open();
   /// Decode one access unit; `picture` gets each decoded frame.
-  void Decode(const Bytes& au, const Picture& picture);
+  void Decode(ByteView au, const Picture& picture);
 
  private:
   bool SelectOutput();

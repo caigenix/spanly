@@ -64,7 +64,8 @@ std::wstring KnownFolder(const KNOWNFOLDERID& id) {
 }
 
 std::wstring ThisExe() {
-  std::wstring exe(32768, L'\0');
+  constexpr size_t kLongestPath = 32768;
+  std::wstring exe(kLongestPath, L'\0');
   DWORD n =
       GetModuleFileNameW(nullptr, exe.data(), static_cast<DWORD>(exe.size()));
   exe.resize(n);
@@ -94,7 +95,9 @@ std::optional<std::string> Fetch(const std::string& url, size_t max_bytes) {
   Internet session(WinHttpOpen(L"Spanly", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
                                WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS,
                                0));
-  if (session) WinHttpSetTimeouts(session.get(), 0, 30000, 30000, 60000);
+  constexpr int kConnect = 30'000, kAnswer = 60'000;  // ms
+  if (session)
+    WinHttpSetTimeouts(session.get(), 0, kConnect, kConnect, kAnswer);
   Internet connection(
       session ? WinHttpConnect(session.get(), host.c_str(), parts.nPort, 0)
               : nullptr);
@@ -116,7 +119,7 @@ std::optional<std::string> Fetch(const std::string& url, size_t max_bytes) {
     Log("updates: {}: WinHTTP error {}", url, GetLastError());
     return std::nullopt;
   }
-  if (status != 200) {
+  if (status != DWORD{kHttpOk}) {
     Log("updates: {}: HTTP {}", url, status);
     return std::nullopt;
   }

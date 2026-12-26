@@ -14,7 +14,9 @@
 #include <wrl/client.h>
 
 #include <algorithm>
+#include <array>
 #include <atomic>
+#include <chrono>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -38,6 +40,38 @@ namespace {
 /// The menu's "Encoder: CPU" (SetCpuEncoding): pictures stay on the CPU, so
 /// the software encoder takes them (WinEncoder goes by where they are).
 std::atomic<bool> g_cpu_encoding{false};
+
+constexpr size_t kPixel = 4;    // bytes: B, G, R, A
+constexpr size_t kAlphaAt = 3;  // and before it the colours
+constexpr int kOpaque = 255;
+constexpr int kByteBits = 8;
+
+// How long to wait for a change, and between looks for one.
+constexpr UINT kLongestWait = 100;  // ms
+constexpr auto kBetweenLooks = std::chrono::milliseconds(2);
+constexpr auto kBeforeRetry = std::chrono::milliseconds(200);
+
+/// The frames going round between the capture, the encoder and what is kept to
+/// be sent again: their memory is used again once nobody holds them. The
+/// capture's thread only.
+class FramePool {
+ public:
+  std::shared_ptr<win::WinFrame> Next() {
+    for (auto& frame : frames_) {
+      if (!frame) frame = std::make_shared<win::WinFrame>();
+      if (frame.use_count() > 1) continue;
+      // What its last holder did with it comes before what is done now.
+      std::atomic_thread_fence(std::memory_order_acquire);
+      frame->texture.Reset();
+      return frame;
+    }
+    return std::make_shared<win::WinFrame>();
+  }
+
+ private:
+  static constexpr size_t kFrames = 6;
+  std::array<std::shared_ptr<win::WinFrame>, kFrames> frames_;
+};
 
 struct Duplicator {
   ComPtr<ID3D11Device> device;
@@ -106,7 +140,7 @@ struct Duplicator {
     for (auto end = Clock::now() + std::chrono::milliseconds(ms);;) {
       hr = dup->AcquireNextFrame(0, &info, &resource);
       if (hr != DXGI_ERROR_WAIT_TIMEOUT || Clock::now() >= end) break;
-      std::this_thread::sleep_for(std::chrono::milliseconds(2));
+      std::this_thread::sleep_for(kBetweenLooks);
     }
     bool picture = false, pointer_moved = false;
     if (hr == DXGI_ERROR_WAIT_TIMEOUT) {
@@ -235,9 +269,10 @@ struct Duplicator {
     auto pw = static_cast<UINT>(right - left);
     auto ph = static_cast<UINT>(bottom - top);
     if (!patch || patch_w < pw || patch_h < ph) {
+      constexpr UINT kUsualPointer = 64;  // pixels, each way
       D3D11_TEXTURE2D_DESC pd = d;
-      pd.Width = patch_w = std::max(pw, 64U);
-      pd.Height = patch_h = std::max(ph, 64U);
+      pd.Width = patch_w = std::max(pw, kUsualPointer);
+      pd.Height = patch_h = std::max(ph, kUsualPointer);
       pd.MipLevels = pd.ArraySize = 1;
       pd.SampleDesc = {1, 0};
       pd.Usage = D3D11_USAGE_STAGING;
@@ -259,33 +294,33 @@ struct Duplicator {
                   static_cast<size_t>(y - top) * m.RowPitch;
       int sy = y - pointer.y;
       for (int x = left; x < right; ++x) {
-        uint8_t* p = row + static_cast<size_t>(x - left) * 4;  // BGRA
+        uint8_t* p = row + static_cast<size_t>(x - left) * kPixel;
         int sx = x - pointer.x;
         if (mono) {
           // AND mask above the XOR mask, a bit a pixel.
-          size_t byte = static_cast<size_t>(sx / 8);
-          int bit = 7 - sx % 8;
+          size_t byte = static_cast<size_t>(sx / kByteBits);
+          int bit = kByteBits - 1 - sx % kByteBits;
           bool and_bit =
               (shape[static_cast<size_t>(sy) * pitch + byte] >> bit) & 1;
           bool xor_bit =
               (shape[static_cast<size_t>(sy + sh) * pitch + byte] >> bit) & 1;
-          for (int c = 0; c < 3; ++c) {
+          for (size_t c = 0; c < kAlphaAt; ++c) {
             uint8_t v = and_bit ? p[c] : 0;
             p[c] = xor_bit ? static_cast<uint8_t>(~v) : v;
           }
           continue;
         }
         const uint8_t* s = shape.data() + static_cast<size_t>(sy) * pitch +
-                           static_cast<size_t>(sx) * 4;
+                           static_cast<size_t>(sx) * kPixel;
         if (shape_info.Type == DXGI_OUTDUPL_POINTER_SHAPE_TYPE_MASKED_COLOR) {
           // Alpha 0: the shape's colour; 0xFF: XOR with the screen.
-          for (int c = 0; c < 3; ++c)
-            p[c] = s[3] ? static_cast<uint8_t>(p[c] ^ s[c]) : s[c];
+          for (size_t c = 0; c < kAlphaAt; ++c)
+            p[c] = s[kAlphaAt] ? static_cast<uint8_t>(p[c] ^ s[c]) : s[c];
         } else {  // colour, with alpha
-          int a = s[3];
-          for (int c = 0; c < 3; ++c)
-            p[c] =
-                static_cast<uint8_t>((s[c] * a + p[c] * (255 - a) + 127) / 255);
+          int a = s[kAlphaAt];
+          for (size_t c = 0; c < kAlphaAt; ++c)
+            p[c] = static_cast<uint8_t>(
+                (s[c] * a + p[c] * (kOpaque - a) + kOpaque / 2) / kOpaque);
         }
       }
     }
@@ -309,7 +344,7 @@ class DxgiCapture : public Capture {
     w_ = width;
     h_ = height;
     if (audio) {
-      sound_ = win::SoundCapture::Start([this](const Bytes& pcm) {
+      sound_ = win::SoundCapture::Start([this](ByteView pcm) {
         if (on_audio) on_audio(pcm);
       });
     }
@@ -362,21 +397,23 @@ class DxgiCapture : public Capture {
       return;
     }
     done("");
-    auto interval = std::chrono::microseconds(1'000'000 / std::max(fps, 1));
+    auto interval = Clock::duration(std::chrono::seconds(1)) / std::max(fps, 1);
     auto last = Clock::now() - interval;
     // A picture that came too soon after the last one: sent when its turn
     // comes, unless a newer one replaces it (the last of a burst, e.g. where
     // the pointer stopped, must not be lost).
+    FramePool frames;
     std::shared_ptr<win::WinFrame> pending;
     int pending_w = 0, pending_h = 0;
     while (running_) {
       int w = w_, h = h_;
-      auto buffer = std::make_shared<win::WinFrame>();
-      UINT wait = 100;
+      auto buffer = frames.Next();
+      UINT wait = kLongestWait;
       if (pending) {
         auto left = std::chrono::duration_cast<std::chrono::milliseconds>(
             last + interval - Clock::now());
-        wait = static_cast<UINT>(std::clamp<int64_t>(left.count(), 0, 100));
+        wait = static_cast<UINT>(
+            std::clamp<int64_t>(left.count(), 0, kLongestWait));
       }
       int r = dup.Next(wait, w, h, show_pointer_, *buffer);
       if (r == 0 && pending && Clock::now() - last >= interval) {
@@ -387,7 +424,7 @@ class DxgiCapture : public Capture {
       }
       // Lost, e.g. the resolution changed or a full-screen app took over.
       if (r < 0) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(200));
+        std::this_thread::sleep_for(kBeforeRetry);
         pending.reset();
         dup = Duplicator{};
         if (!dup.Open(device)) Log("screen capture interrupted; retrying");

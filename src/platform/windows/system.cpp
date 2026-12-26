@@ -195,7 +195,9 @@ void RunAfter(double seconds, std::function<void()> fn) {
     win::MainState& state = win::State();
     UINT_PTR id = state.next_timer++;
     state.timers[id] = std::move(fn);
-    SetTimer(win::MainWindow(), id, static_cast<UINT>(seconds * 1000), nullptr);
+    constexpr double kMilliseconds = 1000;
+    SetTimer(win::MainWindow(), id, static_cast<UINT>(seconds * kMilliseconds),
+             nullptr);
   });
 }
 
@@ -278,18 +280,25 @@ std::wstring ThisExe() {
   return exe;
 }
 
-/// How a crashed Spanly ends: an exception (0xC0000005 and the like), or
-/// abort() (3). A quit, a hand-off to a running copy (0) or the end of the
-/// session doesn't count.
-bool Crashed(DWORD code) { return code == 3 || code >= 0xC0000000u; }
+/// How a crashed Spanly ends: an exception, or abort(). A quit, a hand-off to
+/// a running copy (0) or the end of the session doesn't count.
+bool Crashed(DWORD code) {
+  constexpr DWORD kAbort = 3, kFirstError = 0xC0000000;  // STATUS_*
+  return code == kAbort || code >= kFirstError;
+}
+
+// Too many crashes: this many in this long. Started again after a while.
+constexpr size_t kTooMany = 5;
+constexpr auto kInThisLong = std::chrono::minutes(10);
+constexpr DWORD kBeforeRestart = 3000;  // ms
 
 /// Set for the Spanly that KeepRunning starts, which then runs as usual.
 constexpr const char* kKeptRunning = "SPANLY_KEPT_RUNNING";
 }  // namespace
 
 /// Every Spanly starts this way: this process starts Spanly again, as its
-/// child with the same command line, and again after a crash, 3 s later,
-/// giving up after 5 crashes in 10 minutes. It has no window, and ends when
+/// child with the same command line, and again after a crash, until there are
+/// too many. It has no window, and ends when
 /// Spanly ends any other way (a quit, or a hand-off to a running copy).
 /// (Windows' own application restart only happens after its crash dialog, so
 /// it isn't relied on.)
@@ -321,11 +330,10 @@ std::optional<int> KeepRunning() {
     CloseHandle(pi.hProcess);
     if (!Crashed(code)) return 0;
     auto now = std::chrono::steady_clock::now();
-    std::erase_if(crashes,
-                  [&](auto t) { return now - t > std::chrono::minutes(10); });
+    std::erase_if(crashes, [&](auto t) { return now - t > kInThisLong; });
     crashes.push_back(now);
-    if (crashes.size() >= 5) return 1;
-    Sleep(3000);
+    if (crashes.size() >= kTooMany) return 1;
+    Sleep(kBeforeRestart);
   }
 }
 

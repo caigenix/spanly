@@ -18,17 +18,20 @@
 #include <wrl/client.h>
 
 #include <algorithm>
+#include <array>
 #include <atomic>
-#include <deque>
+#include <cstring>
 #include <future>
+#include <limits>
 #include <memory>
-#include <mutex>
 #include <string>
 #include <thread>
 #include <utility>
 #include <vector>
 
 #include "core/log.hpp"
+#include "core/media/audio_codec.hpp"
+#include "core/media/pcm_queue.hpp"
 #include "platform/platform.hpp"
 #include "platform/windows/win.hpp"
 
@@ -38,7 +41,6 @@ using Microsoft::WRL::ComPtr;
 
 namespace {
 
-constexpr DWORD kRate = 48000;
 constexpr REFERENCE_TIME kBufferTime = 1'000'000;  // 100 ms, in 100 ns units
 // VB-Audio Virtual Cable's playback side.
 constexpr const wchar_t* kCableName = L"CABLE Input";
@@ -57,10 +59,10 @@ WAVEFORMATEX PcmFormat(int channels) {
   WAVEFORMATEX f{};
   f.wFormatTag = WAVE_FORMAT_PCM;
   f.nChannels = static_cast<WORD>(channels);
-  f.nSamplesPerSec = kRate;
-  f.wBitsPerSample = 16;
-  f.nBlockAlign = static_cast<WORD>(2 * channels);
-  f.nAvgBytesPerSec = kRate * f.nBlockAlign;
+  f.nSamplesPerSec = DWORD{kAudioRate};
+  f.wBitsPerSample = std::numeric_limits<uint16_t>::digits;
+  f.nBlockAlign = static_cast<WORD>(sizeof(int16_t) * f.nChannels);
+  f.nAvgBytesPerSec = f.nSamplesPerSec * f.nBlockAlign;
   return f;
 }
 
@@ -121,7 +123,7 @@ constexpr DWORD kConvert = AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM |
 
 class WasapiSoundCapture : public win::SoundCapture {
  public:
-  explicit WasapiSoundCapture(std::function<void(const Bytes&)> on_audio)
+  explicit WasapiSoundCapture(std::function<void(ByteView)> on_audio)
       : on_audio_(std::move(on_audio)) {}
 
   bool start() {
@@ -146,7 +148,7 @@ class WasapiSoundCapture : public win::SoundCapture {
     win::ComScope com;
     ComPtr<IAudioClient> client;
     ComPtr<IAudioCaptureClient> capture;
-    WAVEFORMATEX format = PcmFormat(2);
+    WAVEFORMATEX format = PcmFormat(kAudioChannels);
     auto device = DefaultOutput();
     HRESULT hr = device ? device->Activate(__uuidof(IAudioClient), CLSCTX_ALL,
                                            nullptr, &client)
@@ -165,10 +167,11 @@ class WasapiSoundCapture : public win::SoundCapture {
       return;
     }
     ready.set_value(true);
-    constexpr size_t kChunk = kRate / 100 * 4;  // 10 ms of 16-bit stereo
-    Bytes pending;
+    constexpr DWORD kBetweenLooks = 5;              // ms
+    std::array<uint8_t, kAudioFrameBytes> chunk{};  // 10 ms
+    size_t have = 0;
     while (running_) {
-      Sleep(5);
+      Sleep(kBetweenLooks);
       UINT32 packet = 0;
       while (running_ && SUCCEEDED(capture->GetNextPacketSize(&packet)) &&
              packet > 0) {
@@ -179,26 +182,28 @@ class WasapiSoundCapture : public win::SoundCapture {
                 capture->GetBuffer(&data, &frames, &flags, nullptr, nullptr))) {
           break;
         }
-        size_t bytes = static_cast<size_t>(frames) * 4;
-        if (flags & AUDCLNT_BUFFERFLAGS_SILENT) {
-          pending.insert(pending.end(), bytes, 0);
-        } else {
-          pending.insert(pending.end(), data, data + bytes);
-        }
-        (void)capture->ReleaseBuffer(frames);
-        while (pending.size() >= kChunk) {
-          Bytes chunk(pending.begin(),
-                      pending.begin() + static_cast<ptrdiff_t>(kChunk));
-          pending.erase(pending.begin(),
-                        pending.begin() + static_cast<ptrdiff_t>(kChunk));
+        bool silent = (flags & AUDCLNT_BUFFERFLAGS_SILENT) != 0;
+        size_t bytes = size_t{frames} * format.nBlockAlign;
+        for (size_t at = 0; at < bytes;) {
+          size_t n = std::min(bytes - at, chunk.size() - have);
+          if (silent) {
+            std::memset(chunk.data() + have, 0, n);
+          } else {
+            std::memcpy(chunk.data() + have, data + at, n);
+          }
+          at += n;
+          have += n;
+          if (have < chunk.size()) break;
+          have = 0;
           if (on_audio_) on_audio_(chunk);
         }
+        (void)capture->ReleaseBuffer(frames);
       }
     }
     (void)client->Stop();
   }
 
-  std::function<void(const Bytes&)> on_audio_;
+  std::function<void(ByteView)> on_audio_;
   std::thread thread_;
   std::atomic<bool> running_{true};
 };
@@ -210,7 +215,7 @@ class WasapiSoundCapture : public win::SoundCapture {
 class WasapiPcmPlayer : public PcmPlayer {
  public:
   explicit WasapiPcmPlayer(int channels)
-      : channels_(static_cast<size_t>(channels)) {}
+      : channels_(static_cast<size_t>(channels)), waiting_(channels_) {}
 
   bool Start(ComPtr<IMMDevice> device) {
     std::promise<bool> ready;
@@ -230,14 +235,7 @@ class WasapiPcmPlayer : public PcmPlayer {
   WasapiPcmPlayer(const WasapiPcmPlayer&) = delete;
   WasapiPcmPlayer& operator=(const WasapiPcmPlayer&) = delete;
 
-  void Play(const Bytes& pcm) override {
-    size_t n = pcm.size() / 2;
-    std::scoped_lock l(m_);
-    // Behind: drop rather than drift.
-    if (samples_.size() / channels_ > kRate * 150 / 1000) return;
-    const auto* s = reinterpret_cast<const int16_t*>(pcm.data());
-    samples_.insert(samples_.end(), s, s + n);
-  }
+  void Play(ByteView pcm) override { waiting_.Push(pcm); }
 
  private:
   // The thread keeps its own reference.
@@ -266,23 +264,20 @@ class WasapiPcmPlayer : public PcmPlayer {
     ready.set_value(true);
     // Keep ~40 ms in the device: enough to ride out a late wake-up, little
     // enough to stay in sync.
-    const UINT32 target = std::min<UINT32>(buffer_frames, kRate * 40 / 1000);
+    constexpr UINT32 kInDevice = 40 * (kAudioRate / 1000);
+    constexpr DWORD kBetweenFills = 10;  // ms
+    const UINT32 target = std::min(buffer_frames, kInDevice);
     while (running_) {
-      Sleep(10);
+      Sleep(kBetweenFills);
       UINT32 padding = 0;
       if (FAILED(client->GetCurrentPadding(&padding)) || padding >= target)
         continue;
-      std::scoped_lock l(m_);
       auto frames = static_cast<UINT32>(
-          std::min<size_t>(target - padding, samples_.size() / channels_));
+          std::min<size_t>(target - padding, waiting_.Frames()));
       if (frames == 0) continue;
       BYTE* data = nullptr;
       if (FAILED(render->GetBuffer(frames, &data))) continue;
-      auto* out = reinterpret_cast<int16_t*>(data);
-      size_t n = static_cast<size_t>(frames) * channels_;
-      std::copy_n(samples_.begin(), n, out);
-      samples_.erase(samples_.begin(),
-                     samples_.begin() + static_cast<ptrdiff_t>(n));
+      waiting_.Pop(reinterpret_cast<int16_t*>(data), frames * channels_);
       (void)render->ReleaseBuffer(frames, 0);
     }
     (void)client->Stop();
@@ -291,14 +286,13 @@ class WasapiPcmPlayer : public PcmPlayer {
   size_t channels_;
   std::thread thread_;
   std::atomic<bool> running_{true};
-  std::mutex m_;
-  std::deque<int16_t> samples_;
+  PcmQueue waiting_;
 };
 
 }  // namespace
 
 std::unique_ptr<win::SoundCapture> win::SoundCapture::Start(
-    std::function<void(const Bytes&)> on_audio) {
+    std::function<void(ByteView)> on_audio) {
   auto c = std::make_unique<WasapiSoundCapture>(std::move(on_audio));
   if (!c->start()) return nullptr;
   return c;

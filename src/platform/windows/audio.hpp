@@ -20,7 +20,7 @@ class SoundCapture {
  public:
   /// Null if there is no output device or loopback isn't available.
   static std::unique_ptr<SoundCapture> Start(
-      std::function<void(const Bytes&)> on_audio);
+      std::function<void(ByteView)> on_audio);
   virtual ~SoundCapture() = default;
 };
 

@@ -19,16 +19,16 @@
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
-#include <deque>
 #include <memory>
 #include <mutex>
 #include <optional>
 #include <string>
 #include <thread>
 #include <utility>
-#include <vector>
 
 #include "core/log.hpp"
+#include "core/protocol/nal.hpp"
+#include "core/ring.hpp"
 #include "platform/platform.hpp"
 #include "platform/windows/d3d.hpp"
 #include "platform/windows/win.hpp"
@@ -129,8 +129,8 @@ class HwEncoder : public Encoder {
       transform_->ProcessMessage(MFT_MESSAGE_NOTIFY_END_OF_STREAM, 0);
       if (SUCCEEDED(transform_->ProcessMessage(MFT_MESSAGE_COMMAND_DRAIN, 0))) {
         std::unique_lock l(m_);
-        drained_cv_.wait_for(l, std::chrono::seconds(2),
-                             [&] { return drained_; });
+        constexpr auto kLongest = std::chrono::seconds(2);
+        drained_cv_.wait_for(l, kLongest, [&] { return drained_; });
       }
       transform_->ProcessMessage(MFT_MESSAGE_NOTIFY_END_STREAMING, 0);
     }
@@ -165,8 +165,9 @@ class HwEncoder : public Encoder {
             reinterpret_cast<ULONG_PTR>(manager_.Get())))) {
       return false;
     }
-    UINT64 size = (static_cast<UINT64>(w_) << 32U) | static_cast<UINT64>(h_),
-           rate = (static_cast<UINT64>(fps_) << 32U) | 1U;
+    UINT64 size = Pack2UINT32AsUINT64(static_cast<UINT32>(w_),
+                                      static_cast<UINT32>(h_)),
+           rate = Pack2UINT32AsUINT64(static_cast<UINT32>(fps_), 1);
     ComPtr<IMFMediaType> o, i;
     MFCreateMediaType(&o);
     o->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
@@ -198,7 +199,7 @@ class HwEncoder : public Encoder {
     SetCodec(codec_.Get(), CODECAPI_AVEncCommonMeanBitRate,
              static_cast<UINT32>(static_cast<int>(bitrate_)));
     SetCodec(codec_.Get(), CODECAPI_AVEncMPVGOPSize,
-             static_cast<UINT32>(fps_ * 10));
+             static_cast<UINT32>(fps_ * kKeyframeSeconds));
     SetCodec(codec_.Get(), CODECAPI_AVEncMPVDefaultBPictureCount, 0);
     UseSlices();
     applied_bitrate_ = bitrate_;
@@ -242,13 +243,16 @@ class HwEncoder : public Encoder {
         codec_->IsSupported(&CODECAPI_AVEncSliceGenerationMode) != S_OK) {
       return;
     }
-    mb_width_ = (w_ + 15) / 16;
-    mb_rows_ = (h_ + 15) / 16;
+    constexpr int kMacroblock = 16;  // pixels, each way
+    mb_width_ = (w_ + kMacroblock - 1) / kMacroblock;
+    mb_rows_ = (h_ + kMacroblock - 1) / kMacroblock;
     rows_per_slice_ = (mb_rows_ + kSlices - 1) / kSlices;
-    slices_ = SetCodec(codec_.Get(), CODECAPI_AVEncSliceControlMode, 2) &&
+    constexpr UINT32 kByRows = 2, kSliceBySlice = 1;  // codecapi.h's modes
+    slices_ = SetCodec(codec_.Get(), CODECAPI_AVEncSliceControlMode, kByRows) &&
               SetCodec(codec_.Get(), CODECAPI_AVEncSliceControlSize,
                        static_cast<UINT32>(rows_per_slice_)) &&
-              SetCodec(codec_.Get(), CODECAPI_AVEncSliceGenerationMode, 1);
+              SetCodec(codec_.Get(), CODECAPI_AVEncSliceGenerationMode,
+                       kSliceBySlice);
     if (slices_) Log("H.264 encoder: each slice goes out as soon as it's done");
   }
 
@@ -293,8 +297,7 @@ class HwEncoder : public Encoder {
         frame = *pending_;
         pending_.reset();
         --wanted_;
-        captured_.push_back(frame.captured);
-        if (captured_.size() > 16) captured_.pop_front();
+        captured_.Push(frame.captured);
       }
       Feed(frame);
     }
@@ -317,7 +320,7 @@ class HwEncoder : public Encoder {
       return;
     }
     sample->AddBuffer(buffer.Get());
-    LONGLONG duration = 10'000'000 / fps_;
+    LONGLONG duration = kMediaSecond / fps_;
     sample->SetSampleTime(frame_index_++ * duration);
     sample->SetSampleDuration(duration);
     transform_->ProcessInput(0, sample.Get(), 0);
@@ -346,15 +349,15 @@ class HwEncoder : public Encoder {
     BYTE* p = nullptr;
     DWORD len = 0;
     contiguous->Lock(&p, nullptr, &len);
-    auto split =
-        SplitParameterSets(ByteView(p, len), codec_type_ == Codec::kHevc);
+    split_.Split({p, len}, codec_type_ == Codec::kHevc);
     contiguous->Unlock();
+    bool key = clean != 0;
     // Encoders that keep the parameter sets out of the stream give them with
     // the output type instead.
-    if (clean != 0 && !split.config) split.config = SequenceHeader();
-    bool key = clean != 0;
+    if (!key) split_.config.Clear();
+    if (key && split_.config.empty()) AddSequenceHeader(split_.config);
     if (slices_) {
-      SendSlices(std::move(split), key);
+      SendSlices(key);
       return;
     }
     Clock::time_point captured = Clock::now();
@@ -363,67 +366,60 @@ class HwEncoder : public Encoder {
       std::scoped_lock l(m_);
       closing = stop_;  // the last ones out while closing go nowhere
       if (!captured_.empty()) {
-        captured = captured_.front();
-        captured_.pop_front();
+        captured = captured_.Front();
+        captured_.Pop();
       }
     }
-    if (on_frame && !closing && !split.picture.empty()) {
-      on_frame(std::move(split.picture), key,
-               key ? std::move(split.config) : std::nullopt, captured);
-    }
+    if (on_frame && !closing && !split_.picture.empty())
+      on_frame(split_.picture, key, split_.config, captured);
   }
 
-  /// One or more slices of a picture, as the encoder hands them over: the
-  /// first starts at macroblock 0, the last reaches the bottom row.
-  void SendSlices(SplitAccessUnit split, bool key) {
-    std::vector<uint32_t> starts = H264SliceStarts(split.picture);
-    if (starts.empty()) return;
+  /// One or more slices of a picture (split_), as the encoder hands them over:
+  /// the first starts at macroblock 0, the last reaches the bottom row.
+  void SendSlices(bool key) {
+    auto starts = H264SliceStarts(split_.picture);
+    if (!starts) return;
     bool closing = false;
     Clock::time_point captured = Clock::now();
     {
       std::scoped_lock l(m_);
       closing = stop_;
-      if (starts.front() == 0 && !captured_.empty()) {
-        captured = captured_.front();
-        captured_.pop_front();
+      if (starts->first == 0 && !captured_.empty()) {
+        captured = captured_.Front();
+        captured_.Pop();
       }
     }
     if (closing || !on_part) return;
-    if (starts.front() == 0) {
+    if (starts->first == 0) {
       // The last picture never reached its bottom row: end it as it is.
-      if (part_ > 0) {
-        on_part({}, part_key_, std::nullopt, part_captured_, part_, true);
-      }
+      if (part_ > 0) on_part({}, part_key_, {}, part_captured_, part_, true);
       part_ = 0;
       part_key_ = key;
       part_captured_ = captured;
     } else if (part_ == 0) {
       return;  // the rest of a picture whose start went nowhere
     }
-    bool last = static_cast<int>(starts.back()) / mb_width_ + rows_per_slice_ >=
+    bool last = static_cast<int>(starts->last) / mb_width_ + rows_per_slice_ >=
                 mb_rows_;
-    std::optional<Bytes> config =
-        part_ == 0 && part_key_ ? std::move(split.config) : std::nullopt;
-    on_part(std::move(split.picture), part_key_, std::move(config),
-            part_captured_, part_, last);
+    ByteView config;  // with a keyframe's first part
+    if (part_ == 0 && part_key_) config = split_.config;
+    on_part(split_.picture, part_key_, config, part_captured_, part_, last);
     part_ = last ? 0 : static_cast<uint8_t>(part_ + 1);
   }
 
   /// The output type's parameter sets (MF_MT_MPEG_SEQUENCE_HEADER, Annex-B),
   /// if the encoder gives them there.
-  std::optional<Bytes> SequenceHeader() const {
+  void AddSequenceHeader(Buffer& config) const {
     ComPtr<IMFMediaType> type;
     UINT8* blob = nullptr;
     UINT32 size = 0;
     if (FAILED(transform_->GetOutputCurrentType(0, &type)) ||
         FAILED(
             type->GetAllocatedBlob(MF_MT_MPEG_SEQUENCE_HEADER, &blob, &size))) {
-      return std::nullopt;
+      return;
     }
-    Bytes header(blob, blob + size);
+    config.Append({blob, size});
     CoTaskMemFree(blob);
-    if (header.empty()) return std::nullopt;
-    return header;
   }
 
   int w_, h_, fps_;
@@ -443,6 +439,7 @@ class HwEncoder : public Encoder {
   uint8_t part_ = 0;  // the next part's number; 0: none under way
   bool part_key_ = false;
   Clock::time_point part_captured_{};
+  SplitAccessUnit split_;  // used again for every picture (its thread)
   DWORD out_size_ = 0;
   LONGLONG frame_index_ = 0;
   std::thread thread_;    // the encoder's events (Run)
@@ -454,7 +451,9 @@ class HwEncoder : public Encoder {
   std::condition_variable wake_;
   bool stop_ = false;
   std::optional<Frame> pending_;
-  std::deque<Clock::time_point> captured_;
+  // When the pictures in the encoder were captured; it holds far fewer.
+  static constexpr size_t kMaxInside = 16;
+  Ring<Clock::time_point, kMaxInside> captured_;
 };
 
 }  // namespace
