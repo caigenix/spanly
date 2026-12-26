@@ -8,12 +8,13 @@
 
 #include <algorithm>
 #include <cstring>
-#include <deque>
+#include <limits>
 #include <memory>
-#include <mutex>
 #include <string>
 
 #include "core/log.hpp"
+#include "core/media/audio_codec.hpp"
+#include "core/media/pcm_queue.hpp"
 #include "platform/mac/objc.hpp"
 #include "platform/platform.hpp"
 
@@ -97,22 +98,19 @@ namespace {
 
 class MacPcmPlayer : public PcmPlayer {
  public:
-  static constexpr int kRate = 48000;
-  static constexpr size_t kBufferFrames = 480;  // 10 ms per queue buffer
-  static constexpr size_t kMaxQueued = kRate * 150 / 1000;
-
   explicit MacPcmPlayer(int channels)
-      : channels_(static_cast<size_t>(channels)) {}
+      : channels_(static_cast<size_t>(channels)), waiting_(channels_) {}
 
   bool Start(const std::string& uid) {
     AudioStreamBasicDescription f{};
-    f.mSampleRate = kRate;
+    f.mSampleRate = kAudioRate;
     f.mFormatID = kAudioFormatLinearPCM;
     f.mFormatFlags =
         kLinearPCMFormatFlagIsSignedInteger | kLinearPCMFormatFlagIsPacked;
     f.mChannelsPerFrame = static_cast<UInt32>(channels_);
-    f.mBitsPerChannel = 16;
-    f.mBytesPerFrame = f.mBytesPerPacket = static_cast<UInt32>(2 * channels_);
+    f.mBitsPerChannel = std::numeric_limits<uint16_t>::digits;
+    f.mBytesPerFrame = f.mBytesPerPacket =
+        static_cast<UInt32>(sizeof(int16_t) * channels_);
     f.mFramesPerPacket = 1;
     if (AudioQueueNewOutput(&f, Callback, this, nullptr, nullptr, 0, &queue_) !=
         noErr) {
@@ -127,10 +125,12 @@ class MacPcmPlayer : public PcmPlayer {
       CFRelease(cf);
       if (s != noErr) return false;
     }
-    for (int i = 0; i < 3; ++i) {
+    for (int i = 0; i < kBuffers; ++i) {
       AudioQueueBufferRef b = nullptr;
       AudioQueueAllocateBuffer(
-          queue_, static_cast<UInt32>(kBufferFrames * 2 * channels_), &b);
+          queue_,
+          static_cast<UInt32>(kAudioFrameSamples * sizeof(int16_t) * channels_),
+          &b);
       Fill(b);
     }
     return AudioQueueStart(queue_, nullptr) == noErr;
@@ -142,16 +142,11 @@ class MacPcmPlayer : public PcmPlayer {
     if (queue_) AudioQueueDispose(queue_, true);
   }
 
-  void Play(const Bytes& pcm) override {
-    size_t n = pcm.size() / 2;
-    std::scoped_lock l(m_);
-    // Behind: drop rather than drift.
-    if (samples_.size() / channels_ > kMaxQueued) return;
-    const auto* s = reinterpret_cast<const int16_t*>(pcm.data());
-    samples_.insert(samples_.end(), s, s + n);
-  }
+  void Play(ByteView pcm) override { waiting_.Push(pcm); }
 
  private:
+  static constexpr int kBuffers = 3;  // of 10 ms, going round
+
   static void Callback(void* self, AudioQueueRef, AudioQueueBufferRef b) {
     static_cast<MacPcmPlayer*>(self)->Fill(b);
   }
@@ -159,23 +154,16 @@ class MacPcmPlayer : public PcmPlayer {
   /// Next 10 ms: queued sound, then silence if the device is behind.
   void Fill(AudioQueueBufferRef b) {
     auto* out = static_cast<int16_t*>(b->mAudioData);
-    size_t want = kBufferFrames * channels_;
-    {
-      std::scoped_lock l(m_);
-      size_t n = std::min(want, samples_.size());
-      std::copy_n(samples_.begin(), n, out);
-      samples_.erase(samples_.begin(),
-                     samples_.begin() + static_cast<ptrdiff_t>(n));
-      std::fill(out + n, out + want, static_cast<int16_t>(0));
-    }
-    b->mAudioDataByteSize = static_cast<UInt32>(want * 2);
+    size_t want = kAudioFrameSamples * channels_;
+    size_t n = waiting_.Pop(out, want);
+    std::fill(out + n, out + want, static_cast<int16_t>(0));
+    b->mAudioDataByteSize = static_cast<UInt32>(want * sizeof(int16_t));
     AudioQueueEnqueueBuffer(queue_, b, 0, nullptr);
   }
 
   size_t channels_;
   AudioQueueRef queue_ = nullptr;
-  std::mutex m_;
-  std::deque<int16_t> samples_;
+  PcmQueue waiting_;
 };
 
 }  // namespace

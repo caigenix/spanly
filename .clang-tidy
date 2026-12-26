@@ -5,11 +5,10 @@
 #   are other checks under a second name;
 # - style the Google C++ Style Guide decides otherwise (https://google.github.io/styleguide/
 #   cppguide.html): trailing return types, C arrays, designated initializers, [[nodiscard]]
-#   everywhere, std::print, short names, magic numbers (a protocol's numbers are its constants),
-#   braces (google-readability-braces-around-statements has the guide's rule), implicit
-#   pointer-to-bool, unnamed unused parameters, literal suffixes, `return f();` in a void
-#   function, nested ?:, extra parentheses, one declaration per line, anonymous namespaces over
-#   static, reference members;
+#   everywhere, std::print, short names, braces (google-readability-braces-around-statements has
+#   the guide's rule), implicit pointer-to-bool, unnamed unused parameters, literal suffixes,
+#   `return f();` in a void function, nested ?:, extra parentheses, one declaration per line,
+#   anonymous namespaces over static, reference members;
 # - what the C APIs Spanly calls need (Win32, Objective-C, GLib, CoreAudio, POSIX): reinterpret
 #   casts, varargs, unions, pointer arithmetic and raw indexing; and SIMD intrinsics, where they
 #   pay (with plain code beside them);
@@ -44,7 +43,6 @@ Checks: >
   -modernize-use-std-print,
   -modernize-avoid-c-style-cast,
   -readability-identifier-length,
-  -readability-magic-numbers,
   -cppcoreguidelines-avoid-magic-numbers,
   -readability-braces-around-statements,
   -readability-implicit-bool-conversion,
@@ -79,6 +77,13 @@ Checks: >
   -readability-function-cognitive-complexity,
   -cppcoreguidelines-prefer-member-initializer
 CheckOptions:
+  # A number has a name (AGENTS.md), but for the few that say what they mean where they stand: 0 to
+  # 4, twice, half. Off in tests/ and bench/, whose numbers are the examples themselves; the
+  # cppcoreguidelines check of the same name is this one again.
+  readability-magic-numbers.IgnoredIntegerValues: '1;2;3;4'
+  readability-magic-numbers.IgnoredFloatingPointValues: '1.0;2.0;0.5'
+  readability-magic-numbers.IgnorePowersOf2IntegerValues: false
+  readability-magic-numbers.IgnoreBitFieldsWidths: true
   # Copying and moving: an interface's `virtual ~X() = default;` alone needs neither, and a class
   # whose copying is deleted has no moves either.
   cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor: true
@@ -97,8 +102,13 @@ CheckOptions:
   readability-identifier-naming.UnionCase: CamelCase
   readability-identifier-naming.EnumCase: CamelCase
   readability-identifier-naming.TypeAliasCase: CamelCase
+  # Names the standard library looks up in a container or an iterator.
+  readability-identifier-naming.TypeAliasIgnoredRegexp: '^(value|difference)_type$'
   readability-identifier-naming.TypedefCase: CamelCase
   readability-identifier-naming.TemplateParameterCase: CamelCase
+  # A size or another value is a constant: template <size_t kCapacity>.
+  readability-identifier-naming.ValueTemplateParameterCase: CamelCase
+  readability-identifier-naming.ValueTemplateParameterPrefix: k
   readability-identifier-naming.ConceptCase: CamelCase
   readability-identifier-naming.FunctionCase: CamelCase
   readability-identifier-naming.MethodCase: CamelCase

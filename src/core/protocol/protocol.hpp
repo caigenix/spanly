@@ -13,9 +13,12 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "core/buffer.hpp"
+#include "core/inplace_vector.hpp"
+#include "core/protocol/payload.hpp"
 
 namespace spanly {
 
@@ -94,23 +97,16 @@ enum class Msg : uint8_t {
 };
 
 constexpr uint8_t kMarker = 0x5A;
-constexpr size_t kHeader = 6;
-constexpr size_t kMaxRecord = 20u << 20;  // largest encrypted Wi-Fi record
+/// The header: the marker, the type and, from kLengthAt, the payload's length.
+constexpr size_t kLengthAt = 2;
+constexpr size_t kHeader = kLengthAt + sizeof(uint32_t);
+constexpr size_t kMegabyte = size_t{1024} * 1024;
+constexpr size_t kMaxRecord = 20 * kMegabyte;  // largest encrypted Wi-Fi record
 
 void PutU32(Bytes& out, uint32_t v);
 /// Big-endian, into out[0, 4).
 void PutU32(uint8_t* out, uint32_t v);
 uint32_t U32At(ByteView p, size_t i);
-float F32At(ByteView p, size_t i);
-
-/// Largest magnitude of a float in a device's input. Positions are fractions
-/// of its screen, deltas a few screens or wheel notches, tilt in degrees:
-/// anything past this is a broken or hostile device.
-constexpr float kMaxInputValue = 1000;
-/// F32At for a device's input (TOUCH, SCROLL, ZOOM, PEN, MOUSE, WHEEL,
-/// TOUCHES): NaN as 0 and the rest within ±kMaxInputValue, so that each system
-/// can turn it into pixels and wheel steps without overflowing an integer.
-float InputF32At(ByteView p, size_t i);
 
 /// Largest width, height or DPI a device's screen can have (HELLO and
 /// SHARE_SIZE). Anything past it is a broken or hostile device: those sizes
@@ -133,26 +129,93 @@ bool Plausible(uint8_t type, size_t length);
 /// Header sanity for messages a viewer receives (a computer viewing another).
 bool PlausibleToViewer(uint8_t type, size_t length);
 
-/// Sizes of the messages whose layout is fixed, as both sides write them.
-constexpr size_t kPenSize = 22;
-constexpr size_t kHelloFixed = 44;  // HELLO before the device's name
-constexpr size_t kMaxTouches = 10;
+/// A device's or a computer's ID: random bytes, made once and kept.
+constexpr size_t kIdSize = 16;
+/// A device's own Wi-Fi secret, handed over in PAIR.
+constexpr size_t kSecretSize = 32;
 
+/// Lengths of the messages whose layout is fixed, as both sides write them.
+constexpr size_t kPointLength = 2 * sizeof(float);  // x, y
+constexpr size_t kTouchLength = 1 + kPointLength;
+constexpr size_t kZoomLength = 1 + kPointLength;
+constexpr size_t kScrollLength = 3 + 2 * kPointLength;
+constexpr size_t kPenLength = 2 + 5 * sizeof(float);
+constexpr size_t kMouseLength = 2 + kPointLength;
+constexpr size_t kWheelLength = 2 * kPointLength;
+constexpr size_t kFingerLength = 2 + kPointLength;  // each one in TOUCHES
+constexpr size_t kAckLength = sizeof(uint32_t);
+constexpr size_t kShareSizeLength = 3 * sizeof(uint32_t);
+constexpr size_t kShareStatusLength = 2;
+constexpr size_t kSetDisplayOptionsLength = 2 + sizeof(uint16_t);
+constexpr size_t kHidKeyLength = 2 + sizeof(uint16_t);  // KEY of kind 3
+constexpr size_t kSizeLength = 3 * sizeof(uint32_t);
+constexpr size_t kModeLength = 3;
+constexpr size_t kDisplayOptionsLength = 3 + sizeof(uint16_t);
+constexpr size_t kRemotePointerLength = 1 + kPointLength;
+constexpr size_t kRemoteScrollLength = 2 * kPointLength;
+constexpr size_t kUdpTokenSize = 16;
+constexpr size_t kUdpOfferLength = kUdpTokenSize + sizeof(uint16_t);
+/// FRAME before its picture (flags, frame ID), and FRAME_PART (and the part).
+constexpr size_t kFrameHead = 1 + sizeof(uint32_t);
+constexpr size_t kFramePartHead = kFrameHead + 1;
+
+/// HELLO before the device's name, and the longest name in it.
+constexpr size_t kHelloFixed = 7 * sizeof(uint32_t) + kIdSize;
+constexpr size_t kMaxHelloName = 24;
+constexpr size_t kMaxTouches = 10;
+/// The longest computer name in IDENTITY and PAIR.
+constexpr size_t kMaxComputerName = 256;
+constexpr size_t kMaxText = 257;                  // KEY: UTF-8 to type
+constexpr size_t kMaxInputLength = 1 + kMaxText;  // of any input message
+constexpr size_t kMaxConfig = 4096;               // parameter sets
+constexpr size_t kMaxPicture = 16 * kMegabyte;
+constexpr size_t kMaxOpusPacket = 1275;  // for one frame of sound
+constexpr size_t kMaxPcm = 65536;
+
+/// HELLO's capabilities.
+constexpr uint32_t kCanHevc = 1U << 0U;  // hardware HEVC
+constexpr uint32_t kCanUdp = 1U << 1U;   // video over UDP
+constexpr uint32_t kCanIdentity = 1U << 2U;
+constexpr uint32_t kCanMode = 1U << 3U;            // and SET_MODE
+constexpr uint32_t kCanDisplayOptions = 1U << 4U;  // and SET_DISPLAY_OPTIONS
+
+/// FRAME's and FRAME_PART's flags.
+constexpr uint8_t kKeyframeFlag = 1U << 0U;
+constexpr uint8_t kLastPartFlag = 1U << 1U;
+
+/// TOUCH and REMOTE_POINTER actions. A long press is a right click on the
+/// computer.
+constexpr uint8_t kTouchDown = 0, kTouchMove = 1, kTouchUp = 2,
+                  kTouchLongPress = 3;
+/// SCROLL's kind (the fingers, or the momentum after they lift) and phases.
+constexpr uint8_t kScrollFingers = 0, kScrollMomentum = 1;
+constexpr uint8_t kScrollBegan = 1, kScrollChanged = 2, kScrollEnded = 4;
+
+/// SHARE_STATUS: the device's screen isn't shown any more, is, or won't be.
+constexpr uint8_t kShareStopped = 0, kShareOn = 1, kShareDeclined = 2;
+
+/// One message received. Its payload lies in the reader's memory, until that
+/// reader's next Push: whoever keeps it for longer copies it.
 struct Message {
   uint8_t type = 0;
-  Bytes payload;
+  ByteView payload;
 };
 
 /// Collects bytes from a link and yields complete messages, skipping anything
-/// that doesn't start a plausible one.
+/// that doesn't start a plausible one: Plausible for what a host receives,
+/// PlausibleToViewer for a computer showing another's screen. Once its buffer
+/// has held the largest burst, reading allocates nothing.
 class Reader {
  public:
+  using Check = bool (*)(uint8_t type, size_t length);
+  explicit Reader(Check plausible = Plausible) : plausible_(plausible) {}
   void Push(ByteView data);
   std::optional<Message> Next();
   // Bytes skipped to get back in sync since the caller last reset it.
   size_t skipped = 0;
 
  private:
+  Check plausible_;
   Bytes buf_;
   size_t start_ = 0;
 };
@@ -160,14 +223,14 @@ class Reader {
 /// A device's HELLO: its screen, decoder, and (newer apps) a stable ID telling
 /// devices apart.
 struct Hello {
+  /// What an unknown refresh rate counts as, Hz.
+  static constexpr int kUsualRefresh = 60;
+
   int w = 0, h = 0, dpi = 0;
-  // Bit 0: hardware HEVC; 1: video over UDP; 2: understands IDENTITY;
-  // 3: understands MODE (and can ask for one with SET_MODE); 4: understands
-  // DISPLAY_OPTIONS (and can choose with SET_DISPLAY_OPTIONS).
-  uint32_t caps = 0;
+  uint32_t caps = 0;  // kCanHevc and so on
   // Largest size its hardware decoder handles at 60 fps (0 = unknown)
   int max_w = 0, max_h = 0;
-  int refresh = 60;  // its screen's highest refresh rate, Hz
+  int refresh = kUsualRefresh;  // its screen's highest refresh rate, Hz
   std::string id;    // hex of the device's 16-byte ID ("" for older apps)
   std::string name;  // the device's name, when it fits after the ID
 
@@ -177,7 +240,7 @@ struct Hello {
   /// height and DPI within kMaxScreenSide. A link passes on no other.
   static bool PlausibleScreen(ByteView p);
   /// The HELLO payload a viewer sends.
-  Bytes Encode() const;
+  FixedBytes<kHelloFixed + kMaxHelloName> Encode() const;
 };
 
 // MARK: Input from the device (PROTOCOL.md, "Input")
@@ -193,9 +256,9 @@ struct PenEvent {
   uint8_t buttons = 0;
   float x = 0, y = 0, pressure = 0, tilt_x = 0, tilt_y = 0;
 
-  // `p` has kPenSize bytes (Plausible() checked it).
+  // `p` has kPenLength bytes (Plausible() checked it).
   static PenEvent Parse(ByteView p);
-  Bytes Encode() const;
+  FixedBytes<kPenLength> Encode() const;
 };
 
 /// MOUSE: a mouse or touchpad on the device (or the viewing computer's own).
@@ -210,8 +273,9 @@ struct MouseEvent {
   uint8_t button = kLeft;
   float x = 0, y = 0;
 
-  static MouseEvent Parse(ByteView p);  // 10 bytes
-  Bytes Encode() const;
+  // `p` has kMouseLength bytes (Plausible() checked it).
+  static MouseEvent Parse(ByteView p);
+  FixedBytes<kMouseLength> Encode() const;
 };
 
 /// One finger of TOUCHES.
@@ -223,9 +287,10 @@ struct Finger {
   uint8_t action = kDown;
   float x = 0, y = 0;
 };
-/// `p` is 1 + 10 * count bytes (Plausible() checked it).
-std::vector<Finger> ParseTouches(ByteView p);
-Bytes EncodeTouches(const std::vector<Finger>& fingers);
+/// `p` is 1 + kFingerLength * count bytes (Plausible() checked it).
+InplaceVector<Finger, kMaxTouches> ParseTouches(ByteView p);
+FixedBytes<1 + kFingerLength * kMaxTouches> EncodeTouches(
+    std::span<const Finger> fingers);
 
 /// KEY: text to type (kind 0), or a keyboard key (kind 3) as its HID usage.
 /// Kinds 1 and 2 are for hosts that are touch screens.
@@ -240,28 +305,15 @@ struct KeyEvent {
 
   /// None if it is malformed (e.g. a kind-3 event of the wrong length).
   static std::optional<KeyEvent> Parse(ByteView p);
-  Bytes Encode() const;
+  FixedBytes<kMaxInputLength> Encode() const;
 };
 
 /// Lowercase hex, two digits a byte (IDs).
 std::string ToHex(ByteView b);
-
-/// Splits an Annex-B stream into NAL units (without start codes).
-std::vector<ByteView> NalUnits(ByteView s);
-
-/// An H.264 or HEVC access unit with its parameter sets (SPS, PPS, and HEVC's
-/// VPS) moved out, for encoders that put them inline: CONFIG carries them,
-/// FRAME only the picture. Both stay Annex-B.
-struct SplitAccessUnit {
-  Bytes picture;
-  std::optional<Bytes> config;  // on keyframes
-};
-SplitAccessUnit SplitParameterSets(ByteView annex_b, bool hevc = false);
-
-/// H.264: the first macroblock (first_mb_in_slice) of each picture slice in an
-/// Annex-B stream. Where an encoder hands a picture over slice by slice, it
-/// shows which part of the picture they are.
-std::vector<uint32_t> H264SliceStarts(ByteView annex_b);
+/// The bytes of a hex text, none if it isn't one.
+std::optional<Bytes> FromHex(std::string_view s);
+/// Whether `s` is an ID as ToHex writes it.
+bool IsHexId(std::string_view s);
 
 }  // namespace spanly
 

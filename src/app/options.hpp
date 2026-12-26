@@ -11,15 +11,19 @@
 namespace spanly {
 
 struct Options {
+  static constexpr int kBatteryFps = 30;
+  static constexpr double kLingerSeconds = 10;
+
   // Stream an existing display instead of a virtual one.
   std::optional<std::string> display_name;
   // Unset: Retina over USB, standard over Wi-Fi.
   std::optional<bool> hi_dpi;
   std::string codec = "hevc";
-  int battery_fps = 30;  // while on battery, Automatic (0 = same as on power)
+  // While on battery, on Automatic; 0: the same as on power.
+  int battery_fps = kBatteryFps;
   bool stats = false;
   std::optional<std::string> position;
-  double linger_seconds = 10;
+  double linger_seconds = kLingerSeconds;
   std::optional<int> fps;  // instead of each device's frame rate
   std::optional<double> bitrate_mbps;
   int max_width = 0;

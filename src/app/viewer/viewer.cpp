@@ -21,14 +21,14 @@ using std::chrono_literals::operator""s;
 
 namespace {
 
-constexpr uint16_t kPort = 27184;  // hosts' Wi-Fi port and beacon
-constexpr const char* kHostsKey = "viewerHosts";
-constexpr const char* kFullScreenKey = "viewerFullScreen";
+constexpr uint16_t kPort = 27184;   // hosts' Wi-Fi port and beacon
 constexpr auto kGiveUpAfter = 30s;  // reconnecting a lost connection
-
-// The viewer the menu reaches (Viewer::Running), main thread.
-// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
-Viewer* g_running = nullptr;
+/// Connecting, connecting to pair, and each step of pairing.
+constexpr int kConnectMs = 4000, kPairConnectMs = 3000, kPairStepMs = 5000;
+/// How long the users have to compare the codes.
+constexpr auto kAskFor = 130s;
+constexpr auto kAskForMs =
+    static_cast<int>(std::chrono::milliseconds(kAskFor).count());
 
 /// As the user would type it back: the port only when it isn't the usual one.
 std::string AddressText(const HostAddress& a) {
@@ -43,24 +43,18 @@ void Tell(const std::string& title, const std::string& message) {
 
 }  // namespace
 
-Viewer::Viewer(Bytes own_id, std::string own_name)
-    : own_id_(std::move(own_id)),
+Viewer::Viewer(Parts parts)
+    : own_id_(std::move(parts.id)),
       own_hex_(ToHex(own_id_)),
-      own_name_(std::move(own_name)),
-      hosts_(std::make_shared<ViewerHosts>(
-          platform::Store::Shared().String(kHostsKey).value_or(""),
-          [](const std::string& s) {
-            platform::Store::Shared().Set(kHostsKey, s);
-          })),
-      discovery_(std::make_unique<Discovery>(own_hex_, kPort)),
-      full_screen_(
-          platform::Store::Shared().Boolean(kFullScreenKey).value_or(true)) {
-  g_running = this;
-}
+      own_name_(std::move(parts.name)),
+      settings_(parts.settings),
+      hosts_(std::move(parts.hosts)),
+      discovery_(std::move(parts.discovery)),
+      backend_(std::move(parts.backend)),
+      full_screen_(settings_.viewer_full_screen()) {}
 
 Viewer::~Viewer() {
   *alive_ = false;
-  if (g_running == this) g_running = nullptr;
   try {
     if (session_) session_->Stop();
     // Nothing more to do while going away.
@@ -68,8 +62,6 @@ Viewer::~Viewer() {
   } catch (...) {
   }
 }
-
-Viewer* Viewer::Running() { return g_running; }
 
 void Viewer::Start() { discovery_->Start(); }
 
@@ -99,7 +91,7 @@ void Viewer::Connect(const Target& t) {
     std::shared_ptr<ViewerLink> link;
     std::optional<std::string> id;
     std::string why;
-    net::Socket s = ConnectTcp(t.address.host, t.address.port, 4000);
+    net::Socket s = ConnectTcp(t.address.host, t.address.port, kConnectMs);
     if (!s.Valid()) {
       why = "unreachable";
     } else {
@@ -147,8 +139,8 @@ void Viewer::Connected(const Target& t, const std::shared_ptr<ViewerLink>& link,
           },
       .full_screen = [this](bool on) { SetFullScreen(on); },
   };
-  auto session = std::make_shared<ViewerSession>(host_id, name, own_hex_,
-                                                 own_name_, std::move(events));
+  auto session = std::make_shared<ViewerSession>(
+      host_id, name, own_hex_, own_name_, std::move(events), backend_);
   if (!session->Open(full_screen_)) {
     link->Close("no window");
     Tell(Tr("Can't show another computer's screen here"),
@@ -229,7 +221,7 @@ void Viewer::StopShowing() {
 
 void Viewer::SetFullScreen(bool on) {
   full_screen_ = on;
-  platform::Store::Shared().Set(kFullScreenKey, on);
+  settings_.set_viewer_full_screen(on);
   if (session_) session_->SetFullScreen(on);
 }
 
@@ -239,12 +231,12 @@ void Viewer::Pair(const NearbyHost& host) {
   if (pairing_.exchange(true)) return;
   std::thread([this, host, hosts = hosts_, alive = alive_,
                self = pairing::Peer{own_id_, own_name_}] {
-    net::Socket s = ConnectTcp(host.address, kPort, 3000);
+    net::Socket s = ConnectTcp(host.address, kPort, kPairConnectMs);
     std::optional<pairing::Agreement> agreement;
     std::optional<Bytes> secret;
     bool yes = false;
     if (s.Valid()) {
-      net::SetReceiveTimeout(s, 5000);
+      net::SetReceiveTimeout(s, kPairStepMs);
       pairing::Viewer side(s, self);
       agreement = side.Start();
       if (agreement) {
@@ -259,8 +251,8 @@ void Viewer::Pair(const NearbyHost& host) {
                   code.substr(0, 3), code.substr(3), name),
               Tr("Pair"), Tr("Cancel")));
         });
-        yes = said.wait_for(130s) == std::future_status::ready && said.get();
-        net::SetReceiveTimeout(s, 130000);  // the other user may still look
+        yes = said.wait_for(kAskFor) == std::future_status::ready && said.get();
+        net::SetReceiveTimeout(s, kAskForMs);  // the other user may still look
         secret = side.Finish(yes);
       }
     }
@@ -275,7 +267,7 @@ void Viewer::Pair(const NearbyHost& host) {
         return;
       }
       std::string id = ToHex(agreement->peer.id);
-      if (!secret || secret->size() != 32) {
+      if (!secret || secret->size() != kSecretSize) {
         Log("viewer: {} wasn't paired", agreement->peer.name);
         if (yes) {
           Tell(Trf("{} wasn't paired", agreement->peer.name),

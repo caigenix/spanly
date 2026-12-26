@@ -76,7 +76,8 @@ std::string RunProcess(const std::string& path,
   close(out[1]);
   std::string output;
   if (err == 0) {
-    std::array<char, 4096> buf{};
+    constexpr size_t kChunk = 4096;
+    std::array<char, kChunk> buf{};
     ssize_t n = 0;
     while ((n = read(out[0], buf.data(), buf.size())) > 0)
       output.append(buf.data(), static_cast<size_t>(n));

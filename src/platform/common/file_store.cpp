@@ -32,10 +32,16 @@ namespace spanly::platform {
 
 namespace {
 
+constexpr int kHexBase = 16;
+#ifndef _WIN32
+constexpr mode_t kOwnerOnly = S_IRUSR | S_IWUSR;  // 0600
+#endif
+
 std::optional<int> HexDigit(char c) {
+  constexpr int kA = 10;
   if (c >= '0' && c <= '9') return c - '0';
-  if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-  if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+  if (c >= 'a' && c <= 'f') return c - 'a' + kA;
+  if (c >= 'A' && c <= 'F') return c - 'A' + kA;
   return std::nullopt;
 }
 
@@ -44,21 +50,22 @@ std::optional<char> HexByte(std::string_view s, size_t i) {
   if (i + 2 > s.size()) return std::nullopt;
   auto high = HexDigit(s[i]), low = HexDigit(s[i + 1]);
   if (!high || !low) return std::nullopt;
-  return static_cast<char>(*high * 16 + *low);
+  return static_cast<char>(*high * kHexBase + *low);
 }
 
 /// A value on one line, whatever is in it: control characters (line breaks
 /// too) and backslashes become a backslash and two hex digits.
 std::string Escape(std::string_view value) {
   constexpr std::string_view kDigits = "0123456789abcdef";
+  constexpr unsigned char kDelete = 0x7f;
   std::string out;
   out.reserve(value.size());
   for (char c : value) {
     auto byte = static_cast<unsigned char>(c);
-    if (byte < 0x20 || byte == 0x7f || c == '\\') {
+    if (byte < ' ' || byte == kDelete || c == '\\') {
       out += '\\';
-      out += kDigits[byte >> 4U];
-      out += kDigits[byte & 15U];
+      out += kDigits[byte / kHexBase];
+      out += kDigits[byte % kHexBase];
     } else {
       out += c;
     }
@@ -150,9 +157,9 @@ class FileStore : public Store {
     std::error_code ec;
     std::filesystem::permissions(std::filesystem::path(path_).parent_path(),
                                  std::filesystem::perms::owner_all, ec);
-    int fd = ::open(path_.c_str(), O_WRONLY | O_CREAT | O_CLOEXEC, 0600);
+    int fd = ::open(path_.c_str(), O_WRONLY | O_CREAT | O_CLOEXEC, kOwnerOnly);
     if (fd < 0) return;  // Save() says so
-    (void)::fchmod(fd, 0600);
+    (void)::fchmod(fd, kOwnerOnly);
     (void)::close(fd);
 #endif
   }

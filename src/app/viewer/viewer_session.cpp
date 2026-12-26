@@ -3,7 +3,6 @@
 
 #include "app/viewer/viewer_session.hpp"
 
-#include <cstring>
 #include <memory>
 #include <string>
 #include <utility>
@@ -15,17 +14,16 @@ namespace spanly {
 
 namespace {
 
-void PutF32(Bytes& out, float f) {
-  uint32_t bits = 0;
-  std::memcpy(&bits, &f, sizeof bits);
-  PutU32(out, bits);
-}
-
 /// At most `max` bytes of UTF-8, not cutting a character in two.
 std::string Truncated(const std::string& s, size_t max) {
+  // What every byte of a character but its first starts with, in bits.
+  constexpr uint8_t kLeadingBits = 0xC0, kContinuation = 0x80;
   if (s.size() <= max) return s;
   size_t n = max;
-  while (n > 0 && (static_cast<uint8_t>(s[n]) & 0xC0U) == 0x80U) --n;
+  while (n > 0 &&
+         (static_cast<uint8_t>(s[n]) & kLeadingBits) == kContinuation) {
+    --n;
+  }
   return s.substr(0, n);
 }
 
@@ -33,12 +31,13 @@ std::string Truncated(const std::string& s, size_t max) {
 
 ViewerSession::ViewerSession(std::string host_id, std::string host_name,
                              std::string own_id, std::string own_name,
-                             Events events)
+                             Events events, const Backend& backend)
     : host_id_(std::move(host_id)),
       host_name_(std::move(host_name)),
       own_id_(std::move(own_id)),
       own_name_(std::move(own_name)),
-      events_(std::move(events)) {}
+      events_(std::move(events)),
+      backend_(backend) {}
 
 ViewerSession::~ViewerSession() {
   try {
@@ -50,9 +49,9 @@ ViewerSession::~ViewerSession() {
 }
 
 bool ViewerSession::Open(bool full_screen) {
-  auto window = platform::ViewerWindow::Create(host_name_, WindowInput());
+  auto window = backend_.window(host_name_, WindowInput());
   if (!window) return false;
-  sound_ = platform::PcmPlayer::Create(2);
+  sound_ = backend_.player(2);
   {
     std::scoped_lock l(video_m_);
     window_ = std::move(window);
@@ -128,13 +127,15 @@ void ViewerSession::Send(Msg type, ByteView payload) const {
   if (auto l = Link()) l->Send(type, payload);
 }
 
-void ViewerSession::SetMode(uint8_t mode) { Send(Msg::kSetMode, Bytes{mode}); }
+void ViewerSession::SetMode(uint8_t mode) {
+  Send(Msg::kSetMode, FixedBytes<1>().U8(mode));
+}
 
 void ViewerSession::SetResolution(uint8_t resolution) {
   HostChoices c = Choices();
-  Send(Msg::kSetDisplayOptions,
-       Bytes{resolution, static_cast<uint8_t>(c.text_size >> 8U),
-             static_cast<uint8_t>(c.text_size & 0xFFU), c.frame_rate});
+  FixedBytes<kSetDisplayOptionsLength> options;
+  options.U8(resolution).U16(c.text_size).U8(c.frame_rate);
+  Send(Msg::kSetDisplayOptions, options);
 }
 
 void ViewerSession::SetFullScreen(bool on) {
@@ -158,12 +159,13 @@ void ViewerSession::SendHello() {
   h.w = screen.width;
   h.h = screen.height;
   h.dpi = screen.dpi;
-  // IDENTITY, MODE and DISPLAY_OPTIONS; HEVC where decoded in hardware. No
-  // UDP: the picture comes over the connection itself.
-  h.caps = 4U | 8U | 16U | (platform::DecodesHevc() ? 1U : 0U);
+  // HEVC where decoded in hardware. No UDP: the picture comes over the
+  // connection itself.
+  h.caps = kCanIdentity | kCanMode | kCanDisplayOptions;
+  if (platform::DecodesHevc()) h.caps |= kCanHevc;
   h.refresh = screen.refresh;
   h.id = own_id_;
-  h.name = Truncated(own_name_, 24);
+  h.name = Truncated(own_name_, kMaxHelloName);
   Send(Msg::kHello, h.Encode());
   Log("viewer: asked {} for {}x{} at {} dpi, {} Hz", host_name_, h.w, h.h,
       h.dpi, h.refresh);
@@ -174,16 +176,18 @@ void ViewerSession::SendHello() {
 void ViewerSession::Handle(const std::shared_ptr<ViewerLink>& from,
                            const Message& m) {
   if (from != Link()) return;  // an old connection, still draining
-  const Bytes& p = m.payload;
+  ByteView p = m.payload;
+  FieldReader in(p);  // its fields in order (PlausibleToViewer checked them)
   std::weak_ptr<ViewerSession> weak = weak_from_this();
   switch (static_cast<Msg>(m.type)) {
     case Msg::kSize: {
+      auto width = static_cast<int>(in.U32());
+      auto height = static_cast<int>(in.U32());
+      auto codec = platform::Codec::kH264;
+      if (in.Left() > 0) codec = static_cast<platform::Codec>(in.U32());
       std::scoped_lock l(video_m_);
-      if (window_) {
-        window_->SetVideo(static_cast<int>(U32At(p, 0)),
-                          static_cast<int>(U32At(p, 4)),
-                          p.size() >= 12 && U32At(p, 8) == 1);
-      }
+      if (window_)
+        window_->SetVideo(width, height, codec == platform::Codec::kHevc);
       break;
     }
     case Msg::kConfig: {
@@ -192,31 +196,32 @@ void ViewerSession::Handle(const std::shared_ptr<ViewerLink>& from,
       break;
     }
     case Msg::kFrame: {
+      (void)in.U8();  // its flags: the decoder sees a keyframe for itself
+      uint32_t id = in.U32();
       std::scoped_lock l(video_m_);
-      if (window_)
-        window_->ShowFrame(Bytes(p.begin() + 5, p.end()), U32At(p, 1));
+      if (window_) window_->ShowFrame(in.Rest(), id);
       break;
     }
     case Msg::kFramePart: {  // TCP: the parts come in order
+      uint8_t flags = in.U8();
+      uint32_t id = in.U32();
+      uint8_t part = in.U8();
       std::scoped_lock l(video_m_);
-      uint32_t id = U32At(p, 1);
-      if (p[5] == 0) {
+      if (part == 0) {
         part_frame_ = id;
         next_part_ = 0;
-        parts_.clear();
+        parts_.Clear();
       }
-      if (id != part_frame_ || std::cmp_not_equal(p[5], next_part_)) break;
-      if (parts_.size() + p.size() > kMaxRecord) {  // no frame is this big
+      if (id != part_frame_ || std::cmp_not_equal(part, next_part_)) break;
+      if (parts_.size() + in.Left() > kMaxRecord) {  // no frame is this big
         next_part_ = -1;
-        parts_.clear();
         break;
       }
-      parts_.insert(parts_.end(), p.begin() + 6, p.end());
+      parts_.Append(in.Rest());
       ++next_part_;
-      if ((p[0] & 2U) == 0) break;
+      if ((flags & kLastPartFlag) == 0) break;
       next_part_ = -1;
       if (window_) window_->ShowFrame(parts_, id);
-      parts_.clear();
       break;
     }
     case Msg::kStreamStop: {
@@ -227,7 +232,7 @@ void ViewerSession::Handle(const std::shared_ptr<ViewerLink>& from,
     case Msg::kAudio: {
       std::scoped_lock l(video_m_);
       ByteView pcm = sound_decoder_.Decode(p);
-      if (sound_ && !pcm.empty()) sound_->Play(Bytes(pcm.begin(), pcm.end()));
+      if (sound_ && !pcm.empty()) sound_->Play(pcm);
       break;
     }
     case Msg::kHelloRequest:
@@ -236,25 +241,27 @@ void ViewerSession::Handle(const std::shared_ptr<ViewerLink>& from,
       });
       break;
     case Msg::kShareStart:  // a computer's screen can't be shown back
-      from->Send(Msg::kShareStatus, Bytes{2, 0});
+      from->Send(Msg::kShareStatus,
+                 FixedBytes<kShareStatusLength>().U8(kShareDeclined).U8(0));
       break;
     case Msg::kMode: {
       std::scoped_lock l(m_);
-      choices_.mode = p[0];
-      choices_.modes = p[1];
+      choices_.mode = in.U8();
+      choices_.modes = in.U8();
       break;
     }
     case Msg::kDisplayOptions: {
       std::scoped_lock l(m_);
-      choices_.resolution = p[0];
-      choices_.text_size = static_cast<uint16_t>((p[1] << 8U) | p[2]);
-      choices_.frame_rate = p[3];
-      choices_.can_choose = p[4];
+      choices_.resolution = in.U8();
+      choices_.text_size = in.U16();
+      choices_.frame_rate = in.U8();
+      choices_.can_choose = in.U8();
       choices_.known = true;
       break;
     }
     case Msg::kIdentity: {
-      std::string name(p.begin() + 16, p.end());
+      p = p.subspan(kIdSize);
+      std::string name(p.begin(), p.end());
       platform::RunOnMain([weak, name] {
         auto s = weak.lock();
         if (!s || name.empty()) return;
@@ -277,31 +284,24 @@ platform::ViewerWindow::Input ViewerSession::WindowInput() {
   in.mouse = [weak](uint8_t action, uint8_t button, float x, float y) {
     auto s = weak.lock();
     if (!s) return;
-    Bytes p{action, button};
-    PutF32(p, x);
-    PutF32(p, y);
-    s->Send(Msg::kMouse, p);
+    s->Send(Msg::kMouse, MouseEvent{action, button, x, y}.Encode());
   };
   in.wheel = [weak](float x, float y, float dx, float dy) {
     auto s = weak.lock();
     if (!s) return;
-    Bytes p;
-    for (float f : {x, y, dx, dy}) PutF32(p, f);
-    s->Send(Msg::kWheel, p);
+    s->Send(Msg::kWheel,
+            FixedBytes<kWheelLength>().F32(x).F32(y).F32(dx).F32(dy));
   };
   in.key = [weak](bool pressed, uint16_t usage) {
     if (auto s = weak.lock()) {
-      s->Send(Msg::kKey, Bytes{3, static_cast<uint8_t>(pressed ? 1 : 0),
-                               static_cast<uint8_t>(usage >> 8U),
-                               static_cast<uint8_t>(usage & 0xFFU)});
+      FixedBytes<kHidKeyLength> key;
+      key.U8(KeyEvent::kHid).U8(pressed ? 1 : 0).U16(usage);
+      s->Send(Msg::kKey, key);
     }
   };
   in.shown = [weak](uint32_t id) {
     auto s = weak.lock();
-    if (!s) return;
-    Bytes p;
-    PutU32(p, id);
-    s->Send(Msg::kAck, p);
+    if (s) s->Send(Msg::kAck, BigBytes(id));
   };
   in.screen_changed = [weak] {
     auto s = weak.lock();

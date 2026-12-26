@@ -18,6 +18,7 @@
 #include <string>
 #include <vector>
 
+#include "app/settings.hpp"
 #include "app/viewer/viewer_session.hpp"
 #include "core/discovery/discovery.hpp"
 #include "core/discovery/viewer_hosts.hpp"
@@ -27,9 +28,20 @@ namespace spanly {
 
 class Viewer {
  public:
-  /// `own_id`: this computer's 16-byte ID (the one it is paired by); its name
-  /// as other computers will see it.
-  Viewer(Bytes own_id, std::string own_name);
+  /// What it works with, made by App; `settings` outlives it.
+  struct Parts {
+    /// This computer's 16-byte ID (the one it is paired by), and its name as
+    /// other computers will see it.
+    Bytes id;
+    std::string name;
+    Settings& settings;
+    /// Shared with the connecting threads, which may outlive a menu click.
+    std::shared_ptr<ViewerHosts> hosts;
+    std::unique_ptr<Discovery> discovery;
+    ViewerSession::Backend backend;
+  };
+
+  explicit Viewer(Parts parts);
   ~Viewer();
   Viewer(const Viewer&) = delete;
   Viewer& operator=(const Viewer&) = delete;
@@ -38,9 +50,6 @@ class Viewer {
   void Start();
   /// The "Show Another Computer's Screen" submenu.
   std::vector<platform::MenuItem> MenuItems();
-
-  /// The one running, for the menu (null before main() makes it).
-  static Viewer* Running();
 
  private:
   /// Where to connect, and which host is expected there ("" when the user
@@ -72,20 +81,18 @@ class Viewer {
 
   const Bytes own_id_;
   const std::string own_hex_, own_name_;
-  // Shared with the connecting threads, which may outlive a menu click.
-  std::shared_ptr<ViewerHosts> hosts_;
-  std::unique_ptr<Discovery> discovery_;
+  Settings& settings_;
+  const std::shared_ptr<ViewerHosts> hosts_;
+  const std::unique_ptr<Discovery> discovery_;
+  const ViewerSession::Backend backend_;
   std::shared_ptr<ViewerSession> session_;
   std::optional<Target> target_;  // the session's, for reconnecting
   Clock::time_point lost_at_;
   bool connecting_ = false;
   std::atomic<bool> pairing_{false};
-  bool full_screen_ = true;
+  bool full_screen_;
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
 };
-
-/// The submenu, or nothing before the viewer runs (menu.cpp).
-std::vector<platform::MenuItem> ViewerMenu();
 
 }  // namespace spanly
 

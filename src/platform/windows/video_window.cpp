@@ -11,8 +11,6 @@
 
 #include <algorithm>
 #include <atomic>
-#include <condition_variable>
-#include <deque>
 #include <iterator>
 #include <memory>
 #include <mutex>
@@ -22,8 +20,10 @@
 #include <vector>
 
 #include "core/log.hpp"
+#include "core/protocol/remote_key.hpp"
 #include "platform/platform.hpp"
 #include "platform/windows/h264_decoder.hpp"
+#include "platform/windows/picture_queue.hpp"
 #include "platform/windows/win.hpp"
 
 namespace spanly::platform {
@@ -33,16 +33,24 @@ using Microsoft::WRL::ComPtr;
 namespace {
 
 constexpr const wchar_t* kClass = L"SpanlyDevice";
-// Menu commands = REMOTE_KEY global actions.
-constexpr UINT kBack = 1, kHome = 2, kRecents = 3;
 // Window pixels one mouse-wheel notch scrolls.
 constexpr double kWheelStep = 40;
 
-// Virtual keys that map to Android key codes.
+// Virtual keys, and what each is on Android.
 constexpr std::pair<WPARAM, uint16_t> kKeys[] = {
-    {VK_RETURN, 66}, {VK_BACK, 67},  {VK_DELETE, 112}, {VK_TAB, 61},
-    {VK_LEFT, 21},   {VK_RIGHT, 22}, {VK_DOWN, 20},    {VK_UP, 19},
+    {VK_RETURN, remote_key::kEnter},
+    {VK_BACK, remote_key::kBackspace},
+    {VK_DELETE, remote_key::kForwardDelete},
+    {VK_TAB, remote_key::kTab},
+    {VK_LEFT, remote_key::kLeft},
+    {VK_RIGHT, remote_key::kRight},
+    {VK_DOWN, remote_key::kDown},
+    {VK_UP, remote_key::kUp},
 };
+
+constexpr int kFirstWidth = 900, kFirstHeight = 600;
+constexpr double kScreenShare = 0.8;  // of the work area's height
+constexpr WORD kBitsPerPixel = 32;
 
 class WinVideoWindow : public VideoWindow {
  public:
@@ -57,22 +65,19 @@ class WinVideoWindow : public VideoWindow {
     c.hIcon = win::AppIcon(false);
     c.lpszClassName = kClass;
     RegisterClassW(&c);
-    HMENU menu = CreateMenu();
-    AppendMenuW(menu, MF_STRING, kBack, L"Back");
-    AppendMenuW(menu, MF_STRING, kHome, L"Home");
-    AppendMenuW(menu, MF_STRING, kRecents, L"Recents");
-    hwnd_ = CreateWindowExW(0, kClass, title_.c_str(), WS_OVERLAPPEDWINDOW,
-                            CW_USEDEFAULT, CW_USEDEFAULT, 900, 600, nullptr,
-                            menu, GetModuleHandleW(nullptr), this);
+    HMENU menu = CreateMenu();  // its commands: what Android is to do
+    AppendMenuW(menu, MF_STRING, remote_key::kBack, L"Back");
+    AppendMenuW(menu, MF_STRING, remote_key::kHome, L"Home");
+    AppendMenuW(menu, MF_STRING, remote_key::kRecents, L"Recents");
+    hwnd_ =
+        CreateWindowExW(0, kClass, title_.c_str(), WS_OVERLAPPEDWINDOW,
+                        CW_USEDEFAULT, CW_USEDEFAULT, kFirstWidth, kFirstHeight,
+                        nullptr, menu, GetModuleHandleW(nullptr), this);
     decoder_ = std::thread([this] { DecodeLoop(); });
   }
 
   ~WinVideoWindow() override {
-    {
-      std::scoped_lock l(m_);
-      stopping_ = true;
-    }
-    wake_.notify_all();
+    pictures_.Stop();
     decoder_.join();
     if (hwnd_) {
       // No more callbacks into this object.
@@ -104,16 +109,12 @@ class WinVideoWindow : public VideoWindow {
   /// a new decoder.
   void SetVideoSize(int w, int h) override {
     if (w <= 0 || h <= 0) return;
-    {
-      std::scoped_lock l(m_);
-      video_w_ = w;
-      video_h_ = h;
-      reset_ = true;
-      queue_.clear();
-    }
+    video_w_ = w;
+    video_h_ = h;
+    pictures_.Reset();
     MONITORINFO mi{sizeof mi, {}, {}, 0};
     GetMonitorInfoW(MonitorFromWindow(hwnd_, MONITOR_DEFAULTTOPRIMARY), &mi);
-    double height = std::min((mi.rcWork.bottom - mi.rcWork.top) * 0.8,
+    double height = std::min((mi.rcWork.bottom - mi.rcWork.top) * kScreenShare,
                              static_cast<double>(h));
     RECT r{0, 0, static_cast<LONG>(height * w / h), static_cast<LONG>(height)};
     AdjustWindowRectEx(&r, WS_OVERLAPPEDWINDOW, TRUE, 0);
@@ -121,20 +122,8 @@ class WinVideoWindow : public VideoWindow {
                  SWP_NOMOVE | SWP_NOZORDER);
   }
 
-  void Config(const Bytes& annex_b) override {
-    std::scoped_lock l(m_);
-    config_ = annex_b;  // goes in front of the next picture
-  }
-
-  void ShowFrame(const Bytes& annex_b) override {
-    {
-      std::scoped_lock l(m_);
-      Bytes au = std::exchange(config_, {});
-      au.insert(au.end(), annex_b.begin(), annex_b.end());
-      queue_.push_back(std::move(au));
-    }
-    wake_.notify_one();
-  }
+  void Config(ByteView annex_b) override { pictures_.Config(annex_b); }
+  void ShowFrame(ByteView annex_b) override { pictures_.Push(annex_b); }
 
  private:
   void DecodeLoop() {
@@ -143,18 +132,13 @@ class WinVideoWindow : public VideoWindow {
     {
       std::unique_ptr<win::H264Decoder> decoder;
       bool failed = false;
+      win::PictureQueue::Unit unit;
       for (;;) {
-        Bytes au;
-        {
-          std::unique_lock l(m_);
-          wake_.wait(l, [this] { return stopping_ || !queue_.empty(); });
-          if (stopping_) break;
-          au = std::move(queue_.front());
-          queue_.pop_front();
-          if (std::exchange(reset_, false)) {
-            decoder.reset();
-            failed = false;
-          }
+        bool reset = false;
+        if (!pictures_.Pop(unit, reset)) break;
+        if (reset) {
+          decoder.reset();
+          failed = false;
         }
         if (!decoder && !failed) {
           decoder = std::make_unique<win::H264Decoder>();
@@ -165,15 +149,16 @@ class WinVideoWindow : public VideoWindow {
           }
         }
         if (!decoder) continue;
-        decoder->Decode(au, [this](std::vector<uint32_t>& bgra, int w, int h) {
-          {
-            std::scoped_lock l(picture_);
-            std::swap(pixels_, bgra);
-            pixels_w_ = w;
-            pixels_h_ = h;
-          }
-          InvalidateRect(hwnd_, nullptr, FALSE);
-        });
+        decoder->Decode(unit.au,
+                        [this](std::vector<uint32_t>& bgra, int w, int h) {
+                          {
+                            std::scoped_lock l(picture_);
+                            std::swap(pixels_, bgra);
+                            pixels_w_ = w;
+                            pixels_h_ = h;
+                          }
+                          InvalidateRect(hwnd_, nullptr, FALSE);
+                        });
       }
     }
     MFShutdown();
@@ -183,12 +168,7 @@ class WinVideoWindow : public VideoWindow {
   RECT VideoRect() const {
     RECT c{};
     GetClientRect(hwnd_, &c);
-    int vw = 16, vh = 10;
-    {
-      std::scoped_lock l(m_);
-      vw = video_w_;
-      vh = video_h_;
-    }
+    int vw = video_w_, vh = video_h_;
     double scale = std::min(static_cast<double>(c.right) / vw,
                             static_cast<double>(c.bottom) / vh);
     auto w = static_cast<LONG>(vw * scale), h = static_cast<LONG>(vh * scale);
@@ -212,7 +192,7 @@ class WinVideoWindow : public VideoWindow {
   }
 
   void Action(uint8_t a) const {
-    if (input_.key) input_.key({2, a});
+    if (input_.key) input_.key(remote_key::Global(a));
   }
 
   void Paint() {
@@ -236,7 +216,7 @@ class WinVideoWindow : public VideoWindow {
       bi.bmiHeader.biWidth = pixels_w_;
       bi.bmiHeader.biHeight = -pixels_h_;  // top-down
       bi.bmiHeader.biPlanes = 1;
-      bi.bmiHeader.biBitCount = 32;
+      bi.bmiHeader.biBitCount = kBitsPerPixel;
       bi.bmiHeader.biCompression = BI_RGB;
       SetStretchBltMode(dc, HALFTONE);
       StretchDIBits(dc, v.left, v.top, v.right - v.left, v.bottom - v.top, 0, 0,
@@ -246,21 +226,18 @@ class WinVideoWindow : public VideoWindow {
     EndPaint(hwnd_, &ps);
   }
 
-  /// REMOTE_KEY: kind 0 text, 1 Android key code, 2 global action (1 back, 2
-  /// home, 3 recents).
   bool KeyDown(WPARAM vk) {
     if (!input_.key || GetKeyState(VK_CONTROL) < 0 || GetKeyState(VK_MENU) < 0)
       return false;  // shortcuts stay
     if (vk == VK_ESCAPE) {
-      Action(1);  // Back
+      Action(remote_key::kBack);
       return true;
     }
     const auto* it =
         std::ranges::find(kKeys, vk, &std::pair<WPARAM, uint16_t>::first);
     // Typed characters come as WM_CHAR.
     if (it == std::end(kKeys)) return false;
-    input_.key({1, static_cast<uint8_t>(it->second >> 8U),
-                static_cast<uint8_t>(it->second & 0xFFU)});
+    input_.key(remote_key::AndroidKey(it->second));
     return true;
   }
 
@@ -273,12 +250,9 @@ class WinVideoWindow : public VideoWindow {
                             ? std::wstring{surrogate_, c}
                             : std::wstring(1, c);
     surrogate_ = 0;
-    if (!input_.key || c < 32 || c == 127 || GetKeyState(VK_CONTROL) < 0)
+    if (!input_.key || remote_key::IsControl(c) || GetKeyState(VK_CONTROL) < 0)
       return;
-    std::string utf8 = win::Utf8(text);
-    Bytes k{0};
-    k.insert(k.end(), utf8.begin(), utf8.end());
-    input_.key(k);
+    input_.key(remote_key::Text(win::Utf8(text)));
   }
 
   static LRESULT CALLBACK Proc(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
@@ -301,21 +275,21 @@ class WinVideoWindow : public VideoWindow {
         return 0;
       case WM_LBUTTONDOWN:
         SetCapture(hwnd);
-        self->SendPointer(0, l);
+        self->SendPointer(kTouchDown, l);
         return 0;
       case WM_MOUSEMOVE:
-        if (w & MK_LBUTTON) self->SendPointer(1, l);
+        if (w & MK_LBUTTON) self->SendPointer(kTouchMove, l);
         return 0;
       case WM_LBUTTONUP:
         ReleaseCapture();
-        self->SendPointer(2, l);
+        self->SendPointer(kTouchUp, l);
         return 0;
       case WM_RBUTTONDOWN:
-        self->SendPointer(3, l);
-        return 0;  // long press
+        self->SendPointer(kTouchLongPress, l);
+        return 0;
       case WM_XBUTTONDOWN:
         // A mouse's back button.
-        if (GET_XBUTTON_WPARAM(w) == XBUTTON1) self->Action(1);
+        if (GET_XBUTTON_WPARAM(w) == XBUTTON1) self->Action(remote_key::kBack);
         return TRUE;
       case WM_MOUSEWHEEL:
       case WM_MOUSEHWHEEL: {
@@ -348,7 +322,8 @@ class WinVideoWindow : public VideoWindow {
         self->Character(static_cast<wchar_t>(w));
         return 0;
       case WM_COMMAND:
-        if (HIWORD(w) == 0 && LOWORD(w) >= kBack && LOWORD(w) <= kRecents)
+        if (HIWORD(w) == 0 && LOWORD(w) >= remote_key::kBack &&
+            LOWORD(w) <= remote_key::kRecents)
           self->Action(static_cast<uint8_t>(LOWORD(w)));
         return 0;
       case WM_CLOSE:
@@ -365,13 +340,8 @@ class WinVideoWindow : public VideoWindow {
   HWND hwnd_ = nullptr;
   wchar_t surrogate_ = 0;
 
-  // Guards the fields below, shared with the decoder thread.
-  mutable std::mutex m_;
-  std::condition_variable wake_;
-  std::deque<Bytes> queue_;
-  Bytes config_;
-  int video_w_ = 16, video_h_ = 10;
-  bool reset_ = false, stopping_ = false;
+  std::atomic<int> video_w_{1}, video_h_{1};  // until the first stream
+  win::PictureQueue pictures_;
   std::thread decoder_;
 
   std::mutex picture_;  // the last decoded picture, painted on the main thread

@@ -26,8 +26,10 @@ class TcpListener {
   static constexpr int kMaxUnproven = 64;
 
   /// `secret` gives each paired device's secret by its ID; `host_id` is this
-  /// computer's ID, which the handshake tells each device.
-  TcpListener(uint16_t port, TcpLink::SecretLookup secret, Bytes host_id);
+  /// computer's ID, which the handshake tells each device; `udp` takes the
+  /// links' video and sound (TcpLink).
+  TcpListener(uint16_t port, TcpLink::SecretLookup secret, Bytes host_id,
+              UdpEndpoint& udp);
   TcpListener(const TcpListener&) = delete;
   TcpListener& operator=(const TcpListener&) = delete;
   ~TcpListener();
@@ -54,6 +56,7 @@ class TcpListener {
   const uint16_t port_;
   const TcpLink::SecretLookup secret_;
   const Bytes host_id_;
+  UdpEndpoint& udp_;
   std::mutex m_;
   net::Socket socket_;
   std::thread thread_;

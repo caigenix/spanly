@@ -8,9 +8,11 @@
 // video encoding, input injection, settings storage and permissions.
 // src/platform/<os>/ implements it.
 
+#include <chrono>
 #include <functional>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
@@ -81,6 +83,9 @@ Rect DisplayBounds(DisplayId id);  // in points, global coordinates
 std::optional<DisplayId> DisplayNamed(const std::string& fragment);
 Point CursorLocation();
 
+/// What displays refresh at where nothing says otherwise, Hz.
+constexpr int kStandardRefresh = 60;
+
 /// A display that exists only while Spanly needs it, sized to the device. A
 /// fixed serial number per device lets the OS remember where it was arranged.
 class VirtualDisplay {
@@ -94,7 +99,7 @@ class VirtualDisplay {
   virtual int DeviceW() const = 0;
   virtual int DeviceH() const = 0;
   virtual bool HiDpi() const = 0;
-  virtual int Refresh() const { return 60; }
+  virtual int Refresh() const { return kStandardRefresh; }
   /// Reshape in place (the device turned), keeping its windows.
   virtual bool Resize(int device_w, int device_h) = 0;
   /// Pick the mode matching the device (the OS may choose another generated
@@ -125,8 +130,8 @@ class Capture {
   virtual ~Capture() = default;
 
   std::function<void(const Frame&)> on_frame;  // capture thread
-  // 48 kHz 16-bit stereo PCM, audio thread.
-  std::function<void(const Bytes&)> on_audio;
+  // 48 kHz 16-bit stereo PCM, audio thread; valid during the call.
+  std::function<void(ByteView)> on_audio;
   /// Capture ended by itself: `by_user` when the user stopped it (macOS's
   /// screen-sharing menu), otherwise the system did (e.g. the display went
   /// away).
@@ -150,6 +155,9 @@ enum class Codec : uint32_t { kH264 = 0, kHevc = 1 };
 
 class Encoder {
  public:
+  /// A keyframe at least this often; most come on request.
+  static constexpr int kKeyframeSeconds = 10;
+
   /// Hardware encoder tuned for latency, for the pictures of `display`; null
   /// if this codec/size isn't available there.
   static std::unique_ptr<Encoder> Create(int width, int height, int fps,
@@ -157,15 +165,15 @@ class Encoder {
                                          DisplayId display);
   virtual ~Encoder() = default;
 
-  /// (Annex-B access unit, keyframe, Annex-B parameter sets on keyframes,
-  /// capture time)
-  std::function<void(Bytes, bool, std::optional<Bytes>, Clock::time_point)>
-      on_frame;
+  /// (Annex-B access unit, keyframe, Annex-B parameter sets on keyframes (else
+  /// empty), capture time). Both lie in the encoder's memory, which it uses
+  /// again for the next picture: they are valid during the call.
+  std::function<void(ByteView, bool, ByteView, Clock::time_point)> on_frame;
   /// Instead, where the encoder hands a picture over slice by slice: each part
   /// as soon as it's encoded (whole NAL units, keyframe, parameter sets with a
   /// keyframe's first part, capture time, part number from 0, last part).
-  std::function<void(Bytes, bool, std::optional<Bytes>, Clock::time_point,
-                     uint8_t, bool)>
+  std::function<void(ByteView, bool, ByteView, Clock::time_point, uint8_t,
+                     bool)>
       on_part;
   /// This codec can't go on after all (Windows: the pictures didn't come on a
   /// GPU with an HEVC encoder): make another encoder, in H.264. Once, on the
@@ -189,6 +197,9 @@ class Encoder {
 /// keyboard as a mouse and keyboard.
 class Pointer {
  public:
+  /// TouchActive() for this long after the last touch.
+  static constexpr std::chrono::milliseconds kTouchLinger{600};
+
   static std::unique_ptr<Pointer> Create();
   virtual ~Pointer() = default;
   DisplayId display = 0;       // positions are fractions (0-1) of this display
@@ -212,7 +223,7 @@ class Pointer {
   /// Type `utf8` as it is, whatever the keyboard layout.
   virtual void Text(const std::string& utf8) = 0;
   /// Every finger as it is, where Supports(Feature::kNativeTouch).
-  virtual void Touches(const std::vector<Finger>& /*fingers*/) {}
+  virtual void Touches(std::span<const Finger> /*fingers*/) {}
   /// Let go of every key, button and finger still held (the device left).
   virtual void ReleaseAll() = 0;
   /// A touch gesture is using the cursor (so the stream leaves it out of the
@@ -239,7 +250,7 @@ class PcmPlayer {
   static std::unique_ptr<PcmPlayer> Create(int channels,
                                            const std::string& device_uid = {});
   virtual ~PcmPlayer() = default;
-  virtual void Play(const Bytes& pcm) = 0;
+  virtual void Play(ByteView pcm) = 0;
 };
 
 /// An app with its frontmost window on a display.
@@ -257,8 +268,8 @@ class AppSound {
  public:
   static std::unique_ptr<AppSound> Create();
   virtual ~AppSound() = default;
-  // 48 kHz 16-bit stereo PCM, on a thread of its own.
-  std::function<void(const Bytes&)> on_audio;
+  // 48 kHz 16-bit stereo PCM, on a thread of its own; valid during the call.
+  std::function<void(ByteView)> on_audio;
   /// Take the sound of these apps (by process ID, with their helper processes,
   /// e.g. a browser's audio service); none: everything plays on the computer
   /// again.
@@ -279,11 +290,11 @@ void InstallMicrophone();  // asks for the administrator password
 class VideoWindow {
  public:
   struct Input {
-    // 0 down, 1 move, 2 up, 3 long press.
+    // kTouchDown and so on.
     std::function<void(uint8_t action, float x, float y)> pointer;
     std::function<void(float x, float y, float dx, float dy)> scroll;
-    // REMOTE_KEY payload: kind + data.
-    std::function<void(const Bytes& key)> key;
+    // A REMOTE_KEY payload (remote_key.hpp).
+    std::function<void(ByteView key)> key;
     std::function<void()> closed;
   };
   static std::unique_ptr<VideoWindow> Create(const std::string& title,
@@ -295,8 +306,9 @@ class VideoWindow {
   /// Shown with the title while the device can't be controlled from here (its
   /// accessibility service is off); empty once it can.
   virtual void SetControlHint(const std::string& hint) = 0;
-  virtual void Config(const Bytes& annex_b) = 0;     // SPS + PPS
-  virtual void ShowFrame(const Bytes& annex_b) = 0;  // one access unit
+  // Each copies what it still needs once it returns.
+  virtual void Config(ByteView annex_b) = 0;     // SPS + PPS
+  virtual void ShowFrame(ByteView annex_b) = 0;  // one access unit
 };
 
 /// spanly:// links (e.g. from Shortcuts, or `spanly spanly://show-device`):
@@ -407,6 +419,7 @@ std::string HomeDirectory();
 
 // MARK: Updates (app/updater.hpp)
 
+constexpr int kHttpOk = 200;
 /// What an https:// (or file://) URL holds, following redirects; none if it
 /// couldn't be fetched, wasn't there, or is over `max_bytes`. Blocks: not on
 /// the main thread.

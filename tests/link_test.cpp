@@ -21,6 +21,7 @@
 #include "core/link/send_queue.hpp"
 #include "core/link/tcp_link.hpp"
 #include "core/security/records.hpp"
+#include "tests/udp_endpoint.hpp"
 
 namespace spanly {
 using std::chrono_literals::operator""s;
@@ -71,8 +72,8 @@ Connection Connect(const Bytes& secret, Events& ev) {
     if (id == ToHex(DeviceIdBytes())) return secret;
     return std::nullopt;
   };
-  auto link =
-      std::make_shared<TcpLink>(std::move(host), lookup, "test", HostId());
+  auto link = std::make_shared<TcpLink>(std::move(host), lookup, "test",
+                                        HostId(), TestUdp());
   link->on_hello = [&ev](const Hello& h) { ev.Apply([&] { ev.hello = h; }); };
   link->on_ack = [&ev](uint32_t id) {
     ev.Apply([&] { ev.acks.push_back(id); });
@@ -157,7 +158,7 @@ Bytes Secret(uint8_t fill) {
 std::optional<crypto::Keys> Handshake(const net::Socket& device,
                                       const Bytes& key,
                                       const Bytes& id = DeviceIdBytes()) {
-  Bytes client_nonce = crypto::Random(crypto::kNonceSize);
+  auto client_nonce = crypto::Random<crypto::kNonceSize>();
   // Sized once: growing a 4-byte vector here, GCC 15 at -O3 wrongly warns
   // that the copy writes past it (-Warray-bounds).
   Bytes first(crypto::kMagic.size() + id.size() + client_nonce.size());
@@ -168,7 +169,8 @@ std::optional<crypto::Keys> Handshake(const net::Socket& device,
   Bytes reply(crypto::kIdSize + crypto::kNonceSize);
   if (!ReceiveExactly(device, reply.data(), reply.size())) return std::nullopt;
   EXPECT_EQ(Bytes(reply.begin(), reply.begin() + crypto::kIdSize), HostId());
-  Bytes server_nonce(reply.begin() + crypto::kIdSize, reply.end());
+  auto server_nonce =
+      ByteView(reply).subspan(crypto::kIdSize).first<crypto::kNonceSize>();
   // The device's send key is the host's receive key.
   return crypto::ClientKeys(key, client_nonce, server_nonce);
 }
@@ -323,7 +325,8 @@ TEST(TcpListenerTest, KeepsAtMost64ConnectionsBeforeTheirFirstRecord) {
   auto lookup = [](const std::string&) -> std::optional<Bytes> {
     return Secret(7);
   };
-  auto listener = std::make_unique<TcpListener>(port, lookup, HostId());
+  auto listener =
+      std::make_unique<TcpListener>(port, lookup, HostId(), TestUdp());
   std::mutex m;
   std::vector<std::shared_ptr<TcpLink>> links;
   listener->on_connection = [&](const std::shared_ptr<TcpLink>& l) {

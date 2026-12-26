@@ -12,8 +12,10 @@
 #include <mbedtls/sha256.h>
 
 #include <algorithm>
+#include <climits>
 #include <memory>
 #include <stdexcept>
+#include <tuple>
 #include <utility>
 
 #ifdef _WIN32
@@ -36,20 +38,15 @@ void RandomBytes(uint8_t* out, size_t n) {
     throw std::runtime_error("BCryptGenRandom failed");
   }
 #else
+  constexpr size_t kMaxAtOnce = 256;  // getentropy's limit
   while (n > 0) {
-    size_t chunk = n < 256 ? n : 256;  // getentropy's limit
+    size_t chunk = std::min(n, kMaxAtOnce);
     if (getentropy(out, chunk) != 0)
       throw std::runtime_error("getentropy failed");
     out += chunk;
     n -= chunk;
   }
 #endif
-}
-
-Bytes Random(size_t n) {
-  Bytes b(n);
-  RandomBytes(b.data(), n);
-  return b;
 }
 
 Key Hkdf(ByteView secret, ByteView salt, std::string_view info) {
@@ -61,43 +58,62 @@ Key Hkdf(ByteView secret, ByteView salt, std::string_view info) {
   return k;
 }
 
-Keys ServerKeys(ByteView secret, ByteView client_nonce, ByteView server_nonce) {
-  Bytes salt(client_nonce.begin(), client_nonce.end());
-  salt.insert(salt.end(), server_nonce.begin(), server_nonce.end());
+namespace {
+
+/// Both sides' nonces, the salt of every key of a session.
+std::array<uint8_t, 2 * kNonceSize> Salt(SessionNonceView client,
+                                         SessionNonceView server) {
+  std::array<uint8_t, 2 * kNonceSize> salt{};
+  std::ranges::copy(server, std::ranges::copy(client, salt.begin()).out);
+  return salt;
+}
+
+}  // namespace
+
+Keys ServerKeys(ByteView secret, SessionNonceView client_nonce,
+                SessionNonceView server_nonce) {
+  auto salt = Salt(client_nonce, server_nonce);
   return {Hkdf(secret, salt, "spanly s2c"), Hkdf(secret, salt, "spanly c2s")};
 }
 
-Keys ClientKeys(ByteView secret, ByteView client_nonce, ByteView server_nonce) {
+Keys ClientKeys(ByteView secret, SessionNonceView client_nonce,
+                SessionNonceView server_nonce) {
   Keys k = ServerKeys(secret, client_nonce, server_nonce);
   return {k.receive, k.send};
 }
 
-Key UdpKey(ByteView secret, ByteView client_nonce, ByteView server_nonce) {
-  Bytes salt(client_nonce.begin(), client_nonce.end());
-  salt.insert(salt.end(), server_nonce.begin(), server_nonce.end());
-  return Hkdf(secret, salt, "spanly udp s2c");
+Key UdpKey(ByteView secret, SessionNonceView client_nonce,
+           SessionNonceView server_nonce) {
+  return Hkdf(secret, Salt(client_nonce, server_nonce), "spanly udp s2c");
 }
 
-Key UdpInputKey(ByteView secret, ByteView client_nonce, ByteView server_nonce) {
-  Bytes salt(client_nonce.begin(), client_nonce.end());
-  salt.insert(salt.end(), server_nonce.begin(), server_nonce.end());
-  return Hkdf(secret, salt, "spanly udp c2s");
+Key UdpInputKey(ByteView secret, SessionNonceView client_nonce,
+                SessionNonceView server_nonce) {
+  return Hkdf(secret, Salt(client_nonce, server_nonce), "spanly udp c2s");
+}
+
+Key PairingKey(ByteView shared, SessionNonceView viewer_nonce,
+               SessionNonceView host_nonce) {
+  return Hkdf(shared, Salt(viewer_nonce, host_nonce), "spanly pair");
 }
 
 namespace {
 
-std::array<uint8_t, 12> Nonce(uint64_t counter) {
-  std::array<uint8_t, 12> n{};
-  for (unsigned i = 0; i < 8; ++i)
-    n[4 + i] = static_cast<uint8_t>(counter >> (56U - 8U * i));
+/// GCM's nonce for a record: zeros, then its number.
+constexpr size_t kGcmNonceSize = 12;
+using GcmNonce = std::array<uint8_t, kGcmNonceSize>;
+GcmNonce Nonce(uint64_t counter) {
+  GcmNonce n{};
+  StoreBig(n.data() + n.size() - sizeof counter, counter);
   return n;
 }
 
 struct Gcm {
   mbedtls_gcm_context ctx{};
   explicit Gcm(const Key& key) {
+    constexpr unsigned kKeyBits = std::tuple_size_v<Key> * CHAR_BIT;
     mbedtls_gcm_init(&ctx);
-    mbedtls_gcm_setkey(&ctx, MBEDTLS_CIPHER_ID_AES, key.data(), 256);
+    mbedtls_gcm_setkey(&ctx, MBEDTLS_CIPHER_ID_AES, key.data(), kKeyBits);
   }
   Gcm(const Gcm&) = delete;
   Gcm& operator=(const Gcm&) = delete;
@@ -120,6 +136,12 @@ void Aead::Seal(const uint8_t* in, size_t n, uint8_t* out, uint64_t counter) {
   auto iv = Nonce(counter);
   mbedtls_gcm_crypt_and_tag(&s_->gcm.ctx, MBEDTLS_GCM_ENCRYPT, n, iv.data(),
                             iv.size(), nullptr, 0, in, out, kTagSize, out + n);
+}
+
+bool Aead::Open(const uint8_t* in, size_t n, uint8_t* out, uint64_t counter) {
+  auto iv = Nonce(counter);
+  return mbedtls_gcm_auth_decrypt(&s_->gcm.ctx, n, iv.data(), iv.size(),
+                                  nullptr, 0, in + n, kTagSize, in, out) == 0;
 }
 
 Bytes Seal(ByteView plain, const Key& key, uint64_t counter) {
@@ -146,24 +168,23 @@ std::optional<Bytes> Open(ByteView record, const Key& key, uint64_t counter) {
   return out;
 }
 
-Bytes LengthPrefixedSha256(std::initializer_list<ByteView> parts) {
+Digest LengthPrefixedSha256(std::initializer_list<ByteView> parts) {
   mbedtls_sha256_context c;
   mbedtls_sha256_init(&c);
   mbedtls_sha256_starts(&c, 0);
   for (ByteView p : parts) {
-    const std::array<uint8_t, 2> length{static_cast<uint8_t>(p.size() >> 8U),
-                                        static_cast<uint8_t>(p.size())};
+    const auto length = BigBytes(static_cast<uint16_t>(p.size()));
     mbedtls_sha256_update(&c, length.data(), length.size());
     mbedtls_sha256_update(&c, p.data(), p.size());
   }
-  Bytes out(32);
+  Digest out{};
   mbedtls_sha256_finish(&c, out.data());
   mbedtls_sha256_free(&c);
   return out;
 }
 
-Bytes Sha256(ByteView data) {
-  Bytes out(32);
+Digest Sha256(ByteView data) {
+  Digest out{};
   mbedtls_sha256(data.data(), data.size(), out.data(), 0);
   return out;
 }
@@ -184,6 +205,7 @@ constexpr std::array<uint8_t, 26> kSpkiPrefix = {
     0xce, 0x3d, 0x02, 0x01, 0x06, 0x08, 0x2a, 0x86, 0x48,
     0xce, 0x3d, 0x03, 0x01, 0x07, 0x03, 0x42, 0x00};
 constexpr size_t kPointSize = 65;
+static_assert(kSpkiPrefix.size() + kPointSize == kPublicKeySize);
 
 }  // namespace
 
@@ -227,19 +249,17 @@ std::optional<EcKey> EcKey::FromPrivate(ByteView scalar) {
   return EcKey(std::move(s));
 }
 
-Bytes EcKey::PublicKey() const {
-  Bytes out(kSpkiPrefix.begin(), kSpkiPrefix.end());
-  std::array<uint8_t, kPointSize> point{};
+PublicKeyBytes EcKey::PublicKey() const {
+  PublicKeyBytes out{};
+  uint8_t* point = std::ranges::copy(kSpkiPrefix, out.data()).out;
   size_t n = 0;
-  mbedtls_ecp_point_write_binary(&s_->group, &s_->q,
-                                 MBEDTLS_ECP_PF_UNCOMPRESSED, &n, point.data(),
-                                 point.size());
-  out.insert(out.end(), point.begin(), point.begin() + n);
+  mbedtls_ecp_point_write_binary(
+      &s_->group, &s_->q, MBEDTLS_ECP_PF_UNCOMPRESSED, &n, point, kPointSize);
   return out;
 }
 
-std::optional<Bytes> EcKey::Agree(ByteView peer) const {
-  if (peer.size() != kSpkiPrefix.size() + kPointSize ||
+std::optional<SharedSecret> EcKey::Agree(ByteView peer) const {
+  if (peer.size() != kPublicKeySize ||
       !std::equal(kSpkiPrefix.begin(), kSpkiPrefix.end(), peer.begin())) {
     return std::nullopt;
   }
@@ -247,15 +267,15 @@ std::optional<Bytes> EcKey::Agree(ByteView peer) const {
   mbedtls_mpi z;
   mbedtls_ecp_point_init(&q);
   mbedtls_mpi_init(&z);
-  std::optional<Bytes> out;
+  std::optional<SharedSecret> out;
   if (mbedtls_ecp_point_read_binary(
           &s_->group, &q, peer.data() + kSpkiPrefix.size(), kPointSize) == 0 &&
       mbedtls_ecp_check_pubkey(&s_->group, &q) == 0 &&
       mbedtls_ecdh_compute_shared(&s_->group, &z, &q, &s_->d, Rng, nullptr) ==
           0) {
-    Bytes shared(32);
+    SharedSecret shared{};
     if (mbedtls_mpi_write_binary(&z, shared.data(), shared.size()) == 0)
-      out = std::move(shared);
+      out = shared;
   }
   mbedtls_mpi_free(&z);
   mbedtls_ecp_point_free(&q);
@@ -265,11 +285,11 @@ std::optional<Bytes> EcKey::Agree(ByteView peer) const {
 bool VerifySignature(ByteView public_key, ByteView message,
                      ByteView signature) {
   // Only P-256 (the prefix names the curve), as `openssl ec -pubout` writes it.
-  if (public_key.size() != kSpkiPrefix.size() + kPointSize ||
+  if (public_key.size() != kPublicKeySize ||
       !std::equal(kSpkiPrefix.begin(), kSpkiPrefix.end(), public_key.begin())) {
     return false;
   }
-  Bytes hash = Sha256(message);
+  Digest hash = Sha256(message);
   mbedtls_pk_context pk;
   mbedtls_pk_init(&pk);
   int parsed =

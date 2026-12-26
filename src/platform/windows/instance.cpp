@@ -38,7 +38,8 @@ void RegisterScheme() {
   wchar_t exe[MAX_PATH] = {};
   GetModuleFileNameW(nullptr, exe, MAX_PATH);
   std::wstring command = L"\"" + std::wstring(exe) + L"\" \"%1\"";
-  wchar_t current[MAX_PATH + 16] = {};
+  constexpr size_t kAround = 16;  // the quotes and "%1"
+  wchar_t current[MAX_PATH + kAround] = {};
   DWORD size = sizeof current;
   if (RegGetValueW(HKEY_CURRENT_USER, kCommandKey, nullptr, RRF_RT_REG_SZ,
                    nullptr, current, &size) == ERROR_SUCCESS &&
@@ -66,9 +67,10 @@ bool HandOffToRunningApp(const std::string& url) {
   } else if (first) {
     COPYDATASTRUCT data{kUrlTag, static_cast<DWORD>(url.size()),
                         const_cast<char*>(url.data())};
+    constexpr UINT kLongest = 5000;  // ms
     DWORD_PTR result = 0;
     SendMessageTimeoutW(first, WM_COPYDATA, 0, reinterpret_cast<LPARAM>(&data),
-                        SMTO_ABORTIFHUNG, 5000, &result);
+                        SMTO_ABORTIFHUNG, kLongest, &result);
   }
   return true;
 }

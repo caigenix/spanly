@@ -308,16 +308,18 @@ std::optional<std::string> Fetch(const std::string& url, size_t max_bytes) {
   }
   void* easy = curl.init();
   if (!easy) return std::nullopt;
+  // Seconds; gives up when less than a byte a second arrives for so long.
+  constexpr int64_t kConnectTimeout = 30, kSilence = 60;
+  constexpr int64_t kMaxRedirects = 10;
   Sink sink{{}, max_bytes};
   curl.setopt(easy, kCurlUrl, url.c_str());
   curl.setopt(easy, kCurlFollowLocation, 1L);
-  curl.setopt(easy, kCurlMaxRedirs, 10L);
+  curl.setopt(easy, kCurlMaxRedirs, kMaxRedirects);
   curl.setopt(easy, kCurlFailOnError, 1L);
   curl.setopt(easy, kCurlNoSignal, 1L);
-  curl.setopt(easy, kCurlConnectTimeout, 30L);
-  // Give up when less than a byte a second arrives for a minute.
+  curl.setopt(easy, kCurlConnectTimeout, kConnectTimeout);
   curl.setopt(easy, kCurlLowSpeedLimit, 1L);
-  curl.setopt(easy, kCurlLowSpeedTime, 60L);
+  curl.setopt(easy, kCurlLowSpeedTime, kSilence);
   curl.setopt(easy, kCurlUserAgent, "Spanly");
   curl.setopt(easy, kCurlWriteFunction, &Write);
   curl.setopt(easy, kCurlWriteData, &sink);
@@ -325,7 +327,7 @@ std::optional<std::string> Fetch(const std::string& url, size_t max_bytes) {
   int64_t code = 0;  // libcurl's long, which it is on Linux
   curl.getinfo(easy, kCurlInfoResponseCode, &code);
   curl.cleanup(easy);
-  if (result != 0 || (https && code != 200)) {
+  if (result != 0 || (https && code != kHttpOk)) {
     Log("updates: {}: {}{}", url,
         sink.too_big ? "more than the most expected" : curl.error_text(result),
         https ? std::format(" (HTTP {})", code) : "");
@@ -388,8 +390,8 @@ void InstallUpdate(const std::string& path,
         std::string out =
             RunProcess(pkexec, PackageCommand(kind, path), &status);
         done = status == 0;
-        // 126: the password dialog was closed.
-        cancelled = status == 126;
+        constexpr int kDialogClosed = 126;  // pkexec's
+        cancelled = status == kDialogClosed;
         if (!done)
           Log("updates: installing {} failed ({}): {}", path, status, out);
       }

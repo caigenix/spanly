@@ -42,7 +42,8 @@ R Send(Obj target, const char* selector, Args... args) {
 #ifdef __x86_64__
   // Large structs come back through objc_msgSend_stret on Intel.
   if constexpr (std::is_class_v<R>) {
-    if constexpr (sizeof(R) > 16) {
+    constexpr size_t kInRegisters = 16;  // bytes a call returns directly
+    if constexpr (sizeof(R) > kInRegisters) {
       return reinterpret_cast<Fn>(objc_msgSend_stret)(target, Sel(selector),
                                                       args...);
     }
@@ -66,10 +67,11 @@ inline Obj Retain(Obj object) {
 
 /// An autoreleased NSString.
 inline Obj NsString(std::string_view s) {
+  constexpr uint64_t kUtf8 = 4;  // NSUTF8StringEncoding
   Obj o =
       Send(Send(Cls("NSString"), "alloc"),
            "initWithBytes:length:encoding:", static_cast<const void*>(s.data()),
-           static_cast<uint64_t>(s.size()), 4UL /* NSUTF8StringEncoding */);
+           static_cast<uint64_t>(s.size()), kUtf8);
   return o ? Send(o, "autorelease") : nullptr;
 }
 

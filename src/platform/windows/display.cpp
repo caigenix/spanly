@@ -37,8 +37,9 @@ struct Monitor {
 };
 
 DisplayId IdFor(const std::wstring& device) {
-  uint32_t hash = 2166136261U;  // FNV-1a
-  for (wchar_t c : device) hash = (hash ^ static_cast<uint32_t>(c)) * 16777619U;
+  constexpr uint32_t kOffset = 2166136261U, kPrime = 16777619U;  // FNV-1a
+  uint32_t hash = kOffset;
+  for (wchar_t c : device) hash = (hash ^ static_cast<uint32_t>(c)) * kPrime;
   return hash;
 }
 
@@ -177,7 +178,8 @@ std::wstring VddSettingsFile() {
 /// settings again: it restarts its monitor with the modes listed there.
 bool ReloadVdd() {
   const wchar_t* pipe = L"\\\\.\\pipe\\MTTVirtualDisplayPipe";
-  if (!WaitNamedPipeW(pipe, 2000)) return false;
+  constexpr DWORD kLongest = 2000;  // ms
+  if (!WaitNamedPipeW(pipe, kLongest)) return false;
   HANDLE h = CreateFileW(pipe, GENERIC_READ | GENERIC_WRITE, 0, nullptr,
                          OPEN_EXISTING, 0, nullptr);
   if (h == INVALID_HANDLE_VALUE) return false;
@@ -409,8 +411,10 @@ std::unique_ptr<VirtualDisplay> VirtualDisplay::Create(int device_w,
   // name can change).
   if ((!HasMode(adapter->device, w, h) || !HasMode(adapter->device, h, w)) &&
       AddVddResolutions({{w, h}, {h, w}})) {
-    for (int i = 0; i < 40; ++i) {  // up to 10 s
-      std::this_thread::sleep_for(std::chrono::milliseconds(250));
+    constexpr int kLooks = 40;  // for 10 s
+    constexpr auto kBetween = std::chrono::milliseconds(250);
+    for (int i = 0; i < kLooks; ++i) {
+      std::this_thread::sleep_for(kBetween);
       auto again = VirtualAdapter();
       if (again && HasMode(again->device, w, h)) {
         adapter = again;

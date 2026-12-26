@@ -218,12 +218,14 @@ std::unique_ptr<VirtualDisplay> VirtualDisplay::Create(int w, int h, int dpi,
   Send<void>(d.get(), "setMaxPixelsWide:", long_side);
   Send<void>(d.get(), "setMaxPixelsHigh:", long_side);
   auto mm = [dpi](int px) {
+    constexpr double kMillimetersPerInch = 25.4;
     return static_cast<double>(px) / static_cast<double>(std::max(dpi, 1)) *
-           25.4;
+           kMillimetersPerInch;
   };
   Send<void>(d.get(), "setSizeInMillimeters:", CGSizeMake(mm(w), mm(h)));
-  Send<void>(d.get(), "setVendorID:", 0x5344U);  // "SD"
-  Send<void>(d.get(), "setProductID:", 0x0001U);
+  constexpr unsigned kVendorId = 0x5344, kProductId = 1;  // "SD"
+  Send<void>(d.get(), "setVendorID:", kVendorId);
+  Send<void>(d.get(), "setProductID:", kProductId);
   Send<void>(d.get(), "setSerialNum:", serial);
   void (^terminated)(Obj, Obj) = ^(Obj, Obj) {
     Log("virtual display terminated");
@@ -233,13 +235,13 @@ std::unique_ptr<VirtualDisplay> VirtualDisplay::Create(int w, int h, int dpi,
                    "initWithDescriptor:", d.get()));
   if (!display) return nullptr;
   int scale = MacVirtualDisplay::ScaleFor(dpi);
-  // A display faster than 60 Hz where macOS takes it; else 60.
-  if (refresh > 60 &&
+  // A display faster than the standard where macOS takes it.
+  if (refresh > kStandardRefresh &&
       !MacVirtualDisplay::Apply(display.get(), w, h, hi_dpi, refresh, scale)) {
-    refresh = 60;
+    refresh = kStandardRefresh;
   }
-  if (refresh <= 60) {
-    refresh = 60;
+  if (refresh <= kStandardRefresh) {
+    refresh = kStandardRefresh;
     if (!MacVirtualDisplay::Apply(display.get(), w, h, hi_dpi, refresh, scale))
       return nullptr;
   }

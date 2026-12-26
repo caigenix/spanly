@@ -13,6 +13,7 @@
 #endif
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstring>
 #include <string>
@@ -20,25 +21,26 @@
 #include <utility>
 #include <vector>
 
+#include "core/discovery/beacon.hpp"
 #include "core/log.hpp"
 
 namespace spanly {
 
-using std::chrono_literals::operator""s;
-
 std::optional<Heard> ParseBeacon(ByteView packet) {
-  if (packet.size() <= 4 + 16) return std::nullopt;
-  std::string_view magic(reinterpret_cast<const char*>(packet.data()), 4);
-  if (magic != "SPB2" && magic != "SPB3") return std::nullopt;
+  if (packet.size() <= kBeaconHead) return std::nullopt;
+  std::string_view magic(reinterpret_cast<const char*>(packet.data()),
+                         kBeaconMagic.size());
+  if (magic != kBeaconMagic && magic != kPairingBeaconMagic)
+    return std::nullopt;
   Heard h;
-  h.id = ToHex(packet.subspan(4, 16));
-  h.name.assign(reinterpret_cast<const char*>(packet.data() + 20),
-                packet.size() - 20);
+  h.id = ToHex(packet.subspan(kBeaconMagic.size(), kIdSize));
+  h.name.assign(reinterpret_cast<const char*>(packet.data() + kBeaconHead),
+                packet.size() - kBeaconHead);
   // It goes in the log and the menu, on one line.
   std::ranges::replace_if(
       h.name,
-      [](char c) { return static_cast<uint8_t>(c) < 0x20 || c == 0x7F; }, ' ');
-  h.pairable = magic == "SPB3";
+      [](char c) { return static_cast<uint8_t>(c) < ' ' || c == '\x7F'; }, ' ');
+  h.pairable = magic == kPairingBeaconMagic;
   return h;
 }
 
@@ -56,6 +58,10 @@ namespace {
 
 /// Hosts remembered at once, and hosts logged in all.
 constexpr size_t kMaxHeard = 64;
+/// How long a host counts as nearby, and as open to pairing, without another
+/// beacon (it sends one a second).
+constexpr std::chrono::seconds kNearbyFor{5};
+constexpr std::chrono::seconds kPairableFor{3};
 
 /// A UDP socket on `port` for one address family, shared with any other
 /// listener there (several apps may want the beacons).
@@ -122,14 +128,16 @@ void Discovery::Loop() {
     running_ = false;
     return;
   }
-  uint8_t buf[512];
+  constexpr size_t kMaxBeacon = 512;
+  constexpr int kWaitMs = 100;
+  std::array<uint8_t, kMaxBeacon> buf{};
   while (running_) {
     for (auto* s : {&v4, &v6}) {
       if (!s->Valid()) continue;
       net::Address from;
-      int64_t n = net::ReceiveFrom(*s, buf, sizeof buf, from, 100);
+      int64_t n = net::ReceiveFrom(*s, buf.data(), buf.size(), from, kWaitMs);
       if (n > 0) {
-        Hear(ByteView(buf, static_cast<size_t>(n)), AddressText(from),
+        Hear(ByteView(buf.data(), static_cast<size_t>(n)), AddressText(from),
              s == &v6);
       }
     }
@@ -144,7 +152,8 @@ void Discovery::Hear(ByteView packet, const std::string& address, bool ipv6) {
   if (!seen_.contains(h->id) && seen_.size() >= kMaxHeard) {
     // Full: the hosts Nearby() no longer lists make room, or this one waits.
     std::erase_if(seen_, [now](const auto& entry) {
-      return now - std::max(entry.second.v4_at, entry.second.v6_at) >= 5s;
+      return now - std::max(entry.second.v4_at, entry.second.v6_at) >=
+             kNearbyFor;
     });
     if (seen_.size() >= kMaxHeard) return;
   }
@@ -164,15 +173,15 @@ std::vector<NearbyHost> Discovery::Nearby() const {
   auto now = Clock::now();
   std::scoped_lock l(m_);
   for (const auto& [id, s] : seen_) {
-    bool v4 = !s.v4.empty() && now - s.v4_at < 5s;
-    bool v6 = !s.v6.empty() && now - s.v6_at < 5s;
+    bool v4 = !s.v4.empty() && now - s.v4_at < kNearbyFor;
+    bool v6 = !s.v6.empty() && now - s.v6_at < kNearbyFor;
     if (!v4 && !v6) continue;
     // IPv4 first: an IPv6 beacon may come from a link-local address, which
     // needs its interface named to connect to.
     std::string address = v4 ? s.v4 : s.v6;
-    out.push_back(
-        {id, s.name, address,
-         s.pairable_at != Clock::time_point{} && now - s.pairable_at < 3s});
+    out.push_back({id, s.name, address,
+                   s.pairable_at != Clock::time_point{} &&
+                       now - s.pairable_at < kPairableFor});
   }
   std::ranges::sort(out, {}, &NearbyHost::name);
   return out;

@@ -56,7 +56,8 @@ class Request {
   /// The results, or null if refused (response != 0) or no answer within 3
   /// minutes.
   GVariant* Wait() {
-    gint64 deadline = g_get_monotonic_time() + 180 * G_TIME_SPAN_SECOND;
+    constexpr gint64 kLongest = 3 * G_TIME_SPAN_MINUTE;
+    gint64 deadline = g_get_monotonic_time() + kLongest;
     while (!done_ && g_get_monotonic_time() < deadline)
       g_main_context_iteration(context_, TRUE);
     return response_ == 0 ? results_ : nullptr;

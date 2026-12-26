@@ -21,6 +21,7 @@
 #include "core/link/send_queue.hpp"
 #include "core/link/udp_video.hpp"
 #include "core/media/nv12.hpp"
+#include "core/protocol/nal.hpp"
 #include "core/protocol/protocol.hpp"
 #include "core/security/crypto.hpp"
 #include "core/security/records.hpp"
@@ -314,8 +315,7 @@ Bytes Keyframe(int64_t size) {
 void FindNalUnits(benchmark::State& state) {
   Bytes frame = Keyframe(state.range(0));
   for ([[maybe_unused]] auto iteration : state) {
-    auto units = NalUnits(frame);
-    benchmark::DoNotOptimize(units.data());
+    for (ByteView unit : NalUnits(frame)) benchmark::DoNotOptimize(unit.data());
   }
   SetThroughput(state);
 }
@@ -324,8 +324,9 @@ BENCHMARK(FindNalUnits)->Arg(kFrame)->Arg(kKeyframe);
 /// Moving a keyframe's parameter sets to the decoder configuration.
 void SplitKeyframe(benchmark::State& state) {
   Bytes frame = Keyframe(state.range(0));
+  SplitAccessUnit split;  // kept by the encoder, as here
   for ([[maybe_unused]] auto iteration : state) {
-    auto split = SplitParameterSets(frame);
+    split.Split(frame);
     benchmark::DoNotOptimize(split.picture.data());
   }
   SetThroughput(state);
@@ -337,15 +338,15 @@ BENCHMARK(SplitKeyframe)->Arg(kFrame)->Arg(kKeyframe);
 
 // A captured 2560x1600 screen to the 2304x1440 stream (Windows' CPU path), with
 // SIMD and without.
-template <void (*Convert)(const uint8_t*, int, int, int, int, int,
-                          spanly::Bytes&)>
+template <void (*kConvert)(const uint8_t*, int, int, int, int, int,
+                           spanly::Bytes&)>
 static void ConvertNv12(benchmark::State& state) {
   const int sw = 2560, sh = 1600, w = 2304, h = 1440;
   std::vector<uint8_t> src(static_cast<size_t>(sw) * sh * 4);
   for (size_t i = 0; i < src.size(); ++i) src[i] = static_cast<uint8_t>(i * 31);
   spanly::Bytes out;
   for (auto _ : state) {
-    Convert(src.data(), sw, sh, sw * 4, w, h, out);
+    kConvert(src.data(), sw, sh, sw * 4, w, h, out);
     benchmark::DoNotOptimize(out.data());
   }
 }

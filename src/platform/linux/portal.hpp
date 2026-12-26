@@ -56,7 +56,9 @@ class PortalSession : public screen::Session {
   std::string session_;
   int fd_ = -1;  // the PipeWire remote
   uint32_t node_ = 0;
-  int width_ = 1920, height_ = 1080;
+  // Until the portal says.
+  static constexpr int kUsualWidth = 1920, kUsualHeight = 1080;
+  int width_ = kUsualWidth, height_ = kUsualHeight;
   bool virtual_monitor_ = false;
 };
 

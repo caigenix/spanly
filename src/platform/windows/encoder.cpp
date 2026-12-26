@@ -18,9 +18,9 @@
 #include <atomic>
 #include <cstring>
 #include <memory>
-#include <utility>
 
 #include "core/log.hpp"
+#include "core/protocol/nal.hpp"
 #include "platform/platform.hpp"
 #include "platform/windows/d3d.hpp"
 
@@ -75,7 +75,7 @@ class CpuEncoder : public Encoder {
     ComPtr<IMFSample> sample;
     MFCreateSample(&sample);
     sample->AddBuffer(buffer.Get());
-    LONGLONG duration = 10'000'000 / fps_;  // 100 ns units
+    LONGLONG duration = win::kMediaSecond / fps_;
     sample->SetSampleTime(frame_index_ * duration);
     sample->SetSampleDuration(duration);
     ++frame_index_;
@@ -101,8 +101,9 @@ class CpuEncoder : public Encoder {
       Log("no H.264 encoder (Media Foundation) available");
       return false;
     }
-    UINT64 size = (static_cast<UINT64>(w_) << 32U) | static_cast<UINT64>(h_),
-           rate = (static_cast<UINT64>(fps_) << 32U) | 1U;
+    UINT64 size = Pack2UINT32AsUINT64(static_cast<UINT32>(w_),
+                                      static_cast<UINT32>(h_)),
+           rate = Pack2UINT32AsUINT64(static_cast<UINT32>(fps_), 1);
     ComPtr<IMFMediaType> o, i;
     MFCreateMediaType(&o);
     o->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
@@ -132,7 +133,7 @@ class CpuEncoder : public Encoder {
     SetCodec(codec_.Get(), CODECAPI_AVEncCommonMeanBitRate,
              static_cast<UINT32>(static_cast<int>(bitrate_)));
     SetCodec(codec_.Get(), CODECAPI_AVEncMPVGOPSize,
-             static_cast<UINT32>(fps_ * 10));
+             static_cast<UINT32>(fps_ * kKeyframeSeconds));
     SetCodec(codec_.Get(), CODECAPI_AVEncMPVDefaultBPictureCount, 0);
     applied_bitrate_ = bitrate_;
     transform_->ProcessMessage(MFT_MESSAGE_NOTIFY_BEGIN_STREAMING, 0);
@@ -163,13 +164,12 @@ class CpuEncoder : public Encoder {
       BYTE* p = nullptr;
       DWORD len = 0;
       contiguous->Lock(&p, nullptr, &len);
-      auto split = SplitParameterSets(ByteView(p, len));
+      split_.Split({p, len});
       contiguous->Unlock();
       bool key = clean != 0;
-      if (on_frame && !split.picture.empty()) {
-        on_frame(std::move(split.picture), key,
-                 key ? std::move(split.config) : std::nullopt, captured);
-      }
+      if (!key) split_.config.Clear();
+      if (on_frame && !split_.picture.empty())
+        on_frame(split_.picture, key, split_.config, captured);
     }
   }
 
@@ -181,6 +181,7 @@ class CpuEncoder : public Encoder {
   ComPtr<ICodecAPI> codec_;
   LONGLONG frame_index_ = 0;
   DWORD out_size_ = 0;
+  SplitAccessUnit split_;  // used again for every picture
 };
 
 /// Chooses with the first frame: the hardware encoder for GPU frames, else the
@@ -217,16 +218,13 @@ class WinEncoder : public Encoder {
       }
       if (!inner_)
         inner_ = std::make_unique<CpuEncoder>(w_, h_, fps_, bitrate_);
-      inner_->on_frame = [this](Bytes au, bool key, std::optional<Bytes> config,
+      inner_->on_frame = [this](ByteView au, bool key, ByteView config,
                                 Clock::time_point t) {
-        if (on_frame) on_frame(std::move(au), key, std::move(config), t);
+        if (on_frame) on_frame(au, key, config, t);
       };
-      inner_->on_part = [this](Bytes data, bool key,
-                               std::optional<Bytes> config, Clock::time_point t,
-                               uint8_t part, bool last) {
-        if (on_part) {
-          on_part(std::move(data), key, std::move(config), t, part, last);
-        }
+      inner_->on_part = [this](ByteView data, bool key, ByteView config,
+                               Clock::time_point t, uint8_t part, bool last) {
+        if (on_part) on_part(data, key, config, t, part, last);
       };
     }
     inner_->Encode(frame);

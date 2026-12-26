@@ -14,10 +14,12 @@
 #endif
 
 #include <algorithm>
+#include <array>
 #include <cerrno>
 #include <charconv>
 #include <chrono>
 #include <cstring>
+#include <limits>
 #include <string>
 #include <thread>
 #include <utility>
@@ -25,9 +27,6 @@
 #include "core/log.hpp"
 
 namespace spanly {
-
-using std::chrono_literals::operator""ms;
-using std::chrono_literals::operator""s;
 
 std::optional<HostAddress> ParseAddress(std::string_view text,
                                         uint16_t default_port) {
@@ -60,8 +59,9 @@ std::optional<HostAddress> ParseAddress(std::string_view text,
     unsigned value = 0;
     auto [end, error] =
         std::from_chars(port.data(), port.data() + port.size(), value);
+    constexpr unsigned kMaxPort = std::numeric_limits<uint16_t>::max();
     if (error != std::errc() || end != port.data() + port.size() ||
-        value == 0 || value > 65535) {
+        value == 0 || value > kMaxPort) {
       return std::nullopt;
     }
     out.port = static_cast<uint16_t>(value);
@@ -133,40 +133,13 @@ net::Socket ConnectTcp(const std::string& host, uint16_t port, int timeout_ms) {
   // The time is shared out among the addresses (often an IPv6 and an IPv4).
   int count = 0;
   for (const addrinfo* a = list; a; a = a->ai_next) ++count;
-  int each = std::max(500, timeout_ms / std::max(count, 1));
+  constexpr int kMinEachMs = 500;
+  int each = std::max(kMinEachMs, timeout_ms / std::max(count, 1));
   net::Socket s;
   for (const addrinfo* a = list; a && !s.Valid(); a = a->ai_next)
     s = TryConnect(a, each);
   freeaddrinfo(list);
   return s;
-}
-
-// MARK: Reading
-
-void ViewerReader::Push(ByteView data) {
-  if (start_ > 0 && start_ * 2 > buf_.size()) {
-    buf_.erase(buf_.begin(), buf_.begin() + static_cast<ptrdiff_t>(start_));
-    start_ = 0;
-  }
-  buf_.insert(buf_.end(), data.begin(), data.end());
-}
-
-std::optional<Message> ViewerReader::Next() {
-  while (buf_.size() - start_ >= kHeader) {
-    ByteView b(buf_.data() + start_, buf_.size() - start_);
-    size_t len = U32At(b, 2);
-    if (b[0] != kMarker || !PlausibleToViewer(b[1], len)) {
-      ++start_;
-      ++skipped;
-      continue;
-    }
-    if (b.size() < kHeader + len) return std::nullopt;
-    Message m{b[1], Bytes(b.begin() + kHeader,
-                          b.begin() + static_cast<ptrdiff_t>(kHeader + len))};
-    start_ += kHeader + len;
-    return m;
-  }
-  return std::nullopt;
 }
 
 // MARK: The link
@@ -181,25 +154,24 @@ ViewerLink::ViewerLink(net::Socket socket, Bytes own_id, SecretLookup secret)
 ViewerLink::~ViewerLink() = default;
 
 std::optional<std::string> ViewerLink::Handshake() {
-  net::SetReceiveTimeout(socket_, 5000);
-  Bytes first(crypto::kMagic.begin(), crypto::kMagic.end());
-  first.insert(first.end(), own_id_.begin(), own_id_.end());
-  Bytes client_nonce = crypto::Random(crypto::kNonceSize);
-  first.insert(first.end(), client_nonce.begin(), client_nonce.end());
+  constexpr int kAnswerMs = 5000;
+  net::SetReceiveTimeout(socket_, kAnswerMs);
+  auto client_nonce = crypto::Random<crypto::kNonceSize>();
+  FixedBytes<crypto::kMagic.size() + crypto::kIdSize + crypto::kNonceSize>
+      first;
+  for (char c : crypto::kMagic) first.U8(static_cast<uint8_t>(c));
+  first.Raw(own_id_).Raw(client_nonce);
   if (!net::SendAll(socket_, first)) return std::nullopt;
   // The host's ID and nonce; a host that doesn't know us closes instead.
-  Bytes answer(crypto::kIdSize + crypto::kNonceSize);
-  for (size_t got = 0; got < answer.size();) {
-    int64_t n = net::Receive(socket_, answer.data() + got, answer.size() - got);
-    if (n <= 0) return std::nullopt;
-    got += static_cast<size_t>(n);
-  }
-  std::string host_id = ToHex(ByteView(answer.data(), crypto::kIdSize));
+  std::array<uint8_t, crypto::kIdSize> id{};
+  crypto::SessionNonce server_nonce{};
+  if (!net::ReceiveAll(socket_, id) || !net::ReceiveAll(socket_, server_nonce))
+    return std::nullopt;
+  std::string host_id = ToHex(id);
   // Not trusted yet: only the first record, opened with keys from that host's
   // secret, shows it was really that host.
   std::optional<Bytes> secret = secret_ ? secret_(host_id) : std::nullopt;
   if (!secret) return std::nullopt;
-  ByteView server_nonce(answer.data() + crypto::kIdSize, crypto::kNonceSize);
   crypto::Keys keys = crypto::ClientKeys(*secret, client_nonce, server_nonce);
   {
     std::scoped_lock l(m_);
@@ -243,11 +215,13 @@ void ViewerLink::Close(const std::string& reason) {
 }
 
 void ViewerLink::ReadLoop() {
+  constexpr int kWaitMs = 1000;
   if (!receive_key_) return Close("no keys");  // Start() follows Handshake()
   const crypto::Key& key = *receive_key_;
-  net::SetReceiveTimeout(socket_, 1000);
+  net::SetReceiveTimeout(socket_, kWaitMs);
   ViewerReader reader;
-  Bytes raw, chunk(64 * 1024);
+  Bytes raw;
+  net::ReadChunk chunk{};
   while (!Closed()) {
     int64_t n = net::Receive(socket_, chunk.data(), chunk.size());
     if (Closed()) return;
@@ -255,7 +229,7 @@ void ViewerLink::ReadLoop() {
     if (n < 0) {  // receive timeout: still a heartbeat every 0.5 s?
       auto silent =
           Clock::now().time_since_epoch().count() - last_receive_.load();
-      if (Clock::duration(silent) > 4s) return Close("no heartbeat");
+      if (Clock::duration(silent) > kSilence) return Close("no heartbeat");
       continue;
     }
     last_receive_ = Clock::now().time_since_epoch().count();
@@ -287,7 +261,7 @@ void ViewerLink::ReadLoop() {
 void ViewerLink::WriteLoop() {
   Buffer batch, wire;
   while (true) {
-    SendQueue::Taken taken = queue_.Take(batch, 500ms);
+    SendQueue::Taken taken = queue_.Take(batch, kHeartbeatEvery);
     if (taken == SendQueue::Taken::kClosed) return;
     // Nothing to say: a heartbeat every 0.5 s, so the host knows we're here.
     if (taken == SendQueue::Taken::kTimeout) EncodeTo(batch, Msg::kNop);

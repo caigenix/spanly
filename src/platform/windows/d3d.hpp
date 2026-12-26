@@ -19,6 +19,9 @@ namespace spanly::platform::win {
 
 using Microsoft::WRL::ComPtr;
 
+/// Media Foundation's time: 100 ns units.
+constexpr LONGLONG kMediaSecond = 10'000'000;
+
 /// What Frame::image holds on Windows: an NV12 texture (GPU path) or NV12 bytes
 /// (CPU path).
 struct WinFrame {
@@ -51,7 +54,8 @@ class GpuConverter {
   ComPtr<ID3D11VideoProcessor> processor_;
   // Our copy of the captured picture (the duplication's is released at once)
   ComPtr<ID3D11Texture2D> input_;
-  std::array<ComPtr<ID3D11Texture2D>, 6> pool_;
+  static constexpr size_t kTextures = 6;
+  std::array<ComPtr<ID3D11Texture2D>, kTextures> pool_;
   size_t next_ = 0;
   int src_w_ = 0, src_h_ = 0, dst_w_ = 0, dst_h_ = 0;
 };

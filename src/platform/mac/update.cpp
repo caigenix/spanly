@@ -54,7 +54,8 @@ std::string AppBundle() {
 
 std::string FromCf(CFStringRef s) {
   if (!s) return {};
-  char buf[256] = {};
+  constexpr size_t kLongest = 256;  // of a name in a signature
+  char buf[kLongest] = {};
   return CFStringGetCString(s, buf, sizeof buf, kCFStringEncodingUTF8) ? buf
                                                                        : "";
 }
@@ -150,7 +151,8 @@ bool ReplaceAsAdministrator(const std::string& new_app, const std::string& app,
   Obj number =
       Send(error, "objectForKey:", NsString("NSAppleScriptErrorNumber"));
   auto code = number ? Send<int64_t>(number, "longValue") : 0;
-  *cancelled = code == -128;  // userCanceledErr
+  constexpr int64_t kUserCancelled = -128;  // userCanceledErr
+  *cancelled = code == kUserCancelled;
   Log("updates: replacing {} as administrator failed: {}", app,
       ToString(Send(error, "description")));
   return false;
@@ -190,10 +192,12 @@ std::optional<std::string> Fetch(const std::string& url, size_t max_bytes) {
   Pool pool;
   Obj address = Send(Cls("NSURL"), "URLWithString:", NsString(url));
   if (!address) return std::nullopt;
-  // NSURLRequestReloadIgnoringLocalCacheData (1): always what is there now.
-  Obj request =
-      Send(Cls("NSURLRequest"),
-           "requestWithURL:cachePolicy:timeoutInterval:", address, 1UL, 60.0);
+  // Always what is there now.
+  constexpr uint64_t kReloadIgnoringLocalCache = 1;  // NSURLRequestCachePolicy
+  constexpr double kTimeout = 60;                    // seconds
+  Obj request = Send(Cls("NSURLRequest"),
+                     "requestWithURL:cachePolicy:timeoutInterval:", address,
+                     kReloadIgnoringLocalCache, kTimeout);
   // Filled in by the completion handler, on the session's queue.
   auto result = std::make_shared<std::optional<std::string>>();
   dispatch_semaphore_t done = dispatch_semaphore_create(0);
@@ -201,12 +205,12 @@ std::optional<std::string> Fetch(const std::string& url, size_t max_bytes) {
     bool http =
         response &&
         Send<BOOL>(response, "isKindOfClass:", Cls("NSHTTPURLResponse"));
-    auto status = http ? Send<int64_t>(response, "statusCode") : 200;
+    auto status = http ? Send<int64_t>(response, "statusCode") : kHttpOk;
     auto size = data ? Send<uint64_t>(data, "length") : 0;
     if (error) {
       Log("updates: {}: {}", url,
           ToString(Send(error, "localizedDescription")));
-    } else if (status != 200 || size > max_bytes) {
+    } else if (status != kHttpOk || size > max_bytes) {
       Log("updates: {}: HTTP {}, {} bytes", url, status, size);
     } else if (size == 0) {
       result->emplace();

@@ -10,12 +10,11 @@
 #include <windows.h>
 
 #include <cstdint>
-#include <map>
-#include <set>
+#include <span>
 #include <string>
-#include <utility>
-#include <vector>
 
+#include "core/inplace_vector.hpp"
+#include "core/protocol/hid.hpp"
 #include "core/protocol/protocol.hpp"
 
 namespace spanly::platform::win {
@@ -79,21 +78,32 @@ class SyntheticTouch {
   SyntheticTouch(const SyntheticTouch&) = delete;
   SyntheticTouch& operator=(const SyntheticTouch&) = delete;
   bool Ready() const { return device_ != nullptr; }
-  /// The fingers that changed, with positions in screen pixels. Every finger
+  /// The fingers that changed; `at` gives each one's screen pixel. Every finger
   /// still touching goes out in each frame, as Windows wants.
-  void Post(const std::vector<std::pair<Finger, POINT>>& changed);
+  template <class Where>
+  void Post(std::span<const Finger> changed, Where at) {
+    if (!device_) return;
+    HoldStill();
+    for (const Finger& f : changed) Change(f, at(f));
+    Send();
+  }
   void CancelAll();
 
  private:
   struct Contact {
+    uint8_t id = 0;  // the finger's
     POINT at{};
     uint32_t flags = 0;
   };
+  /// Every finger down: an update each.
+  void HoldStill();
+  void Change(const Finger& f, POINT at);
+  void Send();
   void Inject();
   void Repeat(uint64_t generation);
   SyntheticApi api_ = SyntheticApi::Find();  // kept as long as the device
   HANDLE device_ = nullptr;
-  std::map<uint8_t, Contact> contacts_;  // by finger id
+  InplaceVector<Contact, kMaxTouches> contacts_;
   uint64_t generation_ = 0;
 };
 
@@ -106,7 +116,7 @@ class Keyboard {
   void ReleaseAll();
 
  private:
-  std::set<uint16_t> down_;
+  hid::KeySet down_;
 };
 
 }  // namespace spanly::platform::win

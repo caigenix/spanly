@@ -10,6 +10,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -19,6 +20,8 @@
 
 #include "app/host/stats.hpp"
 #include "app/host/stream.hpp"
+#include "app/options.hpp"
+#include "app/settings.hpp"
 #include "core/link/link.hpp"
 #include "core/media/audio_codec.hpp"
 #include "core/protocol/flow.hpp"
@@ -26,12 +29,59 @@
 
 namespace spanly {
 
-class Controller;
+class DeviceSession;
+
+/// What a session needs of the one that keeps them all (Controller). Main
+/// thread.
+class SessionHost {
+ public:
+  virtual ~SessionHost() = default;
+  virtual bool OnBattery() const = 0;
+  /// The computer's display is awake.
+  virtual bool DisplayOn() const = 0;
+  /// Where the devices' displays go beside the main one, and those there now.
+  virtual std::string Position() const = 0;
+  virtual std::vector<platform::DisplayId> VirtualDisplays() const = 0;
+  /// The device sound, microphone and "Show {}’s Screen" go to: the first one
+  /// connected.
+  virtual std::shared_ptr<DeviceSession> Primary() const = 0;
+  /// The name on USB of the device `link` goes to, if `link` is the Android
+  /// accessory.
+  virtual std::optional<std::string> AccessoryName(
+      const std::shared_ptr<Link>& link) const = 0;
+  virtual void UpdateSpeakers() = 0;
+  virtual void UpdateMicrophone() = 0;
+  /// `s` has stopped and its device is gone: let go of it.
+  virtual void Remove(const std::shared_ptr<DeviceSession>& s) = 0;
+};
 
 class DeviceSession : public std::enable_shared_from_this<DeviceSession>,
                       public StreamMember {
  public:
-  DeviceSession(std::string id, Controller& controller);
+  /// Devices whose app sends no ID (older versions) share this one.
+  static constexpr const char* kAnonymousDevice = "anonymous";
+
+  /// What a session makes while it runs: the system's, or a test's.
+  struct Backend {
+    /// platform::VirtualDisplay::Create
+    std::function<std::unique_ptr<platform::VirtualDisplay>(
+        int device_w, int device_h, int dpi, bool hi_dpi, uint32_t serial,
+        int refresh)>
+        virtual_display;
+    /// platform::AppSound::Create
+    std::function<std::unique_ptr<platform::AppSound>()> app_sound;
+  };
+
+  /// What every session is given; all of it outlives them.
+  struct Parts {
+    const Options& opts;
+    const Settings& settings;
+    Streams& streams;
+    const Backend& backend;
+    SessionHost& host;
+  };
+
+  DeviceSession(std::string id, const Parts& parts);
   DeviceSession(const DeviceSession&) = delete;
   DeviceSession& operator=(const DeviceSession&) = delete;
   ~DeviceSession() override;
@@ -84,6 +134,10 @@ class DeviceSession : public std::enable_shared_from_this<DeviceSession>,
   /// Stop streaming and remove the display; `done` runs on the main thread.
   void Stop(std::function<void()> done);
 
+  static constexpr int BitsPerSecond(double mbps) {
+    constexpr double kMega = 1e6;
+    return static_cast<int>(mbps * kMega);
+  }
   void AdaptBitrate();
   void UpdateCursorVisibility(platform::Point cursor, bool touch_active);
   void SetDisplayAwake(bool on);
@@ -109,9 +163,9 @@ class DeviceSession : public std::enable_shared_from_this<DeviceSession>,
   bool Behind() override;
   void Skipped() override;
   /// A picture, or part `part` of one (FRAME_PART, unless it's all of it).
-  void Picture(ByteView au, bool key, const std::optional<Bytes>& config,
+  void Picture(ByteView au, bool key, ByteView config,
                Clock::time_point captured, uint8_t part, bool last) override;
-  void Sound(const Bytes& pcm) override { SendAudio(pcm); }
+  void Sound(ByteView pcm) override { SendAudio(pcm); }
   void Started(const std::shared_ptr<Stream>& from,
                const std::string& error) override;
   void Stopped(const std::shared_ptr<Stream>& from, bool by_user) override;
@@ -130,12 +184,16 @@ class DeviceSession : public std::enable_shared_from_this<DeviceSession>,
   void LeaveStream(std::function<void()> done);
   /// Capture the computer's whole sound with the screen (not "Automatic").
   bool CapturesSound() const;
-  void SendAudio(const Bytes& pcm);
+  void SendAudio(ByteView pcm);
   void FollowLink();
   void StartStream();
   void SendSize() const;
   std::optional<std::tuple<platform::DisplayId, int, int>> FindDisplay() const;
   std::pair<int, int> StreamSize() const;
+  /// DISPLAY: the computer's display is on, or off (the device's may sleep).
+  void SendDisplay(bool on) const;
+  /// How many frames may be on their way to it.
+  uint32_t MaxInFlight() const;
   std::shared_ptr<Stream> stream() const;
   bool WantHiDpi() const;
   double BitrateMbps() const;
@@ -143,7 +201,11 @@ class DeviceSession : public std::enable_shared_from_this<DeviceSession>,
   platform::Codec WantedCodec() const;
 
   const std::string id_;
-  Controller& c_;
+  const Options& opts_;
+  const Settings& settings_;
+  Streams& streams_;
+  const Backend& backend_;
+  SessionHost& host_;
   std::unique_ptr<platform::AppSound> app_sound_;
   std::vector<std::string> app_names_;  // whose sound plays here, for the log
   std::unique_ptr<platform::VirtualDisplay> virtual_;

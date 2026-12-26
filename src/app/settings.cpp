@@ -23,8 +23,6 @@ void SetModeAt(platform::Store& store, const std::string& key, Mode m) {
 }
 }  // namespace
 
-Settings::Settings() : store_(&platform::Store::Shared()) {}
-
 Mode Settings::mode() const {
   return ModeAt(*store_, "mode").value_or(Mode::kExtend);
 }
@@ -111,10 +109,11 @@ void Settings::set_paired_devices(const std::string& encoded) {
   store_->Set("pairedDevices", encoded);
 }
 Bytes Settings::computer_id() {
-  if (auto s = store_->Data("computerId"); s && s->size() == 16) {
+  if (auto s = store_->Data("computerId"); s && s->size() == kIdSize) {
     return *s;
   }
-  Bytes id = crypto::Random(16);
+  Bytes id(kIdSize);
+  crypto::RandomBytes(id.data(), id.size());
   store_->Set("computerId", id);
   return id;
 }
@@ -194,5 +193,24 @@ std::string Settings::declined_update() const {
 void Settings::set_declined_update(const std::string& version) {
   store_->Set("declinedUpdate", version);
 }
+
+std::string Settings::viewer_hosts() const {
+  return store_->String("viewerHosts").value_or("");
+}
+void Settings::set_viewer_hosts(const std::string& encoded) {
+  store_->Set("viewerHosts", encoded);
+}
+
+bool Settings::viewer_full_screen() const {
+  return store_->Boolean("viewerFullScreen").value_or(true);
+}
+void Settings::set_viewer_full_screen(bool on) {
+  store_->Set("viewerFullScreen", on);
+}
+
+bool Settings::onboarded() const {
+  return store_->Boolean("onboarded").value_or(false);
+}
+void Settings::set_onboarded(bool on) { store_->Set("onboarded", on); }
 
 }  // namespace spanly

@@ -1,13 +1,11 @@
 // Copyright 2026 Prachya Saechua (Caigenix)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// "Automatic" sound on macOS: which apps have their frontmost window on a
-// display (the window list), and their sound taken off the speakers for a
-// device (a Core Audio process tap that mutes them while Spanly reads it, in a
+// "Automatic" sound on macOS: apps' sound taken off the speakers for a device
+// (a Core Audio process tap that mutes them while Spanly reads it, in a
 // private aggregate device; macOS 14.2+).
 #include "platform/mac/app_sound.hpp"
 
-#include <ApplicationServices/ApplicationServices.h>
 #include <AudioToolbox/AudioToolbox.h>
 #include <CoreAudio/CoreAudio.h>
 #include <dispatch/dispatch.h>
@@ -16,7 +14,10 @@
 #include <unistd.h>
 
 #include <algorithm>
+#include <array>
+#include <atomic>
 #include <initializer_list>
+#include <limits>
 #include <memory>
 #include <set>
 #include <string>
@@ -24,6 +25,7 @@
 #include <vector>
 
 #include "core/log.hpp"
+#include "core/media/audio_codec.hpp"
 #include "platform/mac/objc.hpp"
 #include "platform/platform.hpp"
 
@@ -47,7 +49,10 @@ using mac::Send;
 
 namespace {
 
-constexpr double kRate = 48000;
+constexpr size_t kPcmFrameBytes = kAudioChannels * sizeof(int16_t);
+constexpr int kPermissionNotAsked = 2, kPermissionDenied = 1;
+// An app's helper process: this many parents up at most.
+constexpr int kMaxGenerations = 4;
 constexpr int64_t kMutedWhenTapped = 2;  // CATapMutedWhenTapped
 constexpr OSStatus kNoMoreInput = 1;     // the converter's input, for now
 
@@ -92,7 +97,7 @@ bool BelongsTo(pid_t pid, const std::set<pid_t>& apps,
                ResponsibleFn responsible) {
   if (apps.contains(pid) || (responsible && apps.contains(responsible(pid))))
     return true;
-  for (int up = 0; up < 4 && pid > 1; ++up) {
+  for (int up = 0; up < kMaxGenerations && pid > 1; ++up) {
     pid = Parent(pid);
     if (apps.contains(pid)) return true;
   }
@@ -172,7 +177,8 @@ CFStringRef CreateString(const std::string& s) {
 
 /// Unknown (no TCC) means try, which asks.
 int AudioCapturePermission(PreflightFn preflight) {
-  return preflight ? preflight(CFSTR("kTCCServiceAudioCapture"), nullptr) : 2;
+  return preflight ? preflight(CFSTR("kTCCServiceAudioCapture"), nullptr)
+                   : kPermissionNotAsked;
 }
 
 class MacAppSound : public AppSound {
@@ -202,7 +208,7 @@ class MacAppSound : public AppSound {
     auto processes = apps.empty() ? std::vector<AudioObjectID>{}
                                   : SoundProcesses(apps, responsible_);
     if (processes.empty()) return Stop();
-    if (AudioCapturePermission(preflight_) == 1) {
+    if (AudioCapturePermission(preflight_) == kPermissionDenied) {
       if (!told_denied_) {
         told_denied_ = true;
         Log("sound stays on the computer: allow Spanly under System Audio "
@@ -223,9 +229,15 @@ class MacAppSound : public AppSound {
   }
 
  private:
-  struct Job {
-    MacAppSound* self;
-    Bytes pcm;
+  // Sound on its way from the audio thread, which must not wait for memory or
+  // a lock, to on_audio's: slots that go round.
+  static constexpr UInt32 kSlotFrames = 16384;
+  static constexpr size_t kSlots = 8;
+  struct Slot {
+    MacAppSound* self = nullptr;
+    std::atomic<bool> taken{false};
+    size_t size = 0;
+    std::array<uint8_t, kSlotFrames * kPcmFrameBytes> pcm{};
   };
 
   struct Input {
@@ -271,13 +283,13 @@ class MacAppSound : public AppSound {
     CFRelease(tap_uid);
 
     AudioStreamBasicDescription pcm{};
-    pcm.mSampleRate = kRate;
+    pcm.mSampleRate = kAudioRate;
     pcm.mFormatID = kAudioFormatLinearPCM;
     pcm.mFormatFlags =
         kLinearPCMFormatFlagIsSignedInteger | kLinearPCMFormatFlagIsPacked;
-    pcm.mChannelsPerFrame = 2;
-    pcm.mBitsPerChannel = 16;
-    pcm.mBytesPerFrame = pcm.mBytesPerPacket = 4;
+    pcm.mChannelsPerFrame = kAudioChannels;
+    pcm.mBitsPerChannel = std::numeric_limits<uint16_t>::digits;
+    pcm.mBytesPerFrame = pcm.mBytesPerPacket = kPcmFrameBytes;
     pcm.mFramesPerPacket = 1;
     if (AudioConverterNew(&format_, &pcm, &converter_) != noErr) return false;
     if (AudioDeviceCreateIOProcID(device_, IoProc, this, &proc_) != noErr ||
@@ -388,21 +400,31 @@ class MacAppSound : public AppSound {
     if (!in || in->mNumberBuffers == 0) return;
     UInt32 frames = in->mBuffers[0].mDataByteSize / format_.mBytesPerFrame;
     if (frames == 0) return;
-    auto room = static_cast<UInt32>(frames * kRate / format_.mSampleRate) + 32;
-    auto* job = new Job{this, Bytes(room * 4)};
-    AudioBufferList out{1, {{2, room * 4, job->pcm.data()}}};
+    constexpr UInt32 kSpare = 32;  // frames the converter may hold back
+    auto room =
+        static_cast<UInt32>(frames * double{kAudioRate} / format_.mSampleRate) +
+        kSpare;
+    Slot& slot = slots_[next_slot_];
+    // Far behind (or a buffer no speakers ask for): drop it.
+    if (room > kSlotFrames || !on_audio ||
+        slot.taken.load(std::memory_order_acquire)) {
+      return;
+    }
+    AudioBufferList out{
+        1, {{kAudioChannels, room * UInt32{kPcmFrameBytes}, slot.pcm.data()}}};
     Input input{in, frames, false};
     UInt32 made = room;
     OSStatus s = AudioConverterFillComplexBuffer(converter_, Supply, &input,
                                                  &made, &out, nullptr);
-    if ((s != noErr && s != kNoMoreInput) || made == 0 || !on_audio) {
-      delete job;
-      return;
-    }
-    job->pcm.resize(made * 4);
-    dispatch_async_f(queue_, job, [](void* context) {
-      std::unique_ptr<Job> j(static_cast<Job*>(context));
-      j->self->on_audio(j->pcm);
+    if ((s != noErr && s != kNoMoreInput) || made == 0) return;
+    slot.self = this;
+    slot.size = made * kPcmFrameBytes;
+    slot.taken.store(true, std::memory_order_relaxed);
+    next_slot_ = (next_slot_ + 1) % kSlots;
+    dispatch_async_f(queue_, &slot, [](void* context) {
+      auto* full = static_cast<Slot*>(context);
+      full->self->on_audio({full->pcm.data(), full->size});
+      full->taken.store(false, std::memory_order_release);
     });
   }
 
@@ -431,17 +453,12 @@ class MacAppSound : public AppSound {
   AudioDeviceIOProcID proc_ = nullptr;
   AudioConverterRef converter_ = nullptr;
   AudioStreamBasicDescription format_{};
+  std::array<Slot, kSlots> slots_;
+  size_t next_slot_ = 0;  // audio thread only
   std::vector<AudioObjectID> processes_;
   std::string output_;
   bool told_denied_ = false;
 };
-
-int Int(CFDictionaryRef d, CFStringRef key) {
-  int v = -1;
-  const auto* n = static_cast<CFNumberRef>(CFDictionaryGetValue(d, key));
-  if (n) CFNumberGetValue(n, kCFNumberIntType, &v);
-  return v;
-}
 
 }  // namespace
 
@@ -454,44 +471,6 @@ bool AppSoundAvailable() {
 std::unique_ptr<AppSound> AppSound::Create() {
   if (!AppSoundAvailable()) return nullptr;
   return std::make_unique<MacAppSound>();
-}
-
-std::vector<App> AppsOnDisplay(DisplayId display) {
-  CGRect screen = CGDisplayBounds(display);
-  std::vector<App> apps;
-  CFArrayRef windows = CGWindowListCopyWindowInfo(
-      kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements,
-      kCGNullWindowID);
-  if (!windows) return apps;
-  std::set<int> seen;
-  // Front to back: an app goes where its frontmost window is.
-  for (CFIndex i = 0, n = CFArrayGetCount(windows); i < n; ++i) {
-    const auto* w =
-        static_cast<CFDictionaryRef>(CFArrayGetValueAtIndex(windows, i));
-    int pid = Int(w, kCGWindowOwnerPID);
-    CGRect r;
-    const auto* bounds =
-        static_cast<CFDictionaryRef>(CFDictionaryGetValue(w, kCGWindowBounds));
-    // Normal windows only, and not the tiny or invisible ones some apps keep.
-    double alpha = 1;
-    if (const auto* a =
-            static_cast<CFNumberRef>(CFDictionaryGetValue(w, kCGWindowAlpha)))
-      CFNumberGetValue(a, kCFNumberDoubleType, &alpha);
-    if (Int(w, kCGWindowLayer) != 0 || pid <= 0 || pid == getpid() ||
-        alpha <= 0 || !bounds ||
-        !CGRectMakeWithDictionaryRepresentation(bounds, &r) ||
-        r.size.width < 50 || r.size.height < 50 || !seen.insert(pid).second) {
-      continue;
-    }
-    if (!CGRectContainsPoint(screen,
-                             CGPointMake(CGRectGetMidX(r), CGRectGetMidY(r))))
-      continue;
-    const auto* owner =
-        static_cast<CFStringRef>(CFDictionaryGetValue(w, kCGWindowOwnerName));
-    apps.push_back({pid, owner ? mac::ToString(Ns(owner)) : ""});
-  }
-  CFRelease(windows);
-  return apps;
 }
 
 }  // namespace spanly::platform

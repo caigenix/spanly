@@ -119,9 +119,4 @@ std::vector<MenuItem> Viewer::SessionItems() {
   return m;
 }
 
-std::vector<MenuItem> ViewerMenu() {
-  Viewer* v = Viewer::Running();
-  return v ? v->MenuItems() : std::vector<MenuItem>{};
-}
-
 }  // namespace spanly

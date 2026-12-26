@@ -1,0 +1,86 @@
+# Working on Spanly
+
+For people and coding agents alike. [docs/architecture.md](docs/architecture.md) says what is where,
+[docs/building.md](docs/building.md) how to build and test, and [docs/checks.md](docs/checks.md) the
+code style and what CI checks.
+
+## Composition root and dependency injection
+
+Spanly's parts are made and joined in one place, the composition root: `App`
+([src/app/app.hpp](src/app/app.hpp), `app.cpp`). Everything else is handed what it works with. Write
+new code, and change old code, the same way:
+
+- **Constructor injection, by hand.** A class takes what it works with in its constructor, and says so
+  in its header. There is no container or framework; don't add one.
+- **Only `App` makes the long-lived parts** (settings, listeners, beacon, streams, controller, viewer,
+  updater, menu) and passes them on. A new one is a member of `App`, or made in `HostParts()` or
+  `ViewerParts()` and handed over there.
+- **No globals to reach a part by**: no `Shared()`, `Instance()` or static pointer to "the running
+  one". `platform::Store::Shared()` is for `main.cpp` and the platform's own code; in `src/app`,
+  settings come as a `Settings&`.
+- **What a class makes while it runs, it makes with functions it is given**: its `Backend`
+  (`Streams::Backend`, `DeviceSession::Backend`, `Controller::Backend`, `ViewerSession::Backend`), not
+  `platform::X::Create()`.
+- **Ask for what you use, not for who has it.** A session takes `Options`, `Settings`, `Streams` and a
+  small interface (`SessionHost`), not the whole `Controller`. More than a few parts go in a struct
+  named `Parts`, given with designated initializers.
+- **Own it or refer to it, and show which.** A `unique_ptr` (or a value) hands a part over; a reference
+  means the part outlives the class. Members are declared after what they use, so they go before it.
+  A part whose threads call back into a class belongs to that class.
+- **No cost per frame.** Join parts when a session starts. On the capture, encode, send and input paths
+  use plain references to concrete classes: no new virtual call, `std::function`, allocation or lock
+  for the sake of wiring.
+
+What stays as it is: a class makes its own small helpers itself when they need nothing from outside
+(`FlowControl`, `Stats`); functions that keep no state of Spanly's (`platform::RunOnMain`,
+`platform::Supports`, `crypto::…`) are called directly, and the build picks the system's
+(`src/platform/<os>`); the log and the menu's language are set once, in `main.cpp`.
+
+## Numbers have names
+
+Write no magic number. A number that means something is a named constant:
+
+- **`constexpr` with a type, not `#define`**: the compiler checks it, a debugger shows it, it stays in
+  its namespace, and it costs nothing at run time. A macro only where the language needs one (include
+  guards, a literal for `CFSTR`).
+- **In the smallest scope that has all its users**: in the function that uses it, in the class, at the
+  top of the `.cpp`; in a header only when two files need it. One number has one name: look for it
+  first (`core/protocol/protocol.hpp` has the protocol's lengths and flags,
+  `core/media/audio_codec.hpp` the sound format, `platform/<os>` the system's own numbers that its
+  headers don't give us).
+- **Say the unit**: a `std::chrono` type, or a comment (`// ms`, `// bytes`).
+- **Work a number out from others where it comes from them**: `kPenLength = 2 + 5 * sizeof(float)`.
+- **No offsets.** Put a payload together with `FixedBytes` and read it with `FieldReader`
+  (`core/protocol/payload.hpp`): the layout is the order of the calls.
+
+0 to 4, twice and half may stand as they are where they mean just that. clang-tidy checks this
+(`readability-magic-numbers`); numbers in `tests/` and `bench/` are the examples themselves.
+
+## Stack before heap
+
+Memory goes, in this order, to the first that fits:
+
+1. **The stack, or the object itself.** Values, `std::array`, `std::optional`, and Spanly's own types
+   for a size that varies up to a known limit: `InplaceVector`, `FixedBytes`, `Ring`, `PcmQueue`,
+   `hid::KeySet`. Members are direct, not behind a `unique_ptr`.
+2. **No memory at all: a view.** Pass `ByteView`, `std::span` or `std::string_view` and read where the
+   bytes lie. A view is good during the call; who needs it longer copies it, and the header says so.
+3. **Memory used again.** What has no small limit (a picture, a burst of messages) goes in a `Buffer`
+   that is a member and is emptied, not freed: after the largest one it never allocates.
+4. **The heap**, for what is left: something shared or handed to another thread, a size that nobody
+   knows (settings, the list of paired devices), an interface chosen at run time (`unique_ptr` from a
+   `Backend`), and what a library makes.
+
+On the capture, encode, send, receive and input paths nothing allocates once warm:
+[tests/alloc_test.cpp](tests/alloc_test.cpp) counts it. Add what you write there to it.
+
+The stack has limits too. Threads have as little as 512 KB: keep a function's buffers under 64 KB
+(MSVC's analysis checks that), never size one by what came over the network, and don't recurse on
+input. Large arrays are members. And don't copy a large array to avoid an allocation: pass a view.
+
+## Tests
+
+Give the class under test its own fakes through the same constructor.
+[tests/host_test.cpp](tests/host_test.cpp) puts the whole host together that way, with a store,
+display, capture, encoder and pointer of its own; `tests/fake_platform.cpp` stands in for the few
+`platform::` functions the host calls. A new part comes with a test that is given its parts.

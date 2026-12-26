@@ -23,6 +23,7 @@
 #include "core/link/tcp_client.hpp"
 #include "core/link/tcp_link.hpp"
 #include "core/security/code_pairing.hpp"
+#include "tests/udp_endpoint.hpp"
 
 namespace spanly {
 using std::chrono_literals::operator""s;
@@ -252,8 +253,8 @@ Pair Connect(Events& heard, const std::optional<Bytes>& host_knows,
     return id == ToHex(ViewerId()) ? host_knows : std::nullopt;
   };
   Pair p;
-  p.host =
-      std::make_shared<TcpLink>(std::move(host), host_lookup, "test", HostId());
+  p.host = std::make_shared<TcpLink>(std::move(host), host_lookup, "test",
+                                     HostId(), TestUdp());
   p.host->on_hello = [&heard](const Hello& h) {
     heard.Apply([&] { heard.hello = h; });
   };

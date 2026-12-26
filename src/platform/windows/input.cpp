@@ -6,8 +6,6 @@
 #include <algorithm>
 #include <cmath>
 #include <string>
-#include <utility>
-#include <vector>
 
 #include "core/protocol/hid.hpp"
 #include "platform/platform.hpp"
@@ -35,16 +33,13 @@ POINTER_INFO Info(POINTER_INPUT_TYPE type, uint32_t id, POINT at,
   return p;
 }
 
-void SendInputs(std::vector<INPUT> in) {
-  SendInput(static_cast<UINT>(in.size()), in.data(), sizeof(INPUT));
-}
-
 INPUT ScanCode(uint16_t code, bool up) {
+  constexpr unsigned kCode = 0x00FF, kPrefix = 0xFF00, kExtended = 0xE000;
   INPUT i{};
   i.type = INPUT_KEYBOARD;
-  i.ki.wScan = static_cast<WORD>(code & 0xFFU);
+  i.ki.wScan = static_cast<WORD>(code & kCode);
   i.ki.dwFlags = KEYEVENTF_SCANCODE | (up ? KEYEVENTF_KEYUP : 0) |
-                 ((code & 0xFF00U) == 0xE000U ? KEYEVENTF_EXTENDEDKEY : 0);
+                 ((code & kPrefix) == kExtended ? KEYEVENTF_EXTENDEDKEY : 0);
   return i;
 }
 
@@ -116,6 +111,7 @@ void SyntheticPen::Repeat(uint64_t generation) {
 }
 
 void SyntheticPen::Inject(uint32_t flags) {
+  constexpr float kFullPressure = 1024, kFlat = 90;  // degrees
   PointerTypeInfo info{};
   info.type = PT_PEN;
   POINTER_PEN_INFO& p = info.pen;
@@ -125,13 +121,14 @@ void SyntheticPen::Inject(uint32_t flags) {
   // The eraser end: "inverted" while it hovers, "eraser" while it rubs.
   if (eraser) p.penFlags |= down_ ? PEN_FLAG_ERASER : PEN_FLAG_INVERTED;
   p.penMask = PEN_MASK_PRESSURE | PEN_MASK_TILT_X | PEN_MASK_TILT_Y;
-  p.pressure = down_ ? static_cast<UINT32>(std::lround(
-                           std::clamp(last_.pressure, 0.F, 1.F) * 1024))
-                     : 0;
+  p.pressure = down_
+                   ? static_cast<UINT32>(std::lround(
+                         std::clamp(last_.pressure, 0.F, 1.F) * kFullPressure))
+                   : 0;
   p.tiltX =
-      static_cast<INT32>(std::lround(std::clamp(last_.tilt_x, -90.F, 90.F)));
+      static_cast<INT32>(std::lround(std::clamp(last_.tilt_x, -kFlat, kFlat)));
   p.tiltY =
-      static_cast<INT32>(std::lround(std::clamp(last_.tilt_y, -90.F, 90.F)));
+      static_cast<INT32>(std::lround(std::clamp(last_.tilt_y, -kFlat, kFlat)));
   api_.inject(device_, &info, 1);
 }
 
@@ -159,35 +156,42 @@ SyntheticTouch::~SyntheticTouch() {
   if (device_) api_.destroy(device_);
 }
 
-void SyntheticTouch::Post(
-    const std::vector<std::pair<Finger, POINT>>& changed) {
-  if (!device_) return;
-  // Fingers that didn't change are still down: an update each.
-  for (auto& entry : contacts_)
-    entry.second.flags =
+void SyntheticTouch::HoldStill() {
+  for (Contact& c : contacts_)
+    c.flags =
         POINTER_FLAG_INRANGE | POINTER_FLAG_INCONTACT | POINTER_FLAG_UPDATE;
-  for (const auto& [f, at] : changed) {
-    Contact& c = contacts_[f.id];
-    c.at = at;
-    switch (f.action) {
-      case Finger::kDown:
-        c.flags = POINTER_FLAG_DOWN | POINTER_FLAG_INRANGE |
-                  POINTER_FLAG_INCONTACT | POINTER_FLAG_NEW;
-        break;
-      case Finger::kUp:
-        c.flags = POINTER_FLAG_UP;
-        break;
-      case Finger::kCancel:
-        c.flags = POINTER_FLAG_UP | POINTER_FLAG_CANCELED;
-        break;
-      default:
-        break;  // a move: the update above
-    }
+}
+
+void SyntheticTouch::Change(const Finger& f, POINT at) {
+  Contact* c = std::ranges::find(contacts_, f.id, &Contact::id);
+  if (c == contacts_.end()) {
+    if (contacts_.size() == kMaxTouches) return;
+    contacts_.push_back({.id = f.id});
+    c = contacts_.end() - 1;
   }
+  c->at = at;
+  switch (f.action) {
+    case Finger::kDown:
+      c->flags = POINTER_FLAG_DOWN | POINTER_FLAG_INRANGE |
+                 POINTER_FLAG_INCONTACT | POINTER_FLAG_NEW;
+      break;
+    case Finger::kUp:
+      c->flags = POINTER_FLAG_UP;
+      break;
+    case Finger::kCancel:
+      c->flags = POINTER_FLAG_UP | POINTER_FLAG_CANCELED;
+      break;
+    default:
+      break;  // a move: HoldStill's update
+  }
+}
+
+void SyntheticTouch::Send() {
   Inject();
-  std::erase_if(contacts_, [](const auto& entry) {
-    return (entry.second.flags & POINTER_FLAG_UP) != 0;
-  });
+  InplaceVector<Contact, kMaxTouches> down;
+  for (const Contact& c : contacts_)
+    if ((c.flags & POINTER_FLAG_UP) == 0) down.push_back(c);
+  contacts_ = down;
   uint64_t gen = ++generation_;
   if (!contacts_.empty())
     RunAfter(kRepeatSeconds, [this, gen] { Repeat(gen); });
@@ -195,30 +199,30 @@ void SyntheticTouch::Post(
 
 void SyntheticTouch::Repeat(uint64_t generation) {
   if (generation != generation_ || contacts_.empty()) return;
-  for (auto& entry : contacts_)
-    entry.second.flags =
-        POINTER_FLAG_INRANGE | POINTER_FLAG_INCONTACT | POINTER_FLAG_UPDATE;
+  HoldStill();
   Inject();
   RunAfter(kRepeatSeconds, [this, generation] { Repeat(generation); });
 }
 
 void SyntheticTouch::Inject() {
-  std::vector<PointerTypeInfo> frame;
-  frame.reserve(contacts_.size());
-  bool primary = true;
-  for (const auto& [id, c] : contacts_) {
+  // A fingertip: how far it reaches from its middle in pixels, upright, and
+  // winuser.h's usual pressure.
+  constexpr LONG kReach = 2;
+  constexpr UINT32 kUpright = 90, kPressure = 32000;
+  InplaceVector<PointerTypeInfo, kMaxTouches> frame;
+  for (const Contact& c : contacts_) {
     PointerTypeInfo info{};
     info.type = PT_TOUCH;
     POINTER_TOUCH_INFO& t = info.touch;
     uint32_t flags = c.flags;
-    if (primary) flags |= POINTER_FLAG_PRIMARY;
-    primary = false;
-    t.pointerInfo = Info(PT_TOUCH, id, c.at, flags);
+    if (frame.empty()) flags |= POINTER_FLAG_PRIMARY;
+    t.pointerInfo = Info(PT_TOUCH, c.id, c.at, flags);
     t.touchMask =
         TOUCH_MASK_CONTACTAREA | TOUCH_MASK_ORIENTATION | TOUCH_MASK_PRESSURE;
-    t.rcContact = {c.at.x - 2, c.at.y - 2, c.at.x + 2, c.at.y + 2};
-    t.orientation = 90;
-    t.pressure = 32000;
+    t.rcContact = {c.at.x - kReach, c.at.y - kReach, c.at.x + kReach,
+                   c.at.y + kReach};
+    t.orientation = kUpright;
+    t.pressure = kPressure;
     frame.push_back(info);
   }
   if (!frame.empty())
@@ -227,8 +231,8 @@ void SyntheticTouch::Inject() {
 
 void SyntheticTouch::CancelAll() {
   if (contacts_.empty()) return;
-  for (auto& entry : contacts_)
-    entry.second.flags = POINTER_FLAG_UP | POINTER_FLAG_CANCELED;
+  for (Contact& c : contacts_)
+    c.flags = POINTER_FLAG_UP | POINTER_FLAG_CANCELED;
   Inject();
   contacts_.clear();
   ++generation_;
@@ -240,16 +244,24 @@ void Keyboard::Key(uint16_t usage, bool pressed) {
   auto key = hid::ByUsage(usage);
   if (!key || key->windows == 0) return;
   if (pressed) {
-    down_.insert(usage);
-  } else if (down_.erase(usage) == 0) {
+    down_.Add(usage);
+  } else if (!down_.Remove(usage)) {
     return;
   }
-  SendInputs({ScanCode(key->windows, !pressed)});
+  INPUT in = ScanCode(key->windows, !pressed);
+  SendInput(1, &in, sizeof in);
 }
 
 void Keyboard::Text(const std::string& utf8) {
-  std::vector<INPUT> in;
+  constexpr size_t kAtOnce = 64;
+  InplaceVector<INPUT, kAtOnce> in;
+  auto send = [&in] {
+    if (!in.empty())
+      SendInput(static_cast<UINT>(in.size()), in.data(), sizeof(INPUT));
+    in.clear();
+  };
   for (wchar_t unit : Wide(utf8)) {
+    if (in.size() + 2 > kAtOnce) send();
     if (unit == L'\n' || unit == L'\r') {  // a new line is Enter, not a char
       INPUT down{};
       down.type = INPUT_KEYBOARD;
@@ -268,12 +280,11 @@ void Keyboard::Text(const std::string& utf8) {
       in.push_back(i);
     }
   }
-  if (!in.empty()) SendInputs(std::move(in));
+  send();
 }
 
 void Keyboard::ReleaseAll() {
-  std::vector<uint16_t> held(down_.begin(), down_.end());
-  for (uint16_t usage : held) Key(usage, false);
+  down_.ForEach([this](uint16_t usage) { Key(usage, false); });
 }
 
 }  // namespace win

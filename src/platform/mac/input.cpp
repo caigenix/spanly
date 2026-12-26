@@ -7,9 +7,11 @@
 
 #include <algorithm>
 #include <string>
-#include <vector>
+#include <string_view>
 
+#include "core/inplace_vector.hpp"
 #include "core/protocol/hid.hpp"
+#include "core/utf8.hpp"
 
 namespace spanly::mac {
 
@@ -17,7 +19,8 @@ namespace {
 
 // One graphics tablet, one pen: the IDs only have to agree between the
 // proximity events and the points.
-constexpr int64_t kDeviceId = 0x5350;  // "SP"
+constexpr int64_t kDeviceId = 0x5350;       // "SP"
+constexpr int64_t kPenVendorType = 0x0802;  // Wacom's number for a pen
 constexpr int64_t kPenCapabilities =
     NX_TABLET_CAPABILITY_DEVICEIDMASK | NX_TABLET_CAPABILITY_ABSXMASK |
     NX_TABLET_CAPABILITY_ABSYMASK | NX_TABLET_CAPABILITY_BUTTONSMASK |
@@ -30,24 +33,25 @@ void PostEvent(CGEventRef e) {
   CFRelease(e);
 }
 
-/// UTF-8 to UTF-16, for CGEventKeyboardSetUnicodeString.
-std::vector<UniChar> Utf16(const std::string& s) {
-  std::vector<UniChar> out;
-  for (size_t i = 0; i < s.size();) {
-    auto c = static_cast<unsigned char>(s[i]);
-    uint32_t cp = c;
-    size_t n = c < 0x80 ? 1 : c < 0xE0 ? 2 : c < 0xF0 ? 3 : 4;
-    if (n > 1) cp = c & (0xFFU >> (n + 1));
-    for (size_t k = 1; k < n && i + k < s.size(); ++k)
-      cp = cp << 6U | (static_cast<unsigned char>(s[i + k]) & 0x3FU);
-    i += n;
-    if (cp >= 0x10000) {
-      cp -= 0x10000;
-      out.push_back(static_cast<UniChar>(0xD800 + (cp >> 10U)));
-      out.push_back(static_cast<UniChar>(0xDC00 + (cp & 0x3FFU)));
-    } else {
-      out.push_back(static_cast<UniChar>(cp));
+// Apps read at most this many characters (UTF-16 units) from one event.
+constexpr size_t kMaxTyped = 20;
+using TypedText = InplaceVector<UniChar, kMaxTyped>;
+
+/// Up to an event's worth off the front of UTF-8 `text`.
+TypedText NextTyped(std::string_view& text) {
+  // UTF-16 writes characters past the first 65536 as two units.
+  constexpr uint32_t kFirstPair = 0x10000, kHigh = 0xD800, kLow = 0xDC00;
+  constexpr unsigned kHalfBits = 10;
+  TypedText out;
+  while (!text.empty() && out.size() + 2 <= kMaxTyped) {
+    uint32_t c = NextCodePoint(text);
+    if (c < kFirstPair) {
+      out.push_back(static_cast<UniChar>(c));
+      continue;
     }
+    c -= kFirstPair;
+    out.push_back(static_cast<UniChar>(kHigh + (c >> kHalfBits)));
+    out.push_back(static_cast<UniChar>(kLow + (c & ((1U << kHalfBits) - 1))));
   }
   return out;
 }
@@ -58,10 +62,10 @@ std::vector<UniChar> Utf16(const std::string& s) {
 
 void Keyboard::Key(uint16_t usage, bool pressed) {
   auto key = hid::ByUsage(usage);
-  if (!key || key->mac == 0xFFFF) return;
+  if (!key || key->mac == hid::kNoMac) return;
   if (pressed) {
-    down_.insert(usage);
-  } else if (down_.erase(usage) == 0) {
+    down_.Add(usage);
+  } else if (!down_.Remove(usage)) {
     return;  // never pressed here (e.g. held before the device connected)
   }
   UpdateFlags();
@@ -74,7 +78,7 @@ void Keyboard::Key(uint16_t usage, bool pressed) {
 
 void Keyboard::UpdateFlags() {
   auto held = [this](uint16_t a, uint16_t b) {
-    return down_.contains(a) || down_.contains(b);
+    return down_.Contains(a) || down_.Contains(b);
   };
   flags_ = 0;
   if (held(hid::kLeftControl, hid::kRightControl))
@@ -85,14 +89,12 @@ void Keyboard::UpdateFlags() {
 }
 
 void Keyboard::Text(const std::string& utf8) {
-  std::vector<UniChar> text = Utf16(utf8);
-  // Apps read at most 20 characters from one event.
-  for (size_t at = 0; at < text.size(); at += 20) {
-    auto n = static_cast<UniCharCount>(std::min<size_t>(20, text.size() - at));
+  for (std::string_view left = utf8; !left.empty();) {
+    TypedText text = NextTyped(left);
     for (bool down : {true, false}) {
       CGEventRef e = CGEventCreateKeyboardEvent(nullptr, 0, down);
       if (!e) continue;
-      CGEventKeyboardSetUnicodeString(e, n, text.data() + at);
+      CGEventKeyboardSetUnicodeString(e, text.size(), text.data());
       CGEventSetFlags(e, 0);
       PostEvent(e);
     }
@@ -100,8 +102,7 @@ void Keyboard::Text(const std::string& utf8) {
 }
 
 void Keyboard::ReleaseAll() {
-  std::vector<uint16_t> held(down_.begin(), down_.end());
-  for (uint16_t usage : held) Key(usage, false);
+  down_.ForEach([this](uint16_t usage) { Key(usage, false); });
 }
 
 // MARK: Pen
@@ -115,7 +116,7 @@ void Pen::Proximity(bool enter, bool eraser) {
   CGEventSetIntegerValueField(e, kCGTabletProximityEventTabletID, 1);
   CGEventSetIntegerValueField(e, kCGTabletProximityEventPointerID, 1);
   CGEventSetIntegerValueField(e, kCGTabletProximityEventVendorPointerType,
-                              0x0802);  // a pen
+                              kPenVendorType);
   CGEventSetIntegerValueField(
       e, kCGTabletProximityEventPointerType,
       eraser ? NX_TABLET_POINTER_ERASER : NX_TABLET_POINTER_PEN);
@@ -162,11 +163,12 @@ void Pen::Post(const PenEvent& pe, CGPoint p, int clicks, CGEventFlags flags) {
   double pressure = down_ ? std::clamp(pe.pressure, 0.F, 1.F) : 0;
   CGEventSetDoubleValueField(e, kCGMouseEventPressure, pressure);
   CGEventSetDoubleValueField(e, kCGTabletEventPointPressure, pressure);
-  // macOS tilt runs from -1 to 1 (90° each way).
+  // macOS tilt runs from -1 to 1, that far each way.
+  constexpr float kFlat = 90;  // degrees
   CGEventSetDoubleValueField(e, kCGTabletEventTiltX,
-                             std::clamp(pe.tilt_x / 90.F, -1.F, 1.F));
+                             std::clamp(pe.tilt_x / kFlat, -1.F, 1.F));
   CGEventSetDoubleValueField(e, kCGTabletEventTiltY,
-                             std::clamp(pe.tilt_y / 90.F, -1.F, 1.F));
+                             std::clamp(pe.tilt_y / kFlat, -1.F, 1.F));
   CGEventSetIntegerValueField(e, kCGTabletEventPointButtons, down_ ? 1 : 0);
   CGEventSetIntegerValueField(e, kCGTabletEventDeviceID, kDeviceId);
   CGEventSetFlags(e, flags);

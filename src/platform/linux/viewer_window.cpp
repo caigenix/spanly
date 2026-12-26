@@ -13,17 +13,17 @@
 
 #include <algorithm>
 #include <atomic>
-#include <iterator>
-#include <map>
+#include <cmath>
 #include <memory>
 #include <mutex>
 #include <optional>
-#include <set>
 #include <string>
 #include <utility>
 
 #include "core/log.hpp"
 #include "core/protocol/hid.hpp"
+#include "core/ring.hpp"
+#include "platform/linux/gtk_window.hpp"
 #include "platform/platform.hpp"
 #include "platform/viewer.hpp"
 
@@ -34,6 +34,10 @@ namespace {
 constexpr int kEvdevF = 33;  // KEY_F, for the full-screen chord
 // GDK's hardware key codes are X11's: evdev + 8.
 constexpr int kX11Offset = 8;
+
+constexpr int kFirstWidth = 1280, kFirstHeight = 800;
+constexpr double kMillimetersPerInch = 25.4;
+constexpr int kSlowestRefresh = 30;
 
 class GtkViewerWindow : public ViewerWindow {
  public:
@@ -101,9 +105,15 @@ class GtkViewerWindow : public ViewerWindow {
     info.width = g.width * scale;
     info.height = g.height * scale;
     int mm = gdk_monitor_get_width_mm(m);
-    info.dpi = mm > 0 ? static_cast<int>(info.width / (mm / 25.4)) : 96 * scale;
-    int millihertz = gdk_monitor_get_refresh_rate(m);
-    if (millihertz > 0) info.refresh = std::max(30, (millihertz + 500) / 1000);
+    info.dpi = mm > 0
+                   ? static_cast<int>(info.width / (mm / kMillimetersPerInch))
+                   : ScreenInfo::kUsualDpi * scale;
+    constexpr double kMillihertz = 1000;
+    if (int refresh = gdk_monitor_get_refresh_rate(m); refresh > 0) {
+      info.refresh =
+          std::max(kSlowestRefresh,
+                   static_cast<int>(std::lround(refresh / kMillihertz)));
+    }
     return info;
   }
 
@@ -114,31 +124,28 @@ class GtkViewerWindow : public ViewerWindow {
     auto alive = alive_;
     RunOnMain([this, alive, width, height] {
       if (!*alive || full_) return;
-      // Shaped like the other computer's display, 80% of the work area.
-      GdkRectangle area{0, 0, 1280, 800};
+      // Shaped like the other computer's display.
+      GdkRectangle area = gtk::kUnknownArea;
       if (GdkMonitor* m = Monitor()) gdk_monitor_get_workarea(m, &area);
-      double s = std::min(area.width * 0.8 / width, area.height * 0.8 / height);
+      double s = gtk::kScreenShare *
+                 std::min(static_cast<double>(area.width) / width,
+                          static_cast<double>(area.height) / height);
       gtk_window_resize(GTK_WINDOW(window_), static_cast<int>(width * s),
                         static_cast<int>(height * s));
     });
   }
 
-  void Config(const Bytes& annex_b) override {
-    std::scoped_lock l(m_);
-    config_ = annex_b;  // in front of the next picture, where the parser wants
-  }
+  void Config(ByteView annex_b) override { units_.Config(annex_b); }
 
-  void ShowFrame(const Bytes& annex_b, uint32_t frame_id) override {
-    Bytes au;
+  void ShowFrame(ByteView annex_b, uint32_t frame_id) override {
+    GstBuffer* b = units_.Next(annex_b);
+    if (!b) return;
     uint64_t place = 0;
     {
       std::scoped_lock l(m_);
-      au = std::exchange(config_, {});
       place = ++sent_;
-      pending_[place] = frame_id;
+      pending_.Push({place, frame_id});
     }
-    au.insert(au.end(), annex_b.begin(), annex_b.end());
-    GstBuffer* b = gst_buffer_new_memdup(au.data(), au.size());
     GST_BUFFER_PTS(b) = place * GST_MSECOND;
     gst_app_src_push_buffer(GST_APP_SRC(src_), b);
   }
@@ -159,7 +166,7 @@ class GtkViewerWindow : public ViewerWindow {
 
     window_ = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_window_set_title(GTK_WINDOW(window_), title.c_str());
-    gtk_window_set_default_size(GTK_WINDOW(window_), 1280, 800);
+    gtk_window_set_default_size(GTK_WINDOW(window_), kFirstWidth, kFirstHeight);
     gtk_container_add(GTK_CONTAINER(window_), video_);
     gtk_widget_set_can_focus(video_, TRUE);
     gtk_widget_add_events(video_, GDK_POINTER_MOTION_MASK |
@@ -219,9 +226,10 @@ class GtkViewerWindow : public ViewerWindow {
     std::optional<uint32_t> id;
     {
       std::scoped_lock l(w->m_);
-      auto end = w->pending_.upper_bound(place);
-      if (end != w->pending_.begin()) id = std::prev(end)->second;
-      w->pending_.erase(w->pending_.begin(), end);
+      while (!w->pending_.empty() && w->pending_.Front().place <= place) {
+        id = w->pending_.Front().frame_id;
+        w->pending_.Pop();
+      }
     }
     if (id && w->input_.shown) w->input_.shown(*id);
     return GST_PAD_PROBE_OK;
@@ -248,20 +256,21 @@ class GtkViewerWindow : public ViewerWindow {
 
   void Key(bool pressed, uint16_t usage) {
     if (pressed) {
-      held_.insert(usage);
-    } else if (held_.erase(usage) == 0) {
+      held_.Add(usage);
+    } else if (!held_.Remove(usage)) {
       return;
     }
     if (input_.key) input_.key(pressed, usage);
   }
 
   void ReleaseAll() {
-    for (uint16_t u : std::set<uint16_t>(held_)) Key(false, u);
+    held_.ForEach([this](uint16_t usage) { Key(false, usage); });
   }
 
   // cppcheck-suppress constParameterCallback ; GTK's signal signature
   static gboolean OnMotion(GtkWidget*, GdkEventMotion* e, gpointer self) {
-    static_cast<GtkViewerWindow*>(self)->Mouse(0, 0, e->x, e->y);
+    static_cast<GtkViewerWindow*>(self)->Mouse(MouseEvent::kMove,
+                                               MouseEvent::kLeft, e->x, e->y);
     return TRUE;
   }
 
@@ -272,29 +281,29 @@ class GtkViewerWindow : public ViewerWindow {
     // cppcheck-suppress-end constParameterCallback
     const auto* w = static_cast<const GtkViewerWindow*>(self);
     gtk_widget_grab_focus(widget);
-    // GDK: 1 left, 2 middle, 3 right, 8 back, 9 forward.
-    uint8_t button = 0;
+    uint8_t button = MouseEvent::kLeft;
     switch (e->button) {
-      case 1:
-        button = 0;
+      case GDK_BUTTON_PRIMARY:
         break;
-      case 2:
-        button = 2;
+      case GDK_BUTTON_MIDDLE:
+        button = MouseEvent::kMiddle;
         break;
-      case 3:
-        button = 1;
+      case GDK_BUTTON_SECONDARY:
+        button = MouseEvent::kRight;
         break;
-      case 8:
-        button = 3;
+      case gtk::kButtonBack:
+        button = MouseEvent::kBack;
         break;
-      case 9:
-        button = 4;
+      case gtk::kButtonForward:
+        button = MouseEvent::kForward;
         break;
       default:
         return TRUE;
     }
-    if (e->type == GDK_BUTTON_PRESS) w->Mouse(1, button, e->x, e->y);
-    if (e->type == GDK_BUTTON_RELEASE) w->Mouse(2, button, e->x, e->y);
+    if (e->type == GDK_BUTTON_PRESS)
+      w->Mouse(MouseEvent::kDown, button, e->x, e->y);
+    if (e->type == GDK_BUTTON_RELEASE)
+      w->Mouse(MouseEvent::kUp, button, e->x, e->y);
     return TRUE;
   }
 
@@ -375,14 +384,21 @@ class GtkViewerWindow : public ViewerWindow {
   GtkWidget* window_ = nullptr;
   GdkMonitor* monitor_ = nullptr;
   bool full_ = false;
-  std::set<uint16_t> held_;  // keys down now, by HID usage (main thread)
-  std::atomic<int> video_w_{16}, video_h_{10};
+  hid::KeySet held_;                          // main thread
+  std::atomic<int> video_w_{1}, video_h_{1};  // until SetVideo
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
 
+  gtk::AccessUnits units_;
+
   std::mutex m_;  // the connection's thread and the sink's
-  Bytes config_;
   uint64_t sent_ = 0;
-  std::map<uint64_t, uint32_t> pending_;  // place in the stream -> frame ID
+  // Pictures not on the screen yet: far fewer are ever on their way.
+  struct Pending {
+    uint64_t place = 0;  // in the stream
+    uint32_t frame_id = 0;
+  };
+  static constexpr size_t kMaxPending = 64;
+  Ring<Pending, kMaxPending> pending_;
 };
 
 }  // namespace
@@ -406,11 +422,13 @@ std::optional<std::string> AskText(const std::string& title,
       GTK_RESPONSE_CANCEL, ok.c_str(), GTK_RESPONSE_OK, nullptr);
   gtk_dialog_set_default_response(GTK_DIALOG(dialog), GTK_RESPONSE_OK);
   GtkWidget* area = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
-  gtk_container_set_border_width(GTK_CONTAINER(area), 12);
-  gtk_box_set_spacing(GTK_BOX(area), 8);
+  constexpr guint kBorder = 12;             // pixels
+  constexpr int kSpacing = 8, kWidth = 50;  // pixels, characters
+  gtk_container_set_border_width(GTK_CONTAINER(area), kBorder);
+  gtk_box_set_spacing(GTK_BOX(area), kSpacing);
   GtkWidget* label = gtk_label_new(message.c_str());
   gtk_label_set_line_wrap(GTK_LABEL(label), TRUE);
-  gtk_label_set_max_width_chars(GTK_LABEL(label), 50);
+  gtk_label_set_max_width_chars(GTK_LABEL(label), kWidth);
   gtk_label_set_xalign(GTK_LABEL(label), 0);
   GtkWidget* entry = gtk_entry_new();
   gtk_entry_set_text(GTK_ENTRY(entry), initial.c_str());

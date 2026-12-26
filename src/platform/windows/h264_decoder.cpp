@@ -7,7 +7,10 @@
 #include <mferror.h>
 
 #include <algorithm>
+#include <limits>
 #include <vector>
+
+#include "platform/windows/d3d.hpp"
 
 namespace spanly::platform::win {
 
@@ -15,7 +18,18 @@ using Microsoft::WRL::ComPtr;
 
 namespace {
 
-/// NV12 -> BGRA (BT.601 limited range), for StretchDIBits.
+// BT.601 limited range to full-range RGB, in 1/256.
+constexpr int kBits = 8, kHalf = 1 << (kBits - 1);
+constexpr int kBlack = 16, kGray = 128;  // luma and chroma of black
+constexpr int kLuma = 298, kRedV = 409, kGreenU = 100, kGreenV = 208,
+              kBlueU = 516;
+constexpr uint32_t kOpaque = 0xFF000000U;
+constexpr unsigned kRedShift = 16, kGreenShift = 8;
+
+// The decoder shows pictures as it gets them; it only asks for some times.
+constexpr LONGLONG kFrameTime = kMediaSecond / 60;
+
+/// NV12 -> BGRA, for StretchDIBits.
 void Nv12ToBgra(const BYTE* src, LONG pitch, int w, int h, int plane_rows,
                 std::vector<uint32_t>& out) {
   out.resize(static_cast<size_t>(w) * static_cast<size_t>(h));
@@ -26,15 +40,19 @@ void Nv12ToBgra(const BYTE* src, LONG pitch, int w, int h, int plane_rows,
     const BYTE* uv_row =
         uv + static_cast<size_t>(y / 2) * static_cast<size_t>(pitch);
     for (int x = 0; x < w; ++x) {
-      int c = (row[x] - 16) * 298;
-      int d = uv_row[x & ~1] - 128, e = uv_row[(x & ~1) + 1] - 128;
+      int c = (row[x] - kBlack) * kLuma;
+      int d = uv_row[x & ~1] - kGray, e = uv_row[(x & ~1) + 1] - kGray;
       auto clamp = [](int v) {
-        return static_cast<uint32_t>(std::clamp((v + 128) >> 8, 0, 255));
+        constexpr int kWhite = std::numeric_limits<uint8_t>::max();
+        return static_cast<uint32_t>(
+            std::clamp((v + kHalf) >> kBits, 0, kWhite));
       };
-      uint32_t r = clamp(c + 409 * e), g = clamp(c - 100 * d - 208 * e),
-               b = clamp(c + 516 * d);
+      uint32_t r = clamp(c + kRedV * e),
+               g = clamp(c - kGreenU * d - kGreenV * e),
+               b = clamp(c + kBlueU * d);
       out[static_cast<size_t>(y) * static_cast<size_t>(w) +
-          static_cast<size_t>(x)] = 0xFF000000U | (r << 16U) | (g << 8U) | b;
+          static_cast<size_t>(x)] =
+          kOpaque | (r << kRedShift) | (g << kGreenShift) | b;
     }
   }
 }
@@ -65,7 +83,7 @@ bool H264Decoder::Open() {
          SUCCEEDED(mft_->ProcessMessage(MFT_MESSAGE_NOTIFY_BEGIN_STREAMING, 0));
 }
 
-void H264Decoder::Decode(const Bytes& au, const Picture& picture) {
+void H264Decoder::Decode(ByteView au, const Picture& picture) {
   ComPtr<IMFMediaBuffer> buffer;
   ComPtr<IMFSample> sample;
   BYTE* data = nullptr;
@@ -79,8 +97,8 @@ void H264Decoder::Decode(const Bytes& au, const Picture& picture) {
   if (FAILED(MFCreateSample(&sample))) return;
   (void)sample->AddBuffer(buffer.Get());
   (void)sample->SetSampleTime(time_);
-  (void)sample->SetSampleDuration(166'667);
-  time_ += 166'667;
+  (void)sample->SetSampleDuration(kFrameTime);
+  time_ += kFrameTime;
   if (FAILED(mft_->ProcessInput(0, sample.Get(), 0))) return;
   while (Drain(picture)) {
   }

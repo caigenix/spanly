@@ -4,58 +4,28 @@
 #include "core/protocol/protocol.hpp"
 
 #include <algorithm>
-#include <array>
-#include <cmath>
+#include <charconv>
 #include <cstring>
 #include <string>
-#include <utility>
-#include <vector>
 
 namespace spanly {
 
 void PutU32(Bytes& out, uint32_t v) {
-  out.push_back(static_cast<uint8_t>(v >> 24));
-  out.push_back(static_cast<uint8_t>(v >> 16));
-  out.push_back(static_cast<uint8_t>(v >> 8));
-  out.push_back(static_cast<uint8_t>(v));
+  auto bytes = BigBytes(v);
+  out.insert(out.end(), bytes.begin(), bytes.end());
 }
 
-void PutU32(uint8_t* out, uint32_t v) {
-  out[0] = static_cast<uint8_t>(v >> 24);
-  out[1] = static_cast<uint8_t>(v >> 16);
-  out[2] = static_cast<uint8_t>(v >> 8);
-  out[3] = static_cast<uint8_t>(v);
-}
+void PutU32(uint8_t* out, uint32_t v) { StoreBig(out, v); }
 
-uint32_t U32At(ByteView p, size_t i) {
-  return static_cast<uint32_t>(p[i]) << 24 |
-         static_cast<uint32_t>(p[i + 1]) << 16 |
-         static_cast<uint32_t>(p[i + 2]) << 8 | static_cast<uint32_t>(p[i + 3]);
-}
-
-float F32At(ByteView p, size_t i) {
-  uint32_t bits = U32At(p, i);
-  float f = 0;
-  std::memcpy(&f, &bits, sizeof f);
-  return f;
-}
-
-float InputF32At(ByteView p, size_t i) {
-  float f = F32At(p, i);
-  if (std::isnan(f)) return 0;
-  return std::clamp(f, -kMaxInputValue, kMaxInputValue);
-}
+uint32_t U32At(ByteView p, size_t i) { return LoadBig<uint32_t>(p.data() + i); }
 
 Bytes Encode(Msg type, ByteView payload) {
-  // The header as one array: with push_back after reserve(), GCC 15 at -O3
+  // The header in one piece: with push_back after reserve(), GCC 15 at -O3
   // wrongly warns about freeing a non-heap pointer (-Wfree-nonheap-object).
-  auto size = static_cast<uint32_t>(payload.size());
-  const std::array<uint8_t, kHeader> header{kMarker,
-                                            static_cast<uint8_t>(type),
-                                            static_cast<uint8_t>(size >> 24U),
-                                            static_cast<uint8_t>(size >> 16U),
-                                            static_cast<uint8_t>(size >> 8U),
-                                            static_cast<uint8_t>(size)};
+  FixedBytes<kHeader> header;
+  header.U8(kMarker)
+      .U8(static_cast<uint8_t>(type))
+      .U32(static_cast<uint32_t>(payload.size()));
   Bytes d;
   d.reserve(kHeader + payload.size());
   d.insert(d.end(), header.begin(), header.end());
@@ -68,7 +38,7 @@ void EncodeTo(Buffer& out, Msg type, ByteView head, ByteView body) {
   uint8_t* p = out.Extend(kHeader + size);
   p[0] = kMarker;
   p[1] = static_cast<uint8_t>(type);
-  PutU32(p + 2, static_cast<uint32_t>(size));
+  PutU32(p + kLengthAt, static_cast<uint32_t>(size));
   CopyJoined(head, body, 0, size, p + kHeader);
 }
 
@@ -102,53 +72,64 @@ bool IsInput(uint8_t type) {
   }
 }
 
+namespace {
+
+/// Whole samples of 16-bit PCM, as much as one message carries.
+bool WholePcm(size_t length, size_t channels) {
+  size_t frame = channels * sizeof(int16_t);
+  return length >= frame && length <= kMaxPcm && length % frame == 0;
+}
+
+}  // namespace
+
 bool Plausible(uint8_t type, size_t length) {
   switch (static_cast<Msg>(type)) {
     case Msg::kNop:
       return length == 0;
     case Msg::kTouch:
+      return length == kTouchLength;
     case Msg::kZoom:
-      return length == 9;
+      return length == kZoomLength;
     case Msg::kHello:
-      return length >= kHelloFixed && length <= kHelloFixed + 24;
+      return length >= kHelloFixed && length <= kHelloFixed + kMaxHelloName;
     case Msg::kAck:
-      return length == 4;
+      return length == kAckLength;
     case Msg::kScroll:
-      return length == 19;
+      return length == kScrollLength;
     case Msg::kPen:
-      return length == kPenSize;
+      return length == kPenLength;
     case Msg::kViewing:
       return length == 1;
     case Msg::kShareSize:
-      return length == 12;
+      return length == kShareSizeLength;
     case Msg::kShareConfig:
-      return length >= 1 && length <= 4096;
+      return length >= 1 && length <= kMaxConfig;
     case Msg::kShareFrame:
-      return length >= 2 && length <= (16u << 20);
+      return length >= 2 && length <= kMaxPicture;
     case Msg::kShareStatus:
-      return length == 2;
+      return length == kShareStatusLength;
     case Msg::kShareAudio:
-      return length >= 4 && length <= 65536 && length % 4 == 0;
+      return WholePcm(length, 2);
     case Msg::kMicAudio:
-      return length >= 2 && length <= 65536 && length % 2 == 0;
+      return WholePcm(length, 1);
     case Msg::kStandby:
-      return length == 16;
+      return length == kIdSize;
     case Msg::kKeyframeRequest:
     case Msg::kUdpLost:
       return length == 0;
     case Msg::kSetMode:
       return length == 1;
     case Msg::kSetDisplayOptions:
-      return length == 4;
+      return length == kSetDisplayOptionsLength;
     case Msg::kKey:
-      return length >= 2 && length <= 258;
+      return length >= 2 && length <= 1 + kMaxText;
     case Msg::kMouse:
-      return length == 10;
+      return length == kMouseLength;
     case Msg::kWheel:
-      return length == 16;
+      return length == kWheelLength;
     case Msg::kTouches:
-      return length >= 11 && length <= 1 + 10 * kMaxTouches &&
-             (length - 1) % 10 == 0;
+      return length > 1 && length <= 1 + kFingerLength * kMaxTouches &&
+             (length - 1) % kFingerLength == 0;
     default:
       return false;
   }
@@ -167,32 +148,34 @@ bool PlausibleToViewer(uint8_t type, size_t length) {
     case Msg::kDenied:
       return length == 0;
     case Msg::kSize:
-      return length == 8 || length == 12;
+      // Without the codec, from an older host: H.264.
+      return length == kSizeLength || length == kSizeLength - sizeof(uint32_t);
     case Msg::kConfig:
-      return length >= 1 && length <= 4096;
+      return length >= 1 && length <= kMaxConfig;
     case Msg::kFrame:
+      return length > kFrameHead && length <= kMaxPicture;
     case Msg::kFramePart:  // a part may be empty: the end of a picture
-      return length >= 6 && length <= (16u << 20);
+      return length >= kFramePartHead && length <= kMaxPicture;
     case Msg::kDisplay:
       return length == 1;
     case Msg::kAudio:  // one Opus packet
-      return length >= 1 && length <= 1275;
+      return length >= 1 && length <= kMaxOpusPacket;
     case Msg::kPair:
-      return length >= 33 && length <= 32 + 256;
+      return length > kSecretSize && length <= kSecretSize + kMaxComputerName;
     case Msg::kUdpOffer:
-      return length == 18;
+      return length == kUdpOfferLength;
     case Msg::kIdentity:
-      return length >= 17 && length <= 16 + 256;
+      return length > kIdSize && length <= kIdSize + kMaxComputerName;
     case Msg::kMode:
-      return length == 3;
+      return length == kModeLength;
     case Msg::kDisplayOptions:
-      return length == 5;
+      return length == kDisplayOptionsLength;
     case Msg::kRemotePointer:
-      return length == 9;
+      return length == kRemotePointerLength;
     case Msg::kRemoteScroll:
-      return length == 16;
+      return length == kRemoteScrollLength;
     case Msg::kRemoteKey:
-      return length >= 2 && length <= 258;
+      return length >= 2 && length <= 1 + kMaxText;
     default:
       return false;
   }
@@ -209,225 +192,177 @@ void Reader::Push(ByteView data) {
 std::optional<Message> Reader::Next() {
   while (buf_.size() - start_ >= kHeader) {
     ByteView b(buf_.data() + start_, buf_.size() - start_);
-    size_t len = U32At(b, 2);
-    if (b[0] != kMarker || !Plausible(b[1], len)) {
+    size_t len = U32At(b, kLengthAt);
+    if (b[0] != kMarker || !plausible_(b[1], len)) {
       ++start_;
       ++skipped;
       continue;
     }
     if (b.size() < kHeader + len) return std::nullopt;
-    Message m{b[1], Bytes(b.begin() + kHeader,
-                          b.begin() + static_cast<ptrdiff_t>(kHeader + len))};
     start_ += kHeader + len;
-    return m;
+    return Message{b[1], b.subspan(kHeader, len)};
   }
   return std::nullopt;
 }
 
+namespace {
+
+constexpr int kHexBase = 16;
+
+}  // namespace
+
 Hello Hello::Parse(ByteView p) {
+  // No screen refreshes slower or faster: another number is nonsense.
+  constexpr int kSlowest = 30, kFastest = 480;
   Hello h;
   if (p.size() < kHelloFixed) return h;
-  h.w = static_cast<int>(U32At(p, 0));
-  h.h = static_cast<int>(U32At(p, 4));
-  h.dpi = static_cast<int>(U32At(p, 8));
-  h.caps = U32At(p, 12);
-  h.max_w = static_cast<int>(U32At(p, 16));
-  h.max_h = static_cast<int>(U32At(p, 20));
-  h.refresh = static_cast<int>(U32At(p, 24));
-  if (h.refresh < 30 || h.refresh > 480) h.refresh = 60;
-  h.id = ToHex(p.subspan(28, 16));
-  h.name.assign(reinterpret_cast<const char*>(p.data() + kHelloFixed),
-                p.size() - kHelloFixed);
+  FieldReader in(p);
+  auto next = [&in] { return static_cast<int>(in.U32()); };
+  h.w = next();
+  h.h = next();
+  h.dpi = next();
+  h.caps = in.U32();
+  h.max_w = next();
+  h.max_h = next();
+  h.refresh = next();
+  if (h.refresh < kSlowest || h.refresh > kFastest) h.refresh = kUsualRefresh;
+  h.id = ToHex(in.Raw(kIdSize));
+  ByteView name = in.Rest();
+  h.name.assign(reinterpret_cast<const char*>(name.data()), name.size());
   return h;
 }
 
 bool Hello::PlausibleScreen(ByteView p) {
-  return p.size() >= kHelloFixed && U32At(p, 0) <= kMaxScreenSide &&
-         U32At(p, 4) <= kMaxScreenSide && U32At(p, 8) <= kMaxScreenSide;
+  if (p.size() < kHelloFixed) return false;
+  FieldReader in(p);
+  uint32_t width = in.U32(), height = in.U32(), dpi = in.U32();
+  return std::max({width, height, dpi}) <= kMaxScreenSide;
 }
 
-Bytes Hello::Encode() const {
-  Bytes p;
-  for (int v : {w, h, dpi}) PutU32(p, static_cast<uint32_t>(v));
-  PutU32(p, caps);
-  for (int v : {max_w, max_h, refresh}) PutU32(p, static_cast<uint32_t>(v));
-  // The ID as 16 bytes from its hex (zeros where it has none).
-  for (size_t i = 0; i < 16; ++i) {
-    unsigned byte = 0;
+FixedBytes<kHelloFixed + kMaxHelloName> Hello::Encode() const {
+  FixedBytes<kHelloFixed + kMaxHelloName> p;
+  for (int v : {w, h, dpi}) p.U32(static_cast<uint32_t>(v));
+  p.U32(caps);
+  for (int v : {max_w, max_h, refresh}) p.U32(static_cast<uint32_t>(v));
+  // The ID as bytes from its hex (zeros where it has none).
+  for (size_t i = 0; i < kIdSize; ++i) {
+    uint8_t byte = 0;
     if (id.size() >= 2 * i + 2) {
-      auto digit = [](char c) -> unsigned {
-        return c >= 'a' ? static_cast<unsigned>(c - 'a' + 10)
-                        : static_cast<unsigned>(c - '0');
-      };
-      byte = digit(id[2 * i]) << 4U | digit(id[2 * i + 1]);
+      const char* digits = id.data() + 2 * i;
+      std::from_chars(digits, digits + 2, byte, kHexBase);
     }
-    p.push_back(static_cast<uint8_t>(byte));
+    p.U8(byte);
   }
-  std::string n = name.substr(0, 24);
-  p.insert(p.end(), n.begin(), n.end());
-  return p;
+  size_t n = std::min(name.size(), kMaxHelloName);
+  return p.Raw({reinterpret_cast<const uint8_t*>(name.data()), n});
 }
-
-namespace {
-
-void PutF32(Bytes& out, float f) {
-  uint32_t bits = 0;
-  std::memcpy(&bits, &f, sizeof bits);
-  PutU32(out, bits);
-}
-
-}  // namespace
 
 PenEvent PenEvent::Parse(ByteView p) {
-  return {p[0],
-          p[1],
-          InputF32At(p, 2),
-          InputF32At(p, 6),
-          InputF32At(p, 10),
-          InputF32At(p, 14),
-          InputF32At(p, 18)};
+  FieldReader in(p);
+  // Braces: the fields are read in this order.
+  return {in.U8(),    in.U8(),    in.Input(), in.Input(),
+          in.Input(), in.Input(), in.Input()};
 }
 
-Bytes PenEvent::Encode() const {
-  Bytes p{action, buttons};
-  for (float f : {x, y, pressure, tilt_x, tilt_y}) PutF32(p, f);
-  return p;
+FixedBytes<kPenLength> PenEvent::Encode() const {
+  return FixedBytes<kPenLength>()
+      .U8(action)
+      .U8(buttons)
+      .F32(x)
+      .F32(y)
+      .F32(pressure)
+      .F32(tilt_x)
+      .F32(tilt_y);
 }
 
 MouseEvent MouseEvent::Parse(ByteView p) {
-  return {p[0], p[1], InputF32At(p, 2), InputF32At(p, 6)};
+  FieldReader in(p);
+  return {in.U8(), in.U8(), in.Input(), in.Input()};
 }
 
-Bytes MouseEvent::Encode() const {
-  Bytes p{action, button};
-  PutF32(p, x);
-  PutF32(p, y);
-  return p;
+FixedBytes<kMouseLength> MouseEvent::Encode() const {
+  return FixedBytes<kMouseLength>().U8(action).U8(button).F32(x).F32(y);
 }
 
-std::vector<Finger> ParseTouches(ByteView p) {
-  std::vector<Finger> out;
-  size_t count = std::min<size_t>(p[0], (p.size() - 1) / 10);
-  for (size_t i = 0; i < count; ++i) {
-    size_t at = 1 + 10 * i;
-    out.push_back(
-        {p[at], p[at + 1], InputF32At(p, at + 2), InputF32At(p, at + 6)});
-  }
+InplaceVector<Finger, kMaxTouches> ParseTouches(ByteView p) {
+  InplaceVector<Finger, kMaxTouches> out;
+  FieldReader in(p);
+  size_t count =
+      std::min({size_t{in.U8()}, in.Left() / kFingerLength, kMaxTouches});
+  for (size_t i = 0; i < count; ++i)
+    out.push_back({in.U8(), in.U8(), in.Input(), in.Input()});
   return out;
 }
 
-Bytes EncodeTouches(const std::vector<Finger>& fingers) {
-  Bytes p{static_cast<uint8_t>(std::min(fingers.size(), kMaxTouches))};
-  for (size_t i = 0; i < p[0]; ++i) {
-    p.push_back(fingers[i].id);
-    p.push_back(fingers[i].action);
-    PutF32(p, fingers[i].x);
-    PutF32(p, fingers[i].y);
-  }
+FixedBytes<1 + kFingerLength * kMaxTouches> EncodeTouches(
+    std::span<const Finger> fingers) {
+  FixedBytes<1 + kFingerLength * kMaxTouches> p;
+  fingers = fingers.first(std::min(fingers.size(), kMaxTouches));
+  p.U8(static_cast<uint8_t>(fingers.size()));
+  for (const Finger& f : fingers) p.U8(f.id).U8(f.action).F32(f.x).F32(f.y);
   return p;
 }
 
 std::optional<KeyEvent> KeyEvent::Parse(ByteView p) {
   KeyEvent k;
-  k.kind = p[0];
+  FieldReader in(p);
+  k.kind = in.U8();
   switch (k.kind) {
     case kText:
       k.text.assign(reinterpret_cast<const char*>(p.data() + 1), p.size() - 1);
       return k;
     case kHid:
-      if (p.size() != 4) return std::nullopt;
-      k.pressed = p[1] != 0;
-      k.usage = static_cast<uint16_t>(p[2] << 8U | p[3]);
+      if (p.size() != kHidKeyLength) return std::nullopt;
+      k.pressed = in.U8() != 0;
+      k.usage = in.U16();
       return k;
     default:
       return k;  // for touch-screen hosts
   }
 }
 
-Bytes KeyEvent::Encode() const {
-  Bytes p{kind};
+FixedBytes<kMaxInputLength> KeyEvent::Encode() const {
+  FixedBytes<kMaxInputLength> p;
+  p.U8(kind);
   if (kind == kText) {
-    size_t n = std::min<size_t>(text.size(), 257);
-    p.insert(p.end(), text.begin(), text.begin() + static_cast<ptrdiff_t>(n));
+    size_t n = std::min(text.size(), kMaxText);
+    p.Raw({reinterpret_cast<const uint8_t*>(text.data()), n});
   } else if (kind == kHid) {
-    p.push_back(pressed ? 1 : 0);
-    p.push_back(static_cast<uint8_t>(usage >> 8U));
-    p.push_back(static_cast<uint8_t>(usage & 0xFFU));
+    p.U8(pressed ? 1 : 0).U16(usage);
   }
   return p;
 }
 
 std::string ToHex(ByteView b) {
   static constexpr char kHex[] = "0123456789abcdef";
+  constexpr unsigned kLowHalf = 0x0F;
   std::string s;
   s.reserve(b.size() * 2);
   for (uint8_t c : b) {
     s += kHex[static_cast<unsigned>(c) >> 4U];
-    s += kHex[static_cast<unsigned>(c) & 15U];
+    s += kHex[static_cast<unsigned>(c) & kLowHalf];
   }
   return s;
 }
 
-SplitAccessUnit SplitParameterSets(ByteView annex_b, bool hevc) {
-  SplitAccessUnit out;
-  Bytes config;
-  static constexpr uint8_t kStart[] = {0, 0, 0, 1};
-  for (ByteView nal : NalUnits(annex_b)) {
-    // H.264: SPS 7, PPS 8, delimiter 9 (low 5 bits). HEVC: VPS 32, SPS 33, PPS
-    // 34, delimiter 35 (bits 1-6).
-    uint8_t type = nal.empty() ? 0
-                   : hevc      ? static_cast<uint8_t>((nal[0] >> 1U) & 0x3FU)
-                               : static_cast<uint8_t>(nal[0] & 0x1FU);
-    if (type == (hevc ? 35 : 9)) continue;  // access unit delimiter
-    bool parameter_set =
-        hevc ? type >= 32 && type <= 34 : type == 7 || type == 8;
-    Bytes& to = parameter_set ? config : out.picture;
-    to.insert(to.end(), std::begin(kStart), std::end(kStart));
-    to.insert(to.end(), nal.begin(), nal.end());
-  }
-  if (!config.empty()) out.config = std::move(config);
-  return out;
-}
-
-std::vector<uint32_t> H264SliceStarts(ByteView annex_b) {
-  std::vector<uint32_t> starts;
-  for (ByteView nal : NalUnits(annex_b)) {
-    unsigned type = nal.empty() ? 0U : nal[0] & 0x1FU;
-    if (type != 1 && type != 5) continue;  // a picture slice: IDR or not
-    // first_mb_in_slice, Exp-Golomb, right after the one-byte header; four
-    // bytes hold any value a picture this size has (no emulation bytes there:
-    // those follow two zero bytes, 16 leading zeros).
-    uint64_t bits = 0;
-    size_t have = std::min<size_t>(nal.size() - 1, 4);
-    for (size_t i = 0; i < 4; ++i) {
-      bits = (bits << 8U) | (i < have ? nal[1 + i] : 0U);
-    }
-    unsigned zeros = 0;
-    while (zeros < 16 && ((bits >> (31U - zeros)) & 1U) == 0) ++zeros;
-    if (zeros == 16 || 2 * zeros + 1 > 8 * have) continue;
-    auto code = static_cast<uint32_t>(bits >> (31U - 2 * zeros));
-    starts.push_back(code - 1);
-  }
-  return starts;
-}
-
-std::vector<ByteView> NalUnits(ByteView s) {
-  // (start code offset, payload offset)
-  std::vector<std::pair<size_t, size_t>> starts;
-  for (size_t i = 0; i + 3 <= s.size();) {
-    if (s[i] == 0 && s[i + 1] == 0 && s[i + 2] == 1) {
-      starts.emplace_back(i > 0 && s[i - 1] == 0 ? i - 1 : i, i + 3);
-      i += 3;
-    } else {
-      ++i;
-    }
-  }
-  std::vector<ByteView> out;
-  for (size_t n = 0; n < starts.size(); ++n) {
-    size_t end = n + 1 < starts.size() ? starts[n + 1].first : s.size();
-    out.push_back(s.subspan(starts[n].second, end - starts[n].second));
+std::optional<Bytes> FromHex(std::string_view s) {
+  if (s.size() % 2 != 0) return std::nullopt;
+  Bytes out(s.size() / 2);
+  const char* digits = s.data();
+  for (uint8_t& byte : out) {
+    auto [end, error] = std::from_chars(digits, digits + 2, byte, kHexBase);
+    digits += 2;
+    if (error != std::errc() || end != digits) return std::nullopt;
   }
   return out;
 }
+
+bool IsHexId(std::string_view s) {
+  return s.size() == 2 * kIdSize && std::ranges::all_of(s, [](char c) {
+           return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
+         });
+}
+
+// MARK: Annex-B
 
 }  // namespace spanly

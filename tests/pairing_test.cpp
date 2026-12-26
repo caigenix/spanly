@@ -14,6 +14,7 @@
 #include "core/discovery/beacon.hpp"
 #include "core/security/code_pairing.hpp"
 #include "core/security/paired.hpp"
+#include "tests/bytes.hpp"
 
 namespace spanly {
 namespace {
@@ -52,8 +53,10 @@ TEST(EcKeyTest, EncodesAndAgreesAsOpenSslDoes) {
   ASSERT_TRUE(k1 && k2);
   EXPECT_EQ(ToHex(k1->PublicKey()), kKey1);
   EXPECT_EQ(ToHex(k2->PublicKey()), kKey2);
-  EXPECT_EQ(k1->Agree(Unhex(kKey2)).value_or(Bytes{}), Unhex(kShared));
-  EXPECT_EQ(k2->Agree(Unhex(kKey1)).value_or(Bytes{}), Unhex(kShared));
+  auto s1 = k1->Agree(Unhex(kKey2)), s2 = k2->Agree(Unhex(kKey1));
+  ASSERT_TRUE(s1 && s2);
+  EXPECT_EQ(ToHex(*s1), kShared);
+  EXPECT_EQ(ToHex(*s2), kShared);
 }
 
 TEST(EcKeyTest, NewKeysAgreeAndBadKeysAreRefused) {
@@ -76,9 +79,9 @@ TEST(CodePairingTest, CodeAndCommitmentMatchTheAndroidApp) {
             "414365");
   EXPECT_EQ(ToHex(pairing::Commitment(Unhex(kKey2), hn)),
             "66d06111ea7e173c072a7e070420717acd4a2df764beb28fa9f525294ed10ffc");
-  Bytes salt = vn;
-  salt.insert(salt.end(), hn.begin(), hn.end());
-  EXPECT_EQ(ToHex(crypto::Hkdf(Unhex(kShared), salt, "spanly pair")),
+  EXPECT_EQ(ToHex(crypto::PairingKey(Unhex(kShared),
+                                     ByteView(vn).first<crypto::kNonceSize>(),
+                                     ByteView(hn).first<crypto::kNonceSize>())),
             "88ae97e90eaf9e0a47bb6fa56d79eae324d152137f51ccc83b80e6ea34f4a737");
   // Any part changed: another code.
   EXPECT_NE(pairing::Code(Unhex(kKey2), Unhex(kKey1), vn, hn, viewer, host),
@@ -106,7 +109,7 @@ struct ViewerSaw {
 /// The device's side (the Android app's CodePairing.Viewer).
 std::optional<ViewerSaw> PlayViewer(const net::Socket& s, bool accept) {
   crypto::EcKey key;
-  Bytes own = key.PublicKey();
+  auto own = key.PublicKey();
   pairing::Peer self{Bytes(16, 1), "Tab"};
   Bytes hello{static_cast<uint8_t>(own.size() >> 8U),
               static_cast<uint8_t>(own.size())};
@@ -114,7 +117,8 @@ std::optional<ViewerSaw> PlayViewer(const net::Socket& s, bool accept) {
   hello.insert(hello.end(), self.id.begin(), self.id.end());
   hello.push_back(static_cast<uint8_t>(self.name.size()));
   hello.insert(hello.end(), self.name.begin(), self.name.end());
-  Bytes promised(32), nonce = crypto::Random(16);
+  crypto::Digest promised{};
+  auto nonce = crypto::Random<crypto::kNonceSize>();
   if (!net::SendAll(s, hello) || !ReadExactly(s, promised.data(), 32) ||
       !net::SendAll(s, nonce)) {
     return std::nullopt;
@@ -122,7 +126,8 @@ std::optional<ViewerSaw> PlayViewer(const net::Socket& s, bool accept) {
   uint8_t len[2];
   if (!ReadExactly(s, len, 2)) return std::nullopt;
   Bytes host_key((static_cast<size_t>(len[0]) << 8U) | len[1]);
-  Bytes host_nonce(16), host_id(16);
+  crypto::SessionNonce host_nonce{};
+  Bytes host_id(16);
   uint8_t name_len = 0;
   if (!ReadExactly(s, host_key.data(), host_key.size()) ||
       !ReadExactly(s, host_nonce.data(), 16) ||
@@ -136,9 +141,7 @@ std::optional<ViewerSaw> PlayViewer(const net::Socket& s, bool accept) {
   }
   auto shared = key.Agree(host_key);
   if (!shared) return std::nullopt;
-  Bytes salt = nonce;
-  salt.insert(salt.end(), host_nonce.begin(), host_nonce.end());
-  crypto::Key k = crypto::Hkdf(*shared, salt, "spanly pair");
+  crypto::Key k = crypto::PairingKey(*shared, nonce, host_nonce);
   ViewerSaw saw{pairing::Code(own, host_key, nonce, host_nonce, self,
                               {host_id, host_name}),
                 host_name,
@@ -179,7 +182,7 @@ Exchange Pair(bool viewer_accepts, bool host_accepts, const Bytes& secret) {
 }
 
 TEST(CodePairingTest, BothSeeTheSameCodeAndTheSecretArrives) {
-  Bytes secret = crypto::Random(32);
+  Bytes secret = ToBytes(crypto::Random<32>());
   Exchange e = Pair(true, true, secret);
   ASSERT_TRUE(e.host && e.viewer);
   EXPECT_EQ(e.host->code.size(), 6U);
@@ -191,7 +194,7 @@ TEST(CodePairingTest, BothSeeTheSameCodeAndTheSecretArrives) {
 }
 
 TEST(CodePairingTest, NoSecretUnlessBothAgree) {
-  Bytes secret = crypto::Random(32);
+  Bytes secret = ToBytes(crypto::Random<32>());
   Exchange host_no = Pair(true, false, secret);
   ASSERT_TRUE(host_no.viewer);
   EXPECT_FALSE(host_no.viewer->secret.has_value());

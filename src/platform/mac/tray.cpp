@@ -10,6 +10,7 @@
 #include <utility>
 #include <vector>
 
+#include "platform/mac/appkit.hpp"
 #include "platform/mac/objc.hpp"
 #include "platform/platform.hpp"
 
@@ -97,7 +98,8 @@ class MacTray : public Tray {
       Send<void>(item, "setState:", static_cast<int64_t>(it.checked ? 1 : 0));
       Send<void>(item, "setEnabled:", static_cast<BOOL>(action && it.enabled));
       if (it.bold) {
-        Obj font = Send(Cls("NSFont"), "boldSystemFontOfSize:", 13.0);
+        constexpr double kMenuFontSize = 13;  // points
+        Obj font = Send(Cls("NSFont"), "boldSystemFontOfSize:", kMenuFontSize);
         Obj attrs =
             Send(Cls("NSDictionary"), "dictionaryWithObject:forKey:", font,
                  NsString("NSFont"));
@@ -174,8 +176,7 @@ bool Confirm(const std::string& title, const std::string& message,
   // Blocks queued for the main thread still run while the alert is up, so one
   // of them can end it.
   if (close) *close = [app] { Send<void>(app, "abortModal"); };
-  // NSAlertFirstButtonReturn.
-  bool yes = Send<int64_t>(alert.get(), "runModal") == 1000;
+  bool yes = Send<int64_t>(alert.get(), "runModal") == mac::kFirstButton;
   if (close) *close = nullptr;
   return yes;
 }

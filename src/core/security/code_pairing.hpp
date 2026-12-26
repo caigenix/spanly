@@ -41,7 +41,7 @@ struct Agreement {
 };
 
 /// SHA-256 of "spanly commit", the host's public key and its nonce.
-Bytes Commitment(ByteView public_key, ByteView nonce);
+crypto::Digest Commitment(ByteView public_key, ByteView nonce);
 
 /// Six digits from the whole exchange; both sides get the same only if nobody
 /// changed a byte.

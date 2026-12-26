@@ -12,11 +12,9 @@
 #include <windowsx.h>  // GET_X_LPARAM
 
 #include <algorithm>
-#include <condition_variable>
-#include <deque>
+#include <atomic>
 #include <memory>
 #include <mutex>
-#include <set>
 #include <string>
 #include <thread>
 #include <utility>
@@ -27,6 +25,7 @@
 #include "platform/platform.hpp"
 #include "platform/viewer.hpp"
 #include "platform/windows/h264_decoder.hpp"
+#include "platform/windows/picture_queue.hpp"
 #include "platform/windows/win.hpp"
 
 namespace spanly::platform {
@@ -35,12 +34,21 @@ namespace {
 
 constexpr const wchar_t* kClass = L"SpanlyViewer";
 constexpr UINT kScanF = 0x21;  // F's scan code, for the full-screen chord
+// Where a key message's lParam has the scan code; and how hid.hpp's table has
+// that of an extended key.
+constexpr unsigned kScanShift = 16;
+constexpr LPARAM kScanMask = 0xFF;
+constexpr unsigned kExtendedScan = 0xE000;
 
-/// MOUSE's button for a button message: 0 left, 1 right, 2 middle.
+constexpr int kFirstWidth = 1280, kFirstHeight = 800;
+constexpr double kScreenShare = 0.8;  // of the work area
+constexpr WORD kBitsPerPixel = 32;
+
+/// MOUSE's button for a button message.
 uint8_t ButtonOf(UINT msg) {
-  if (msg == WM_LBUTTONDOWN || msg == WM_LBUTTONUP) return 0;
-  if (msg == WM_RBUTTONDOWN || msg == WM_RBUTTONUP) return 1;
-  return 2;
+  if (msg == WM_LBUTTONDOWN || msg == WM_LBUTTONUP) return MouseEvent::kLeft;
+  if (msg == WM_RBUTTONDOWN || msg == WM_RBUTTONUP) return MouseEvent::kRight;
+  return MouseEvent::kMiddle;
 }
 
 class WinViewerWindow : public ViewerWindow {
@@ -56,21 +64,17 @@ class WinViewerWindow : public ViewerWindow {
     c.hIcon = win::AppIcon(false);
     c.lpszClassName = kClass;
     RegisterClassW(&c);
-    hwnd_ =
-        CreateWindowExW(0, kClass, win::Wide(title).c_str(),
-                        WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 1280,
-                        800, nullptr, nullptr, GetModuleHandleW(nullptr), this);
+    hwnd_ = CreateWindowExW(0, kClass, win::Wide(title).c_str(),
+                            WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT,
+                            kFirstWidth, kFirstHeight, nullptr, nullptr,
+                            GetModuleHandleW(nullptr), this);
     monitor_ = MonitorFromWindow(hwnd_, MONITOR_DEFAULTTOPRIMARY);
     decoder_ = std::thread([this] { DecodeLoop(); });
   }
 
   ~WinViewerWindow() override {
     *alive_ = false;
-    {
-      std::scoped_lock l(m_);
-      stopping_ = true;
-    }
-    wake_.notify_all();
+    pictures_.Stop();
     decoder_.join();
     if (hwnd_) {
       // No more callbacks into this object.
@@ -143,22 +147,18 @@ class WinViewerWindow : public ViewerWindow {
 
   void SetVideo(int width, int height, bool) override {
     if (width <= 0 || height <= 0) return;
-    {
-      std::scoped_lock l(m_);
-      video_w_ = width;
-      video_h_ = height;
-      reset_ = true;
-      queue_.clear();
-      config_.clear();
-    }
+    video_w_ = width;
+    video_h_ = height;
+    pictures_.Reset();
     auto alive = alive_;
     RunOnMain([this, alive, width, height] {
       if (!*alive || full_) return;
-      // Shaped like the other computer's display, 80% of the work area.
+      // Shaped like the other computer's display.
       MONITORINFO mi{sizeof mi, {}, {}, 0};
       GetMonitorInfoW(MonitorFromWindow(hwnd_, MONITOR_DEFAULTTOPRIMARY), &mi);
-      double s = std::min((mi.rcWork.right - mi.rcWork.left) * 0.8 / width,
-                          (mi.rcWork.bottom - mi.rcWork.top) * 0.8 / height);
+      double s =
+          std::min((mi.rcWork.right - mi.rcWork.left) * kScreenShare / width,
+                   (mi.rcWork.bottom - mi.rcWork.top) * kScreenShare / height);
       RECT r{0, 0, static_cast<LONG>(width * s), static_cast<LONG>(height * s)};
       AdjustWindowRectExForDpi(&r, WS_OVERLAPPEDWINDOW, FALSE, 0,
                                GetDpiForWindow(hwnd_));
@@ -167,19 +167,9 @@ class WinViewerWindow : public ViewerWindow {
     });
   }
 
-  void Config(const Bytes& annex_b) override {
-    std::scoped_lock l(m_);
-    config_ = annex_b;  // goes in front of the next picture
-  }
-
-  void ShowFrame(const Bytes& annex_b, uint32_t frame_id) override {
-    {
-      std::scoped_lock l(m_);
-      Bytes au = std::exchange(config_, {});
-      au.insert(au.end(), annex_b.begin(), annex_b.end());
-      queue_.push_back({std::move(au), frame_id});
-    }
-    wake_.notify_one();
+  void Config(ByteView annex_b) override { pictures_.Config(annex_b); }
+  void ShowFrame(ByteView annex_b, uint32_t frame_id) override {
+    pictures_.Push(annex_b, frame_id);
   }
 
   void Clear() override {
@@ -191,29 +181,19 @@ class WinViewerWindow : public ViewerWindow {
   }
 
  private:
-  struct Unit {
-    Bytes au;
-    uint32_t id = 0;
-  };
-
   void DecodeLoop() {
     win::ComScope com;
     MFStartup(MF_VERSION, MFSTARTUP_LITE);
     {
       std::unique_ptr<win::H264Decoder> decoder;
       bool failed = false;
+      win::PictureQueue::Unit unit;
       for (;;) {
-        Unit unit;
-        {
-          std::unique_lock l(m_);
-          wake_.wait(l, [this] { return stopping_ || !queue_.empty(); });
-          if (stopping_) break;
-          unit = std::move(queue_.front());
-          queue_.pop_front();
-          if (std::exchange(reset_, false)) {
-            decoder.reset();
-            failed = false;
-          }
+        bool reset = false;
+        if (!pictures_.Pop(unit, reset)) break;
+        if (reset) {
+          decoder.reset();
+          failed = false;
         }
         if (!decoder && !failed) {
           decoder = std::make_unique<win::H264Decoder>();
@@ -247,12 +227,7 @@ class WinViewerWindow : public ViewerWindow {
   RECT VideoRect() const {
     RECT c{};
     GetClientRect(hwnd_, &c);
-    int vw = 16, vh = 10;
-    {
-      std::scoped_lock l(m_);
-      vw = video_w_;
-      vh = video_h_;
-    }
+    int vw = video_w_, vh = video_h_;
     double scale = std::min(static_cast<double>(c.right) / vw,
                             static_cast<double>(c.bottom) / vh);
     auto w = static_cast<LONG>(vw * scale), h = static_cast<LONG>(vh * scale);
@@ -288,18 +263,18 @@ class WinViewerWindow : public ViewerWindow {
 
   void Key(bool pressed, uint16_t usage) {
     if (pressed) {
-      held_.insert(usage);
-    } else if (held_.erase(usage) == 0) {
+      held_.Add(usage);
+    } else if (!held_.Remove(usage)) {
       return;
     }
     if (input_.key) input_.key(pressed, usage);
   }
 
-  /// WM_KEYDOWN and friends: the scan code is in bits 16-23, the extended
-  /// flag (E0 prefix) in bit 24.
+  /// WM_KEYDOWN and friends.
   void KeyMessage(bool pressed, LPARAM l) {
-    auto scan = static_cast<uint16_t>((l >> 16) & 0xFF);
-    if (l & (1 << 24)) scan = static_cast<uint16_t>(scan | 0xE000U);
+    auto scan = static_cast<uint16_t>((l >> kScanShift) & kScanMask);
+    if (HIWORD(l) & KF_EXTENDED)
+      scan = static_cast<uint16_t>(scan | kExtendedScan);
     if (pressed && scan == kScanF && GetKeyState(VK_CONTROL) < 0 &&
         GetKeyState(VK_MENU) < 0 && GetKeyState(VK_SHIFT) < 0) {
       if (input_.toggle_full_screen) input_.toggle_full_screen();
@@ -309,7 +284,7 @@ class WinViewerWindow : public ViewerWindow {
   }
 
   void ReleaseAll() {
-    for (uint16_t u : std::set<uint16_t>(held_)) Key(false, u);
+    held_.ForEach([this](uint16_t usage) { Key(false, usage); });
   }
 
   void Paint() {
@@ -333,7 +308,7 @@ class WinViewerWindow : public ViewerWindow {
       bi.bmiHeader.biWidth = pixels_w_;
       bi.bmiHeader.biHeight = -pixels_h_;  // top-down
       bi.bmiHeader.biPlanes = 1;
-      bi.bmiHeader.biBitCount = 32;
+      bi.bmiHeader.biBitCount = kBitsPerPixel;
       bi.bmiHeader.biCompression = BI_RGB;
       SetStretchBltMode(dc, HALFTONE);
       StretchDIBits(dc, v.left, v.top, v.right - v.left, v.bottom - v.top, 0, 0,
@@ -381,24 +356,25 @@ class WinViewerWindow : public ViewerWindow {
         }
         break;
       case WM_MOUSEMOVE:
-        self->Mouse(0, 0, l);
+        self->Mouse(MouseEvent::kMove, MouseEvent::kLeft, l);
         return 0;
       case WM_LBUTTONDOWN:
       case WM_RBUTTONDOWN:
       case WM_MBUTTONDOWN:
         SetCapture(hwnd);
-        self->Mouse(1, ButtonOf(msg), l);
+        self->Mouse(MouseEvent::kDown, ButtonOf(msg), l);
         return 0;
       case WM_LBUTTONUP:
       case WM_RBUTTONUP:
       case WM_MBUTTONUP:
         ReleaseCapture();
-        self->Mouse(2, ButtonOf(msg), l);
+        self->Mouse(MouseEvent::kUp, ButtonOf(msg), l);
         return 0;
       case WM_XBUTTONDOWN:
       case WM_XBUTTONUP:
-        self->Mouse(msg == WM_XBUTTONDOWN ? uint8_t{1} : uint8_t{2},
-                    GET_XBUTTON_WPARAM(w) == XBUTTON1 ? uint8_t{3} : uint8_t{4},
+        self->Mouse(msg == WM_XBUTTONDOWN ? MouseEvent::kDown : MouseEvent::kUp,
+                    GET_XBUTTON_WPARAM(w) == XBUTTON1 ? MouseEvent::kBack
+                                                      : MouseEvent::kForward,
                     l);
         return TRUE;
       case WM_MOUSEWHEEL:
@@ -436,16 +412,11 @@ class WinViewerWindow : public ViewerWindow {
   HMONITOR monitor_ = nullptr;
   bool full_ = false;
   WINDOWPLACEMENT placement_{};
-  std::set<uint16_t> held_;  // keys down now, by HID usage (main thread)
+  hid::KeySet held_;  // main thread
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
 
-  // Guards the fields below, shared with the decoder thread.
-  mutable std::mutex m_;
-  std::condition_variable wake_;
-  std::deque<Unit> queue_;
-  Bytes config_;
-  int video_w_ = 16, video_h_ = 10;
-  bool reset_ = false, stopping_ = false;
+  std::atomic<int> video_w_{1}, video_h_{1};  // until the first stream
+  win::PictureQueue pictures_;
   std::thread decoder_;
 
   std::mutex picture_;  // the last decoded picture, painted on the main thread

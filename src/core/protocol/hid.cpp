@@ -10,8 +10,6 @@ namespace spanly::hid {
 
 namespace {
 
-constexpr uint16_t kNoMac = 0xFFFF;
-
 // usage, macOS kVK_*, Windows scan code, Linux KEY_*
 constexpr Key kKeys[] = {
     {0x04, 0x00, 0x1E, 30},      // A

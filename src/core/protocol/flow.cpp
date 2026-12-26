@@ -8,11 +8,13 @@
 
 namespace spanly {
 
+using std::chrono_literals::operator""ms;
+
 void FlowControl::Reset(uint32_t max_in_flight) {
   std::scoped_lock l(m_);
   last_acked_ = next_id_ - 1;
   last_ack_ = Clock::now();
-  sent_at_.clear();
+  sent_.fill({});
   max_in_flight_ = max_in_flight;
 }
 
@@ -24,7 +26,7 @@ void FlowControl::SetMaxInFlight(uint32_t n) {
 uint32_t FlowControl::RegisterFrame(Clock::time_point captured) {
   std::scoped_lock l(m_);
   uint32_t id = next_id_++;
-  sent_at_[id] = captured;
+  sent_[id % kRemembered] = {id, captured};
   return id;
 }
 
@@ -34,27 +36,24 @@ std::optional<double> FlowControl::Acked(uint32_t id) {
   if (static_cast<int32_t>(id - last_acked_) <= 0) return std::nullopt;
   last_acked_ = id;
   last_ack_ = Clock::now();
-  auto it = sent_at_.find(id);
-  std::optional<double> ms;
-  if (it != sent_at_.end()) {
-    ms = std::chrono::duration<double, std::milli>(Clock::now() - it->second)
-             .count();
-  }
-  sent_at_.erase(sent_at_.begin(), sent_at_.upper_bound(id));
-  if (ms) {
-    ++window_.acks;
-    latency_sum_ += *ms;
-  }
+  const Sent& sent = sent_[id % kRemembered];
+  if (id == 0 || sent.id != id) return std::nullopt;
+  double ms =
+      std::chrono::duration<double, std::milli>(last_ack_ - sent.captured)
+          .count();
+  ++window_.acks;
+  latency_sum_ += ms;
   return ms;
 }
 
 bool FlowControl::TooManyInFlight() {
+  constexpr auto kGiveUpAfter = 250ms;
   std::scoped_lock l(m_);
   if (next_id_ - 1 - last_acked_ < max_in_flight_) return false;
-  if (Clock::now() - last_ack_ > std::chrono::milliseconds(250)) {
+  if (Clock::now() - last_ack_ > kGiveUpAfter) {
     last_acked_ = next_id_ - 1;
     last_ack_ = Clock::now();
-    sent_at_.clear();
+    sent_.fill({});
     return false;
   }
   ++window_.skipped;
@@ -72,15 +71,23 @@ FlowControl::Window FlowControl::TakeWindow() {
 
 std::optional<double> AdaptBitrate(double current, double max,
                                    const FlowControl::Window& w) {
-  // Screen idle: nothing to learn.
-  if (w.acks + w.skipped < 10) return std::nullopt;
+  // Fewer frames in the window: the screen is idle, nothing to learn.
+  constexpr uint32_t kMinFrames = 10;
+  // Too much: more than one frame in kSkippedShare skipped, or this slow.
+  constexpr uint32_t kSkippedShare = 5;
+  constexpr double kSlowMs = 90, kFastMs = 60;
+  constexpr double kDown = 0.75, kUp = 1.1;
+  constexpr double kMinMbps = 3, kMinStep = 0.5;
+
+  uint32_t frames = w.acks + w.skipped;
+  if (frames < kMinFrames) return std::nullopt;
   double target = current;
-  if (w.skipped > (w.acks + w.skipped) / 5 || w.avg_latency_ms > 90) {
-    target = std::max(3.0, current * 0.75);
-  } else if (w.skipped == 0 && w.avg_latency_ms < 60) {
-    target = std::min(max, current * 1.1);
+  if (w.skipped > frames / kSkippedShare || w.avg_latency_ms > kSlowMs) {
+    target = std::max(kMinMbps, current * kDown);
+  } else if (w.skipped == 0 && w.avg_latency_ms < kFastMs) {
+    target = std::min(max, current * kUp);
   }
-  if (std::abs(target - current) < 0.5) return std::nullopt;
+  if (std::abs(target - current) < kMinStep) return std::nullopt;
   return target;
 }
 

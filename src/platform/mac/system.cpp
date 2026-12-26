@@ -73,7 +73,9 @@ void RunOnMain(std::function<void()> fn) {
 
 void RunAfter(double seconds, std::function<void()> fn) {
   dispatch_after_f(
-      dispatch_time(DISPATCH_TIME_NOW, static_cast<int64_t>(seconds * 1e9)),
+      dispatch_time(
+          DISPATCH_TIME_NOW,
+          static_cast<int64_t>(seconds * static_cast<double>(NSEC_PER_SEC))),
       dispatch_get_main_queue(), new std::function<void()>(std::move(fn)),
       RunFunction);
 }
@@ -109,7 +111,8 @@ void RequestAccessibility() {
 std::string ComputerName() {
   CFStringRef name = SCDynamicStoreCopyComputerName(nullptr, nullptr);
   if (!name) return "Mac";
-  char buf[256] = {};
+  constexpr size_t kLongestName = 256;
+  char buf[kLongestName] = {};
   CFStringGetCString(name, buf, sizeof buf, kCFStringEncodingUTF8);
   CFRelease(name);
   return buf;
@@ -121,7 +124,8 @@ std::vector<std::string> PreferredLanguages() {
   if (!list) return out;
   for (CFIndex i = 0; i < CFArrayGetCount(list); ++i) {
     const auto* tag = static_cast<CFStringRef>(CFArrayGetValueAtIndex(list, i));
-    char buf[64] = {};
+    constexpr size_t kLongestTag = 64;
+    char buf[kLongestTag] = {};
     if (CFStringGetCString(tag, buf, sizeof buf, kCFStringEncodingUTF8))
       out.emplace_back(buf);
   }
@@ -145,7 +149,8 @@ class MacStore : public Store {
     CFTypeRef v = Copy(key);
     std::optional<std::string> out;
     if (v && CFGetTypeID(v) == CFStringGetTypeID()) {
-      char buf[1024] = {};
+      constexpr size_t kLongestSetting = 1024;
+      char buf[kLongestSetting] = {};
       if (CFStringGetCString(static_cast<CFStringRef>(v), buf, sizeof buf,
                              kCFStringEncodingUTF8)) {
         out = buf;

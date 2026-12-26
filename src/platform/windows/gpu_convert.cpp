@@ -22,10 +22,11 @@ std::unique_ptr<GpuConverter> GpuConverter::Create(ID3D11Device* device,
   }
   D3D11_VIDEO_PROCESSOR_CONTENT_DESC cd{};
   cd.InputFrameFormat = D3D11_VIDEO_FRAME_FORMAT_PROGRESSIVE;
-  cd.InputFrameRate = {60, 1};
+  constexpr DXGI_RATIONAL kRate{60, 1};  // a hint only
+  cd.InputFrameRate = kRate;
   cd.InputWidth = static_cast<UINT>(src_w);
   cd.InputHeight = static_cast<UINT>(src_h);
-  cd.OutputFrameRate = {60, 1};
+  cd.OutputFrameRate = kRate;
   cd.OutputWidth = static_cast<UINT>(dst_w);
   cd.OutputHeight = static_cast<UINT>(dst_h);
   cd.Usage = D3D11_VIDEO_USAGE_OPTIMAL_SPEED;
