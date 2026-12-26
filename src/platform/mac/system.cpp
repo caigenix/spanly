@@ -73,7 +73,9 @@ void RunOnMain(std::function<void()> fn) {
 
 void RunAfter(double seconds, std::function<void()> fn) {
   dispatch_after_f(
-      dispatch_time(DISPATCH_TIME_NOW, static_cast<int64_t>(seconds * 1e9)),
+      dispatch_time(
+          DISPATCH_TIME_NOW,
+          static_cast<int64_t>(seconds * static_cast<double>(NSEC_PER_SEC))),
       dispatch_get_main_queue(), new std::function<void()>(std::move(fn)),
       RunFunction);
 }

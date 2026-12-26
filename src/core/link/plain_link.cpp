@@ -12,9 +12,6 @@
 
 namespace spanly {
 
-using std::chrono_literals::operator""ms;
-using std::chrono_literals::operator""s;
-
 PlainLink::PlainLink(net::Socket socket, std::string serial)
     : socket_(std::move(socket)), serial_(std::move(serial)) {
   net::SetNoDelay(socket_);
@@ -82,7 +79,7 @@ void PlainLink::ReadLoop() {
     if (n < 0) {
       auto silent =
           Clock::now().time_since_epoch().count() - last_receive_.load();
-      if (Clock::duration(silent) > 4s) return Close("no heartbeat");
+      if (Clock::duration(silent) > kSilence) return Close("no heartbeat");
       continue;  // receive timeout: check again
     }
     last_receive_ = Clock::now().time_since_epoch().count();
@@ -97,7 +94,7 @@ void PlainLink::ReadLoop() {
 void PlainLink::WriteLoop() {
   Buffer batch;
   while (true) {
-    SendQueue::Taken taken = queue_.Take(batch, 500ms);
+    SendQueue::Taken taken = queue_.Take(batch, kHeartbeatEvery);
     if (taken == SendQueue::Taken::kClosed) return;
     if (taken == SendQueue::Taken::kTimeout) {
       EncodeTo(batch, SaidHello() ? Msg::kNop : Msg::kHelloRequest);

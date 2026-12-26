@@ -259,9 +259,10 @@ class MacCapture : public Capture {
   void Output(CMSampleBufferRef sb, int64_t type) {
     if (!CMSampleBufferIsValid(sb)) return;
     if (type == kAudioOutput) {
-      if (InterleavedInt16(sb, pcm_) && on_audio)
+      if (InterleavedInt16(sb, pcm_) && on_audio) {
         on_audio({reinterpret_cast<const uint8_t*>(pcm_.data()),
                   pcm_.size() * sizeof(int16_t)});
+      }
       return;
     }
     CFArrayRef atts = CMSampleBufferGetSampleAttachmentsArray(sb, false);

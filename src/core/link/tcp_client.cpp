@@ -28,9 +28,6 @@
 
 namespace spanly {
 
-using std::chrono_literals::operator""ms;
-using std::chrono_literals::operator""s;
-
 std::optional<HostAddress> ParseAddress(std::string_view text,
                                         uint16_t default_port) {
   auto is_space = [](char c) { return c == ' ' || c == '\t'; };
@@ -232,7 +229,7 @@ void ViewerLink::ReadLoop() {
     if (n < 0) {  // receive timeout: still a heartbeat every 0.5 s?
       auto silent =
           Clock::now().time_since_epoch().count() - last_receive_.load();
-      if (Clock::duration(silent) > 4s) return Close("no heartbeat");
+      if (Clock::duration(silent) > kSilence) return Close("no heartbeat");
       continue;
     }
     last_receive_ = Clock::now().time_since_epoch().count();
@@ -264,7 +261,7 @@ void ViewerLink::ReadLoop() {
 void ViewerLink::WriteLoop() {
   Buffer batch, wire;
   while (true) {
-    SendQueue::Taken taken = queue_.Take(batch, 500ms);
+    SendQueue::Taken taken = queue_.Take(batch, kHeartbeatEvery);
     if (taken == SendQueue::Taken::kClosed) return;
     // Nothing to say: a heartbeat every 0.5 s, so the host knows we're here.
     if (taken == SendQueue::Taken::kTimeout) EncodeTo(batch, Msg::kNop);

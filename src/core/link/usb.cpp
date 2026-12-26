@@ -19,9 +19,6 @@
 
 namespace spanly {
 
-using std::chrono_literals::operator""h;
-using std::chrono_literals::operator""s;
-
 namespace {
 
 constexpr uint16_t kGoogle = 0x18D1;
@@ -44,6 +41,12 @@ constexpr uint8_t kImageClass = 0x06;
 constexpr uint8_t kVendorIn = 0xC0, kVendorOut = 0x40;
 constexpr uint8_t kGetProtocol = 51, kSendString = 52, kStart = 53;
 constexpr unsigned kControlTimeoutMs = 1000;
+
+constexpr std::chrono::seconds kScanEvery{1};
+/// How long a device takes to come back as an accessory.
+constexpr std::chrono::seconds kSwitchTime{10};
+/// Before one without accessory mode is asked again.
+constexpr std::chrono::hours kLeaveAlone{24};
 
 bool IsAccessory(const libusb_device_descriptor& d) {
   return d.idVendor == kGoogle && d.idProduct >= kFirstAccessory &&
@@ -177,7 +180,7 @@ void UsbLink::ScanLoop() {
       idle = !handle_ && !open_;
     }
     if (idle) Scan();
-    std::this_thread::sleep_for(1s);
+    std::this_thread::sleep_for(kScanEvery);
   }
 }
 
@@ -261,7 +264,7 @@ std::vector<UsbDevice> UsbLink::Devices() {
 void UsbLink::SwitchToAccessory(libusb_device* dev, const std::string& serial) {
   auto last = last_switch_.find(serial);
   if (last != last_switch_.end() &&
-      std::chrono::steady_clock::now() < last->second + 10s) {
+      std::chrono::steady_clock::now() < last->second + kSwitchTime) {
     return;  // re-enumerating
   }
   libusb_device_handle* h = nullptr;
@@ -271,7 +274,7 @@ void UsbLink::SwitchToAccessory(libusb_device* dev, const std::string& serial) {
                               kControlTimeoutMs) != 2 ||
       version[0] < 1) {
     Log("the device does not support USB accessory mode");
-    last_switch_[serial] = std::chrono::steady_clock::now() + 24h;
+    last_switch_[serial] = std::chrono::steady_clock::now() + kLeaveAlone;
     libusb_close(h);
     return;
   }

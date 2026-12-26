@@ -15,9 +15,6 @@
 
 namespace spanly {
 
-using std::chrono_literals::operator""ms;
-using std::chrono_literals::operator""s;
-
 namespace {
 
 /// The largest first record a device may send: a HELLO or STANDBY is far
@@ -32,11 +29,17 @@ constexpr size_t kFirstBytes =
 /// here, which the video's never reach.
 constexpr uint64_t kFirstAudioSeq = uint64_t{1} << 63U;
 
+/// How long video and sound wait for UDP to get through at the start.
+constexpr std::chrono::milliseconds kUdpProbeTime{500};
+/// How long a device has to prove that it knows its secret.
+constexpr std::chrono::seconds kProofTime{5};
+
 /// A device with an old or wrong pairing retries every half second: say so once
 /// a minute.
 void LogUnpaired(const std::string& peer) {
   // Plenty to remember, and to log, in a minute.
   constexpr size_t kMaxPeers = 64;
+  static constexpr std::chrono::seconds kSayEvery{60};
   // Never destroyed: connections are handled on threads that outlive main.
   struct Said {
     std::mutex lock;
@@ -46,7 +49,7 @@ void LogUnpaired(const std::string& peer) {
   auto now = Clock::now();
   std::scoped_lock l(said.lock);
   std::erase_if(said.last,
-                [now](const auto& e) { return now - e.second >= 60s; });
+                [now](const auto& e) { return now - e.second >= kSayEvery; });
   if (said.last.size() >= kMaxPeers || !said.last.emplace(peer, now).second)
     return;
   Log("Wi-Fi: a device that isn't paired tried to connect ({}); pair it "
@@ -145,7 +148,7 @@ void TcpLink::OfferUdp() {
     std::scoped_lock l(audio_m_);
     audio_packetizer_.emplace(udp_key_, kFirstAudioSeq);
   }
-  hold_until_ = (Clock::now() + 500ms).time_since_epoch().count();
+  hold_until_ = (Clock::now() + kUdpProbeTime).time_since_epoch().count();
   udp_.Expect(token, std::static_pointer_cast<TcpLink>(shared_from_this()));
   FixedBytes<kUdpOfferLength> offer;
   queue_.Push(Msg::kUdpOffer, offer.Raw(token).U16(kUdpVideoPort));
@@ -310,14 +313,15 @@ void TcpLink::ReadLoop() {
     }
     if (n == 0) return Close("connection ended");
     // A device sends its first record as soon as it has our nonce.
-    if (!(opener_ && opener_->Proven()) && Clock::now() - started > 5s) {
+    if (!(opener_ && opener_->Proven()) &&
+        Clock::now() - started > kProofTime) {
       LogUnpaired(peer_);
       return Close("not proven in time");
     }
     if (n < 0) {
       auto silent =
           Clock::now().time_since_epoch().count() - last_receive_.load();
-      if (Clock::duration(silent) > 4s) return Close("no heartbeat");
+      if (Clock::duration(silent) > kSilence) return Close("no heartbeat");
       continue;  // receive timeout: check again
     }
     last_receive_ = Clock::now().time_since_epoch().count();
@@ -373,7 +377,7 @@ bool TcpLink::Handshake(Bytes& raw) {
 void TcpLink::WriteLoop() {
   Buffer batch, wire;
   while (true) {
-    SendQueue::Taken taken = queue_.Take(batch, 500ms);
+    SendQueue::Taken taken = queue_.Take(batch, kHeartbeatEvery);
     if (taken == SendQueue::Taken::kClosed) return;
     RecordSealer* sealer = nullptr;
     {

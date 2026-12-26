@@ -14,8 +14,6 @@
 
 namespace spanly {
 
-using std::chrono_literals::operator""ms;
-
 void UsbLink::HandleMessage(const Message& m) {
   if (m.type == static_cast<uint8_t>(Msg::kHello)) {
     bool first = false;
@@ -109,7 +107,7 @@ void UsbLink::WriteLoop(libusb_device_handle* h, uint8_t ep, size_t packet) {
 /// away.
 void UsbLink::HeartbeatLoop(libusb_device_handle* h) {
   while (true) {
-    std::this_thread::sleep_for(500ms);
+    std::this_thread::sleep_for(kHeartbeatEvery);
     bool hello = false;
     {
       std::scoped_lock l(m_);
