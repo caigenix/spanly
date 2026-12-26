@@ -28,8 +28,10 @@ Parsed Parse(std::initializer_list<std::string> args) {
   all.insert(all.end(), args);
   std::vector<char*> argv;
   argv.reserve(all.size());
-  std::ranges::transform(all, std::back_inserter(argv),
-                         [](std::string& a) { return a.data(); });
+  std::ranges::transform(
+      all, std::back_inserter(argv),
+      // cppcheck-suppress constParameterReference ; argv is char*, as main's
+      [](std::string& a) { return a.data(); });
   Parsed p;
   p.options =
       Options::Parse(static_cast<int>(argv.size()), argv.data(), p.exit_code);
