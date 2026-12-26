@@ -13,28 +13,34 @@
 #include <algorithm>
 #include <iterator>
 #include <memory>
-#include <mutex>
 #include <string>
 #include <utility>
 
 #include "core/log.hpp"
+#include "core/protocol/remote_key.hpp"
 #include "platform/linux/desktop.hpp"
+#include "platform/linux/gtk_window.hpp"
 #include "platform/platform.hpp"
 
 namespace spanly::platform {
 
 namespace {
 
-// GDK keys that map to Android key codes.
+// GDK keys, and what each is on Android.
 constexpr std::pair<guint, uint16_t> kKeys[] = {
-    {GDK_KEY_Return, 66},    {GDK_KEY_KP_Enter, 66},    // KEYCODE_ENTER
-    {GDK_KEY_BackSpace, 67},                            // KEYCODE_DEL
-    {GDK_KEY_Delete, 112},   {GDK_KEY_KP_Delete, 112},  // forward delete
-    {GDK_KEY_Tab, 61},                                  // tab
-    {GDK_KEY_Left, 21},      {GDK_KEY_Right, 22},
-    {GDK_KEY_Down, 20},      {GDK_KEY_Up, 19},  // arrows
+    {GDK_KEY_Return, remote_key::kEnter},
+    {GDK_KEY_KP_Enter, remote_key::kEnter},
+    {GDK_KEY_BackSpace, remote_key::kBackspace},
+    {GDK_KEY_Delete, remote_key::kForwardDelete},
+    {GDK_KEY_KP_Delete, remote_key::kForwardDelete},
+    {GDK_KEY_Tab, remote_key::kTab},
+    {GDK_KEY_Left, remote_key::kLeft},
+    {GDK_KEY_Right, remote_key::kRight},
+    {GDK_KEY_Down, remote_key::kDown},
+    {GDK_KEY_Up, remote_key::kUp},
 };
 
+constexpr int kFirstWidth = 900, kFirstHeight = 563;  // 16:10
 // Window pixels one mouse-wheel notch scrolls.
 constexpr double kWheelStep = 40;
 constexpr double kTouchpadStep = 4;  // touchpads report finer steps
@@ -101,28 +107,19 @@ class GtkVideoWindow : public VideoWindow {
         gdk ? gdk_display_get_monitor_at_window(display, gdk) : nullptr;
     if (!monitor) monitor = gdk_display_get_primary_monitor(display);
     if (!monitor) monitor = gdk_display_get_monitor(display, 0);
-    GdkRectangle area{0, 0, 1280, 800};
+    GdkRectangle area = gtk::kUnknownArea;
     if (monitor) gdk_monitor_get_workarea(monitor, &area);
-    double height = std::min(area.height * 0.8, static_cast<double>(h));
+    double height =
+        std::min(area.height * gtk::kScreenShare, static_cast<double>(h));
     gtk_window_resize(GTK_WINDOW(window_), static_cast<int>(height * w / h),
                       static_cast<int>(height));
   }
 
-  void Config(const Bytes& annex_b) override {
-    std::scoped_lock l(m_);
-    // Goes in front of the next picture, where the parser expects it.
-    config_ = annex_b;
-  }
+  void Config(ByteView annex_b) override { units_.Config(annex_b); }
 
-  void ShowFrame(const Bytes& annex_b) override {
-    Bytes au;
-    {
-      std::scoped_lock l(m_);
-      au = std::exchange(config_, {});
-    }
-    au.insert(au.end(), annex_b.begin(), annex_b.end());
-    gst_app_src_push_buffer(GST_APP_SRC(src_),
-                            gst_buffer_new_memdup(au.data(), au.size()));
+  void ShowFrame(ByteView annex_b) override {
+    if (GstBuffer* b = units_.Next(annex_b))
+      gst_app_src_push_buffer(GST_APP_SRC(src_), b);
   }
 
  private:
@@ -176,21 +173,25 @@ class GtkVideoWindow : public VideoWindow {
     gst_object_unref(bus);
 
     window_ = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-    gtk_window_set_default_size(GTK_WINDOW(window_), 900, 563);
+    gtk_window_set_default_size(GTK_WINDOW(window_), kFirstWidth, kFirstHeight);
     header_ = gtk_header_bar_new();
     gtk_header_bar_set_title(GTK_HEADER_BAR(header_), title.c_str());
     gtk_header_bar_set_show_close_button(GTK_HEADER_BAR(header_), TRUE);
-    const std::pair<const char*, const char*> buttons[] = {
-        {"view-app-grid-symbolic", "Recents"},
-        {"go-home-symbolic", "Home"},
-        {"go-previous-symbolic", "Back"}};
-    int action = 3;  // packed from the right: Back, Home, Recents
-    for (auto [icon, label] : buttons) {
+    struct Button {
+      const char* icon;
+      const char* label;
+      uint8_t action;
+    };
+    // Packed from the right.
+    constexpr Button kButtons[] = {
+        {"view-app-grid-symbolic", "Recents", remote_key::kRecents},
+        {"go-home-symbolic", "Home", remote_key::kHome},
+        {"go-previous-symbolic", "Back", remote_key::kBack}};
+    for (auto [icon, label, action] : kButtons) {
       GtkWidget* b = gtk_button_new_from_icon_name(icon, GTK_ICON_SIZE_BUTTON);
       gtk_widget_set_tooltip_text(b, label);
       gtk_widget_set_can_focus(b, FALSE);  // keys keep going to the device
-      g_object_set_data(G_OBJECT(b), "spanly-action",
-                        GINT_TO_POINTER(action--));
+      g_object_set_data(G_OBJECT(b), "spanly-action", GINT_TO_POINTER(action));
       g_signal_connect(
           b, "clicked", G_CALLBACK(+[](GtkButton* b, gpointer self) {
             auto a = GPOINTER_TO_INT(
@@ -248,7 +249,7 @@ class GtkVideoWindow : public VideoWindow {
   }
 
   void Action(uint8_t a) const {
-    if (input_.key) input_.key({2, a});
+    if (input_.key) input_.key(remote_key::Global(a));
   }
 
   // cppcheck-suppress constParameterCallback ; GTK's signal signature
@@ -256,18 +257,21 @@ class GtkVideoWindow : public VideoWindow {
     auto* w = static_cast<GtkVideoWindow*>(self);
     gtk_widget_grab_focus(w->window_);
     if (e->type == GDK_BUTTON_PRESS) {
-      if (e->button == 1) w->SendPointer(0, e->x, e->y);
-      if (e->button == 3) w->SendPointer(3, e->x, e->y);  // long press
-      if (e->button == 8) w->Action(1);  // a mouse's back button
-    } else if (e->type == GDK_BUTTON_RELEASE && e->button == 1) {
-      w->SendPointer(2, e->x, e->y);
+      if (e->button == GDK_BUTTON_PRIMARY)
+        w->SendPointer(kTouchDown, e->x, e->y);
+      if (e->button == GDK_BUTTON_SECONDARY)
+        w->SendPointer(kTouchLongPress, e->x, e->y);
+      if (e->button == gtk::kButtonBack) w->Action(remote_key::kBack);
+    } else if (e->type == GDK_BUTTON_RELEASE &&
+               e->button == GDK_BUTTON_PRIMARY) {
+      w->SendPointer(kTouchUp, e->x, e->y);
     }
     return TRUE;
   }
 
   static gboolean OnMotion(GtkWidget*, GdkEventMotion* e, gpointer self) {
     if (e->state & GDK_BUTTON1_MASK)
-      static_cast<GtkVideoWindow*>(self)->SendPointer(1, e->x, e->y);
+      static_cast<GtkVideoWindow*>(self)->SendPointer(kTouchMove, e->x, e->y);
     return TRUE;
   }
 
@@ -305,28 +309,24 @@ class GtkVideoWindow : public VideoWindow {
     return TRUE;
   }
 
-  /// REMOTE_KEY: kind 0 text, 1 Android key code, 2 global action (1 back, 2
-  /// home, 3 recents).
   static gboolean OnKey(GtkWidget*, GdkEventKey* e, gpointer self) {
     auto* w = static_cast<GtkVideoWindow*>(self);
     if (!w->input_.key) return FALSE;
     if (e->state & (GDK_CONTROL_MASK | GDK_MOD1_MASK | GDK_SUPER_MASK))
       return FALSE;  // shortcuts stay here
-    if (e->keyval == GDK_KEY_Escape) return w->Action(1), TRUE;
+    if (e->keyval == GDK_KEY_Escape) return w->Action(remote_key::kBack), TRUE;
     if (const auto* it = std::ranges::find(kKeys, e->keyval,
                                            &std::pair<guint, uint16_t>::first);
         it != std::end(kKeys)) {
-      w->input_.key({1, static_cast<uint8_t>(it->second >> 8U),
-                     static_cast<uint8_t>(it->second & 0xFFU)});
+      w->input_.key(remote_key::AndroidKey(it->second));
       return TRUE;
     }
     gunichar c = gdk_keyval_to_unicode(e->keyval);
-    if (c < 32 || c == 127) return FALSE;
-    char utf8[6] = {};
-    int n = g_unichar_to_utf8(c, utf8);
-    Bytes k{0};
-    k.insert(k.end(), utf8, utf8 + n);
-    w->input_.key(k);
+    if (remote_key::IsControl(c)) return FALSE;
+    constexpr size_t kLongest = 6;  // bytes GLib may write
+    char utf8[kLongest] = {};
+    auto n = static_cast<size_t>(g_unichar_to_utf8(c, utf8));
+    w->input_.key(remote_key::Text({utf8, n}));
     return TRUE;
   }
 
@@ -336,9 +336,8 @@ class GtkVideoWindow : public VideoWindow {
   GtkWidget* video_ = nullptr;
   GtkWidget* window_ = nullptr;
   GtkWidget* header_ = nullptr;
-  int video_w_ = 16, video_h_ = 10;
-  std::mutex m_;
-  Bytes config_;
+  int video_w_ = 1, video_h_ = 1;  // until SetVideoSize
+  gtk::AccessUnits units_;
 };
 
 }  // namespace

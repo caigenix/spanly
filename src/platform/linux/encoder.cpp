@@ -13,7 +13,6 @@
 
 #include <algorithm>
 #include <atomic>
-#include <deque>
 #include <format>
 #include <memory>
 #include <mutex>
@@ -23,6 +22,8 @@
 #include <utility>
 
 #include "core/log.hpp"
+#include "core/protocol/nal.hpp"
+#include "core/ring.hpp"
 #include "platform/linux/va.hpp"
 #include "platform/platform.hpp"
 
@@ -32,6 +33,8 @@ namespace {
 
 // Element, and whether its bitrate is in kbit/s.
 using EncoderChoice = std::pair<const char*, bool>;
+
+constexpr int kKilo = 1000;  // bits: some encoders count in kbit/s
 
 /// In order of preference.
 constexpr EncoderChoice kH264[] = {
@@ -107,8 +110,7 @@ class GstEncoder : public Encoder {
     GST_BUFFER_PTS(buffer) = GST_BUFFER_DTS(buffer) = GST_CLOCK_TIME_NONE;
     {
       std::scoped_lock l(m_);
-      captured_.push_back(frame.captured);
-      if (captured_.size() > 16) captured_.pop_front();
+      captured_.Push(frame.captured);
     }
     if (force_key_.exchange(false)) {
       gst_element_send_event(src_,
@@ -122,7 +124,7 @@ class GstEncoder : public Encoder {
   void RequestKeyframe() override { force_key_ = true; }
 
   void SetBitrate(int bps) override {
-    SetIfPresent(enc_, "bitrate", std::to_string(kbps_ ? bps / 1000 : bps));
+    SetIfPresent(enc_, "bitrate", std::to_string(kbps_ ? bps / kKilo : bps));
   }
 
  private:
@@ -132,21 +134,19 @@ class GstEncoder : public Encoder {
     GstMapInfo map;
     if (b && gst_buffer_map(b, &map, GST_MAP_READ)) {
       bool key = !GST_BUFFER_FLAG_IS_SET(b, GST_BUFFER_FLAG_DELTA_UNIT);
-      auto split = SplitParameterSets(ByteView(map.data, map.size),
-                                      codec_ == Codec::kHevc);
+      split_.Split({map.data, map.size}, codec_ == Codec::kHevc);
       gst_buffer_unmap(b, &map);
       Clock::time_point captured = Clock::now();
       {
         std::scoped_lock l(m_);
         if (!captured_.empty()) {
-          captured = captured_.front();
-          captured_.pop_front();
+          captured = captured_.Front();
+          captured_.Pop();
         }
       }
-      if (on_frame && !split.picture.empty()) {
-        on_frame(std::move(split.picture), key,
-                 key ? std::move(split.config) : std::nullopt, captured);
-      }
+      if (!key) split_.config.Clear();
+      if (on_frame && !split_.picture.empty())
+        on_frame(split_.picture, key, split_.config, captured);
     }
     gst_sample_unref(s);
   }
@@ -159,7 +159,10 @@ class GstEncoder : public Encoder {
   int w_, h_;
   std::atomic<bool> force_key_{true};
   std::mutex m_;
-  std::deque<Clock::time_point> captured_;
+  // When the pictures in the encoder were captured; it holds far fewer.
+  static constexpr size_t kMaxInside = 16;
+  Ring<Clock::time_point, kMaxInside> captured_;
+  SplitAccessUnit split_;  // used again for every picture (its thread)
 };
 
 }  // namespace
@@ -238,15 +241,15 @@ std::unique_ptr<Encoder> Build(GstCaps* frame_caps, int width, int height,
     gst_element_set_context(pipeline, ctx);
     gst_context_unref(ctx);
   }
-  // Low latency: no B-frames, constant bitrate, a keyframe only every 10 s
-  // (plus on request).
+  // Low latency: no B-frames, constant bitrate, a keyframe only every
+  // kKeyframeSeconds (plus on request).
   SetIfPresent(enc, "bitrate",
-               std::to_string(choice.second ? bitrate / 1000 : bitrate));
+               std::to_string(choice.second ? bitrate / kKilo : bitrate));
   SetIfPresent(enc, "rate-control", "cbr");
   for (const char* p : {"b-frames", "bframes", "max-bframes"})
     SetIfPresent(enc, p, "0");
   for (const char* p : {"key-int-max", "gop-size"})
-    SetIfPresent(enc, p, std::to_string(fps * 10));
+    SetIfPresent(enc, p, std::to_string(fps * Encoder::kKeyframeSeconds));
   SetIfPresent(enc, "tune", "zerolatency");
   SetIfPresent(enc, "speed-preset", "ultrafast");
   SetIfPresent(enc, "preset", "low-latency-hp");
@@ -280,10 +283,9 @@ class LazyEncoder : public Encoder {
       inner_ = caps ? Build(caps, w_, h_, fps_, bitrate_, codec_) : nullptr;
       failed_ = !inner_;
       if (inner_) {
-        inner_->on_frame = [this](Bytes au, bool key,
-                                  std::optional<Bytes> config,
+        inner_->on_frame = [this](ByteView au, bool key, ByteView config,
                                   Clock::time_point t) {
-          if (on_frame) on_frame(std::move(au), key, std::move(config), t);
+          if (on_frame) on_frame(au, key, config, t);
         };
       }
     }

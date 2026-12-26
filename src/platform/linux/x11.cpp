@@ -14,6 +14,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <format>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <optional>
@@ -38,23 +39,17 @@ constexpr double kPixelsPerClick = 60;
 /// Keys without symbols kept for characters the layout can't type.
 constexpr size_t kSpareKeys = 10;
 
-/// X's button for evdev's BTN_LEFT, BTN_RIGHT, BTN_MIDDLE, BTN_SIDE (back) and
-/// BTN_EXTRA (forward); 0 for others.
+// X's buttons, in the order of screen::kMouseButtons; the wheel is buttons too,
+// a click a notch.
+constexpr unsigned kButtons[] = {1, 3, 2, 8, 9};
+constexpr unsigned kWheelUp = 4, kWheelDown = 5, kWheelLeft = 6,
+                   kWheelRight = 7;
+
+/// X's button for one of evdev's; 0 for others.
 unsigned XButton(int evdev_code) {
-  switch (evdev_code) {
-    case 0x110:
-      return 1;
-    case 0x111:
-      return 3;
-    case 0x112:
-      return 2;
-    case 0x113:
-      return 8;
-    case 0x114:
-      return 9;
-    default:
-      return 0;
-  }
+  const auto* it = std::ranges::find(screen::kMouseButtons, evdev_code);
+  if (it == std::end(screen::kMouseButtons)) return 0;
+  return kButtons[std::distance(std::begin(screen::kMouseButtons), it)];
 }
 
 /// A key that types a character: its code, and the Shift key to hold with it
@@ -99,10 +94,11 @@ class X11Session : public screen::Session {
   /// Takes `display`.
   explicit X11Session(Display* display) : display_(display) {
     XDisplayKeycodes(display_, &min_key_, &max_key_);
+    constexpr int kMonitorsSince = 5;  // RandR 1.5
     int event = 0, error = 0, major = 0, minor = 0;
     randr_monitors_ = XRRQueryExtension(display_, &event, &error) != 0 &&
                       XRRQueryVersion(display_, &major, &minor) != 0 &&
-                      (major > 1 || (major == 1 && minor >= 5));
+                      (major > 1 || (major == 1 && minor >= kMonitorsSince));
     major = XkbMajorVersion;
     minor = XkbMinorVersion;
     if (XkbUseExtension(display_, &major, &minor) == 0) return;
@@ -210,13 +206,12 @@ class X11Session : public screen::Session {
     XFlush(display_);
   }
 
-  /// Buttons 4 and 5 scroll up and down, 6 and 7 left and right, a click a
-  /// notch; fractions add up to clicks.
+  /// Fractions add up to clicks.
   void Wheel(double dx, double dy) override {
     wheel_y_ += dy;
     wheel_x_ += dx;
-    Clicks(wheel_y_, 4, 5);
-    Clicks(wheel_x_, 6, 7);
+    Clicks(wheel_y_, kWheelUp, kWheelDown);
+    Clicks(wheel_x_, kWheelLeft, kWheelRight);
     XFlush(display_);
   }
 
@@ -248,7 +243,7 @@ class X11Session : public screen::Session {
     }
     auto key = Type(static_cast<KeySym>(keysym));
     if (!key) {
-      Log("X11: no key types U+{:04X}", keysym & 0xFFFFFF);
+      Log("X11: no key types keysym 0x{:x}", keysym);
       return;
     }
     if (key->shift != 0)
@@ -314,8 +309,8 @@ class X11Session : public screen::Session {
 
   Display* display_;
   Area area_;
-  bool randr_monitors_ = false;  // RandR 1.5, which lists monitors
-  int min_key_ = 8, max_key_ = 255;
+  bool randr_monitors_ = false;       // RandR 1.5, which lists monitors
+  int min_key_ = 0, max_key_ = 0;     // set by XDisplayKeycodes
   double wheel_x_ = 0, wheel_y_ = 0;  // fractions of a click not yet sent
   std::vector<unsigned> spare_;       // keys with no symbols, from the top
   size_t next_spare_ = 0;

@@ -233,8 +233,7 @@ class GstCapture : public Capture {
       GstMapInfo map;
       if (b && gst_buffer_map(b, &map, GST_MAP_READ)) {
         auto* c = static_cast<GstCapture*>(self);
-        if (c->on_audio && map.size > 0)
-          c->on_audio(Bytes(map.data, map.data + map.size));
+        if (c->on_audio && map.size > 0) c->on_audio({map.data, map.size});
         gst_buffer_unmap(b, &map);
       }
       if (s) gst_sample_unref(s);

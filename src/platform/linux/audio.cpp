@@ -22,6 +22,7 @@
 #include <vector>
 
 #include "core/log.hpp"
+#include "core/media/audio_codec.hpp"
 #include "platform/linux/desktop.hpp"
 #include "platform/platform.hpp"
 
@@ -161,7 +162,7 @@ class GstPcmPlayer : public PcmPlayer {
   GstPcmPlayer(const GstPcmPlayer&) = delete;
   GstPcmPlayer& operator=(const GstPcmPlayer&) = delete;
 
-  void Play(const Bytes& pcm) override {
+  void Play(ByteView pcm) override {
     if (pcm.empty()) return;
     gst_app_src_push_buffer(GST_APP_SRC(src_),
                             gst_buffer_new_memdup(pcm.data(), pcm.size()));
@@ -193,8 +194,9 @@ std::unique_ptr<PcmPlayer> PcmPlayer::Create(int channels,
         "(gstreamer1.0-pulseaudio)");
     return nullptr;
   }
-  unsigned max_bytes =
-      48000U * 2U * static_cast<unsigned>(channels) * 150U / 1000U;
+  constexpr int kMaxBehind = 150;  // ms
+  constexpr int kBytesPerMillisecond = kAudioRate / 1000 * 2;
+  int max_bytes = kMaxBehind * kBytesPerMillisecond * channels;
   std::string desc = std::format(
       "appsrc name=src is-live=true format=time do-timestamp=true block=false "
       "max-bytes={} leaky-type=downstream "

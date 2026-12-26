@@ -11,6 +11,7 @@
 #include <gtk/gtk.h>
 #include <unistd.h>
 
+#include <climits>
 #include <csignal>
 #include <cstdlib>
 #include <filesystem>
@@ -131,7 +132,8 @@ void RunOnMain(std::function<void()> fn) {
 }
 
 void RunAfter(double seconds, std::function<void()> fn) {
-  g_timeout_add(static_cast<guint>(seconds * 1000), RunFunction,
+  constexpr double kMilliseconds = 1000;
+  g_timeout_add(static_cast<guint>(seconds * kMilliseconds), RunFunction,
                 new std::function<void()>(std::move(fn)));
 }
 
@@ -143,7 +145,7 @@ bool AccessibilityAllowed() { return true; }
 void RequestAccessibility() {}
 
 std::string ComputerName() {
-  char name[256] = {};
+  char name[HOST_NAME_MAX + 1] = {};
   gethostname(name, sizeof name - 1);
   return name;
 }
@@ -402,14 +404,16 @@ bool HandOffToRunningApp(const std::string& url) {
   guint32 result = 0;
   g_variant_get(reply, "(u)", &result);
   g_variant_unref(reply);
-  // 1 or 4: ours now, for as long as this connection lasts: `bus` stays
-  // referenced until the process ends. 3: another copy has it.
-  if (result != 3) return false;
+  // Ours otherwise, for as long as this connection lasts: `bus` stays
+  // referenced until the process ends.
+  constexpr guint32 kAnotherHasIt = 3;  // DBUS_REQUEST_NAME_REPLY_EXISTS
+  if (result != kAnotherHasIt) return false;
+  constexpr int kAnswerTimeout = 5000;  // ms
   GError* error = nullptr;
   GVariant* done = g_dbus_connection_call_sync(
       bus, kBusName, kObjectPath, kBusName, "OpenUrl",
-      g_variant_new("(s)", url.c_str()), nullptr, G_DBUS_CALL_FLAGS_NONE, 5000,
-      nullptr, &error);
+      g_variant_new("(s)", url.c_str()), nullptr, G_DBUS_CALL_FLAGS_NONE,
+      kAnswerTimeout, nullptr, &error);
   if (done) g_variant_unref(done);
   if (error) g_error_free(error);
   g_object_unref(bus);
