@@ -17,9 +17,9 @@ cmake --build --preset linux-tidy --target cppcheck   # Cppcheck (2.19, as on Ub
 - **clang-tidy** (`.clang-tidy`): every check, on the Linux and Mac code, except other projects'
   rule sets and the few that `.clang-tidy` lists with its reasons (style the Google guide decides
   otherwise, what the C APIs need, and measures that aren't bugs). A number without a name fails it
-  ([AGENTS.md](../AGENTS.md#numbers-have-names)), but in `tests/` and `bench/`. The audio driver (`src/driver`)
-  isn't checked. MSVC's `/analyze` covers the Windows code (`windows-analyze` preset), and CodeQL
-  scans for security issues.
+  ([AGENTS.md](https://github.com/caigenix/spanly/blob/main/AGENTS.md), "Numbers have names"), but in
+  `tests/` and `bench/`. The audio driver (`src/driver`) isn't checked. MSVC's `/analyze` covers the
+  Windows code (`windows-analyze` preset), and CodeQL scans for security issues.
 - **Cppcheck**: a second static analyzer, with every check on (`--enable=all`, inconclusive ones,
   exhaustive depth). Suppressions, each with its reason, are in `tools/cppcheck-suppressions.txt`.
 - **Memory errors and leaks**: the `<os>-asan` presets build with AddressSanitizer, UBSan and

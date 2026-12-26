@@ -359,8 +359,8 @@ Socket BindUdp(uint16_t port) {
   a.sin6_addr = in6addr_any;
   if (::bind(s.handle(), reinterpret_cast<sockaddr*>(&a), sizeof a) != 0)
     return {};
-    // Never waits to send: with the system's queue full, the datagram is
-    // dropped (and the caller counts it) rather than holding up the encoder.
+  // Never waits to send: with the system's queue full, the datagram is
+  // dropped (and the caller counts it) rather than holding up the encoder.
 #ifdef _WIN32
   u_long nonblocking = 1;
   ioctlsocket(static_cast<SOCKET>(s.handle()), FIONBIO, &nonblocking);

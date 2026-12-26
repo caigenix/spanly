@@ -249,7 +249,7 @@ std::string UpdateDirectory() {
 /// on a read-only disk (the disk image itself), nor outside an app bundle.
 std::string UpdateDownload() {
   std::string app = AppBundle();
-  struct statfs volume {};
+  struct statfs volume{};
   if (!app.ends_with(".app") || app.contains("/AppTranslocation/") ||
       statfs(app.c_str(), &volume) != 0 || (volume.f_flags & MNT_RDONLY)) {
     return {};
