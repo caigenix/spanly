@@ -36,6 +36,48 @@ What stays as it is: a class makes its own small helpers itself when they need n
 `platform::Supports`, `crypto::…`) are called directly, and the build picks the system's
 (`src/platform/<os>`); the log and the menu's language are set once, in `main.cpp`.
 
+## Numbers have names
+
+Write no magic number. A number that means something is a named constant:
+
+- **`constexpr` with a type, not `#define`**: the compiler checks it, a debugger shows it, it stays in
+  its namespace, and it costs nothing at run time. A macro only where the language needs one (include
+  guards, a literal for `CFSTR`).
+- **In the smallest scope that has all its users**: in the function that uses it, in the class, at the
+  top of the `.cpp`; in a header only when two files need it. One number has one name: look for it
+  first (`core/protocol/protocol.hpp` has the protocol's lengths and flags,
+  `core/media/audio_codec.hpp` the sound format, `platform/<os>` the system's own numbers that its
+  headers don't give us).
+- **Say the unit**: a `std::chrono` type, or a comment (`// ms`, `// bytes`).
+- **Work a number out from others where it comes from them**: `kPenLength = 2 + 5 * sizeof(float)`.
+- **No offsets.** Put a payload together with `FixedBytes` and read it with `FieldReader`
+  (`core/protocol/payload.hpp`): the layout is the order of the calls.
+
+0 to 4, twice and half may stand as they are where they mean just that. clang-tidy checks this
+(`readability-magic-numbers`); numbers in `tests/` and `bench/` are the examples themselves.
+
+## Stack before heap
+
+Memory goes, in this order, to the first that fits:
+
+1. **The stack, or the object itself.** Values, `std::array`, `std::optional`, and Spanly's own types
+   for a size that varies up to a known limit: `InplaceVector`, `FixedBytes`, `Ring`, `PcmQueue`,
+   `hid::KeySet`. Members are direct, not behind a `unique_ptr`.
+2. **No memory at all: a view.** Pass `ByteView`, `std::span` or `std::string_view` and read where the
+   bytes lie. A view is good during the call; who needs it longer copies it, and the header says so.
+3. **Memory used again.** What has no small limit (a picture, a burst of messages) goes in a `Buffer`
+   that is a member and is emptied, not freed: after the largest one it never allocates.
+4. **The heap**, for what is left: something shared or handed to another thread, a size that nobody
+   knows (settings, the list of paired devices), an interface chosen at run time (`unique_ptr` from a
+   `Backend`), and what a library makes.
+
+On the capture, encode, send, receive and input paths nothing allocates once warm:
+[tests/alloc_test.cpp](tests/alloc_test.cpp) counts it. Add what you write there to it.
+
+The stack has limits too. Threads have as little as 512 KB: keep a function's buffers under 64 KB
+(MSVC's analysis checks that), never size one by what came over the network, and don't recurse on
+input. Large arrays are members. And don't copy a large array to avoid an allocation: pass a view.
+
 ## Tests
 
 Give the class under test its own fakes through the same constructor.
