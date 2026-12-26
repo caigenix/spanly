@@ -1,6 +1,6 @@
 var classspanly_1_1UsbMux =
 [
-    [ "UsbMux", "classspanly_1_1UsbMux.html#a7ba4b951a1bf2f42ecdb60e9195b6b5e", null ],
+    [ "UsbMux", "classspanly_1_1UsbMux.html#a56b9d6c57f25def806517080b7aa18cb", null ],
     [ "~UsbMux", "classspanly_1_1UsbMux.html#ade981e761731a2bc1ae3f2d3c6673cff", null ],
     [ "UsbMux", "classspanly_1_1UsbMux.html#a1d34c4f2cc97d9ec02811df4c3b27343", null ],
     [ "Leave", "classspanly_1_1UsbMux.html#aa57f2565ac177996b80a45f015b49c3c", null ],

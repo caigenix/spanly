@@ -124,10 +124,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classspanly_1_
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a7ba4b951a1bf2f42ecdb60e9195b6b5e" id="r_a7ba4b951a1bf2f42ecdb60e9195b6b5e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7ba4b951a1bf2f42ecdb60e9195b6b5e">UsbMux</a> ()</td></tr>
+<tr class="memitem:a56b9d6c57f25def806517080b7aa18cb" id="r_a56b9d6c57f25def806517080b7aa18cb"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a56b9d6c57f25def806517080b7aa18cb">UsbMux</a> (std::function&lt; <a class="el" href="classspanly_1_1net_1_1Socket.html">net::Socket</a>()&gt; open=<a class="el" href="namespacespanly_1_1usbmux.html#ac4f7701d7553265785ca228826e468ef">usbmux::Open</a>)</td></tr>
 <tr class="memitem:ade981e761731a2bc1ae3f2d3c6673cff" id="r_ade981e761731a2bc1ae3f2d3c6673cff"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ade981e761731a2bc1ae3f2d3c6673cff">~UsbMux</a> ()</td></tr>
 <tr class="memitem:a1d34c4f2cc97d9ec02811df4c3b27343" id="r_a1d34c4f2cc97d9ec02811df4c3b27343"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a1d34c4f2cc97d9ec02811df4c3b27343">UsbMux</a> (const UsbMux &amp;)=delete</td></tr>
-<tr class="memitem:a7b368eeb97baabb27947e4b65ae2ba51" id="r_a7b368eeb97baabb27947e4b65ae2ba51"><td class="memItemLeft"><a class="el" href="#a7ba4b951a1bf2f42ecdb60e9195b6b5e">UsbMux</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a7b368eeb97baabb27947e4b65ae2ba51">operator=</a> (const <a class="el" href="#a7ba4b951a1bf2f42ecdb60e9195b6b5e">UsbMux</a> &amp;)=delete</td></tr>
+<tr class="memitem:a7b368eeb97baabb27947e4b65ae2ba51" id="r_a7b368eeb97baabb27947e4b65ae2ba51"><td class="memItemLeft"><a class="el" href="#a56b9d6c57f25def806517080b7aa18cb">UsbMux</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a7b368eeb97baabb27947e4b65ae2ba51">operator=</a> (const <a class="el" href="#a56b9d6c57f25def806517080b7aa18cb">UsbMux</a> &amp;)=delete</td></tr>
 <tr class="memitem:a36259628e96c67ea91a6dcb2d5b891ad" id="r_a36259628e96c67ea91a6dcb2d5b891ad"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a36259628e96c67ea91a6dcb2d5b891ad">Start</a> ()</td></tr>
 <tr class="memitem:aa57f2565ac177996b80a45f015b49c3c" id="r_aa57f2565ac177996b80a45f015b49c3c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa57f2565ac177996b80a45f015b49c3c">Leave</a> (const std::string &amp;serial)</td></tr>
 </table><table class="memberdecls">
@@ -137,10 +137,10 @@ Public Attributes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="usbmux_8hpp_source.html#l00048">48</a> of file <a class="el" href="usbmux_8hpp_source.html">usbmux.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usbmux_8hpp_source.html#l00050">50</a> of file <a class="el" href="usbmux_8hpp_source.html">usbmux.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a7ba4b951a1bf2f42ecdb60e9195b6b5e" name="a7ba4b951a1bf2f42ecdb60e9195b6b5e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7ba4b951a1bf2f42ecdb60e9195b6b5e">&#9670;&#160;</a></span>UsbMux() <span class="overload">[1/2]</span></h2>
+<a id="a56b9d6c57f25def806517080b7aa18cb" name="a56b9d6c57f25def806517080b7aa18cb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a56b9d6c57f25def806517080b7aa18cb">&#9670;&#160;</a></span>UsbMux() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -151,16 +151,19 @@ Public Attributes</h2></td></tr>
         <tr>
           <td class="memname">spanly::UsbMux::UsbMux </td>
           <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">std::function&lt; <a class="el" href="classspanly_1_1net_1_1Socket.html">net::Socket</a>()&gt;</td>          <td class="paramname"><span class="paramname"><em>open</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="namespacespanly_1_1usbmux.html#ac4f7701d7553265785ca228826e468ef">usbmux::Open</a></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel default">default</span></span>  </td>
+<span class="mlabels"><span class="mlabel explicit">explicit</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
+<p><span class="tt">open</span> connects to usbmuxd (the tests give their own). Called on both of this class's threads. </p>
+
+<p class="definition">Definition at line <a class="el" href="usbmux_8cpp_source.html#l00158">158</a> of file <a class="el" href="usbmux_8cpp_source.html">usbmux.cpp</a>.</p>
 
 </div>
 </div>
@@ -179,7 +182,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="usbmux_8cpp_source.html#l00159">159</a> of file <a class="el" href="usbmux_8cpp_source.html">usbmux.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usbmux_8cpp_source.html#l00160">160</a> of file <a class="el" href="usbmux_8cpp_source.html">usbmux.cpp</a>.</p>
 
 </div>
 </div>
@@ -225,7 +228,7 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>Leave the device with this serial alone until it is unplugged (its user, or ours, said no). </p>
 
-<p class="definition">Definition at line <a class="el" href="usbmux_8cpp_source.html#l00193">193</a> of file <a class="el" href="usbmux_8cpp_source.html">usbmux.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usbmux_8cpp_source.html#l00194">194</a> of file <a class="el" href="usbmux_8cpp_source.html">usbmux.cpp</a>.</p>
 
 </div>
 </div>
@@ -239,9 +242,9 @@ Public Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#a7ba4b951a1bf2f42ecdb60e9195b6b5e">UsbMux</a> &amp; spanly::UsbMux::operator= </td>
+          <td class="memname"><a class="el" href="#a56b9d6c57f25def806517080b7aa18cb">UsbMux</a> &amp; spanly::UsbMux::operator= </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="#a7ba4b951a1bf2f42ecdb60e9195b6b5e">UsbMux</a> &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="#a56b9d6c57f25def806517080b7aa18cb">UsbMux</a> &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -269,7 +272,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="usbmux_8cpp_source.html#l00181">181</a> of file <a class="el" href="usbmux_8cpp_source.html">usbmux.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usbmux_8cpp_source.html#l00182">182</a> of file <a class="el" href="usbmux_8cpp_source.html">usbmux.cpp</a>.</p>
 
 </div>
 </div>
@@ -287,7 +290,7 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>The Spanly app on a device answered: wire the link up, then <a class="el" href="#a36259628e96c67ea91a6dcb2d5b891ad">Start()</a> it. On the watcher's thread. </p>
 
-<p class="definition">Definition at line <a class="el" href="usbmux_8hpp_source.html#l00057">57</a> of file <a class="el" href="usbmux_8hpp_source.html">usbmux.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usbmux_8hpp_source.html#l00061">61</a> of file <a class="el" href="usbmux_8hpp_source.html">usbmux.hpp</a>.</p>
 
 </div>
 </div>

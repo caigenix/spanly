@@ -45,7 +45,7 @@ var searchData=
   ['usbdevice_42',['UsbDevice',['../structspanly_1_1UsbDevice.html',1,'spanly']]],
   ['usbdevices_43',['UsbDevices',['../classspanly_1_1Controller.html#a00363ac7c87a0c8291fa9b61eede24b9',1,'spanly::Controller']]],
   ['usblink_44',['UsbLink',['../classspanly_1_1UsbLink.html',1,'spanly::UsbLink'],['../classspanly_1_1UsbLink.html#abc4c43c37f2d02009462f787bd9996ce',1,'spanly::UsbLink::UsbLink()']]],
-  ['usbmux_45',['UsbMux',['../classspanly_1_1UsbMux.html',1,'spanly::UsbMux'],['../classspanly_1_1UsbMux.html#a7ba4b951a1bf2f42ecdb60e9195b6b5e',1,'spanly::UsbMux::UsbMux()'],['../classspanly_1_1UsbMux.html#a1d34c4f2cc97d9ec02811df4c3b27343',1,'spanly::UsbMux::UsbMux(const UsbMux &amp;)=delete']]],
+  ['usbmux_45',['UsbMux',['../classspanly_1_1UsbMux.html',1,'spanly::UsbMux'],['../classspanly_1_1UsbMux.html#a56b9d6c57f25def806517080b7aa18cb',1,'spanly::UsbMux::UsbMux(std::function&lt; net::Socket()&gt; open=usbmux::Open)'],['../classspanly_1_1UsbMux.html#a1d34c4f2cc97d9ec02811df4c3b27343',1,'spanly::UsbMux::UsbMux(const UsbMux &amp;)=delete']]],
   ['usbmux_2ecpp_46',['usbmux.cpp',['../usbmux_8cpp.html',1,'']]],
   ['usbmux_2ehpp_47',['usbmux.hpp',['../usbmux_8hpp.html',1,'']]],
   ['used_48',['Used',['../classspanly_1_1ViewerHosts.html#a6168e1714b892b04ae490adecbbdee53',1,'spanly::ViewerHosts::Used()'],['../classspanly_1_1PairedDevices.html#aaf15799529993e7185bd56a70f9206e7',1,'spanly::PairedDevices::Used()']]],

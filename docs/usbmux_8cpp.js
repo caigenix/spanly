@@ -3,7 +3,7 @@ var usbmux_8cpp =
     [ "spanly::usbmux::anonymous_namespace{usbmux.cpp}::Escape", "namespacespanly_1_1usbmux_1_1anonymous__namespace_02usbmux_8cpp_03.html#a5b25e99215cbae5fdb9e2a6a838e5897", null ],
     [ "spanly::usbmux::Integer", "namespacespanly_1_1usbmux.html#ac6f61035200b047f05fa5772fcb1b27a", null ],
     [ "spanly::usbmux::anonymous_namespace{usbmux.cpp}::LeAt", "namespacespanly_1_1usbmux_1_1anonymous__namespace_02usbmux_8cpp_03.html#a67f6b4bd5cdb8f15a70193fed49969b6", null ],
-    [ "spanly::usbmux::anonymous_namespace{usbmux.cpp}::Open", "namespacespanly_1_1usbmux_1_1anonymous__namespace_02usbmux_8cpp_03.html#aa3700a45fa509376ae9b42ac2e6324c9", null ],
+    [ "spanly::usbmux::Open", "namespacespanly_1_1usbmux.html#ac4f7701d7553265785ca228826e468ef", null ],
     [ "spanly::usbmux::Packet", "namespacespanly_1_1usbmux.html#a8d5209a6472cb914dfc515e6884c6f5c", null ],
     [ "spanly::usbmux::Plist", "namespacespanly_1_1usbmux.html#a0dae88e50c567ffb411d2420d2ef145e", null ],
     [ "spanly::usbmux::anonymous_namespace{usbmux.cpp}::PutLe", "namespacespanly_1_1usbmux_1_1anonymous__namespace_02usbmux_8cpp_03.html#a62cae39a7df74ccf4cefaf2a61648a55", null ],

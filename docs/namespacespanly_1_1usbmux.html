@@ -132,6 +132,8 @@ Functions</h2></td></tr>
 <tr class="memdesc:a0dae88e50c567ffb411d2420d2ef145e"><td class="mdescLeft">&#160;</td><td class="mdescRight">A plist dictionary of strings and integers, as usbmuxd takes them.  <br /></td></tr>
 <tr class="memitem:a1265ea67583ab995361acf033ae2d363" id="r_a1265ea67583ab995361acf033ae2d363"><td class="memItemLeft">std::optional&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a1265ea67583ab995361acf033ae2d363">String</a> (const std::string &amp;plist, const std::string &amp;key)</td></tr>
 <tr class="memitem:ac6f61035200b047f05fa5772fcb1b27a" id="r_ac6f61035200b047f05fa5772fcb1b27a"><td class="memItemLeft">std::optional&lt; int64_t &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ac6f61035200b047f05fa5772fcb1b27a">Integer</a> (const std::string &amp;plist, const std::string &amp;key)</td></tr>
+<tr class="memitem:ac4f7701d7553265785ca228826e468ef" id="r_ac4f7701d7553265785ca228826e468ef"><td class="memItemLeft"><a class="el" href="classspanly_1_1net_1_1Socket.html">net::Socket</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac4f7701d7553265785ca228826e468ef">Open</a> ()</td></tr>
+<tr class="memdesc:ac4f7701d7553265785ca228826e468ef"><td class="mdescLeft">&#160;</td><td class="mdescRight">A connection to this computer's usbmuxd, or invalid: it isn't running.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -158,7 +160,28 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="usbmux_8cpp_source.html#l00144">144</a> of file <a class="el" href="usbmux_8cpp_source.html">usbmux.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usbmux_8cpp_source.html#l00137">137</a> of file <a class="el" href="usbmux_8cpp_source.html">usbmux.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ac4f7701d7553265785ca228826e468ef" name="ac4f7701d7553265785ca228826e468ef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac4f7701d7553265785ca228826e468ef">&#9670;&#160;</a></span>Open()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classspanly_1_1net_1_1Socket.html">net::Socket</a> spanly::usbmux::Open </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>A connection to this computer's usbmuxd, or invalid: it isn't running. </p>
+
+<p class="definition">Definition at line <a class="el" href="usbmux_8cpp_source.html#l00148">148</a> of file <a class="el" href="usbmux_8cpp_source.html">usbmux.cpp</a>.</p>
 
 </div>
 </div>
@@ -183,7 +206,7 @@ Variables</h2></td></tr>
 
 <p>One usbmuxd message: a little-endian header and an XML property list. </p>
 
-<p class="definition">Definition at line <a class="el" href="usbmux_8cpp_source.html#l00113">113</a> of file <a class="el" href="usbmux_8cpp_source.html">usbmux.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usbmux_8cpp_source.html#l00106">106</a> of file <a class="el" href="usbmux_8cpp_source.html">usbmux.cpp</a>.</p>
 
 </div>
 </div>
@@ -208,7 +231,7 @@ Variables</h2></td></tr>
 
 <p>A plist dictionary of strings and integers, as usbmuxd takes them. </p>
 
-<p class="definition">Definition at line <a class="el" href="usbmux_8cpp_source.html#l00123">123</a> of file <a class="el" href="usbmux_8cpp_source.html">usbmux.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usbmux_8cpp_source.html#l00116">116</a> of file <a class="el" href="usbmux_8cpp_source.html">usbmux.cpp</a>.</p>
 
 </div>
 </div>
@@ -232,7 +255,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>The value of <span class="tt">key</span> in a plist (the first one, at any depth): what follows its <span class="tt">&lt;key&gt;</span>, as <span class="tt">&lt;string&gt;</span> or <span class="tt">&lt;integer&gt;</span>. </p>
 
-<p class="definition">Definition at line <a class="el" href="usbmux_8cpp_source.html#l00139">139</a> of file <a class="el" href="usbmux_8cpp_source.html">usbmux.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usbmux_8cpp_source.html#l00132">132</a> of file <a class="el" href="usbmux_8cpp_source.html">usbmux.cpp</a>.</p>
 
 </div>
 </div>
