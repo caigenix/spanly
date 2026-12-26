@@ -90,11 +90,11 @@ void WatchSystem(SystemEvents events) {
 bool HandOffToRunningApp(const std::string& url) {
   std::string dir =
       Env("HOME").value_or("/tmp") + "/Library/Application Support/Spanly";
-  mkdir(dir.c_str(), 0700);  // there already after the first run
+  mkdir(dir.c_str(), S_IRWXU);  // there already after the first run
   // Never closed: the first copy holds the lock until the process ends. Not
   // inherited by the programs it starts.
-  int lock =
-      open((dir + "/running.lock").c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0600);
+  int lock = open((dir + "/running.lock").c_str(), O_RDWR | O_CREAT | O_CLOEXEC,
+                  S_IRUSR | S_IWUSR);
   if (lock < 0 || flock(lock, LOCK_EX | LOCK_NB) == 0 || errno != EWOULDBLOCK) {
     return false;  // ours (or no lock to be had: run anyway)
   }

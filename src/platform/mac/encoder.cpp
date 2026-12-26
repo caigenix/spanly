@@ -7,11 +7,16 @@
 #include <CoreMedia/CoreMedia.h>
 #include <VideoToolbox/VideoToolbox.h>
 
+#include <algorithm>
+#include <array>
 #include <atomic>
+#include <iterator>
 #include <memory>
 #include <mutex>
 #include <utility>
 
+#include "core/big_endian.hpp"
+#include "core/buffer.hpp"
 #include "core/log.hpp"
 #include "platform/platform.hpp"
 
@@ -19,7 +24,9 @@ namespace spanly::platform {
 
 namespace {
 
-constexpr uint8_t kStartCode[] = {0, 0, 0, 1};
+constexpr std::array<uint8_t, 4> kStartCode{0, 0, 0, 1};
+// VideoToolbox puts each NAL unit's length in front of it instead.
+constexpr size_t kLengthSize = sizeof(uint32_t);
 
 /// Scales a frame to the encoder's size on the GPU: needed briefly when the
 /// stream changes size (e.g. the device moved to Wi-Fi) while frames of the old
@@ -52,8 +59,8 @@ class Scaler {
                             kCVPixelBufferIOSurfacePropertiesKey};
       const void* values[] = {f, cw, ch, io};
       CFDictionaryRef attrs = CFDictionaryCreate(
-          nullptr, keys, values, 4, &kCFTypeDictionaryKeyCallBacks,
-          &kCFTypeDictionaryValueCallBacks);
+          nullptr, keys, values, std::size(keys),
+          &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
       CVPixelBufferPoolCreate(nullptr, nullptr, attrs, &pool_);
       const CFTypeRef owned[] = {f, cw, ch, io, attrs};
       for (CFTypeRef o : owned) CFRelease(o);
@@ -130,6 +137,7 @@ class MacEncoder : public Encoder {
   }
 
  private:
+  /// VideoToolbox's thread: one picture after another.
   void Emit(CMSampleBufferRef sb, Clock::time_point captured) {
     bool key = true;
     if (CFArrayRef atts = CMSampleBufferGetSampleAttachmentsArray(sb, false);
@@ -140,7 +148,7 @@ class MacEncoder : public Encoder {
           CFDictionaryGetValue(a, kCMSampleAttachmentKey_NotSync));
       key = !(not_sync && CFBooleanGetValue(not_sync));
     }
-    std::optional<Bytes> config;
+    config_.Clear();
     if (CMFormatDescriptionRef fmt = CMSampleBufferGetFormatDescription(sb);
         key && fmt) {
       // H.264: SPS, PPS. HEVC: VPS, SPS, PPS.
@@ -149,34 +157,30 @@ class MacEncoder : public Encoder {
                      : CMVideoFormatDescriptionGetH264ParameterSetAtIndex;
       size_t count = 0;
       get(fmt, 0, nullptr, nullptr, &count, nullptr);
-      config.emplace();
       for (size_t i = 0; i < count; ++i) {
         const uint8_t* p = nullptr;
         size_t n = 0;
         if (get(fmt, i, &p, &n, nullptr, nullptr) != noErr || !p) continue;
-        config->insert(config->end(), std::begin(kStartCode),
-                       std::end(kStartCode));
-        config->insert(config->end(), p, p + n);
+        config_.Append(kStartCode);
+        config_.Append({p, n});
       }
     }
-    // AVCC (4-byte big-endian NAL lengths) -> Annex-B (start codes).
     CMBlockBufferRef bb = CMSampleBufferGetDataBuffer(sb);
     if (!bb) return;
+    // Lengths (4 bytes, big-endian) to start codes, in place: as long.
+    static_assert(kStartCode.size() == kLengthSize);
     size_t total = CMBlockBufferGetDataLength(bb);
-    Bytes avcc(total);
-    CMBlockBufferCopyDataBytes(bb, 0, total, avcc.data());
-    Bytes out;
-    out.reserve(total + 16);
-    for (size_t i = 0; i + 4 <= total;) {
-      size_t n = U32At(avcc, i);
-      i += 4;
-      if (i + n > total) break;
-      out.insert(out.end(), std::begin(kStartCode), std::end(kStartCode));
-      out.insert(out.end(), avcc.begin() + static_cast<ptrdiff_t>(i),
-                 avcc.begin() + static_cast<ptrdiff_t>(i + n));
-      i += n;
+    picture_.Clear();
+    uint8_t* data = picture_.Extend(total);
+    CMBlockBufferCopyDataBytes(bb, 0, total, data);
+    size_t end = 0;  // of the whole units
+    while (end + kLengthSize <= total) {
+      size_t next = end + kLengthSize + LoadBig<uint32_t>(data + end);
+      if (next > total) break;
+      std::ranges::copy(kStartCode, data + end);
+      end = next;
     }
-    if (on_frame) on_frame(std::move(out), key, std::move(config), captured);
+    if (on_frame) on_frame({data, end}, key, config_, captured);
   }
 
   VTCompressionSessionRef session_;
@@ -185,6 +189,8 @@ class MacEncoder : public Encoder {
   std::atomic<bool> force_key_{true};
   std::mutex scaler_lock_;
   Scaler scaler_;
+  // Used again for every picture (VideoToolbox's thread).
+  Buffer picture_, config_;
 };
 
 void SetNumber(VTCompressionSessionRef s, CFStringRef key, int value) {
@@ -224,7 +230,8 @@ std::unique_ptr<Encoder> Encoder::Create(int width, int height, int fps,
                            : kVTProfileLevel_H264_ConstrainedHigh_AutoLevel);
   SetNumber(s, kVTCompressionPropertyKey_AverageBitRate, bitrate);
   SetNumber(s, kVTCompressionPropertyKey_ExpectedFrameRate, fps);
-  SetNumber(s, kVTCompressionPropertyKey_MaxKeyFrameIntervalDuration, 10);
+  SetNumber(s, kVTCompressionPropertyKey_MaxKeyFrameIntervalDuration,
+            Encoder::kKeyframeSeconds);
   VTCompressionSessionPrepareToEncodeFrames(s);
   return std::make_unique<MacEncoder>(s, codec, width, height);
 }

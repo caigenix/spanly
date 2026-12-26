@@ -10,7 +10,10 @@
 #include <dispatch/dispatch.h>
 
 #include <algorithm>
+#include <array>
 #include <atomic>
+#include <cstddef>
+#include <limits>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -18,6 +21,7 @@
 #include <vector>
 
 #include "core/log.hpp"
+#include "core/media/audio_codec.hpp"
 #include "platform/mac/objc.hpp"
 #include "platform/platform.hpp"
 
@@ -41,48 +45,60 @@ using mac::ToString;
 
 namespace {
 
+constexpr int64_t kScreenOutput = 0, kAudioOutput = 1;  // SCStreamOutputType
+constexpr int64_t kQueueDepth = 5;  // pictures ScreenCaptureKit may hold
+constexpr int kFrameComplete = 0;   // SCFrameStatusComplete
+
 /// ScreenCaptureKit audio (32-bit float, usually one buffer per channel) as 48
-/// kHz 16-bit interleaved stereo. Raw PCM is ~1.5 Mbit/s and adds no encoding
-/// delay.
-std::optional<Bytes> InterleavedInt16(CMSampleBufferRef sb) {
+/// kHz 16-bit interleaved stereo in `out`, whose memory is used again; false
+/// if it can't be read. Raw PCM is ~1.5 Mbit/s and adds no encoding delay.
+bool InterleavedInt16(CMSampleBufferRef sb, std::vector<int16_t>& out) {
+  constexpr UInt32 kFloatBits = 32;
+  constexpr float kLoudest = std::numeric_limits<int16_t>::max();
+  constexpr size_t kMaxBuffers = 8;  // channels, each in a buffer of its own
   CMFormatDescriptionRef fmt = CMSampleBufferGetFormatDescription(sb);
   const AudioStreamBasicDescription* asbd =
       fmt ? CMAudioFormatDescriptionGetStreamBasicDescription(fmt) : nullptr;
   if (!asbd || !(asbd->mFormatFlags & kAudioFormatFlagIsFloat) ||
-      asbd->mBitsPerChannel != 32) {
-    return std::nullopt;
+      asbd->mBitsPerChannel != kFloatBits) {
+    return false;
   }
   size_t size = 0;
   CMSampleBufferGetAudioBufferListWithRetainedBlockBuffer(
       sb, &size, nullptr, 0, nullptr, nullptr, 0, nullptr);
-  std::vector<uint8_t> raw(size + 16);
+  alignas(AudioBufferList)
+      std::array<std::byte,
+                 sizeof(AudioBufferList) + (kMaxBuffers * sizeof(AudioBuffer))>
+          raw{};
+  if (size > raw.size()) return false;
   auto* list = reinterpret_cast<AudioBufferList*>(raw.data());
   CMBlockBufferRef block = nullptr;
   if (CMSampleBufferGetAudioBufferListWithRetainedBlockBuffer(
           sb, nullptr, list, size, nullptr, nullptr,
           kCMSampleBufferFlag_AudioBufferList_Assure16ByteAlignment,
           &block) != noErr) {
-    return std::nullopt;
+    return false;
   }
   auto frames = static_cast<size_t>(CMSampleBufferGetNumSamples(sb));
   auto channels = static_cast<size_t>(asbd->mChannelsPerFrame);
   bool planar = asbd->mFormatFlags & kAudioFormatFlagIsNonInterleaved;
-  Bytes out(frames * 4);
+  constexpr size_t kStereo = 2;
+  out.assign(frames * kStereo, 0);
   if (frames > 0 && channels > 0 && list->mNumberBuffers > 0) {
-    auto* d = reinterpret_cast<int16_t*>(out.data());
-    for (size_t c = 0; c < 2; ++c) {
+    for (size_t c = 0; c < kStereo; ++c) {
       size_t src = std::min(c, channels - 1);  // mono -> both speakers
       const auto* samples =
           static_cast<const float*>(list->mBuffers[planar ? src : 0].mData);
       if (!samples) continue;
       for (size_t f = 0; f < frames; ++f) {
         float v = planar ? samples[f] : samples[f * channels + src];
-        d[f * 2 + c] = static_cast<int16_t>(std::clamp(v, -1.0F, 1.0F) * 32767);
+        out[f * kStereo + c] =
+            static_cast<int16_t>(std::clamp(v, -1.0F, 1.0F) * kLoudest);
       }
     }
   }
   if (block) CFRelease(block);
-  return out;
+  return true;
 }
 
 class MacCapture;
@@ -206,13 +222,13 @@ class MacCapture : public Capture {
     Send<void>(
         config.get(), "setPixelFormat:",
         static_cast<OSType>(kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange));
-    Send<void>(config.get(), "setQueueDepth:", static_cast<int64_t>(5));
+    Send<void>(config.get(), "setQueueDepth:", kQueueDepth);
     // SetShowsCursor() turns it on when useful.
     Send<void>(config.get(), "setShowsCursor:", NO);
     if (audio) {
       Send<void>(config.get(), "setCapturesAudio:", YES);
-      Send<void>(config.get(), "setSampleRate:", static_cast<int64_t>(48000));
-      Send<void>(config.get(), "setChannelCount:", static_cast<int64_t>(2));
+      Send<void>(config.get(), "setSampleRate:", int64_t{kAudioRate});
+      Send<void>(config.get(), "setChannelCount:", int64_t{kAudioChannels});
       Send<void>(config.get(), "setExcludesCurrentProcessAudio:", YES);
     }
     Ref stream(Send(Send(Cls("SCStream"), "alloc"),
@@ -220,12 +236,12 @@ class MacCapture : public Capture {
                     config.get(), delegate_.get()));
     Obj error = nullptr;
     Send<BOOL>(stream.get(), "addStreamOutput:type:sampleHandlerQueue:error:",
-               delegate_.get(), static_cast<int64_t>(0),
-               reinterpret_cast<Obj>(video_), &error);
+               delegate_.get(), kScreenOutput, reinterpret_cast<Obj>(video_),
+               &error);
     if (audio) {
       Send<BOOL>(stream.get(), "addStreamOutput:type:sampleHandlerQueue:error:",
-                 delegate_.get(), static_cast<int64_t>(1),
-                 reinterpret_cast<Obj>(audio_), &error);
+                 delegate_.get(), kAudioOutput, reinterpret_cast<Obj>(audio_),
+                 &error);
     }
     {
       std::scoped_lock l(m_);
@@ -242,9 +258,10 @@ class MacCapture : public Capture {
 
   void Output(CMSampleBufferRef sb, int64_t type) {
     if (!CMSampleBufferIsValid(sb)) return;
-    if (type == 1) {
-      auto pcm = InterleavedInt16(sb);
-      if (pcm && on_audio) on_audio(*pcm);
+    if (type == kAudioOutput) {
+      if (InterleavedInt16(sb, pcm_) && on_audio)
+        on_audio({reinterpret_cast<const uint8_t*>(pcm_.data()),
+                  pcm_.size() * sizeof(int16_t)});
       return;
     }
     CFArrayRef atts = CMSampleBufferGetSampleAttachmentsArray(sb, false);
@@ -255,8 +272,8 @@ class MacCapture : public Capture {
         CFDictionaryGetValue(info, SCStreamFrameInfoStatus));
     int value = -1;
     if (!status || !CFNumberGetValue(status, kCFNumberIntType, &value) ||
-        value != 0) {
-      return;  // 0: complete
+        value != kFrameComplete) {
+      return;
     }
     CVPixelBufferRef pb = CMSampleBufferGetImageBuffer(sb);
     if (!pb) return;
@@ -312,6 +329,7 @@ class MacCapture : public Capture {
   Ref config_;
   bool showing_cursor_ = false;
   std::optional<Frame> last_;
+  std::vector<int16_t> pcm_;  // audio queue only
 };
 
 }  // namespace

@@ -36,9 +36,19 @@ using mac::Cls;
 using mac::Obj;
 using mac::Pool;
 using mac::Send;
-using std::chrono_literals::operator""ms;
 
 namespace {
+
+// kVK_ANSI_Equal, kVK_ANSI_Minus.
+constexpr CGKeyCode kKeyEqual = 24, kKeyMinus = 27;
+constexpr CGEventFlags kNoModifiers = 0;
+// A second click this far from the first, in points, isn't a double click.
+constexpr double kClickSlop = 12;
+// Before the cursor goes back: the last event must land first.
+constexpr double kReturnDelay = 0.05;  // seconds
+constexpr unsigned kButtons = MouseEvent::kForward + 1;
+// kCGMomentumScrollPhaseEnd; the others are SCROLL's phases.
+constexpr int64_t kMomentumEnded = 3;
 
 class MacPointer : public Pointer {
  public:
@@ -46,23 +56,23 @@ class MacPointer : public Pointer {
     last_touch_ = Clock::now();
     CGPoint p = ScreenPoint(x, y);
     switch (action) {
-      case 0:  // down
+      case kTouchDown:
         BorrowCursor();
         CountClick(p);
         down_ = true;
         Mouse(kCGEventLeftMouseDown, p, kCGMouseButtonLeft);
         break;
-      case 1:
+      case kTouchMove:
         Mouse(down_ ? kCGEventLeftMouseDragged : kCGEventMouseMoved, p,
               kCGMouseButtonLeft);
         break;
-      case 2:  // up
+      case kTouchUp:
         if (!down_) return;
         down_ = false;
         Mouse(kCGEventLeftMouseUp, p, kCGMouseButtonLeft);
         ReturnCursor();
         break;
-      case 3:  // right click
+      case kTouchLongPress:
         BorrowCursor();
         clicks_ = 1;
         Mouse(kCGEventRightMouseDown, p, kCGMouseButtonRight);
@@ -91,21 +101,19 @@ class MacPointer : public Pointer {
     if (m.action == MouseEvent::kDown) {
       buttons_ |= bit;
       CountClick(p);
-      type = button == 0   ? kCGEventLeftMouseDown
-             : button == 1 ? kCGEventRightMouseDown
-                           : kCGEventOtherMouseDown;
+      type = button == MouseEvent::kLeft    ? kCGEventLeftMouseDown
+             : button == MouseEvent::kRight ? kCGEventRightMouseDown
+                                            : kCGEventOtherMouseDown;
     } else if (m.action == MouseEvent::kUp) {
       if ((buttons_ & bit) == 0) return;
       buttons_ &= ~bit;
-      type = button == 0   ? kCGEventLeftMouseUp
-             : button == 1 ? kCGEventRightMouseUp
-                           : kCGEventOtherMouseUp;
-    } else if ((buttons_ & 1U) != 0) {
+      type = UpEvent(button);
+    } else if ((buttons_ & (1U << MouseEvent::kLeft)) != 0) {
       type = kCGEventLeftMouseDragged;
-      button = 0;
-    } else if ((buttons_ & 2U) != 0) {
+      button = MouseEvent::kLeft;
+    } else if ((buttons_ & (1U << MouseEvent::kRight)) != 0) {
       type = kCGEventRightMouseDragged;
-      button = 1;
+      button = MouseEvent::kRight;
     } else if (buttons_ != 0) {
       type = kCGEventOtherMouseDragged;
       button = static_cast<unsigned>(std::countr_zero(buttons_));
@@ -145,13 +153,8 @@ class MacPointer : public Pointer {
     keyboard_.ReleaseAll();
     CGPoint here{CursorLocation().x, CursorLocation().y};
     pen_.Leave(here);
-    for (unsigned b = 0; b < 5; ++b) {
-      if ((buttons_ & (1U << b)) == 0) continue;
-      Mouse(b == 0   ? kCGEventLeftMouseUp
-            : b == 1 ? kCGEventRightMouseUp
-                     : kCGEventOtherMouseUp,
-            here, b);
-    }
+    for (unsigned b = 0; b < kButtons; ++b)
+      if ((buttons_ & (1U << b)) != 0) Mouse(UpEvent(b), here, b);
     buttons_ = 0;
     if (down_) {
       down_ = false;
@@ -159,13 +162,12 @@ class MacPointer : public Pointer {
     }
   }
 
-  /// kind 0 = fingers, 1 = momentum after they lift; phase 1 began, 2 changed,
-  /// 4 ended. Deltas are fractions of the device view, positive when the
+  /// Deltas are fractions of the device view, positive when the
   /// fingers move right/down.
   void Scroll(uint8_t kind, uint8_t phase, bool, float x, float y, float dx,
               float dy) override {
     last_touch_ = Clock::now();
-    if (kind == 0 && phase == 1) remainder_ = {0, 0};
+    if (kind == kScrollFingers && phase == kScrollBegan) remainder_ = {0, 0};
     CGRect b = CGDisplayBounds(display);
     // Content follows the fingers, like a trackpad with natural scrolling.
     double fx = static_cast<double>(dx) * b.size.width + remainder_.x;
@@ -177,11 +179,12 @@ class MacPointer : public Pointer {
         nullptr, kCGScrollEventUnitPixel, 2, iy, ix, 0);
     if (!e) return;
     CGEventSetIntegerValueField(e, kCGScrollWheelEventIsContinuous, 1);
-    if (kind == 0) {
+    if (kind == kScrollFingers) {
       CGEventSetIntegerValueField(e, kCGScrollWheelEventScrollPhase, phase);
-    } else {  // NSEvent momentum phases: began 1, changed 2, ended 3
-      CGEventSetIntegerValueField(e, kCGScrollWheelEventMomentumPhase,
-                                  phase == 4 ? 3 : phase);
+    } else {
+      CGEventSetIntegerValueField(
+          e, kCGScrollWheelEventMomentumPhase,
+          phase == kScrollEnded ? kMomentumEnded : phase);
     }
     // Aim it at the fingers without moving the cursor: scroll events are routed
     // by location.
@@ -194,7 +197,7 @@ class MacPointer : public Pointer {
   /// the fingers.
   void Zoom(int8_t direction, float x, float y) override {
     ActivateApp(ScreenPoint(x, y));
-    CGKeyCode key = direction > 0 ? 24 : 27;  // kVK_ANSI_Equal, kVK_ANSI_Minus
+    CGKeyCode key = direction > 0 ? kKeyEqual : kKeyMinus;
     for (bool down : {true, false}) {
       // The key, then whether it goes down.
       // NOLINTNEXTLINE(readability-suspicious-call-argument)
@@ -207,7 +210,7 @@ class MacPointer : public Pointer {
   }
 
   bool TouchActive() const override {
-    return borrowed_ > 0 || Clock::now() - last_touch_ < 600ms;
+    return borrowed_ > 0 || Clock::now() - last_touch_ < kTouchLinger;
   }
 
  private:
@@ -218,8 +221,8 @@ class MacPointer : public Pointer {
 
   void CountClick(CGPoint p) {
     auto now = Clock::now();
-    bool near =
-        std::hypot(p.x - last_down_point_.x, p.y - last_down_point_.y) < 12;
+    bool near = std::hypot(p.x - last_down_point_.x, p.y - last_down_point_.y) <
+                kClickSlop;
     auto interval = std::chrono::duration<double>(
         Send<double>(Cls("NSEvent"), "doubleClickInterval"));
     clicks_ = now - last_down_ < interval && near ? clicks_ + 1 : 1;
@@ -227,21 +230,28 @@ class MacPointer : public Pointer {
     last_down_point_ = p;
   }
 
-  /// `button`: 0 left, 1 right, 2 middle, 3 and on the others (back, ...).
+  static CGEventType UpEvent(unsigned button) {
+    return button == MouseEvent::kLeft    ? kCGEventLeftMouseUp
+           : button == MouseEvent::kRight ? kCGEventRightMouseUp
+                                          : kCGEventOtherMouseUp;
+  }
+
+  /// `button`: MouseEvent's, which are macOS's own numbers.
   void Mouse(CGEventType type, CGPoint p, unsigned button) const {
     // CGMouseButton names only the first three; the rest go by number.
-    CGEventRef e =
-        CGEventCreateMouseEvent(nullptr, type, p,
-                                button == 0   ? kCGMouseButtonLeft
-                                : button == 1 ? kCGMouseButtonRight
-                                              : kCGMouseButtonCenter);
+    CGEventRef e = CGEventCreateMouseEvent(
+        nullptr, type, p,
+        button == MouseEvent::kLeft    ? kCGMouseButtonLeft
+        : button == MouseEvent::kRight ? kCGMouseButtonRight
+                                       : kCGMouseButtonCenter);
     if (!e) return;
-    if (button > 2)
+    if (button > MouseEvent::kMiddle)
       CGEventSetIntegerValueField(e, kCGMouseEventButtonNumber, button);
     CGEventSetIntegerValueField(e, kCGMouseEventClickState,
                                 std::max(clicks_, 1));
     // E.g. Command held on the device's keyboard while tapping.
-    if (keyboard_.Flags() != 0) CGEventSetFlags(e, keyboard_.Flags());
+    if (keyboard_.Flags() != kNoModifiers)
+      CGEventSetFlags(e, keyboard_.Flags());
     CGEventPost(kCGHIDEventTap, e);
     CFRelease(e);
   }
@@ -261,7 +271,7 @@ class MacPointer : public Pointer {
     CGPoint back = *saved_;
     saved_.reset();
     // Let the last event land before moving the cursor away.
-    RunAfter(0.05, [this, back] {
+    RunAfter(kReturnDelay, [this, back] {
       if (borrowed_ > 0) return;
       CGWarpMouseCursorPosition(back);
       CGAssociateMouseAndMouseCursorPosition(1);

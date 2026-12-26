@@ -9,9 +9,9 @@
 #include <ApplicationServices/ApplicationServices.h>
 
 #include <cstdint>
-#include <set>
 #include <string>
 
+#include "core/protocol/hid.hpp"
 #include "core/protocol/protocol.hpp"
 
 namespace spanly::mac {
@@ -29,7 +29,7 @@ class Keyboard {
 
  private:
   void UpdateFlags();
-  std::set<uint16_t> down_;  // usages held
+  hid::KeySet down_;
   CGEventFlags flags_ = 0;
 };
 

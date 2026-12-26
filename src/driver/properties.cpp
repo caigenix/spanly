@@ -16,11 +16,11 @@ static AudioStreamBasicDescription Format(void) {
   f.mFormatFlags = static_cast<UInt32>(kAudioFormatFlagIsFloat) |
                    static_cast<UInt32>(kAudioFormatFlagsNativeEndian) |
                    static_cast<UInt32>(kAudioFormatFlagIsPacked);
-  f.mBytesPerPacket = 4 * kChannels;
+  f.mBytesPerPacket = kSampleBytes * kChannels;
   f.mFramesPerPacket = 1;
-  f.mBytesPerFrame = 4 * kChannels;
+  f.mBytesPerFrame = kSampleBytes * kChannels;
   f.mChannelsPerFrame = kChannels;
-  f.mBitsPerChannel = 32;
+  f.mBitsPerChannel = kSampleBits;
   return f;
 }
 

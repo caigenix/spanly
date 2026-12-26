@@ -19,11 +19,13 @@ enum {
   kObjectStreamOutput = 4,
 };
 
-#define kSampleRate 48000.0
-#define kChannels 1
-#define kRingFrames \
-  16384  // ~340 ms of loopback buffer; also the zero-time-stamp period
+constexpr double kSampleRate = 48000;
+constexpr UInt32 kChannels = 1;
+constexpr UInt32 kSampleBytes = sizeof(float), kSampleBits = 32;
+/// About 340 ms of loopback buffer; also the zero-time-stamp period.
+constexpr UInt32 kRingFrames = 16384;
 
+// Macros: CFSTR takes only a literal.
 #define kDeviceName "Spanly Microphone"
 #define kDeviceUID "com.caigenix.spanly.microphone"
 #define kModelUID "com.caigenix.spanly.microphone.model"
