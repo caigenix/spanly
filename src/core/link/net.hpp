@@ -76,7 +76,8 @@ int64_t Receive(const Socket& s, uint8_t* buf, size_t size);
 bool ReceiveAll(const Socket& s, std::span<uint8_t> out);
 /// Where a link's reader thread receives into, on its stack: well within the
 /// 512 KB a thread has on a Mac.
-using ReadChunk = std::array<uint8_t, size_t{32} * 1024>;
+constexpr size_t kReadChunkSize = size_t{32} << 10;
+using ReadChunk = std::array<uint8_t, kReadChunkSize>;
 
 struct Interface {
   std::string name;
@@ -94,7 +95,8 @@ Socket Udp(bool ipv6);
 
 /// A peer's address (IPv4 or IPv6), as a received datagram came from.
 struct Address {
-  std::array<uint8_t, 128> raw{};
+  static constexpr size_t kMaxSize = 128;  // of a sockaddr_storage
+  std::array<uint8_t, kMaxSize> raw{};
   uint32_t length = 0;
   bool operator==(const Address& o) const {
     return length == o.length &&

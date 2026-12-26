@@ -100,7 +100,8 @@ Key PairingKey(ByteView shared, SessionNonceView viewer_nonce,
 namespace {
 
 /// GCM's nonce for a record: zeros, then its number.
-using GcmNonce = std::array<uint8_t, 12>;
+constexpr size_t kGcmNonceSize = 12;
+using GcmNonce = std::array<uint8_t, kGcmNonceSize>;
 GcmNonce Nonce(uint64_t counter) {
   GcmNonce n{};
   StoreBig(n.data() + n.size() - sizeof counter, counter);

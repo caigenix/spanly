@@ -102,6 +102,8 @@ CheckOptions:
   readability-identifier-naming.UnionCase: CamelCase
   readability-identifier-naming.EnumCase: CamelCase
   readability-identifier-naming.TypeAliasCase: CamelCase
+  # Names the standard library looks up in a container or an iterator.
+  readability-identifier-naming.TypeAliasIgnoredRegexp: '^(value|difference)_type$'
   readability-identifier-naming.TypedefCase: CamelCase
   readability-identifier-naming.TemplateParameterCase: CamelCase
   # A size or another value is a constant: template <size_t kCapacity>.

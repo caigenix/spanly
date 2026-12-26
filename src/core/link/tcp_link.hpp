@@ -63,6 +63,11 @@ class TcpLink : public Link, public UdpPeer {
   Kind kind() const override { return Kind::kWifi; }
   bool Connected() const override;
 
+  /// The device registered over UDP (receive thread).
+  void OnRegistered(const net::Address& from, bool heard) override;
+  /// A datagram from the device's UDP address (receive thread): its input.
+  void OnDatagram(ByteView datagram) override;
+
   /// Called once when the connection ends, whether or not the device said
   /// HELLO.
   std::function<void()> on_closed;
@@ -76,10 +81,6 @@ class TcpLink : public Link, public UdpPeer {
   void WriteLoop();
   bool Handshake(Bytes& raw);
   void OfferUdp();
-  /// The device registered over UDP (receive thread).
-  void OnRegistered(const net::Address& from, bool heard) override;
-  /// A datagram from the device's UDP address (receive thread): its input.
-  void OnDatagram(ByteView datagram) override;
   /// True while video and sound wait for UDP at the start (then dropped).
   bool HoldingForUdp();
   /// The path changed: no picture until a keyframe, which is asked for.

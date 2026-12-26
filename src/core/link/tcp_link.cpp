@@ -135,7 +135,8 @@ void TcpLink::NeedKeyframe() {
 
 void TcpLink::OfferUdp() {
   if (!udp_.Available()) return;
-  udp_token_ = crypto::Random<kUdpTokenSize>();
+  const UdpToken token = crypto::Random<kUdpTokenSize>();
+  udp_token_ = token;
   {
     std::scoped_lock l(udp_m_);
     packetizer_.emplace(udp_key_);
@@ -145,10 +146,9 @@ void TcpLink::OfferUdp() {
     audio_packetizer_.emplace(udp_key_, kFirstAudioSeq);
   }
   hold_until_ = (Clock::now() + 500ms).time_since_epoch().count();
-  udp_.Expect(*udp_token_,
-              std::static_pointer_cast<TcpLink>(shared_from_this()));
+  udp_.Expect(token, std::static_pointer_cast<TcpLink>(shared_from_this()));
   FixedBytes<kUdpOfferLength> offer;
-  queue_.Push(Msg::kUdpOffer, offer.Raw(*udp_token_).U16(kUdpVideoPort));
+  queue_.Push(Msg::kUdpOffer, offer.Raw(token).U16(kUdpVideoPort));
 }
 
 /// Every registration gets a ping, so the device knows UDP reaches it; once it

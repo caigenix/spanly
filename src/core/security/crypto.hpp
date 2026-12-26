@@ -20,9 +20,11 @@
 
 namespace spanly::crypto {
 
-using Key = std::array<uint8_t, 32>;
+constexpr size_t kKeySize = 32;
+using Key = std::array<uint8_t, kKeySize>;
 /// A SHA-256 hash.
-using Digest = std::array<uint8_t, 32>;
+constexpr size_t kDigestSize = 32;
+using Digest = std::array<uint8_t, kDigestSize>;
 
 // The device's first bytes on a Wi-Fi connection, followed by its ID and nonce;
 // the host answers with its own ID and nonce.
@@ -36,7 +38,8 @@ using SessionNonceView = std::span<const uint8_t, kNonceSize>;
 /// A P-256 public key as X.509 SubjectPublicKeyInfo, and an ECDH secret.
 constexpr size_t kPublicKeySize = 91;
 using PublicKeyBytes = std::array<uint8_t, kPublicKeySize>;
-using SharedSecret = std::array<uint8_t, 32>;
+constexpr size_t kSharedSecretSize = 32;
+using SharedSecret = std::array<uint8_t, kSharedSecretSize>;
 
 struct Keys {
   Key send;
@@ -47,7 +50,7 @@ void RandomBytes(uint8_t* out, size_t n);
 /// `kSize` random bytes, on the stack: a nonce, a token.
 template <size_t kSize>
 std::array<uint8_t, kSize> Random() {
-  std::array<uint8_t, kSize> bytes;
+  std::array<uint8_t, kSize> bytes{};
   RandomBytes(bytes.data(), bytes.size());
   return bytes;
 }

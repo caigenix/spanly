@@ -36,7 +36,8 @@ void UsbLink::HandleMessage(const Message& m) {
 void UsbLink::ReadLoop(libusb_device_handle* h, uint8_t ep) {
   constexpr unsigned kReadTimeoutMs = 3000;
   // As much as Android's accessory driver sends at once.
-  std::array<unsigned char, 16384> chunk{};
+  constexpr size_t kChunkSize = 16384;
+  std::array<unsigned char, kChunkSize> chunk{};
   Reader reader;
   while (true) {
     {

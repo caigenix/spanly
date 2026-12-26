@@ -1,3 +1,6 @@
-# As in the rest, but for named numbers: here a number is the example itself.
+# The tests use the project's checks (../.clang-tidy) with two exceptions. They read optionals right
+# after ASSERT_TRUE(x.has_value()), which ends the test if x is empty, but
+# bugprone-unchecked-optional-access can't see through GoogleTest's macro. And a number here is the
+# example itself, so it needs no name.
 InheritParentConfig: true
-Checks: -readability-magic-numbers
+Checks: -bugprone-unchecked-optional-access,-readability-magic-numbers

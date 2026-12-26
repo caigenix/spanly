@@ -77,7 +77,7 @@ TEST(KeySetTest, EachKeyIsDownOnce) {
 }
 
 /// The samples from [next] on, one more each: what comes out as it went in.
-std::vector<int16_t> Rising(size_t n, int16_t& next) {
+static std::vector<int16_t> Rising(size_t n, int16_t& next) {
   std::vector<int16_t> samples(n);
   std::ranges::generate(samples, [&next] { return next++; });
   return samples;
