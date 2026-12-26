@@ -6,7 +6,7 @@ var protocol_8cpp =
     [ "spanly::EncodeTouches", "namespacespanly.html#a4b67dddfd93a4896d3c4b67460da7bf7", null ],
     [ "spanly::FromHex", "namespacespanly.html#af9adb7f6d722651dec176755ad118d63", null ],
     [ "spanly::IsHexId", "namespacespanly.html#a260032c6ec12d22ce7113b06768827ba", null ],
-    [ "spanly::IsInput", "namespacespanly.html#a0a75655cbc2445a96c88f4a0f6d91e93", null ],
+    [ "spanly::IsInput", "namespacespanly.html#ae3e4c2df1a3acce6114b6c3158653fb5", null ],
     [ "spanly::ParseTouches", "namespacespanly.html#af6cc241df4aa9cfb3edd6a36586f68cc", null ],
     [ "spanly::Plausible", "namespacespanly.html#a036f55e8e38a04eddbdfdbd87f52a0d7", null ],
     [ "spanly::PlausibleToViewer", "namespacespanly.html#ab98b58aeda2b460129c287c7f4eec4f6", null ],

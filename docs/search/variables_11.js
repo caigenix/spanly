@@ -25,6 +25,7 @@ var searchData=
   ['staging_5fh_22',['staging_h',['../structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a75a3bac00c10603958b5ed740aebd1e0',1,'spanly::platform::anonymous_namespace{capture.cpp}::Duplicator']]],
   ['staging_5fw_23',['staging_w',['../structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html#a3807e44484f52d7cc22eace2986ebcee',1,'spanly::platform::anonymous_namespace{capture.cpp}::Duplicator']]],
   ['stats_24',['stats',['../structspanly_1_1Options.html#ad450bd633f80e4be2c9974e5422df1b7',1,'spanly::Options']]],
-  ['stream_25',['stream',['../structspanly_1_1CaptureRoute.html#abdd970e7d9766019dafa7169c493c2c0',1,'spanly::CaptureRoute']]],
-  ['streams_26',['streams',['../structspanly_1_1Controller_1_1Parts.html#aaff3beb90aa8528aefd8a24dda617262',1,'spanly::Controller::Parts::streams'],['../structspanly_1_1DeviceSession_1_1Parts.html#abe8d1f2fa326b9b37ad2f4f923d84b97',1,'spanly::DeviceSession::Parts::streams']]]
+  ['step_25',['step',['../structspanly_1_1ZoomEvent.html#a3d04513b400dc573a293efa3c9814b71',1,'spanly::ZoomEvent']]],
+  ['stream_26',['stream',['../structspanly_1_1CaptureRoute.html#abdd970e7d9766019dafa7169c493c2c0',1,'spanly::CaptureRoute']]],
+  ['streams_27',['streams',['../structspanly_1_1Controller_1_1Parts.html#aaff3beb90aa8528aefd8a24dda617262',1,'spanly::Controller::Parts::streams'],['../structspanly_1_1DeviceSession_1_1Parts.html#abe8d1f2fa326b9b37ad2f4f923d84b97',1,'spanly::DeviceSession::Parts::streams']]]
 ];

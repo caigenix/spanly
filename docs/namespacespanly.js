@@ -47,14 +47,12 @@ var namespacespanly =
     ] ],
     [ "anonymous_namespace{menu.cpp}", "namespacespanly_1_1anonymous__namespace_02menu_8cpp_03.html", [
       [ "DeviceName", "namespacespanly_1_1anonymous__namespace_02menu_8cpp_03.html#a4e1dad716061e3f76a401e9afa6d00c5", null ],
-      [ "ModeOf", "namespacespanly_1_1anonymous__namespace_02menu_8cpp_03.html#a9142a0185f415abe834e9095a5422e16", null ],
-      [ "Modes", "namespacespanly_1_1anonymous__namespace_02menu_8cpp_03.html#ab798d1ec7625daf9ae303b01dbd86bd4", null ],
-      [ "ModeValue", "namespacespanly_1_1anonymous__namespace_02menu_8cpp_03.html#a5e3a00382f619055d9e4cd984186d745", null ]
+      [ "Modes", "namespacespanly_1_1anonymous__namespace_02menu_8cpp_03.html#ab6500fa4953692902aa40e7a67aef3d3", null ]
     ] ],
     [ "anonymous_namespace{menu_display.cpp}", "namespacespanly_1_1anonymous__namespace_02menu__display_8cpp_03.html", [
       [ "Connected", "namespacespanly_1_1anonymous__namespace_02menu__display_8cpp_03.html#a69d80dc2979752a1ac04d61a45dab5d2", null ],
       [ "PerDevice", "namespacespanly_1_1anonymous__namespace_02menu__display_8cpp_03.html#a70ff3245e979b61b3253bd75195ee497", null ],
-      [ "Resolutions", "namespacespanly_1_1anonymous__namespace_02menu__display_8cpp_03.html#ad1630c92b0cb2b370efefe9ab0bd2dfa", null ]
+      [ "Resolutions", "namespacespanly_1_1anonymous__namespace_02menu__display_8cpp_03.html#a0099cff4eccb5e023e6022857333f90a", null ]
     ] ],
     [ "anonymous_namespace{nal.cpp}", "namespacespanly_1_1anonymous__namespace_02nal_8cpp_03.html", [
       [ "FindStartCode", "namespacespanly_1_1anonymous__namespace_02nal_8cpp_03.html#ad26eaa4a51fdc5f41f3521557744887f", null ],
@@ -65,6 +63,7 @@ var namespacespanly =
     [ "anonymous_namespace{nv12.cpp}", "namespacespanly_1_1anonymous__namespace_02nv12_8cpp_03.html", "namespacespanly_1_1anonymous__namespace_02nv12_8cpp_03" ],
     [ "anonymous_namespace{options.cpp}", "namespacespanly_1_1anonymous__namespace_02options_8cpp_03.html", [
       [ "Number", "namespacespanly_1_1anonymous__namespace_02options_8cpp_03.html#ae0ce20f17004e37a9dd682fe46ca5f72", null ],
+      [ "Refuse", "namespacespanly_1_1anonymous__namespace_02options_8cpp_03.html#a8dc9e152f6e08b7b41348ca3e6834e76", null ],
       [ "kUsage", "namespacespanly_1_1anonymous__namespace_02options_8cpp_03.html#af3ce43a563b933e6109958253a337e89", null ]
     ] ],
     [ "anonymous_namespace{paired.cpp}", "namespacespanly_1_1anonymous__namespace_02paired_8cpp_03.html", [
@@ -82,16 +81,13 @@ var namespacespanly =
       [ "kSettleSeconds", "namespacespanly_1_1anonymous__namespace_02session_8cpp_03.html#a35d1d3968fd6ff8c63814af2f371f52c", null ]
     ] ],
     [ "anonymous_namespace{session_hello.cpp}", "namespacespanly_1_1anonymous__namespace_02session__hello_8cpp_03.html", [
-      [ "kAutomatic", "namespacespanly_1_1anonymous__namespace_02session__hello_8cpp_03.html#ab97fd7146f79ff27abc5569b1162afba", null ],
       [ "kCodecSeconds", "namespacespanly_1_1anonymous__namespace_02session__hello_8cpp_03.html#ad0204bee92b94a45433396c1231d34a9", null ],
       [ "kDisplaySeconds", "namespacespanly_1_1anonymous__namespace_02session__hello_8cpp_03.html#ae3f46d009937e8a3a9d1cd54bb4676ab", null ],
       [ "kExtendChoice", "namespacespanly_1_1anonymous__namespace_02session__hello_8cpp_03.html#abc2333fbb25dd12d2387136db1148599", null ],
       [ "kFrameRateChoice", "namespacespanly_1_1anonymous__namespace_02session__hello_8cpp_03.html#ac93523beb4efc2636734ba9a0e97ac7d", null ],
-      [ "kLightest", "namespacespanly_1_1anonymous__namespace_02session__hello_8cpp_03.html#a9e2eeb55151b9845296305407c7fc0d1", null ],
       [ "kMirrorChoice", "namespacespanly_1_1anonymous__namespace_02session__hello_8cpp_03.html#ae5814f20626358f91f0293e668b8a51e", null ],
       [ "kResolutionChoice", "namespacespanly_1_1anonymous__namespace_02session__hello_8cpp_03.html#a4deb6afa8685916f3471f50c12371213", null ],
       [ "kSettleSeconds", "namespacespanly_1_1anonymous__namespace_02session__hello_8cpp_03.html#a76d7c416c73e04863e2076d3e2f87927", null ],
-      [ "kSharpest", "namespacespanly_1_1anonymous__namespace_02session__hello_8cpp_03.html#a5074ce1392292c181c4c819a17076381", null ],
       [ "kTextSizeChoice", "namespacespanly_1_1anonymous__namespace_02session__hello_8cpp_03.html#aa18720021860325df2312c1689bb6997", null ],
       [ "kTurnedSeconds", "namespacespanly_1_1anonymous__namespace_02session__hello_8cpp_03.html#a6463e3fb062181bbddd7194c3438a763", null ],
       [ "kWantsTouches", "namespacespanly_1_1anonymous__namespace_02session__hello_8cpp_03.html#a95a6c719fb345bc2f3438e36327f9ebc", null ]
@@ -103,9 +99,9 @@ var namespacespanly =
       [ "kWifiMbps", "namespacespanly_1_1anonymous__namespace_02session__tuning_8cpp_03.html#a7dc3e2e9433b214c19c73c69f49145c1", null ]
     ] ],
     [ "anonymous_namespace{settings.cpp}", "namespacespanly_1_1anonymous__namespace_02settings_8cpp_03.html", [
+      [ "ChoiceAt", "namespacespanly_1_1anonymous__namespace_02settings_8cpp_03.html#acc208c76f277d41907cee3a91de52ce9", null ],
       [ "IntAt", "namespacespanly_1_1anonymous__namespace_02settings_8cpp_03.html#a68c5c7b9fe65cb104c5593d02a094422", null ],
-      [ "ModeAt", "namespacespanly_1_1anonymous__namespace_02settings_8cpp_03.html#a65d32599065904ae9cc34fd7eebcd56f", null ],
-      [ "SetModeAt", "namespacespanly_1_1anonymous__namespace_02settings_8cpp_03.html#a5b4ad52e4e2fee97832b7e9c1e613660", null ]
+      [ "SetChoice", "namespacespanly_1_1anonymous__namespace_02settings_8cpp_03.html#ae1a3b215a1c2a6cd0c41b24126f55bd1", null ]
     ] ],
     [ "anonymous_namespace{stream.cpp}", "namespacespanly_1_1anonymous__namespace_02stream_8cpp_03.html", [
       [ "GiveBack", "namespacespanly_1_1anonymous__namespace_02stream_8cpp_03.html#a5a0672d272ab687278c95547a2a11bf5", null ]
@@ -215,18 +211,21 @@ var namespacespanly =
     [ "pairing", "namespacespanly_1_1pairing.html", "namespacespanly_1_1pairing" ],
     [ "platform", "namespacespanly_1_1platform.html", "namespacespanly_1_1platform" ],
     [ "remote_key", "namespacespanly_1_1remote__key.html", [
+      [ "Action", "namespacespanly_1_1remote__key.html#abb68505220c5623c5051110f5ed199ba", [
+        [ "kBack", "namespacespanly_1_1remote__key.html#abb68505220c5623c5051110f5ed199baa1aa843cfb007a05d484edf751fdc905d", null ],
+        [ "kHome", "namespacespanly_1_1remote__key.html#abb68505220c5623c5051110f5ed199baa34c76ad4cd38f56b6c8ef7dbd79376e2", null ],
+        [ "kRecents", "namespacespanly_1_1remote__key.html#abb68505220c5623c5051110f5ed199baa83bc9a5e3df502e28a5e37448e52f231", null ]
+      ] ],
       [ "AndroidKey", "namespacespanly_1_1remote__key.html#a3c362273076146ae089bd231e66c80b6", null ],
-      [ "Global", "namespacespanly_1_1remote__key.html#a3be3b340d9c67594e6f2ca2ab1610e94", null ],
+      [ "Global", "namespacespanly_1_1remote__key.html#ab50d7b321436803f93da36143f9c9c62", null ],
       [ "IsControl", "namespacespanly_1_1remote__key.html#a80d3b541a657198aa371b02c7876add0", null ],
+      [ "Known", "namespacespanly_1_1remote__key.html#a4341398606f3c83e95553439c5de091b", null ],
       [ "Text", "namespacespanly_1_1remote__key.html#a201fc7ae519a4d37e95778154a03e6ca", null ],
-      [ "kBack", "namespacespanly_1_1remote__key.html#a92fe52b6e925257ef29057767add4d27", null ],
       [ "kBackspace", "namespacespanly_1_1remote__key.html#aac0cd75fc30035243d40fa3da46681a9", null ],
       [ "kDown", "namespacespanly_1_1remote__key.html#a510482d637bac21667e6a8dc99eb0daf", null ],
       [ "kEnter", "namespacespanly_1_1remote__key.html#abb03d0e702c720227737862e40d27781", null ],
       [ "kForwardDelete", "namespacespanly_1_1remote__key.html#abe9df59da84bddc9728f1cff3599d1bb", null ],
-      [ "kHome", "namespacespanly_1_1remote__key.html#a00bc1610fbb232ccb194f8bb5e5945bc", null ],
       [ "kLeft", "namespacespanly_1_1remote__key.html#a759fdb68917d7947320970ce1180215b", null ],
-      [ "kRecents", "namespacespanly_1_1remote__key.html#a258000026a7dfcd47f08311167015082", null ],
       [ "kRight", "namespacespanly_1_1remote__key.html#a0a95933693337de4438f19e905bec904", null ],
       [ "kTab", "namespacespanly_1_1remote__key.html#a69ae65c71cb5ea65fe0a202e1c51337a", null ],
       [ "kUp", "namespacespanly_1_1remote__key.html#a06bfd1e7eb0ed221cc2b32ee2bcab04e", null ]
@@ -304,18 +303,20 @@ var namespacespanly =
     [ "ViewerSession", "classspanly_1_1ViewerSession.html", "classspanly_1_1ViewerSession" ],
     [ "WheelEvent", "structspanly_1_1WheelEvent.html", "structspanly_1_1WheelEvent" ],
     [ "ZoomEvent", "structspanly_1_1ZoomEvent.html", "structspanly_1_1ZoomEvent" ],
+    [ "ByteEnum", "conceptspanly_1_1ByteEnum.html", null ],
+    [ "WireChoice", "conceptspanly_1_1WireChoice.html", null ],
     [ "Bytes", "namespacespanly.html#a02279663a8a445fb2fff9d9793d25864", null ],
     [ "ByteView", "namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b", null ],
-    [ "ChoiceList", "namespacespanly.html#adcd4dcedd814d6e67f02854a9e975c8f", null ],
+    [ "ChoiceList", "namespacespanly.html#a09e72e7729c78d25b42a2f1bd7221549", null ],
     [ "Clock", "namespacespanly.html#ac3d87c7024d1609f55b05a0a95977658", null ],
     [ "TouchesEvent", "namespacespanly.html#a88fbcedaf8748d2c81d543e1ea011b1f", null ],
     [ "UdpToken", "namespacespanly.html#a02a254b7d6d6543acf0d999c0269e7db", null ],
     [ "Codec", "namespacespanly.html#ad485422a2cebd2b3b47d27e8913465b2", null ],
     [ "Codec", "namespacespanly.html#ad485422a2cebd2b3b47d27e8913465b2", null ],
     [ "Codec", "namespacespanly.html#ad485422a2cebd2b3b47d27e8913465b2", null ],
-    [ "Mode", "namespacespanly.html#a149153c4a31ee68e0eb6c779f27bf2c8", [
-      [ "kExtend", "namespacespanly.html#a149153c4a31ee68e0eb6c779f27bf2c8af695a9d8bad6541829c7898b5d18deb9", null ],
-      [ "kMirror", "namespacespanly.html#a149153c4a31ee68e0eb6c779f27bf2c8aa6c45a592ed396051f79d50e68f17bad", null ]
+    [ "Mode", "namespacespanly.html#a56e33c59f3b595c5d5f5480b3cec4bec", [
+      [ "kExtend", "namespacespanly.html#a56e33c59f3b595c5d5f5480b3cec4becaf695a9d8bad6541829c7898b5d18deb9", null ],
+      [ "kMirror", "namespacespanly.html#a56e33c59f3b595c5d5f5480b3cec4becaa6c45a592ed396051f79d50e68f17bad", null ]
     ] ],
     [ "Msg", "namespacespanly.html#aef832ed14b9f4ad6be314e49d931577f", [
       [ "kNop", "namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa7029e20b72e369ebfaec1a8a4aa06681", null ],
@@ -364,16 +365,42 @@ var namespacespanly =
       [ "kUdpLost", "namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa9ee80565b54fb76b664f62d9391c80a9", null ],
       [ "kFramePart", "namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa97b48db0e531873c8b089db5e3edd91b", null ]
     ] ],
-    [ "Quality", "namespacespanly.html#a5269144fedeffd7d21c139a907bd847c", [
-      [ "kAuto", "namespacespanly.html#a5269144fedeffd7d21c139a907bd847caa8c857c2f1b000c92f9794ebf53888d7", null ],
-      [ "kRetina", "namespacespanly.html#a5269144fedeffd7d21c139a907bd847ca01ed3dfc83464167e1706736c63b6ffd", null ],
-      [ "kStandard", "namespacespanly.html#a5269144fedeffd7d21c139a907bd847ca821da62632c491ea619ead7b31c094bf", null ]
+    [ "Placement", "namespacespanly.html#a4df6c5cabc9c848776c77032d92c0051", null ],
+    [ "Placement", "namespacespanly.html#a4df6c5cabc9c848776c77032d92c0051", null ],
+    [ "Quality", "namespacespanly.html#a740127fbc9540798fd108fff48f9c594", [
+      [ "kAuto", "namespacespanly.html#a740127fbc9540798fd108fff48f9c594aa8c857c2f1b000c92f9794ebf53888d7", null ],
+      [ "kRetina", "namespacespanly.html#a740127fbc9540798fd108fff48f9c594a01ed3dfc83464167e1706736c63b6ffd", null ],
+      [ "kStandard", "namespacespanly.html#a740127fbc9540798fd108fff48f9c594a821da62632c491ea619ead7b31c094bf", null ]
     ] ],
-    [ "Sound", "namespacespanly.html#ad42815184a6f1a57fe5a9254ff3342c2", [
-      [ "kMac", "namespacespanly.html#ad42815184a6f1a57fe5a9254ff3342c2ac8d6329859de25e1422f506e2d48e570", null ],
-      [ "kBoth", "namespacespanly.html#ad42815184a6f1a57fe5a9254ff3342c2a4f968049bc5e5f7c6e0d89946366fff2", null ],
-      [ "kDevice", "namespacespanly.html#ad42815184a6f1a57fe5a9254ff3342c2a040394711ad65e20323fe0114e507103", null ],
-      [ "kAuto", "namespacespanly.html#ad42815184a6f1a57fe5a9254ff3342c2aa8c857c2f1b000c92f9794ebf53888d7", null ]
+    [ "ScrollKind", "namespacespanly.html#a0c62276e2e00f04e384d562d51cb9dd4", [
+      [ "kFingers", "namespacespanly.html#a0c62276e2e00f04e384d562d51cb9dd4a69b90bcf808506ea2c96b0d42210957b", null ],
+      [ "kMomentum", "namespacespanly.html#a0c62276e2e00f04e384d562d51cb9dd4ac3ef43ab1d2505220226fe4fc080eb5f", null ]
+    ] ],
+    [ "ScrollPhase", "namespacespanly.html#ae38237495e33f725d8504ae1ed4d1125", [
+      [ "kBegan", "namespacespanly.html#ae38237495e33f725d8504ae1ed4d1125ac083b272840eb2cf7f134f1c2932dcc9", null ],
+      [ "kChanged", "namespacespanly.html#ae38237495e33f725d8504ae1ed4d1125a3ece808a5eec77326a9610ac33013018", null ],
+      [ "kEnded", "namespacespanly.html#ae38237495e33f725d8504ae1ed4d1125ad0b7d9aeda3971989d58d5340938f046", null ]
+    ] ],
+    [ "ShareState", "namespacespanly.html#a071f14d0c59853484406c5402884cde2", [
+      [ "kStopped", "namespacespanly.html#a071f14d0c59853484406c5402884cde2ad222414baa8a2c6f4d07524918f75fd1", null ],
+      [ "kOn", "namespacespanly.html#a071f14d0c59853484406c5402884cde2a2e6612c563e3cf5e64362b0f19f4b33f", null ],
+      [ "kDeclined", "namespacespanly.html#a071f14d0c59853484406c5402884cde2aa6b9d4d4e2f23d32989be112683c401e", null ]
+    ] ],
+    [ "Sound", "namespacespanly.html#a325ba04ab3064b738c0dd0e0b05e90a4", [
+      [ "kMac", "namespacespanly.html#a325ba04ab3064b738c0dd0e0b05e90a4ac8d6329859de25e1422f506e2d48e570", null ],
+      [ "kBoth", "namespacespanly.html#a325ba04ab3064b738c0dd0e0b05e90a4a4f968049bc5e5f7c6e0d89946366fff2", null ],
+      [ "kDevice", "namespacespanly.html#a325ba04ab3064b738c0dd0e0b05e90a4a040394711ad65e20323fe0114e507103", null ],
+      [ "kAuto", "namespacespanly.html#a325ba04ab3064b738c0dd0e0b05e90a4aa8c857c2f1b000c92f9794ebf53888d7", null ]
+    ] ],
+    [ "TouchAction", "namespacespanly.html#ac655a240d50aac18695ba506aad7698f", [
+      [ "kDown", "namespacespanly.html#ac655a240d50aac18695ba506aad7698fa3bc2ec3237c6d119b0b5c4225122a07e", null ],
+      [ "kMove", "namespacespanly.html#ac655a240d50aac18695ba506aad7698fae54c7412401b5e36c1c254e6fb17a3dd", null ],
+      [ "kUp", "namespacespanly.html#ac655a240d50aac18695ba506aad7698fa8a9e8c8811f2a710615e133456229ee5", null ],
+      [ "kLongPress", "namespacespanly.html#ac655a240d50aac18695ba506aad7698fa41d44c43e89b3d61573ad650d06b5a9c", null ]
+    ] ],
+    [ "ZoomStep", "namespacespanly.html#a992d4fa6c182e706b46f8de76ac97750", [
+      [ "kOut", "namespacespanly.html#a992d4fa6c182e706b46f8de76ac97750a4ea661ad75255035d10303e7f0391ecd", null ],
+      [ "kIn", "namespacespanly.html#a992d4fa6c182e706b46f8de76ac97750adb7843524af7e7869b18c9838fd67675", null ]
     ] ],
     [ "AdaptBitrate", "namespacespanly.html#a8ba0a99217f04b3f875448f7a3ed850f", null ],
     [ "AddressText", "namespacespanly.html#a0f93c714b16c4fce3cc87e046880ad62", null ],
@@ -383,8 +410,9 @@ var namespacespanly =
     [ "BgraToNv12UsesSimd", "namespacespanly.html#ab6c58d73ed9fdcc43845c8ce8a2afca2", null ],
     [ "BigBytes", "namespacespanly.html#aac1fe397f8276c23d628d69a8af5438a", null ],
     [ "BigEndian", "namespacespanly.html#abf1956eb5f17400af5ffce6ee5b5f507", null ],
+    [ "ButtonBit", "namespacespanly.html#ac55a2d0c37f32e46faa07101e35b3a71", null ],
     [ "Catalogs", "namespacespanly.html#ad51a3827d5e632b89b88094c1613ff89", null ],
-    [ "Choices", "namespacespanly.html#aa5f9d78d85269e6706aeefda5858e3ef", null ],
+    [ "Choices", "namespacespanly.html#a18b8800ff291fae5b7e6b2f1e024d3c6", null ],
     [ "ConnectTcp", "namespacespanly.html#a230912b1a87b4495d04230ab8a6e6a40", null ],
     [ "CopyJoined", "namespacespanly.html#ae561278b32a6b9c08912eb26a3b10ca9", null ],
     [ "Encode", "namespacespanly.html#ac7e2d55fdbab88e4ad9a9a9120ac2804", null ],
@@ -392,11 +420,24 @@ var namespacespanly =
     [ "EncodeTouches", "namespacespanly.html#a4b67dddfd93a4896d3c4b67460da7bf7", null ],
     [ "Env", "namespacespanly.html#ab21598e36405fb9fd8e0bf5047f3b7fa", null ],
     [ "FromHex", "namespacespanly.html#af9adb7f6d722651dec176755ad118d63", null ],
+    [ "FromWord", "namespacespanly.html#aec53222c7fe95e8d16cb8b6e0327b0d8", null ],
     [ "H264SliceStarts", "namespacespanly.html#aaf62d5a996c4859493ac74b51e5abda7", null ],
     [ "IsDelimiter", "namespacespanly.html#a8e1002db1d1d6438825d46943b62efa7", null ],
     [ "IsHexId", "namespacespanly.html#a260032c6ec12d22ce7113b06768827ba", null ],
-    [ "IsInput", "namespacespanly.html#a0a75655cbc2445a96c88f4a0f6d91e93", null ],
+    [ "IsInput", "namespacespanly.html#ae3e4c2df1a3acce6114b6c3158653fb5", null ],
     [ "IsParameterSet", "namespacespanly.html#a24d4c7fa4aa9d8b62a7bf7ba013d46bd", null ],
+    [ "Known", "namespacespanly.html#a20e58d3bea85b8a990df527e8bafb0b7", null ],
+    [ "Known", "namespacespanly.html#a288a35dd2cd7c50e4468d62e600a187f", null ],
+    [ "Known", "namespacespanly.html#a0dc38e6e59ac8b2be92821db1be9dac6", null ],
+    [ "Known", "namespacespanly.html#a98dd15e5ef0ea82cb5b96cfae7bc3024", null ],
+    [ "Known", "namespacespanly.html#a339eed458622435bb4c6839444016a22", null ],
+    [ "Known", "namespacespanly.html#a963b6e65360bca38cb12229a56aa79b7", null ],
+    [ "Known", "namespacespanly.html#a59e53de3052a974e8b0efa0eb6dfbefe", null ],
+    [ "Known", "namespacespanly.html#a851bd62239595a2eb5844a0b990e0743", null ],
+    [ "Known", "namespacespanly.html#a7afc45f40260823d8912fa5a444bed5b", null ],
+    [ "Known", "namespacespanly.html#a9fc413f7d671dd0704917d6b21da2d21", null ],
+    [ "Known", "namespacespanly.html#a6cbf3cbd3d7797dd96e861b9d6f64255", null ],
+    [ "Known", "namespacespanly.html#ac4f4da78cd4a93b20eadee4d57a0145b", null ],
     [ "LoadBig", "namespacespanly.html#aa0866829d6f8003a7db2633dd242000e", null ],
     [ "Log", "namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac", null ],
     [ "LogLine", "namespacespanly.html#a65ec78a78adf0d3c3e019411615fb096", null ],
@@ -409,8 +450,6 @@ var namespacespanly =
     [ "PlausibleToViewer", "namespacespanly.html#ab98b58aeda2b460129c287c7f4eec4f6", null ],
     [ "PutU32", "namespacespanly.html#a8217b1c40c45486aa7ee70f7f854461d", null ],
     [ "PutU32", "namespacespanly.html#a1d00128aa8053ec42a1a0121db36ee7a", null ],
-    [ "QualityOf", "namespacespanly.html#a4d1b7283f6181776f047e455295ed633", null ],
-    [ "QualityValue", "namespacespanly.html#a09e3729050b20ba666ae2e15b670ad2e", null ],
     [ "SetLanguage", "namespacespanly.html#a4ab165ce1d83b5f7e0eb63917771717b", null ],
     [ "SetLanguages", "namespacespanly.html#a316c62f18349b11b73dfcc21712d8f71", null ],
     [ "SetLogFile", "namespacespanly.html#a834fe2335000d652eb414d34062e541c", null ],
@@ -418,10 +457,14 @@ var namespacespanly =
     [ "StoreBig", "namespacespanly.html#a8162e4acf2b886ea398b1554566abaf9", null ],
     [ "ToHex", "namespacespanly.html#a6316ac0f89a5b39576f44da98554c806", null ],
     [ "Tr", "namespacespanly.html#a60335b458a917308a3b9cc9c6d312225", null ],
-    [ "Translated", "namespacespanly.html#ad46abc07ee3ca252684edd30e1bee5ca", null ],
     [ "TrC", "namespacespanly.html#a67ab2898e6e8e3cb10324615d903960f", null ],
     [ "Trf", "namespacespanly.html#a01d80e722f11b9c85dfacf4345367357", null ],
     [ "U32At", "namespacespanly.html#a93f64031aeb32ee6404c48c87f395a3b", null ],
+    [ "Word", "namespacespanly.html#a64b91dba072465f94e19e972d0fccfb9", null ],
+    [ "Word", "namespacespanly.html#a3b38bf82f2cbe2a49ab798f61028211e", null ],
+    [ "Word", "namespacespanly.html#a482ec2e810ca51032970f443f47fcdae", null ],
+    [ "Word", "namespacespanly.html#a61b92fbbdd5884cdf7ba2490acdca6b5", null ],
+    [ "Word", "namespacespanly.html#aab3fcfae511b2091368de257dadfa782", null ],
     [ "kAckLength", "namespacespanly.html#a68f1c99b7a8d0e3e97b40b4ab6027ded", null ],
     [ "kAudioBitrate", "namespacespanly.html#a7d8ac8e3c36b608fab0d545b11098e7c", null ],
     [ "kAudioChannels", "namespacespanly.html#a353bb2b7502917bce74a401042f76b8e", null ],
@@ -436,6 +479,13 @@ var namespacespanly =
     [ "kCanMode", "namespacespanly.html#a016ed26d8488f093b001447c7cca08d2", null ],
     [ "kCanUdp", "namespacespanly.html#a4494d3ab945db0ea777a539f41098202", null ],
     [ "kDisplayOptionsLength", "namespacespanly.html#a4b2a6568f0d5048627f7d837cdec5649", null ],
+    [ "kEvery", "namespacespanly.html#ad09134307c4b53d233ddd7f7f48c9320", null ],
+    [ "kEvery< Mode >", "namespacespanly.html#a598547ad2ea83f004ab8726966658d07", null ],
+    [ "kEvery< platform::Codec >", "namespacespanly.html#a143695de29302f265cd40da14b830d89", null ],
+    [ "kEvery< platform::Placement >", "namespacespanly.html#a28685db906bd082488471256b3ef1a57", null ],
+    [ "kEvery< Quality >", "namespacespanly.html#aa8346f74e11f39ab137802c00286697e", null ],
+    [ "kEvery< Sound >", "namespacespanly.html#a0301ce1e258a7f4141ee8fb79bf16f09", null ],
+    [ "kEveryMouseButton", "namespacespanly.html#a65f937cec18888c6a5c0909ef07186a4", null ],
     [ "kFingerLength", "namespacespanly.html#ac1c2b961301f07d7368664aeac0c96be", null ],
     [ "kFrameHead", "namespacespanly.html#a5b78698b756c19dcd6800242cd463fc1", null ],
     [ "kFramePartHead", "namespacespanly.html#a8cc93409803850bfd53a1dc8459aced7", null ],
@@ -471,27 +521,15 @@ var namespacespanly =
     [ "kPointLength", "namespacespanly.html#a5a57c5f4c8321c86c515c55b84c48dba", null ],
     [ "kRemotePointerLength", "namespacespanly.html#a0dfa69bcbe720c536cf17af164e40b1f", null ],
     [ "kRemoteScrollLength", "namespacespanly.html#ac67543c03a796c0922ed2bba85ce707e", null ],
-    [ "kScrollBegan", "namespacespanly.html#aea1ba23049f7cd2d2fc580e1d592cbcc", null ],
-    [ "kScrollChanged", "namespacespanly.html#a04d86ac6ec34284adb9769be279cba6b", null ],
-    [ "kScrollEnded", "namespacespanly.html#aca6f9f4d169cc8a80c43ca3b26ee1f6e", null ],
-    [ "kScrollFingers", "namespacespanly.html#aaf1e35c298a4a29c6cf470d8a886fde9", null ],
     [ "kScrollLength", "namespacespanly.html#a5a3c18051588ac311673cfbdf4b0a65a", null ],
-    [ "kScrollMomentum", "namespacespanly.html#af39176d979fb4d1bd42503226be629b2", null ],
     [ "kSecretSize", "namespacespanly.html#a6e02c5783cd93b7a6de721a1e997da9d", null ],
     [ "kSetDisplayOptionsLength", "namespacespanly.html#a86927a9589bff9cec72d7aadda5626e8", null ],
-    [ "kShareDeclined", "namespacespanly.html#a8c959b4f882ce405fc94954d1ccfdab4", null ],
-    [ "kShareOn", "namespacespanly.html#a0e022925e1a6b730797695c02ad3a4f2", null ],
     [ "kShareSizeLength", "namespacespanly.html#a68f961133f51ff7a0debfa66e578baf6", null ],
     [ "kShareStatusLength", "namespacespanly.html#a09f1ac83c8b4f108f30c77544c163fc2", null ],
-    [ "kShareStopped", "namespacespanly.html#a1af2c052cef4dedd5e8175082bf42ffd", null ],
     [ "kSilence", "namespacespanly.html#a73f811e8ff5336837ea1d675073e0455", null ],
     [ "kSizeLength", "namespacespanly.html#a64211705922c6bd1d67a2f5ebca957c9", null ],
     [ "kTextSizes", "namespacespanly.html#a4a751e680ddf7bfff6db8e4f102816c1", null ],
-    [ "kTouchDown", "namespacespanly.html#a65a9cca2f5841edc88a549722bf20de8", null ],
     [ "kTouchLength", "namespacespanly.html#a588a5a337de03dd4aa0e5a2b952a8838", null ],
-    [ "kTouchLongPress", "namespacespanly.html#a5b67adcf09b3a01a002a6e0c97b9ecc4", null ],
-    [ "kTouchMove", "namespacespanly.html#a66f7bd32de9fa95fa856f47e9b8296d6", null ],
-    [ "kTouchUp", "namespacespanly.html#aa90eb64542cf600efa5ae3b9382d28c2", null ],
     [ "kUdpChunk", "namespacespanly.html#a0dd8c0b56d43a380fb28783c2ecd694c", null ],
     [ "kUdpOfferLength", "namespacespanly.html#afd719c58645eea15b4872fd40787feaa", null ],
     [ "kUdpSeqSize", "namespacespanly.html#a640db943b985c0e79cfae631e56f47ba", null ],

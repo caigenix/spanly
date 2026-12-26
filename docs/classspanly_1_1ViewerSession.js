@@ -13,7 +13,7 @@ var classspanly_1_1ViewerSession =
     [ "Open", "classspanly_1_1ViewerSession.html#afbf257c780440f77c71eeade9ad3b54f", null ],
     [ "operator=", "classspanly_1_1ViewerSession.html#a1004a8ba91cc2c50f430ef812b5bf06d", null ],
     [ "SetFullScreen", "classspanly_1_1ViewerSession.html#aea98ddb21aae45cbaed719af086cbb77", null ],
-    [ "SetMode", "classspanly_1_1ViewerSession.html#a77e5e8374a55590730550fca73250b62", null ],
-    [ "SetResolution", "classspanly_1_1ViewerSession.html#a161daea40c569fce275d1620ffdebb42", null ],
+    [ "SetMode", "classspanly_1_1ViewerSession.html#ad0e0d418bad798042e372017f127a5bf", null ],
+    [ "SetResolution", "classspanly_1_1ViewerSession.html#a4b60affbc8c7ca20d076c14ed07a888e", null ],
     [ "Stop", "classspanly_1_1ViewerSession.html#a9514bdd90bed46a8fc2520f3abd99569", null ]
 ];

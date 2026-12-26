@@ -3,7 +3,7 @@ var namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03
     [ "GtkViewerWindow", "classspanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03_1_1GtkViewerWindow.html", "classspanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03_1_1GtkViewerWindow" ],
     [ "MacViewerWindow", "classspanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03_1_1MacViewerWindow.html", "classspanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03_1_1MacViewerWindow" ],
     [ "WinViewerWindow", "classspanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03_1_1WinViewerWindow.html", "classspanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03_1_1WinViewerWindow" ],
-    [ "ButtonOf", "namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#aa76f750cdfc83a75530b087fef8bb53b", null ],
+    [ "ButtonOf", "namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#afe85e759acdeab8c3d02d875e9977cd4", null ],
     [ "Forward", "namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#a7347767ff9e2b3127730f0162609e260", null ],
     [ "kBitsPerPixel", "namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#ad453a13533029f1a5ced91c1bbd8a130", null ],
     [ "kCapsLock", "namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#a1590b75e98b030c80e97797febef8ff5", null ],

@@ -127,17 +127,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structspanly_1
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
-<tr class="memitem:a3fe3a7d92287a2b80a3dd3e55562d322" id="r_a3fe3a7d92287a2b80a3dd3e55562d322"><td class="memItemLeft">enum &#160;</td><td class="memItemRight"><a class="el" href="#a3fe3a7d92287a2b80a3dd3e55562d322">Action</a> : uint8_t { <a class="el" href="#a3fe3a7d92287a2b80a3dd3e55562d322a7a4509885b104f6325280898a151924a">kMove</a>
-, <a class="el" href="#a3fe3a7d92287a2b80a3dd3e55562d322a559893b3a9efbb77a429164fa57fc467">kDown</a>
-, <a class="el" href="#a3fe3a7d92287a2b80a3dd3e55562d322ad03476d256bbb81e5277306a9a377e53">kUp</a>
+<tr class="memitem:a3fe3a7d92287a2b80a3dd3e55562d322" id="r_a3fe3a7d92287a2b80a3dd3e55562d322"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a3fe3a7d92287a2b80a3dd3e55562d322">Action</a> : uint8_t { <a class="el" href="#a3fe3a7d92287a2b80a3dd3e55562d322ae54c7412401b5e36c1c254e6fb17a3dd">kMove</a> = 0
+, <a class="el" href="#a3fe3a7d92287a2b80a3dd3e55562d322a3bc2ec3237c6d119b0b5c4225122a07e">kDown</a> = 1
+, <a class="el" href="#a3fe3a7d92287a2b80a3dd3e55562d322a8a9e8c8811f2a710615e133456229ee5">kUp</a> = 2
  }</td></tr>
-<tr class="memitem:ad4093ec113e1e3a7e15b078b1da389ee" id="r_ad4093ec113e1e3a7e15b078b1da389ee"><td class="memItemLeft">enum &#160;</td><td class="memItemRight"><a class="el" href="#ad4093ec113e1e3a7e15b078b1da389ee">Button</a> : uint8_t { <br />
-&#160;&#160;<a class="el" href="#ad4093ec113e1e3a7e15b078b1da389eeaca29fb7a5fc26f5352edf9086fcabe0b">kLeft</a>
-, <a class="el" href="#ad4093ec113e1e3a7e15b078b1da389eea496c13e1df80b6cc192b8d7d57c1b020">kRight</a>
-, <a class="el" href="#ad4093ec113e1e3a7e15b078b1da389eea3da1c8287b4659569f183acced3c93d5">kMiddle</a>
-, <a class="el" href="#ad4093ec113e1e3a7e15b078b1da389eea0d30e696d27fbe3498ed055b86f09a28">kBack</a>
+<tr class="memitem:ad4093ec113e1e3a7e15b078b1da389ee" id="r_ad4093ec113e1e3a7e15b078b1da389ee"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#ad4093ec113e1e3a7e15b078b1da389ee">Button</a> : uint8_t { <br />
+&#160;&#160;<a class="el" href="#ad4093ec113e1e3a7e15b078b1da389eea2d5fde1d924910a2a01ecd8e70a87c28">kLeft</a> = 0
+, <a class="el" href="#ad4093ec113e1e3a7e15b078b1da389eea2dd2b017192f8a09367d48c7648213c9">kRight</a> = 1
+, <a class="el" href="#ad4093ec113e1e3a7e15b078b1da389eeab3199775e825c139b44e3e9ccf3cbc7e">kMiddle</a> = 2
+, <a class="el" href="#ad4093ec113e1e3a7e15b078b1da389eea1aa843cfb007a05d484edf751fdc905d">kBack</a> = 3
 , <br />
-&#160;&#160;<a class="el" href="#ad4093ec113e1e3a7e15b078b1da389eea71b7c924589bff5733e86c8c9991dc18">kForward</a>
+&#160;&#160;<a class="el" href="#ad4093ec113e1e3a7e15b078b1da389eeae7c3602dce09c755e09250077a601a51">kForward</a> = 4
 <br />
  }</td></tr>
 </table><table class="memberdecls">
@@ -147,38 +147,46 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:a393bb77a104950c28a08d9f148fb2aa4" id="r_a393bb77a104950c28a08d9f148fb2aa4"><td class="memItemLeft">static <a class="el" href="structspanly_1_1MouseEvent.html">MouseEvent</a>&#160;</td><td class="memItemRight"><a class="el" href="#a393bb77a104950c28a08d9f148fb2aa4">Parse</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> p)</td></tr>
+<tr class="memitem:aa68488b0285228ac61970dd9b5c633ef" id="r_aa68488b0285228ac61970dd9b5c633ef"><td class="memItemLeft">static std::optional&lt; <a class="el" href="structspanly_1_1MouseEvent.html">MouseEvent</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aa68488b0285228ac61970dd9b5c633ef">Parse</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> p)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:acde9a43e7d3bbdda7e445a994944753d" id="r_acde9a43e7d3bbdda7e445a994944753d"><td class="memItemLeft">uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#acde9a43e7d3bbdda7e445a994944753d">action</a> = <a class="el" href="#a3fe3a7d92287a2b80a3dd3e55562d322a7a4509885b104f6325280898a151924a">kMove</a></td></tr>
-<tr class="memitem:a14398dcd1c6d1d570574cf7fa8b689a6" id="r_a14398dcd1c6d1d570574cf7fa8b689a6"><td class="memItemLeft">uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#a14398dcd1c6d1d570574cf7fa8b689a6">button</a> = <a class="el" href="#ad4093ec113e1e3a7e15b078b1da389eeaca29fb7a5fc26f5352edf9086fcabe0b">kLeft</a></td></tr>
+<tr class="memitem:a334e6fcd9888679beb9894ed3b1f14cc" id="r_a334e6fcd9888679beb9894ed3b1f14cc"><td class="memItemLeft"><a class="el" href="#a3fe3a7d92287a2b80a3dd3e55562d322">Action</a>&#160;</td><td class="memItemRight"><a class="el" href="#a334e6fcd9888679beb9894ed3b1f14cc">action</a> = <a class="el" href="#a3fe3a7d92287a2b80a3dd3e55562d322ae54c7412401b5e36c1c254e6fb17a3dd">Action::kMove</a></td></tr>
+<tr class="memitem:ace67fb04f303ef7e7e26f86dcf8256e9" id="r_ace67fb04f303ef7e7e26f86dcf8256e9"><td class="memItemLeft"><a class="el" href="#ad4093ec113e1e3a7e15b078b1da389ee">Button</a>&#160;</td><td class="memItemRight"><a class="el" href="#ace67fb04f303ef7e7e26f86dcf8256e9">button</a> = <a class="el" href="#ad4093ec113e1e3a7e15b078b1da389eea2d5fde1d924910a2a01ecd8e70a87c28">Button::kLeft</a></td></tr>
 <tr class="memitem:a3d75770ec6f79700a13f02d421150234" id="r_a3d75770ec6f79700a13f02d421150234"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#a3d75770ec6f79700a13f02d421150234">x</a> = 0</td></tr>
 <tr class="memitem:a4867af8a28d45a70d71edca96d185bd7" id="r_a4867af8a28d45a70d71edca96d185bd7"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#a4867af8a28d45a70d71edca96d185bd7">y</a> = 0</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>MOUSE: a mouse or touchpad on the device (or the viewing computer's own). </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00265">265</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00273">273</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 </div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Member Enumeration Documentation</h2>
 <a id="a3fe3a7d92287a2b80a3dd3e55562d322" name="a3fe3a7d92287a2b80a3dd3e55562d322"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3fe3a7d92287a2b80a3dd3e55562d322">&#9670;&#160;</a></span>Action</h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">enum <a class="el" href="#a3fe3a7d92287a2b80a3dd3e55562d322">spanly::MouseEvent::Action</a> : uint8_t</td>
+          <td class="memname">enum class <a class="el" href="#a3fe3a7d92287a2b80a3dd3e55562d322">spanly::MouseEvent::Action</a> : uint8_t</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a3fe3a7d92287a2b80a3dd3e55562d322a7a4509885b104f6325280898a151924a" name="a3fe3a7d92287a2b80a3dd3e55562d322a7a4509885b104f6325280898a151924a"></a>kMove&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a3fe3a7d92287a2b80a3dd3e55562d322a559893b3a9efbb77a429164fa57fc467" name="a3fe3a7d92287a2b80a3dd3e55562d322a559893b3a9efbb77a429164fa57fc467"></a>kDown&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a3fe3a7d92287a2b80a3dd3e55562d322ad03476d256bbb81e5277306a9a377e53" name="a3fe3a7d92287a2b80a3dd3e55562d322ad03476d256bbb81e5277306a9a377e53"></a>kUp&#160;</td><td class="fielddoc"></td></tr>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a3fe3a7d92287a2b80a3dd3e55562d322ae54c7412401b5e36c1c254e6fb17a3dd" name="a3fe3a7d92287a2b80a3dd3e55562d322ae54c7412401b5e36c1c254e6fb17a3dd"></a>kMove&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a3fe3a7d92287a2b80a3dd3e55562d322a3bc2ec3237c6d119b0b5c4225122a07e" name="a3fe3a7d92287a2b80a3dd3e55562d322a3bc2ec3237c6d119b0b5c4225122a07e"></a>kDown&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a3fe3a7d92287a2b80a3dd3e55562d322a8a9e8c8811f2a710615e133456229ee5" name="a3fe3a7d92287a2b80a3dd3e55562d322a8a9e8c8811f2a710615e133456229ee5"></a>kUp&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00268">268</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00274">274</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -187,21 +195,29 @@ Public Attributes</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">enum <a class="el" href="#ad4093ec113e1e3a7e15b078b1da389ee">spanly::MouseEvent::Button</a> : uint8_t</td>
+          <td class="memname">enum class <a class="el" href="#ad4093ec113e1e3a7e15b078b1da389ee">spanly::MouseEvent::Button</a> : uint8_t</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ad4093ec113e1e3a7e15b078b1da389eeaca29fb7a5fc26f5352edf9086fcabe0b" name="ad4093ec113e1e3a7e15b078b1da389eeaca29fb7a5fc26f5352edf9086fcabe0b"></a>kLeft&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="ad4093ec113e1e3a7e15b078b1da389eea496c13e1df80b6cc192b8d7d57c1b020" name="ad4093ec113e1e3a7e15b078b1da389eea496c13e1df80b6cc192b8d7d57c1b020"></a>kRight&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="ad4093ec113e1e3a7e15b078b1da389eea3da1c8287b4659569f183acced3c93d5" name="ad4093ec113e1e3a7e15b078b1da389eea3da1c8287b4659569f183acced3c93d5"></a>kMiddle&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="ad4093ec113e1e3a7e15b078b1da389eea0d30e696d27fbe3498ed055b86f09a28" name="ad4093ec113e1e3a7e15b078b1da389eea0d30e696d27fbe3498ed055b86f09a28"></a>kBack&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="ad4093ec113e1e3a7e15b078b1da389eea71b7c924589bff5733e86c8c9991dc18" name="ad4093ec113e1e3a7e15b078b1da389eea71b7c924589bff5733e86c8c9991dc18"></a>kForward&#160;</td><td class="fielddoc"></td></tr>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ad4093ec113e1e3a7e15b078b1da389eea2d5fde1d924910a2a01ecd8e70a87c28" name="ad4093ec113e1e3a7e15b078b1da389eea2d5fde1d924910a2a01ecd8e70a87c28"></a>kLeft&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ad4093ec113e1e3a7e15b078b1da389eea2dd2b017192f8a09367d48c7648213c9" name="ad4093ec113e1e3a7e15b078b1da389eea2dd2b017192f8a09367d48c7648213c9"></a>kRight&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ad4093ec113e1e3a7e15b078b1da389eeab3199775e825c139b44e3e9ccf3cbc7e" name="ad4093ec113e1e3a7e15b078b1da389eeab3199775e825c139b44e3e9ccf3cbc7e"></a>kMiddle&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ad4093ec113e1e3a7e15b078b1da389eea1aa843cfb007a05d484edf751fdc905d" name="ad4093ec113e1e3a7e15b078b1da389eea1aa843cfb007a05d484edf751fdc905d"></a>kBack&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ad4093ec113e1e3a7e15b078b1da389eeae7c3602dce09c755e09250077a601a51" name="ad4093ec113e1e3a7e15b078b1da389eeae7c3602dce09c755e09250077a601a51"></a>kForward&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00271">271</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00275">275</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -221,12 +237,12 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00283">283</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00286">286</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a393bb77a104950c28a08d9f148fb2aa4" name="a393bb77a104950c28a08d9f148fb2aa4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a393bb77a104950c28a08d9f148fb2aa4">&#9670;&#160;</a></span>Parse()</h2>
+<a id="aa68488b0285228ac61970dd9b5c633ef" name="aa68488b0285228ac61970dd9b5c633ef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa68488b0285228ac61970dd9b5c633ef">&#9670;&#160;</a></span>Parse()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -235,7 +251,7 @@ Public Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="structspanly_1_1MouseEvent.html">MouseEvent</a> spanly::MouseEvent::Parse </td>
+          <td class="memname">std::optional&lt; <a class="el" href="structspanly_1_1MouseEvent.html">MouseEvent</a> &gt; spanly::MouseEvent::Parse </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a></td>          <td class="paramname"><span class="paramname"><em>p</em></span></td><td>)</td>
           <td></td>
@@ -247,41 +263,42 @@ Public Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p><span class="tt">p</span> has kMouseLength bytes (<a class="el" href="namespacespanly.html#a036f55e8e38a04eddbdfdbd87f52a0d7">Plausible()</a> checked it). None if its action or button isn't one of them. </p>
 
 <p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00278">278</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="acde9a43e7d3bbdda7e445a994944753d" name="acde9a43e7d3bbdda7e445a994944753d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acde9a43e7d3bbdda7e445a994944753d">&#9670;&#160;</a></span>action</h2>
+<a id="a334e6fcd9888679beb9894ed3b1f14cc" name="a334e6fcd9888679beb9894ed3b1f14cc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a334e6fcd9888679beb9894ed3b1f14cc">&#9670;&#160;</a></span>action</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">uint8_t spanly::MouseEvent::action = <a class="el" href="#a3fe3a7d92287a2b80a3dd3e55562d322a7a4509885b104f6325280898a151924a">kMove</a></td>
+          <td class="memname"><a class="el" href="#a3fe3a7d92287a2b80a3dd3e55562d322">Action</a> spanly::MouseEvent::action = <a class="el" href="#a3fe3a7d92287a2b80a3dd3e55562d322ae54c7412401b5e36c1c254e6fb17a3dd">Action::kMove</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00272">272</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00282">282</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a14398dcd1c6d1d570574cf7fa8b689a6" name="a14398dcd1c6d1d570574cf7fa8b689a6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a14398dcd1c6d1d570574cf7fa8b689a6">&#9670;&#160;</a></span>button</h2>
+<a id="ace67fb04f303ef7e7e26f86dcf8256e9" name="ace67fb04f303ef7e7e26f86dcf8256e9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ace67fb04f303ef7e7e26f86dcf8256e9">&#9670;&#160;</a></span>button</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">uint8_t spanly::MouseEvent::button = <a class="el" href="#ad4093ec113e1e3a7e15b078b1da389eeaca29fb7a5fc26f5352edf9086fcabe0b">kLeft</a></td>
+          <td class="memname"><a class="el" href="#ad4093ec113e1e3a7e15b078b1da389ee">Button</a> spanly::MouseEvent::button = <a class="el" href="#ad4093ec113e1e3a7e15b078b1da389eea2d5fde1d924910a2a01ecd8e70a87c28">Button::kLeft</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00273">273</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00283">283</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -297,7 +314,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00274">274</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00284">284</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -313,7 +330,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00274">274</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00284">284</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>

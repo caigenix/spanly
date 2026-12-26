@@ -151,6 +151,7 @@ Functions</h2></td></tr>
 <tr class="memdesc:a414319ee1be5b91c88926bd676ec6459"><td class="mdescLeft">&#160;</td><td class="mdescRight">The menu's "Encoder: Processor (CPU)" (capture.cpp).  <br /></td></tr>
 <tr class="memitem:a2c451a74a71ef578efcb613f74ef6fc9" id="r_a2c451a74a71ef578efcb613f74ef6fc9"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2c451a74a71ef578efcb613f74ef6fc9">DetachVirtualMonitor</a> ()</td></tr>
 <tr class="memitem:abf7988466c007e36081fcd49170e22c9" id="r_abf7988466c007e36081fcd49170e22c9"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#abf7988466c007e36081fcd49170e22c9">SyntheticPointerAvailable</a> ()</td></tr>
+<tr class="memitem:a95f1ff51a6ea6f59971e6b3acffa7ab2" id="r_a95f1ff51a6ea6f59971e6b3acffa7ab2"><td class="memItemLeft">std::optional&lt; POINT &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a95f1ff51a6ea6f59971e6b3acffa7ab2">Beside</a> (const RECT &amp;taken, <a class="el" href="namespacespanly_1_1platform.html#a4df6c5cabc9c848776c77032d92c0051">Placement</a> position, LONG w, LONG h)</td></tr>
 <tr class="memitem:a13bc195aa44dad2deb6d0b1f7a485e3b" id="r_a13bc195aa44dad2deb6d0b1f7a485e3b"><td class="memItemLeft">HICON&#160;</td><td class="memItemRight"><a class="el" href="#a13bc195aa44dad2deb6d0b1f7a485e3b">AppIcon</a> (bool small_size)</td></tr>
 <tr class="memitem:a234f5788789e0a55baacd1de9ee26060" id="r_a234f5788789e0a55baacd1de9ee26060"><td class="memItemLeft">HWND&#160;</td><td class="memItemRight"><a class="el" href="#a234f5788789e0a55baacd1de9ee26060">MainWindow</a> ()</td></tr>
 <tr class="memitem:a0db63a84808d920d939c62339cadea60" id="r_a0db63a84808d920d939c62339cadea60"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0db63a84808d920d939c62339cadea60">OnMessage</a> (UINT message, std::function&lt; void(WPARAM, LPARAM)&gt; handler)</td></tr>
@@ -184,6 +185,48 @@ Variables</h2></td></tr>
 <p>Spanly's icon (assets/spanly.ico, resource 1 in packaging/windows/spanly.rc.in), at the size Windows uses for small icons (the tray) or large ones (Alt-Tab), for the display scaling when the main window was made. Loaded with that window; never destroyed. </p>
 
 <p class="definition">Definition at line <a class="el" href="windows_2system_8cpp_source.html#l00130">130</a> of file <a class="el" href="windows_2system_8cpp_source.html">system.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a95f1ff51a6ea6f59971e6b3acffa7ab2" name="a95f1ff51a6ea6f59971e6b3acffa7ab2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a95f1ff51a6ea6f59971e6b3acffa7ab2">&#9670;&#160;</a></span>Beside()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; POINT &gt; spanly::platform::win::Beside </td>
+          <td>(</td>
+          <td class="paramtype">const RECT &amp;</td>          <td class="paramname"><span class="paramname"><em>taken</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacespanly_1_1platform.html#a4df6c5cabc9c848776c77032d92c0051">Placement</a></td>          <td class="paramname"><span class="paramname"><em>position</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">LONG</td>          <td class="paramname"><span class="paramname"><em>w</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">LONG</td>          <td class="paramname"><span class="paramname"><em>h</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The top left corner of a display of <span class="tt">w</span> by <span class="tt">h</span> pixels put beside <span class="tt">taken</span>, what the other displays cover; none when it stays where it is. </p>
+
+<p class="definition">Definition at line <a class="el" href="placement_8hpp_source.html#l00018">18</a> of file <a class="el" href="placement_8hpp_source.html">placement.hpp</a>.</p>
 
 </div>
 </div>
@@ -224,7 +267,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>Takes the Virtual Display Driver's monitor off the desktop, if it is on it (display.cpp): it is there only while a device extends it. </p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2display_8cpp_source.html#l00443">443</a> of file <a class="el" href="windows_2display_8cpp_source.html">display.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2display_8cpp_source.html#l00441">441</a> of file <a class="el" href="windows_2display_8cpp_source.html">display.cpp</a>.</p>
 
 </div>
 </div>

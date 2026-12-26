@@ -36,6 +36,7 @@ var namespacespanly_1_1platform_1_1win =
     [ "SyntheticTouch", "classspanly_1_1platform_1_1win_1_1SyntheticTouch.html", "classspanly_1_1platform_1_1win_1_1SyntheticTouch" ],
     [ "WinFrame", "structspanly_1_1platform_1_1win_1_1WinFrame.html", "structspanly_1_1platform_1_1win_1_1WinFrame" ],
     [ "AppIcon", "namespacespanly_1_1platform_1_1win.html#a13bc195aa44dad2deb6d0b1f7a485e3b", null ],
+    [ "Beside", "namespacespanly_1_1platform_1_1win.html#a95f1ff51a6ea6f59971e6b3acffa7ab2", null ],
     [ "CpuEncodingChosen", "namespacespanly_1_1platform_1_1win.html#a414319ee1be5b91c88926bd676ec6459", null ],
     [ "DetachVirtualMonitor", "namespacespanly_1_1platform_1_1win.html#a2c451a74a71ef578efcb613f74ef6fc9", null ],
     [ "HardwareEncoderAvailable", "namespacespanly_1_1platform_1_1win.html#a8fe1aeff1dcb41fe70f9a124b2565432", null ],

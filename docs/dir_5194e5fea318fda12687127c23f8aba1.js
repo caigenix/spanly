@@ -16,5 +16,6 @@ var dir_5194e5fea318fda12687127c23f8aba1 =
     [ "settings.cpp", "settings_8cpp.html", "settings_8cpp" ],
     [ "settings.hpp", "settings_8hpp.html", "settings_8hpp" ],
     [ "updater.cpp", "updater_8cpp.html", "updater_8cpp" ],
-    [ "updater.hpp", "updater_8hpp.html", "updater_8hpp" ]
+    [ "updater.hpp", "updater_8hpp.html", "updater_8hpp" ],
+    [ "words.hpp", "words_8hpp.html", "words_8hpp" ]
 ];

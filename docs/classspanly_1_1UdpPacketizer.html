@@ -126,8 +126,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classspanly_1_
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a5307108a18c5761eb9a118615bf85a96" id="r_a5307108a18c5761eb9a118615bf85a96"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a5307108a18c5761eb9a118615bf85a96">UdpPacketizer</a> (const <a class="el" href="namespacespanly_1_1crypto.html#a26bd6fa1d8c24d720b9f0b45fd27835a">crypto::Key</a> &amp;key, uint64_t first_seq=1)</td></tr>
 <tr class="memitem:ac79ce3e6463633a6d7db26c2e9f645a6" id="r_ac79ce3e6463633a6d7db26c2e9f645a6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac79ce3e6463633a6d7db26c2e9f645a6">SetOverhead</a> (double overhead)</td></tr>
-<tr class="memdesc:ac79ce3e6463633a6d7db26c2e9f645a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parity shards per data shard (<a class="el" href="namespacespanly_1_1fec.html#a6ba8f53bd4a6d485c50a4ba456d927e3">fec::ParityCount</a>), from the next <a class="el" href="#ab778d817ed42a8fcf4a6ed9140f36102">Start()</a>.  <br /></td></tr>
-<tr class="memitem:ab778d817ed42a8fcf4a6ed9140f36102" id="r_ab778d817ed42a8fcf4a6ed9140f36102"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab778d817ed42a8fcf4a6ed9140f36102">Start</a> (uint8_t type, uint32_t id, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> head, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> body={})</td></tr>
+<tr class="memdesc:ac79ce3e6463633a6d7db26c2e9f645a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parity shards per data shard (<a class="el" href="namespacespanly_1_1fec.html#a6ba8f53bd4a6d485c50a4ba456d927e3">fec::ParityCount</a>), from the next <a class="el" href="#acb6af2f153239a63c2e13927c855ffb0">Start()</a>.  <br /></td></tr>
+<tr class="memitem:acb6af2f153239a63c2e13927c855ffb0" id="r_acb6af2f153239a63c2e13927c855ffb0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#acb6af2f153239a63c2e13927c855ffb0">Start</a> (<a class="el" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577f">Msg</a> type, uint32_t id, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> head, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> body={})</td></tr>
 <tr class="memitem:a0f16dec69601fe062e49e1047c10d4ff" id="r_a0f16dec69601fe062e49e1047c10d4ff"><td class="memItemLeft"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>&#160;</td><td class="memItemRight"><a class="el" href="#a0f16dec69601fe062e49e1047c10d4ff">Next</a> ()</td></tr>
 <tr class="memdesc:a0f16dec69601fe062e49e1047c10d4ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Its next datagram, valid until the next call; empty after the last.  <br /></td></tr>
 <tr class="memitem:a762f1ed29258e2194eadaf7ec4a6501e" id="r_a762f1ed29258e2194eadaf7ec4a6501e"><td class="memItemLeft"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>&#160;</td><td class="memItemRight"><a class="el" href="#a762f1ed29258e2194eadaf7ec4a6501e">Ping</a> ()</td></tr>
@@ -195,7 +195,7 @@ Static Public Attributes</h2></td></tr>
 <p>Its next datagram, valid until the next call; empty after the last. </p>
 <p>A block's data shards, each also folded into the block's parity, then the parity: the first datagram goes out before any parity is made. </p>
 
-<p class="definition">Definition at line <a class="el" href="udp__video_8cpp_source.html#l00099">99</a> of file <a class="el" href="udp__video_8cpp_source.html">udp_video.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="udp__video_8cpp_source.html#l00098">98</a> of file <a class="el" href="udp__video_8cpp_source.html">udp_video.cpp</a>.</p>
 
 </div>
 </div>
@@ -213,9 +213,9 @@ Static Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>A ping: a datagram with nothing in it, valid until the next call. Not between <a class="el" href="#ab778d817ed42a8fcf4a6ed9140f36102">Start()</a> and the end of its message. </p>
+<p>A ping: a datagram with nothing in it, valid until the next call. Not between <a class="el" href="#acb6af2f153239a63c2e13927c855ffb0">Start()</a> and the end of its message. </p>
 
-<p class="definition">Definition at line <a class="el" href="udp__video_8cpp_source.html#l00138">138</a> of file <a class="el" href="udp__video_8cpp_source.html">udp_video.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="udp__video_8cpp_source.html#l00137">137</a> of file <a class="el" href="udp__video_8cpp_source.html">udp_video.cpp</a>.</p>
 
 </div>
 </div>
@@ -242,14 +242,14 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Parity shards per data shard (<a class="el" href="namespacespanly_1_1fec.html#a6ba8f53bd4a6d485c50a4ba456d927e3">fec::ParityCount</a>), from the next <a class="el" href="#ab778d817ed42a8fcf4a6ed9140f36102">Start()</a>. </p>
+<p>Parity shards per data shard (<a class="el" href="namespacespanly_1_1fec.html#a6ba8f53bd4a6d485c50a4ba456d927e3">fec::ParityCount</a>), from the next <a class="el" href="#acb6af2f153239a63c2e13927c855ffb0">Start()</a>. </p>
 
 <p class="definition">Definition at line <a class="el" href="udp__video_8hpp_source.html#l00111">111</a> of file <a class="el" href="udp__video_8hpp_source.html">udp_video.hpp</a>.</p>
 
 </div>
 </div>
-<a id="ab778d817ed42a8fcf4a6ed9140f36102" name="ab778d817ed42a8fcf4a6ed9140f36102"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab778d817ed42a8fcf4a6ed9140f36102">&#9670;&#160;</a></span>Start()</h2>
+<a id="acb6af2f153239a63c2e13927c855ffb0" name="acb6af2f153239a63c2e13927c855ffb0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acb6af2f153239a63c2e13927c855ffb0">&#9670;&#160;</a></span>Start()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -257,7 +257,7 @@ Static Public Attributes</h2></td></tr>
         <tr>
           <td class="memname">void spanly::UdpPacketizer::Start </td>
           <td>(</td>
-          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>type</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577f">Msg</a></td>          <td class="paramname"><span class="paramname"><em>type</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>

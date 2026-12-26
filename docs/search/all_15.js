@@ -3,7 +3,7 @@ var searchData=
   ['u16_0',['U16',['../classspanly_1_1FixedBytes.html#abe2bc0c99b5b637b51e124248cf33adb',1,'spanly::FixedBytes::U16()'],['../classspanly_1_1FieldReader.html#aca23d383acf3343a197abb4325aaf6ac',1,'spanly::FieldReader::U16()']]],
   ['u32_1',['U32',['../classspanly_1_1FixedBytes.html#a44029afc79eed0cb4e5c1e20ad76e525',1,'spanly::FixedBytes::U32()'],['../classspanly_1_1FieldReader.html#a87a89ea7f29d0624d352832b6fca4d0d',1,'spanly::FieldReader::U32()']]],
   ['u32at_2',['U32At',['../namespacespanly.html#a93f64031aeb32ee6404c48c87f395a3b',1,'spanly']]],
-  ['u8_3',['U8',['../classspanly_1_1FixedBytes.html#a1491eaa6fd0a0325b4c2669e0624fb81',1,'spanly::FixedBytes::U8()'],['../classspanly_1_1FieldReader.html#a4835d8682f79d5a1d752e13dbfc558ac',1,'spanly::FieldReader::U8()']]],
+  ['u8_3',['U8',['../classspanly_1_1FixedBytes.html#a1491eaa6fd0a0325b4c2669e0624fb81',1,'spanly::FixedBytes::U8(uint8_t v)'],['../classspanly_1_1FixedBytes.html#a817dbecd8217f0698fec3d0960173174',1,'spanly::FixedBytes::U8(E v)'],['../classspanly_1_1FieldReader.html#a4835d8682f79d5a1d752e13dbfc558ac',1,'spanly::FieldReader::U8()']]],
   ['udp_4',['Input over UDP',['../md_docs_2PROTOCOL.html#input-over-udp',1,'']]],
   ['udp_5',['Udp',['../namespacespanly_1_1net.html#ad459cce88d827a385fb3edd4df35d6a4',1,'spanly::net']]],
   ['udp_6',['udp',['../structspanly_1_1Options.html#a5585b295d9251da48d53941431a36dd3',1,'spanly::Options']]],

@@ -131,7 +131,7 @@ Inheritance diagram for spanly::platform::anonymous_namespace{pointer.cpp}::MacP
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:aeaaf830ecf23804babd9a2eaab46a72c" id="r_aeaaf830ecf23804babd9a2eaab46a72c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aeaaf830ecf23804babd9a2eaab46a72c">Touch</a> (uint8_t action, float x, float y) override</td></tr>
+<tr class="memitem:a6a2517bb830595aa55e915ad140a7485" id="r_a6a2517bb830595aa55e915ad140a7485"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6a2517bb830595aa55e915ad140a7485">Touch</a> (<a class="el" href="namespacespanly.html#ac655a240d50aac18695ba506aad7698f">TouchAction</a> action, float x, float y) override</td></tr>
 <tr class="memitem:ace42099b513f9f2ba24ba6af743e113f" id="r_ace42099b513f9f2ba24ba6af743e113f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ace42099b513f9f2ba24ba6af743e113f">Pen</a> (const <a class="el" href="structspanly_1_1PenEvent.html">PenEvent</a> &amp;e) override</td></tr>
 <tr class="memitem:ad0369eea308527a215759649d8c81366" id="r_ad0369eea308527a215759649d8c81366"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad0369eea308527a215759649d8c81366">Mouse</a> (const <a class="el" href="structspanly_1_1MouseEvent.html">MouseEvent</a> &amp;m) override</td></tr>
 <tr class="memdesc:ad0369eea308527a215759649d8c81366"><td class="mdescLeft">&#160;</td><td class="mdescRight">The device's own mouse: it moves the cursor for good (no borrowing).  <br /></td></tr>
@@ -142,8 +142,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a7e5a80a2454e905dc269e12b5e13cf48"><td class="mdescLeft">&#160;</td><td class="mdescRight">Type <span class="tt">utf8</span> as it is, whatever the keyboard layout.  <br /></td></tr>
 <tr class="memitem:a1a56d0085ebeb17f5722497b5520db5c" id="r_a1a56d0085ebeb17f5722497b5520db5c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a1a56d0085ebeb17f5722497b5520db5c">ReleaseAll</a> () override</td></tr>
 <tr class="memdesc:a1a56d0085ebeb17f5722497b5520db5c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Let go of every key, button and finger still held (the device left).  <br /></td></tr>
-<tr class="memitem:a75f9f69a82496a87c96bf4c50edf813e" id="r_a75f9f69a82496a87c96bf4c50edf813e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a75f9f69a82496a87c96bf4c50edf813e">Scroll</a> (uint8_t kind, uint8_t phase, bool, float x, float y, float dx, float dy) override</td></tr>
-<tr class="memitem:a68c5965b9f4096503c3a989ed3658aca" id="r_a68c5965b9f4096503c3a989ed3658aca"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a68c5965b9f4096503c3a989ed3658aca">Zoom</a> (int8_t direction, float x, float y) override</td></tr>
+<tr class="memitem:af0e2dea764d4ecfbe494ae1dad088abd" id="r_af0e2dea764d4ecfbe494ae1dad088abd"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af0e2dea764d4ecfbe494ae1dad088abd">Scroll</a> (<a class="el" href="namespacespanly.html#a0c62276e2e00f04e384d562d51cb9dd4">ScrollKind</a> kind, <a class="el" href="namespacespanly.html#ae38237495e33f725d8504ae1ed4d1125">ScrollPhase</a> phase, bool, float x, float y, float dx, float dy) override</td></tr>
+<tr class="memitem:a0da8cd92ee2d38c770877230c4da5bba" id="r_a0da8cd92ee2d38c770877230c4da5bba"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0da8cd92ee2d38c770877230c4da5bba">Zoom</a> (<a class="el" href="namespacespanly.html#a992d4fa6c182e706b46f8de76ac97750">ZoomStep</a> step, float x, float y) override</td></tr>
 <tr class="memitem:afddbcb1ddc411312a8e0b443534d9a0b" id="r_afddbcb1ddc411312a8e0b443534d9a0b"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#afddbcb1ddc411312a8e0b443534d9a0b">TouchActive</a> () const override</td></tr>
 <tr class="inherit_header pub_methods_classspanly_1_1platform_1_1Pointer"><td colspan="2">Public Member Functions inherited from <a class="el" href="classspanly_1_1platform_1_1Pointer.html">spanly::platform::Pointer</a></td></tr>
 <tr class="memitem:a3a3b0bc23c74457522d9b9a813ad9ecc pub_methods_classspanly_1_1platform_1_1Pointer" id="r_a3a3b0bc23c74457522d9b9a813ad9ecc"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1Pointer.html#a3a3b0bc23c74457522d9b9a813ad9ecc">~Pointer</a> ()=default</td></tr>
@@ -195,7 +195,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Pointer.html#aaffa91be21e95b3c6f044b97673e792a">spanly::platform::Pointer</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="mac_2pointer_8cpp_source.html#l00146">146</a> of file <a class="el" href="mac_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mac_2pointer_8cpp_source.html#l00143">143</a> of file <a class="el" href="mac_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
 
 </div>
 </div>
@@ -287,12 +287,12 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Pointer.html#a0f629e4d5d48227ff11a22ae7557ad8b">spanly::platform::Pointer</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="mac_2pointer_8cpp_source.html#l00152">152</a> of file <a class="el" href="mac_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mac_2pointer_8cpp_source.html#l00149">149</a> of file <a class="el" href="mac_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a75f9f69a82496a87c96bf4c50edf813e" name="a75f9f69a82496a87c96bf4c50edf813e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a75f9f69a82496a87c96bf4c50edf813e">&#9670;&#160;</a></span>Scroll()</h2>
+<a id="af0e2dea764d4ecfbe494ae1dad088abd" name="af0e2dea764d4ecfbe494ae1dad088abd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af0e2dea764d4ecfbe494ae1dad088abd">&#9670;&#160;</a></span>Scroll()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -303,12 +303,12 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="memname">void spanly::platform::anonymous_namespace{pointer.cpp}::MacPointer::Scroll </td>
           <td>(</td>
-          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>kind</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacespanly.html#a0c62276e2e00f04e384d562d51cb9dd4">ScrollKind</a></td>          <td class="paramname"><span class="paramname"><em>kind</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>phase</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacespanly.html#ae38237495e33f725d8504ae1ed4d1125">ScrollPhase</a></td>          <td class="paramname"><span class="paramname"><em>phase</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -344,9 +344,9 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 <p>Deltas are fractions of the device view, positive when the fingers move right/down. </p>
 
-<p>Implements <a class="el" href="classspanly_1_1platform_1_1Pointer.html#a5f3bbac922643df3862cbc5b53bac4bb">spanly::platform::Pointer</a>.</p>
+<p>Implements <a class="el" href="classspanly_1_1platform_1_1Pointer.html#a2b7bb0b6bafc1139048c22054c793be5">spanly::platform::Pointer</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="mac_2pointer_8cpp_source.html#l00167">167</a> of file <a class="el" href="mac_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mac_2pointer_8cpp_source.html#l00164">164</a> of file <a class="el" href="mac_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
 
 </div>
 </div>
@@ -377,12 +377,12 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Pointer.html#af638a7b2d567b9ce26aa6ad9851d4432">spanly::platform::Pointer</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="mac_2pointer_8cpp_source.html#l00150">150</a> of file <a class="el" href="mac_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mac_2pointer_8cpp_source.html#l00147">147</a> of file <a class="el" href="mac_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
 
 </div>
 </div>
-<a id="aeaaf830ecf23804babd9a2eaab46a72c" name="aeaaf830ecf23804babd9a2eaab46a72c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aeaaf830ecf23804babd9a2eaab46a72c">&#9670;&#160;</a></span>Touch()</h2>
+<a id="a6a2517bb830595aa55e915ad140a7485" name="a6a2517bb830595aa55e915ad140a7485"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6a2517bb830595aa55e915ad140a7485">&#9670;&#160;</a></span>Touch()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -393,7 +393,7 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="memname">void spanly::platform::anonymous_namespace{pointer.cpp}::MacPointer::Touch </td>
           <td>(</td>
-          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>action</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacespanly.html#ac655a240d50aac18695ba506aad7698f">TouchAction</a></td>          <td class="paramname"><span class="paramname"><em>action</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -413,9 +413,9 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implements <a class="el" href="classspanly_1_1platform_1_1Pointer.html#aa4d69adbf1579c6970111e8995e45c6c">spanly::platform::Pointer</a>.</p>
+<p>Implements <a class="el" href="classspanly_1_1platform_1_1Pointer.html#a0df3cd500de45f275ccafc1e544486d7">spanly::platform::Pointer</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="mac_2pointer_8cpp_source.html#l00055">55</a> of file <a class="el" href="mac_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mac_2pointer_8cpp_source.html#l00057">57</a> of file <a class="el" href="mac_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
 
 </div>
 </div>
@@ -445,7 +445,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Pointer.html#aeadcf63d45fa47502f245bc80b984be8">spanly::platform::Pointer</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="mac_2pointer_8cpp_source.html#l00212">212</a> of file <a class="el" href="mac_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mac_2pointer_8cpp_source.html#l00214">214</a> of file <a class="el" href="mac_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
 
 </div>
 </div>
@@ -490,12 +490,12 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Pointer.html#a68f3c2a0aabaf7e676079f84b4c48501">spanly::platform::Pointer</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="mac_2pointer_8cpp_source.html#l00127">127</a> of file <a class="el" href="mac_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mac_2pointer_8cpp_source.html#l00124">124</a> of file <a class="el" href="mac_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a68c5965b9f4096503c3a989ed3658aca" name="a68c5965b9f4096503c3a989ed3658aca"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a68c5965b9f4096503c3a989ed3658aca">&#9670;&#160;</a></span>Zoom()</h2>
+<a id="a0da8cd92ee2d38c770877230c4da5bba" name="a0da8cd92ee2d38c770877230c4da5bba"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0da8cd92ee2d38c770877230c4da5bba">&#9670;&#160;</a></span>Zoom()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -506,7 +506,7 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="memname">void spanly::platform::anonymous_namespace{pointer.cpp}::MacPointer::Zoom </td>
           <td>(</td>
-          <td class="paramtype">int8_t</td>          <td class="paramname"><span class="paramname"><em>direction</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacespanly.html#a992d4fa6c182e706b46f8de76ac97750">ZoomStep</a></td>          <td class="paramname"><span class="paramname"><em>step</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -527,9 +527,9 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 <p>Pinch steps: Cmd+= (in) or Cmd+- (out), to the app whose window is under the fingers. </p>
 
-<p>Implements <a class="el" href="classspanly_1_1platform_1_1Pointer.html#a16fc6a18745d0a9abf7a55163821eeeb">spanly::platform::Pointer</a>.</p>
+<p>Implements <a class="el" href="classspanly_1_1platform_1_1Pointer.html#a4750b697803845a7add844f4629fef59">spanly::platform::Pointer</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="mac_2pointer_8cpp_source.html#l00198">198</a> of file <a class="el" href="mac_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mac_2pointer_8cpp_source.html#l00200">200</a> of file <a class="el" href="mac_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
 
 </div>
 </div>

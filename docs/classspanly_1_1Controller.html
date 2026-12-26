@@ -143,8 +143,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a32320b712d99e3f2c554d2470d173f8f" id="r_a32320b712d99e3f2c554d2470d173f8f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a32320b712d99e3f2c554d2470d173f8f">Start</a> ()</td></tr>
 <tr class="memitem:aabf153ae871910bf59d79f03040196d5" id="r_aabf153ae871910bf59d79f03040196d5"><td class="memItemLeft">const std::vector&lt; std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &gt; &amp;&#160;</td><td class="memItemRight"><a class="el" href="#aabf153ae871910bf59d79f03040196d5">Sessions</a> () const</td></tr>
 <tr class="memitem:aa0755a13d2f951858070c227106c2047" id="r_aa0755a13d2f951858070c227106c2047"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aa0755a13d2f951858070c227106c2047">Primary</a> () const override</td></tr>
-<tr class="memitem:ac8e7b4e5e3fa8761d4741ba6b1be7c9f" id="r_ac8e7b4e5e3fa8761d4741ba6b1be7c9f"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#ac8e7b4e5e3fa8761d4741ba6b1be7c9f">Position</a> () const override</td></tr>
-<tr class="memdesc:ac8e7b4e5e3fa8761d4741ba6b1be7c9f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Where the devices' displays go beside the main one, and those there now.  <br /></td></tr>
+<tr class="memitem:a6e222bcb43e938a58d061ee461005375" id="r_a6e222bcb43e938a58d061ee461005375"><td class="memItemLeft"><a class="el" href="namespacespanly_1_1platform.html#a4df6c5cabc9c848776c77032d92c0051">platform::Placement</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6e222bcb43e938a58d061ee461005375">Position</a> () const override</td></tr>
+<tr class="memdesc:a6e222bcb43e938a58d061ee461005375"><td class="mdescLeft">&#160;</td><td class="mdescRight">Where the devices' displays go beside the main one, and those there now.  <br /></td></tr>
 <tr class="memitem:ae9eb69fa848291fa7e054873bb95de6e" id="r_ae9eb69fa848291fa7e054873bb95de6e"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ae9eb69fa848291fa7e054873bb95de6e">OnBattery</a> () const override</td></tr>
 <tr class="memitem:afed0fd6fd1001ca3ecfcadd4b631fb21" id="r_afed0fd6fd1001ca3ecfcadd4b631fb21"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#afed0fd6fd1001ca3ecfcadd4b631fb21">DisplayOn</a> () const override</td></tr>
 <tr class="memdesc:afed0fd6fd1001ca3ecfcadd4b631fb21"><td class="mdescLeft">&#160;</td><td class="mdescRight">The computer's display is awake.  <br /></td></tr>
@@ -172,9 +172,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a9f703831af48df26cb2106ecb5a9c94a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Each streaming device's name and a short description of its stream.  <br /></td></tr>
 <tr class="memitem:a3c9bfeb7340441912ea74497503b198a" id="r_a3c9bfeb7340441912ea74497503b198a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3c9bfeb7340441912ea74497503b198a">ApplySettings</a> (bool recreate_display)</td></tr>
 <tr class="memdesc:a3c9bfeb7340441912ea74497503b198a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Re-apply menu settings to running streams.  <br /></td></tr>
-<tr class="memitem:a77db3fa13efb0982bb9eab48c024f54a" id="r_a77db3fa13efb0982bb9eab48c024f54a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a77db3fa13efb0982bb9eab48c024f54a">SetMode</a> (const std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &amp;s, <a class="el" href="namespacespanly.html#a149153c4a31ee68e0eb6c779f27bf2c8">Mode</a> m)</td></tr>
+<tr class="memitem:a77db3fa13efb0982bb9eab48c024f54a" id="r_a77db3fa13efb0982bb9eab48c024f54a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a77db3fa13efb0982bb9eab48c024f54a">SetMode</a> (const std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &amp;s, <a class="el" href="namespacespanly.html#a56e33c59f3b595c5d5f5480b3cec4bec">Mode</a> m)</td></tr>
 <tr class="memdesc:a77db3fa13efb0982bb9eab48c024f54a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Extend or mirror for one device (from the menu or the device itself).  <br /></td></tr>
-<tr class="memitem:a29b342be68b994dcab0115d18d80fd16" id="r_a29b342be68b994dcab0115d18d80fd16"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a29b342be68b994dcab0115d18d80fd16">SetDisplayOptions</a> (const std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &amp;s, <a class="el" href="namespacespanly.html#a5269144fedeffd7d21c139a907bd847c">Quality</a> q, int text_size, int fps)</td></tr>
+<tr class="memitem:a29b342be68b994dcab0115d18d80fd16" id="r_a29b342be68b994dcab0115d18d80fd16"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a29b342be68b994dcab0115d18d80fd16">SetDisplayOptions</a> (const std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &amp;s, <a class="el" href="namespacespanly.html#a740127fbc9540798fd108fff48f9c594">Quality</a> q, int text_size, int fps)</td></tr>
 <tr class="memitem:af8cd2ab5cf6f29673dd95141b006fb9d" id="r_af8cd2ab5cf6f29673dd95141b006fb9d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af8cd2ab5cf6f29673dd95141b006fb9d">SetNativeTouch</a> (bool on)</td></tr>
 <tr class="memdesc:af8cd2ab5cf6f29673dd95141b006fb9d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Touch Input: Windows Touch (on) or mouse gestures.  <br /></td></tr>
 <tr class="memitem:a259b82eb01eea48c5074fea6fce4bfdc" id="r_a259b82eb01eea48c5074fea6fce4bfdc"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a259b82eb01eea48c5074fea6fce4bfdc">RestartCapture</a> ()</td></tr>
@@ -547,8 +547,8 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="ac8e7b4e5e3fa8761d4741ba6b1be7c9f" name="ac8e7b4e5e3fa8761d4741ba6b1be7c9f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac8e7b4e5e3fa8761d4741ba6b1be7c9f">&#9670;&#160;</a></span>Position()</h2>
+<a id="a6e222bcb43e938a58d061ee461005375" name="a6e222bcb43e938a58d061ee461005375"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6e222bcb43e938a58d061ee461005375">&#9670;&#160;</a></span>Position()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -557,7 +557,7 @@ Public Member Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::string spanly::Controller::Position </td>
+          <td class="memname"><a class="el" href="namespacespanly_1_1platform.html#a4df6c5cabc9c848776c77032d92c0051">platform::Placement</a> spanly::Controller::Position </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -572,7 +572,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Where the devices' displays go beside the main one, and those there now. </p>
 
-<p>Implements <a class="el" href="classspanly_1_1SessionHost.html#ac4319f40b6478080f9d3e135c7176fb0">spanly::SessionHost</a>.</p>
+<p>Implements <a class="el" href="classspanly_1_1SessionHost.html#a065085b01a71aeb3749f275a898917e6">spanly::SessionHost</a>.</p>
 
 <p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00086">86</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
 
@@ -604,7 +604,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1SessionHost.html#a9312aac39661795a248b8fe1111eeb93">spanly::SessionHost</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00360">360</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00356">356</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
 
 </div>
 </div>
@@ -635,7 +635,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1SessionHost.html#a033bbedc211656dca0d2b8bb7f743000">spanly::SessionHost</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00350">350</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00346">346</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
 
 </div>
 </div>
@@ -675,7 +675,7 @@ Public Member Functions</h2></td></tr>
 
 <p>"Automatic" sound: each app's sound where its frontmost window is. </p>
 
-<p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00427">427</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00423">423</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
 
 </div>
 </div>
@@ -721,7 +721,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00408">408</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00404">404</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
 
 </div>
 </div>
@@ -739,7 +739,7 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacespanly.html#a5269144fedeffd7d21c139a907bd847c">Quality</a></td>          <td class="paramname"><span class="paramname"><em>q</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacespanly.html#a740127fbc9540798fd108fff48f9c594">Quality</a></td>          <td class="paramname"><span class="paramname"><em>q</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -773,7 +773,7 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacespanly.html#a149153c4a31ee68e0eb6c779f27bf2c8">Mode</a></td>          <td class="paramname"><span class="paramname"><em>m</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="namespacespanly.html#a56e33c59f3b595c5d5f5480b3cec4bec">Mode</a></td>          <td class="paramname"><span class="paramname"><em>m</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -820,7 +820,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00395">395</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00391">391</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
 
 </div>
 </div>
@@ -936,7 +936,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1SessionHost.html#a27e757da94afff1133dc4f411c9f7926">spanly::SessionHost</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00442">442</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00438">438</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
 
 </div>
 </div>
@@ -967,7 +967,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1SessionHost.html#ae2d99d0630a7dbdeb932a3aacd5ad325">spanly::SessionHost</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00417">417</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00413">413</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
 
 </div>
 </div>
@@ -1015,7 +1015,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1SessionHost.html#a52b0ae5d4057e76a074b5709dc4670ab">spanly::SessionHost</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00367">367</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8cpp_source.html#l00363">363</a> of file <a class="el" href="controller_8cpp_source.html">controller.cpp</a>.</p>
 
 </div>
 </div>

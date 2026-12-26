@@ -126,6 +126,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classspanly_1_
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a2d569f10cd3a4394bf654669b1a7904a" id="r_a2d569f10cd3a4394bf654669b1a7904a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a2d569f10cd3a4394bf654669b1a7904a">FieldReader</a> (std::span&lt; const uint8_t &gt; payload)</td></tr>
 <tr class="memitem:a4835d8682f79d5a1d752e13dbfc558ac" id="r_a4835d8682f79d5a1d752e13dbfc558ac"><td class="memItemLeft">uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#a4835d8682f79d5a1d752e13dbfc558ac">U8</a> ()</td></tr>
+<tr class="memitem:ac1278cdb2bfc3e121843e40b51de682d" id="r_ac1278cdb2bfc3e121843e40b51de682d"><td class="memTemplParams" colspan="2">template&lt;WireChoice E&gt; </td></tr>
+<tr class="memitem:ac1278cdb2bfc3e121843e40b51de682d template"><td class="memItemLeft">std::optional&lt; E &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ac1278cdb2bfc3e121843e40b51de682d">Choice</a> ()</td></tr>
 <tr class="memitem:aca23d383acf3343a197abb4325aaf6ac" id="r_aca23d383acf3343a197abb4325aaf6ac"><td class="memItemLeft">uint16_t&#160;</td><td class="memItemRight"><a class="el" href="#aca23d383acf3343a197abb4325aaf6ac">U16</a> ()</td></tr>
 <tr class="memitem:a87a89ea7f29d0624d352832b6fca4d0d" id="r_a87a89ea7f29d0624d352832b6fca4d0d"><td class="memItemLeft">uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#a87a89ea7f29d0624d352832b6fca4d0d">U32</a> ()</td></tr>
 <tr class="memitem:a0714be135cb0e1ece7ff4b571e03bf8e" id="r_a0714be135cb0e1ece7ff4b571e03bf8e"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#a0714be135cb0e1ece7ff4b571e03bf8e">Input</a> ()</td></tr>
@@ -137,7 +139,7 @@ Public Member Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Reads a payload's fields in order. The caller has checked that it is long enough for them (Plausible, or Left). </p>
 
-<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00055">55</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00073">73</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a2d569f10cd3a4394bf654669b1a7904a" name="a2d569f10cd3a4394bf654669b1a7904a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2d569f10cd3a4394bf654669b1a7904a">&#9670;&#160;</a></span>FieldReader()</h2>
@@ -162,11 +164,41 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00057">57</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00075">75</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
 
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="ac1278cdb2bfc3e121843e40b51de682d" name="ac1278cdb2bfc3e121843e40b51de682d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac1278cdb2bfc3e121843e40b51de682d">&#9670;&#160;</a></span>Choice()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;WireChoice E&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; E &gt; spanly::FieldReader::Choice </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The choice that the next byte stands for; none if it is none of E's: what comes over the network is looked at before it becomes an enum. </p>
+
+<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00082">82</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a0714be135cb0e1ece7ff4b571e03bf8e" name="a0714be135cb0e1ece7ff4b571e03bf8e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0714be135cb0e1ece7ff4b571e03bf8e">&#9670;&#160;</a></span>Input()</h2>
 
@@ -191,7 +223,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>A float in a device's input: NaN as 0 and the rest within ±kMaxInputValue, so that each system can turn it into pixels and wheel steps without overflowing an integer. </p>
 
-<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00066">66</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00091">91</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
 
 </div>
 </div>
@@ -220,7 +252,7 @@ Public Member Functions</h2></td></tr>
 
 <p>The bytes not read yet, and all of them at once. </p>
 
-<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00077">77</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00102">102</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
 
 </div>
 </div>
@@ -247,7 +279,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00071">71</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00096">96</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
 
 </div>
 </div>
@@ -274,7 +306,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00078">78</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00103">103</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
 
 </div>
 </div>
@@ -301,7 +333,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00061">61</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00086">86</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
 
 </div>
 </div>
@@ -328,7 +360,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00062">62</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00087">87</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
 
 </div>
 </div>
@@ -355,7 +387,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00060">60</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00078">78</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
 
 </div>
 </div>

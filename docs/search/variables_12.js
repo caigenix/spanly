@@ -11,5 +11,5 @@ var searchData=
   ['toggle_5ffull_5fscreen_8',['toggle_full_screen',['../structspanly_1_1platform_1_1ViewerWindow_1_1Input.html#ae802ccf822f9e77701c44cbe95148e0b',1,'spanly::platform::ViewerWindow::Input']]],
   ['too_5fbig_9',['too_big',['../structspanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03_1_1Sink.html#a99358d7d3ecebddd7a3456aba179fde7',1,'spanly::platform::anonymous_namespace{update.cpp}::Sink']]],
   ['touch_10',['touch',['../unionspanly_1_1platform_1_1win_1_1PointerTypeInfo_1_1_0funion_0e_8____unnamed0____.html#a4efeb011802643147ea4f79dae13346b',1,'spanly::platform::win::PointerTypeInfo::[union].__unnamed0__']]],
-  ['type_11',['type',['../structspanly_1_1Message.html#a7e9cbbe5e8a5bcc307b9112d5224d42a',1,'spanly::Message::type'],['../structspanly_1_1platform_1_1win_1_1PointerTypeInfo.html#a4bd6e7627954841b67267a987edc9765',1,'spanly::platform::win::PointerTypeInfo::type']]]
+  ['type_11',['type',['../structspanly_1_1Message.html#a44e206f5ca12dee3d61b587f73ee04b5',1,'spanly::Message::type'],['../structspanly_1_1platform_1_1win_1_1PointerTypeInfo.html#a4bd6e7627954841b67267a987edc9765',1,'spanly::platform::win::PointerTypeInfo::type']]]
 ];

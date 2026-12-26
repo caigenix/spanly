@@ -34,6 +34,13 @@ var platform_8hpp =
       [ "spanly::platform::Feature::kHighFrameRate", "namespacespanly_1_1platform.html#a35ce309a1d1941b86060692a8494d29aae7745081858c7f274da40ea94b37c21b", null ],
       [ "spanly::platform::Feature::kExtend", "namespacespanly_1_1platform.html#a35ce309a1d1941b86060692a8494d29aaf695a9d8bad6541829c7898b5d18deb9", null ]
     ] ],
+    [ "spanly::platform::Placement", "namespacespanly_1_1platform.html#a4df6c5cabc9c848776c77032d92c0051", [
+      [ "spanly::platform::Placement::kRight", "namespacespanly_1_1platform.html#a4df6c5cabc9c848776c77032d92c0051a2dd2b017192f8a09367d48c7648213c9", null ],
+      [ "spanly::platform::Placement::kLeft", "namespacespanly_1_1platform.html#a4df6c5cabc9c848776c77032d92c0051a2d5fde1d924910a2a01ecd8e70a87c28", null ],
+      [ "spanly::platform::Placement::kAbove", "namespacespanly_1_1platform.html#a4df6c5cabc9c848776c77032d92c0051a7cb8ebd8031e29593cfb708acaa7253a", null ],
+      [ "spanly::platform::Placement::kBelow", "namespacespanly_1_1platform.html#a4df6c5cabc9c848776c77032d92c0051ac2060902a7677f84f4f7b543fc790204", null ],
+      [ "spanly::platform::Placement::kKeep", "namespacespanly_1_1platform.html#a4df6c5cabc9c848776c77032d92c0051afae526507e17bfc6f0d14e125189063a", null ]
+    ] ],
     [ "spanly::platform::TrayState", "namespacespanly_1_1platform.html#ac43bb1676fd671eeb599f2df12889c68", [
       [ "spanly::platform::TrayState::kIdle", "namespacespanly_1_1platform.html#ac43bb1676fd671eeb599f2df12889c68af5137a026a4b2f3b1c8a21cfc60dd14b", null ],
       [ "spanly::platform::TrayState::kStreaming", "namespacespanly_1_1platform.html#ac43bb1676fd671eeb599f2df12889c68af3027ffe714255b8ae59405262f64085", null ],

@@ -127,7 +127,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structspanly_1
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:a8c6bdd43f2b4c9248e426f9856c59206" id="r_a8c6bdd43f2b4c9248e426f9856c59206"><td class="memItemLeft">std::function&lt; void(uint8_t action, uint8_t button, float x, float y)&gt;&#160;</td><td class="memItemRight"><a class="el" href="#a8c6bdd43f2b4c9248e426f9856c59206">mouse</a></td></tr>
+<tr class="memitem:a1e47cee96d817fbf1b15486a151b321e" id="r_a1e47cee96d817fbf1b15486a151b321e"><td class="memItemLeft">std::function&lt; void(<a class="el" href="structspanly_1_1MouseEvent.html#a3fe3a7d92287a2b80a3dd3e55562d322">MouseEvent::Action</a> action, <a class="el" href="structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389ee">MouseEvent::Button</a> button, float x, float y)&gt;&#160;</td><td class="memItemRight"><a class="el" href="#a1e47cee96d817fbf1b15486a151b321e">mouse</a></td></tr>
+<tr class="memdesc:a1e47cee96d817fbf1b15486a151b321e"><td class="mdescLeft">&#160;</td><td class="mdescRight">MOUSE: x, y: fractions of the picture.  <br /></td></tr>
 <tr class="memitem:a0d935f001782449d63dd64d516022600" id="r_a0d935f001782449d63dd64d516022600"><td class="memItemLeft">std::function&lt; void(float x, float y, float dx, float dy)&gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0d935f001782449d63dd64d516022600">wheel</a></td></tr>
 <tr class="memitem:a18001fd9e7eea72c85773ac60ef8879b" id="r_a18001fd9e7eea72c85773ac60ef8879b"><td class="memItemLeft">std::function&lt; void(bool pressed, uint16_t usage)&gt;&#160;</td><td class="memItemRight"><a class="el" href="#a18001fd9e7eea72c85773ac60ef8879b">key</a></td></tr>
 <tr class="memitem:a29e8ae8f5ea54f6e612b64f0d383fb91" id="r_a29e8ae8f5ea54f6e612b64f0d383fb91"><td class="memItemLeft">std::function&lt; void(uint32_t frame_id)&gt;&#160;</td><td class="memItemRight"><a class="el" href="#a29e8ae8f5ea54f6e612b64f0d383fb91">shown</a></td></tr>
@@ -157,7 +158,7 @@ Public Attributes</h2></td></tr>
 
 <p>The user closed the window. </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_2viewer_8hpp_source.html#l00054">54</a> of file <a class="el" href="platform_2viewer_8hpp_source.html">viewer.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_2viewer_8hpp_source.html#l00055">55</a> of file <a class="el" href="platform_2viewer_8hpp_source.html">viewer.hpp</a>.</p>
 
 </div>
 </div>
@@ -174,24 +175,25 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>A key down or up, by its USB HID usage (<a class="el" href="hid_8hpp.html">hid.hpp</a>). Every key still down goes up when the window loses focus. </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_2viewer_8hpp_source.html#l00044">44</a> of file <a class="el" href="platform_2viewer_8hpp_source.html">viewer.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_2viewer_8hpp_source.html#l00045">45</a> of file <a class="el" href="platform_2viewer_8hpp_source.html">viewer.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a8c6bdd43f2b4c9248e426f9856c59206" name="a8c6bdd43f2b4c9248e426f9856c59206"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8c6bdd43f2b4c9248e426f9856c59206">&#9670;&#160;</a></span>mouse</h2>
+<a id="a1e47cee96d817fbf1b15486a151b321e" name="a1e47cee96d817fbf1b15486a151b321e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1e47cee96d817fbf1b15486a151b321e">&#9670;&#160;</a></span>mouse</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">std::function&lt;void(uint8_t action, uint8_t button, float x, float y)&gt; spanly::platform::ViewerWindow::Input::mouse</td>
+          <td class="memname">std::function&lt;void(<a class="el" href="structspanly_1_1MouseEvent.html#a3fe3a7d92287a2b80a3dd3e55562d322">MouseEvent::Action</a> action, <a class="el" href="structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389ee">MouseEvent::Button</a> button, float x, float y)&gt; spanly::platform::ViewerWindow::Input::mouse</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>MOUSE: action 0 move, 1 button down, 2 button up; button 0 left, 1 right, 2 middle, 3 back, 4 forward; x, y: fractions of the picture. </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_2viewer_8hpp_source.html#l00038">38</a> of file <a class="el" href="platform_2viewer_8hpp_source.html">viewer.hpp</a>.</p>
+<p>MOUSE: x, y: fractions of the picture. </p>
+
+<p class="definition">Definition at line <a class="el" href="platform_2viewer_8hpp_source.html#l00039">39</a> of file <a class="el" href="platform_2viewer_8hpp_source.html">viewer.hpp</a>.</p>
 
 </div>
 </div>
@@ -209,7 +211,7 @@ Public Attributes</h2></td></tr>
 
 <p>The window is now on another screen. </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_2viewer_8hpp_source.html#l00048">48</a> of file <a class="el" href="platform_2viewer_8hpp_source.html">viewer.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_2viewer_8hpp_source.html#l00049">49</a> of file <a class="el" href="platform_2viewer_8hpp_source.html">viewer.hpp</a>.</p>
 
 </div>
 </div>
@@ -227,7 +229,7 @@ Public Attributes</h2></td></tr>
 
 <p>A frame went to the screen (any thread): ACK it. </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_2viewer_8hpp_source.html#l00046">46</a> of file <a class="el" href="platform_2viewer_8hpp_source.html">viewer.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_2viewer_8hpp_source.html#l00047">47</a> of file <a class="el" href="platform_2viewer_8hpp_source.html">viewer.hpp</a>.</p>
 
 </div>
 </div>
@@ -244,7 +246,7 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>The user asked to leave or enter full screen with Control+Alt+Shift+F (Control+Option+Shift+F on a Mac), the one chord kept from the other computer. </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_2viewer_8hpp_source.html#l00052">52</a> of file <a class="el" href="platform_2viewer_8hpp_source.html">viewer.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_2viewer_8hpp_source.html#l00053">53</a> of file <a class="el" href="platform_2viewer_8hpp_source.html">viewer.hpp</a>.</p>
 
 </div>
 </div>
@@ -261,7 +263,7 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>WHEEL, in notches: dy &gt; 0 shows what is above (a wheel turned away from the user, with classic scrolling), dx &gt; 0 what is to the right. </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_2viewer_8hpp_source.html#l00041">41</a> of file <a class="el" href="platform_2viewer_8hpp_source.html">viewer.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_2viewer_8hpp_source.html#l00042">42</a> of file <a class="el" href="platform_2viewer_8hpp_source.html">viewer.hpp</a>.</p>
 
 </div>
 </div>

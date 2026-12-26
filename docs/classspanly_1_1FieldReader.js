@@ -1,6 +1,7 @@
 var classspanly_1_1FieldReader =
 [
     [ "FieldReader", "classspanly_1_1FieldReader.html#a2d569f10cd3a4394bf654669b1a7904a", null ],
+    [ "Choice", "classspanly_1_1FieldReader.html#ac1278cdb2bfc3e121843e40b51de682d", null ],
     [ "Input", "classspanly_1_1FieldReader.html#a0714be135cb0e1ece7ff4b571e03bf8e", null ],
     [ "Left", "classspanly_1_1FieldReader.html#a3c2d3aa9125fe7d62cae1fcb1f415046", null ],
     [ "Raw", "classspanly_1_1FieldReader.html#a466aa70ab6bdae15d404fb1790da02ce", null ],

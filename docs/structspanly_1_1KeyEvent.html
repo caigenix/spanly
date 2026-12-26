@@ -124,10 +124,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structspanly_1
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
-<tr class="memitem:a95ddeadf7b496c55d42b7a60ad841b3e" id="r_a95ddeadf7b496c55d42b7a60ad841b3e"><td class="memItemLeft">enum &#160;</td><td class="memItemRight"><a class="el" href="#a95ddeadf7b496c55d42b7a60ad841b3e">Kind</a> : uint8_t { <a class="el" href="#a95ddeadf7b496c55d42b7a60ad841b3eaf8e3bab9ed3a8a3a08422507f18191e6">kText</a> = 0
-, <a class="el" href="#a95ddeadf7b496c55d42b7a60ad841b3ea06ce93143bf53bff3d3bade2f35624be">kAndroidKey</a> = 1
-, <a class="el" href="#a95ddeadf7b496c55d42b7a60ad841b3ea23ca4e51ff06257f25263f7237a4922e">kGlobal</a> = 2
-, <a class="el" href="#a95ddeadf7b496c55d42b7a60ad841b3eacaf0cd51a8a5f0541faee0248df25c24">kHid</a> = 3
+<tr class="memitem:a95ddeadf7b496c55d42b7a60ad841b3e" id="r_a95ddeadf7b496c55d42b7a60ad841b3e"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a95ddeadf7b496c55d42b7a60ad841b3e">Kind</a> : uint8_t { <a class="el" href="#a95ddeadf7b496c55d42b7a60ad841b3ea3c8cbd89acf49a4b20aded693e13ae86">kText</a> = 0
+, <a class="el" href="#a95ddeadf7b496c55d42b7a60ad841b3ead42e78a013a3113f8932490232412bb1">kAndroidKey</a> = 1
+, <a class="el" href="#a95ddeadf7b496c55d42b7a60ad841b3ea53bd3be702935175a01da237d5083537">kGlobal</a> = 2
+, <a class="el" href="#a95ddeadf7b496c55d42b7a60ad841b3ea4e7cdee6d7a3ba7db138d1a13386cbef">kHid</a> = 3
  }</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
@@ -137,11 +137,10 @@ Public Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a736c62cd0fd36f0b0011fa0b788e8ac5" id="r_a736c62cd0fd36f0b0011fa0b788e8ac5"><td class="memItemLeft">static std::optional&lt; <a class="el" href="structspanly_1_1KeyEvent.html">KeyEvent</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a736c62cd0fd36f0b0011fa0b788e8ac5">Parse</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> p)</td></tr>
-<tr class="memdesc:a736c62cd0fd36f0b0011fa0b788e8ac5"><td class="mdescLeft">&#160;</td><td class="mdescRight">None if it is malformed (e.g. a kind-3 event of the wrong length).  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:afa132b9e706ea07bc8270ecdeef43c96" id="r_afa132b9e706ea07bc8270ecdeef43c96"><td class="memItemLeft">uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#afa132b9e706ea07bc8270ecdeef43c96">kind</a> = <a class="el" href="#a95ddeadf7b496c55d42b7a60ad841b3eaf8e3bab9ed3a8a3a08422507f18191e6">kText</a></td></tr>
+<tr class="memitem:a53132cb6cbde773885b4f34bf5801150" id="r_a53132cb6cbde773885b4f34bf5801150"><td class="memItemLeft"><a class="el" href="#a95ddeadf7b496c55d42b7a60ad841b3e">Kind</a>&#160;</td><td class="memItemRight"><a class="el" href="#a53132cb6cbde773885b4f34bf5801150">kind</a> = <a class="el" href="#a95ddeadf7b496c55d42b7a60ad841b3ea3c8cbd89acf49a4b20aded693e13ae86">Kind::kText</a></td></tr>
 <tr class="memitem:a26737c871503ba585cd35d2c51a4521c" id="r_a26737c871503ba585cd35d2c51a4521c"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a26737c871503ba585cd35d2c51a4521c">pressed</a> = false</td></tr>
 <tr class="memitem:acca269b1c7ffc38b656105d2314ac4cd" id="r_acca269b1c7ffc38b656105d2314ac4cd"><td class="memItemLeft">uint16_t&#160;</td><td class="memItemRight"><a class="el" href="#acca269b1c7ffc38b656105d2314ac4cd">usage</a> = 0</td></tr>
 <tr class="memitem:a02c073639be1b29870f6b6c4c017c3fc" id="r_a02c073639be1b29870f6b6c4c017c3fc"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a02c073639be1b29870f6b6c4c017c3fc">text</a></td></tr>
@@ -149,27 +148,35 @@ Public Attributes</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>KEY: text to type (kind 0), or a keyboard key (kind 3) as its HID usage. Kinds 1 and 2 are for hosts that are touch screens. </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00297">297</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00346">346</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 </div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Member Enumeration Documentation</h2>
 <a id="a95ddeadf7b496c55d42b7a60ad841b3e" name="a95ddeadf7b496c55d42b7a60ad841b3e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a95ddeadf7b496c55d42b7a60ad841b3e">&#9670;&#160;</a></span>Kind</h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">enum <a class="el" href="#a95ddeadf7b496c55d42b7a60ad841b3e">spanly::KeyEvent::Kind</a> : uint8_t</td>
+          <td class="memname">enum class <a class="el" href="#a95ddeadf7b496c55d42b7a60ad841b3e">spanly::KeyEvent::Kind</a> : uint8_t</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a95ddeadf7b496c55d42b7a60ad841b3eaf8e3bab9ed3a8a3a08422507f18191e6" name="a95ddeadf7b496c55d42b7a60ad841b3eaf8e3bab9ed3a8a3a08422507f18191e6"></a>kText&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a95ddeadf7b496c55d42b7a60ad841b3ea06ce93143bf53bff3d3bade2f35624be" name="a95ddeadf7b496c55d42b7a60ad841b3ea06ce93143bf53bff3d3bade2f35624be"></a>kAndroidKey&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a95ddeadf7b496c55d42b7a60ad841b3ea23ca4e51ff06257f25263f7237a4922e" name="a95ddeadf7b496c55d42b7a60ad841b3ea23ca4e51ff06257f25263f7237a4922e"></a>kGlobal&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a95ddeadf7b496c55d42b7a60ad841b3eacaf0cd51a8a5f0541faee0248df25c24" name="a95ddeadf7b496c55d42b7a60ad841b3eacaf0cd51a8a5f0541faee0248df25c24"></a>kHid&#160;</td><td class="fielddoc"></td></tr>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a95ddeadf7b496c55d42b7a60ad841b3ea3c8cbd89acf49a4b20aded693e13ae86" name="a95ddeadf7b496c55d42b7a60ad841b3ea3c8cbd89acf49a4b20aded693e13ae86"></a>kText&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a95ddeadf7b496c55d42b7a60ad841b3ead42e78a013a3113f8932490232412bb1" name="a95ddeadf7b496c55d42b7a60ad841b3ead42e78a013a3113f8932490232412bb1"></a>kAndroidKey&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a95ddeadf7b496c55d42b7a60ad841b3ea53bd3be702935175a01da237d5083537" name="a95ddeadf7b496c55d42b7a60ad841b3ea53bd3be702935175a01da237d5083537"></a>kGlobal&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a95ddeadf7b496c55d42b7a60ad841b3ea4e7cdee6d7a3ba7db138d1a13386cbef" name="a95ddeadf7b496c55d42b7a60ad841b3ea4e7cdee6d7a3ba7db138d1a13386cbef"></a>kHid&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00300">300</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00347">347</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -189,7 +196,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00324">324</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00335">335</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -215,27 +222,26 @@ Public Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>None if it is malformed (e.g. a kind-3 event of the wrong length), or of no kind there is. </p>
 
-<p>None if it is malformed (e.g. a kind-3 event of the wrong length). </p>
-
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00306">306</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00313">313</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="afa132b9e706ea07bc8270ecdeef43c96" name="afa132b9e706ea07bc8270ecdeef43c96"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afa132b9e706ea07bc8270ecdeef43c96">&#9670;&#160;</a></span>kind</h2>
+<a id="a53132cb6cbde773885b4f34bf5801150" name="a53132cb6cbde773885b4f34bf5801150"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a53132cb6cbde773885b4f34bf5801150">&#9670;&#160;</a></span>kind</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">uint8_t spanly::KeyEvent::kind = <a class="el" href="#a95ddeadf7b496c55d42b7a60ad841b3eaf8e3bab9ed3a8a3a08422507f18191e6">kText</a></td>
+          <td class="memname"><a class="el" href="#a95ddeadf7b496c55d42b7a60ad841b3e">Kind</a> spanly::KeyEvent::kind = <a class="el" href="#a95ddeadf7b496c55d42b7a60ad841b3ea3c8cbd89acf49a4b20aded693e13ae86">Kind::kText</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00301">301</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00353">353</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -251,7 +257,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00302">302</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00354">354</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -267,7 +273,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00304">304</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00356">356</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -283,7 +289,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00303">303</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00355">355</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>

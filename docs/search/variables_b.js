@@ -11,9 +11,9 @@ var searchData=
   ['message_8',['message',['../structspanly_1_1platform_1_1anonymous__namespace_02viewer__dialog_8cpp_03_1_1Question.html#aaf707c4742e89254b8f6250a6a6526dd',1,'spanly::platform::anonymous_namespace{viewer_dialog.cpp}::Question']]],
   ['min_5frel_9',['min_rel',['../structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1DpiScaleGet.html#a4a40bf30c3f6bff99f5725590a36766f',1,'spanly::platform::anonymous_namespace{display.cpp}::DpiScaleGet']]],
   ['minor_10',['minor',['../structspanly_1_1update_1_1Version.html#a5a610eb15b6312a0bb25078e1deaed05',1,'spanly::update::Version']]],
-  ['mode_11',['mode',['../structspanly_1_1HostChoices.html#a35effab5fedc43a88fd0f57eea0596b5',1,'spanly::HostChoices']]],
+  ['mode_11',['mode',['../structspanly_1_1HostChoices.html#a4ed0caf1237710984599893a5deffb39',1,'spanly::HostChoices']]],
   ['modes_12',['modes',['../structspanly_1_1HostChoices.html#a6f03dc121d742dea8a00722337207653',1,'spanly::HostChoices']]],
-  ['mouse_13',['mouse',['../structspanly_1_1platform_1_1ViewerWindow_1_1Input.html#a8c6bdd43f2b4c9248e426f9856c59206',1,'spanly::platform::ViewerWindow::Input']]],
+  ['mouse_13',['mouse',['../structspanly_1_1platform_1_1ViewerWindow_1_1Input.html#a1e47cee96d817fbf1b15486a151b321e',1,'spanly::platform::ViewerWindow::Input']]],
   ['mul_14',['mul',['../structspanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03_1_1Tables.html#aaa113b7a6fe4195980998112379a700b',1,'spanly::fec::anonymous_namespace{fec.cpp}::Tables']]],
   ['mux_15',['mux',['../structspanly_1_1Controller_1_1Parts.html#a8951daef72e60c26e1d7986a7e7e7f38',1,'spanly::Controller::Parts']]]
 ];

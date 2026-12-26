@@ -143,6 +143,7 @@ Framing</h1>
 </table>
 <p>All integers are big-endian; floats are IEEE-754 <span class="tt">float32</span>, big-endian.</p>
 <p>A reader accepts a header only if the marker matches <b>and</b> the length is plausible for that type (see the tables below). Otherwise it drops one byte and tries again. That way it resynchronises after a reconnect, when stale bytes from an earlier session can still be in the USB pipe. A reader that had to skip bytes asks for a fresh start (the device re-sends HELLO).</p>
+<p>Where a field below lists its choices (an action, a mode, a state), the computer ignores a message that holds any other number, and leaves a finger with one out of TOUCHES.</p>
 <p>Over USB, a transfer whose size is a multiple of the endpoint's packet size gets a trailing NOP message instead of a zero-length packet.</p>
 <h1 class="doxsection"><a class="anchor" id="computer--device"></a>
 Computer → device</h1>

@@ -122,11 +122,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('mac_2pointer_8
 <div class="textblock"><code>#include &lt;ApplicationServices/ApplicationServices.h&gt;</code><br />
 <code>#include &lt;dispatch/dispatch.h&gt;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
-<code>#include &lt;bit&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cmath&gt;</code><br />
+<code>#include &lt;iterator&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &lt;utility&gt;</code><br />
 <code>#include &quot;<a class="el" href="mac_2input_8hpp_source.html">platform/mac/input.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="objc_8hpp_source.html">platform/mac/objc.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="platform_8hpp_source.html">platform/platform.hpp</a>&quot;</code><br />
@@ -159,7 +160,6 @@ Variables</h2></td></tr>
 <tr class="memitem:af2cd26d29581a1d5fb03c776c592c398" id="r_af2cd26d29581a1d5fb03c776c592c398"><td class="memItemLeft">constexpr CGEventFlags&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03.html#af2cd26d29581a1d5fb03c776c592c398">spanly::platform::anonymous_namespace{pointer.cpp}::kNoModifiers</a> = 0</td></tr>
 <tr class="memitem:afc2779bd43ea745ae289bd1cbbff6678" id="r_afc2779bd43ea745ae289bd1cbbff6678"><td class="memItemLeft">constexpr double&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03.html#afc2779bd43ea745ae289bd1cbbff6678">spanly::platform::anonymous_namespace{pointer.cpp}::kClickSlop</a> = 12</td></tr>
 <tr class="memitem:a3998c0a95d1fb0600fab2ced6c7fd558" id="r_a3998c0a95d1fb0600fab2ced6c7fd558"><td class="memItemLeft">constexpr double&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03.html#a3998c0a95d1fb0600fab2ced6c7fd558">spanly::platform::anonymous_namespace{pointer.cpp}::kReturnDelay</a> = 0.05</td></tr>
-<tr class="memitem:a42db8f11a8df9cd9f6021b66f7cebd07" id="r_a42db8f11a8df9cd9f6021b66f7cebd07"><td class="memItemLeft">constexpr unsigned&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03.html#a42db8f11a8df9cd9f6021b66f7cebd07">spanly::platform::anonymous_namespace{pointer.cpp}::kButtons</a> = <a class="el" href="structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389eea71b7c924589bff5733e86c8c9991dc18">MouseEvent::kForward</a> + 1</td></tr>
 <tr class="memitem:a627eec36644bf1dfc00c63064ce0868e" id="r_a627eec36644bf1dfc00c63064ce0868e"><td class="memItemLeft">constexpr int64_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03.html#a627eec36644bf1dfc00c63064ce0868e">spanly::platform::anonymous_namespace{pointer.cpp}::kMomentumEnded</a> = 3</td></tr>
 </table>
 </div><!-- contents -->

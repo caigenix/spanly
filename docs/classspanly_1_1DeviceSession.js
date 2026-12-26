@@ -30,7 +30,7 @@ var classspanly_1_1DeviceSession =
     [ "Pause", "classspanly_1_1DeviceSession.html#ab94d0ac3240037458724b8f2376dad70", null ],
     [ "Paused", "classspanly_1_1DeviceSession.html#a14ffde1a098f8158326edba71b4f5128", null ],
     [ "Picture", "classspanly_1_1DeviceSession.html#ae7c3dae0aeedcbadaf6db1bf52a5cc9b", null ],
-    [ "PlaceDisplay", "classspanly_1_1DeviceSession.html#a4532ce2976f165b39e9b3199cfce1f49", null ],
+    [ "PlaceDisplay", "classspanly_1_1DeviceSession.html#a564367865e72fea7293c395ce2d440dc", null ],
     [ "RecreateDisplay", "classspanly_1_1DeviceSession.html#aa03c5aff4d2f56f71b9dce8c77b47172", null ],
     [ "RequestKeyframe", "classspanly_1_1DeviceSession.html#a176d14080a9e05e5d85c862fe226133c", null ],
     [ "RestartCapture", "classspanly_1_1DeviceSession.html#acefeadb6ec5be36151fba1ddbae10ccd", null ],

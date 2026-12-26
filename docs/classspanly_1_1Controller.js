@@ -17,7 +17,7 @@ var classspanly_1_1Controller =
     [ "OpenUrl", "classspanly_1_1Controller.html#a8aeed6cdd1a9b166f8bd607357885895", null ],
     [ "PairedList", "classspanly_1_1Controller.html#a9e62825a9be4f29ed1deebc1f7602d08", null ],
     [ "PairingOpen", "classspanly_1_1Controller.html#a6b53d50e50c9f59ede7fced07607a82a", null ],
-    [ "Position", "classspanly_1_1Controller.html#ac8e7b4e5e3fa8761d4741ba6b1be7c9f", null ],
+    [ "Position", "classspanly_1_1Controller.html#a6e222bcb43e938a58d061ee461005375", null ],
     [ "Primary", "classspanly_1_1Controller.html#aa0755a13d2f951858070c227106c2047", null ],
     [ "Remove", "classspanly_1_1Controller.html#ac601eaf25c290721ccb9f60dad99ccd5", null ],
     [ "RestartCapture", "classspanly_1_1Controller.html#a259b82eb01eea48c5074fea6fce4bfdc", null ],

@@ -122,7 +122,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('settings_8hpp.
 <div class="textblock"><code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &quot;<a class="el" href="words_8hpp_source.html">app/words.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="protocol_8hpp_source.html">core/protocol/protocol.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="platform_8hpp_source.html">platform/platform.hpp</a>&quot;</code><br />
 </div>
 <p><a href="settings_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -133,28 +135,6 @@ Classes</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:spanly" id="r_spanly"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html">spanly</a></td></tr>
-<tr class="memitem:spanly_3A_3Aplatform" id="r_spanly_3A_3Aplatform"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform.html">spanly::platform</a></td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
-Enumerations</h2></td></tr>
-<tr class="memitem:a149153c4a31ee68e0eb6c779f27bf2c8" id="r_a149153c4a31ee68e0eb6c779f27bf2c8"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a149153c4a31ee68e0eb6c779f27bf2c8">spanly::Mode</a> { <a class="el" href="namespacespanly.html#a149153c4a31ee68e0eb6c779f27bf2c8af695a9d8bad6541829c7898b5d18deb9">spanly::kExtend</a>
-, <a class="el" href="namespacespanly.html#a149153c4a31ee68e0eb6c779f27bf2c8aa6c45a592ed396051f79d50e68f17bad">spanly::kMirror</a>
- }</td></tr>
-<tr class="memitem:a5269144fedeffd7d21c139a907bd847c" id="r_a5269144fedeffd7d21c139a907bd847c"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a5269144fedeffd7d21c139a907bd847c">spanly::Quality</a> { <a class="el" href="namespacespanly.html#a5269144fedeffd7d21c139a907bd847caa8c857c2f1b000c92f9794ebf53888d7">spanly::kAuto</a>
-, <a class="el" href="namespacespanly.html#a5269144fedeffd7d21c139a907bd847ca01ed3dfc83464167e1706736c63b6ffd">spanly::kRetina</a>
-, <a class="el" href="namespacespanly.html#a5269144fedeffd7d21c139a907bd847ca821da62632c491ea619ead7b31c094bf">spanly::kStandard</a>
- }</td></tr>
-<tr class="memitem:ad42815184a6f1a57fe5a9254ff3342c2" id="r_ad42815184a6f1a57fe5a9254ff3342c2"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#ad42815184a6f1a57fe5a9254ff3342c2">spanly::Sound</a> { <a class="el" href="namespacespanly.html#ad42815184a6f1a57fe5a9254ff3342c2ac8d6329859de25e1422f506e2d48e570">spanly::kMac</a>
-, <a class="el" href="namespacespanly.html#ad42815184a6f1a57fe5a9254ff3342c2a4f968049bc5e5f7c6e0d89946366fff2">spanly::kBoth</a>
-, <a class="el" href="namespacespanly.html#ad42815184a6f1a57fe5a9254ff3342c2a040394711ad65e20323fe0114e507103">spanly::kDevice</a>
-, <a class="el" href="namespacespanly.html#ad42815184a6f1a57fe5a9254ff3342c2aa8c857c2f1b000c92f9794ebf53888d7">spanly::kAuto</a>
- }</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
-Functions</h2></td></tr>
-<tr class="memitem:a09e3729050b20ba666ae2e15b670ad2e" id="r_a09e3729050b20ba666ae2e15b670ad2e"><td class="memItemLeft">const char *&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a09e3729050b20ba666ae2e15b670ad2e">spanly::QualityValue</a> (<a class="el" href="namespacespanly.html#a5269144fedeffd7d21c139a907bd847c">Quality</a> q)</td></tr>
-<tr class="memdesc:a09e3729050b20ba666ae2e15b670ad2e"><td class="mdescLeft">&#160;</td><td class="mdescRight">"auto", "retina", "standard" (as stored, and in the menu).  <br /></td></tr>
-<tr class="memitem:a4d1b7283f6181776f047e455295ed633" id="r_a4d1b7283f6181776f047e455295ed633"><td class="memItemLeft"><a class="el" href="namespacespanly.html#a5269144fedeffd7d21c139a907bd847c">Quality</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a4d1b7283f6181776f047e455295ed633">spanly::QualityOf</a> (const std::string &amp;value)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>

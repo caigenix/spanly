@@ -134,6 +134,8 @@ Inheritance diagram for spanly::FixedBytes&lt; kCapacity &gt;:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a1491eaa6fd0a0325b4c2669e0624fb81" id="r_a1491eaa6fd0a0325b4c2669e0624fb81"><td class="memItemLeft"><a class="el" href="classspanly_1_1FixedBytes.html">FixedBytes</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a1491eaa6fd0a0325b4c2669e0624fb81">U8</a> (uint8_t v)</td></tr>
+<tr class="memitem:a817dbecd8217f0698fec3d0960173174" id="r_a817dbecd8217f0698fec3d0960173174"><td class="memTemplParams" colspan="2">template&lt;ByteEnum E&gt; </td></tr>
+<tr class="memitem:a817dbecd8217f0698fec3d0960173174 template"><td class="memItemLeft"><a class="el" href="classspanly_1_1FixedBytes.html">FixedBytes</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a817dbecd8217f0698fec3d0960173174">U8</a> (E v)</td></tr>
 <tr class="memitem:abe2bc0c99b5b637b51e124248cf33adb" id="r_abe2bc0c99b5b637b51e124248cf33adb"><td class="memItemLeft"><a class="el" href="classspanly_1_1FixedBytes.html">FixedBytes</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#abe2bc0c99b5b637b51e124248cf33adb">U16</a> (uint16_t v)</td></tr>
 <tr class="memitem:a44029afc79eed0cb4e5c1e20ad76e525" id="r_a44029afc79eed0cb4e5c1e20ad76e525"><td class="memItemLeft"><a class="el" href="classspanly_1_1FixedBytes.html">FixedBytes</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a44029afc79eed0cb4e5c1e20ad76e525">U32</a> (uint32_t v)</td></tr>
 <tr class="memitem:ac935ec642e475c87266d3469d764be86" id="r_ac935ec642e475c87266d3469d764be86"><td class="memItemLeft"><a class="el" href="classspanly_1_1FixedBytes.html">FixedBytes</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ac935ec642e475c87266d3469d764be86">F32</a> (float v)</td></tr>
@@ -165,7 +167,7 @@ Additional Inherited Members</h2></td></tr>
 <div class="textblock"><div class="compoundTemplParams">template&lt;size_t kCapacity&gt;<br />
 class spanly::FixedBytes&lt; kCapacity &gt;</div><p>At most <span class="tt">kCapacity</span> bytes, in the object itself. Each call adds one field, big-endian. </p>
 
-<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00030">30</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00044">44</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="ac935ec642e475c87266d3469d764be86" name="ac935ec642e475c87266d3469d764be86"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac935ec642e475c87266d3469d764be86">&#9670;&#160;</a></span>F32()</h2>
@@ -192,7 +194,7 @@ template&lt;size_t kCapacity&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00038">38</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00056">56</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
 
 </div>
 </div>
@@ -223,7 +225,7 @@ template&lt;size_t kCapacity&gt; </div>
 
 <p><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> as they are: an ID, a name, a nonce. </p>
 
-<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00040">40</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00058">58</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
 
 </div>
 </div>
@@ -252,7 +254,7 @@ template&lt;size_t kCapacity&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00036">36</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00054">54</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
 
 </div>
 </div>
@@ -281,12 +283,43 @@ template&lt;size_t kCapacity&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00037">37</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00055">55</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a817dbecd8217f0698fec3d0960173174" name="a817dbecd8217f0698fec3d0960173174"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a817dbecd8217f0698fec3d0960173174">&#9670;&#160;</a></span>U8() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;size_t kCapacity&gt; </div>
+<div class="memtemplate">
+template&lt;ByteEnum E&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classspanly_1_1FixedBytes.html">FixedBytes</a> &amp; <a class="el" href="classspanly_1_1FixedBytes.html">spanly::FixedBytes</a>&lt; kCapacity &gt;::U8 </td>
+          <td>(</td>
+          <td class="paramtype">E</td>          <td class="paramname"><span class="paramname"><em>v</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00051">51</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
 
 </div>
 </div>
 <a id="a1491eaa6fd0a0325b4c2669e0624fb81" name="a1491eaa6fd0a0325b4c2669e0624fb81"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1491eaa6fd0a0325b4c2669e0624fb81">&#9670;&#160;</a></span>U8()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a1491eaa6fd0a0325b4c2669e0624fb81">&#9670;&#160;</a></span>U8() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -310,7 +343,7 @@ template&lt;size_t kCapacity&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00032">32</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="payload_8hpp_source.html#l00046">46</a> of file <a class="el" href="payload_8hpp_source.html">payload.hpp</a>.</p>
 
 </div>
 </div>

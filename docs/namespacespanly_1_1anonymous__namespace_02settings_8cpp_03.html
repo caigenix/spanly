@@ -122,11 +122,44 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespacespanl
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a65d32599065904ae9cc34fd7eebcd56f" id="r_a65d32599065904ae9cc34fd7eebcd56f"><td class="memItemLeft">std::optional&lt; <a class="el" href="namespacespanly.html#a149153c4a31ee68e0eb6c779f27bf2c8">Mode</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a65d32599065904ae9cc34fd7eebcd56f">ModeAt</a> (<a class="el" href="classspanly_1_1platform_1_1Store.html">platform::Store</a> &amp;store, const std::string &amp;key)</td></tr>
-<tr class="memitem:a5b4ad52e4e2fee97832b7e9c1e613660" id="r_a5b4ad52e4e2fee97832b7e9c1e613660"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5b4ad52e4e2fee97832b7e9c1e613660">SetModeAt</a> (<a class="el" href="classspanly_1_1platform_1_1Store.html">platform::Store</a> &amp;store, const std::string &amp;key, <a class="el" href="namespacespanly.html#a149153c4a31ee68e0eb6c779f27bf2c8">Mode</a> m)</td></tr>
+<tr class="memitem:acc208c76f277d41907cee3a91de52ce9" id="r_acc208c76f277d41907cee3a91de52ce9"><td class="memTemplParams" colspan="2">template&lt;class E&gt; </td></tr>
+<tr class="memitem:acc208c76f277d41907cee3a91de52ce9 template"><td class="memItemLeft">E&#160;</td><td class="memItemRight"><a class="el" href="#acc208c76f277d41907cee3a91de52ce9">ChoiceAt</a> (<a class="el" href="classspanly_1_1platform_1_1Store.html">platform::Store</a> &amp;store, const std::string &amp;key, E otherwise)</td></tr>
+<tr class="memitem:ae1a3b215a1c2a6cd0c41b24126f55bd1" id="r_ae1a3b215a1c2a6cd0c41b24126f55bd1"><td class="memTemplParams" colspan="2">template&lt;class E&gt; </td></tr>
+<tr class="memitem:ae1a3b215a1c2a6cd0c41b24126f55bd1 template"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae1a3b215a1c2a6cd0c41b24126f55bd1">SetChoice</a> (<a class="el" href="classspanly_1_1platform_1_1Store.html">platform::Store</a> &amp;store, const std::string &amp;key, E choice)</td></tr>
 <tr class="memitem:a68c5c7b9fe65cb104c5593d02a094422" id="r_a68c5c7b9fe65cb104c5593d02a094422"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a68c5c7b9fe65cb104c5593d02a094422">IntAt</a> (<a class="el" href="classspanly_1_1platform_1_1Store.html">platform::Store</a> &amp;store, const std::string &amp;key)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="acc208c76f277d41907cee3a91de52ce9" name="acc208c76f277d41907cee3a91de52ce9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acc208c76f277d41907cee3a91de52ce9">&#9670;&#160;</a></span>ChoiceAt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class E&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">E spanly::anonymous_namespace{settings.cpp}::ChoiceAt </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classspanly_1_1platform_1_1Store.html">platform::Store</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>store</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">E</td>          <td class="paramname"><span class="paramname"><em>otherwise</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The choice stored at <span class="tt">key</span>, <span class="tt">otherwise</span> where there is none (or a word this version doesn't know). </p>
+
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00021">21</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a68c5c7b9fe65cb104c5593d02a094422" name="a68c5c7b9fe65cb104c5593d02a094422"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a68c5c7b9fe65cb104c5593d02a094422">&#9670;&#160;</a></span>IntAt()</h2>
 
@@ -150,37 +183,16 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a65d32599065904ae9cc34fd7eebcd56f" name="a65d32599065904ae9cc34fd7eebcd56f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a65d32599065904ae9cc34fd7eebcd56f">&#9670;&#160;</a></span>ModeAt()</h2>
+<a id="ae1a3b215a1c2a6cd0c41b24126f55bd1" name="ae1a3b215a1c2a6cd0c41b24126f55bd1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae1a3b215a1c2a6cd0c41b24126f55bd1">&#9670;&#160;</a></span>SetChoice()</h2>
 
 <div class="memitem">
 <div class="memproto">
+<div class="memtemplate">
+template&lt;class E&gt; </div>
       <table class="memname">
         <tr>
-          <td class="memname">std::optional&lt; <a class="el" href="namespacespanly.html#a149153c4a31ee68e0eb6c779f27bf2c8">Mode</a> &gt; spanly::anonymous_namespace{settings.cpp}::ModeAt </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="classspanly_1_1platform_1_1Store.html">platform::Store</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>store</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>key</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00016">16</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
-
-</div>
-</div>
-<a id="a5b4ad52e4e2fee97832b7e9c1e613660" name="a5b4ad52e4e2fee97832b7e9c1e613660"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5b4ad52e4e2fee97832b7e9c1e613660">&#9670;&#160;</a></span>SetModeAt()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void spanly::anonymous_namespace{settings.cpp}::SetModeAt </td>
+          <td class="memname">void spanly::anonymous_namespace{settings.cpp}::SetChoice </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="classspanly_1_1platform_1_1Store.html">platform::Store</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>store</em></span>, </td>
         </tr>
@@ -192,12 +204,12 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacespanly.html#a149153c4a31ee68e0eb6c779f27bf2c8">Mode</a></td>          <td class="paramname"><span class="paramname"><em>m</em></span>&#160;)</td>
+          <td class="paramtype">E</td>          <td class="paramname"><span class="paramname"><em>choice</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00021">21</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00026">26</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>

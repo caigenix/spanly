@@ -121,9 +121,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('menu__choices_
 <div class="contents">
 <div class="textblock"><code>#include &lt;functional&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &lt;type_traits&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
-<code>#include &quot;<a class="el" href="i18n_8hpp_source.html">app/i18n.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="platform_8hpp_source.html">platform/platform.hpp</a>&quot;</code><br />
 </div>
 <p><a href="menu__choices_8hpp_source.html">Go to the source code of this file.</a></p>
@@ -134,14 +134,14 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
-<tr class="memitem:adcd4dcedd814d6e67f02854a9e975c8f" id="r_adcd4dcedd814d6e67f02854a9e975c8f"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#adcd4dcedd814d6e67f02854a9e975c8f">spanly::ChoiceList</a> = std::vector&lt;std::pair&lt;std::string, std::string&gt;&gt;</td></tr>
-<tr class="memdesc:adcd4dcedd814d6e67f02854a9e975c8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">(value, title) pairs.  <br /></td></tr>
+<tr class="memitem:a09e72e7729c78d25b42a2f1bd7221549" id="r_a09e72e7729c78d25b42a2f1bd7221549"><td class="memTemplParams" colspan="2">template&lt;class T&gt; </td></tr>
+<tr class="memitem:a09e72e7729c78d25b42a2f1bd7221549 template"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a09e72e7729c78d25b42a2f1bd7221549">spanly::ChoiceList</a> = std::vector&lt;std::pair&lt;T, std::string&gt;&gt;</td></tr>
+<tr class="memdesc:a09e72e7729c78d25b42a2f1bd7221549"><td class="mdescLeft">&#160;</td><td class="mdescRight">(value, title) pairs, the titles in the user's language.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:ad46abc07ee3ca252684edd30e1bee5ca" id="r_ad46abc07ee3ca252684edd30e1bee5ca"><td class="memItemLeft"><a class="el" href="namespacespanly.html#adcd4dcedd814d6e67f02854a9e975c8f">ChoiceList</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#ad46abc07ee3ca252684edd30e1bee5ca">spanly::Translated</a> (<a class="el" href="namespacespanly.html#adcd4dcedd814d6e67f02854a9e975c8f">ChoiceList</a> choices)</td></tr>
-<tr class="memdesc:ad46abc07ee3ca252684edd30e1bee5ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">The titles in the user's language.  <br /></td></tr>
-<tr class="memitem:aa5f9d78d85269e6706aeefda5858e3ef" id="r_aa5f9d78d85269e6706aeefda5858e3ef"><td class="memItemLeft">std::vector&lt; <a class="el" href="structspanly_1_1platform_1_1MenuItem.html">platform::MenuItem</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#aa5f9d78d85269e6706aeefda5858e3ef">spanly::Choices</a> (const <a class="el" href="namespacespanly.html#adcd4dcedd814d6e67f02854a9e975c8f">ChoiceList</a> &amp;options, const std::string &amp;current, const std::function&lt; void(const std::string &amp;)&gt; &amp;choose)</td></tr>
+<tr class="memitem:a18b8800ff291fae5b7e6b2f1e024d3c6" id="r_a18b8800ff291fae5b7e6b2f1e024d3c6"><td class="memTemplParams" colspan="2">template&lt;class T&gt; </td></tr>
+<tr class="memitem:a18b8800ff291fae5b7e6b2f1e024d3c6 template"><td class="memItemLeft">std::vector&lt; <a class="el" href="structspanly_1_1platform_1_1MenuItem.html">platform::MenuItem</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a18b8800ff291fae5b7e6b2f1e024d3c6">spanly::Choices</a> (const <a class="el" href="namespacespanly.html#a09e72e7729c78d25b42a2f1bd7221549">ChoiceList</a>&lt; T &gt; &amp;options, std::type_identity_t&lt; T &gt; current, const std::type_identity_t&lt; std::function&lt; void(T)&gt; &gt; &amp;choose)</td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

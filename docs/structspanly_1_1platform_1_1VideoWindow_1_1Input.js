@@ -2,6 +2,6 @@ var structspanly_1_1platform_1_1VideoWindow_1_1Input =
 [
     [ "closed", "structspanly_1_1platform_1_1VideoWindow_1_1Input.html#ad5c350fac6265c8c168ab04e655abdfd", null ],
     [ "key", "structspanly_1_1platform_1_1VideoWindow_1_1Input.html#af7a1745ce86bd0012975d893e74193ec", null ],
-    [ "pointer", "structspanly_1_1platform_1_1VideoWindow_1_1Input.html#a8b612c0fd304464af60c3de4c2080694", null ],
+    [ "pointer", "structspanly_1_1platform_1_1VideoWindow_1_1Input.html#a7ee6923a5fea522ebec12a9feafbbf4c", null ],
     [ "scroll", "structspanly_1_1platform_1_1VideoWindow_1_1Input.html#a3fad099b6232b7df5890b7c63e310c84", null ]
 ];

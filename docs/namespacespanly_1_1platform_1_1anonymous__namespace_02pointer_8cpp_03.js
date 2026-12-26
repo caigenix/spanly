@@ -5,7 +5,6 @@ var namespacespanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03 =
     [ "WinPointer", "classspanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03_1_1WinPointer.html", "classspanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03_1_1WinPointer" ],
     [ "Inputs", "namespacespanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03.html#a540ef948418e4d69f3bcc82e474439ba", null ],
     [ "Keysym", "namespacespanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03.html#a8da7476321be8bbe35817da43fea709f", null ],
-    [ "kButtons", "namespacespanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03.html#a42db8f11a8df9cd9f6021b66f7cebd07", null ],
     [ "kClickSlop", "namespacespanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03.html#afc2779bd43ea745ae289bd1cbbff6678", null ],
     [ "kFarEdge", "namespacespanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03.html#a06a2cf734279f22a51e34f536cea90b0", null ],
     [ "kKeyEqual", "namespacespanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03.html#a2f30e9688755702c7a7e17b73d7cb2f8", null ],

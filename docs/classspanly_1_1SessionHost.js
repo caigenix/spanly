@@ -4,7 +4,7 @@ var classspanly_1_1SessionHost =
     [ "AccessoryName", "classspanly_1_1SessionHost.html#abf7e3c1aca9a29453ac6fe9ced57ecae", null ],
     [ "DisplayOn", "classspanly_1_1SessionHost.html#a47cba21871ff948acf4567b941beb12d", null ],
     [ "OnBattery", "classspanly_1_1SessionHost.html#ae48af7522b7216ab48880e9b46ee3473", null ],
-    [ "Position", "classspanly_1_1SessionHost.html#ac4319f40b6478080f9d3e135c7176fb0", null ],
+    [ "Position", "classspanly_1_1SessionHost.html#a065085b01a71aeb3749f275a898917e6", null ],
     [ "Primary", "classspanly_1_1SessionHost.html#a9312aac39661795a248b8fe1111eeb93", null ],
     [ "Remove", "classspanly_1_1SessionHost.html#a033bbedc211656dca0d2b8bb7f743000", null ],
     [ "UpdateMicrophone", "classspanly_1_1SessionHost.html#a27e757da94afff1133dc4f411c9f7926", null ],

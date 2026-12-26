@@ -208,9 +208,19 @@ Enumerations</h2></td></tr>
 , <a class="el" href="#a35ce309a1d1941b86060692a8494d29aaf695a9d8bad6541829c7898b5d18deb9">kExtend</a>
 <br />
  }</td></tr>
+<tr class="memitem:a4df6c5cabc9c848776c77032d92c0051" id="r_a4df6c5cabc9c848776c77032d92c0051"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a4df6c5cabc9c848776c77032d92c0051">Placement</a> : uint8_t { <br />
+&#160;&#160;<a class="el" href="#a4df6c5cabc9c848776c77032d92c0051a2dd2b017192f8a09367d48c7648213c9">kRight</a>
+, <a class="el" href="#a4df6c5cabc9c848776c77032d92c0051a2d5fde1d924910a2a01ecd8e70a87c28">kLeft</a>
+, <a class="el" href="#a4df6c5cabc9c848776c77032d92c0051a7cb8ebd8031e29593cfb708acaa7253a">kAbove</a>
+, <a class="el" href="#a4df6c5cabc9c848776c77032d92c0051ac2060902a7677f84f4f7b543fc790204">kBelow</a>
+, <br />
+&#160;&#160;<a class="el" href="#a4df6c5cabc9c848776c77032d92c0051afae526507e17bfc6f0d14e125189063a">kKeep</a>
+<br />
+ }</td></tr>
 <tr class="memitem:ad485422a2cebd2b3b47d27e8913465b2" id="r_ad485422a2cebd2b3b47d27e8913465b2"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#ad485422a2cebd2b3b47d27e8913465b2">Codec</a> : uint32_t { <a class="el" href="#ad485422a2cebd2b3b47d27e8913465b2aa233aa96b4ce956c827b445510f285bf">kH264</a> = 0
 , <a class="el" href="#ad485422a2cebd2b3b47d27e8913465b2adb4decead9d2363cb4d2ee806d3539d3">kHevc</a> = 1
  }</td></tr>
+<tr class="memdesc:ad485422a2cebd2b3b47d27e8913465b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">As SIZE and SHARE_SIZE number them.  <a href="#ad485422a2cebd2b3b47d27e8913465b2">More...</a><br /></td></tr>
 <tr class="memitem:ac43bb1676fd671eeb599f2df12889c68" id="r_ac43bb1676fd671eeb599f2df12889c68"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#ac43bb1676fd671eeb599f2df12889c68">TrayState</a> { <a class="el" href="#ac43bb1676fd671eeb599f2df12889c68af5137a026a4b2f3b1c8a21cfc60dd14b">kIdle</a>
 , <a class="el" href="#ac43bb1676fd671eeb599f2df12889c68af3027ffe714255b8ae59405262f64085">kStreaming</a>
 , <a class="el" href="#ac43bb1676fd671eeb599f2df12889c68aec0da41f4e48b52c362303eb27ed5dee">kWarning</a>
@@ -656,12 +666,14 @@ Variables</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>As SIZE and SHARE_SIZE number them. </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ad485422a2cebd2b3b47d27e8913465b2aa233aa96b4ce956c827b445510f285bf" name="ad485422a2cebd2b3b47d27e8913465b2aa233aa96b4ce956c827b445510f285bf"></a>kH264&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="ad485422a2cebd2b3b47d27e8913465b2adb4decead9d2363cb4d2ee806d3539d3" name="ad485422a2cebd2b3b47d27e8913465b2adb4decead9d2363cb4d2ee806d3539d3"></a>kHevc&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00154">154</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00159">159</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
@@ -703,6 +715,38 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a4df6c5cabc9c848776c77032d92c0051" name="a4df6c5cabc9c848776c77032d92c0051"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4df6c5cabc9c848776c77032d92c0051">&#9670;&#160;</a></span>Placement</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a4df6c5cabc9c848776c77032d92c0051">spanly::platform::Placement</a> : uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Where a device's display goes beside the main one. kKeep: it stays where it is, for the user to arrange. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a4df6c5cabc9c848776c77032d92c0051a2dd2b017192f8a09367d48c7648213c9" name="a4df6c5cabc9c848776c77032d92c0051a2dd2b017192f8a09367d48c7648213c9"></a>kRight&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a4df6c5cabc9c848776c77032d92c0051a2d5fde1d924910a2a01ecd8e70a87c28" name="a4df6c5cabc9c848776c77032d92c0051a2d5fde1d924910a2a01ecd8e70a87c28"></a>kLeft&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a4df6c5cabc9c848776c77032d92c0051a7cb8ebd8031e29593cfb708acaa7253a" name="a4df6c5cabc9c848776c77032d92c0051a7cb8ebd8031e29593cfb708acaa7253a"></a>kAbove&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a4df6c5cabc9c848776c77032d92c0051ac2060902a7677f84f4f7b543fc790204" name="a4df6c5cabc9c848776c77032d92c0051ac2060902a7677f84f4f7b543fc790204"></a>kBelow&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a4df6c5cabc9c848776c77032d92c0051afae526507e17bfc6f0d14e125189063a" name="a4df6c5cabc9c848776c77032d92c0051afae526507e17bfc6f0d14e125189063a"></a>kKeep&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00088">88</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+
+</div>
+</div>
 <a id="ac43bb1676fd671eeb599f2df12889c68" name="ac43bb1676fd671eeb599f2df12889c68"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac43bb1676fd671eeb599f2df12889c68">&#9670;&#160;</a></span>TrayState</h2>
 
@@ -728,7 +772,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="ac43bb1676fd671eeb599f2df12889c68aec0da41f4e48b52c362303eb27ed5dee" name="ac43bb1676fd671eeb599f2df12889c68aec0da41f4e48b52c362303eb27ed5dee"></a>kWarning&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00359">359</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00363">363</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
@@ -864,7 +908,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>A question with a line of text to answer (main thread, modal): the text, or none if the user cancelled. The caller gives every label (translated). </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2viewer__window_8cpp_source.html#l00415">415</a> of file <a class="el" href="linux_2viewer__window_8cpp_source.html">viewer_window.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2viewer__window_8cpp_source.html#l00416">416</a> of file <a class="el" href="linux_2viewer__window_8cpp_source.html">viewer_window.cpp</a>.</p>
 
 </div>
 </div>
@@ -1404,7 +1448,7 @@ template&lt;class Block&gt; </div>
 <p>The Media Foundation decoder used here is H.264 only.</p>
 <p>Whether this computer decodes HEVC in hardware (HELLO capability bit 0). </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2viewer__window_8cpp_source.html#l00413">413</a> of file <a class="el" href="linux_2viewer__window_8cpp_source.html">viewer_window.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2viewer__window_8cpp_source.html#l00414">414</a> of file <a class="el" href="linux_2viewer__window_8cpp_source.html">viewer_window.cpp</a>.</p>
 
 </div>
 </div>
@@ -1446,7 +1490,7 @@ template&lt;class Block&gt; </div>
 <p>The monitor's device name for capture (<span class="tt">\\.\DISPLAY2</span>), or empty. </p>
 <p>The monitor's device name (<span class="tt">\\.\DISPLAY2</span>) for a display id, or empty. </p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2display_8cpp_source.html#l00494">494</a> of file <a class="el" href="windows_2display_8cpp_source.html">display.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2display_8cpp_source.html#l00492">492</a> of file <a class="el" href="windows_2display_8cpp_source.html">display.cpp</a>.</p>
 
 </div>
 </div>
@@ -3597,7 +3641,7 @@ template&lt;class R = void, class... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00422">422</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00426">426</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
@@ -3622,7 +3666,7 @@ template&lt;class R = void, class... Args&gt; </div>
 </div><div class="memdoc">
 <p>The "Spanly Microphone" virtual device (an audio driver installed once, with admin rights). </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00281">281</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00286">286</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
@@ -3648,7 +3692,7 @@ template&lt;class R = void, class... Args&gt; </div>
 
 <p>What displays refresh at where nothing says otherwise, Hz. </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00087">87</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00091">91</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>

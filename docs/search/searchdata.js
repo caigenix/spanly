@@ -7,11 +7,12 @@ var indexSectionsWithContent =
   4: "abcdefghijklmnopqrstuvwxz~",
   5: "abcdefghiklmnopqrstuvwxy",
   6: "bcdeghikmoprstuv",
-  7: "abcfkmqst",
+  7: "abcfkmpqstz",
   8: "k",
   9: "s",
   10: "kp",
-  11: "abcdefhijklmnoprstuvw→"
+  11: "abcdefhijklmnoprstuvw→",
+  12: "bw"
 };
 
 var indexSectionNames =
@@ -27,7 +28,8 @@ var indexSectionNames =
   8: "enumvalues",
   9: "related",
   10: "defines",
-  11: "pages"
+  11: "pages",
+  12: "concepts"
 };
 
 var indexSectionLabels =
@@ -43,6 +45,7 @@ var indexSectionLabels =
   8: "Enumerator",
   9: "Friends",
   10: "Macros",
-  11: "Pages"
+  11: "Pages",
+  12: "Concepts"
 };
 

@@ -130,10 +130,10 @@ Static Public Member Functions</h2></td></tr>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a5f20bbeacab0d936a25af549785c80d4" id="r_a5f20bbeacab0d936a25af549785c80d4"><td class="memItemLeft">std::optional&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a5f20bbeacab0d936a25af549785c80d4">display_name</a></td></tr>
 <tr class="memitem:a4e15d30ff13fe8ae5d082fb7e8b68aa7" id="r_a4e15d30ff13fe8ae5d082fb7e8b68aa7"><td class="memItemLeft">std::optional&lt; bool &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a4e15d30ff13fe8ae5d082fb7e8b68aa7">hi_dpi</a></td></tr>
-<tr class="memitem:ad092492662405f14e819826dbad11f94" id="r_ad092492662405f14e819826dbad11f94"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#ad092492662405f14e819826dbad11f94">codec</a> = &quot;hevc&quot;</td></tr>
+<tr class="memitem:a14164008fdebe0ad367bce88954dee7c" id="r_a14164008fdebe0ad367bce88954dee7c"><td class="memItemLeft"><a class="el" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">platform::Codec</a>&#160;</td><td class="memItemRight"><a class="el" href="#a14164008fdebe0ad367bce88954dee7c">codec</a> = <a class="el" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2adb4decead9d2363cb4d2ee806d3539d3">platform::Codec::kHevc</a></td></tr>
 <tr class="memitem:ad0171c549f9a479d57b6b030e1a96a0a" id="r_ad0171c549f9a479d57b6b030e1a96a0a"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#ad0171c549f9a479d57b6b030e1a96a0a">battery_fps</a> = <a class="el" href="#a004f1e9ce5c40d17f457c29117e862c3">kBatteryFps</a></td></tr>
 <tr class="memitem:ad450bd633f80e4be2c9974e5422df1b7" id="r_ad450bd633f80e4be2c9974e5422df1b7"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ad450bd633f80e4be2c9974e5422df1b7">stats</a> = false</td></tr>
-<tr class="memitem:af0a1f78ed7953b9f99d9058ab147b91e" id="r_af0a1f78ed7953b9f99d9058ab147b91e"><td class="memItemLeft">std::optional&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#af0a1f78ed7953b9f99d9058ab147b91e">position</a></td></tr>
+<tr class="memitem:a2b801faa2a05e66927a58677561b5135" id="r_a2b801faa2a05e66927a58677561b5135"><td class="memItemLeft">std::optional&lt; <a class="el" href="namespacespanly_1_1platform.html#a4df6c5cabc9c848776c77032d92c0051">platform::Placement</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a2b801faa2a05e66927a58677561b5135">position</a></td></tr>
 <tr class="memitem:ab7c1879353085228463696c84b72d681" id="r_ab7c1879353085228463696c84b72d681"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="#ab7c1879353085228463696c84b72d681">linger_seconds</a> = <a class="el" href="#ad93a8f591405c9c3bdb12d94b36c7012">kLingerSeconds</a></td></tr>
 <tr class="memitem:a63bc32ac35548a3ced274a3cbd69707b" id="r_a63bc32ac35548a3ced274a3cbd69707b"><td class="memItemLeft">std::optional&lt; int &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a63bc32ac35548a3ced274a3cbd69707b">fps</a></td></tr>
 <tr class="memitem:a904b2312140ec3158c0695e86be47e8e" id="r_a904b2312140ec3158c0695e86be47e8e"><td class="memItemLeft">std::optional&lt; double &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a904b2312140ec3158c0695e86be47e8e">bitrate_mbps</a></td></tr>
@@ -150,7 +150,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00013">13</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00015">15</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="af8e12746c1dad8ec8ee9d4f9b3e3b697" name="af8e12746c1dad8ec8ee9d4f9b3e3b697"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af8e12746c1dad8ec8ee9d4f9b3e3b697">&#9670;&#160;</a></span>Parse()</h2>
@@ -183,9 +183,9 @@ Static Public Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Nothing when the app should exit right away (&ndash;help, &ndash;version, an unknown option), with the exit code in <span class="tt">exit_code</span>. </p>
+<p>Nothing when the app should exit right away (&ndash;help, &ndash;version, an unknown option or choice), with the exit code in <span class="tt">exit_code</span>. </p>
 
-<p class="definition">Definition at line <a class="el" href="options_8cpp_source.html#l00043">43</a> of file <a class="el" href="options_8cpp_source.html">options.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="options_8cpp_source.html#l00054">54</a> of file <a class="el" href="options_8cpp_source.html">options.cpp</a>.</p>
 
 </div>
 </div>
@@ -202,7 +202,7 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00023">23</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00026">26</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
 
 </div>
 </div>
@@ -218,23 +218,23 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00028">28</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00031">31</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
 
 </div>
 </div>
-<a id="ad092492662405f14e819826dbad11f94" name="ad092492662405f14e819826dbad11f94"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad092492662405f14e819826dbad11f94">&#9670;&#160;</a></span>codec</h2>
+<a id="a14164008fdebe0ad367bce88954dee7c" name="a14164008fdebe0ad367bce88954dee7c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a14164008fdebe0ad367bce88954dee7c">&#9670;&#160;</a></span>codec</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">std::string spanly::Options::codec = &quot;hevc&quot;</td>
+          <td class="memname"><a class="el" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">platform::Codec</a> spanly::Options::codec = <a class="el" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2adb4decead9d2363cb4d2ee806d3539d3">platform::Codec::kHevc</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00021">21</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00024">24</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
 
 </div>
 </div>
@@ -250,7 +250,7 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00018">18</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00020">20</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
 
 </div>
 </div>
@@ -266,7 +266,7 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00027">27</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00030">30</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
 
 </div>
 </div>
@@ -282,7 +282,7 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00020">20</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00022">22</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
 
 </div>
 </div>
@@ -306,7 +306,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00014">14</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00016">16</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
 
 </div>
 </div>
@@ -330,7 +330,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00015">15</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00017">17</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
 
 </div>
 </div>
@@ -346,7 +346,7 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00026">26</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00029">29</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
 
 </div>
 </div>
@@ -362,23 +362,23 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00029">29</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00032">32</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
 
 </div>
 </div>
-<a id="af0a1f78ed7953b9f99d9058ab147b91e" name="af0a1f78ed7953b9f99d9058ab147b91e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af0a1f78ed7953b9f99d9058ab147b91e">&#9670;&#160;</a></span>position</h2>
+<a id="a2b801faa2a05e66927a58677561b5135" name="a2b801faa2a05e66927a58677561b5135"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b801faa2a05e66927a58677561b5135">&#9670;&#160;</a></span>position</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">std::optional&lt;std::string&gt; spanly::Options::position</td>
+          <td class="memname">std::optional&lt;<a class="el" href="namespacespanly_1_1platform.html#a4df6c5cabc9c848776c77032d92c0051">platform::Placement</a>&gt; spanly::Options::position</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00025">25</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00028">28</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
 
 </div>
 </div>
@@ -394,7 +394,7 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00030">30</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00033">33</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
 
 </div>
 </div>
@@ -410,7 +410,7 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00024">24</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00027">27</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
 
 </div>
 </div>
@@ -426,7 +426,7 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00032">32</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00035">35</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
 
 </div>
 </div>
@@ -442,7 +442,7 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00034">34</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00037">37</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
 
 </div>
 </div>
@@ -458,7 +458,7 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00031">31</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="options_8hpp_source.html#l00034">34</a> of file <a class="el" href="options_8hpp_source.html">options.hpp</a>.</p>
 
 </div>
 </div>

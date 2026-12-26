@@ -9,6 +9,6 @@ var searchData=
   ['body_6',['body',['../structspanly_1_1update_1_1anonymous__namespace_02update_8cpp_03_1_1Signed.html#a7268d0f03918f268394e9462f2c5d45e',1,'spanly::update::anonymous_namespace{update.cpp}::Signed::body'],['../structspanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03_1_1Sink.html#abe4a0e6ed54f6cb1693ef60db89bab87',1,'spanly::platform::anonymous_namespace{update.cpp}::Sink::body']]],
   ['bold_7',['bold',['../structspanly_1_1platform_1_1MenuItem.html#a9e00dcb5c1f15fb9e88f09242b3ba3a5',1,'spanly::platform::MenuItem::bold'],['../structspanly_1_1MenuItem.html#a9e00dcb5c1f15fb9e88f09242b3ba3a5',1,'spanly::MenuItem::bold']]],
   ['broadcast_8',['broadcast',['../structspanly_1_1net_1_1Interface.html#a664b02110d1e66a70c144888713b4657',1,'spanly::net::Interface']]],
-  ['button_9',['button',['../structspanly_1_1MouseEvent.html#a14398dcd1c6d1d570574cf7fa8b689a6',1,'spanly::MouseEvent']]],
+  ['button_9',['button',['../structspanly_1_1MouseEvent.html#ace67fb04f303ef7e7e26f86dcf8256e9',1,'spanly::MouseEvent']]],
   ['buttons_10',['buttons',['../structspanly_1_1PenEvent.html#ab1ba03949a93c2d90a485c0b03226115',1,'spanly::PenEvent']]]
 ];
