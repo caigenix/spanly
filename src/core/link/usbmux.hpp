@@ -74,6 +74,8 @@ class UsbMux {
     int silent = 0;
     std::chrono::steady_clock::time_point next_try;
   };
+  /// Sleeps for `time`, or until this is being destroyed.
+  void Wait(std::chrono::milliseconds time) const;
   void Watch();
   static bool Listen(const net::Socket& s);
   void Event(const std::string& plist);

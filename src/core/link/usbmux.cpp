@@ -4,16 +4,20 @@
 #include "core/link/usbmux.hpp"
 
 #include <algorithm>
+#include <array>
+#include <bit>
 #include <chrono>
 #include <exception>
 #include <functional>
 #include <map>
 #include <memory>
+#include <span>
 #include <string>
 #include <thread>
 #include <utility>
 #include <vector>
 
+#include "core/big_endian.hpp"
 #include "core/log.hpp"
 
 namespace spanly {
@@ -24,17 +28,14 @@ namespace {
 constexpr uint32_t kVersion = 1;  // plist messages
 constexpr uint32_t kPlistMessage = 8;
 constexpr size_t kHeader = 16;
+constexpr uint32_t kMaxMessage = 1U << 20U;
 
 void PutLe(Bytes& out, uint32_t v) {
-  for (unsigned i = 0; i < 4; ++i)
-    out.push_back(static_cast<uint8_t>(v >> (8U * i)));
+  const auto bytes = BigBytes(std::byteswap(v));
+  out.insert(out.end(), bytes.begin(), bytes.end());
 }
 
-uint32_t LeAt(const uint8_t* p) {
-  return static_cast<uint32_t>(p[0]) | static_cast<uint32_t>(p[1]) << 8U |
-         static_cast<uint32_t>(p[2]) << 16U |
-         static_cast<uint32_t>(p[3]) << 24U;
-}
+uint32_t LeAt(const uint8_t* p) { return std::byteswap(LoadBig<uint32_t>(p)); }
 
 std::string Escape(const std::string& s) {
   std::string out;
@@ -60,9 +61,10 @@ std::string Escape(const std::string& s) {
 std::optional<std::string> Value(const std::string& plist,
                                  const std::string& key,
                                  const std::string& tag) {
-  size_t at = plist.find("<key>" + key + "</key>");
+  const std::string name = "<key>" + key + "</key>";
+  size_t at = plist.find(name);
   if (at == std::string::npos) return std::nullopt;
-  at = plist.find('<', at + key.size() + 11);
+  at = plist.find('<', at + name.size());
   std::string open = "<" + tag + ">";
   if (at == std::string::npos || plist.compare(at, open.size(), open) != 0)
     return std::nullopt;
@@ -74,21 +76,14 @@ std::optional<std::string> Value(const std::string& plist,
 
 /// One whole message from `s`, or none if it went away.
 std::optional<std::string> Read(const net::Socket& s) {
-  Bytes header(kHeader);
-  for (size_t got = 0; got < header.size();) {
-    int64_t n = net::Receive(s, header.data() + got, header.size() - got);
-    if (n <= 0) return std::nullopt;
-    got += static_cast<size_t>(n);
-  }
+  std::array<uint8_t, kHeader> header{};
+  if (!net::ReceiveAll(s, header)) return std::nullopt;
   uint32_t length = LeAt(header.data());
-  if (length < kHeader || length > (1U << 20)) return std::nullopt;
+  if (length < kHeader || length > kMaxMessage) return std::nullopt;
   std::string body(length - kHeader, '\0');
-  for (size_t got = 0; got < body.size();) {
-    int64_t n = net::Receive(s, reinterpret_cast<uint8_t*>(body.data()) + got,
-                             body.size() - got);
-    if (n <= 0) return std::nullopt;
-    got += static_cast<size_t>(n);
-  }
+  if (!net::ReceiveAll(
+          s, std::span(reinterpret_cast<uint8_t*>(body.data()), body.size())))
+    return std::nullopt;
   return body;
 }
 
@@ -105,6 +100,7 @@ std::string Request(const std::string& type,
 
 Bytes Packet(const std::string& plist, uint32_t tag) {
   Bytes out;
+  out.reserve(kHeader + plist.size());
   PutLe(out, static_cast<uint32_t>(kHeader + plist.size()));
   PutLe(out, kVersion);
   PutLe(out, kPlistMessage);
@@ -147,13 +143,28 @@ std::optional<int64_t> Integer(const std::string& plist,
 
 net::Socket Open() {
 #ifdef _WIN32
-  return net::ConnectLoopback(27015);  // Apple Mobile Device Service
+  constexpr uint16_t kPort = 27015;  // Apple Mobile Device Service
+  return net::ConnectLoopback(kPort);
 #else
   return net::ConnectUnix("/var/run/usbmuxd");
 #endif
 }
 
 }  // namespace usbmux
+
+namespace {
+
+/// How often idle devices are asked whether the Spanly app is open, and how
+/// long until usbmuxd is looked for again.
+constexpr std::chrono::seconds kAskEvery{2}, kReopenEvery{5};
+/// How soon a wait notices that Spanly is quitting.
+constexpr std::chrono::milliseconds kQuitCheck{100};
+constexpr int kReplyTimeoutMs = 3000;
+/// The longest wait for a device whose user hasn't agreed, in seconds, and how
+/// often the wait doubles to get there.
+constexpr int kMaxWait = 60, kDoublings = 5;
+
+}  // namespace
 
 UsbMux::UsbMux(std::function<net::Socket()> open) : open_(std::move(open)) {}
 
@@ -185,10 +196,14 @@ void UsbMux::Start() {
   connector_ = std::thread([this] {
     while (running_) {
       TryDevices();
-      for (int i = 0; i < 20 && running_; ++i)
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+      Wait(kAskEvery);
     }
   });
+}
+
+void UsbMux::Wait(std::chrono::milliseconds time) const {
+  for (; time.count() > 0 && running_; time -= kQuitCheck)
+    std::this_thread::sleep_for(kQuitCheck);
 }
 
 void UsbMux::Leave(const std::string& serial) {
@@ -205,8 +220,7 @@ void UsbMux::Watch() {
     if (!s.Valid() || !Listen(s)) {
       if (!told) Log("iPad and iPhone over USB: usbmuxd isn't running");
       told = true;
-      for (int i = 0; i < 50 && running_; ++i)
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+      Wait(kReopenEvery);
       continue;
     }
     told = false;
@@ -228,7 +242,7 @@ void UsbMux::Watch() {
 }
 
 bool UsbMux::Listen(const net::Socket& s) {
-  net::SetReceiveTimeout(s, 3000);
+  net::SetReceiveTimeout(s, kReplyTimeoutMs);
   if (!net::SendAll(s, usbmux::Packet(usbmux::Request("Listen"), 1)))
     return false;
   auto reply = usbmux::Read(s);
@@ -285,7 +299,8 @@ void UsbMux::TryDevices() {
       Device& d = it->second;
       d.silent = hello ? 0 : d.silent + 1;
       // 4 s, 8 s, ... up to a minute, while its user hasn't agreed.
-      int wait = hello ? 0 : std::min(60, 2 << std::min(d.silent, 5));
+      int wait =
+          hello ? 0 : std::min(kMaxWait, 2 << std::min(d.silent, kDoublings));
       d.next_try =
           std::chrono::steady_clock::now() + std::chrono::seconds(wait);
     };
@@ -306,9 +321,9 @@ void UsbMux::TryDevices() {
 net::Socket UsbMux::Connect(int64_t id, uint16_t port) const {
   net::Socket s = open_();
   if (!s.Valid()) return {};
-  net::SetReceiveTimeout(s, 3000);
+  net::SetReceiveTimeout(s, kReplyTimeoutMs);
   // usbmuxd wants the port in network byte order, read as a host integer.
-  auto swapped = static_cast<int64_t>(((port & 0xFFU) << 8U) | (port >> 8U));
+  const int64_t swapped = std::byteswap(port);
   std::string request =
       usbmux::Request("Connect", {{"DeviceID", id}, {"PortNumber", swapped}});
   if (!net::SendAll(s, usbmux::Packet(request, 2))) return {};

@@ -103,9 +103,7 @@ jobs:
       - name: clang-tidy (the code built on Linux)
         run: |
           clang-tidy -p out/build/linux-tidy --quiet $(git ls-files 'src/core/*.cpp' 'src/app/*.cpp' 'src/platform/common/*.cpp' \
-            'src/platform/linux/*.cpp' 'src/platform/posix/*.cpp' 'tests/*.cpp' 'bench/*.cpp' ':!src/core/link/usbmux.cpp') 2>&1 | tee tidy.log
-          # Its numbers get their names once the change under way there is in.
-          clang-tidy -p out/build/linux-tidy --quiet --checks=-readability-magic-numbers src/core/link/usbmux.cpp 2>&1 | tee -a tidy.log
+            'src/platform/linux/*.cpp' 'src/platform/posix/*.cpp' 'tests/*.cpp' 'bench/*.cpp') 2>&1 | tee tidy.log
           ! grep -E "(warning|error):" tidy.log
 
   # Cppcheck on the code built on Linux. The container pins Cppcheck (its findings change between
@@ -141,10 +139,8 @@ jobs:
       - name: clang-tidy (the code built on the Mac)
         run: |
           tidy=(clang-tidy -p out/build/macos-release --quiet --extra-arg=-isysroot"$(xcrun --show-sdk-path)")
-          git ls-files 'src/core/*.cpp' 'src/app/*.cpp' 'src/platform/mac/*.cpp' 'src/platform/posix/*.cpp' 'tests/*.cpp' ':!src/core/link/usbmux.cpp' |
+          git ls-files 'src/core/*.cpp' 'src/app/*.cpp' 'src/platform/mac/*.cpp' 'src/platform/posix/*.cpp' 'tests/*.cpp' |
             xargs -P 4 -n 4 "${tidy[@]}" 2>&1 | tee tidy.log
-          # Its numbers get their names once the change under way there is in.
-          "${tidy[@]}" --checks=-readability-magic-numbers src/core/link/usbmux.cpp 2>&1 | tee -a tidy.log
           ! grep -E "(warning|error):" tidy.log
 
   # Microsoft's code analysis on the Windows code (the other jobs can't see it).
