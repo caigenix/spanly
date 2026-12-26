@@ -75,24 +75,28 @@ SyntheticPen::~SyntheticPen() {
 
 void SyntheticPen::Post(const PenEvent& e, POINT at) {
   if (!device_) return;
-  if (e.action == PenEvent::kOut) return Leave();
+  if (e.action == PenEvent::Action::kOut) return Leave();
   at_ = at;
   last_ = e;
   uint32_t flags = POINTER_FLAG_INRANGE;
   switch (e.action) {
-    case PenEvent::kDown:
+    case PenEvent::Action::kDown:
       down_ = true;
       flags |=
           POINTER_FLAG_DOWN | POINTER_FLAG_INCONTACT | POINTER_FLAG_FIRSTBUTTON;
       break;
-    case PenEvent::kUp:
+    case PenEvent::Action::kUp:
       if (!down_) return;
       down_ = false;
       flags |= POINTER_FLAG_UP;
       break;
-    default:  // hover, move
+    case PenEvent::Action::kHover:
+    case PenEvent::Action::kMove:
       flags |= POINTER_FLAG_UPDATE;
       if (down_) flags |= POINTER_FLAG_INCONTACT | POINTER_FLAG_FIRSTBUTTON;
+      break;
+    case PenEvent::Action::kOut:
+      return;  // Leave, above
   }
   if (!in_range_) flags |= POINTER_FLAG_NEW;
   in_range_ = true;
@@ -171,18 +175,18 @@ void SyntheticTouch::Change(const Finger& f, POINT at) {
   }
   c->at = at;
   switch (f.action) {
-    case Finger::kDown:
+    case Finger::Action::kDown:
       c->flags = POINTER_FLAG_DOWN | POINTER_FLAG_INRANGE |
                  POINTER_FLAG_INCONTACT | POINTER_FLAG_NEW;
       break;
-    case Finger::kUp:
+    case Finger::Action::kUp:
       c->flags = POINTER_FLAG_UP;
       break;
-    case Finger::kCancel:
+    case Finger::Action::kCancel:
       c->flags = POINTER_FLAG_UP | POINTER_FLAG_CANCELED;
       break;
-    default:
-      break;  // a move: HoldStill's update
+    case Finger::Action::kMove:
+      break;  // HoldStill's update
   }
 }
 

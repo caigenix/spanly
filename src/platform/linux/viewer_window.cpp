@@ -248,7 +248,8 @@ class GtkViewerWindow : public ViewerWindow {
         std::clamp(static_cast<float>((y - (h - ph) / 2) / ph), 0.0F, 1.0F)};
   }
 
-  void Mouse(uint8_t action, uint8_t button, double x, double y) const {
+  void Mouse(MouseEvent::Action action, MouseEvent::Button button, double x,
+             double y) const {
     if (!input_.mouse) return;
     auto [fx, fy] = Position(x, y);
     input_.mouse(action, button, fx, fy);
@@ -269,8 +270,8 @@ class GtkViewerWindow : public ViewerWindow {
 
   // cppcheck-suppress constParameterCallback ; GTK's signal signature
   static gboolean OnMotion(GtkWidget*, GdkEventMotion* e, gpointer self) {
-    static_cast<GtkViewerWindow*>(self)->Mouse(MouseEvent::kMove,
-                                               MouseEvent::kLeft, e->x, e->y);
+    static_cast<GtkViewerWindow*>(self)->Mouse(
+        MouseEvent::Action::kMove, MouseEvent::Button::kLeft, e->x, e->y);
     return TRUE;
   }
 
@@ -281,29 +282,29 @@ class GtkViewerWindow : public ViewerWindow {
     // cppcheck-suppress-end constParameterCallback
     const auto* w = static_cast<const GtkViewerWindow*>(self);
     gtk_widget_grab_focus(widget);
-    uint8_t button = MouseEvent::kLeft;
+    auto button = MouseEvent::Button::kLeft;
     switch (e->button) {
       case GDK_BUTTON_PRIMARY:
         break;
       case GDK_BUTTON_MIDDLE:
-        button = MouseEvent::kMiddle;
+        button = MouseEvent::Button::kMiddle;
         break;
       case GDK_BUTTON_SECONDARY:
-        button = MouseEvent::kRight;
+        button = MouseEvent::Button::kRight;
         break;
       case gtk::kButtonBack:
-        button = MouseEvent::kBack;
+        button = MouseEvent::Button::kBack;
         break;
       case gtk::kButtonForward:
-        button = MouseEvent::kForward;
+        button = MouseEvent::Button::kForward;
         break;
       default:
         return TRUE;
     }
     if (e->type == GDK_BUTTON_PRESS)
-      w->Mouse(MouseEvent::kDown, button, e->x, e->y);
+      w->Mouse(MouseEvent::Action::kDown, button, e->x, e->y);
     if (e->type == GDK_BUTTON_RELEASE)
-      w->Mouse(MouseEvent::kUp, button, e->x, e->y);
+      w->Mouse(MouseEvent::Action::kUp, button, e->x, e->y);
     return TRUE;
   }
 

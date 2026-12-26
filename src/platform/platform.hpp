@@ -83,6 +83,10 @@ Rect DisplayBounds(DisplayId id);  // in points, global coordinates
 std::optional<DisplayId> DisplayNamed(const std::string& fragment);
 Point CursorLocation();
 
+/// Where a device's display goes beside the main one. kKeep: it stays where it
+/// is, for the user to arrange.
+enum class Placement : uint8_t { kRight, kLeft, kAbove, kBelow, kKeep };
+
 /// What displays refresh at where nothing says otherwise, Hz.
 constexpr int kStandardRefresh = 60;
 
@@ -107,7 +111,7 @@ class VirtualDisplay {
   virtual void SelectMode() = 0;
   /// Move it next to the main display, beyond `others` (the other devices'
   /// displays).
-  virtual void Place(const std::string& position,
+  virtual void Place(Placement position,
                      const std::vector<DisplayId>& others) = 0;
   /// Its text size in percent (100, 125, ...; 0: the system's own choice),
   /// where Supports(Feature::kTextSize).
@@ -151,6 +155,7 @@ class Capture {
   virtual void ResendLast() = 0;
 };
 
+/// As SIZE and SHARE_SIZE number them.
 enum class Codec : uint32_t { kH264 = 0, kHevc = 1 };
 
 class Encoder {
@@ -205,10 +210,10 @@ class Pointer {
   DisplayId display = 0;       // positions are fractions (0-1) of this display
   bool restore_cursor = true;  // put the cursor back where it was after a touch
 
-  virtual void Touch(uint8_t action, float x, float y) = 0;
-  virtual void Scroll(uint8_t kind, uint8_t phase, bool last, float x, float y,
-                      float dx, float dy) = 0;
-  virtual void Zoom(int8_t direction, float x, float y) = 0;
+  virtual void Touch(TouchAction action, float x, float y) = 0;
+  virtual void Scroll(ScrollKind kind, ScrollPhase phase, bool last, float x,
+                      float y, float dx, float dy) = 0;
+  virtual void Zoom(ZoomStep step, float x, float y) = 0;
   /// Pressure and tilt where Supports(Feature::kPenPressure); elsewhere a
   /// precise mouse (the barrel button: the right button).
   virtual void Pen(const PenEvent& e) = 0;
@@ -290,8 +295,7 @@ void InstallMicrophone();  // asks for the administrator password
 class VideoWindow {
  public:
   struct Input {
-    // kTouchDown and so on.
-    std::function<void(uint8_t action, float x, float y)> pointer;
+    std::function<void(TouchAction action, float x, float y)> pointer;
     std::function<void(float x, float y, float dx, float dy)> scroll;
     // A REMOTE_KEY payload (remote_key.hpp).
     std::function<void(ByteView key)> key;

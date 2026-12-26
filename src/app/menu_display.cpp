@@ -23,18 +23,18 @@ using platform::MenuItem;
 
 namespace {
 
-ChoiceList Resolutions() {
+ChoiceList<Quality> Resolutions() {
   // TRANSLATORS: a choice under Resolution (Text Size has its own Automatic).
   std::string automatic = TrC("resolution", "Automatic");
 #ifdef _WIN32
   // Windows scales by text size instead: Standard is half the pixels each way.
-  return {{"auto", automatic},
-          {"retina", Tr("Full (sharpest)")},
-          {"standard", Tr("Half (larger, lightest)")}};
+  return {{Quality::kAuto, automatic},
+          {Quality::kRetina, Tr("Full (sharpest)")},
+          {Quality::kStandard, Tr("Half (larger, lightest)")}};
 #else
-  return {{"auto", automatic},
-          {"retina", Tr("Retina (sharpest)")},
-          {"standard", Tr("Standard (lightest)")}};
+  return {{Quality::kAuto, automatic},
+          {Quality::kRetina, Tr("Retina (sharpest)")},
+          {Quality::kStandard, Tr("Standard (lightest)")}};
 #endif
 }
 
@@ -70,19 +70,17 @@ std::vector<MenuItem> PerDevice(
 std::vector<MenuItem> Menu::ResolutionItems() {
   auto devices = Connected(c_);
   if (devices.empty()) {
-    return Choices(
-        Resolutions(), QualityValue(settings_.quality()),
-        [this](const std::string& v) { settings_.set_quality(QualityOf(v)); });
+    return Choices(Resolutions(), settings_.quality(),
+                   [this](Quality q) { settings_.set_quality(q); });
   }
   return PerDevice(devices, [this](const auto& s) {
     std::weak_ptr<DeviceSession> weak = s;
-    return Choices(Resolutions(), QualityValue(settings_.QualityFor(s->Id())),
-                   [this, weak](const std::string& v) {
+    return Choices(Resolutions(), settings_.QualityFor(s->Id()),
+                   [this, weak](Quality q) {
                      auto s = weak.lock();
                      if (!s) return;
-                     settings_.set_quality(QualityOf(v));  // and the next
-                     c_.SetDisplayOptions(s, QualityOf(v),
-                                          settings_.TextSizeFor(s->Id()),
+                     settings_.set_quality(q);  // and the next
+                     c_.SetDisplayOptions(s, q, settings_.TextSizeFor(s->Id()),
                                           settings_.FrameRateFor(s->Id()));
                    });
   });
@@ -95,22 +93,21 @@ std::vector<MenuItem> Menu::TextSizeItems() {
     return {MenuItem::Label(Tr("Connect a device in Extend mode to choose"))};
   // TRANSLATORS: a choice under Text Size (Resolution has its own Automatic).
   const std::string automatic = TrC("text size", "Automatic");
-  ChoiceList sizes;
+  ChoiceList<int> sizes;
   std::ranges::transform(
       kTextSizes, std::back_inserter(sizes), [&automatic](int percent) {
-        return std::pair(std::to_string(percent),
+        return std::pair(percent,
                          percent == 0 ? automatic : Trf("{}%", percent));
       });
   return PerDevice(devices, [this, sizes](const auto& s) {
     std::weak_ptr<DeviceSession> weak = s;
-    return Choices(sizes, std::to_string(settings_.TextSizeFor(s->Id())),
-                   [this, weak](const std::string& v) {
-                     auto s = weak.lock();
-                     if (!s) return;
-                     c_.SetDisplayOptions(s, settings_.QualityFor(s->Id()),
-                                          std::stoi(v),
-                                          settings_.FrameRateFor(s->Id()));
-                   });
+    return Choices(
+        sizes, settings_.TextSizeFor(s->Id()), [this, weak](int percent) {
+          auto s = weak.lock();
+          if (!s) return;
+          c_.SetDisplayOptions(s, settings_.QualityFor(s->Id()), percent,
+                               settings_.FrameRateFor(s->Id()));
+        });
   });
 }
 
@@ -126,22 +123,20 @@ std::vector<MenuItem> Menu::FrameRateItems() {
   }
   return PerDevice(devices, [this](const auto& s) {
     constexpr int kLighterFps = 30;
-    ChoiceList rates;
+    ChoiceList<int> rates;
     for (int fps : kFrameRates) {
       if (fps > s->MaxFps()) continue;
-      rates.emplace_back(std::to_string(fps),
-                         fps == 0 ? Tr("Automatic (60, or 30 on battery)")
-                         : fps == kLighterFps ? Tr("30 fps (lighter)")
-                                              : Trf("{} fps", fps));
+      rates.emplace_back(fps, fps == 0 ? Tr("Automatic (60, or 30 on battery)")
+                              : fps == kLighterFps ? Tr("30 fps (lighter)")
+                                                   : Trf("{} fps", fps));
     }
     std::weak_ptr<DeviceSession> weak = s;
-    return Choices(rates, std::to_string(settings_.FrameRateFor(s->Id())),
-                   [this, weak](const std::string& v) {
+    return Choices(rates, settings_.FrameRateFor(s->Id()),
+                   [this, weak](int fps) {
                      auto s = weak.lock();
                      if (!s) return;
                      c_.SetDisplayOptions(s, settings_.QualityFor(s->Id()),
-                                          settings_.TextSizeFor(s->Id()),
-                                          std::stoi(v));
+                                          settings_.TextSizeFor(s->Id()), fps);
                    });
   });
 }
@@ -149,11 +144,10 @@ std::vector<MenuItem> Menu::FrameRateItems() {
 /// Windows: touches as Windows' own (its pinch, edge swipes and touch
 /// keyboard), or as mouse gestures (scrolling with momentum, as on a Mac).
 std::vector<MenuItem> Menu::TouchItems() {
-  return Choices(
-      Translated({{"windows", "Windows Touch (pinch, swipe from edges)"},
-                  {"mouse", "Mouse Gestures (scroll with momentum)"}}),
-      settings_.native_touch() ? "windows" : "mouse",
-      [this](const std::string& v) { c_.SetNativeTouch(v == "windows"); });
+  return Choices<bool>({{true, Tr("Windows Touch (pinch, swipe from edges)")},
+                        {false, Tr("Mouse Gestures (scroll with momentum)")}},
+                       settings_.native_touch(),
+                       [this](bool on) { c_.SetNativeTouch(on); });
 }
 
 }  // namespace spanly

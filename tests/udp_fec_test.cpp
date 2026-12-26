@@ -78,7 +78,7 @@ TEST(UdpFecTest, DeviceRebuildsLostDatagramsFromParity) {
   std::mt19937 rng = Repeatable(3);
   std::ranges::generate(payload, [&] { return static_cast<uint8_t>(rng()); });
   const size_t split = 5;
-  p.Start(static_cast<uint8_t>(Msg::kFrame), 9, ByteView(payload).first(split),
+  p.Start(Msg::kFrame, 9, ByteView(payload).first(split),
           ByteView(payload).subspan(split));
   std::vector<Bytes> sent;
   for (ByteView d = p.Next(); !d.empty(); d = p.Next()) {
@@ -120,7 +120,7 @@ TEST(UdpFecTest, SmallFramesGetOneParityDatagram) {
   UdpPacketizer p(key);
   p.SetOverhead(0.5);
   Bytes payload(700, 1);
-  p.Start(static_cast<uint8_t>(Msg::kFrame), 1, payload);
+  p.Start(Msg::kFrame, 1, payload);
   std::vector<Bytes> sent;
   for (ByteView d = p.Next(); !d.empty(); d = p.Next()) {
     sent.emplace_back(d.begin(), d.end());

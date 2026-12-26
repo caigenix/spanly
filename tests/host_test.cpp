@@ -102,7 +102,7 @@ class FakeDisplay : public platform::VirtualDisplay {
   bool HiDpi() const override { return false; }
   bool Resize(int /*device_w*/, int /*device_h*/) override { return false; }
   void SelectMode() override {}
-  void Place(const std::string& /*position*/,
+  void Place(platform::Placement /*position*/,
              const std::vector<platform::DisplayId>& /*others*/) override {}
 
  private:
@@ -162,12 +162,12 @@ class FakeEncoder : public platform::Encoder {
 class FakePointer : public platform::Pointer {
  public:
   explicit FakePointer(Made& made) : made_(made) {}
-  void Touch(uint8_t /*action*/, float x, float /*y*/) override {
+  void Touch(TouchAction /*action*/, float x, float /*y*/) override {
     made_.touches.emplace_back(display, x);
   }
-  void Scroll(uint8_t /*kind*/, uint8_t /*phase*/, bool /*last*/, float /*x*/,
-              float /*y*/, float /*dx*/, float /*dy*/) override {}
-  void Zoom(int8_t /*direction*/, float /*x*/, float /*y*/) override {}
+  void Scroll(ScrollKind /*kind*/, ScrollPhase /*phase*/, bool /*last*/,
+              float /*x*/, float /*y*/, float /*dx*/, float /*dy*/) override {}
+  void Zoom(ZoomStep /*step*/, float /*x*/, float /*y*/) override {}
   void Pen(const PenEvent& /*e*/) override {}
   void Mouse(const MouseEvent& /*e*/) override {}
   void Wheel(float /*x*/, float /*y*/, float /*dx*/, float /*dy*/) override {}
@@ -266,8 +266,7 @@ class HostTest : public ::testing::Test {
   std::optional<KeptMessage> Next(Msg type) {
     auto find = [&]() -> std::optional<KeptMessage> {
       std::scoped_lock l(got_m_);
-      auto it = std::ranges::find(got_, static_cast<uint8_t>(type),
-                                  &KeptMessage::type);
+      auto it = std::ranges::find(got_, type, &KeptMessage::type);
       return it == got_.end() ? std::nullopt : std::optional(*it);
     };
     fake::RunMainUntil([&] { return find().has_value(); }, 10s);
@@ -336,6 +335,19 @@ TEST_F(HostTest, ATouchGoesToTheDisplayOfTheDeviceItCameFrom) {
   EXPECT_EQ(made_.touches.front(), (std::pair{kVirtual, 0.25F}));
 }
 
+TEST_F(HostTest, TheDeviceChoosesItsMode) {
+  controller_->Start();
+  Join();
+  if (IsSkipped()) return;
+  ASSERT_TRUE(Next(Msg::kSize).has_value());
+  const std::string id = ToHex(DeviceId());
+  ASSERT_EQ(settings_.ModeFor(id), Mode::kExtend);
+  device_->Send(Msg::kSetMode, Bytes{2});  // there is no such mode
+  device_->Send(Msg::kSetMode, Bytes{1});
+  EXPECT_TRUE(fake::RunMainUntil(
+      [&] { return settings_.ModeFor(id) == Mode::kMirror; }, 10s));
+}
+
 TEST_F(HostTest, ADeviceThatLeavesTakesItsDisplayWithIt) {
   controller_->Start();
   Join();
@@ -371,6 +383,41 @@ TEST(SettingsTest, KeepsWhatIsSetInItsStore) {
   EXPECT_FALSE(again.viewer_full_screen());
   EXPECT_EQ(again.viewer_hosts(), "a host");
   EXPECT_EQ(again.computer_id(), settings.computer_id());  // made once
+}
+
+TEST(SettingsTest, KeepsChoicesAsTheirWords) {
+  MemoryStore store;
+  Settings settings(store);
+  EXPECT_EQ(settings.position(), platform::Placement::kRight);
+  EXPECT_EQ(settings.sound(), Sound::kMac);
+  settings.set_position(platform::Placement::kAbove);
+  settings.set_sound(Sound::kDevice);
+  settings.set_mode(Mode::kMirror);
+  settings.SetQualityFor("tablet", Quality::kRetina);
+  // As every version has written them.
+  EXPECT_EQ(store.String("position"), "above");
+  EXPECT_EQ(store.String("sound"), "device");
+  EXPECT_EQ(store.String("mode"), "mirror");
+  EXPECT_EQ(store.String("quality.tablet"), "retina");
+  Settings again(store);
+  EXPECT_EQ(again.position(), platform::Placement::kAbove);
+  EXPECT_EQ(again.sound(), Sound::kDevice);
+  EXPECT_EQ(again.ModeFor("tablet"), Mode::kMirror);  // the one last chosen
+  EXPECT_EQ(again.QualityFor("tablet"), Quality::kRetina);
+  EXPECT_EQ(again.QualityFor("phone"), Quality::kAuto);
+}
+
+TEST(SettingsTest, AWordItDoesntKnowCountsAsNoChoice) {
+  MemoryStore store;
+  store.Set("position", std::string("rihgt"));
+  store.Set("mode.tablet", std::string("cube"));
+  store.Set("mode", std::string("mirror"));
+  store.Set("sound", std::string(""));
+  store.Set("audio", true);  // an earlier version's setting
+  Settings settings(store);
+  EXPECT_EQ(settings.position(), platform::Placement::kRight);
+  EXPECT_EQ(settings.ModeFor("tablet"), Mode::kMirror);
+  EXPECT_EQ(settings.sound(), Sound::kBoth);
 }
 
 }  // namespace

@@ -220,7 +220,7 @@ struct Events {
   std::condition_variable changed;
   std::optional<Hello> hello;
   std::vector<uint32_t> acks;
-  std::vector<uint8_t> viewer_got;  // message types the viewer received
+  std::vector<Msg> viewer_got;  // message types the viewer received
 
   template <class Done>
   bool Wait(Done done) {
@@ -300,8 +300,7 @@ TEST(ViewerLinkTest, SaysHelloAndStreams) {
   for (uint32_t v : {2560U, 1440U, 1U}) PutU32(size, v);
   p.host->Send(Msg::kSize, size);
   ASSERT_TRUE(heard.Wait([&] {
-    return std::ranges::find(heard.viewer_got,
-                             static_cast<uint8_t>(Msg::kSize)) !=
+    return std::ranges::find(heard.viewer_got, Msg::kSize) !=
            heard.viewer_got.end();
   }));
   Bytes ack;

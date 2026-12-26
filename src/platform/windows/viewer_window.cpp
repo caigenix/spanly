@@ -45,10 +45,12 @@ constexpr double kScreenShare = 0.8;  // of the work area
 constexpr WORD kBitsPerPixel = 32;
 
 /// MOUSE's button for a button message.
-uint8_t ButtonOf(UINT msg) {
-  if (msg == WM_LBUTTONDOWN || msg == WM_LBUTTONUP) return MouseEvent::kLeft;
-  if (msg == WM_RBUTTONDOWN || msg == WM_RBUTTONUP) return MouseEvent::kRight;
-  return MouseEvent::kMiddle;
+MouseEvent::Button ButtonOf(UINT msg) {
+  if (msg == WM_LBUTTONDOWN || msg == WM_LBUTTONUP)
+    return MouseEvent::Button::kLeft;
+  if (msg == WM_RBUTTONDOWN || msg == WM_RBUTTONUP)
+    return MouseEvent::Button::kRight;
+  return MouseEvent::Button::kMiddle;
 }
 
 class WinViewerWindow : public ViewerWindow {
@@ -245,7 +247,8 @@ class WinViewerWindow : public ViewerWindow {
     return {std::clamp(x, 0.0F, 1.0F), std::clamp(y, 0.0F, 1.0F)};
   }
 
-  void Mouse(uint8_t action, uint8_t button, LPARAM l) const {
+  void Mouse(MouseEvent::Action action, MouseEvent::Button button,
+             LPARAM l) const {
     if (!input_.mouse) return;
     auto [x, y] = Position({GET_X_LPARAM(l), GET_Y_LPARAM(l)});
     input_.mouse(action, button, x, y);
@@ -356,25 +359,27 @@ class WinViewerWindow : public ViewerWindow {
         }
         break;
       case WM_MOUSEMOVE:
-        self->Mouse(MouseEvent::kMove, MouseEvent::kLeft, l);
+        self->Mouse(MouseEvent::Action::kMove, MouseEvent::Button::kLeft, l);
         return 0;
       case WM_LBUTTONDOWN:
       case WM_RBUTTONDOWN:
       case WM_MBUTTONDOWN:
         SetCapture(hwnd);
-        self->Mouse(MouseEvent::kDown, ButtonOf(msg), l);
+        self->Mouse(MouseEvent::Action::kDown, ButtonOf(msg), l);
         return 0;
       case WM_LBUTTONUP:
       case WM_RBUTTONUP:
       case WM_MBUTTONUP:
         ReleaseCapture();
-        self->Mouse(MouseEvent::kUp, ButtonOf(msg), l);
+        self->Mouse(MouseEvent::Action::kUp, ButtonOf(msg), l);
         return 0;
       case WM_XBUTTONDOWN:
       case WM_XBUTTONUP:
-        self->Mouse(msg == WM_XBUTTONDOWN ? MouseEvent::kDown : MouseEvent::kUp,
-                    GET_XBUTTON_WPARAM(w) == XBUTTON1 ? MouseEvent::kBack
-                                                      : MouseEvent::kForward,
+        self->Mouse(msg == WM_XBUTTONDOWN ? MouseEvent::Action::kDown
+                                          : MouseEvent::Action::kUp,
+                    GET_XBUTTON_WPARAM(w) == XBUTTON1
+                        ? MouseEvent::Button::kBack
+                        : MouseEvent::Button::kForward,
                     l);
         return TRUE;
       case WM_MOUSEWHEEL:

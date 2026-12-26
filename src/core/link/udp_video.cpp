@@ -83,8 +83,7 @@ std::shared_ptr<UdpPeer> UdpEndpoint::PeerAt(const net::Address& from) {
   return it == expected_.end() ? nullptr : it->second.peer.lock();
 }
 
-void UdpPacketizer::Start(uint8_t type, uint32_t id, ByteView head,
-                          ByteView body) {
+void UdpPacketizer::Start(Msg type, uint32_t id, ByteView head, ByteView body) {
   type_ = type;
   id_ = id;
   head_ = head;

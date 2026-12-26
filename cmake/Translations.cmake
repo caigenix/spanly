@@ -10,9 +10,8 @@
 #   cmake -P cmake/Translations.cmake tables <file>   # the C++ tables (the build runs this)
 #
 # The English is in the code: every Tr("...") and TrC("context", "...") in
-# src/app, and the titles of Translated({{value, title}, ...}) lists. A
-# `// TRANSLATORS:` comment on the lines just above one goes to translators
-# with it.
+# src/app. A `// TRANSLATORS:` comment on the lines just above one goes to
+# translators with it.
 #
 # `update` writes po/spanly.pot (all the English) and merges it into each
 # po/<code>.po. A new text starts untranslated; when English changes, the old
@@ -82,10 +81,6 @@ set(spanly_literals "(${spanly_literal}${spanly_space}*)+") # adjacent ones, joi
 set(spanly_re_tr "[^A-Za-z0-9_](Trf?)\\(${spanly_space}*(${spanly_literals})")
 # TrC("context", "..."): 1 the context, 3 the literals.
 set(spanly_re_trc "[^A-Za-z0-9_]TrC\\(${spanly_space}*(${spanly_literal})${spanly_space}*,${spanly_space}*(${spanly_literals})")
-# {value, title} in a Translated({...}) list: 2 the title's literals.
-set(spanly_re_pair "{${spanly_space}*${spanly_literal}${spanly_space}*,${spanly_space}*(${spanly_literals})}")
-# {value, title} in kModes: 2 the title.
-set(spanly_re_mode "{${spanly_space}*${spanly_literal}${spanly_space}*,${spanly_space}*(${spanly_literal})${spanly_space}*}")
 
 # --- Text ------------------------------------------------------------------------
 
@@ -353,38 +348,6 @@ macro(spanly_extract)
       spanly_joined("${_xliterals}" _xid)
       set(_xformatted FALSE)
       spanly_found()
-    endforeach()
-
-    # Translated({{value, title}, ...}) and kModes = {{value, title}, ...};
-    foreach(_xlist "Translated\\(${spanly_space}*{" "kModes = {")
-      spanly_find_all("${_xlist}" "${_xtext}" _xstarts _xheads)
-      foreach(_xstart _xhead IN ZIP_LISTS _xstarts _xheads)
-        string(LENGTH "${_xhead}" _xlength)
-        math(EXPR _xbody_start "${_xstart} + ${_xlength}")
-        string(SUBSTRING "${_xtext}" ${_xbody_start} -1 _xbody)
-        if(_xlist STREQUAL "kModes = {")
-          set(_xend_re "}${semicolon}")
-          set(_xpair_re "${spanly_re_mode}")
-        else()
-          set(_xend_re "}${spanly_space}*\\)")
-          set(_xpair_re "${spanly_re_pair}")
-        endif()
-        string(REGEX MATCH "${_xend_re}" _xend "${_xbody}")
-        if(_xend STREQUAL "")
-          continue()
-        endif()
-        string(FIND "${_xbody}" "${_xend}" _xat)
-        string(SUBSTRING "${_xbody}" 0 ${_xat} _xbody)
-        spanly_find_all("${_xpair_re}" "${_xbody}" _xpair_positions _xpairs)
-        foreach(_xpair_position _xpair IN ZIP_LISTS _xpair_positions _xpairs)
-          string(REGEX MATCH "${_xpair_re}" _x "${_xpair}")
-          spanly_joined("${CMAKE_MATCH_2}" _xid)
-          set(_xctx "")
-          set(_xformatted FALSE)
-          math(EXPR _xposition "${_xbody_start} + ${_xpair_position}")
-          spanly_found()
-        endforeach()
-      endforeach()
     endforeach()
 
     list(SORT _xrecords)

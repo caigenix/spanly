@@ -10,6 +10,7 @@
 #include <format>
 #include <initializer_list>
 #include <limits>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -18,6 +19,7 @@
 #include "core/link/link.hpp"
 #include "core/protocol/hid.hpp"
 #include "core/protocol/protocol.hpp"
+#include "core/protocol/remote_key.hpp"
 #include "tests/bytes.hpp"
 
 namespace spanly {
@@ -26,37 +28,47 @@ namespace {
 uint8_t Type(Msg m) { return static_cast<uint8_t>(m); }
 
 TEST(InputTest, PenCarriesPressureTiltAndEraser) {
-  PenEvent e{
-      PenEvent::kMove, PenEvent::kEraser, 0.25F, 0.5F, 0.75F, -30.F, 45.F};
+  PenEvent e{PenEvent::Action::kMove,
+             PenEvent::kEraser,
+             0.25F,
+             0.5F,
+             0.75F,
+             -30.F,
+             45.F};
   auto p = e.Encode();
   ASSERT_EQ(p.size(), kPenLength);
   ASSERT_TRUE(Plausible(Type(Msg::kPen), p.size()));
   EXPECT_FALSE(Plausible(Type(Msg::kPen), 14));  // the old layout
   // Big-endian floats, after action and buttons: x = 0.25 is 0x3E800000.
-  EXPECT_EQ(p[0], PenEvent::kMove);
+  EXPECT_EQ(p[0], 2);  // move
   EXPECT_EQ(p[1], PenEvent::kEraser);
   EXPECT_EQ(U32At(p, 2), 0x3E800000U);
-  PenEvent back = PenEvent::Parse(p);
-  EXPECT_FLOAT_EQ(back.pressure, 0.75F);
-  EXPECT_FLOAT_EQ(back.tilt_x, -30.F);
-  EXPECT_FLOAT_EQ(back.tilt_y, 45.F);
+  auto back = PenEvent::Parse(p);
+  ASSERT_TRUE(back.has_value());
+  EXPECT_EQ(back->action, PenEvent::Action::kMove);
+  EXPECT_FLOAT_EQ(back->pressure, 0.75F);
+  EXPECT_FLOAT_EQ(back->tilt_x, -30.F);
+  EXPECT_FLOAT_EQ(back->tilt_y, 45.F);
 }
 
 TEST(InputTest, MouseAndWheel) {
-  MouseEvent m{MouseEvent::kDown, MouseEvent::kBack, 0.5F, 1.F};
+  MouseEvent m{MouseEvent::Action::kDown, MouseEvent::Button::kBack, 0.5F, 1.F};
   auto p = m.Encode();
   ASSERT_TRUE(Plausible(Type(Msg::kMouse), p.size()));
-  MouseEvent back = MouseEvent::Parse(p);
-  EXPECT_EQ(back.action, MouseEvent::kDown);
-  EXPECT_EQ(back.button, MouseEvent::kBack);
-  EXPECT_FLOAT_EQ(back.y, 1.F);
+  EXPECT_EQ(p[0], 1);  // down
+  EXPECT_EQ(p[1], 3);  // back
+  auto back = MouseEvent::Parse(p);
+  ASSERT_TRUE(back.has_value());
+  EXPECT_EQ(back->action, MouseEvent::Action::kDown);
+  EXPECT_EQ(back->button, MouseEvent::Button::kBack);
+  EXPECT_FLOAT_EQ(back->y, 1.F);
   EXPECT_TRUE(Plausible(Type(Msg::kWheel), 16));
   EXPECT_FALSE(Plausible(Type(Msg::kWheel), 12));
 }
 
 TEST(InputTest, TouchesCarryEveryFinger) {
-  std::vector<Finger> fingers = {{3, Finger::kDown, 0.1F, 0.2F},
-                                 {7, Finger::kMove, 0.3F, 0.4F}};
+  std::vector<Finger> fingers = {{3, Finger::Action::kDown, 0.1F, 0.2F},
+                                 {7, Finger::Action::kMove, 0.3F, 0.4F}};
   auto p = EncodeTouches(fingers);
   ASSERT_EQ(p.size(), 21U);
   ASSERT_TRUE(Plausible(Type(Msg::kTouches), p.size()));
@@ -65,7 +77,7 @@ TEST(InputTest, TouchesCarryEveryFinger) {
   auto back = ParseTouches(p);
   ASSERT_EQ(back.size(), 2U);
   EXPECT_EQ(back[1].id, 7);
-  EXPECT_EQ(back[1].action, Finger::kMove);
+  EXPECT_EQ(back[1].action, Finger::Action::kMove);
   EXPECT_FLOAT_EQ(back[0].y, 0.2F);
   // A count larger than the fingers sent reads only those there.
   p[0] = 9;
@@ -73,7 +85,7 @@ TEST(InputTest, TouchesCarryEveryFinger) {
 }
 
 TEST(InputTest, KeysAsHidUsagesAndText) {
-  KeyEvent k{KeyEvent::kHid, true, 0x04, {}};  // A, down
+  KeyEvent k{KeyEvent::Kind::kHid, true, 0x04, {}};  // A, down
   auto p = k.Encode();
   EXPECT_EQ(ToBytes(p), (Bytes{3, 1, 0x00, 0x04}));
   auto back = KeyEvent::Parse(p);
@@ -81,7 +93,7 @@ TEST(InputTest, KeysAsHidUsagesAndText) {
   EXPECT_TRUE(back->pressed);
   EXPECT_EQ(back->usage, 0x04);
   EXPECT_FALSE(KeyEvent::Parse(Bytes{3, 1, 0}).has_value());  // too short
-  KeyEvent text{KeyEvent::kText, false, 0, "héllo"};
+  KeyEvent text{KeyEvent::Kind::kText, false, 0, "héllo"};
   auto typed = KeyEvent::Parse(text.Encode());
   ASSERT_TRUE(typed.has_value());
   EXPECT_EQ(typed->text, "héllo");
@@ -115,22 +127,24 @@ Bytes Floats(std::initializer_list<float> values) {
 TEST(InputTest, InputFloatsAreFiniteAndBounded) {
   constexpr float kNan = std::numeric_limits<float>::quiet_NaN();
   constexpr float kInf = std::numeric_limits<float>::infinity();
-  Bytes mouse{MouseEvent::kMove, MouseEvent::kLeft};
+  Bytes mouse{0, 0};  // move, left
   Bytes xy = Floats({kNan, -kInf});
   mouse.insert(mouse.end(), xy.begin(), xy.end());
-  MouseEvent m = MouseEvent::Parse(mouse);
-  EXPECT_EQ(m.x, 0.F);
-  EXPECT_EQ(m.y, -kMaxInputValue);
+  auto m = MouseEvent::Parse(mouse);
+  ASSERT_TRUE(m.has_value());
+  EXPECT_EQ(m->x, 0.F);
+  EXPECT_EQ(m->y, -kMaxInputValue);
 
-  PenEvent pen{PenEvent::kDown, 0, 0.5F, kInf, kNan, 1e30F, -1e30F};
-  PenEvent p = PenEvent::Parse(pen.Encode());
-  EXPECT_FLOAT_EQ(p.x, 0.5F);
-  EXPECT_EQ(p.y, kMaxInputValue);
-  EXPECT_EQ(p.pressure, 0.F);
-  EXPECT_EQ(p.tilt_x, kMaxInputValue);
-  EXPECT_EQ(p.tilt_y, -kMaxInputValue);
+  PenEvent pen{PenEvent::Action::kDown, 0, 0.5F, kInf, kNan, 1e30F, -1e30F};
+  auto p = PenEvent::Parse(pen.Encode());
+  ASSERT_TRUE(p.has_value());
+  EXPECT_FLOAT_EQ(p->x, 0.5F);
+  EXPECT_EQ(p->y, kMaxInputValue);
+  EXPECT_EQ(p->pressure, 0.F);
+  EXPECT_EQ(p->tilt_x, kMaxInputValue);
+  EXPECT_EQ(p->tilt_y, -kMaxInputValue);
 
-  const Finger far{1, Finger::kDown, kNan, 2e9F};
+  const Finger far{1, Finger::Action::kDown, kNan, 2e9F};
   auto fingers = ParseTouches(EncodeTouches({&far, 1}));
   ASSERT_EQ(fingers.size(), 1U);
   EXPECT_EQ(fingers[0].x, 0.F);
@@ -141,10 +155,10 @@ TEST(InputTest, InputFloatsAreFiniteAndBounded) {
   link.on_wheel = [&](float x, float y, float dx, float dy) {
     got = {x, y, dx, dy};
   };
-  link.on_touch = [&](uint8_t, float x, float y) { got = {x, y}; };
-  link.on_scroll = [&](uint8_t, uint8_t, bool, float x, float y, float dx,
-                       float dy) { got = {x, y, dx, dy}; };
-  link.on_zoom = [&](int8_t, float x, float y) { got = {x, y}; };
+  link.on_touch = [&](TouchAction, float x, float y) { got = {x, y}; };
+  link.on_scroll = [&](ScrollKind, ScrollPhase, bool, float x, float y,
+                       float dx, float dy) { got = {x, y, dx, dy}; };
+  link.on_zoom = [&](ZoomStep, float x, float y) { got = {x, y}; };
   link.Feed(Encode(Msg::kWheel, Floats({0.5F, kNan, kInf, -3e38F})));
   EXPECT_EQ(got,
             (std::vector<float>{0.5F, 0.F, kMaxInputValue, -kMaxInputValue}));
@@ -162,6 +176,106 @@ TEST(InputTest, InputFloatsAreFiniteAndBounded) {
   zoom.insert(zoom.end(), at.begin(), at.end());
   link.Feed(Encode(Msg::kZoom, zoom));
   EXPECT_EQ(got, (std::vector<float>{0.F, kMaxInputValue}));
+}
+
+/// `first`, then as many zeros as make `size` bytes.
+Bytes Padded(Bytes first, size_t size) {
+  first.resize(size);
+  return first;
+}
+
+// What a field with a fixed set of choices says over the network is looked at
+// before it becomes an enum: a message with any other number does nothing.
+TEST(InputTest, ChoicesThatDontExistAreIgnored) {
+  FedLink link;
+  int heard = 0;
+  size_t fingers = 0;
+  link.on_touch = [&](TouchAction, float, float) { ++heard; };
+  link.on_scroll = [&](ScrollKind, ScrollPhase, bool, float, float, float,
+                       float) { ++heard; };
+  link.on_zoom = [&](ZoomStep, float, float) { ++heard; };
+  link.on_pen = [&](const PenEvent&) { ++heard; };
+  link.on_mouse = [&](const MouseEvent&) { ++heard; };
+  link.on_key = [&](const KeyEvent&) { ++heard; };
+  link.on_touches = [&](std::span<const Finger> f) { fingers = f.size(); };
+  link.on_share_status = [&](ShareState, bool) { ++heard; };
+  link.on_set_mode = [&](Mode) { ++heard; };
+  link.on_set_display_options = [&](Quality, int, int) { ++heard; };
+  struct Case {
+    Msg type;
+    size_t length;
+    Bytes known, unknown;
+  };
+  const Case cases[] = {
+      {Msg::kTouch, kTouchLength, {3}, {4}},
+      {Msg::kScroll, kScrollLength, {1, 4}, {2, 4}},
+      {Msg::kScroll, kScrollLength, {0, 2}, {0, 3}},
+      {Msg::kScroll, kScrollLength, {0, 1}, {0, 0}},
+      {Msg::kZoom, kZoomLength, {0xFF}, {0}},  // -1: out
+      {Msg::kPen, kPenLength, {4}, {5}},
+      {Msg::kMouse, kMouseLength, {2, 4}, {3, 4}},
+      {Msg::kMouse, kMouseLength, {0, 0}, {0, 5}},
+      {Msg::kKey, 2, {0}, {4}},
+      {Msg::kShareStatus, kShareStatusLength, {2}, {3}},
+      {Msg::kSetMode, 1, {1}, {2}},
+      {Msg::kSetDisplayOptions, kSetDisplayOptionsLength, {2}, {0xFF}},
+  };
+  for (const Case& c : cases) {
+    heard = 0;
+    link.Feed(Encode(c.type, Padded(c.unknown, c.length)));
+    EXPECT_EQ(heard, 0) << int{Type(c.type)};
+    link.Feed(Encode(c.type, Padded(c.known, c.length)));
+    EXPECT_EQ(heard, 1) << int{Type(c.type)};
+  }
+  // Of several fingers, only the one it says nothing known about is left out.
+  auto p = EncodeTouches(std::vector<Finger>{{.id = 1}, {.id = 2}});
+  p[2] = 4;  // the first finger's action
+  link.Feed(Encode(Msg::kTouches, p));
+  EXPECT_EQ(fingers, 1U);
+}
+
+// Both apps go by these numbers (PROTOCOL.md).
+TEST(InputTest, ChoicesKeepTheirNumbers) {
+  Bytes sent;
+  auto say = [&sent](auto... choices) {
+    FixedBytes<8> p;
+    (p.U8(choices), ...);
+    sent = ToBytes(p);
+  };
+  say(TouchAction::kDown, TouchAction::kMove, TouchAction::kUp,
+      TouchAction::kLongPress);
+  EXPECT_EQ(sent, (Bytes{0, 1, 2, 3}));
+  say(ScrollKind::kFingers, ScrollKind::kMomentum);
+  EXPECT_EQ(sent, (Bytes{0, 1}));
+  say(ScrollPhase::kBegan, ScrollPhase::kChanged, ScrollPhase::kEnded);
+  EXPECT_EQ(sent, (Bytes{1, 2, 4}));
+  say(ZoomStep::kIn, ZoomStep::kOut);
+  EXPECT_EQ(sent, (Bytes{1, 0xFF}));
+  using Pen = PenEvent::Action;
+  say(Pen::kHover, Pen::kDown, Pen::kMove, Pen::kUp, Pen::kOut);
+  EXPECT_EQ(sent, (Bytes{0, 1, 2, 3, 4}));
+  using Mouse = MouseEvent::Action;
+  say(Mouse::kMove, Mouse::kDown, Mouse::kUp);
+  EXPECT_EQ(sent, (Bytes{0, 1, 2}));
+  using Button = MouseEvent::Button;
+  say(Button::kLeft, Button::kRight, Button::kMiddle, Button::kBack,
+      Button::kForward);
+  EXPECT_EQ(sent, (Bytes{0, 1, 2, 3, 4}));
+  using Touch = Finger::Action;
+  say(Touch::kDown, Touch::kMove, Touch::kUp, Touch::kCancel);
+  EXPECT_EQ(sent, (Bytes{0, 1, 2, 3}));
+  using Kind = KeyEvent::Kind;
+  say(Kind::kText, Kind::kAndroidKey, Kind::kGlobal, Kind::kHid);
+  EXPECT_EQ(sent, (Bytes{0, 1, 2, 3}));
+  using Global = remote_key::Action;
+  say(Global::kBack, Global::kHome, Global::kRecents);
+  EXPECT_EQ(sent, (Bytes{1, 2, 3}));
+  say(ShareState::kStopped, ShareState::kOn, ShareState::kDeclined);
+  EXPECT_EQ(sent, (Bytes{0, 1, 2}));
+  say(Mode::kExtend, Mode::kMirror);
+  EXPECT_EQ(sent, (Bytes{0, 1}));
+  say(Quality::kAuto, Quality::kRetina, Quality::kStandard);
+  EXPECT_EQ(sent, (Bytes{0, 1, 2}));
 }
 
 TEST(InputTest, ViewerSideHeaderChecks) {

@@ -5,9 +5,11 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <optional>
 #include <string>
 #include <string_view>
 
+#include "app/words.hpp"
 #include "core/log.hpp"
 #include "spanly/version.hpp"
 
@@ -38,6 +40,15 @@ goes to Spanly if it is already running.
 
 double Number(const char* s) { return s ? std::strtod(s, nullptr) : 0; }
 
+/// `value` is none of the words `option` takes: a mistake to tell, not to guess
+/// at.
+std::nullopt_t Refuse(std::string_view option, std::string_view value,
+                      int& exit_code) {
+  Log("{} can't be {}", option, value);
+  exit_code = 2;
+  return std::nullopt;
+}
+
 }  // namespace
 
 std::optional<Options> Options::Parse(int argc, char** argv, int& exit_code) {
@@ -56,13 +67,16 @@ std::optional<Options> Options::Parse(int argc, char** argv, int& exit_code) {
     } else if (a == "--standard") {
       o.hi_dpi = false;
     } else if (a == "--codec" && next) {
-      o.codec = take();
+      auto codec = FromWord<platform::Codec>(take());
+      if (!codec) return Refuse(a, next, exit_code);
+      o.codec = *codec;
     } else if (a == "--battery-fps" && next) {
       o.battery_fps = static_cast<int>(Number(take()));
     } else if (a == "--stats") {
       o.stats = true;
     } else if (a == "--position" && next) {
-      o.position = take();
+      o.position = FromWord<platform::Placement>(take());
+      if (!o.position) return Refuse(a, next, exit_code);
     } else if (a == "--fps" && next) {
       o.fps = static_cast<int>(Number(take()));
     } else if (a == "--bitrate" && next) {

@@ -83,7 +83,7 @@ class Controller : public SessionHost {
 
   // SessionHost
   std::shared_ptr<DeviceSession> Primary() const override;
-  std::string Position() const override {
+  platform::Placement Position() const override {
     return opts_.position.value_or(settings_.position());
   }
   bool OnBattery() const override { return on_battery_; }

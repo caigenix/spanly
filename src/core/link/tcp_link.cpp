@@ -203,7 +203,7 @@ std::optional<SendCost> TcpLink::SendUdp(Msg type, ByteView head,
     std::scoped_lock fl(fec_m_);
     packetizer_->SetOverhead(fec_overhead_.Current(Clock::now()));
   }
-  packetizer_->Start(static_cast<uint8_t>(type), id, head, body);
+  packetizer_->Start(type, id, head, body);
   for (ByteView d = packetizer_->Next(); !d.empty(); d = packetizer_->Next()) {
     auto before = Clock::now();
     bool sent = udp_.Send(*peer, d);
@@ -226,8 +226,7 @@ std::optional<SendCost> TcpLink::SendAudioUdp(ByteView packet) {
   std::scoped_lock l(audio_m_);
   if (!audio_packetizer_) return std::nullopt;
   SendCost cost;
-  audio_packetizer_->Start(static_cast<uint8_t>(Msg::kAudio), ++audio_id_,
-                           packet);
+  audio_packetizer_->Start(Msg::kAudio, ++audio_id_, packet);
   for (ByteView d = audio_packetizer_->Next(); !d.empty();
        d = audio_packetizer_->Next()) {
     ++cost.datagrams;
@@ -259,7 +258,7 @@ void TcpLink::HandleMessage(const Message& m) {
     Input(tcp_inputs_++, m);
     return;
   }
-  if (m.type == static_cast<uint8_t>(Msg::kHello)) {
+  if (m.type == Msg::kHello) {
     bool first = false;
     {
       std::scoped_lock l(m_);
@@ -268,7 +267,7 @@ void TcpLink::HandleMessage(const Message& m) {
     }
     if (first) Log("device connected over Wi-Fi");
     if (first && (Hello::Parse(m.payload).caps & kCanUdp) != 0) OfferUdp();
-  } else if (m.type == static_cast<uint8_t>(Msg::kUdpLost)) {
+  } else if (m.type == Msg::kUdpLost) {
     bool was = false;
     {
       std::scoped_lock l(m_);
@@ -279,11 +278,11 @@ void TcpLink::HandleMessage(const Message& m) {
       NeedKeyframe();
       Log("UDP went quiet: Wi-Fi video and sound over TCP until it's back");
     }
-  } else if (m.type == static_cast<uint8_t>(Msg::kKeyframeRequest)) {
+  } else if (m.type == Msg::kKeyframeRequest) {
     // A frame was lost all the same: send more parity for a while.
     std::scoped_lock l(fec_m_);
     fec_overhead_.OnLoss(Clock::now());
-  } else if (m.type == static_cast<uint8_t>(Msg::kStandby)) {
+  } else if (m.type == Msg::kStandby) {
     bool first = false;
     {
       std::scoped_lock l(m_);

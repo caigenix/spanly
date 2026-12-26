@@ -56,11 +56,11 @@ class Link : public std::enable_shared_from_this<Link> {
   std::function<void(const Hello&)> on_hello;
   std::function<void()> on_disconnect;
   std::function<void(uint32_t)> on_ack;
-  std::function<void(uint8_t action, float x, float y)> on_touch;
+  std::function<void(TouchAction action, float x, float y)> on_touch;
   /// (kind, phase, last, x, y, dx, dy)
-  std::function<void(uint8_t, uint8_t, bool, float, float, float, float)>
+  std::function<void(ScrollKind, ScrollPhase, bool, float, float, float, float)>
       on_scroll;
-  std::function<void(int8_t direction, float x, float y)> on_zoom;
+  std::function<void(ZoomStep step, float x, float y)> on_zoom;
   std::function<void(const PenEvent&)> on_pen;
   std::function<void(const MouseEvent&)> on_mouse;
   /// (x, y, dx, dy): a wheel, in notches.
@@ -71,15 +71,15 @@ class Link : public std::enable_shared_from_this<Link> {
   std::function<void(int w, int h)> on_share_size;
   std::function<void(ByteView)> on_share_config;
   std::function<void(ByteView)> on_share_frame;  // flags byte stripped
-  std::function<void(uint8_t state, bool control)> on_share_status;
+  std::function<void(ShareState state, bool control)> on_share_status;
   std::function<void(ByteView)> on_share_audio;
   std::function<void(ByteView)> on_mic_audio;
   std::function<void()> on_keyframe_request;
-  /// The device chose extend (0) or mirror (1) for itself.
-  std::function<void(uint8_t mode)> on_set_mode;
-  /// The device chose its resolution (0 auto, 1 sharpest, 2 lightest), text
-  /// size (percent; 0 the system's choice) and frame rate (0 automatic).
-  std::function<void(uint8_t resolution, int text_size, int fps)>
+  /// The device chose extend or mirror for itself.
+  std::function<void(Mode mode)> on_set_mode;
+  /// The device chose its resolution, text size (percent; 0 the system's
+  /// choice) and frame rate (0 automatic).
+  std::function<void(Quality resolution, int text_size, int fps)>
       on_set_display_options;
 
   /// VIEWING that came before the device's HELLO, for its session once there

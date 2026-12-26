@@ -116,7 +116,8 @@ find_package(Threads REQUIRED)
 target_link_libraries(spanly_core PUBLIC Threads::Threads)
 
 if(MSVC)
-  target_compile_options(spanly_core PUBLIC /W4 /permissive- /utf-8)
+  # C4062: a switch over an enum that leaves out one of its values, which -Wall has elsewhere.
+  target_compile_options(spanly_core PUBLIC /W4 /w14062 /permissive- /utf-8)
 else()
   target_compile_options(spanly_core PUBLIC -Wall -Wextra -Wpedantic
                                             $<$<CXX_COMPILER_ID:Clang,AppleClang>:-Wno-gnu-zero-variadic-macro-arguments>)
@@ -308,7 +309,8 @@ add_executable(spanly_tests tests/protocol_test.cpp tests/crypto_test.cpp tests/
   src/app/host/controller.cpp src/app/host/controller_input.cpp src/app/host/controller_mux.cpp
   src/app/host/controller_pairing.cpp src/app/host/controller_share.cpp src/app/host/session.cpp src/app/host/session_hello.cpp
   src/app/host/session_stream.cpp src/app/host/session_tuning.cpp src/app/host/stats.cpp
-  src/app/settings.cpp)
+  src/app/settings.cpp
+  tests/options_test.cpp src/app/options.cpp)
 target_include_directories(spanly_tests PRIVATE "${PROJECT_SOURCE_DIR}") # "tests/..."
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   # The settings file, in a folder the test names itself (platform.hpp's ConfigDirectory).

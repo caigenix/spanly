@@ -33,9 +33,10 @@ class ViewerWindow {
  public:
   /// What the window hears from the user. Main thread, except `shown`.
   struct Input {
-    /// MOUSE: action 0 move, 1 button down, 2 button up; button 0 left, 1
-    /// right, 2 middle, 3 back, 4 forward; x, y: fractions of the picture.
-    std::function<void(uint8_t action, uint8_t button, float x, float y)> mouse;
+    /// MOUSE: x, y: fractions of the picture.
+    std::function<void(MouseEvent::Action action, MouseEvent::Button button,
+                       float x, float y)>
+        mouse;
     /// WHEEL, in notches: dy > 0 shows what is above (a wheel turned away from
     /// the user, with classic scrolling), dx > 0 what is to the right.
     std::function<void(float x, float y, float dx, float dy)> wheel;

@@ -42,7 +42,7 @@ class PortalDisplay : public VirtualDisplay {
     return true;
   }
   void SelectMode() override {}
-  void Place(const std::string&, const std::vector<DisplayId>&) override {
+  void Place(Placement, const std::vector<DisplayId>&) override {
   }  // the desktop's settings decide
 
  private:

@@ -90,27 +90,27 @@ void Viewer::Connect(const Target& t) {
   std::thread([this, t, hosts = hosts_, alive = alive_, own = own_id_] {
     std::shared_ptr<ViewerLink> link;
     std::optional<std::string> id;
-    std::string why;
+    std::optional<Failure> why;
     net::Socket s = ConnectTcp(t.address.host, t.address.port, kConnectMs);
     if (!s.Valid()) {
-      why = "unreachable";
+      why = Failure::kUnreachable;
     } else {
       link = std::make_shared<ViewerLink>(
           std::move(s), own,
           [hosts](const std::string& host) { return hosts->SecretFor(host); });
       id = link->Handshake();
       if (!id) {
-        why = "not paired";
+        why = Failure::kNotPaired;
       } else if (!t.host_id.empty() && *id != t.host_id) {
-        why = "another computer";
+        why = Failure::kOtherComputer;
       }
     }
     platform::RunOnMain([this, t, link, id, why, alive] {
       if (!*alive) return;
       connecting_ = false;
-      if (why.empty()) return Connected(t, link, *id);
-      if (link) link->Close(why);
-      Failed(t, why);
+      if (!why) return Connected(t, link, *id);
+      if (link) link->Close(Reason(*why));
+      Failed(t, *why);
     });
   }).detach();
 }
@@ -155,8 +155,20 @@ void Viewer::Connected(const Target& t, const std::shared_ptr<ViewerLink>& link,
   session_->Attach(link);
 }
 
-void Viewer::Failed(const Target& t, const std::string& why) {
-  Log("viewer: couldn't connect to {}: {}", t.address.host, why);
+const char* Viewer::Reason(Failure why) {
+  switch (why) {
+    case Failure::kUnreachable:
+      return "unreachable";
+    case Failure::kNotPaired:
+      return "not paired";
+    case Failure::kOtherComputer:
+      return "another computer";
+  }
+  return "";
+}
+
+void Viewer::Failed(const Target& t, Failure why) {
+  Log("viewer: couldn't connect to {}: {}", t.address.host, Reason(why));
   // A session that lost its connection keeps trying for a while.
   if (session_ && lost_at_ != Clock::time_point{}) {
     platform::RunAfter(2, [this, alive = alive_] {
@@ -166,19 +178,22 @@ void Viewer::Failed(const Target& t, const std::string& why) {
   }
   std::string name =
       t.host_id.empty() ? AddressText(t.address) : DisplayName(t.host_id);
-  if (why == "unreachable") {
-    Tell(Trf("Couldn't reach {}", name),
-         Tr("Check that the other computer is on, that Spanly runs there "
-            "with “Allow Wi-Fi Connection” on, and that this computer can "
-            "reach it (TCP port 27184)."));
-  } else if (why == "another computer") {
-    Tell(Trf("Couldn't reach {}", name),
-         Tr("Another computer answered at that address."));
-  } else {
-    Tell(Trf("{} didn't accept this computer", name),
-         Tr("Pair this computer with it first: on the other computer, choose "
-            "Paired Devices › Pair a Device over Wi-Fi…, then choose “Pair "
-            "with …” here."));
+  switch (why) {
+    case Failure::kUnreachable:
+      return Tell(
+          Trf("Couldn't reach {}", name),
+          Tr("Check that the other computer is on, that Spanly runs there "
+             "with “Allow Wi-Fi Connection” on, and that this computer can "
+             "reach it (TCP port 27184)."));
+    case Failure::kOtherComputer:
+      return Tell(Trf("Couldn't reach {}", name),
+                  Tr("Another computer answered at that address."));
+    case Failure::kNotPaired:
+      return Tell(
+          Trf("{} didn't accept this computer", name),
+          Tr("Pair this computer with it first: on the other computer, choose "
+             "Paired Devices › Pair a Device over Wi-Fi…, then choose “Pair "
+             "with …” here."));
   }
 }
 

@@ -19,20 +19,29 @@ namespace spanly::remote_key {
 constexpr uint16_t kUp = 19, kDown = 20, kLeft = 21, kRight = 22, kTab = 61,
                    kEnter = 66, kBackspace = 67, kForwardDelete = 112;
 /// What Android does wherever it is (its global actions).
-constexpr uint8_t kBack = 1, kHome = 2, kRecents = 3;
-
-inline FixedBytes<3> AndroidKey(uint16_t code) {
-  return FixedBytes<3>().U8(KeyEvent::kAndroidKey).U16(code);
+enum class Action : uint8_t { kBack = 1, kHome = 2, kRecents = 3 };
+constexpr bool Known(Action a) {
+  switch (a) {
+    case Action::kBack:
+    case Action::kHome:
+    case Action::kRecents:
+      return true;
+  }
+  return false;
 }
 
-inline FixedBytes<2> Global(uint8_t action) {
-  return FixedBytes<2>().U8(KeyEvent::kGlobal).U8(action);
+inline FixedBytes<3> AndroidKey(uint16_t code) {
+  return FixedBytes<3>().U8(KeyEvent::Kind::kAndroidKey).U16(code);
+}
+
+inline FixedBytes<2> Global(Action action) {
+  return FixedBytes<2>().U8(KeyEvent::Kind::kGlobal).U8(action);
 }
 
 /// UTF-8 to type: a key's characters, of which there are few.
 inline FixedBytes<kMaxInputLength> Text(std::string_view utf8) {
   FixedBytes<kMaxInputLength> payload;
-  payload.U8(KeyEvent::kText);
+  payload.U8(KeyEvent::Kind::kText);
   for (char c : utf8.substr(0, kMaxText)) payload.U8(static_cast<uint8_t>(c));
   return payload;
 }

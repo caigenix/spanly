@@ -160,25 +160,32 @@ class MacVirtualDisplay : public VirtualDisplay {
     }
   }
 
-  void Place(const std::string& position,
+  void Place(Placement position,
              const std::vector<DisplayId>& others) override {
-    if (position == "keep") return;
     CGRect main = CGDisplayBounds(CGMainDisplayID());
     CGRect taken = main;
     for (DisplayId o : others) {
       if (o != Id()) taken = CGRectUnion(taken, CGDisplayBounds(o));
     }
     CGRect me = CGDisplayBounds(Id());
-    CGPoint origin;
-    if (position == "left") {
-      origin = {taken.origin.x - me.size.width, main.origin.y};
-    } else if (position == "above") {
-      origin = {CGRectGetMidX(main) - me.size.width / 2,
-                taken.origin.y - me.size.height};
-    } else if (position == "below") {
-      origin = {CGRectGetMidX(main) - me.size.width / 2, CGRectGetMaxY(taken)};
-    } else {
-      origin = {CGRectGetMaxX(taken), main.origin.y};
+    CGPoint origin{};
+    switch (position) {
+      case Placement::kRight:
+        origin = {CGRectGetMaxX(taken), main.origin.y};
+        break;
+      case Placement::kLeft:
+        origin = {taken.origin.x - me.size.width, main.origin.y};
+        break;
+      case Placement::kAbove:
+        origin = {CGRectGetMidX(main) - me.size.width / 2,
+                  taken.origin.y - me.size.height};
+        break;
+      case Placement::kBelow:
+        origin = {CGRectGetMidX(main) - me.size.width / 2,
+                  CGRectGetMaxY(taken)};
+        break;
+      case Placement::kKeep:
+        return;
     }
     if (CGPointEqualToPoint(me.origin, origin)) return;
     CGDisplayConfigRef config = nullptr;

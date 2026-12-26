@@ -56,6 +56,25 @@ Write no magic number. A number that means something is a named constant:
 0 to 4, twice and half may stand as they are where they mean just that. clang-tidy checks this
 (`readability-magic-numbers`); numbers in `tests/` and `bench/` are the examples themselves.
 
+## Fixed choices are enums
+
+A value that is one of a few fixed choices (a side, a mode, a state, what a finger did) is an
+`enum class`, not an `int`, a `uint8_t` with constants beside it, or a text to compare:
+
+- **`enum class X : uint8_t`, named for what it is**, its enumerators `kLikeThis`, with a number
+  given only where it travels (`docs/PROTOCOL.md`) or is stored. It costs what the byte costs.
+- **`switch` over every choice, without `default`.** The compilers then point at each place that
+  a new choice misses, and the warning is an error (`-Wswitch`; on Windows C4062). What follows the
+  `switch` is for a value that is none of them.
+- **It becomes an enum where it comes in, and stays one.** A byte from the network is read with
+  `FieldReader::Choice<X>()`, which gives nothing for a number that isn't in `Known(X)`
+  (`core/protocol/choices.hpp`): the message is ignored. Never `static_cast` one yourself. A word
+  from the settings or the command line goes through `FromWord<X>()` and back through `Word(x)`
+  (`app/words.hpp`).
+- **Not enums**: flags that combine (`caps`, a pen's buttons), sizes, limits and amounts, which are
+  named constants (above); a plain yes or no, which is a `bool`; and numbers from someone else's long
+  or open list (NAL units, HID usages, Android's key codes, the system's), which keep its type.
+
 ## Stack before heap
 
 Memory goes, in this order, to the first that fits:

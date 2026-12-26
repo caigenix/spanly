@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "app/i18n.hpp"
+#include "app/menu_choices.hpp"
 #include "app/viewer/viewer.hpp"
 
 namespace spanly {
@@ -88,33 +89,26 @@ std::vector<MenuItem> Viewer::SessionItems() {
     m.push_back(MenuItem::Item(
         Tr("Extend (separate second screen)"),
         [this] {
-          if (session_) session_->SetMode(0);
+          if (session_) session_->SetMode(Mode::kExtend);
         },
-        c.mode == 0));
+        c.mode == Mode::kExtend));
     m.push_back(MenuItem::Item(
         Tr("Mirror (same as the main screen)"),
         [this] {
-          if (session_) session_->SetMode(1);
+          if (session_) session_->SetMode(Mode::kMirror);
         },
-        c.mode == 1));
+        c.mode == Mode::kMirror));
   }
   if (c.known && (c.can_choose & 1U)) {
     // The other computer's choices, as its own Resolution menu words them.
-    const std::pair<uint8_t, std::string> resolutions[] = {
-        {0, TrC("resolution", "Automatic")},
-        {1, Tr("Full (sharpest)")},
-        {2, Tr("Half (larger, lightest)")}};
-    std::vector<MenuItem> items;
-    for (const auto& [value, title] : resolutions) {
-      // NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDeleteLeaks)
-      items.push_back(MenuItem::Item(
-          title,
-          [this, value] {
-            if (session_) session_->SetResolution(value);
-          },
-          c.resolution == value));
-    }
-    m.push_back(MenuItem::Submenu(Tr("Resolution"), std::move(items)));
+    const ChoiceList<Quality> resolutions = {
+        {Quality::kAuto, TrC("resolution", "Automatic")},
+        {Quality::kRetina, Tr("Full (sharpest)")},
+        {Quality::kStandard, Tr("Half (larger, lightest)")}};
+    m.push_back(MenuItem::Submenu(
+        Tr("Resolution"), Choices(resolutions, c.resolution, [this](Quality q) {
+          if (session_) session_->SetResolution(q);
+        })));
   }
   return m;
 }

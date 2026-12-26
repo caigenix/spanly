@@ -55,7 +55,7 @@ class Device {
     link_ = std::make_shared<TcpLink>(std::move(host), lookup, "test", host_id,
                                       TestUdp());
     link_->on_keyframe_request = [this] { ++keyframe_requests; };
-    link_->on_touch = [this](uint8_t /*action*/, float x, float /*y*/) {
+    link_->on_touch = [this](TouchAction /*action*/, float x, float /*y*/) {
       std::scoped_lock l(touches_m_);
       touches_.push_back(static_cast<int>(x));
     };
@@ -106,7 +106,7 @@ class Device {
   std::optional<KeptMessage> Next(Msg type) {
     for (auto end = Clock::now() + 5s; Clock::now() < end;) {
       while (auto m = reader_.Next()) {
-        if (m->type == static_cast<uint8_t>(type)) return Keep(*m);
+        if (m->type == type) return Keep(*m);
       }
       uint8_t buf[4096];
       int64_t n = net::Receive(tcp_, buf, sizeof buf);

@@ -46,32 +46,38 @@ void Link::Drain(Reader& reader) {
 void Link::HandleMessage(const Message& m) {
   ByteView p = m.payload;
   FieldReader in(p);  // its fields in order (Plausible checked the length)
-  switch (static_cast<Msg>(m.type)) {
+  switch (m.type) {
     case Msg::kTouch: {
-      uint8_t action = in.U8();
+      auto action = in.Choice<TouchAction>();
       float x = in.Input(), y = in.Input();
-      if (on_touch) on_touch(action, x, y);
+      if (on_touch && action) on_touch(*action, x, y);
       break;
     }
     case Msg::kScroll: {
-      uint8_t gesture = in.U8(), phase = in.U8();
+      auto gesture = in.Choice<ScrollKind>();
+      auto phase = in.Choice<ScrollPhase>();
       bool last = in.U8() != 0;
       float x = in.Input(), y = in.Input(), dx = in.Input(), dy = in.Input();
-      if (on_scroll) on_scroll(gesture, phase, last, x, y, dx, dy);
+      if (on_scroll && gesture && phase)
+        on_scroll(*gesture, *phase, last, x, y, dx, dy);
       break;
     }
     case Msg::kZoom: {
-      auto direction = static_cast<int8_t>(in.U8());
+      auto step = in.Choice<ZoomStep>();
       float x = in.Input(), y = in.Input();
-      if (on_zoom) on_zoom(direction, x, y);
+      if (on_zoom && step) on_zoom(*step, x, y);
       break;
     }
-    case Msg::kPen:
-      if (on_pen) on_pen(PenEvent::Parse(p));
+    case Msg::kPen: {
+      auto e = PenEvent::Parse(p);
+      if (on_pen && e) on_pen(*e);
       break;
-    case Msg::kMouse:
-      if (on_mouse) on_mouse(MouseEvent::Parse(p));
+    }
+    case Msg::kMouse: {
+      auto e = MouseEvent::Parse(p);
+      if (on_mouse && e) on_mouse(*e);
       break;
+    }
     case Msg::kWheel: {
       float x = in.Input(), y = in.Input(), dx = in.Input(), dy = in.Input();
       if (on_wheel) on_wheel(x, y, dx, dy);
@@ -109,24 +115,29 @@ void Link::HandleMessage(const Message& m) {
     case Msg::kMicAudio:
       if (on_mic_audio) on_mic_audio(p);
       break;
-    case Msg::kShareStatus:
-      if (on_share_status) on_share_status(p[0], p[1] != 0);
+    case Msg::kShareStatus: {
+      auto state = in.Choice<ShareState>();
+      bool control = in.U8() != 0;
+      if (on_share_status && state) on_share_status(*state, control);
       break;
+    }
     case Msg::kKeyframeRequest:
       if (on_keyframe_request) on_keyframe_request();
       break;
     case Msg::kAck:
       if (on_ack) on_ack(in.U32());
       break;
-    case Msg::kSetMode:
-      if (on_set_mode) on_set_mode(p[0]);
+    case Msg::kSetMode: {
+      auto mode = in.Choice<Mode>();
+      if (on_set_mode && mode) on_set_mode(*mode);
       break;
+    }
     case Msg::kSetDisplayOptions: {
-      uint8_t resolution = in.U8();
+      auto resolution = in.Choice<Quality>();
       uint16_t text_size = in.U16();
       uint8_t fps = in.U8();
-      if (on_set_display_options)
-        on_set_display_options(resolution, text_size, fps);
+      if (on_set_display_options && resolution)
+        on_set_display_options(*resolution, text_size, fps);
       break;
     }
     case Msg::kHello:

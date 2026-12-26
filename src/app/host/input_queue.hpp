@@ -23,16 +23,17 @@ class DeviceSession;
 
 /// The messages without a type of their own (docs/PROTOCOL.md, "Input").
 struct TouchEvent {
-  uint8_t action = 0;
+  TouchAction action = TouchAction::kDown;
   float x = 0, y = 0;
 };
 struct ScrollEvent {
-  uint8_t kind = 0, phase = 0;
+  ScrollKind kind = ScrollKind::kFingers;
+  ScrollPhase phase = ScrollPhase::kBegan;
   bool last = false;
   float x = 0, y = 0, dx = 0, dy = 0;
 };
 struct ZoomEvent {
-  int8_t direction = 0;
+  ZoomStep step = ZoomStep::kIn;
   float x = 0, y = 0;
 };
 struct WheelEvent {

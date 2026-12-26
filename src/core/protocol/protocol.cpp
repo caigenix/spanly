@@ -23,9 +23,7 @@ Bytes Encode(Msg type, ByteView payload) {
   // The header in one piece: with push_back after reserve(), GCC 15 at -O3
   // wrongly warns about freeing a non-heap pointer (-Wfree-nonheap-object).
   FixedBytes<kHeader> header;
-  header.U8(kMarker)
-      .U8(static_cast<uint8_t>(type))
-      .U32(static_cast<uint32_t>(payload.size()));
+  header.U8(kMarker).U8(type).U32(static_cast<uint32_t>(payload.size()));
   Bytes d;
   d.reserve(kHeader + payload.size());
   d.insert(d.end(), header.begin(), header.end());
@@ -56,8 +54,8 @@ void CopyJoined(ByteView head, ByteView body, size_t off, size_t n,
   if (n > 0) std::memcpy(out, body.data() + off, n);
 }
 
-bool IsInput(uint8_t type) {
-  switch (static_cast<Msg>(type)) {
+bool IsInput(Msg type) {
+  switch (type) {
     case Msg::kTouch:
     case Msg::kScroll:
     case Msg::kZoom:
@@ -200,7 +198,7 @@ std::optional<Message> Reader::Next() {
     }
     if (b.size() < kHeader + len) return std::nullopt;
     start_ += kHeader + len;
-    return Message{b[1], b.subspan(kHeader, len)};
+    return Message{static_cast<Msg>(b[1]), b.subspan(kHeader, len)};
   }
   return std::nullopt;
 }
@@ -257,11 +255,13 @@ FixedBytes<kHelloFixed + kMaxHelloName> Hello::Encode() const {
   return p.Raw({reinterpret_cast<const uint8_t*>(name.data()), n});
 }
 
-PenEvent PenEvent::Parse(ByteView p) {
+std::optional<PenEvent> PenEvent::Parse(ByteView p) {
   FieldReader in(p);
+  auto action = in.Choice<Action>();
+  if (!action) return std::nullopt;
   // Braces: the fields are read in this order.
-  return {in.U8(),    in.U8(),    in.Input(), in.Input(),
-          in.Input(), in.Input(), in.Input()};
+  return PenEvent{*action,    in.U8(),    in.Input(), in.Input(),
+                  in.Input(), in.Input(), in.Input()};
 }
 
 FixedBytes<kPenLength> PenEvent::Encode() const {
@@ -275,9 +275,12 @@ FixedBytes<kPenLength> PenEvent::Encode() const {
       .F32(tilt_y);
 }
 
-MouseEvent MouseEvent::Parse(ByteView p) {
+std::optional<MouseEvent> MouseEvent::Parse(ByteView p) {
   FieldReader in(p);
-  return {in.U8(), in.U8(), in.Input(), in.Input()};
+  auto action = in.Choice<Action>();
+  auto button = in.Choice<Button>();
+  if (!action || !button) return std::nullopt;
+  return MouseEvent{*action, *button, in.Input(), in.Input()};
 }
 
 FixedBytes<kMouseLength> MouseEvent::Encode() const {
@@ -289,8 +292,12 @@ InplaceVector<Finger, kMaxTouches> ParseTouches(ByteView p) {
   FieldReader in(p);
   size_t count =
       std::min({size_t{in.U8()}, in.Left() / kFingerLength, kMaxTouches});
-  for (size_t i = 0; i < count; ++i)
-    out.push_back({in.U8(), in.U8(), in.Input(), in.Input()});
+  for (size_t i = 0; i < count; ++i) {
+    uint8_t id = in.U8();
+    auto action = in.Choice<Finger::Action>();
+    float x = in.Input(), y = in.Input();
+    if (action) out.push_back({id, *action, x, y});
+  }
   return out;
 }
 
@@ -304,30 +311,34 @@ FixedBytes<1 + kFingerLength * kMaxTouches> EncodeTouches(
 }
 
 std::optional<KeyEvent> KeyEvent::Parse(ByteView p) {
-  KeyEvent k;
   FieldReader in(p);
-  k.kind = in.U8();
+  auto kind = in.Choice<Kind>();
+  if (!kind) return std::nullopt;
+  KeyEvent k;
+  k.kind = *kind;
   switch (k.kind) {
-    case kText:
+    case Kind::kText:
       k.text.assign(reinterpret_cast<const char*>(p.data() + 1), p.size() - 1);
       return k;
-    case kHid:
+    case Kind::kHid:
       if (p.size() != kHidKeyLength) return std::nullopt;
       k.pressed = in.U8() != 0;
       k.usage = in.U16();
       return k;
-    default:
+    case Kind::kAndroidKey:
+    case Kind::kGlobal:
       return k;  // for touch-screen hosts
   }
+  return std::nullopt;
 }
 
 FixedBytes<kMaxInputLength> KeyEvent::Encode() const {
   FixedBytes<kMaxInputLength> p;
   p.U8(kind);
-  if (kind == kText) {
+  if (kind == Kind::kText) {
     size_t n = std::min(text.size(), kMaxText);
     p.Raw({reinterpret_cast<const uint8_t*>(text.data()), n});
-  } else if (kind == kHid) {
+  } else if (kind == Kind::kHid) {
     p.U8(pressed ? 1 : 0).U16(usage);
   }
   return p;

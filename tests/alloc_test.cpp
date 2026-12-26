@@ -92,8 +92,7 @@ TEST(NoAllocationTest, VideoOverUdp) {
   size_t datagrams = 0;
   EXPECT_EQ(AllocationsIn([&] {
               for (uint32_t id = 0; id < 10; ++id) {
-                packetizer.Start(static_cast<uint8_t>(Msg::kFrame), id, head,
-                                 picture);
+                packetizer.Start(Msg::kFrame, id, head, picture);
                 for (ByteView d = packetizer.Next(); !d.empty();
                      d = packetizer.Next()) {
                   ++datagrams;
@@ -154,7 +153,7 @@ class FedLink : public Link {
 TEST(NoAllocationTest, MessagesFromTheDevice) {
   FedLink link;
   size_t heard = 0;
-  link.on_touch = [&](uint8_t, float, float) { ++heard; };
+  link.on_touch = [&](TouchAction, float, float) { ++heard; };
   link.on_pen = [&](const PenEvent&) { ++heard; };
   link.on_mouse = [&](const MouseEvent&) { ++heard; };
   link.on_key = [&](const KeyEvent&) { ++heard; };
@@ -162,7 +161,8 @@ TEST(NoAllocationTest, MessagesFromTheDevice) {
   link.on_share_frame = [&](ByteView) { ++heard; };
   link.on_share_audio = [&](ByteView) { ++heard; };
   std::array<Finger, kMaxTouches> fingers{};
-  KeyEvent key{.kind = KeyEvent::kHid, .pressed = true, .usage = 4, .text = {}};
+  KeyEvent key{
+      .kind = KeyEvent::Kind::kHid, .pressed = true, .usage = 4, .text = {}};
   Buffer wire;
   EncodeTo(wire, Msg::kTouch, FixedBytes<kTouchLength>().U8(0).F32(0).F32(0));
   EncodeTo(wire, Msg::kPen, PenEvent{}.Encode());

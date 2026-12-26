@@ -111,7 +111,7 @@ class UdpPacketizer {
   void SetOverhead(double overhead) { overhead_ = overhead; }
   /// Starts on a message whose payload is `head` followed by `body` (both kept
   /// until Next() comes back empty).
-  void Start(uint8_t type, uint32_t id, ByteView head, ByteView body = {});
+  void Start(Msg type, uint32_t id, ByteView head, ByteView body = {});
   /// Its next datagram, valid until the next call; empty after the last.
   ByteView Next();
   /// A ping: a datagram with nothing in it, valid until the next call. Not
@@ -124,7 +124,7 @@ class UdpPacketizer {
 
   crypto::Aead aead_;
   uint64_t seq_;
-  uint8_t type_ = 0;
+  Msg type_ = Msg::kNop;
   uint32_t id_ = 0;
   ByteView head_, body_;
   std::array<uint8_t, kMaxDatagram> datagram_{};

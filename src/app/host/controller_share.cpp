@@ -23,7 +23,7 @@ void Controller::ShowDeviceScreen() {
   };
   platform::VideoWindow::Input input{
       .pointer =
-          [send](uint8_t action, float x, float y) {
+          [send](TouchAction action, float x, float y) {
             send(Msg::kRemotePointer,
                  FixedBytes<kRemotePointerLength>().U8(action).F32(x).F32(y));
           },
@@ -112,23 +112,27 @@ void Controller::WireShare(const std::shared_ptr<Link>& l) {
     if (!share_sound_) share_sound_ = backend_.player(2, {});
     if (share_sound_) share_sound_->Play(pcm);
   };
-  l->on_share_status = [this, shown](uint8_t state, bool control) {
+  l->on_share_status = [this, shown](ShareState state, bool control) {
     if (!shown()) return;
     platform::RunOnMain([this, state, control] {
       if (!window_) return;
-      // The device asks about control right after its screen-capture consent
-      // (Google Play wants its disclosure before Accessibility settings), and
-      // again each time its screen is shown while control is off.
-      if (state == kShareOn) {
-        return window_->SetControlHint(
-            control ? std::string()
-                    : Tr("View only: to control it from here, tap Agree when "
-                         "the device asks, then turn on “Spanly: remote "
-                         "control”"));
+      switch (state) {
+        case ShareState::kOn:
+          // The device asks about control right after its screen-capture
+          // consent (Google Play wants its disclosure before Accessibility
+          // settings), and again each time its screen is shown while control
+          // is off.
+          return window_->SetControlHint(
+              control ? std::string()
+                      : Tr("View only: to control it from here, tap Agree when "
+                           "the device asks, then turn on “Spanly: remote "
+                           "control”"));
+        case ShareState::kDeclined:
+          Log("the device declined to share its screen");
+          return HideDeviceScreen();
+        case ShareState::kStopped:
+          return HideDeviceScreen();
       }
-      if (state == kShareDeclined)
-        Log("the device declined to share its screen");
-      HideDeviceScreen();
     });
   };
 }

@@ -22,6 +22,7 @@
 
 #include "core/log.hpp"
 #include "platform/platform.hpp"
+#include "platform/windows/placement.hpp"
 #include "platform/windows/win.hpp"
 
 namespace spanly::platform {
@@ -356,9 +357,8 @@ class WinVirtualDisplay : public VirtualDisplay {
     SetScale(m_.device, percent);
   }
 
-  void Place(const std::string& position,
+  void Place(Placement position,
              const std::vector<DisplayId>& others) override {
-    if (position == "keep") return;
     auto me = FindMonitor(m_.id);
     if (!me) return;
     RECT taken{};
@@ -368,14 +368,12 @@ class WinVirtualDisplay : public VirtualDisplay {
       UnionRect(&taken, &taken, &m.rect);
     }
     LONG w = me->rect.right - me->rect.left, h = me->rect.bottom - me->rect.top;
-    POINT origin = position == "left"    ? POINT{taken.left - w, 0}
-                   : position == "above" ? POINT{0, taken.top - h}
-                   : position == "below" ? POINT{0, taken.bottom}
-                                         : POINT{taken.right, 0};
+    auto origin = win::Beside(taken, position, w, h);
+    if (!origin) return;
     DEVMODEW mode{};
     mode.dmSize = sizeof mode;
-    mode.dmPosition.x = origin.x;
-    mode.dmPosition.y = origin.y;
+    mode.dmPosition.x = origin->x;
+    mode.dmPosition.y = origin->y;
     mode.dmFields = DM_POSITION;
     ChangeDisplaySettingsExW(m_.device.c_str(), &mode, nullptr,
                              CDS_UPDATEREGISTRY | CDS_NORESET, nullptr);

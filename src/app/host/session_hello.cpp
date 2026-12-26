@@ -25,10 +25,9 @@ constexpr double kDisplaySeconds = 0.5;
 /// MODE: the choices offered, and a flag.
 constexpr uint8_t kExtendChoice = 1U << 0U, kMirrorChoice = 1U << 1U;
 constexpr uint8_t kWantsTouches = 1U << 1U;  // every finger as it is
-/// DISPLAY_OPTIONS: what can be chosen, and the resolutions.
+/// DISPLAY_OPTIONS: what can be chosen.
 constexpr uint8_t kResolutionChoice = 1U << 0U, kTextSizeChoice = 1U << 1U,
                   kFrameRateChoice = 1U << 2U;
-constexpr uint8_t kAutomatic = 0, kSharpest = 1, kLightest = 2;
 
 }  // namespace
 
@@ -137,7 +136,9 @@ void DeviceSession::SendMode() const {
                       ? kWantsTouches
                       : 0;
   FixedBytes<kModeLength> mode;
-  link()->Send(Msg::kMode, mode.U8(Mirroring() ? 1 : 0).U8(choices).U8(flags));
+  link()->Send(Msg::kMode, mode.U8(Mirroring() ? Mode::kMirror : Mode::kExtend)
+                               .U8(choices)
+                               .U8(flags));
 }
 
 void DeviceSession::SendDisplayOptions() const {
@@ -154,10 +155,7 @@ void DeviceSession::SendDisplayOptions() const {
     choices |= kTextSizeChoice;
   if (!opts_.fps) choices |= kFrameRateChoice;
   FixedBytes<kDisplayOptionsLength> options;
-  options
-      .U8(q == Quality::kRetina     ? kSharpest
-          : q == Quality::kStandard ? kLightest
-                                    : kAutomatic)
+  options.U8(q)
       .U16(static_cast<uint16_t>(text))
       .U8(static_cast<uint8_t>(fps))
       .U8(choices);

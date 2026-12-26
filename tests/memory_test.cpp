@@ -127,7 +127,8 @@ TEST(Utf8Test, TakesACharacterAtATime) {
 TEST(RemoteKeyTest, EncodesEachKind) {
   EXPECT_EQ(ToBytes(remote_key::AndroidKey(remote_key::kForwardDelete)),
             (Bytes{1, 0, 112}));
-  EXPECT_EQ(ToBytes(remote_key::Global(remote_key::kRecents)), (Bytes{2, 3}));
+  EXPECT_EQ(ToBytes(remote_key::Global(remote_key::Action::kRecents)),
+            (Bytes{2, 3}));
   EXPECT_EQ(ToBytes(remote_key::Text("hi")), (Bytes{0, 'h', 'i'}));
   EXPECT_TRUE(remote_key::IsControl('\r'));
   EXPECT_FALSE(remote_key::IsControl(' '));

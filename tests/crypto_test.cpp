@@ -85,8 +85,8 @@ TEST(UdpPacketizerTest, PacketizesVideoIntoSealedDatagrams) {
   // split anywhere: at a datagram's edge, inside one, or not at all.
   uint64_t expected_seq = 1;
   for (size_t split : {0U, 5U, 1150U, 1500U, 3000U}) {
-    p.Start(static_cast<uint8_t>(Msg::kFrame), 42,
-            ByteView(payload).first(split), ByteView(payload).subspan(split));
+    p.Start(Msg::kFrame, 42, ByteView(payload).first(split),
+            ByteView(payload).subspan(split));
     Bytes joined;
     size_t i = 0;
     // As pointers: gtest would print a uint8_t* as a string.

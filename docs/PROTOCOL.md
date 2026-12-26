@@ -38,6 +38,9 @@ A reader accepts a header only if the marker matches **and** the length is plaus
 after a reconnect, when stale bytes from an earlier session can still be in the USB pipe. A reader
 that had to skip bytes asks for a fresh start (the device re-sends HELLO).
 
+Where a field below lists its choices (an action, a mode, a state), the computer ignores a message
+that holds any other number, and leaves a finger with one out of TOUCHES.
+
 Over USB, a transfer whose size is a multiple of the endpoint's packet size gets a trailing NOP
 message instead of a zero-length packet.
 

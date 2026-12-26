@@ -148,7 +148,7 @@ class MacVideoWindow : public VideoWindow {
                       b.origin.y + (b.size.height - h) / 2, w, h);
   }
 
-  void SendPointer(uint8_t action, Obj event) const {
+  void SendPointer(TouchAction action, Obj event) const {
     auto [x, y] = Position(event);
     if (input_.pointer) input_.pointer(action, x, y);
   }
@@ -169,7 +169,7 @@ class MacVideoWindow : public VideoWindow {
     // Command: Mac shortcuts stay here.
     if (Send<uint64_t>(event, "modifierFlags") & mac::kCommand) return false;
     auto code = Send<uint16_t>(event, "keyCode");
-    if (code == kMacEscape) return Action(remote_key::kBack), true;
+    if (code == kMacEscape) return Action(remote_key::Action::kBack), true;
     if (const auto* it = std::ranges::find(
             kKeys, code, &std::pair<uint16_t, uint16_t>::first);
         it != std::end(kKeys)) {
@@ -186,7 +186,7 @@ class MacVideoWindow : public VideoWindow {
     return true;
   }
 
-  void Action(uint8_t a) const {
+  void Action(remote_key::Action a) const {
     if (input_.key) input_.key(remote_key::Global(a));
   }
 
@@ -196,12 +196,12 @@ class MacVideoWindow : public VideoWindow {
     struct Button {
       const char* symbol;
       const char* label;
-      uint8_t action;
+      remote_key::Action action;
     };
     constexpr Button kButtons[] = {
-        {"chevron.backward", "Back", remote_key::kBack},
-        {"circle", "Home", remote_key::kHome},
-        {"square.on.square", "Recents", remote_key::kRecents}};
+        {"chevron.backward", "Back", remote_key::Action::kBack},
+        {"circle", "Home", remote_key::Action::kHome},
+        {"square.on.square", "Recents", remote_key::Action::kRecents}};
     constexpr uint64_t kTexturedRounded = 7;  // NSBezelStyle
     constexpr int64_t kTrailing = 2;          // NSLayoutAttribute
     for (auto [symbol, label, action] : kButtons) {
@@ -232,25 +232,25 @@ class MacVideoWindow : public VideoWindow {
         .AddMethod(
             "mouseDown:",
             +[](Obj o, SEL, Obj e) {
-              Owner<MacVideoWindow>(o)->SendPointer(kTouchDown, e);
+              Owner<MacVideoWindow>(o)->SendPointer(TouchAction::kDown, e);
             },
             "v@:@")
         .AddMethod(
             "mouseDragged:",
             +[](Obj o, SEL, Obj e) {
-              Owner<MacVideoWindow>(o)->SendPointer(kTouchMove, e);
+              Owner<MacVideoWindow>(o)->SendPointer(TouchAction::kMove, e);
             },
             "v@:@")
         .AddMethod(
             "mouseUp:",
             +[](Obj o, SEL, Obj e) {
-              Owner<MacVideoWindow>(o)->SendPointer(kTouchUp, e);
+              Owner<MacVideoWindow>(o)->SendPointer(TouchAction::kUp, e);
             },
             "v@:@")
         .AddMethod(
             "rightMouseDown:",
             +[](Obj o, SEL, Obj e) {
-              Owner<MacVideoWindow>(o)->SendPointer(kTouchLongPress, e);
+              Owner<MacVideoWindow>(o)->SendPointer(TouchAction::kLongPress, e);
             },
             "v@:@")
         .AddMethod(
@@ -267,8 +267,8 @@ class MacVideoWindow : public VideoWindow {
         .AddMethod(
             "navigate:",
             +[](Obj o, SEL, Obj sender) {
-              Owner<MacVideoWindow>(o)->Action(
-                  static_cast<uint8_t>(Send<int64_t>(sender, "tag")));
+              Owner<MacVideoWindow>(o)->Action(static_cast<remote_key::Action>(
+                  Send<int64_t>(sender, "tag")));
             },
             "v@:@")
         .AddMethod(

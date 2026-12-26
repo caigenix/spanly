@@ -175,7 +175,7 @@ void Controller::SetDisplayOptions(const std::shared_ptr<DeviceSession>& s,
   settings_.SetTextSizeFor(s->Id(), text_size);
   settings_.SetFrameRateFor(s->Id(), fps);
   if (resolution) {
-    Log("{}: resolution {}", s->Name(), QualityValue(q));
+    Log("{}: resolution {}", s->Name(), Word(q));
     s->RecreateDisplay();  // its text size and frame rate come with it
   } else {
     if (text) s->ApplyTextSize();
@@ -247,14 +247,13 @@ void Controller::Wire(const std::shared_ptr<Link>& l) {
     if (s && s == mic_session_.lock() && mic_player_) mic_player_->Play(pcm);
   };
   WireShare(l);
-  l->on_set_mode = [this, weak](uint8_t mode) {
+  l->on_set_mode = [this, weak](Mode mode) {
     platform::RunOnMain([this, weak, mode] {
       auto l = weak.lock();
-      if (auto s = l ? l->Session() : nullptr)
-        SetMode(s, mode == 1 ? Mode::kMirror : Mode::kExtend);
+      if (auto s = l ? l->Session() : nullptr) SetMode(s, mode);
     });
   };
-  l->on_set_display_options = [this, weak](uint8_t resolution, int text,
+  l->on_set_display_options = [this, weak](Quality resolution, int text,
                                            int fps) {
     platform::RunOnMain([this, weak, resolution, text, fps] {
       auto l = weak.lock();
@@ -263,11 +262,8 @@ void Controller::Wire(const std::shared_ptr<Link>& l) {
       auto offered = [](const auto& list, int v) {
         return std::ranges::find(list, v) == std::end(list) ? 0 : v;
       };
-      Quality q = resolution == 1   ? Quality::kRetina
-                  : resolution == 2 ? Quality::kStandard
-                                    : Quality::kAuto;
-      settings_.set_quality(q);  // and for the next new device
-      SetDisplayOptions(s, q, offered(kTextSizes, text),
+      settings_.set_quality(resolution);  // and for the next new device
+      SetDisplayOptions(s, resolution, offered(kTextSizes, text),
                         offered(kFrameRates, fps));
     });
   };

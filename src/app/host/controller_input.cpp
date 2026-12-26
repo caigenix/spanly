@@ -21,7 +21,7 @@ void Play(platform::Pointer& p, const ScrollEvent& e) {
   p.Scroll(e.kind, e.phase, e.last, e.x, e.y, e.dx, e.dy);
 }
 void Play(platform::Pointer& p, const ZoomEvent& e) {
-  p.Zoom(e.direction, e.x, e.y);
+  p.Zoom(e.step, e.x, e.y);
 }
 void Play(platform::Pointer& p, const PenEvent& e) { p.Pen(e); }
 void Play(platform::Pointer& p, const MouseEvent& e) { p.Mouse(e); }
@@ -29,8 +29,16 @@ void Play(platform::Pointer& p, const WheelEvent& e) {
   p.Wheel(e.x, e.y, e.dx, e.dy);
 }
 void Play(platform::Pointer& p, const KeyEvent& e) {
-  if (e.kind == KeyEvent::kHid) p.Key(e.usage, e.pressed);
-  if (e.kind == KeyEvent::kText && !e.text.empty()) p.Text(e.text);
+  switch (e.kind) {
+    case KeyEvent::Kind::kHid:
+      return p.Key(e.usage, e.pressed);
+    case KeyEvent::Kind::kText:
+      if (!e.text.empty()) p.Text(e.text);
+      return;
+    case KeyEvent::Kind::kAndroidKey:  // for hosts that are touch screens
+    case KeyEvent::Kind::kGlobal:
+      return;
+  }
 }
 void Play(platform::Pointer& p, const TouchesEvent& e) { p.Touches(e); }
 
@@ -44,15 +52,15 @@ void Controller::WireInput(const std::shared_ptr<Link>& l) {
     if (s && input_.Push({std::move(s), std::move(event)}))
       platform::RunOnMain([this] { PlayInput(); });
   };
-  l->on_touch = [input](uint8_t action, float x, float y) {
+  l->on_touch = [input](TouchAction action, float x, float y) {
     input(TouchEvent{action, x, y});
   };
-  l->on_scroll = [input](uint8_t kind, uint8_t phase, bool last, float x,
+  l->on_scroll = [input](ScrollKind kind, ScrollPhase phase, bool last, float x,
                          float y, float dx, float dy) {
     input(ScrollEvent{kind, phase, last, x, y, dx, dy});
   };
-  l->on_zoom = [input](int8_t direction, float x, float y) {
-    input(ZoomEvent{direction, x, y});
+  l->on_zoom = [input](ZoomStep step, float x, float y) {
+    input(ZoomEvent{step, x, y});
   };
   l->on_pen = input;
   l->on_mouse = input;

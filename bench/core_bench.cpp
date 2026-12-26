@@ -222,7 +222,7 @@ void PacketizeForUdp(benchmark::State& state) {
   packetizer.SetOverhead(static_cast<double>(state.range(1)) / 100);
   uint32_t id = 0;
   for ([[maybe_unused]] auto iteration : state) {
-    packetizer.Start(static_cast<uint8_t>(Msg::kFrame), id++, payload);
+    packetizer.Start(Msg::kFrame, id++, payload);
     for (ByteView d = packetizer.Next(); !d.empty(); d = packetizer.Next()) {
       benchmark::DoNotOptimize(d.data());
     }
@@ -278,7 +278,7 @@ void SendOverLoopbackUdp(benchmark::State& state) {
   uint32_t id = 0;
   int64_t datagrams = 0, refused = 0;
   for ([[maybe_unused]] auto iteration : state) {
-    packetizer.Start(static_cast<uint8_t>(Msg::kFrame), id++, payload);
+    packetizer.Start(Msg::kFrame, id++, payload);
     for (ByteView d = packetizer.Next(); !d.empty(); d = packetizer.Next()) {
       ++datagrams;
       if (!net::SendTo(sender, to, d)) ++refused;
