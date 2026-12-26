@@ -120,7 +120,6 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('app__sound_8cp
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &quot;<a class="el" href="app__sound_8hpp_source.html">platform/mac/app_sound.hpp</a>&quot;</code><br />
-<code>#include &lt;ApplicationServices/ApplicationServices.h&gt;</code><br />
 <code>#include &lt;AudioToolbox/AudioToolbox.h&gt;</code><br />
 <code>#include &lt;CoreAudio/CoreAudio.h&gt;</code><br />
 <code>#include &lt;dispatch/dispatch.h&gt;</code><br />
@@ -128,13 +127,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('app__sound_8cp
 <code>#include &lt;libproc.h&gt;</code><br />
 <code>#include &lt;unistd.h&gt;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;array&gt;</code><br />
+<code>#include &lt;atomic&gt;</code><br />
 <code>#include &lt;initializer_list&gt;</code><br />
+<code>#include &lt;limits&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;set&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 <code>#include &quot;<a class="el" href="log_8hpp_source.html">core/log.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="audio__codec_8hpp_source.html">core/media/audio_codec.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="objc_8hpp_source.html">platform/mac/objc.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="platform_8hpp_source.html">platform/platform.hpp</a>&quot;</code><br />
 </div>
@@ -178,11 +181,8 @@ Functions</h2></td></tr>
 <tr class="memitem:ac26027ad758398077bb997282a53d637" id="r_ac26027ad758398077bb997282a53d637"><td class="memItemLeft">CFStringRef&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#ac26027ad758398077bb997282a53d637">spanly::platform::anonymous_namespace{app_sound.cpp}::CreateString</a> (const std::string &amp;s)</td></tr>
 <tr class="memitem:ab1861029640a9e20a83dd9be9e73ce83" id="r_ab1861029640a9e20a83dd9be9e73ce83"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#ab1861029640a9e20a83dd9be9e73ce83">spanly::platform::anonymous_namespace{app_sound.cpp}::AudioCapturePermission</a> (<a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#a12e9693ab36a4178757f7a373ceeab6b">PreflightFn</a> preflight)</td></tr>
 <tr class="memdesc:ab1861029640a9e20a83dd9be9e73ce83"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unknown (no TCC) means try, which asks.  <br /></td></tr>
-<tr class="memitem:a22297623ff534ae9e040768c427936b5" id="r_a22297623ff534ae9e040768c427936b5"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#a22297623ff534ae9e040768c427936b5">spanly::platform::anonymous_namespace{app_sound.cpp}::Int</a> (CFDictionaryRef d, CFStringRef key)</td></tr>
 <tr class="memitem:a04b370a9a7d12b46437285f673e661fe" id="r_a04b370a9a7d12b46437285f673e661fe"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform.html#a04b370a9a7d12b46437285f673e661fe">spanly::platform::AppSoundAvailable</a> ()</td></tr>
 <tr class="memdesc:a04b370a9a7d12b46437285f673e661fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether this macOS can take apps' sound off the speakers (14.2+).  <br /></td></tr>
-<tr class="memitem:a2932bb39b0409875f31c4979ba8c71d0" id="r_a2932bb39b0409875f31c4979ba8c71d0"><td class="memItemLeft">std::vector&lt; <a class="el" href="structspanly_1_1platform_1_1App.html">App</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform.html#a2932bb39b0409875f31c4979ba8c71d0">spanly::platform::AppsOnDisplay</a> (<a class="el" href="namespacespanly_1_1platform.html#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a> display)</td></tr>
-<tr class="memdesc:a2932bb39b0409875f31c4979ba8c71d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">"Automatic" sound: the apps whose frontmost window is on <span class="tt">display</span>.  <br /></td></tr>
 <tr class="memitem:a8362e585e4845d7d47f8216eeac07faa" id="r_a8362e585e4845d7d47f8216eeac07faa"><td class="memItemLeft"><a class="el" href="namespacespanly_1_1mac.html#ab9b4fccab00a61a1d4995f60ec2342c2">Obj</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform.html#a8362e585e4845d7d47f8216eeac07faa">spanly::platform::Cls</a> (const char *name)</td></tr>
 <tr class="memitem:a3c40cf2303fbb6b4da413dc605db9586" id="r_a3c40cf2303fbb6b4da413dc605db9586"><td class="memItemLeft"><a class="el" href="namespacespanly_1_1mac.html#ab9b4fccab00a61a1d4995f60ec2342c2">Obj</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform.html#a3c40cf2303fbb6b4da413dc605db9586">spanly::platform::NsString</a> (std::string_view s)</td></tr>
 <tr class="memdesc:a3c40cf2303fbb6b4da413dc605db9586"><td class="mdescLeft">&#160;</td><td class="mdescRight">An autoreleased NSString.  <br /></td></tr>
@@ -192,7 +192,10 @@ Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
-<tr class="memitem:afdd1acf88f0a0819f593617ac9a6b71e" id="r_afdd1acf88f0a0819f593617ac9a6b71e"><td class="memItemLeft">constexpr double&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#afdd1acf88f0a0819f593617ac9a6b71e">spanly::platform::anonymous_namespace{app_sound.cpp}::kRate</a> = 48000</td></tr>
+<tr class="memitem:ad90b6bb51e21d89c2db63a2d61a92d84" id="r_ad90b6bb51e21d89c2db63a2d61a92d84"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#ad90b6bb51e21d89c2db63a2d61a92d84">spanly::platform::anonymous_namespace{app_sound.cpp}::kPcmFrameBytes</a> = <a class="el" href="namespacespanly.html#a353bb2b7502917bce74a401042f76b8e">kAudioChannels</a> * sizeof(int16_t)</td></tr>
+<tr class="memitem:aa813a2ccb0143ff93d9c6b4a925aec51" id="r_aa813a2ccb0143ff93d9c6b4a925aec51"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#aa813a2ccb0143ff93d9c6b4a925aec51">spanly::platform::anonymous_namespace{app_sound.cpp}::kPermissionNotAsked</a> = 2</td></tr>
+<tr class="memitem:ab45e16f47179b5b84276eb07bde92796" id="r_ab45e16f47179b5b84276eb07bde92796"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#ab45e16f47179b5b84276eb07bde92796">spanly::platform::anonymous_namespace{app_sound.cpp}::kPermissionDenied</a> = 1</td></tr>
+<tr class="memitem:ad49785c76e0e4d8cdfb4d47aae61e38f" id="r_ad49785c76e0e4d8cdfb4d47aae61e38f"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#ad49785c76e0e4d8cdfb4d47aae61e38f">spanly::platform::anonymous_namespace{app_sound.cpp}::kMaxGenerations</a> = 4</td></tr>
 <tr class="memitem:ab8bb13dc166d7c0b0ff253afe2181427" id="r_ab8bb13dc166d7c0b0ff253afe2181427"><td class="memItemLeft">constexpr int64_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#ab8bb13dc166d7c0b0ff253afe2181427">spanly::platform::anonymous_namespace{app_sound.cpp}::kMutedWhenTapped</a> = 2</td></tr>
 <tr class="memitem:a94f7a112efb62f3d3881a71bbba27ad3" id="r_a94f7a112efb62f3d3881a71bbba27ad3"><td class="memItemLeft">constexpr OSStatus&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#a94f7a112efb62f3d3881a71bbba27ad3">spanly::platform::anonymous_namespace{app_sound.cpp}::kNoMoreInput</a> = 1</td></tr>
 </table>

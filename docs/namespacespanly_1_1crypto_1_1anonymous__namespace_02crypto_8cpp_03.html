@@ -124,25 +124,50 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespacespanl
 Classes</h2></td></tr>
 <tr class="memitem:Gcm" id="r_Gcm"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structspanly_1_1crypto_1_1anonymous__namespace_02crypto_8cpp_03_1_1Gcm.html">Gcm</a></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:aea29d781131d32e8a9eb395b2eda3fb3" id="r_aea29d781131d32e8a9eb395b2eda3fb3"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#aea29d781131d32e8a9eb395b2eda3fb3">GcmNonce</a> = std::array&lt;uint8_t, <a class="el" href="#ae8dad0457556a1ca94454f2124cce669">kGcmNonceSize</a>&gt;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a9e26b7d0fe8271c52de3a00d9c8075a5" id="r_a9e26b7d0fe8271c52de3a00d9c8075a5"><td class="memItemLeft">std::array&lt; uint8_t, 12 &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a9e26b7d0fe8271c52de3a00d9c8075a5">Nonce</a> (uint64_t counter)</td></tr>
+<tr class="memitem:a6eb3ca3e844879bfdf98112c9d525a77" id="r_a6eb3ca3e844879bfdf98112c9d525a77"><td class="memItemLeft">std::array&lt; uint8_t, 2 *<a class="el" href="namespacespanly_1_1crypto.html#a17454e68c07282c4c3b5fa4161b851f7">kNonceSize</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a6eb3ca3e844879bfdf98112c9d525a77">Salt</a> (<a class="el" href="namespacespanly_1_1crypto.html#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a> client, <a class="el" href="namespacespanly_1_1crypto.html#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a> server)</td></tr>
+<tr class="memdesc:a6eb3ca3e844879bfdf98112c9d525a77"><td class="mdescLeft">&#160;</td><td class="mdescRight">Both sides' nonces, the salt of every key of a session.  <br /></td></tr>
+<tr class="memitem:a3f4a99de60c60738fcd51f3a3d7a1356" id="r_a3f4a99de60c60738fcd51f3a3d7a1356"><td class="memItemLeft"><a class="el" href="#aea29d781131d32e8a9eb395b2eda3fb3">GcmNonce</a>&#160;</td><td class="memItemRight"><a class="el" href="#a3f4a99de60c60738fcd51f3a3d7a1356">Nonce</a> (uint64_t counter)</td></tr>
 <tr class="memitem:ab4a436c7aa141d9a0d2643f81b58e072" id="r_ab4a436c7aa141d9a0d2643f81b58e072"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#ab4a436c7aa141d9a0d2643f81b58e072">Rng</a> (void *, unsigned char *out, size_t n)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
+<tr class="memitem:ae8dad0457556a1ca94454f2124cce669" id="r_ae8dad0457556a1ca94454f2124cce669"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#ae8dad0457556a1ca94454f2124cce669">kGcmNonceSize</a> = 12</td></tr>
+<tr class="memdesc:ae8dad0457556a1ca94454f2124cce669"><td class="mdescLeft">&#160;</td><td class="mdescRight">GCM's nonce for a record: zeros, then its number.  <br /></td></tr>
 <tr class="memitem:a55906046e76da92b60a2c9627141a61a" id="r_a55906046e76da92b60a2c9627141a61a"><td class="memItemLeft">constexpr std::array&lt; uint8_t, 26 &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a55906046e76da92b60a2c9627141a61a">kSpkiPrefix</a></td></tr>
 <tr class="memitem:a6ec772753eb1cc42867c33578c20cffa" id="r_a6ec772753eb1cc42867c33578c20cffa"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#a6ec772753eb1cc42867c33578c20cffa">kPointSize</a> = 65</td></tr>
 </table>
-<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="a9e26b7d0fe8271c52de3a00d9c8075a5" name="a9e26b7d0fe8271c52de3a00d9c8075a5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9e26b7d0fe8271c52de3a00d9c8075a5">&#9670;&#160;</a></span>Nonce()</h2>
+<a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
+<a id="aea29d781131d32e8a9eb395b2eda3fb3" name="aea29d781131d32e8a9eb395b2eda3fb3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aea29d781131d32e8a9eb395b2eda3fb3">&#9670;&#160;</a></span>GcmNonce</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">std::array&lt; uint8_t, 12 &gt; spanly::crypto::anonymous_namespace{crypto.cpp}::Nonce </td>
+          <td class="memname">using spanly::crypto::anonymous_namespace{crypto.cpp}::GcmNonce = std::array&lt;uint8_t, <a class="el" href="#ae8dad0457556a1ca94454f2124cce669">kGcmNonceSize</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00104">104</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a3f4a99de60c60738fcd51f3a3d7a1356" name="a3f4a99de60c60738fcd51f3a3d7a1356"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3f4a99de60c60738fcd51f3a3d7a1356">&#9670;&#160;</a></span>Nonce()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#aea29d781131d32e8a9eb395b2eda3fb3">GcmNonce</a> spanly::crypto::anonymous_namespace{crypto.cpp}::Nonce </td>
           <td>(</td>
           <td class="paramtype">uint64_t</td>          <td class="paramname"><span class="paramname"><em>counter</em></span></td><td>)</td>
           <td></td>
@@ -150,7 +175,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00089">89</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00105">105</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
 
 </div>
 </div>
@@ -178,11 +203,62 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00175">175</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00196">196</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a6eb3ca3e844879bfdf98112c9d525a77" name="a6eb3ca3e844879bfdf98112c9d525a77"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6eb3ca3e844879bfdf98112c9d525a77">&#9670;&#160;</a></span>Salt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::array&lt; uint8_t, 2 *<a class="el" href="namespacespanly_1_1crypto.html#a17454e68c07282c4c3b5fa4161b851f7">kNonceSize</a> &gt; spanly::crypto::anonymous_namespace{crypto.cpp}::Salt </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespacespanly_1_1crypto.html#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a></td>          <td class="paramname"><span class="paramname"><em>client</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacespanly_1_1crypto.html#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a></td>          <td class="paramname"><span class="paramname"><em>server</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Both sides' nonces, the salt of every key of a session. </p>
+
+<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00064">64</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
 
 </div>
 </div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="ae8dad0457556a1ca94454f2124cce669" name="ae8dad0457556a1ca94454f2124cce669"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae8dad0457556a1ca94454f2124cce669">&#9670;&#160;</a></span>kGcmNonceSize</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t spanly::crypto::anonymous_namespace{crypto.cpp}::kGcmNonceSize = 12</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>GCM's nonce for a record: zeros, then its number. </p>
+
+<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00103">103</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a6ec772753eb1cc42867c33578c20cffa" name="a6ec772753eb1cc42867c33578c20cffa"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6ec772753eb1cc42867c33578c20cffa">&#9670;&#160;</a></span>kPointSize</h2>
 
@@ -203,7 +279,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00186">186</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00207">207</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
 
 </div>
 </div>
@@ -231,7 +307,7 @@ Variables</h2></td></tr>
 <div class="line">0xce, 0x3d, 0x02, 0x01, 0x06, 0x08, 0x2a, 0x86, 0x48,</div>
 <div class="line">0xce, 0x3d, 0x03, 0x01, 0x07, 0x03, 0x42, 0x00}</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00182">182</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00203">203</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
 
 </div>
 </div>

@@ -121,10 +121,15 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('mac_2encoder_8
 <div class="contents">
 <div class="textblock"><code>#include &lt;CoreMedia/CoreMedia.h&gt;</code><br />
 <code>#include &lt;VideoToolbox/VideoToolbox.h&gt;</code><br />
+<code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;array&gt;</code><br />
 <code>#include &lt;atomic&gt;</code><br />
+<code>#include &lt;iterator&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;mutex&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
+<code>#include &quot;<a class="el" href="big__endian_8hpp_source.html">core/big_endian.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="buffer_8hpp_source.html">core/buffer.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="log_8hpp_source.html">core/log.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="platform_8hpp_source.html">platform/platform.hpp</a>&quot;</code><br />
 </div>
@@ -147,7 +152,8 @@ Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
-<tr class="memitem:a5bb62fda78a2c1b0c42b3d212734f57c" id="r_a5bb62fda78a2c1b0c42b3d212734f57c"><td class="memItemLeft">constexpr uint8_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a5bb62fda78a2c1b0c42b3d212734f57c">spanly::platform::anonymous_namespace{encoder.cpp}::kStartCode</a> [] = {0, 0, 0, 1}</td></tr>
+<tr class="memitem:a07410ca27689886c10c8916987f51ed7" id="r_a07410ca27689886c10c8916987f51ed7"><td class="memItemLeft">constexpr std::array&lt; uint8_t, 4 &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a07410ca27689886c10c8916987f51ed7">spanly::platform::anonymous_namespace{encoder.cpp}::kStartCode</a> {0, 0, 0, 1}</td></tr>
+<tr class="memitem:a6fc8f7206d704efa73618928817ad901" id="r_a6fc8f7206d704efa73618928817ad901"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a6fc8f7206d704efa73618928817ad901">spanly::platform::anonymous_namespace{encoder.cpp}::kLengthSize</a> = sizeof(uint32_t)</td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

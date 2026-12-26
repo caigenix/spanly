@@ -147,11 +147,13 @@ Functions</h2></td></tr>
 <tr class="memitem:ac26027ad758398077bb997282a53d637" id="r_ac26027ad758398077bb997282a53d637"><td class="memItemLeft">CFStringRef&#160;</td><td class="memItemRight"><a class="el" href="#ac26027ad758398077bb997282a53d637">CreateString</a> (const std::string &amp;s)</td></tr>
 <tr class="memitem:ab1861029640a9e20a83dd9be9e73ce83" id="r_ab1861029640a9e20a83dd9be9e73ce83"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#ab1861029640a9e20a83dd9be9e73ce83">AudioCapturePermission</a> (<a class="el" href="#a12e9693ab36a4178757f7a373ceeab6b">PreflightFn</a> preflight)</td></tr>
 <tr class="memdesc:ab1861029640a9e20a83dd9be9e73ce83"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unknown (no TCC) means try, which asks.  <br /></td></tr>
-<tr class="memitem:a22297623ff534ae9e040768c427936b5" id="r_a22297623ff534ae9e040768c427936b5"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a22297623ff534ae9e040768c427936b5">Int</a> (CFDictionaryRef d, CFStringRef key)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
-<tr class="memitem:afdd1acf88f0a0819f593617ac9a6b71e" id="r_afdd1acf88f0a0819f593617ac9a6b71e"><td class="memItemLeft">constexpr double&#160;</td><td class="memItemRight"><a class="el" href="#afdd1acf88f0a0819f593617ac9a6b71e">kRate</a> = 48000</td></tr>
+<tr class="memitem:ad90b6bb51e21d89c2db63a2d61a92d84" id="r_ad90b6bb51e21d89c2db63a2d61a92d84"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#ad90b6bb51e21d89c2db63a2d61a92d84">kPcmFrameBytes</a> = <a class="el" href="namespacespanly.html#a353bb2b7502917bce74a401042f76b8e">kAudioChannels</a> * sizeof(int16_t)</td></tr>
+<tr class="memitem:aa813a2ccb0143ff93d9c6b4a925aec51" id="r_aa813a2ccb0143ff93d9c6b4a925aec51"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#aa813a2ccb0143ff93d9c6b4a925aec51">kPermissionNotAsked</a> = 2</td></tr>
+<tr class="memitem:ab45e16f47179b5b84276eb07bde92796" id="r_ab45e16f47179b5b84276eb07bde92796"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#ab45e16f47179b5b84276eb07bde92796">kPermissionDenied</a> = 1</td></tr>
+<tr class="memitem:ad49785c76e0e4d8cdfb4d47aae61e38f" id="r_ad49785c76e0e4d8cdfb4d47aae61e38f"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#ad49785c76e0e4d8cdfb4d47aae61e38f">kMaxGenerations</a> = 4</td></tr>
 <tr class="memitem:ab8bb13dc166d7c0b0ff253afe2181427" id="r_ab8bb13dc166d7c0b0ff253afe2181427"><td class="memItemLeft">constexpr int64_t&#160;</td><td class="memItemRight"><a class="el" href="#ab8bb13dc166d7c0b0ff253afe2181427">kMutedWhenTapped</a> = 2</td></tr>
 <tr class="memitem:a94f7a112efb62f3d3881a71bbba27ad3" id="r_a94f7a112efb62f3d3881a71bbba27ad3"><td class="memItemLeft">constexpr OSStatus&#160;</td><td class="memItemRight"><a class="el" href="#a94f7a112efb62f3d3881a71bbba27ad3">kNoMoreInput</a> = 1</td></tr>
 </table>
@@ -169,7 +171,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>Whether macOS lets Spanly record other apps' sound: 0 yes, 1 no, 2 not asked yet (TCC, private). </p>
 
-<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00080">80</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00085">85</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
 
 </div>
 </div>
@@ -186,7 +188,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>The app macOS holds responsible for a process: e.g. Chrome for its audio service, Safari for WebKit's GPU process. Private but long-standing; without it, the parent process. </p>
 
-<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00077">77</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00082">82</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
 
 </div>
 </div>
@@ -208,7 +210,7 @@ Variables</h2></td></tr>
 
 <p>Unknown (no TCC) means try, which asks. </p>
 
-<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00174">174</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00179">179</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
 
 </div>
 </div>
@@ -236,7 +238,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00091">91</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00096">96</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
 
 </div>
 </div>
@@ -255,7 +257,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00155">155</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00160">160</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
 
 </div>
 </div>
@@ -276,7 +278,7 @@ Variables</h2></td></tr>
 
 <p>An NSArray of NSNumbers (toll-free bridged), owned. </p>
 
-<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00143">143</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00148">148</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
 
 </div>
 </div>
@@ -295,7 +297,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00169">169</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00174">174</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
 
 </div>
 </div>
@@ -314,7 +316,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00129">129</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00134">134</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
 
 </div>
 </div>
@@ -344,7 +346,7 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00066">66</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00071">71</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
 
 </div>
 </div>
@@ -363,30 +365,7 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00060">60</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
-
-</div>
-</div>
-<a id="a22297623ff534ae9e040768c427936b5" name="a22297623ff534ae9e040768c427936b5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a22297623ff534ae9e040768c427936b5">&#9670;&#160;</a></span>Int()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">int spanly::platform::anonymous_namespace{app_sound.cpp}::Int </td>
-          <td>(</td>
-          <td class="paramtype">CFDictionaryRef</td>          <td class="paramname"><span class="paramname"><em>d</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">CFStringRef</td>          <td class="paramname"><span class="paramname"><em>key</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00439">439</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00065">65</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
 
 </div>
 </div>
@@ -407,7 +386,7 @@ template&lt;class T&gt; </div>
 
 <p>A Core Foundation object as the Objective-C one it is toll-free bridged to. </p>
 
-<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00055">55</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00060">60</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
 
 </div>
 </div>
@@ -426,7 +405,7 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00082">82</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00087">87</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
 
 </div>
 </div>
@@ -451,11 +430,35 @@ template&lt;class T&gt; </div>
 
 <p>Core Audio's objects for the processes that play these apps' sound. </p>
 
-<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00103">103</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00108">108</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
 
 </div>
 </div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="ad49785c76e0e4d8cdfb4d47aae61e38f" name="ad49785c76e0e4d8cdfb4d47aae61e38f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad49785c76e0e4d8cdfb4d47aae61e38f">&#9670;&#160;</a></span>kMaxGenerations</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spanly::platform::anonymous_namespace{app_sound.cpp}::kMaxGenerations = 4</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00055">55</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
+
+</div>
+</div>
 <a id="ab8bb13dc166d7c0b0ff253afe2181427" name="ab8bb13dc166d7c0b0ff253afe2181427"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab8bb13dc166d7c0b0ff253afe2181427">&#9670;&#160;</a></span>kMutedWhenTapped</h2>
 
@@ -476,7 +479,7 @@ template&lt;class T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00051">51</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00056">56</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
 
 </div>
 </div>
@@ -500,12 +503,12 @@ template&lt;class T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00052">52</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00057">57</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
 
 </div>
 </div>
-<a id="afdd1acf88f0a0819f593617ac9a6b71e" name="afdd1acf88f0a0819f593617ac9a6b71e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afdd1acf88f0a0819f593617ac9a6b71e">&#9670;&#160;</a></span>kRate</h2>
+<a id="ad90b6bb51e21d89c2db63a2d61a92d84" name="ad90b6bb51e21d89c2db63a2d61a92d84"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad90b6bb51e21d89c2db63a2d61a92d84">&#9670;&#160;</a></span>kPcmFrameBytes</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -514,7 +517,7 @@ template&lt;class T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">double spanly::platform::anonymous_namespace{app_sound.cpp}::kRate = 48000</td>
+          <td class="memname">size_t spanly::platform::anonymous_namespace{app_sound.cpp}::kPcmFrameBytes = <a class="el" href="namespacespanly.html#a353bb2b7502917bce74a401042f76b8e">kAudioChannels</a> * sizeof(int16_t)</td>
         </tr>
       </table>
   </td>
@@ -524,7 +527,47 @@ template&lt;class T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00050">50</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00052">52</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ab45e16f47179b5b84276eb07bde92796" name="ab45e16f47179b5b84276eb07bde92796"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab45e16f47179b5b84276eb07bde92796">&#9670;&#160;</a></span>kPermissionDenied</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spanly::platform::anonymous_namespace{app_sound.cpp}::kPermissionDenied = 1</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00053">53</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
+
+</div>
+</div>
+<a id="aa813a2ccb0143ff93d9c6b4a925aec51" name="aa813a2ccb0143ff93d9c6b4a925aec51"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa813a2ccb0143ff93d9c6b4a925aec51">&#9670;&#160;</a></span>kPermissionNotAsked</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spanly::platform::anonymous_namespace{app_sound.cpp}::kPermissionNotAsked = 2</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00053">53</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
 
 </div>
 </div>

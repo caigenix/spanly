@@ -134,6 +134,15 @@ Functions</h2></td></tr>
 <tr class="memitem:a4c5947f07f424ffc118ae34c0911d114" id="r_a4c5947f07f424ffc118ae34c0911d114"><td class="memItemLeft">size_t&#160;</td><td class="memItemRight"><a class="el" href="#a4c5947f07f424ffc118ae34c0911d114">RegionNone</a> (uint8_t *, const uint8_t *, size_t, uint8_t, bool)</td></tr>
 <tr class="memitem:a77c6eb6f24cd70ac8fab7ada4adfffd5" id="r_a77c6eb6f24cd70ac8fab7ada4adfffd5"><td class="memItemLeft"><a class="el" href="namespacespanly_1_1fec.html#a7b06ac7fbc84a21e0653d8811d331c95">Simd</a>&#160;</td><td class="memItemRight"><a class="el" href="#a77c6eb6f24cd70ac8fab7ada4adfffd5">Detect</a> ()</td></tr>
 <tr class="memitem:af0f949f9d98d17e8f86d26b0cb5029cf" id="r_af0f949f9d98d17e8f86d26b0cb5029cf"><td class="memItemLeft"><a class="el" href="#a8f87a9aa2757a334782fbe3601192429">Region</a>&#160;</td><td class="memItemRight"><a class="el" href="#af0f949f9d98d17e8f86d26b0cb5029cf">RegionFor</a> (<a class="el" href="namespacespanly_1_1fec.html#a7b06ac7fbc84a21e0653d8811d331c95">Simd</a> simd)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:a0b4d87860ac08cdc92e571aec3b3d76d" id="r_a0b4d87860ac08cdc92e571aec3b3d76d"><td class="memItemLeft">constexpr unsigned&#160;</td><td class="memItemRight"><a class="el" href="#a0b4d87860ac08cdc92e571aec3b3d76d">kElements</a> = 256</td></tr>
+<tr class="memitem:a7514c00bb9ebdf6cef19213d01d9ae07" id="r_a7514c00bb9ebdf6cef19213d01d9ae07"><td class="memItemLeft">constexpr unsigned&#160;</td><td class="memItemRight"><a class="el" href="#a7514c00bb9ebdf6cef19213d01d9ae07">kPowers</a> = <a class="el" href="#a0b4d87860ac08cdc92e571aec3b3d76d">kElements</a> - 1</td></tr>
+<tr class="memitem:ab2f40e1d5480134469b170f1e4bc3227" id="r_ab2f40e1d5480134469b170f1e4bc3227"><td class="memItemLeft">constexpr unsigned&#160;</td><td class="memItemRight"><a class="el" href="#ab2f40e1d5480134469b170f1e4bc3227">kPolynomial</a> = 0x11D</td></tr>
+<tr class="memitem:a168d2e4c384fe69328742f9baf636974" id="r_a168d2e4c384fe69328742f9baf636974"><td class="memItemLeft">constexpr unsigned&#160;</td><td class="memItemRight"><a class="el" href="#a168d2e4c384fe69328742f9baf636974">kHalves</a> = 16</td></tr>
+<tr class="memdesc:a168d2e4c384fe69328742f9baf636974"><td class="mdescLeft">&#160;</td><td class="mdescRight">The values of half a byte, and the bits that hold its low half.  <br /></td></tr>
+<tr class="memitem:a2fb9a50442129f5a2965d497ad0db0a6" id="r_a2fb9a50442129f5a2965d497ad0db0a6"><td class="memItemLeft">constexpr uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#a2fb9a50442129f5a2965d497ad0db0a6">kLowHalf</a> = <a class="el" href="#a168d2e4c384fe69328742f9baf636974">kHalves</a> - 1</td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="a8f87a9aa2757a334782fbe3601192429" name="a8f87a9aa2757a334782fbe3601192429"></a>
@@ -151,7 +160,7 @@ Functions</h2></td></tr>
 <div class="line">                         <span class="keywordtype">bool</span> add)</div>
 </div><!-- fragment --><p>How many of the first bytes a vector kernel did; the plain code does the rest. </p>
 
-<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00072">72</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00082">82</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
 
 </div>
 </div>
@@ -171,7 +180,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00175">175</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00185">185</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
 
 </div>
 </div>
@@ -190,7 +199,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00187">187</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00197">197</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
 
 </div>
 </div>
@@ -228,7 +237,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00075">75</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00085">85</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
 
 </div>
 </div>
@@ -247,7 +256,131 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00065">65</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00075">75</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="a0b4d87860ac08cdc92e571aec3b3d76d" name="a0b4d87860ac08cdc92e571aec3b3d76d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0b4d87860ac08cdc92e571aec3b3d76d">&#9670;&#160;</a></span>kElements</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned spanly::fec::anonymous_namespace{fec.cpp}::kElements = 256</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>GF(2^8): its elements, the powers of 2 that run through all but 0, and the polynomial it is reduced by. </p>
+
+<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00037">37</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a168d2e4c384fe69328742f9baf636974" name="a168d2e4c384fe69328742f9baf636974"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a168d2e4c384fe69328742f9baf636974">&#9670;&#160;</a></span>kHalves</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned spanly::fec::anonymous_namespace{fec.cpp}::kHalves = 16</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The values of half a byte, and the bits that hold its low half. </p>
+
+<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00041">41</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a2fb9a50442129f5a2965d497ad0db0a6" name="a2fb9a50442129f5a2965d497ad0db0a6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2fb9a50442129f5a2965d497ad0db0a6">&#9670;&#160;</a></span>kLowHalf</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t spanly::fec::anonymous_namespace{fec.cpp}::kLowHalf = <a class="el" href="#a168d2e4c384fe69328742f9baf636974">kHalves</a> - 1</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00042">42</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ab2f40e1d5480134469b170f1e4bc3227" name="ab2f40e1d5480134469b170f1e4bc3227"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab2f40e1d5480134469b170f1e4bc3227">&#9670;&#160;</a></span>kPolynomial</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned spanly::fec::anonymous_namespace{fec.cpp}::kPolynomial = 0x11D</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00039">39</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a7514c00bb9ebdf6cef19213d01d9ae07" name="a7514c00bb9ebdf6cef19213d01d9ae07"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7514c00bb9ebdf6cef19213d01d9ae07">&#9670;&#160;</a></span>kPowers</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned spanly::fec::anonymous_namespace{fec.cpp}::kPowers = <a class="el" href="#a0b4d87860ac08cdc92e571aec3b3d76d">kElements</a> - 1</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00038">38</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
 
 </div>
 </div>

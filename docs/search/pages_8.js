@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['kept_0',['Where the secrets are kept',['../md_docs_2authentication.html#where-the-secrets-are-kept',1,'']]]
+  ['joined_0',['How the parts are joined',['../md_docs_2architecture.html#how-the-parts-are-joined',1,'']]]
 ];

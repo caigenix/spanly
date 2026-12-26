@@ -1,12 +1,9 @@
 var driver_8hpp =
 [
-    [ "kChannels", "driver_8hpp.html#a5ec6ceb0193c67cb4c8c2bd3e548faef", null ],
     [ "kDeviceName", "driver_8hpp.html#a2cb0df133487a4d8bea390ba07d2b039", null ],
     [ "kDeviceUID", "driver_8hpp.html#a867edac5b7b8ec4a9b051aa2c0f93fe9", null ],
     [ "kManufacturer", "driver_8hpp.html#af15140422815000c9f00586f52d94a95", null ],
     [ "kModelUID", "driver_8hpp.html#a4c7e142991a563ea4b917ee5b7de1eb1", null ],
-    [ "kRingFrames", "driver_8hpp.html#a6601493482ccfee94c4e99433280e49f", null ],
-    [ "kSampleRate", "driver_8hpp.html#aad25502466ec931a3f490faa58d4329e", null ],
     [ "SsBeginIoOperation", "driver_8hpp.html#a68a6a02ae61a199742f83f9c41d0f2c7", null ],
     [ "SsDoIoOperation", "driver_8hpp.html#a80edc27c3a94dbe3531eb5c6aa132cdb", null ],
     [ "SsEndIoOperation", "driver_8hpp.html#af535cd6addab1fcb8850eb6a72b9f09e", null ],
@@ -21,5 +18,10 @@ var driver_8hpp =
     [ "SsWillDoIoOperation", "driver_8hpp.html#ac3b2da9111af0b3639052596f4504879", null ],
     [ "g_host", "driver_8hpp.html#aed334112eb24a4faaed8e9e7cb9d271c", null ],
     [ "g_interface_ptr", "driver_8hpp.html#a76bb3b3aaac297fd736b46398de63acc", null ],
-    [ "g_io_count", "driver_8hpp.html#aa011c9c73021570114cb958d85fa8307", null ]
+    [ "g_io_count", "driver_8hpp.html#aa011c9c73021570114cb958d85fa8307", null ],
+    [ "kChannels", "driver_8hpp.html#a77deb8eeaf04c8028651fe4e2fc4460a", null ],
+    [ "kRingFrames", "driver_8hpp.html#acbcc46b64c54f6f15a0c1b29ebe64a2a", null ],
+    [ "kSampleBits", "driver_8hpp.html#abfb7c2f4affdb98092a4b6922ac2ee7e", null ],
+    [ "kSampleBytes", "driver_8hpp.html#a30bff5a76c0e332556140ed6526be4d0", null ],
+    [ "kSampleRate", "driver_8hpp.html#a46b1829ddc52bd972b777f67edb8eff5", null ]
 ];

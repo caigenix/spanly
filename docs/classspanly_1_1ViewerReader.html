@@ -120,80 +120,69 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classspanly_1_
 </div><!--header-->
 <div class="contents">
 
+<p><a class="el" href="classspanly_1_1Reader.html">Reader</a> with the checks for what a host sends.  
+ <a href="#details">More...</a></p>
+
 <p><code>#include &lt;<a class="el" href="tcp__client_8hpp_source.html">core/link/tcp_client.hpp</a>&gt;</code></p>
+<div class="dynheader">
+Inheritance diagram for spanly::ViewerReader:</div>
+<div class="dyncontent">
+ <div class="center">
+  <img src="classspanly_1_1ViewerReader.png" usemap="#spanly_3A_3AViewerReader_map" alt=""/>
+  <map id="spanly_3A_3AViewerReader_map" name="spanly_3A_3AViewerReader_map">
+<area href="classspanly_1_1Reader.html" alt="spanly::Reader" shape="rect" coords="0,0,136,24"/>
+  </map>
+</div></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a60b742bdb3a3216135bcd79c075febf2" id="r_a60b742bdb3a3216135bcd79c075febf2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a60b742bdb3a3216135bcd79c075febf2">Push</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> data)</td></tr>
-<tr class="memitem:a193c5c25ffc2b4e292cb3ea9460a0e41" id="r_a193c5c25ffc2b4e292cb3ea9460a0e41"><td class="memItemLeft">std::optional&lt; <a class="el" href="structspanly_1_1Message.html">Message</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a193c5c25ffc2b4e292cb3ea9460a0e41">Next</a> ()</td></tr>
+<tr class="memitem:aed02b5f11cd979aa75fcc0461a4de0aa" id="r_aed02b5f11cd979aa75fcc0461a4de0aa"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aed02b5f11cd979aa75fcc0461a4de0aa">ViewerReader</a> ()</td></tr>
+<tr class="inherit_header pub_methods_classspanly_1_1Reader"><td colspan="2">Public Member Functions inherited from <a class="el" href="classspanly_1_1Reader.html">spanly::Reader</a></td></tr>
+<tr class="memitem:a93a7270fb375ca2ababdef03aa07883d pub_methods_classspanly_1_1Reader" id="r_a93a7270fb375ca2ababdef03aa07883d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Reader.html#a93a7270fb375ca2ababdef03aa07883d">Reader</a> (<a class="el" href="classspanly_1_1Reader.html#ae89f88471615d1f1329893288995218d">Check</a> plausible=<a class="el" href="namespacespanly.html#a036f55e8e38a04eddbdfdbd87f52a0d7">Plausible</a>)</td></tr>
+<tr class="memitem:a4281c90ccf0cbcc33e7bbd0939de275a pub_methods_classspanly_1_1Reader" id="r_a4281c90ccf0cbcc33e7bbd0939de275a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Reader.html#a4281c90ccf0cbcc33e7bbd0939de275a">Push</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> data)</td></tr>
+<tr class="memitem:abaf82a6d0268d3978a0d0cfb21fbf1ab pub_methods_classspanly_1_1Reader" id="r_abaf82a6d0268d3978a0d0cfb21fbf1ab"><td class="memItemLeft">std::optional&lt; <a class="el" href="structspanly_1_1Message.html">Message</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Reader.html#abaf82a6d0268d3978a0d0cfb21fbf1ab">Next</a> ()</td></tr>
 </table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
-Public Attributes</h2></td></tr>
-<tr class="memitem:a3429b1959827cc7bb7f1634e0ee27d19" id="r_a3429b1959827cc7bb7f1634e0ee27d19"><td class="memItemLeft">size_t&#160;</td><td class="memItemRight"><a class="el" href="#a3429b1959827cc7bb7f1634e0ee27d19">skipped</a> = 0</td></tr>
+<tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
+Additional Inherited Members</h2></td></tr>
+<tr class="inherit_header pub_types_classspanly_1_1Reader"><td colspan="2">Public Types inherited from <a class="el" href="classspanly_1_1Reader.html">spanly::Reader</a></td></tr>
+<tr class="memitem:ae89f88471615d1f1329893288995218d pub_types_classspanly_1_1Reader" id="r_ae89f88471615d1f1329893288995218d"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Reader.html#ae89f88471615d1f1329893288995218d">Check</a> = bool (*)(uint8_t type, size_t length)</td></tr>
+<tr class="inherit_header pub_attribs_classspanly_1_1Reader"><td colspan="2">Public Attributes inherited from <a class="el" href="classspanly_1_1Reader.html">spanly::Reader</a></td></tr>
+<tr class="memitem:af7e9e5f03500f836ef079b239ac12a0d pub_attribs_classspanly_1_1Reader" id="r_af7e9e5f03500f836ef079b239ac12a0d"><td class="memItemLeft">size_t&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Reader.html#af7e9e5f03500f836ef079b239ac12a0d">skipped</a> = 0</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Collects bytes from a host and yields complete messages, skipping anything that doesn't start a plausible one: <a class="el" href="classspanly_1_1Reader.html">Reader</a>, with the checks for what a host sends. </p>
+<div class="textblock"><p><a class="el" href="classspanly_1_1Reader.html">Reader</a> with the checks for what a host sends. </p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__client_8hpp_source.html#l00048">48</a> of file <a class="el" href="tcp__client_8hpp_source.html">tcp_client.hpp</a>.</p>
-</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a193c5c25ffc2b4e292cb3ea9460a0e41" name="a193c5c25ffc2b4e292cb3ea9460a0e41"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a193c5c25ffc2b4e292cb3ea9460a0e41">&#9670;&#160;</a></span>Next()</h2>
+<p class="definition">Definition at line <a class="el" href="tcp__client_8hpp_source.html#l00046">46</a> of file <a class="el" href="tcp__client_8hpp_source.html">tcp_client.hpp</a>.</p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="aed02b5f11cd979aa75fcc0461a4de0aa" name="aed02b5f11cd979aa75fcc0461a4de0aa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aed02b5f11cd979aa75fcc0461a4de0aa">&#9670;&#160;</a></span>ViewerReader()</h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::optional&lt; <a class="el" href="structspanly_1_1Message.html">Message</a> &gt; spanly::ViewerReader::Next </td>
+          <td class="memname">spanly::ViewerReader::ViewerReader </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="tcp__client_8cpp_source.html#l00154">154</a> of file <a class="el" href="tcp__client_8cpp_source.html">tcp_client.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__client_8hpp_source.html#l00048">48</a> of file <a class="el" href="tcp__client_8hpp_source.html">tcp_client.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a60b742bdb3a3216135bcd79c075febf2" name="a60b742bdb3a3216135bcd79c075febf2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a60b742bdb3a3216135bcd79c075febf2">&#9670;&#160;</a></span>Push()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void spanly::ViewerReader::Push </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a></td>          <td class="paramname"><span class="paramname"><em>data</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="tcp__client_8cpp_source.html#l00146">146</a> of file <a class="el" href="tcp__client_8cpp_source.html">tcp_client.cpp</a>.</p>
-
-</div>
-</div>
-<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="a3429b1959827cc7bb7f1634e0ee27d19" name="a3429b1959827cc7bb7f1634e0ee27d19"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3429b1959827cc7bb7f1634e0ee27d19">&#9670;&#160;</a></span>skipped</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">size_t spanly::ViewerReader::skipped = 0</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="tcp__client_8hpp_source.html#l00052">52</a> of file <a class="el" href="tcp__client_8hpp_source.html">tcp_client.hpp</a>.</p>
-
-</div>
-</div>
-<hr/>The documentation for this class was generated from the following files:<ul>
+<hr/>The documentation for this class was generated from the following file:<ul>
 <li>src/core/link/<a class="el" href="tcp__client_8hpp_source.html">tcp_client.hpp</a></li>
-<li>src/core/link/<a class="el" href="tcp__client_8cpp_source.html">tcp_client.cpp</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

@@ -124,9 +124,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classspanly_1_
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a02c53427ee72c7721904708a7dfaa4e3" id="r_a02c53427ee72c7721904708a7dfaa4e3"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a02c53427ee72c7721904708a7dfaa4e3">TcpListener</a> (uint16_t port, <a class="el" href="classspanly_1_1TcpLink.html#a395a2bb4e7d6719e5af9c31d25366a90">TcpLink::SecretLookup</a> secret, <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> host_id)</td></tr>
+<tr class="memitem:a351eb5b2806a1fa3555175bc375b111f" id="r_a351eb5b2806a1fa3555175bc375b111f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a351eb5b2806a1fa3555175bc375b111f">TcpListener</a> (uint16_t port, <a class="el" href="classspanly_1_1TcpLink.html#a395a2bb4e7d6719e5af9c31d25366a90">TcpLink::SecretLookup</a> secret, <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> host_id, <a class="el" href="classspanly_1_1UdpEndpoint.html">UdpEndpoint</a> &amp;udp)</td></tr>
 <tr class="memitem:a7692f12edfc8c80c8f12f580658f761b" id="r_a7692f12edfc8c80c8f12f580658f761b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7692f12edfc8c80c8f12f580658f761b">TcpListener</a> (const TcpListener &amp;)=delete</td></tr>
-<tr class="memitem:af6c8d7d8f62dd36d54d4283f82014718" id="r_af6c8d7d8f62dd36d54d4283f82014718"><td class="memItemLeft"><a class="el" href="#a02c53427ee72c7721904708a7dfaa4e3">TcpListener</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#af6c8d7d8f62dd36d54d4283f82014718">operator=</a> (const <a class="el" href="#a02c53427ee72c7721904708a7dfaa4e3">TcpListener</a> &amp;)=delete</td></tr>
+<tr class="memitem:af6c8d7d8f62dd36d54d4283f82014718" id="r_af6c8d7d8f62dd36d54d4283f82014718"><td class="memItemLeft"><a class="el" href="#a351eb5b2806a1fa3555175bc375b111f">TcpListener</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#af6c8d7d8f62dd36d54d4283f82014718">operator=</a> (const <a class="el" href="#a351eb5b2806a1fa3555175bc375b111f">TcpListener</a> &amp;)=delete</td></tr>
 <tr class="memitem:a7b65c9243a885d13511b5324e10c2915" id="r_a7b65c9243a885d13511b5324e10c2915"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7b65c9243a885d13511b5324e10c2915">~TcpListener</a> ()</td></tr>
 <tr class="memitem:a7c490b320c57c7e3b21340d2c6cf425b" id="r_a7c490b320c57c7e3b21340d2c6cf425b"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a7c490b320c57c7e3b21340d2c6cf425b">SetEnabled</a> (bool enabled)</td></tr>
 <tr class="memitem:a73d2d6052959984a8e6578b5c57d881d" id="r_a73d2d6052959984a8e6578b5c57d881d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a73d2d6052959984a8e6578b5c57d881d">CloseDevice</a> (const std::string &amp;id)</td></tr>
@@ -146,8 +146,8 @@ Static Public Attributes</h2></td></tr>
 <div class="textblock">
 <p class="definition">Definition at line <a class="el" href="listeners_8hpp_source.html#l00021">21</a> of file <a class="el" href="listeners_8hpp_source.html">listeners.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a02c53427ee72c7721904708a7dfaa4e3" name="a02c53427ee72c7721904708a7dfaa4e3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a02c53427ee72c7721904708a7dfaa4e3">&#9670;&#160;</a></span>TcpListener() <span class="overload">[1/2]</span></h2>
+<a id="a351eb5b2806a1fa3555175bc375b111f" name="a351eb5b2806a1fa3555175bc375b111f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a351eb5b2806a1fa3555175bc375b111f">&#9670;&#160;</a></span>TcpListener() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -165,13 +165,18 @@ Static Public Attributes</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a></td>          <td class="paramname"><span class="paramname"><em>host_id</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a></td>          <td class="paramname"><span class="paramname"><em>host_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classspanly_1_1UdpEndpoint.html">UdpEndpoint</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>udp</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p><span class="tt">secret</span> gives each paired device's secret by its ID; <span class="tt">host_id</span> is this computer's ID, which the handshake tells each device. </p>
+<p><span class="tt">secret</span> gives each paired device's secret by its ID; <span class="tt">host_id</span> is this computer's ID, which the handshake tells each device; <span class="tt">udp</span> takes the links' video and sound (<a class="el" href="classspanly_1_1TcpLink.html">TcpLink</a>). </p>
 
-<p class="definition">Definition at line <a class="el" href="listeners_8cpp_source.html#l00019">19</a> of file <a class="el" href="listeners_8cpp_source.html">listeners.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="listeners_8cpp_source.html#l00020">20</a> of file <a class="el" href="listeners_8cpp_source.html">listeners.cpp</a>.</p>
 
 </div>
 </div>
@@ -215,7 +220,7 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="listeners_8cpp_source.html#l00023">23</a> of file <a class="el" href="listeners_8cpp_source.html">listeners.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="listeners_8cpp_source.html#l00027">27</a> of file <a class="el" href="listeners_8cpp_source.html">listeners.cpp</a>.</p>
 
 </div>
 </div>
@@ -237,7 +242,7 @@ Static Public Attributes</h2></td></tr>
 
 <p>Close the connections of the device <span class="tt">id</span> (it is no longer paired). </p>
 
-<p class="definition">Definition at line <a class="el" href="listeners_8cpp_source.html#l00058">58</a> of file <a class="el" href="listeners_8cpp_source.html">listeners.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="listeners_8cpp_source.html#l00062">62</a> of file <a class="el" href="listeners_8cpp_source.html">listeners.cpp</a>.</p>
 
 </div>
 </div>
@@ -251,9 +256,9 @@ Static Public Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#a02c53427ee72c7721904708a7dfaa4e3">TcpListener</a> &amp; spanly::TcpListener::operator= </td>
+          <td class="memname"><a class="el" href="#a351eb5b2806a1fa3555175bc375b111f">TcpListener</a> &amp; spanly::TcpListener::operator= </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="#a02c53427ee72c7721904708a7dfaa4e3">TcpListener</a> &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="#a351eb5b2806a1fa3555175bc375b111f">TcpListener</a> &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -282,7 +287,7 @@ Static Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>Start or stop listening; stopping closes every connection. False if the port is taken. </p>
 
-<p class="definition">Definition at line <a class="el" href="listeners_8cpp_source.html#l00032">32</a> of file <a class="el" href="listeners_8cpp_source.html">listeners.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="listeners_8cpp_source.html#l00036">36</a> of file <a class="el" href="listeners_8cpp_source.html">listeners.cpp</a>.</p>
 
 </div>
 </div>
@@ -349,7 +354,7 @@ Static Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>A new encrypted connection, before its handshake: wire up its callbacks here. Any thread. </p>
 
-<p class="definition">Definition at line <a class="el" href="listeners_8hpp_source.html#l00037">37</a> of file <a class="el" href="listeners_8hpp_source.html">listeners.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="listeners_8hpp_source.html#l00039">39</a> of file <a class="el" href="listeners_8hpp_source.html">listeners.hpp</a>.</p>
 
 </div>
 </div>
@@ -366,7 +371,7 @@ Static Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>A device asking to pair by code ("SPP1" already read): the socket and its address. Runs on a thread of its own, which it may keep as long as it needs. </p>
 
-<p class="definition">Definition at line <a class="el" href="listeners_8hpp_source.html#l00041">41</a> of file <a class="el" href="listeners_8hpp_source.html">listeners.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="listeners_8hpp_source.html#l00043">43</a> of file <a class="el" href="listeners_8hpp_source.html">listeners.hpp</a>.</p>
 
 </div>
 </div>

@@ -6,7 +6,6 @@ var app__sound_8cpp =
     [ "spanly::platform::Obj", "namespacespanly_1_1platform.html#ab9b4fccab00a61a1d4995f60ec2342c2", null ],
     [ "spanly::platform::anonymous_namespace{app_sound.cpp}::PreflightFn", "namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#a12e9693ab36a4178757f7a373ceeab6b", null ],
     [ "spanly::platform::anonymous_namespace{app_sound.cpp}::ResponsibleFn", "namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#a732940bca0b23685cced38534a61ad3a", null ],
-    [ "spanly::platform::AppsOnDisplay", "namespacespanly_1_1platform.html#a2932bb39b0409875f31c4979ba8c71d0", null ],
     [ "spanly::platform::AppSoundAvailable", "namespacespanly_1_1platform.html#a04b370a9a7d12b46437285f673e661fe", null ],
     [ "spanly::platform::anonymous_namespace{app_sound.cpp}::AudioCapturePermission", "namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#ab1861029640a9e20a83dd9be9e73ce83", null ],
     [ "AudioHardwareCreateProcessTap", "app__sound_8cpp.html#a1df1c0c33f248cbc6d1672ecf575c843", null ],
@@ -19,13 +18,15 @@ var app__sound_8cpp =
     [ "spanly::platform::anonymous_namespace{app_sound.cpp}::DefaultOutputUid", "namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#a9178dec7813c8369dd2000b49484d257", null ],
     [ "spanly::platform::anonymous_namespace{app_sound.cpp}::Get", "namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#a66d105b2d97492735adc56adb66fb778", null ],
     [ "spanly::platform::anonymous_namespace{app_sound.cpp}::Global", "namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#a113fdcc217e70fdeca38b98a26088038", null ],
-    [ "spanly::platform::anonymous_namespace{app_sound.cpp}::Int", "namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#a22297623ff534ae9e040768c427936b5", null ],
     [ "spanly::platform::anonymous_namespace{app_sound.cpp}::Ns", "namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#a332a73da394871b99cfae57d82f769dd", null ],
     [ "spanly::platform::NsString", "namespacespanly_1_1platform.html#a3c40cf2303fbb6b4da413dc605db9586", null ],
     [ "spanly::platform::anonymous_namespace{app_sound.cpp}::Parent", "namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#a059ab14bea5385f73e1f9cec971e002f", null ],
     [ "spanly::platform::Send", "namespacespanly_1_1platform.html#af199819285aac273887f26c0f5d42577", null ],
     [ "spanly::platform::anonymous_namespace{app_sound.cpp}::SoundProcesses", "namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#acb4afcb630b01513b39489bfaaba9a20", null ],
+    [ "spanly::platform::anonymous_namespace{app_sound.cpp}::kMaxGenerations", "namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#ad49785c76e0e4d8cdfb4d47aae61e38f", null ],
     [ "spanly::platform::anonymous_namespace{app_sound.cpp}::kMutedWhenTapped", "namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#ab8bb13dc166d7c0b0ff253afe2181427", null ],
     [ "spanly::platform::anonymous_namespace{app_sound.cpp}::kNoMoreInput", "namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#a94f7a112efb62f3d3881a71bbba27ad3", null ],
-    [ "spanly::platform::anonymous_namespace{app_sound.cpp}::kRate", "namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#afdd1acf88f0a0819f593617ac9a6b71e", null ]
+    [ "spanly::platform::anonymous_namespace{app_sound.cpp}::kPcmFrameBytes", "namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#ad90b6bb51e21d89c2db63a2d61a92d84", null ],
+    [ "spanly::platform::anonymous_namespace{app_sound.cpp}::kPermissionDenied", "namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#ab45e16f47179b5b84276eb07bde92796", null ],
+    [ "spanly::platform::anonymous_namespace{app_sound.cpp}::kPermissionNotAsked", "namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html#aa813a2ccb0143ff93d9c6b4a925aec51", null ]
 ];

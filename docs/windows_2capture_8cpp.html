@@ -124,7 +124,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('windows_2captu
 <code>#include &lt;dxgi1_2.h&gt;</code><br />
 <code>#include &lt;wrl/client.h&gt;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;array&gt;</code><br />
 <code>#include &lt;atomic&gt;</code><br />
+<code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;mutex&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
@@ -142,6 +144,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('windows_2captu
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:spanly_3A_3Aplatform_3A_3Aanonymous_5Fnamespace_7Bcapture_2Ecpp_7D_3A_3AFramePool" id="r_spanly_3A_3Aplatform_3A_3Aanonymous_5Fnamespace_7Bcapture_2Ecpp_7D_3A_3AFramePool"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1FramePool.html">spanly::platform::anonymous_namespace{capture.cpp}::FramePool</a></td></tr>
 <tr class="memitem:spanly_3A_3Aplatform_3A_3Aanonymous_5Fnamespace_7Bcapture_2Ecpp_7D_3A_3ADuplicator" id="r_spanly_3A_3Aplatform_3A_3Aanonymous_5Fnamespace_7Bcapture_2Ecpp_7D_3A_3ADuplicator"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html">spanly::platform::anonymous_namespace{capture.cpp}::Duplicator</a></td></tr>
 <tr class="memitem:spanly_3A_3Aplatform_3A_3Aanonymous_5Fnamespace_7Bcapture_2Ecpp_7D_3A_3ADxgiCapture" id="r_spanly_3A_3Aplatform_3A_3Aanonymous_5Fnamespace_7Bcapture_2Ecpp_7D_3A_3ADxgiCapture"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1DxgiCapture.html">spanly::platform::anonymous_namespace{capture.cpp}::DxgiCapture</a></td></tr>
 </table><table class="memberdecls">
@@ -158,6 +161,13 @@ Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:aac8f3690eb2b6706cfcf13315786fbb6" id="r_aac8f3690eb2b6706cfcf13315786fbb6"><td class="memItemLeft">std::atomic&lt; bool &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#aac8f3690eb2b6706cfcf13315786fbb6">spanly::platform::anonymous_namespace{capture.cpp}::g_cpu_encoding</a> {false}</td></tr>
+<tr class="memitem:a8ffa1b8018e0cf74f1d98f6245043996" id="r_a8ffa1b8018e0cf74f1d98f6245043996"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#a8ffa1b8018e0cf74f1d98f6245043996">spanly::platform::anonymous_namespace{capture.cpp}::kPixel</a> = 4</td></tr>
+<tr class="memitem:ac0bec7f49c4b1bb7af1058da68ddfaeb" id="r_ac0bec7f49c4b1bb7af1058da68ddfaeb"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#ac0bec7f49c4b1bb7af1058da68ddfaeb">spanly::platform::anonymous_namespace{capture.cpp}::kAlphaAt</a> = 3</td></tr>
+<tr class="memitem:af269df94356709a24725b919ae63fc18" id="r_af269df94356709a24725b919ae63fc18"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#af269df94356709a24725b919ae63fc18">spanly::platform::anonymous_namespace{capture.cpp}::kOpaque</a> = 255</td></tr>
+<tr class="memitem:af1573b9ba074175dee6e31455ba63b05" id="r_af1573b9ba074175dee6e31455ba63b05"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#af1573b9ba074175dee6e31455ba63b05">spanly::platform::anonymous_namespace{capture.cpp}::kByteBits</a> = 8</td></tr>
+<tr class="memitem:a486d448467afa25739c2352c00510828" id="r_a486d448467afa25739c2352c00510828"><td class="memItemLeft">constexpr UINT&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#a486d448467afa25739c2352c00510828">spanly::platform::anonymous_namespace{capture.cpp}::kLongestWait</a> = 100</td></tr>
+<tr class="memitem:a46f8111372e21e29d7f9896bec1455c3" id="r_a46f8111372e21e29d7f9896bec1455c3"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#a46f8111372e21e29d7f9896bec1455c3">spanly::platform::anonymous_namespace{capture.cpp}::kBetweenLooks</a> = std::chrono::milliseconds(2)</td></tr>
+<tr class="memitem:a664d498cca84244a2f94b11c63d0722b" id="r_a664d498cca84244a2f94b11c63d0722b"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#a664d498cca84244a2f94b11c63d0722b">spanly::platform::anonymous_namespace{capture.cpp}::kBeforeRetry</a> = std::chrono::milliseconds(200)</td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

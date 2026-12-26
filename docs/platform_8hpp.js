@@ -81,5 +81,7 @@ var platform_8hpp =
     [ "spanly::platform::UpdateDirectory", "namespacespanly_1_1platform.html#a0061c7b23a60df7449bc9ad1d3611e41", null ],
     [ "spanly::platform::UpdateDownload", "namespacespanly_1_1platform.html#a3123cc90c6d4ab85b3210185ddf5c534", null ],
     [ "spanly::platform::WatchSystem", "namespacespanly_1_1platform.html#af117681c7511b17e72bcc0b9cb3dfc92", null ],
-    [ "spanly::platform::kMicrophoneUid", "namespacespanly_1_1platform.html#aebea01ac4f63d92780318646f00e73a7", null ]
+    [ "spanly::platform::kHttpOk", "namespacespanly_1_1platform.html#ae9c24a4c90558ddda9517340fec49a5d", null ],
+    [ "spanly::platform::kMicrophoneUid", "namespacespanly_1_1platform.html#aebea01ac4f63d92780318646f00e73a7", null ],
+    [ "spanly::platform::kStandardRefresh", "namespacespanly_1_1platform.html#a4efd9bd0ef30225e8f923ad31daacc4a", null ]
 ];

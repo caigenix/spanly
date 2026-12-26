@@ -125,7 +125,6 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('linux_2encoder
 <code>#include &lt;gst/video/video.h&gt;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;atomic&gt;</code><br />
-<code>#include &lt;deque&gt;</code><br />
 <code>#include &lt;format&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;mutex&gt;</code><br />
@@ -134,6 +133,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('linux_2encoder
 <code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
 <code>#include &quot;<a class="el" href="log_8hpp_source.html">core/log.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="nal_8hpp_source.html">core/protocol/nal.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="ring_8hpp_source.html">core/ring.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="va_8hpp_source.html">platform/linux/va.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="platform_8hpp_source.html">platform/platform.hpp</a>&quot;</code><br />
 </div>
@@ -164,6 +165,7 @@ Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
+<tr class="memitem:a6558cda7c7eaab0585a9f89d1bb2cf20" id="r_a6558cda7c7eaab0585a9f89d1bb2cf20"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a6558cda7c7eaab0585a9f89d1bb2cf20">spanly::platform::anonymous_namespace{encoder.cpp}::kKilo</a> = 1000</td></tr>
 <tr class="memitem:a423bb2f4044bb1a81e6ef6c25f03d7cb" id="r_a423bb2f4044bb1a81e6ef6c25f03d7cb"><td class="memItemLeft">constexpr <a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a6fd001f8e1ed18431590b5a016f27eaf">EncoderChoice</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a423bb2f4044bb1a81e6ef6c25f03d7cb">spanly::platform::anonymous_namespace{encoder.cpp}::kH264</a> []</td></tr>
 <tr class="memdesc:a423bb2f4044bb1a81e6ef6c25f03d7cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">In order of preference.  <br /></td></tr>
 <tr class="memitem:a79cf583955e5b9eadda4ebfdbd6a8de2" id="r_a79cf583955e5b9eadda4ebfdbd6a8de2"><td class="memItemLeft">constexpr <a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a6fd001f8e1ed18431590b5a016f27eaf">EncoderChoice</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a79cf583955e5b9eadda4ebfdbd6a8de2">spanly::platform::anonymous_namespace{encoder.cpp}::kHevc</a> []</td></tr>

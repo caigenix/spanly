@@ -122,11 +122,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('windows_2viewe
 <div class="textblock"><code>#include &lt;mfapi.h&gt;</code><br />
 <code>#include &lt;windowsx.h&gt;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
-<code>#include &lt;condition_variable&gt;</code><br />
-<code>#include &lt;deque&gt;</code><br />
+<code>#include &lt;atomic&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;mutex&gt;</code><br />
-<code>#include &lt;set&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;thread&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
@@ -136,6 +134,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('windows_2viewe
 <code>#include &quot;<a class="el" href="platform_8hpp_source.html">platform/platform.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="platform_2viewer_8hpp_source.html">platform/viewer.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="h264__decoder_8hpp_source.html">platform/windows/h264_decoder.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="picture__queue_8hpp_source.html">platform/windows/picture_queue.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="win_8hpp_source.html">platform/windows/win.hpp</a>&quot;</code><br />
 </div>
 <p><a href="windows_2viewer__window_8cpp_source.html">Go to the source code of this file.</a></p>
@@ -153,7 +152,7 @@ Namespaces</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:aa76f750cdfc83a75530b087fef8bb53b" id="r_aa76f750cdfc83a75530b087fef8bb53b"><td class="memItemLeft">uint8_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#aa76f750cdfc83a75530b087fef8bb53b">spanly::platform::anonymous_namespace{viewer_window.cpp}::ButtonOf</a> (UINT msg)</td></tr>
-<tr class="memdesc:aa76f750cdfc83a75530b087fef8bb53b"><td class="mdescLeft">&#160;</td><td class="mdescRight">MOUSE's button for a button message: 0 left, 1 right, 2 middle.  <br /></td></tr>
+<tr class="memdesc:aa76f750cdfc83a75530b087fef8bb53b"><td class="mdescLeft">&#160;</td><td class="mdescRight">MOUSE's button for a button message.  <br /></td></tr>
 <tr class="memitem:adca5e9a4e6db863c946648b0250a7771" id="r_adca5e9a4e6db863c946648b0250a7771"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform.html#adca5e9a4e6db863c946648b0250a7771">spanly::platform::DecodesHevc</a> ()</td></tr>
 <tr class="memdesc:adca5e9a4e6db863c946648b0250a7771"><td class="mdescLeft">&#160;</td><td class="mdescRight">Only H.264 is asked for: hardware HEVC decoding varies too much here.  <br /></td></tr>
 </table><table class="memberdecls">
@@ -161,6 +160,11 @@ Functions</h2></td></tr>
 Variables</h2></td></tr>
 <tr class="memitem:a9bcb8f3020681277391bc1e1a8e03e43" id="r_a9bcb8f3020681277391bc1e1a8e03e43"><td class="memItemLeft">constexpr const wchar_t *&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#a9bcb8f3020681277391bc1e1a8e03e43">spanly::platform::anonymous_namespace{viewer_window.cpp}::kClass</a> = L&quot;SpanlyViewer&quot;</td></tr>
 <tr class="memitem:ae1afe19f69999b9a668614a00bad2baa" id="r_ae1afe19f69999b9a668614a00bad2baa"><td class="memItemLeft">constexpr UINT&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#ae1afe19f69999b9a668614a00bad2baa">spanly::platform::anonymous_namespace{viewer_window.cpp}::kScanF</a> = 0x21</td></tr>
+<tr class="memitem:a44cad223c63643eaccb63b1dc375acf4" id="r_a44cad223c63643eaccb63b1dc375acf4"><td class="memItemLeft">constexpr unsigned&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#a44cad223c63643eaccb63b1dc375acf4">spanly::platform::anonymous_namespace{viewer_window.cpp}::kScanShift</a> = 16</td></tr>
+<tr class="memitem:a438c176deeb4e938cc2a726495bd554b" id="r_a438c176deeb4e938cc2a726495bd554b"><td class="memItemLeft">constexpr LPARAM&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#a438c176deeb4e938cc2a726495bd554b">spanly::platform::anonymous_namespace{viewer_window.cpp}::kScanMask</a> = 0xFF</td></tr>
+<tr class="memitem:a2586d6b31d6d02bd7be70b7ba2dc0c14" id="r_a2586d6b31d6d02bd7be70b7ba2dc0c14"><td class="memItemLeft">constexpr unsigned&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#a2586d6b31d6d02bd7be70b7ba2dc0c14">spanly::platform::anonymous_namespace{viewer_window.cpp}::kExtendedScan</a> = 0xE000</td></tr>
+<tr class="memitem:af77c0338846672f36e661845a6fc703a" id="r_af77c0338846672f36e661845a6fc703a"><td class="memItemLeft">constexpr double&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#af77c0338846672f36e661845a6fc703a">spanly::platform::anonymous_namespace{viewer_window.cpp}::kScreenShare</a> = 0.8</td></tr>
+<tr class="memitem:ad453a13533029f1a5ced91c1bbd8a130" id="r_ad453a13533029f1a5ced91c1bbd8a130"><td class="memItemLeft">constexpr WORD&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#ad453a13533029f1a5ced91c1bbd8a130">spanly::platform::anonymous_namespace{viewer_window.cpp}::kBitsPerPixel</a> = 32</td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

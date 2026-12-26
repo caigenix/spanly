@@ -140,16 +140,16 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('encoder__hw_8c
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &lt;atomic&gt;</span></div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &lt;chrono&gt;</span></div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &lt;condition_variable&gt;</span></div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &lt;deque&gt;</span></div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &lt;memory&gt;</span></div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="preprocessor">#include &lt;mutex&gt;</span></div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="preprocessor">#include &lt;optional&gt;</span></div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="preprocessor">#include &lt;string&gt;</span></div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="preprocessor">#include &lt;thread&gt;</span></div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="preprocessor">#include &lt;utility&gt;</span></div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="preprocessor">#include &lt;vector&gt;</span></div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span> </div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="preprocessor">#include &quot;<a class="code" href="log_8hpp.html">core/log.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &lt;memory&gt;</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &lt;mutex&gt;</span></div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="preprocessor">#include &lt;optional&gt;</span></div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="preprocessor">#include &lt;string&gt;</span></div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="preprocessor">#include &lt;thread&gt;</span></div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="preprocessor">#include &lt;utility&gt;</span></div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span> </div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="preprocessor">#include &quot;<a class="code" href="log_8hpp.html">core/log.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="preprocessor">#include &quot;<a class="code" href="nal_8hpp.html">core/protocol/nal.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="preprocessor">#include &quot;<a class="code" href="ring_8hpp.html">core/ring.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="preprocessor">#include &quot;<a class="code" href="platform_8hpp.html">platform/platform.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="preprocessor">#include &quot;<a class="code" href="d3d_8hpp.html">platform/windows/d3d.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="preprocessor">#include &quot;<a class="code" href="win_8hpp.html">platform/windows/win.hpp</a>&quot;</span></div>
@@ -259,8 +259,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('encoder__hw_8c
 <div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>      transform_-&gt;ProcessMessage(MFT_MESSAGE_NOTIFY_END_OF_STREAM, 0);</div>
 <div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>      <span class="keywordflow">if</span> (SUCCEEDED(transform_-&gt;ProcessMessage(MFT_MESSAGE_COMMAND_DRAIN, 0))) {</div>
 <div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>        std::unique_lock l(m_);</div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>        drained_cv_.wait_for(l, std::chrono::seconds(2),</div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>                             [&amp;] { <span class="keywordflow">return</span> drained_; });</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>        <span class="keyword">constexpr</span> <span class="keyword">auto</span> kLongest = std::chrono::seconds(2);</div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>        drained_cv_.wait_for(l, kLongest, [&amp;] { <span class="keywordflow">return</span> drained_; });</div>
 <div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>      }</div>
 <div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>      transform_-&gt;ProcessMessage(MFT_MESSAGE_NOTIFY_END_STREAMING, 0);</div>
 <div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>    }</div>
@@ -297,335 +297,336 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('encoder__hw_8c
 <div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>            <span class="keyword">reinterpret_cast&lt;</span>ULONG_PTR<span class="keyword">&gt;</span>(manager_.Get())))) {</div>
 <div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>      <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>    }</div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>    UINT64 size = (<span class="keyword">static_cast&lt;</span>UINT64<span class="keyword">&gt;</span>(w_) &lt;&lt; 32U) | <span class="keyword">static_cast&lt;</span>UINT64<span class="keyword">&gt;</span>(h_),</div>
-<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>           rate = (<span class="keyword">static_cast&lt;</span>UINT64<span class="keyword">&gt;</span>(fps_) &lt;&lt; 32U) | 1U;</div>
-<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>    ComPtr&lt;IMFMediaType&gt; o, i;</div>
-<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>    MFCreateMediaType(&amp;o);</div>
-<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>    o-&gt;SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);</div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>    o-&gt;SetGUID(MF_MT_SUBTYPE, <a class="code hl_function" href="namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html#a9a76d1367a96c2ce4130d310c94c02d8">Subtype</a>(codec_type_));</div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>    o-&gt;SetUINT32(MF_MT_AVG_BITRATE,</div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>                 <span class="keyword">static_cast&lt;</span>UINT32<span class="keyword">&gt;</span>(<span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(bitrate_)));</div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>    o-&gt;SetUINT64(MF_MT_FRAME_SIZE, size);</div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>    o-&gt;SetUINT64(MF_MT_FRAME_RATE, rate);</div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    o-&gt;SetUINT32(MF_MT_INTERLACE_MODE, MFVideoInterlace_Progressive);</div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>    <span class="comment">// 8-bit 4:2:0, what every device&#39;s hardware decoder takes.</span></div>
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>    o-&gt;SetUINT32(MF_MT_MPEG2_PROFILE,</div>
-<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>                 codec_type_ == <a class="code hl_enumvalue" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2adb4decead9d2363cb4d2ee806d3539d3">Codec::kHevc</a></div>
-<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>                     ? <span class="keyword">static_cast&lt;</span>UINT32<span class="keyword">&gt;</span>(eAVEncH265VProfile_Main_420_8)</div>
-<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>                     : <span class="keyword">static_cast&lt;</span>UINT32<span class="keyword">&gt;</span>(eAVEncH264VProfile_Main));</div>
-<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>    MFCreateMediaType(&amp;i);</div>
-<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>    i-&gt;SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);</div>
-<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>    i-&gt;SetGUID(MF_MT_SUBTYPE, MFVideoFormat_NV12);</div>
-<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>    i-&gt;SetUINT64(MF_MT_FRAME_SIZE, size);</div>
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>    i-&gt;SetUINT64(MF_MT_FRAME_RATE, rate);</div>
-<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>    i-&gt;SetUINT32(MF_MT_INTERLACE_MODE, MFVideoInterlace_Progressive);</div>
-<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>    <span class="keywordflow">if</span> (FAILED(transform_-&gt;SetOutputType(0, o.Get(), 0)) ||</div>
-<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>        FAILED(transform_-&gt;SetInputType(0, i.Get(), 0))) {</div>
-<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>      <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>    }</div>
-<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>    transform_.As(&amp;codec_);</div>
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>    <a class="code hl_function" href="namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html#af4b3f96feca571983f7c89fedc55d83c">SetCodec</a>(codec_.Get(), CODECAPI_AVLowLatencyMode, 1);</div>
-<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>    <a class="code hl_function" href="namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html#af4b3f96feca571983f7c89fedc55d83c">SetCodec</a>(codec_.Get(), CODECAPI_AVEncCommonRateControlMode,</div>
-<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>             eAVEncCommonRateControlMode_CBR);</div>
-<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>    <a class="code hl_function" href="namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html#af4b3f96feca571983f7c89fedc55d83c">SetCodec</a>(codec_.Get(), CODECAPI_AVEncCommonMeanBitRate,</div>
-<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>             <span class="keyword">static_cast&lt;</span>UINT32<span class="keyword">&gt;</span>(<span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(bitrate_)));</div>
-<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>    <a class="code hl_function" href="namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html#af4b3f96feca571983f7c89fedc55d83c">SetCodec</a>(codec_.Get(), CODECAPI_AVEncMPVGOPSize,</div>
-<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>             <span class="keyword">static_cast&lt;</span>UINT32<span class="keyword">&gt;</span>(fps_ * 10));</div>
-<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>    <a class="code hl_function" href="namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html#af4b3f96feca571983f7c89fedc55d83c">SetCodec</a>(codec_.Get(), CODECAPI_AVEncMPVDefaultBPictureCount, 0);</div>
-<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>    UseSlices();</div>
-<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>    applied_bitrate_ = bitrate_;</div>
-<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>    MFT_OUTPUT_STREAM_INFO info{};</div>
-<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>    transform_-&gt;GetOutputStreamInfo(0, &amp;info);</div>
-<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>    provides_samples_ =</div>
-<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>        (info.dwFlags &amp; (MFT_OUTPUT_STREAM_PROVIDES_SAMPLES |</div>
-<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>                         MFT_OUTPUT_STREAM_CAN_PROVIDE_SAMPLES)) != 0;</div>
-<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>    out_size_ = std::max&lt;DWORD&gt;(info.cbSize, <span class="keyword">static_cast&lt;</span>DWORD<span class="keyword">&gt;</span>(w_ * h_));</div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>    <span class="keywordflow">if</span> (FAILED(transform_.As(&amp;events_))) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>    transform_-&gt;ProcessMessage(MFT_MESSAGE_NOTIFY_BEGIN_STREAMING, 0);</div>
-<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>    transform_-&gt;ProcessMessage(MFT_MESSAGE_NOTIFY_START_OF_STREAM, 0);</div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>    thread_ = std::thread([<span class="keyword">this</span>] { Run(); });</div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>    feeder_ = std::thread([<span class="keyword">this</span>] { FeedLoop(); });</div>
-<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>  }</div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>    UINT64 size = Pack2UINT32AsUINT64(<span class="keyword">static_cast&lt;</span>UINT32<span class="keyword">&gt;</span>(w_),</div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>                                      <span class="keyword">static_cast&lt;</span>UINT32<span class="keyword">&gt;</span>(h_)),</div>
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>           rate = Pack2UINT32AsUINT64(<span class="keyword">static_cast&lt;</span>UINT32<span class="keyword">&gt;</span>(fps_), 1);</div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>    ComPtr&lt;IMFMediaType&gt; o, i;</div>
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>    MFCreateMediaType(&amp;o);</div>
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>    o-&gt;SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);</div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>    o-&gt;SetGUID(MF_MT_SUBTYPE, <a class="code hl_function" href="namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html#a9a76d1367a96c2ce4130d310c94c02d8">Subtype</a>(codec_type_));</div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>    o-&gt;SetUINT32(MF_MT_AVG_BITRATE,</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>                 <span class="keyword">static_cast&lt;</span>UINT32<span class="keyword">&gt;</span>(<span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(bitrate_)));</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>    o-&gt;SetUINT64(MF_MT_FRAME_SIZE, size);</div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    o-&gt;SetUINT64(MF_MT_FRAME_RATE, rate);</div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>    o-&gt;SetUINT32(MF_MT_INTERLACE_MODE, MFVideoInterlace_Progressive);</div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>    <span class="comment">// 8-bit 4:2:0, what every device&#39;s hardware decoder takes.</span></div>
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>    o-&gt;SetUINT32(MF_MT_MPEG2_PROFILE,</div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>                 codec_type_ == <a class="code hl_enumvalue" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2adb4decead9d2363cb4d2ee806d3539d3">Codec::kHevc</a></div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>                     ? <span class="keyword">static_cast&lt;</span>UINT32<span class="keyword">&gt;</span>(eAVEncH265VProfile_Main_420_8)</div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>                     : <span class="keyword">static_cast&lt;</span>UINT32<span class="keyword">&gt;</span>(eAVEncH264VProfile_Main));</div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>    MFCreateMediaType(&amp;i);</div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>    i-&gt;SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);</div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>    i-&gt;SetGUID(MF_MT_SUBTYPE, MFVideoFormat_NV12);</div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>    i-&gt;SetUINT64(MF_MT_FRAME_SIZE, size);</div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>    i-&gt;SetUINT64(MF_MT_FRAME_RATE, rate);</div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>    i-&gt;SetUINT32(MF_MT_INTERLACE_MODE, MFVideoInterlace_Progressive);</div>
+<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>    <span class="keywordflow">if</span> (FAILED(transform_-&gt;SetOutputType(0, o.Get(), 0)) ||</div>
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>        FAILED(transform_-&gt;SetInputType(0, i.Get(), 0))) {</div>
+<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>      <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>    }</div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>    transform_.As(&amp;codec_);</div>
+<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>    <a class="code hl_function" href="namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html#af4b3f96feca571983f7c89fedc55d83c">SetCodec</a>(codec_.Get(), CODECAPI_AVLowLatencyMode, 1);</div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>    <a class="code hl_function" href="namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html#af4b3f96feca571983f7c89fedc55d83c">SetCodec</a>(codec_.Get(), CODECAPI_AVEncCommonRateControlMode,</div>
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>             eAVEncCommonRateControlMode_CBR);</div>
+<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>    <a class="code hl_function" href="namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html#af4b3f96feca571983f7c89fedc55d83c">SetCodec</a>(codec_.Get(), CODECAPI_AVEncCommonMeanBitRate,</div>
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>             <span class="keyword">static_cast&lt;</span>UINT32<span class="keyword">&gt;</span>(<span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(bitrate_)));</div>
+<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>    <a class="code hl_function" href="namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html#af4b3f96feca571983f7c89fedc55d83c">SetCodec</a>(codec_.Get(), CODECAPI_AVEncMPVGOPSize,</div>
+<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>             <span class="keyword">static_cast&lt;</span>UINT32<span class="keyword">&gt;</span>(fps_ * <a class="code hl_variable" href="classspanly_1_1platform_1_1Encoder.html#a8764f0ccc6c576c28b54e9c4a057ef7c">kKeyframeSeconds</a>));</div>
+<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>    <a class="code hl_function" href="namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html#af4b3f96feca571983f7c89fedc55d83c">SetCodec</a>(codec_.Get(), CODECAPI_AVEncMPVDefaultBPictureCount, 0);</div>
+<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>    UseSlices();</div>
+<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>    applied_bitrate_ = bitrate_;</div>
+<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>    MFT_OUTPUT_STREAM_INFO info{};</div>
+<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>    transform_-&gt;GetOutputStreamInfo(0, &amp;info);</div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>    provides_samples_ =</div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>        (info.dwFlags &amp; (MFT_OUTPUT_STREAM_PROVIDES_SAMPLES |</div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>                         MFT_OUTPUT_STREAM_CAN_PROVIDE_SAMPLES)) != 0;</div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>    out_size_ = std::max&lt;DWORD&gt;(info.cbSize, <span class="keyword">static_cast&lt;</span>DWORD<span class="keyword">&gt;</span>(w_ * h_));</div>
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>    <span class="keywordflow">if</span> (FAILED(transform_.As(&amp;events_))) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>    transform_-&gt;ProcessMessage(MFT_MESSAGE_NOTIFY_BEGIN_STREAMING, 0);</div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>    transform_-&gt;ProcessMessage(MFT_MESSAGE_NOTIFY_START_OF_STREAM, 0);</div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>    thread_ = std::thread([<span class="keyword">this</span>] { Run(); });</div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>    feeder_ = std::thread([<span class="keyword">this</span>] { FeedLoop(); });</div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>  }</div>
 </div>
-<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span> </div>
-<div class="line"><a id="l00219" name="l00219"></a><span class="lineno"><a class="line" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a613790245fcdb843e8c0f37c199897c3">  219</a></span>  <a class="code hl_enumeration" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">Codec</a> <a class="code hl_function" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a613790245fcdb843e8c0f37c199897c3">codec</a>()<span class="keyword"> const override </span>{ <span class="keywordflow">return</span> codec_type_; }</div>
-<div class="line"><a id="l00220" name="l00220"></a><span class="lineno"><a class="line" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a56f79eccfc58d5b2bd885c5a7e72a671">  220</a></span>  <span class="keywordtype">int</span> <a class="code hl_function" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a56f79eccfc58d5b2bd885c5a7e72a671">Width</a>()<span class="keyword"> const override </span>{ <span class="keywordflow">return</span> w_; }</div>
-<div class="line"><a id="l00221" name="l00221"></a><span class="lineno"><a class="line" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a90dabe13e232e2d0afbb533ad4b32c3e">  221</a></span>  <span class="keywordtype">int</span> <a class="code hl_function" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a90dabe13e232e2d0afbb533ad4b32c3e">Height</a>()<span class="keyword"> const override </span>{ <span class="keywordflow">return</span> h_; }</div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno"><a class="line" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a085af6143dcf2a18c1a75f1bfbfbc96b">  222</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a085af6143dcf2a18c1a75f1bfbfbc96b">RequestKeyframe</a>()<span class="keyword"> override </span>{ force_key_ = <span class="keyword">true</span>; }</div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno"><a class="line" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#aaf45dcbce78eb017fda03a334dea70af">  223</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#aaf45dcbce78eb017fda03a334dea70af">SetBitrate</a>(<span class="keywordtype">int</span> bps)<span class="keyword"> override </span>{ bitrate_ = bps; }</div>
-<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span></div>
-<div class="foldopen" id="foldopen00227" data-start="{" data-end="}">
-<div class="line"><a id="l00227" name="l00227"></a><span class="lineno"><a class="line" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#adcc6c8446fa165532a747da7a1261f0a">  227</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#adcc6c8446fa165532a747da7a1261f0a">Encode</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structspanly_1_1platform_1_1Frame.html">Frame</a>&amp; frame)<span class="keyword"> override </span>{</div>
-<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    <span class="keyword">auto</span>* f = <span class="keyword">static_cast&lt;</span><a class="code hl_struct" href="structspanly_1_1platform_1_1win_1_1WinFrame.html">WinFrame</a>*<span class="keyword">&gt;</span>(frame.<a class="code hl_variable" href="structspanly_1_1platform_1_1Frame.html#aadbdabbde397386918abf29a51354434">image</a>.get());</div>
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    <span class="keywordflow">if</span> (!f-&gt;texture || frame.<a class="code hl_variable" href="structspanly_1_1platform_1_1Frame.html#a54a00919ab22e6dedfb315554e143f01">width</a> != w_ || frame.<a class="code hl_variable" href="structspanly_1_1platform_1_1Frame.html#a495998f32c51e0d41ccb4df741bed173">height</a> != h_) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>    {</div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>      std::scoped_lock l(m_);</div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>      pending_ = frame;</div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>    }</div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>    wake_.notify_one();</div>
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>  }</div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span> </div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno"><a class="line" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a613790245fcdb843e8c0f37c199897c3">  220</a></span>  <a class="code hl_enumeration" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">Codec</a> <a class="code hl_function" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a613790245fcdb843e8c0f37c199897c3">codec</a>()<span class="keyword"> const override </span>{ <span class="keywordflow">return</span> codec_type_; }</div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno"><a class="line" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a56f79eccfc58d5b2bd885c5a7e72a671">  221</a></span>  <span class="keywordtype">int</span> <a class="code hl_function" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a56f79eccfc58d5b2bd885c5a7e72a671">Width</a>()<span class="keyword"> const override </span>{ <span class="keywordflow">return</span> w_; }</div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno"><a class="line" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a90dabe13e232e2d0afbb533ad4b32c3e">  222</a></span>  <span class="keywordtype">int</span> <a class="code hl_function" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a90dabe13e232e2d0afbb533ad4b32c3e">Height</a>()<span class="keyword"> const override </span>{ <span class="keywordflow">return</span> h_; }</div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno"><a class="line" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a085af6143dcf2a18c1a75f1bfbfbc96b">  223</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a085af6143dcf2a18c1a75f1bfbfbc96b">RequestKeyframe</a>()<span class="keyword"> override </span>{ force_key_ = <span class="keyword">true</span>; }</div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno"><a class="line" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#aaf45dcbce78eb017fda03a334dea70af">  224</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#aaf45dcbce78eb017fda03a334dea70af">SetBitrate</a>(<span class="keywordtype">int</span> bps)<span class="keyword"> override </span>{ bitrate_ = bps; }</div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span></div>
+<div class="foldopen" id="foldopen00228" data-start="{" data-end="}">
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno"><a class="line" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#adcc6c8446fa165532a747da7a1261f0a">  228</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#adcc6c8446fa165532a747da7a1261f0a">Encode</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structspanly_1_1platform_1_1Frame.html">Frame</a>&amp; frame)<span class="keyword"> override </span>{</div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    <span class="keyword">auto</span>* f = <span class="keyword">static_cast&lt;</span><a class="code hl_struct" href="structspanly_1_1platform_1_1win_1_1WinFrame.html">WinFrame</a>*<span class="keyword">&gt;</span>(frame.<a class="code hl_variable" href="structspanly_1_1platform_1_1Frame.html#aadbdabbde397386918abf29a51354434">image</a>.get());</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>    <span class="keywordflow">if</span> (!f-&gt;texture || frame.<a class="code hl_variable" href="structspanly_1_1platform_1_1Frame.html#a54a00919ab22e6dedfb315554e143f01">width</a> != w_ || frame.<a class="code hl_variable" href="structspanly_1_1platform_1_1Frame.html#a495998f32c51e0d41ccb4df741bed173">height</a> != h_) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>    {</div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>      std::scoped_lock l(m_);</div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>      pending_ = frame;</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>    }</div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>    wake_.notify_one();</div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>  }</div>
 </div>
-<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span> </div>
-<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span> <span class="keyword">private</span>:</div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>  <span class="keywordtype">void</span> UseSlices() {</div>
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    <span class="keywordflow">if</span> (codec_type_ != <a class="code hl_enumvalue" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2aa233aa96b4ce956c827b445510f285bf">Codec::kH264</a> || !codec_ ||</div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>        codec_-&gt;IsSupported(&amp;CODECAPI_AVEncSliceGenerationMode) != S_OK) {</div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>      <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>    }</div>
-<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>    mb_width_ = (w_ + 15) / 16;</div>
-<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>    mb_rows_ = (h_ + 15) / 16;</div>
-<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>    rows_per_slice_ = (mb_rows_ + kSlices - 1) / kSlices;</div>
-<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>    slices_ = SetCodec(codec_.Get(), CODECAPI_AVEncSliceControlMode, 2) &amp;&amp;</div>
-<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>              SetCodec(codec_.Get(), CODECAPI_AVEncSliceControlSize,</div>
-<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>                       <span class="keyword">static_cast&lt;</span>UINT32<span class="keyword">&gt;</span>(rows_per_slice_)) &amp;&amp;</div>
-<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>              SetCodec(codec_.Get(), CODECAPI_AVEncSliceGenerationMode, 1);</div>
-<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>    <span class="keywordflow">if</span> (slices_) <a class="code hl_function" href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">Log</a>(<span class="stringliteral">&quot;H.264 encoder: each slice goes out as soon as it&#39;s done&quot;</span>);</div>
-<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>  }</div>
-<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span></div>
-<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>  <span class="keywordtype">void</span> Run() {</div>
-<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>    <a class="code hl_class" href="classspanly_1_1platform_1_1win_1_1ComScope.html">win::ComScope</a> com;</div>
-<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>    <span class="keywordflow">while</span> (<span class="keyword">true</span>) {</div>
-<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>      ComPtr&lt;IMFMediaEvent&gt; event;</div>
-<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>      <span class="keywordflow">if</span> (FAILED(events_-&gt;GetEvent(0, &amp;event))) <span class="keywordflow">break</span>;  <span class="comment">// shut down</span></div>
-<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>      MediaEventType type = MEUnknown;</div>
-<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>      <span class="keyword">event</span>-&gt;GetType(&amp;type);</div>
-<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>      <span class="keywordflow">if</span> (type == METransformNeedInput) {</div>
-<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>        {</div>
-<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>          std::scoped_lock l(m_);</div>
-<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>          ++wanted_;</div>
-<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>        }</div>
-<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>        wake_.notify_all();</div>
-<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>      }</div>
-<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>      <span class="keywordflow">if</span> (type == METransformHaveOutput) Drain();</div>
-<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>      <span class="keywordflow">if</span> (type == METransformDrainComplete) {</div>
-<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>        {</div>
-<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>          std::scoped_lock l(m_);</div>
-<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>          drained_ = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>        }</div>
-<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>        drained_cv_.notify_all();</div>
-<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>      }</div>
-<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>    }</div>
-<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>  }</div>
-<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span></div>
-<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>  <span class="keywordtype">void</span> FeedLoop() {</div>
-<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>    win::ComScope com;</div>
-<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>    <span class="keywordflow">while</span> (<span class="keyword">true</span>) {</div>
-<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>      Frame frame;</div>
-<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>      {</div>
-<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>        std::unique_lock l(m_);</div>
-<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>        wake_.wait(</div>
-<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>            l, [&amp;] { <span class="keywordflow">return</span> stop_ || (wanted_ &gt; 0 &amp;&amp; pending_.has_value()); });</div>
-<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>        <span class="keywordflow">if</span> (stop_) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>        frame = *pending_;</div>
-<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>        pending_.reset();</div>
-<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>        --wanted_;</div>
-<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>        captured_.push_back(frame.captured);</div>
-<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>        <span class="keywordflow">if</span> (captured_.size() &gt; 16) captured_.pop_front();</div>
-<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>      }</div>
-<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>      Feed(frame);</div>
-<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>    }</div>
-<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>  }</div>
-<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span> </div>
-<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>  <span class="keywordtype">void</span> Feed(<span class="keyword">const</span> Frame&amp; frame) {</div>
-<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>    <span class="keywordflow">if</span> (<span class="keywordtype">int</span> b = bitrate_; b != applied_bitrate_) {</div>
-<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>      <a class="code hl_function" href="namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#ae00c68c87147aa32e9dbe40936e6a18f">SetCodec</a>(codec_.Get(), CODECAPI_AVEncCommonMeanBitRate,</div>
-<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>               <span class="keyword">static_cast&lt;</span>UINT32<span class="keyword">&gt;</span>(b));</div>
-<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>      applied_bitrate_ = b;</div>
-<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>    }</div>
-<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>    <span class="keywordflow">if</span> (force_key_.exchange(<span class="keyword">false</span>))</div>
-<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>      <a class="code hl_function" href="namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#ae00c68c87147aa32e9dbe40936e6a18f">SetCodec</a>(codec_.Get(), CODECAPI_AVEncVideoForceKeyFrame, 1);</div>
-<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>    <span class="keyword">auto</span>* f = <span class="keyword">static_cast&lt;</span>WinFrame*<span class="keyword">&gt;</span>(frame.image.get());</div>
-<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>    ComPtr&lt;IMFMediaBuffer&gt; buffer;</div>
-<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>    ComPtr&lt;IMFSample&gt; sample;</div>
-<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>    <span class="keywordflow">if</span> (FAILED(MFCreateDXGISurfaceBuffer(</div>
-<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>            __uuidof(ID3D11Texture2D), f-&gt;texture.Get(), 0, FALSE, &amp;buffer)) ||</div>
-<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>        FAILED(MFCreateSample(&amp;sample))) {</div>
-<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>      <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>    }</div>
-<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>    sample-&gt;AddBuffer(buffer.Get());</div>
-<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>    LONGLONG duration = 10&#39;000&#39;000 / fps_;</div>
-<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>    sample-&gt;SetSampleTime(frame_index_++ * duration);</div>
-<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>    sample-&gt;SetSampleDuration(duration);</div>
-<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>    transform_-&gt;ProcessInput(0, sample.Get(), 0);</div>
-<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>  }</div>
-<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span> </div>
-<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>  <span class="keywordtype">void</span> Drain() {</div>
-<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>    MFT_OUTPUT_DATA_BUFFER db{};</div>
-<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>    ComPtr&lt;IMFSample&gt; own;</div>
-<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>    <span class="keywordflow">if</span> (!provides_samples_) {</div>
-<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>      ComPtr&lt;IMFMediaBuffer&gt; buffer;</div>
-<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>      MFCreateSample(&amp;own);</div>
-<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>      MFCreateMemoryBuffer(out_size_, &amp;buffer);</div>
-<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>      own-&gt;AddBuffer(buffer.Get());</div>
-<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span>      db.pSample = own.Get();</div>
-<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>    }</div>
-<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>    DWORD status = 0;</div>
-<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>    HRESULT hr = transform_-&gt;ProcessOutput(0, 1, &amp;db, &amp;status);</div>
-<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>    <span class="keywordflow">if</span> (db.pEvents) db.pEvents-&gt;Release();</div>
-<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>    ComPtr&lt;IMFSample&gt; out;</div>
-<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>    out.Attach(provides_samples_ ? db.pSample : own.Detach());</div>
-<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>    <span class="keywordflow">if</span> (FAILED(hr) || !out) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>    UINT32 clean = 0;</div>
-<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>    out-&gt;GetUINT32(MFSampleExtension_CleanPoint, &amp;clean);</div>
-<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>    ComPtr&lt;IMFMediaBuffer&gt; contiguous;</div>
-<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>    <span class="keywordflow">if</span> (FAILED(out-&gt;ConvertToContiguousBuffer(&amp;contiguous))) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>    BYTE* p = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>    DWORD len = 0;</div>
-<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>    contiguous-&gt;Lock(&amp;p, <span class="keyword">nullptr</span>, &amp;len);</div>
-<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>    <span class="keyword">auto</span> split =</div>
-<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>        <a class="code hl_function" href="namespacespanly.html#a379d078fa748cd3678b08d211300510b">SplitParameterSets</a>(<a class="code hl_typedef" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>(p, len), codec_type_ == Codec::kHevc);</div>
-<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>    contiguous-&gt;Unlock();</div>
-<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>    <span class="comment">// Encoders that keep the parameter sets out of the stream give them with</span></div>
-<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>    <span class="comment">// the output type instead.</span></div>
-<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>    <span class="keywordflow">if</span> (clean != 0 &amp;&amp; !split.config) split.config = SequenceHeader();</div>
-<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>    <span class="keywordtype">bool</span> key = clean != 0;</div>
-<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>    <span class="keywordflow">if</span> (slices_) {</div>
-<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>      SendSlices(std::move(split), key);</div>
-<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>      <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>    }</div>
-<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>    Clock::time_point captured = Clock::now();</div>
-<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>    <span class="keywordtype">bool</span> closing = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>    {</div>
-<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>      std::scoped_lock l(m_);</div>
-<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>      closing = stop_;  <span class="comment">// the last ones out while closing go nowhere</span></div>
-<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>      <span class="keywordflow">if</span> (!captured_.empty()) {</div>
-<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>        captured = captured_.front();</div>
-<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>        captured_.pop_front();</div>
-<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>      }</div>
-<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>    }</div>
-<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>    <span class="keywordflow">if</span> (on_frame &amp;&amp; !closing &amp;&amp; !split.picture.empty()) {</div>
-<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span>      on_frame(std::move(split.picture), key,</div>
-<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span>               key ? std::move(split.config) : std::nullopt, captured);</div>
-<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>    }</div>
-<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>  }</div>
-<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span></div>
-<div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span>  <span class="keywordtype">void</span> SendSlices(SplitAccessUnit split, <span class="keywordtype">bool</span> key) {</div>
-<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>    std::vector&lt;uint32_t&gt; starts = <a class="code hl_function" href="namespacespanly.html#a65b3cc35ac84768fed68b25ac300b38f">H264SliceStarts</a>(split.picture);</div>
-<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span>    <span class="keywordflow">if</span> (starts.empty()) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>    <span class="keywordtype">bool</span> closing = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>    Clock::time_point captured = Clock::now();</div>
-<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span>    {</div>
-<div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span>      std::scoped_lock l(m_);</div>
-<div class="line"><a id="l00385" name="l00385"></a><span class="lineno">  385</span>      closing = stop_;</div>
-<div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span>      <span class="keywordflow">if</span> (starts.front() == 0 &amp;&amp; !captured_.empty()) {</div>
-<div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span>        captured = captured_.front();</div>
-<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span>        captured_.pop_front();</div>
-<div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span>      }</div>
-<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>    }</div>
-<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span>    <span class="keywordflow">if</span> (closing || !on_part) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span>    <span class="keywordflow">if</span> (starts.front() == 0) {</div>
-<div class="line"><a id="l00393" name="l00393"></a><span class="lineno">  393</span>      <span class="comment">// The last picture never reached its bottom row: end it as it is.</span></div>
-<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span>      <span class="keywordflow">if</span> (part_ &gt; 0) {</div>
-<div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span>        on_part({}, part_key_, std::nullopt, part_captured_, part_, <span class="keyword">true</span>);</div>
-<div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span>      }</div>
-<div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span>      part_ = 0;</div>
-<div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span>      part_key_ = key;</div>
-<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>      part_captured_ = captured;</div>
-<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (part_ == 0) {</div>
-<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span>      <span class="keywordflow">return</span>;  <span class="comment">// the rest of a picture whose start went nowhere</span></div>
-<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span>    }</div>
-<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span>    <span class="keywordtype">bool</span> last = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(starts.back()) / mb_width_ + rows_per_slice_ &gt;=</div>
-<div class="line"><a id="l00404" name="l00404"></a><span class="lineno">  404</span>                mb_rows_;</div>
-<div class="line"><a id="l00405" name="l00405"></a><span class="lineno">  405</span>    std::optional&lt;Bytes&gt; config =</div>
-<div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span>        part_ == 0 &amp;&amp; part_key_ ? std::move(split.config) : std::nullopt;</div>
-<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span>    on_part(std::move(split.picture), part_key_, std::move(config),</div>
-<div class="line"><a id="l00408" name="l00408"></a><span class="lineno">  408</span>            part_captured_, part_, last);</div>
-<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span>    part_ = last ? 0 : <span class="keyword">static_cast&lt;</span>uint8_t<span class="keyword">&gt;</span>(part_ + 1);</div>
-<div class="line"><a id="l00410" name="l00410"></a><span class="lineno">  410</span>  }</div>
-<div class="line"><a id="l00411" name="l00411"></a><span class="lineno">  411</span></div>
-<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>  std::optional&lt;Bytes&gt; SequenceHeader()<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>    ComPtr&lt;IMFMediaType&gt; type;</div>
-<div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span>    UINT8* blob = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00417" name="l00417"></a><span class="lineno">  417</span>    UINT32 size = 0;</div>
-<div class="line"><a id="l00418" name="l00418"></a><span class="lineno">  418</span>    <span class="keywordflow">if</span> (FAILED(transform_-&gt;GetOutputCurrentType(0, &amp;type)) ||</div>
-<div class="line"><a id="l00419" name="l00419"></a><span class="lineno">  419</span>        FAILED(</div>
-<div class="line"><a id="l00420" name="l00420"></a><span class="lineno">  420</span>            type-&gt;GetAllocatedBlob(MF_MT_MPEG_SEQUENCE_HEADER, &amp;blob, &amp;size))) {</div>
-<div class="line"><a id="l00421" name="l00421"></a><span class="lineno">  421</span>      <span class="keywordflow">return</span> std::nullopt;</div>
-<div class="line"><a id="l00422" name="l00422"></a><span class="lineno">  422</span>    }</div>
-<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span>    <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> header(blob, blob + size);</div>
-<div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>    CoTaskMemFree(blob);</div>
-<div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>    <span class="keywordflow">if</span> (header.empty()) <span class="keywordflow">return</span> std::nullopt;</div>
-<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>    <span class="keywordflow">return</span> header;</div>
-<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span>  }</div>
-<div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span> </div>
-<div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span>  <span class="keywordtype">int</span> w_, h_, fps_;</div>
-<div class="line"><a id="l00430" name="l00430"></a><span class="lineno">  430</span>  <span class="keyword">const</span> <a class="code hl_enumeration" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">Codec</a> codec_type_;</div>
-<div class="line"><a id="l00431" name="l00431"></a><span class="lineno">  431</span>  std::atomic&lt;int&gt; bitrate_;</div>
-<div class="line"><a id="l00432" name="l00432"></a><span class="lineno">  432</span>  <span class="keywordtype">int</span> applied_bitrate_ = 0;</div>
-<div class="line"><a id="l00433" name="l00433"></a><span class="lineno">  433</span>  std::atomic&lt;bool&gt; force_key_{<span class="keyword">true</span>};</div>
-<div class="line"><a id="l00434" name="l00434"></a><span class="lineno">  434</span>  ComPtr&lt;IMFTransform&gt; transform_;</div>
-<div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span>  ComPtr&lt;ICodecAPI&gt; codec_;</div>
-<div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span>  ComPtr&lt;IMFDXGIDeviceManager&gt; manager_;</div>
-<div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span>  ComPtr&lt;IMFMediaEventGenerator&gt; events_;</div>
-<div class="line"><a id="l00438" name="l00438"></a><span class="lineno">  438</span>  <span class="keywordtype">bool</span> provides_samples_ = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00439" name="l00439"></a><span class="lineno">  439</span>  <span class="comment">// Slices handed over one by one (UseSlices): the picture&#39;s size in</span></div>
-<div class="line"><a id="l00440" name="l00440"></a><span class="lineno">  440</span>  <span class="comment">// macroblocks, and the picture going out (the encoder&#39;s thread).</span></div>
-<div class="line"><a id="l00441" name="l00441"></a><span class="lineno">  441</span>  <span class="keywordtype">bool</span> slices_ = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00442" name="l00442"></a><span class="lineno">  442</span>  <span class="keywordtype">int</span> mb_width_ = 0, mb_rows_ = 0, rows_per_slice_ = 0;</div>
-<div class="line"><a id="l00443" name="l00443"></a><span class="lineno">  443</span>  uint8_t part_ = 0;  <span class="comment">// the next part&#39;s number; 0: none under way</span></div>
-<div class="line"><a id="l00444" name="l00444"></a><span class="lineno">  444</span>  <span class="keywordtype">bool</span> part_key_ = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00445" name="l00445"></a><span class="lineno">  445</span>  Clock::time_point part_captured_{};</div>
-<div class="line"><a id="l00446" name="l00446"></a><span class="lineno">  446</span>  DWORD out_size_ = 0;</div>
-<div class="line"><a id="l00447" name="l00447"></a><span class="lineno">  447</span>  LONGLONG frame_index_ = 0;</div>
-<div class="line"><a id="l00448" name="l00448"></a><span class="lineno">  448</span>  std::thread thread_;    <span class="comment">// the encoder&#39;s events (Run)</span></div>
-<div class="line"><a id="l00449" name="l00449"></a><span class="lineno">  449</span>  std::thread feeder_;    <span class="comment">// pictures in (FeedLoop)</span></div>
-<div class="line"><a id="l00450" name="l00450"></a><span class="lineno">  450</span>  <span class="keywordtype">int</span> wanted_ = 0;        <span class="comment">// inputs the encoder asked for and hasn&#39;t had</span></div>
-<div class="line"><a id="l00451" name="l00451"></a><span class="lineno">  451</span>  <span class="keywordtype">bool</span> drained_ = <span class="keyword">false</span>;  <span class="comment">// its queued work is done (closing)</span></div>
-<div class="line"><a id="l00452" name="l00452"></a><span class="lineno">  452</span>  std::condition_variable drained_cv_;</div>
-<div class="line"><a id="l00453" name="l00453"></a><span class="lineno">  453</span>  std::mutex m_;</div>
-<div class="line"><a id="l00454" name="l00454"></a><span class="lineno">  454</span>  std::condition_variable wake_;</div>
-<div class="line"><a id="l00455" name="l00455"></a><span class="lineno">  455</span>  <span class="keywordtype">bool</span> stop_ = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00456" name="l00456"></a><span class="lineno">  456</span>  std::optional&lt;Frame&gt; pending_;</div>
-<div class="line"><a id="l00457" name="l00457"></a><span class="lineno">  457</span>  std::deque&lt;Clock::time_point&gt; captured_;</div>
-<div class="line"><a id="l00458" name="l00458"></a><span class="lineno">  458</span>};</div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span> </div>
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span> <span class="keyword">private</span>:</div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>  <span class="keywordtype">void</span> UseSlices() {</div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>    <span class="keywordflow">if</span> (codec_type_ != <a class="code hl_enumvalue" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2aa233aa96b4ce956c827b445510f285bf">Codec::kH264</a> || !codec_ ||</div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>        codec_-&gt;IsSupported(&amp;CODECAPI_AVEncSliceGenerationMode) != S_OK) {</div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>      <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>    }</div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>    <span class="keyword">constexpr</span> <span class="keywordtype">int</span> kMacroblock = 16;  <span class="comment">// pixels, each way</span></div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>    mb_width_ = (w_ + kMacroblock - 1) / kMacroblock;</div>
+<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>    mb_rows_ = (h_ + kMacroblock - 1) / kMacroblock;</div>
+<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>    rows_per_slice_ = (mb_rows_ + kSlices - 1) / kSlices;</div>
+<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>    <span class="keyword">constexpr</span> UINT32 kByRows = 2, kSliceBySlice = 1;  <span class="comment">// codecapi.h&#39;s modes</span></div>
+<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>    slices_ = SetCodec(codec_.Get(), CODECAPI_AVEncSliceControlMode, kByRows) &amp;&amp;</div>
+<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>              SetCodec(codec_.Get(), CODECAPI_AVEncSliceControlSize,</div>
+<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>                       <span class="keyword">static_cast&lt;</span>UINT32<span class="keyword">&gt;</span>(rows_per_slice_)) &amp;&amp;</div>
+<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>              SetCodec(codec_.Get(), CODECAPI_AVEncSliceGenerationMode,</div>
+<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>                       kSliceBySlice);</div>
+<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>    <span class="keywordflow">if</span> (slices_) <a class="code hl_function" href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">Log</a>(<span class="stringliteral">&quot;H.264 encoder: each slice goes out as soon as it&#39;s done&quot;</span>);</div>
+<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>  }</div>
+<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span></div>
+<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>  <span class="keywordtype">void</span> Run() {</div>
+<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>    <a class="code hl_class" href="classspanly_1_1platform_1_1win_1_1ComScope.html">win::ComScope</a> com;</div>
+<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>    <span class="keywordflow">while</span> (<span class="keyword">true</span>) {</div>
+<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>      ComPtr&lt;IMFMediaEvent&gt; event;</div>
+<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>      <span class="keywordflow">if</span> (FAILED(events_-&gt;GetEvent(0, &amp;event))) <span class="keywordflow">break</span>;  <span class="comment">// shut down</span></div>
+<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>      MediaEventType type = MEUnknown;</div>
+<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>      <span class="keyword">event</span>-&gt;GetType(&amp;type);</div>
+<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>      <span class="keywordflow">if</span> (type == METransformNeedInput) {</div>
+<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>        {</div>
+<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>          std::scoped_lock l(m_);</div>
+<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>          ++wanted_;</div>
+<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>        }</div>
+<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>        wake_.notify_all();</div>
+<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>      }</div>
+<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>      <span class="keywordflow">if</span> (type == METransformHaveOutput) Drain();</div>
+<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>      <span class="keywordflow">if</span> (type == METransformDrainComplete) {</div>
+<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>        {</div>
+<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>          std::scoped_lock l(m_);</div>
+<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>          drained_ = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>        }</div>
+<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>        drained_cv_.notify_all();</div>
+<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>      }</div>
+<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>    }</div>
+<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>  }</div>
+<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span></div>
+<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>  <span class="keywordtype">void</span> FeedLoop() {</div>
+<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>    win::ComScope com;</div>
+<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>    <span class="keywordflow">while</span> (<span class="keyword">true</span>) {</div>
+<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>      Frame frame;</div>
+<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>      {</div>
+<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>        std::unique_lock l(m_);</div>
+<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>        wake_.wait(</div>
+<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>            l, [&amp;] { <span class="keywordflow">return</span> stop_ || (wanted_ &gt; 0 &amp;&amp; pending_.has_value()); });</div>
+<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>        <span class="keywordflow">if</span> (stop_) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>        frame = *pending_;</div>
+<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>        pending_.reset();</div>
+<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>        --wanted_;</div>
+<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>        captured_.Push(frame.captured);</div>
+<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>      }</div>
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>      Feed(frame);</div>
+<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>    }</div>
+<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>  }</div>
+<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span> </div>
+<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>  <span class="keywordtype">void</span> Feed(<span class="keyword">const</span> Frame&amp; frame) {</div>
+<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>    <span class="keywordflow">if</span> (<span class="keywordtype">int</span> b = bitrate_; b != applied_bitrate_) {</div>
+<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>      <a class="code hl_function" href="namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#ae00c68c87147aa32e9dbe40936e6a18f">SetCodec</a>(codec_.Get(), CODECAPI_AVEncCommonMeanBitRate,</div>
+<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>               <span class="keyword">static_cast&lt;</span>UINT32<span class="keyword">&gt;</span>(b));</div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>      applied_bitrate_ = b;</div>
+<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>    }</div>
+<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>    <span class="keywordflow">if</span> (force_key_.exchange(<span class="keyword">false</span>))</div>
+<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>      <a class="code hl_function" href="namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#ae00c68c87147aa32e9dbe40936e6a18f">SetCodec</a>(codec_.Get(), CODECAPI_AVEncVideoForceKeyFrame, 1);</div>
+<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>    <span class="keyword">auto</span>* f = <span class="keyword">static_cast&lt;</span>WinFrame*<span class="keyword">&gt;</span>(frame.image.get());</div>
+<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>    ComPtr&lt;IMFMediaBuffer&gt; buffer;</div>
+<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>    ComPtr&lt;IMFSample&gt; sample;</div>
+<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>    <span class="keywordflow">if</span> (FAILED(MFCreateDXGISurfaceBuffer(</div>
+<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>            __uuidof(ID3D11Texture2D), f-&gt;texture.Get(), 0, FALSE, &amp;buffer)) ||</div>
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>        FAILED(MFCreateSample(&amp;sample))) {</div>
+<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>      <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>    }</div>
+<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>    sample-&gt;AddBuffer(buffer.Get());</div>
+<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>    LONGLONG duration = <a class="code hl_variable" href="namespacespanly_1_1platform_1_1win.html#a7ad885db5003897d84a963d84868ad5c">kMediaSecond</a> / fps_;</div>
+<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>    sample-&gt;SetSampleTime(frame_index_++ * duration);</div>
+<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>    sample-&gt;SetSampleDuration(duration);</div>
+<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>    transform_-&gt;ProcessInput(0, sample.Get(), 0);</div>
+<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>  }</div>
+<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span> </div>
+<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>  <span class="keywordtype">void</span> Drain() {</div>
+<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>    MFT_OUTPUT_DATA_BUFFER db{};</div>
+<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>    ComPtr&lt;IMFSample&gt; own;</div>
+<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>    <span class="keywordflow">if</span> (!provides_samples_) {</div>
+<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>      ComPtr&lt;IMFMediaBuffer&gt; buffer;</div>
+<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span>      MFCreateSample(&amp;own);</div>
+<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>      MFCreateMemoryBuffer(out_size_, &amp;buffer);</div>
+<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>      own-&gt;AddBuffer(buffer.Get());</div>
+<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>      db.pSample = own.Get();</div>
+<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>    }</div>
+<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>    DWORD status = 0;</div>
+<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>    HRESULT hr = transform_-&gt;ProcessOutput(0, 1, &amp;db, &amp;status);</div>
+<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>    <span class="keywordflow">if</span> (db.pEvents) db.pEvents-&gt;Release();</div>
+<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>    ComPtr&lt;IMFSample&gt; out;</div>
+<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>    out.Attach(provides_samples_ ? db.pSample : own.Detach());</div>
+<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>    <span class="keywordflow">if</span> (FAILED(hr) || !out) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>    UINT32 clean = 0;</div>
+<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>    out-&gt;GetUINT32(MFSampleExtension_CleanPoint, &amp;clean);</div>
+<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>    ComPtr&lt;IMFMediaBuffer&gt; contiguous;</div>
+<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>    <span class="keywordflow">if</span> (FAILED(out-&gt;ConvertToContiguousBuffer(&amp;contiguous))) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>    BYTE* p = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>    DWORD len = 0;</div>
+<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>    contiguous-&gt;Lock(&amp;p, <span class="keyword">nullptr</span>, &amp;len);</div>
+<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>    split_.Split({p, len}, codec_type_ == Codec::kHevc);</div>
+<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>    contiguous-&gt;Unlock();</div>
+<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>    <span class="keywordtype">bool</span> key = clean != 0;</div>
+<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>    <span class="comment">// Encoders that keep the parameter sets out of the stream give them with</span></div>
+<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>    <span class="comment">// the output type instead.</span></div>
+<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>    <span class="keywordflow">if</span> (!key) split_.config.Clear();</div>
+<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>    <span class="keywordflow">if</span> (key &amp;&amp; split_.config.empty()) AddSequenceHeader(split_.config);</div>
+<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>    <span class="keywordflow">if</span> (slices_) {</div>
+<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>      SendSlices(key);</div>
+<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>      <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>    }</div>
+<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>    Clock::time_point captured = Clock::now();</div>
+<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>    <span class="keywordtype">bool</span> closing = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>    {</div>
+<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>      std::scoped_lock l(m_);</div>
+<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>      closing = stop_;  <span class="comment">// the last ones out while closing go nowhere</span></div>
+<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>      <span class="keywordflow">if</span> (!captured_.empty()) {</div>
+<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>        captured = captured_.Front();</div>
+<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>        captured_.Pop();</div>
+<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span>      }</div>
+<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span>    }</div>
+<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>    <span class="keywordflow">if</span> (on_frame &amp;&amp; !closing &amp;&amp; !split_.picture.empty())</div>
+<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>      on_frame(split_.picture, key, split_.config, captured);</div>
+<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span>  }</div>
+<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span></div>
+<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>  <span class="keywordtype">void</span> SendSlices(<span class="keywordtype">bool</span> key) {</div>
+<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span>    <span class="keyword">auto</span> starts = <a class="code hl_function" href="namespacespanly.html#aaf62d5a996c4859493ac74b51e5abda7">H264SliceStarts</a>(split_.picture);</div>
+<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>    <span class="keywordflow">if</span> (!starts) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>    <span class="keywordtype">bool</span> closing = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span>    Clock::time_point captured = Clock::now();</div>
+<div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span>    {</div>
+<div class="line"><a id="l00385" name="l00385"></a><span class="lineno">  385</span>      std::scoped_lock l(m_);</div>
+<div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span>      closing = stop_;</div>
+<div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span>      <span class="keywordflow">if</span> (starts-&gt;first == 0 &amp;&amp; !captured_.empty()) {</div>
+<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span>        captured = captured_.Front();</div>
+<div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span>        captured_.Pop();</div>
+<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>      }</div>
+<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span>    }</div>
+<div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span>    <span class="keywordflow">if</span> (closing || !on_part) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00393" name="l00393"></a><span class="lineno">  393</span>    <span class="keywordflow">if</span> (starts-&gt;first == 0) {</div>
+<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span>      <span class="comment">// The last picture never reached its bottom row: end it as it is.</span></div>
+<div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span>      <span class="keywordflow">if</span> (part_ &gt; 0) on_part({}, part_key_, {}, part_captured_, part_, <span class="keyword">true</span>);</div>
+<div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span>      part_ = 0;</div>
+<div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span>      part_key_ = key;</div>
+<div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span>      part_captured_ = captured;</div>
+<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (part_ == 0) {</div>
+<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span>      <span class="keywordflow">return</span>;  <span class="comment">// the rest of a picture whose start went nowhere</span></div>
+<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span>    }</div>
+<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span>    <span class="keywordtype">bool</span> last = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(starts-&gt;last) / mb_width_ + rows_per_slice_ &gt;=</div>
+<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span>                mb_rows_;</div>
+<div class="line"><a id="l00404" name="l00404"></a><span class="lineno">  404</span>    <a class="code hl_typedef" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> config;  <span class="comment">// with a keyframe&#39;s first part</span></div>
+<div class="line"><a id="l00405" name="l00405"></a><span class="lineno">  405</span>    <span class="keywordflow">if</span> (part_ == 0 &amp;&amp; part_key_) config = split_.config;</div>
+<div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span>    on_part(split_.picture, part_key_, config, part_captured_, part_, last);</div>
+<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span>    part_ = last ? 0 : <span class="keyword">static_cast&lt;</span>uint8_t<span class="keyword">&gt;</span>(part_ + 1);</div>
+<div class="line"><a id="l00408" name="l00408"></a><span class="lineno">  408</span>  }</div>
+<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span></div>
+<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span>  <span class="keywordtype">void</span> AddSequenceHeader(Buffer&amp; config)<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span>    ComPtr&lt;IMFMediaType&gt; type;</div>
+<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>    UINT8* blob = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>    UINT32 size = 0;</div>
+<div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span>    <span class="keywordflow">if</span> (FAILED(transform_-&gt;GetOutputCurrentType(0, &amp;type)) ||</div>
+<div class="line"><a id="l00417" name="l00417"></a><span class="lineno">  417</span>        FAILED(</div>
+<div class="line"><a id="l00418" name="l00418"></a><span class="lineno">  418</span>            type-&gt;GetAllocatedBlob(MF_MT_MPEG_SEQUENCE_HEADER, &amp;blob, &amp;size))) {</div>
+<div class="line"><a id="l00419" name="l00419"></a><span class="lineno">  419</span>      <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00420" name="l00420"></a><span class="lineno">  420</span>    }</div>
+<div class="line"><a id="l00421" name="l00421"></a><span class="lineno">  421</span>    config.Append({blob, size});</div>
+<div class="line"><a id="l00422" name="l00422"></a><span class="lineno">  422</span>    CoTaskMemFree(blob);</div>
+<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span>  }</div>
+<div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span> </div>
+<div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>  <span class="keywordtype">int</span> w_, h_, fps_;</div>
+<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>  <span class="keyword">const</span> <a class="code hl_enumeration" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">Codec</a> codec_type_;</div>
+<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span>  std::atomic&lt;int&gt; bitrate_;</div>
+<div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>  <span class="keywordtype">int</span> applied_bitrate_ = 0;</div>
+<div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span>  std::atomic&lt;bool&gt; force_key_{<span class="keyword">true</span>};</div>
+<div class="line"><a id="l00430" name="l00430"></a><span class="lineno">  430</span>  ComPtr&lt;IMFTransform&gt; transform_;</div>
+<div class="line"><a id="l00431" name="l00431"></a><span class="lineno">  431</span>  ComPtr&lt;ICodecAPI&gt; codec_;</div>
+<div class="line"><a id="l00432" name="l00432"></a><span class="lineno">  432</span>  ComPtr&lt;IMFDXGIDeviceManager&gt; manager_;</div>
+<div class="line"><a id="l00433" name="l00433"></a><span class="lineno">  433</span>  ComPtr&lt;IMFMediaEventGenerator&gt; events_;</div>
+<div class="line"><a id="l00434" name="l00434"></a><span class="lineno">  434</span>  <span class="keywordtype">bool</span> provides_samples_ = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span>  <span class="comment">// Slices handed over one by one (UseSlices): the picture&#39;s size in</span></div>
+<div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span>  <span class="comment">// macroblocks, and the picture going out (the encoder&#39;s thread).</span></div>
+<div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span>  <span class="keywordtype">bool</span> slices_ = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00438" name="l00438"></a><span class="lineno">  438</span>  <span class="keywordtype">int</span> mb_width_ = 0, mb_rows_ = 0, rows_per_slice_ = 0;</div>
+<div class="line"><a id="l00439" name="l00439"></a><span class="lineno">  439</span>  uint8_t part_ = 0;  <span class="comment">// the next part&#39;s number; 0: none under way</span></div>
+<div class="line"><a id="l00440" name="l00440"></a><span class="lineno">  440</span>  <span class="keywordtype">bool</span> part_key_ = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00441" name="l00441"></a><span class="lineno">  441</span>  Clock::time_point part_captured_{};</div>
+<div class="line"><a id="l00442" name="l00442"></a><span class="lineno">  442</span>  SplitAccessUnit split_;  <span class="comment">// used again for every picture (its thread)</span></div>
+<div class="line"><a id="l00443" name="l00443"></a><span class="lineno">  443</span>  DWORD out_size_ = 0;</div>
+<div class="line"><a id="l00444" name="l00444"></a><span class="lineno">  444</span>  LONGLONG frame_index_ = 0;</div>
+<div class="line"><a id="l00445" name="l00445"></a><span class="lineno">  445</span>  std::thread thread_;    <span class="comment">// the encoder&#39;s events (Run)</span></div>
+<div class="line"><a id="l00446" name="l00446"></a><span class="lineno">  446</span>  std::thread feeder_;    <span class="comment">// pictures in (FeedLoop)</span></div>
+<div class="line"><a id="l00447" name="l00447"></a><span class="lineno">  447</span>  <span class="keywordtype">int</span> wanted_ = 0;        <span class="comment">// inputs the encoder asked for and hasn&#39;t had</span></div>
+<div class="line"><a id="l00448" name="l00448"></a><span class="lineno">  448</span>  <span class="keywordtype">bool</span> drained_ = <span class="keyword">false</span>;  <span class="comment">// its queued work is done (closing)</span></div>
+<div class="line"><a id="l00449" name="l00449"></a><span class="lineno">  449</span>  std::condition_variable drained_cv_;</div>
+<div class="line"><a id="l00450" name="l00450"></a><span class="lineno">  450</span>  std::mutex m_;</div>
+<div class="line"><a id="l00451" name="l00451"></a><span class="lineno">  451</span>  std::condition_variable wake_;</div>
+<div class="line"><a id="l00452" name="l00452"></a><span class="lineno">  452</span>  <span class="keywordtype">bool</span> stop_ = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00453" name="l00453"></a><span class="lineno">  453</span>  std::optional&lt;Frame&gt; pending_;</div>
+<div class="line"><a id="l00454" name="l00454"></a><span class="lineno">  454</span>  <span class="comment">// When the pictures in the encoder were captured; it holds far fewer.</span></div>
+<div class="line"><a id="l00455" name="l00455"></a><span class="lineno">  455</span>  <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">size_t</span> kMaxInside = 16;</div>
+<div class="line"><a id="l00456" name="l00456"></a><span class="lineno">  456</span>  Ring&lt;Clock::time_point, kMaxInside&gt; captured_;</div>
+<div class="line"><a id="l00457" name="l00457"></a><span class="lineno">  457</span>};</div>
 </div>
-<div class="line"><a id="l00459" name="l00459"></a><span class="lineno">  459</span> </div>
-<div class="line"><a id="l00460" name="l00460"></a><span class="lineno">  460</span>}  <span class="comment">// namespace</span></div>
+<div class="line"><a id="l00458" name="l00458"></a><span class="lineno">  458</span> </div>
+<div class="line"><a id="l00459" name="l00459"></a><span class="lineno">  459</span>}  <span class="comment">// namespace</span></div>
 </div>
-<div class="line"><a id="l00461" name="l00461"></a><span class="lineno">  461</span> </div>
-<div class="foldopen" id="foldopen00462" data-start="{" data-end="}">
-<div class="line"><a id="l00462" name="l00462"></a><span class="lineno"><a class="line" href="namespacespanly_1_1platform_1_1win.html#a8fe1aeff1dcb41fe70f9a124b2565432">  462</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="namespacespanly_1_1platform_1_1win.html#a8fe1aeff1dcb41fe70f9a124b2565432">HardwareEncoderAvailable</a>(IDXGIAdapter* adapter, <a class="code hl_enumeration" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">Codec</a> codec) {</div>
-<div class="line"><a id="l00463" name="l00463"></a><span class="lineno">  463</span>  DXGI_ADAPTER_DESC desc{};</div>
-<div class="line"><a id="l00464" name="l00464"></a><span class="lineno">  464</span>  <span class="keywordflow">return</span> adapter &amp;&amp; SUCCEEDED(adapter-&gt;GetDesc(&amp;desc)) &amp;&amp;</div>
-<div class="line"><a id="l00465" name="l00465"></a><span class="lineno">  465</span>         FindEncoder(desc.AdapterLuid, codec) != <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00466" name="l00466"></a><span class="lineno">  466</span>}</div>
+<div class="line"><a id="l00460" name="l00460"></a><span class="lineno">  460</span> </div>
+<div class="foldopen" id="foldopen00461" data-start="{" data-end="}">
+<div class="line"><a id="l00461" name="l00461"></a><span class="lineno"><a class="line" href="namespacespanly_1_1platform_1_1win.html#a8fe1aeff1dcb41fe70f9a124b2565432">  461</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="namespacespanly_1_1platform_1_1win.html#a8fe1aeff1dcb41fe70f9a124b2565432">HardwareEncoderAvailable</a>(IDXGIAdapter* adapter, <a class="code hl_enumeration" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">Codec</a> codec) {</div>
+<div class="line"><a id="l00462" name="l00462"></a><span class="lineno">  462</span>  DXGI_ADAPTER_DESC desc{};</div>
+<div class="line"><a id="l00463" name="l00463"></a><span class="lineno">  463</span>  <span class="keywordflow">return</span> adapter &amp;&amp; SUCCEEDED(adapter-&gt;GetDesc(&amp;desc)) &amp;&amp;</div>
+<div class="line"><a id="l00464" name="l00464"></a><span class="lineno">  464</span>         FindEncoder(desc.AdapterLuid, codec) != <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00465" name="l00465"></a><span class="lineno">  465</span>}</div>
 </div>
-<div class="line"><a id="l00467" name="l00467"></a><span class="lineno">  467</span> </div>
-<div class="foldopen" id="foldopen00468" data-start="{" data-end="}">
-<div class="line"><a id="l00468" name="l00468"></a><span class="lineno"><a class="line" href="namespacespanly_1_1platform_1_1win.html#aa5d829a816725b0bf2e65806a4ece26c">  468</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="namespacespanly_1_1platform_1_1win.html#aa5d829a816725b0bf2e65806a4ece26c">HevcEncoderFor</a>(<a class="code hl_typedef" href="namespacespanly_1_1platform.html#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a> display) {</div>
-<div class="line"><a id="l00469" name="l00469"></a><span class="lineno">  469</span>  <span class="keywordflow">if</span> (<a class="code hl_function" href="namespacespanly_1_1platform_1_1win.html#a414319ee1be5b91c88926bd676ec6459">CpuEncodingChosen</a>()) <span class="keywordflow">return</span> <span class="keyword">false</span>;  <span class="comment">// the software encoder: H.264 only</span></div>
-<div class="line"><a id="l00470" name="l00470"></a><span class="lineno">  470</span>  <span class="keyword">auto</span> adapter = AdapterFor(<a class="code hl_function" href="namespacespanly_1_1platform.html#afaf3a6e5649d9846a18eb684bea9dc48">DisplayDevice</a>(display));</div>
-<div class="line"><a id="l00471" name="l00471"></a><span class="lineno">  471</span>  <span class="keywordflow">return</span> adapter &amp;&amp; <a class="code hl_function" href="namespacespanly_1_1platform_1_1win.html#a8fe1aeff1dcb41fe70f9a124b2565432">HardwareEncoderAvailable</a>(adapter.Get(), <a class="code hl_enumvalue" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2aa233aa96b4ce956c827b445510f285bf">Codec::kH264</a>) &amp;&amp;</div>
-<div class="line"><a id="l00472" name="l00472"></a><span class="lineno">  472</span>         <a class="code hl_function" href="namespacespanly_1_1platform_1_1win.html#a8fe1aeff1dcb41fe70f9a124b2565432">HardwareEncoderAvailable</a>(adapter.Get(), <a class="code hl_enumvalue" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2adb4decead9d2363cb4d2ee806d3539d3">Codec::kHevc</a>);</div>
-<div class="line"><a id="l00473" name="l00473"></a><span class="lineno">  473</span>}</div>
+<div class="line"><a id="l00466" name="l00466"></a><span class="lineno">  466</span> </div>
+<div class="foldopen" id="foldopen00467" data-start="{" data-end="}">
+<div class="line"><a id="l00467" name="l00467"></a><span class="lineno"><a class="line" href="namespacespanly_1_1platform_1_1win.html#aa5d829a816725b0bf2e65806a4ece26c">  467</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="namespacespanly_1_1platform_1_1win.html#aa5d829a816725b0bf2e65806a4ece26c">HevcEncoderFor</a>(<a class="code hl_typedef" href="namespacespanly_1_1platform.html#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a> display) {</div>
+<div class="line"><a id="l00468" name="l00468"></a><span class="lineno">  468</span>  <span class="keywordflow">if</span> (<a class="code hl_function" href="namespacespanly_1_1platform_1_1win.html#a414319ee1be5b91c88926bd676ec6459">CpuEncodingChosen</a>()) <span class="keywordflow">return</span> <span class="keyword">false</span>;  <span class="comment">// the software encoder: H.264 only</span></div>
+<div class="line"><a id="l00469" name="l00469"></a><span class="lineno">  469</span>  <span class="keyword">auto</span> adapter = AdapterFor(<a class="code hl_function" href="namespacespanly_1_1platform.html#afaf3a6e5649d9846a18eb684bea9dc48">DisplayDevice</a>(display));</div>
+<div class="line"><a id="l00470" name="l00470"></a><span class="lineno">  470</span>  <span class="keywordflow">return</span> adapter &amp;&amp; <a class="code hl_function" href="namespacespanly_1_1platform_1_1win.html#a8fe1aeff1dcb41fe70f9a124b2565432">HardwareEncoderAvailable</a>(adapter.Get(), <a class="code hl_enumvalue" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2aa233aa96b4ce956c827b445510f285bf">Codec::kH264</a>) &amp;&amp;</div>
+<div class="line"><a id="l00471" name="l00471"></a><span class="lineno">  471</span>         <a class="code hl_function" href="namespacespanly_1_1platform_1_1win.html#a8fe1aeff1dcb41fe70f9a124b2565432">HardwareEncoderAvailable</a>(adapter.Get(), <a class="code hl_enumvalue" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2adb4decead9d2363cb4d2ee806d3539d3">Codec::kHevc</a>);</div>
+<div class="line"><a id="l00472" name="l00472"></a><span class="lineno">  472</span>}</div>
 </div>
-<div class="line"><a id="l00474" name="l00474"></a><span class="lineno">  474</span></div>
-<div class="foldopen" id="foldopen00477" data-start="{" data-end="}">
-<div class="line"><a id="l00477" name="l00477"></a><span class="lineno"><a class="line" href="namespacespanly_1_1platform_1_1win.html#a1a290a42555f8186c19584909f448442">  477</a></span>std::unique_ptr&lt;Encoder&gt; <a class="code hl_function" href="namespacespanly_1_1platform_1_1win.html#a1a290a42555f8186c19584909f448442">MakeHardwareEncoder</a>(ID3D11Device* device, <span class="keywordtype">int</span> w, <span class="keywordtype">int</span> h,</div>
-<div class="line"><a id="l00478" name="l00478"></a><span class="lineno">  478</span>                                             <span class="keywordtype">int</span> fps, <span class="keywordtype">int</span> bitrate,</div>
-<div class="line"><a id="l00479" name="l00479"></a><span class="lineno">  479</span>                                             <a class="code hl_enumeration" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">Codec</a> codec) {</div>
-<div class="line"><a id="l00480" name="l00480"></a><span class="lineno">  480</span>  <span class="keyword">auto</span> e = std::make_unique&lt;HwEncoder&gt;(w, h, fps, bitrate, codec);</div>
-<div class="line"><a id="l00481" name="l00481"></a><span class="lineno">  481</span>  <span class="keywordflow">if</span> (!e-&gt;Open(device)) <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00482" name="l00482"></a><span class="lineno">  482</span>  <a class="code hl_function" href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">Log</a>(<span class="stringliteral">&quot;{} encoder: hardware (Media Foundation)&quot;</span>, Name(codec));</div>
-<div class="line"><a id="l00483" name="l00483"></a><span class="lineno">  483</span>  <span class="keywordflow">return</span> e;</div>
-<div class="line"><a id="l00484" name="l00484"></a><span class="lineno">  484</span>}</div>
+<div class="line"><a id="l00473" name="l00473"></a><span class="lineno">  473</span></div>
+<div class="foldopen" id="foldopen00476" data-start="{" data-end="}">
+<div class="line"><a id="l00476" name="l00476"></a><span class="lineno"><a class="line" href="namespacespanly_1_1platform_1_1win.html#a1a290a42555f8186c19584909f448442">  476</a></span>std::unique_ptr&lt;Encoder&gt; <a class="code hl_function" href="namespacespanly_1_1platform_1_1win.html#a1a290a42555f8186c19584909f448442">MakeHardwareEncoder</a>(ID3D11Device* device, <span class="keywordtype">int</span> w, <span class="keywordtype">int</span> h,</div>
+<div class="line"><a id="l00477" name="l00477"></a><span class="lineno">  477</span>                                             <span class="keywordtype">int</span> fps, <span class="keywordtype">int</span> bitrate,</div>
+<div class="line"><a id="l00478" name="l00478"></a><span class="lineno">  478</span>                                             <a class="code hl_enumeration" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">Codec</a> codec) {</div>
+<div class="line"><a id="l00479" name="l00479"></a><span class="lineno">  479</span>  <span class="keyword">auto</span> e = std::make_unique&lt;HwEncoder&gt;(w, h, fps, bitrate, codec);</div>
+<div class="line"><a id="l00480" name="l00480"></a><span class="lineno">  480</span>  <span class="keywordflow">if</span> (!e-&gt;Open(device)) <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00481" name="l00481"></a><span class="lineno">  481</span>  <a class="code hl_function" href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">Log</a>(<span class="stringliteral">&quot;{} encoder: hardware (Media Foundation)&quot;</span>, Name(codec));</div>
+<div class="line"><a id="l00482" name="l00482"></a><span class="lineno">  482</span>  <span class="keywordflow">return</span> e;</div>
+<div class="line"><a id="l00483" name="l00483"></a><span class="lineno">  483</span>}</div>
 </div>
-<div class="line"><a id="l00485" name="l00485"></a><span class="lineno">  485</span> </div>
-<div class="line"><a id="l00486" name="l00486"></a><span class="lineno">  486</span>}  <span class="comment">// namespace spanly::platform::win</span></div>
-<div class="ttc" id="aclassspanly_1_1platform_1_1Encoder_html"><div class="ttname"><a href="classspanly_1_1platform_1_1Encoder.html">spanly::platform::Encoder</a></div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00151">platform.hpp:151</a></div></div>
+<div class="line"><a id="l00484" name="l00484"></a><span class="lineno">  484</span> </div>
+<div class="line"><a id="l00485" name="l00485"></a><span class="lineno">  485</span>}  <span class="comment">// namespace spanly::platform::win</span></div>
+<div class="ttc" id="aclassspanly_1_1platform_1_1Encoder_html"><div class="ttname"><a href="classspanly_1_1platform_1_1Encoder.html">spanly::platform::Encoder</a></div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00156">platform.hpp:156</a></div></div>
+<div class="ttc" id="aclassspanly_1_1platform_1_1Encoder_html_a8764f0ccc6c576c28b54e9c4a057ef7c"><div class="ttname"><a href="classspanly_1_1platform_1_1Encoder.html#a8764f0ccc6c576c28b54e9c4a057ef7c">spanly::platform::Encoder::kKeyframeSeconds</a></div><div class="ttdeci">static constexpr int kKeyframeSeconds</div><div class="ttdoc">A keyframe at least this often; most come on request.</div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00159">platform.hpp:159</a></div></div>
 <div class="ttc" id="aclassspanly_1_1platform_1_1win_1_1ComScope_html"><div class="ttname"><a href="classspanly_1_1platform_1_1win_1_1ComScope.html">spanly::platform::win::ComScope</a></div><div class="ttdef"><b>Definition</b> <a href="win_8hpp_source.html#l00041">win.hpp:41</a></div></div>
 <div class="ttc" id="aclassspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder_html_a01157a7cbb2c825c4b47b227b783a716"><div class="ttname"><a href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a01157a7cbb2c825c4b47b227b783a716">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::HwEncoder::~HwEncoder</a></div><div class="ttdeci">~HwEncoder() override</div><div class="ttdef"><b>Definition</b> <a href="#l00121">encoder_hw.cpp:121</a></div></div>
-<div class="ttc" id="aclassspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder_html_a085af6143dcf2a18c1a75f1bfbfbc96b"><div class="ttname"><a href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a085af6143dcf2a18c1a75f1bfbfbc96b">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::HwEncoder::RequestKeyframe</a></div><div class="ttdeci">void RequestKeyframe() override</div><div class="ttdef"><b>Definition</b> <a href="#l00222">encoder_hw.cpp:222</a></div></div>
+<div class="ttc" id="aclassspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder_html_a085af6143dcf2a18c1a75f1bfbfbc96b"><div class="ttname"><a href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a085af6143dcf2a18c1a75f1bfbfbc96b">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::HwEncoder::RequestKeyframe</a></div><div class="ttdeci">void RequestKeyframe() override</div><div class="ttdef"><b>Definition</b> <a href="#l00223">encoder_hw.cpp:223</a></div></div>
 <div class="ttc" id="aclassspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder_html_a5452c0b11c1aa0690562044eb4b31cb5"><div class="ttname"><a href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a5452c0b11c1aa0690562044eb4b31cb5">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::HwEncoder::Open</a></div><div class="ttdeci">bool Open(ID3D11Device *device)</div><div class="ttdef"><b>Definition</b> <a href="#l00146">encoder_hw.cpp:146</a></div></div>
-<div class="ttc" id="aclassspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder_html_a56f79eccfc58d5b2bd885c5a7e72a671"><div class="ttname"><a href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a56f79eccfc58d5b2bd885c5a7e72a671">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::HwEncoder::Width</a></div><div class="ttdeci">int Width() const override</div><div class="ttdef"><b>Definition</b> <a href="#l00220">encoder_hw.cpp:220</a></div></div>
-<div class="ttc" id="aclassspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder_html_a613790245fcdb843e8c0f37c199897c3"><div class="ttname"><a href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a613790245fcdb843e8c0f37c199897c3">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::HwEncoder::codec</a></div><div class="ttdeci">Codec codec() const override</div><div class="ttdef"><b>Definition</b> <a href="#l00219">encoder_hw.cpp:219</a></div></div>
-<div class="ttc" id="aclassspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder_html_a90dabe13e232e2d0afbb533ad4b32c3e"><div class="ttname"><a href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a90dabe13e232e2d0afbb533ad4b32c3e">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::HwEncoder::Height</a></div><div class="ttdeci">int Height() const override</div><div class="ttdef"><b>Definition</b> <a href="#l00221">encoder_hw.cpp:221</a></div></div>
-<div class="ttc" id="aclassspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder_html_aaf45dcbce78eb017fda03a334dea70af"><div class="ttname"><a href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#aaf45dcbce78eb017fda03a334dea70af">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::HwEncoder::SetBitrate</a></div><div class="ttdeci">void SetBitrate(int bps) override</div><div class="ttdef"><b>Definition</b> <a href="#l00223">encoder_hw.cpp:223</a></div></div>
+<div class="ttc" id="aclassspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder_html_a56f79eccfc58d5b2bd885c5a7e72a671"><div class="ttname"><a href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a56f79eccfc58d5b2bd885c5a7e72a671">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::HwEncoder::Width</a></div><div class="ttdeci">int Width() const override</div><div class="ttdef"><b>Definition</b> <a href="#l00221">encoder_hw.cpp:221</a></div></div>
+<div class="ttc" id="aclassspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder_html_a613790245fcdb843e8c0f37c199897c3"><div class="ttname"><a href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a613790245fcdb843e8c0f37c199897c3">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::HwEncoder::codec</a></div><div class="ttdeci">Codec codec() const override</div><div class="ttdef"><b>Definition</b> <a href="#l00220">encoder_hw.cpp:220</a></div></div>
+<div class="ttc" id="aclassspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder_html_a90dabe13e232e2d0afbb533ad4b32c3e"><div class="ttname"><a href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a90dabe13e232e2d0afbb533ad4b32c3e">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::HwEncoder::Height</a></div><div class="ttdeci">int Height() const override</div><div class="ttdef"><b>Definition</b> <a href="#l00222">encoder_hw.cpp:222</a></div></div>
+<div class="ttc" id="aclassspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder_html_aaf45dcbce78eb017fda03a334dea70af"><div class="ttname"><a href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#aaf45dcbce78eb017fda03a334dea70af">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::HwEncoder::SetBitrate</a></div><div class="ttdeci">void SetBitrate(int bps) override</div><div class="ttdef"><b>Definition</b> <a href="#l00224">encoder_hw.cpp:224</a></div></div>
 <div class="ttc" id="aclassspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder_html_ac51c1d7e7f02c4dee3906fc4782ff10e"><div class="ttname"><a href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#ac51c1d7e7f02c4dee3906fc4782ff10e">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::HwEncoder::HwEncoder</a></div><div class="ttdeci">HwEncoder(int w, int h, int fps, int bitrate, Codec codec)</div><div class="ttdef"><b>Definition</b> <a href="#l00114">encoder_hw.cpp:114</a></div></div>
-<div class="ttc" id="aclassspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder_html_adcc6c8446fa165532a747da7a1261f0a"><div class="ttname"><a href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#adcc6c8446fa165532a747da7a1261f0a">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::HwEncoder::Encode</a></div><div class="ttdeci">void Encode(const Frame &amp;frame) override</div><div class="ttdef"><b>Definition</b> <a href="#l00227">encoder_hw.cpp:227</a></div></div>
+<div class="ttc" id="aclassspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder_html_adcc6c8446fa165532a747da7a1261f0a"><div class="ttname"><a href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#adcc6c8446fa165532a747da7a1261f0a">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::HwEncoder::Encode</a></div><div class="ttdeci">void Encode(const Frame &amp;frame) override</div><div class="ttdef"><b>Definition</b> <a href="#l00228">encoder_hw.cpp:228</a></div></div>
 <div class="ttc" id="ad3d_8hpp_html"><div class="ttname"><a href="d3d_8hpp.html">d3d.hpp</a></div></div>
 <div class="ttc" id="alog_8hpp_html"><div class="ttname"><a href="log_8hpp.html">log.hpp</a></div></div>
+<div class="ttc" id="anal_8hpp_html"><div class="ttname"><a href="nal_8hpp.html">nal.hpp</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_html_ae00c68c87147aa32e9dbe40936e6a18f"><div class="ttname"><a href="namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#ae00c68c87147aa32e9dbe40936e6a18f">spanly::platform::anonymous_namespace{encoder.cpp}::SetCodec</a></div><div class="ttdeci">void SetCodec(ICodecAPI *codec, const GUID &amp;api, UINT32 value)</div><div class="ttdef"><b>Definition</b> <a href="windows_2encoder_8cpp_source.html#l00033">encoder.cpp:33</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_html_a2a63d4a43be122021f84c95423696b6f"><div class="ttname"><a href="namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html#a2a63d4a43be122021f84c95423696b6f">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::FindEncoder</a></div><div class="ttdeci">ComPtr&lt; IMFActivate &gt; FindEncoder(const LUID &amp;adapter, Codec codec)</div><div class="ttdef"><b>Definition</b> <a href="#l00061">encoder_hw.cpp:61</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_html_a6c073e4ed0664d7eadd6a9f6a188046d"><div class="ttname"><a href="namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html#a6c073e4ed0664d7eadd6a9f6a188046d">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::AdapterFor</a></div><div class="ttdeci">ComPtr&lt; IDXGIAdapter1 &gt; AdapterFor(const std::wstring &amp;device)</div><div class="ttdef"><b>Definition</b> <a href="#l00094">encoder_hw.cpp:94</a></div></div>
@@ -635,26 +636,26 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('encoder__hw_8c
 <div class="ttc" id="anamespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_html_ab8574527b03909ac86c0948df51d9ab2"><div class="ttname"><a href="namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html#ab8574527b03909ac86c0948df51d9ab2">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::Name</a></div><div class="ttdeci">const char * Name(Codec codec)</div><div class="ttdef"><b>Definition</b> <a href="#l00057">encoder_hw.cpp:57</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_html_af4b3f96feca571983f7c89fedc55d83c"><div class="ttname"><a href="namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html#af4b3f96feca571983f7c89fedc55d83c">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::SetCodec</a></div><div class="ttdeci">bool SetCodec(ICodecAPI *codec, const GUID &amp;api, UINT32 value)</div><div class="ttdef"><b>Definition</b> <a href="#l00040">encoder_hw.cpp:40</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1platform_1_1win_html"><div class="ttname"><a href="namespacespanly_1_1platform_1_1win.html">spanly::platform::win</a></div><div class="ttdef"><b>Definition</b> <a href="audio_8hpp_source.html#l00014">audio.hpp:14</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1platform_1_1win_html_a1a290a42555f8186c19584909f448442"><div class="ttname"><a href="namespacespanly_1_1platform_1_1win.html#a1a290a42555f8186c19584909f448442">spanly::platform::win::MakeHardwareEncoder</a></div><div class="ttdeci">std::unique_ptr&lt; Encoder &gt; MakeHardwareEncoder(ID3D11Device *device, int w, int h, int fps, int bitrate, Codec codec)</div><div class="ttdoc">A hardware encoder for codec on device&#39;s GPU, or null.</div><div class="ttdef"><b>Definition</b> <a href="#l00477">encoder_hw.cpp:477</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1platform_1_1win_html_a414319ee1be5b91c88926bd676ec6459"><div class="ttname"><a href="namespacespanly_1_1platform_1_1win.html#a414319ee1be5b91c88926bd676ec6459">spanly::platform::win::CpuEncodingChosen</a></div><div class="ttdeci">bool CpuEncodingChosen()</div><div class="ttdoc">The menu&#39;s &quot;Encoder: Processor (CPU)&quot; (capture.cpp).</div><div class="ttdef"><b>Definition</b> <a href="windows_2capture_8cpp_source.html#l00427">capture.cpp:427</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1platform_1_1win_html_a8fe1aeff1dcb41fe70f9a124b2565432"><div class="ttname"><a href="namespacespanly_1_1platform_1_1win.html#a8fe1aeff1dcb41fe70f9a124b2565432">spanly::platform::win::HardwareEncoderAvailable</a></div><div class="ttdeci">bool HardwareEncoderAvailable(IDXGIAdapter *adapter, Codec codec=Codec::kH264)</div><div class="ttdef"><b>Definition</b> <a href="#l00462">encoder_hw.cpp:462</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1platform_1_1win_html_aa5d829a816725b0bf2e65806a4ece26c"><div class="ttname"><a href="namespacespanly_1_1platform_1_1win.html#aa5d829a816725b0bf2e65806a4ece26c">spanly::platform::win::HevcEncoderFor</a></div><div class="ttdeci">bool HevcEncoderFor(DisplayId display)</div><div class="ttdef"><b>Definition</b> <a href="#l00468">encoder_hw.cpp:468</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1platform_html_a887945e83644cdcb4b5771e4766ecdea"><div class="ttname"><a href="namespacespanly_1_1platform.html#a887945e83644cdcb4b5771e4766ecdea">spanly::platform::DisplayId</a></div><div class="ttdeci">uint32_t DisplayId</div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00023">platform.hpp:23</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1platform_html_ad485422a2cebd2b3b47d27e8913465b2"><div class="ttname"><a href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">spanly::platform::Codec</a></div><div class="ttdeci">Codec</div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00149">platform.hpp:149</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1platform_html_ad485422a2cebd2b3b47d27e8913465b2aa233aa96b4ce956c827b445510f285bf"><div class="ttname"><a href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2aa233aa96b4ce956c827b445510f285bf">spanly::platform::Codec::kH264</a></div><div class="ttdeci">@ kH264</div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00149">platform.hpp:149</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1platform_html_ad485422a2cebd2b3b47d27e8913465b2adb4decead9d2363cb4d2ee806d3539d3"><div class="ttname"><a href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2adb4decead9d2363cb4d2ee806d3539d3">spanly::platform::Codec::kHevc</a></div><div class="ttdeci">@ kHevc</div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00149">platform.hpp:149</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1platform_html_afaf3a6e5649d9846a18eb684bea9dc48"><div class="ttname"><a href="namespacespanly_1_1platform.html#afaf3a6e5649d9846a18eb684bea9dc48">spanly::platform::DisplayDevice</a></div><div class="ttdeci">std::wstring DisplayDevice(DisplayId id)</div><div class="ttdoc">The monitor&#39;s device name for capture (\\.\DISPLAY2), or empty.</div><div class="ttdef"><b>Definition</b> <a href="windows_2display_8cpp_source.html#l00490">display.cpp:490</a></div></div>
-<div class="ttc" id="anamespacespanly_html_a02279663a8a445fb2fff9d9793d25864"><div class="ttname"><a href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">spanly::Bytes</a></div><div class="ttdeci">std::vector&lt; uint8_t &gt; Bytes</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00022">protocol.hpp:22</a></div></div>
-<div class="ttc" id="anamespacespanly_html_a33c3a537bdb492d98a6b8c649b098c9b"><div class="ttname"><a href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">spanly::ByteView</a></div><div class="ttdeci">std::span&lt; const uint8_t &gt; ByteView</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00023">protocol.hpp:23</a></div></div>
-<div class="ttc" id="anamespacespanly_html_a379d078fa748cd3678b08d211300510b"><div class="ttname"><a href="namespacespanly.html#a379d078fa748cd3678b08d211300510b">spanly::SplitParameterSets</a></div><div class="ttdeci">SplitAccessUnit SplitParameterSets(ByteView annex_b, bool hevc)</div><div class="ttdef"><b>Definition</b> <a href="protocol_8cpp_source.html#l00371">protocol.cpp:371</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1platform_1_1win_html_a1a290a42555f8186c19584909f448442"><div class="ttname"><a href="namespacespanly_1_1platform_1_1win.html#a1a290a42555f8186c19584909f448442">spanly::platform::win::MakeHardwareEncoder</a></div><div class="ttdeci">std::unique_ptr&lt; Encoder &gt; MakeHardwareEncoder(ID3D11Device *device, int w, int h, int fps, int bitrate, Codec codec)</div><div class="ttdoc">A hardware encoder for codec on device&#39;s GPU, or null.</div><div class="ttdef"><b>Definition</b> <a href="#l00476">encoder_hw.cpp:476</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1platform_1_1win_html_a414319ee1be5b91c88926bd676ec6459"><div class="ttname"><a href="namespacespanly_1_1platform_1_1win.html#a414319ee1be5b91c88926bd676ec6459">spanly::platform::win::CpuEncodingChosen</a></div><div class="ttdeci">bool CpuEncodingChosen()</div><div class="ttdoc">The menu&#39;s &quot;Encoder: Processor (CPU)&quot; (capture.cpp).</div><div class="ttdef"><b>Definition</b> <a href="windows_2capture_8cpp_source.html#l00464">capture.cpp:464</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1platform_1_1win_html_a7ad885db5003897d84a963d84868ad5c"><div class="ttname"><a href="namespacespanly_1_1platform_1_1win.html#a7ad885db5003897d84a963d84868ad5c">spanly::platform::win::kMediaSecond</a></div><div class="ttdeci">constexpr LONGLONG kMediaSecond</div><div class="ttdoc">Media Foundation&#39;s time: 100 ns units.</div><div class="ttdef"><b>Definition</b> <a href="d3d_8hpp_source.html#l00023">d3d.hpp:23</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1platform_1_1win_html_a8fe1aeff1dcb41fe70f9a124b2565432"><div class="ttname"><a href="namespacespanly_1_1platform_1_1win.html#a8fe1aeff1dcb41fe70f9a124b2565432">spanly::platform::win::HardwareEncoderAvailable</a></div><div class="ttdeci">bool HardwareEncoderAvailable(IDXGIAdapter *adapter, Codec codec=Codec::kH264)</div><div class="ttdef"><b>Definition</b> <a href="#l00461">encoder_hw.cpp:461</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1platform_1_1win_html_aa5d829a816725b0bf2e65806a4ece26c"><div class="ttname"><a href="namespacespanly_1_1platform_1_1win.html#aa5d829a816725b0bf2e65806a4ece26c">spanly::platform::win::HevcEncoderFor</a></div><div class="ttdeci">bool HevcEncoderFor(DisplayId display)</div><div class="ttdef"><b>Definition</b> <a href="#l00467">encoder_hw.cpp:467</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1platform_html_a887945e83644cdcb4b5771e4766ecdea"><div class="ttname"><a href="namespacespanly_1_1platform.html#a887945e83644cdcb4b5771e4766ecdea">spanly::platform::DisplayId</a></div><div class="ttdeci">uint32_t DisplayId</div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00025">platform.hpp:25</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1platform_html_ad485422a2cebd2b3b47d27e8913465b2"><div class="ttname"><a href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">spanly::platform::Codec</a></div><div class="ttdeci">Codec</div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00154">platform.hpp:154</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1platform_html_ad485422a2cebd2b3b47d27e8913465b2aa233aa96b4ce956c827b445510f285bf"><div class="ttname"><a href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2aa233aa96b4ce956c827b445510f285bf">spanly::platform::Codec::kH264</a></div><div class="ttdeci">@ kH264</div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00154">platform.hpp:154</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1platform_html_ad485422a2cebd2b3b47d27e8913465b2adb4decead9d2363cb4d2ee806d3539d3"><div class="ttname"><a href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2adb4decead9d2363cb4d2ee806d3539d3">spanly::platform::Codec::kHevc</a></div><div class="ttdeci">@ kHevc</div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00154">platform.hpp:154</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1platform_html_afaf3a6e5649d9846a18eb684bea9dc48"><div class="ttname"><a href="namespacespanly_1_1platform.html#afaf3a6e5649d9846a18eb684bea9dc48">spanly::platform::DisplayDevice</a></div><div class="ttdeci">std::wstring DisplayDevice(DisplayId id)</div><div class="ttdoc">The monitor&#39;s device name for capture (\\.\DISPLAY2), or empty.</div><div class="ttdef"><b>Definition</b> <a href="windows_2display_8cpp_source.html#l00494">display.cpp:494</a></div></div>
+<div class="ttc" id="anamespacespanly_html_a33c3a537bdb492d98a6b8c649b098c9b"><div class="ttname"><a href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">spanly::ByteView</a></div><div class="ttdeci">std::span&lt; const uint8_t &gt; ByteView</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00026">protocol.hpp:26</a></div></div>
 <div class="ttc" id="anamespacespanly_html_a5561b86474d63c717fa0110ce1be4dac"><div class="ttname"><a href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">spanly::Log</a></div><div class="ttdeci">void Log(std::format_string&lt; Args... &gt; fmt, Args &amp;&amp;... args)</div><div class="ttdef"><b>Definition</b> <a href="log_8hpp_source.html#l00016">log.hpp:16</a></div></div>
-<div class="ttc" id="anamespacespanly_html_a65b3cc35ac84768fed68b25ac300b38f"><div class="ttname"><a href="namespacespanly.html#a65b3cc35ac84768fed68b25ac300b38f">spanly::H264SliceStarts</a></div><div class="ttdeci">std::vector&lt; uint32_t &gt; H264SliceStarts(ByteView annex_b)</div><div class="ttdef"><b>Definition</b> <a href="protocol_8cpp_source.html#l00392">protocol.cpp:392</a></div></div>
+<div class="ttc" id="anamespacespanly_html_aaf62d5a996c4859493ac74b51e5abda7"><div class="ttname"><a href="namespacespanly.html#aaf62d5a996c4859493ac74b51e5abda7">spanly::H264SliceStarts</a></div><div class="ttdeci">std::optional&lt; SliceStarts &gt; H264SliceStarts(ByteView annex_b)</div><div class="ttdef"><b>Definition</b> <a href="nal_8cpp_source.html#l00097">nal.cpp:97</a></div></div>
 <div class="ttc" id="aplatform_8hpp_html"><div class="ttname"><a href="platform_8hpp.html">platform.hpp</a></div></div>
-<div class="ttc" id="astructspanly_1_1platform_1_1Frame_html"><div class="ttname"><a href="structspanly_1_1platform_1_1Frame.html">spanly::platform::Frame</a></div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00116">platform.hpp:116</a></div></div>
-<div class="ttc" id="astructspanly_1_1platform_1_1Frame_html_a495998f32c51e0d41ccb4df741bed173"><div class="ttname"><a href="structspanly_1_1platform_1_1Frame.html#a495998f32c51e0d41ccb4df741bed173">spanly::platform::Frame::height</a></div><div class="ttdeci">int height</div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00118">platform.hpp:118</a></div></div>
-<div class="ttc" id="astructspanly_1_1platform_1_1Frame_html_a54a00919ab22e6dedfb315554e143f01"><div class="ttname"><a href="structspanly_1_1platform_1_1Frame.html#a54a00919ab22e6dedfb315554e143f01">spanly::platform::Frame::width</a></div><div class="ttdeci">int width</div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00118">platform.hpp:118</a></div></div>
-<div class="ttc" id="astructspanly_1_1platform_1_1Frame_html_aadbdabbde397386918abf29a51354434"><div class="ttname"><a href="structspanly_1_1platform_1_1Frame.html#aadbdabbde397386918abf29a51354434">spanly::platform::Frame::image</a></div><div class="ttdeci">std::shared_ptr&lt; void &gt; image</div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00117">platform.hpp:117</a></div></div>
-<div class="ttc" id="astructspanly_1_1platform_1_1win_1_1WinFrame_html"><div class="ttname"><a href="structspanly_1_1platform_1_1win_1_1WinFrame.html">spanly::platform::win::WinFrame</a></div><div class="ttdef"><b>Definition</b> <a href="d3d_8hpp_source.html#l00024">d3d.hpp:24</a></div></div>
+<div class="ttc" id="aring_8hpp_html"><div class="ttname"><a href="ring_8hpp.html">ring.hpp</a></div></div>
+<div class="ttc" id="astructspanly_1_1platform_1_1Frame_html"><div class="ttname"><a href="structspanly_1_1platform_1_1Frame.html">spanly::platform::Frame</a></div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00121">platform.hpp:121</a></div></div>
+<div class="ttc" id="astructspanly_1_1platform_1_1Frame_html_a495998f32c51e0d41ccb4df741bed173"><div class="ttname"><a href="structspanly_1_1platform_1_1Frame.html#a495998f32c51e0d41ccb4df741bed173">spanly::platform::Frame::height</a></div><div class="ttdeci">int height</div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00123">platform.hpp:123</a></div></div>
+<div class="ttc" id="astructspanly_1_1platform_1_1Frame_html_a54a00919ab22e6dedfb315554e143f01"><div class="ttname"><a href="structspanly_1_1platform_1_1Frame.html#a54a00919ab22e6dedfb315554e143f01">spanly::platform::Frame::width</a></div><div class="ttdeci">int width</div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00123">platform.hpp:123</a></div></div>
+<div class="ttc" id="astructspanly_1_1platform_1_1Frame_html_aadbdabbde397386918abf29a51354434"><div class="ttname"><a href="structspanly_1_1platform_1_1Frame.html#aadbdabbde397386918abf29a51354434">spanly::platform::Frame::image</a></div><div class="ttdeci">std::shared_ptr&lt; void &gt; image</div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00122">platform.hpp:122</a></div></div>
+<div class="ttc" id="astructspanly_1_1platform_1_1win_1_1WinFrame_html"><div class="ttname"><a href="structspanly_1_1platform_1_1win_1_1WinFrame.html">spanly::platform::win::WinFrame</a></div><div class="ttdef"><b>Definition</b> <a href="d3d_8hpp_source.html#l00027">d3d.hpp:27</a></div></div>
 <div class="ttc" id="awin_8hpp_html"><div class="ttname"><a href="win_8hpp.html">win.hpp</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->

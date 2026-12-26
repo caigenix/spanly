@@ -1,6 +1,11 @@
 var namespacespanly_1_1platform =
 [
     [ "anonymous_namespace{app_sound.cpp}", "namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html", "namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03" ],
+    [ "anonymous_namespace{app_windows.cpp}", "namespacespanly_1_1platform_1_1anonymous__namespace_02app__windows_8cpp_03.html", [
+      [ "Int", "namespacespanly_1_1platform_1_1anonymous__namespace_02app__windows_8cpp_03.html#a81851716ded445eabaad779b31d97f98", null ],
+      [ "Text", "namespacespanly_1_1platform_1_1anonymous__namespace_02app__windows_8cpp_03.html#ab42f098307af3980225053d4658354b6", null ],
+      [ "kSmallestWindow", "namespacespanly_1_1platform_1_1anonymous__namespace_02app__windows_8cpp_03.html#a0ac8a4ae2206085da9369da10650e253", null ]
+    ] ],
     [ "anonymous_namespace{audio.cpp}", "namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03.html", "namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03" ],
     [ "anonymous_namespace{capture.cpp}", "namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html", "namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03" ],
     [ "anonymous_namespace{display.cpp}", "namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html", "namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03" ],
@@ -39,6 +44,7 @@ var namespacespanly_1_1platform =
       [ "HasElement", "namespacespanly_1_1platform_1_1desktop.html#aae4a45cd226a8e8dd91f61c3bc80a524", null ],
       [ "SessionBus", "namespacespanly_1_1platform_1_1desktop.html#a0b7f58956599943f5cc7522be0926af6", null ]
     ] ],
+    [ "gtk", "namespacespanly_1_1platform_1_1gtk.html", "namespacespanly_1_1platform_1_1gtk" ],
     [ "portal", "namespacespanly_1_1platform_1_1portal.html", "namespacespanly_1_1platform_1_1portal" ],
     [ "screen", "namespacespanly_1_1platform_1_1screen.html", "namespacespanly_1_1platform_1_1screen" ],
     [ "va", "namespacespanly_1_1platform_1_1va.html", "namespacespanly_1_1platform_1_1va" ],
@@ -148,7 +154,6 @@ var namespacespanly_1_1platform =
     [ "Make", "namespacespanly_1_1platform.html#a5b0bd0076cf6004ad33fb270e693a2de", null ],
     [ "Make", "namespacespanly_1_1platform.html#a5b0bd0076cf6004ad33fb270e693a2de", null ],
     [ "Make", "namespacespanly_1_1platform.html#a5b0bd0076cf6004ad33fb270e693a2de", null ],
-    [ "Make", "namespacespanly_1_1platform.html#a5b0bd0076cf6004ad33fb270e693a2de", null ],
     [ "MicrophoneInstalled", "namespacespanly_1_1platform.html#a382ccccb87c21c9003e7b2e2828a52f9", null ],
     [ "MuteSpeakers", "namespacespanly_1_1platform.html#a003b5452cfc4264fe2bde8d6fed3957c", null ],
     [ "NsString", "namespacespanly_1_1platform.html#a3c40cf2303fbb6b4da413dc605db9586", null ],
@@ -212,5 +217,7 @@ var namespacespanly_1_1platform =
     [ "UpdateDirectory", "namespacespanly_1_1platform.html#a0061c7b23a60df7449bc9ad1d3611e41", null ],
     [ "UpdateDownload", "namespacespanly_1_1platform.html#a3123cc90c6d4ab85b3210185ddf5c534", null ],
     [ "WatchSystem", "namespacespanly_1_1platform.html#af117681c7511b17e72bcc0b9cb3dfc92", null ],
-    [ "kMicrophoneUid", "namespacespanly_1_1platform.html#aebea01ac4f63d92780318646f00e73a7", null ]
+    [ "kHttpOk", "namespacespanly_1_1platform.html#ae9c24a4c90558ddda9517340fec49a5d", null ],
+    [ "kMicrophoneUid", "namespacespanly_1_1platform.html#aebea01ac4f63d92780318646f00e73a7", null ],
+    [ "kStandardRefresh", "namespacespanly_1_1platform.html#a4efd9bd0ef30225e8f923ad31daacc4a", null ]
 ];

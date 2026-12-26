@@ -128,6 +128,7 @@ Inheritance diagram for spanly::TcpLink:</div>
   <img src="classspanly_1_1TcpLink.png" usemap="#spanly_3A_3ATcpLink_map" alt=""/>
   <map id="spanly_3A_3ATcpLink_map" name="spanly_3A_3ATcpLink_map">
 <area href="classspanly_1_1Link.html" alt="spanly::Link" shape="rect" coords="0,56,223,80"/>
+<area href="classspanly_1_1UdpPeer.html" alt="spanly::UdpPeer" shape="rect" coords="233,56,456,80"/>
   </map>
 </div></div>
 <table class="memberdecls">
@@ -142,7 +143,7 @@ Public Types</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a7b5a997dc4e801da05a98870c16dd6a4" id="r_a7b5a997dc4e801da05a98870c16dd6a4"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7b5a997dc4e801da05a98870c16dd6a4">TcpLink</a> (<a class="el" href="classspanly_1_1net_1_1Socket.html">net::Socket</a> socket, <a class="el" href="#a395a2bb4e7d6719e5af9c31d25366a90">SecretLookup</a> secret, std::string peer, <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> host_id, <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> preread={}, std::shared_ptr&lt; void &gt; place=nullptr)</td></tr>
+<tr class="memitem:a83c9346cadb66937ab6b2d03e2e63c30" id="r_a83c9346cadb66937ab6b2d03e2e63c30"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a83c9346cadb66937ab6b2d03e2e63c30">TcpLink</a> (<a class="el" href="classspanly_1_1net_1_1Socket.html">net::Socket</a> socket, <a class="el" href="#a395a2bb4e7d6719e5af9c31d25366a90">SecretLookup</a> secret, std::string peer, <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> host_id, <a class="el" href="classspanly_1_1UdpEndpoint.html">UdpEndpoint</a> &amp;udp, <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> preread={}, std::shared_ptr&lt; void &gt; place=nullptr)</td></tr>
 <tr class="memitem:ac8ab275a80b2928d692005b25c4aa3d6" id="r_ac8ab275a80b2928d692005b25c4aa3d6"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ac8ab275a80b2928d692005b25c4aa3d6">~TcpLink</a> () override</td></tr>
 <tr class="memitem:adf36fe14f61940f4b6182bbd47f0f890" id="r_adf36fe14f61940f4b6182bbd47f0f890"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#adf36fe14f61940f4b6182bbd47f0f890">DeviceId</a> () const override</td></tr>
 <tr class="memdesc:adf36fe14f61940f4b6182bbd47f0f890"><td class="mdescLeft">&#160;</td><td class="mdescRight">The paired device it proved to be (hex ID), once the handshake is done.  <br /></td></tr>
@@ -152,12 +153,18 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a4356f53b2fe507c5b2042180b830448e" id="r_a4356f53b2fe507c5b2042180b830448e"><td class="memItemLeft"><a class="el" href="classspanly_1_1Link.html#a0221b84a9f8817b355354881763a8db5">Kind</a>&#160;</td><td class="memItemRight"><a class="el" href="#a4356f53b2fe507c5b2042180b830448e">kind</a> () const override</td></tr>
 <tr class="memitem:a44f75b149e55503fa794833bce78fb84" id="r_a44f75b149e55503fa794833bce78fb84"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a44f75b149e55503fa794833bce78fb84">Connected</a> () const override</td></tr>
 <tr class="memdesc:a44f75b149e55503fa794833bce78fb84"><td class="mdescLeft">&#160;</td><td class="mdescRight">The device's app has said HELLO on it and it is still open.  <br /></td></tr>
+<tr class="memitem:ac5a0e32b3b4e62a517dad6d31e58d080" id="r_ac5a0e32b3b4e62a517dad6d31e58d080"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac5a0e32b3b4e62a517dad6d31e58d080">OnRegistered</a> (const <a class="el" href="structspanly_1_1net_1_1Address.html">net::Address</a> &amp;from, bool heard) override</td></tr>
+<tr class="memdesc:ac5a0e32b3b4e62a517dad6d31e58d080"><td class="mdescLeft">&#160;</td><td class="mdescRight">The device registered over UDP (receive thread).  <br /></td></tr>
+<tr class="memitem:a070733ab61b48707e6f00cf881cd9922" id="r_a070733ab61b48707e6f00cf881cd9922"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a070733ab61b48707e6f00cf881cd9922">OnDatagram</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> datagram) override</td></tr>
+<tr class="memdesc:a070733ab61b48707e6f00cf881cd9922"><td class="mdescLeft">&#160;</td><td class="mdescRight">A datagram from the device's UDP address (receive thread): its input.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classspanly_1_1Link"><td colspan="2">Public Member Functions inherited from <a class="el" href="classspanly_1_1Link.html">spanly::Link</a></td></tr>
 <tr class="memitem:ac034807c2c58806aaa7ba2114f4cdb0b pub_methods_classspanly_1_1Link" id="r_ac034807c2c58806aaa7ba2114f4cdb0b"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#ac034807c2c58806aaa7ba2114f4cdb0b">~Link</a> ()=default</td></tr>
 <tr class="memitem:a7150d0cf1f7ca5ed94a194f3058bee41 pub_methods_classspanly_1_1Link" id="r_a7150d0cf1f7ca5ed94a194f3058bee41"><td class="memItemLeft"><a class="el" href="structspanly_1_1SendCost.html">SendCost</a>&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a7150d0cf1f7ca5ed94a194f3058bee41">Send</a> (<a class="el" href="namespacespanly.html#aef832ed14b9f4ad6be314e49d931577f">Msg</a> type, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> head={}, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> body={})</td></tr>
 <tr class="memitem:a37b8dac3885541b77bb7e2ea9f86be37 pub_methods_classspanly_1_1Link" id="r_a37b8dac3885541b77bb7e2ea9f86be37"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a37b8dac3885541b77bb7e2ea9f86be37">Session</a> () const</td></tr>
 <tr class="memdesc:a37b8dac3885541b77bb7e2ea9f86be37 pub_methods_classspanly_1_1Link"><td class="mdescLeft">&#160;</td><td class="mdescRight">The device this connection belongs to (known from its HELLO).  <br /></td></tr>
 <tr class="memitem:a5b499baa07afaf438f6fb1bfe4f87b9b pub_methods_classspanly_1_1Link" id="r_a5b499baa07afaf438f6fb1bfe4f87b9b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a5b499baa07afaf438f6fb1bfe4f87b9b">SetSession</a> (const std::shared_ptr&lt; <a class="el" href="classspanly_1_1DeviceSession.html">DeviceSession</a> &gt; &amp;s)</td></tr>
+<tr class="inherit_header pub_methods_classspanly_1_1UdpPeer"><td colspan="2">Public Member Functions inherited from <a class="el" href="classspanly_1_1UdpPeer.html">spanly::UdpPeer</a></td></tr>
+<tr class="memitem:a9b8aefab48fdeafe41fc5d92b5f4dd56 pub_methods_classspanly_1_1UdpPeer" id="r_a9b8aefab48fdeafe41fc5d92b5f4dd56"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1UdpPeer.html#a9b8aefab48fdeafe41fc5d92b5f4dd56">~UdpPeer</a> ()=default</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
@@ -175,14 +182,14 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:aa3e8312c6f3f089ceec563d19e35c146 pub_attribs_classspanly_1_1Link" id="r_aa3e8312c6f3f089ceec563d19e35c146"><td class="memItemLeft">std::function&lt; void(float, float, float, float)&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#aa3e8312c6f3f089ceec563d19e35c146">on_wheel</a></td></tr>
 <tr class="memdesc:aa3e8312c6f3f089ceec563d19e35c146 pub_attribs_classspanly_1_1Link"><td class="mdescLeft">&#160;</td><td class="mdescRight">(x, y, dx, dy): a wheel, in notches.  <br /></td></tr>
 <tr class="memitem:a3b6dea018a82f97a6bb9eb9b139f3bcd pub_attribs_classspanly_1_1Link" id="r_a3b6dea018a82f97a6bb9eb9b139f3bcd"><td class="memItemLeft">std::function&lt; void(const <a class="el" href="structspanly_1_1KeyEvent.html">KeyEvent</a> &amp;)&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a3b6dea018a82f97a6bb9eb9b139f3bcd">on_key</a></td></tr>
-<tr class="memitem:a3e3de829a0aab01bbbb006c75ac466b4 pub_attribs_classspanly_1_1Link" id="r_a3e3de829a0aab01bbbb006c75ac466b4"><td class="memItemLeft">std::function&lt; void(const std::vector&lt; <a class="el" href="structspanly_1_1Finger.html">Finger</a> &gt; &amp;)&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a3e3de829a0aab01bbbb006c75ac466b4">on_touches</a></td></tr>
+<tr class="memitem:a084657a266441733de2f45d6be3f594f pub_attribs_classspanly_1_1Link" id="r_a084657a266441733de2f45d6be3f594f"><td class="memItemLeft">std::function&lt; void(std::span&lt; const <a class="el" href="structspanly_1_1Finger.html">Finger</a> &gt;)&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a084657a266441733de2f45d6be3f594f">on_touches</a></td></tr>
 <tr class="memitem:a725c2e47d85f97638f9c7a335eb2bbef pub_attribs_classspanly_1_1Link" id="r_a725c2e47d85f97638f9c7a335eb2bbef"><td class="memItemLeft">std::function&lt; void(bool)&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a725c2e47d85f97638f9c7a335eb2bbef">on_viewing</a></td></tr>
 <tr class="memitem:a952c67acc4b32f17511c681fb93e66e0 pub_attribs_classspanly_1_1Link" id="r_a952c67acc4b32f17511c681fb93e66e0"><td class="memItemLeft">std::function&lt; void(int w, int h)&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a952c67acc4b32f17511c681fb93e66e0">on_share_size</a></td></tr>
-<tr class="memitem:a1c790883590a70b241787fba3a782eb6 pub_attribs_classspanly_1_1Link" id="r_a1c790883590a70b241787fba3a782eb6"><td class="memItemLeft">std::function&lt; void(const <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;)&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a1c790883590a70b241787fba3a782eb6">on_share_config</a></td></tr>
-<tr class="memitem:ac09c1308d95836d16a8ef051538fceb6 pub_attribs_classspanly_1_1Link" id="r_ac09c1308d95836d16a8ef051538fceb6"><td class="memItemLeft">std::function&lt; void(const <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;)&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#ac09c1308d95836d16a8ef051538fceb6">on_share_frame</a></td></tr>
+<tr class="memitem:ac1c2128eb388ce262d04fa8807a57893 pub_attribs_classspanly_1_1Link" id="r_ac1c2128eb388ce262d04fa8807a57893"><td class="memItemLeft">std::function&lt; void(<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>)&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#ac1c2128eb388ce262d04fa8807a57893">on_share_config</a></td></tr>
+<tr class="memitem:a64388d9069d1c8e705b586c11b4f6085 pub_attribs_classspanly_1_1Link" id="r_a64388d9069d1c8e705b586c11b4f6085"><td class="memItemLeft">std::function&lt; void(<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>)&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a64388d9069d1c8e705b586c11b4f6085">on_share_frame</a></td></tr>
 <tr class="memitem:aef01b01438ff0b5c9e968f413d092d85 pub_attribs_classspanly_1_1Link" id="r_aef01b01438ff0b5c9e968f413d092d85"><td class="memItemLeft">std::function&lt; void(uint8_t state, bool control)&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#aef01b01438ff0b5c9e968f413d092d85">on_share_status</a></td></tr>
-<tr class="memitem:aad9c9e68a7c52e17d0e53a5bef204bfe pub_attribs_classspanly_1_1Link" id="r_aad9c9e68a7c52e17d0e53a5bef204bfe"><td class="memItemLeft">std::function&lt; void(const <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;)&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#aad9c9e68a7c52e17d0e53a5bef204bfe">on_share_audio</a></td></tr>
-<tr class="memitem:a26da20935624477453a092dff1018a9d pub_attribs_classspanly_1_1Link" id="r_a26da20935624477453a092dff1018a9d"><td class="memItemLeft">std::function&lt; void(const <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;)&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a26da20935624477453a092dff1018a9d">on_mic_audio</a></td></tr>
+<tr class="memitem:ab6c2d80b8d4a4ca641e32209155400fd pub_attribs_classspanly_1_1Link" id="r_ab6c2d80b8d4a4ca641e32209155400fd"><td class="memItemLeft">std::function&lt; void(<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>)&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#ab6c2d80b8d4a4ca641e32209155400fd">on_share_audio</a></td></tr>
+<tr class="memitem:a7c2182e71ac4402a1ad847cc696da96a pub_attribs_classspanly_1_1Link" id="r_a7c2182e71ac4402a1ad847cc696da96a"><td class="memItemLeft">std::function&lt; void(<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>)&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a7c2182e71ac4402a1ad847cc696da96a">on_mic_audio</a></td></tr>
 <tr class="memitem:a0f93deb651f71018a5735e0503e71c4d pub_attribs_classspanly_1_1Link" id="r_a0f93deb651f71018a5735e0503e71c4d"><td class="memItemLeft">std::function&lt; void()&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a0f93deb651f71018a5735e0503e71c4d">on_keyframe_request</a></td></tr>
 <tr class="memitem:a71bb8a3c818c97d8d1f0c2f699f75d01 pub_attribs_classspanly_1_1Link" id="r_a71bb8a3c818c97d8d1f0c2f699f75d01"><td class="memItemLeft">std::function&lt; void(uint8_t mode)&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a71bb8a3c818c97d8d1f0c2f699f75d01">on_set_mode</a></td></tr>
 <tr class="memdesc:a71bb8a3c818c97d8d1f0c2f699f75d01 pub_attribs_classspanly_1_1Link"><td class="mdescLeft">&#160;</td><td class="mdescRight">The device chose extend (0) or mirror (1) for itself.  <br /></td></tr>
@@ -228,8 +235,8 @@ Additional Inherited Members</h2></td></tr>
 </div>
 </div>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a7b5a997dc4e801da05a98870c16dd6a4" name="a7b5a997dc4e801da05a98870c16dd6a4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7b5a997dc4e801da05a98870c16dd6a4">&#9670;&#160;</a></span>TcpLink()</h2>
+<a id="a83c9346cadb66937ab6b2d03e2e63c30" name="a83c9346cadb66937ab6b2d03e2e63c30"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a83c9346cadb66937ab6b2d03e2e63c30">&#9670;&#160;</a></span>TcpLink()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -257,6 +264,11 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype"><a class="el" href="classspanly_1_1UdpEndpoint.html">UdpEndpoint</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>udp</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
           <td class="paramtype"><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a></td>          <td class="paramname"><span class="paramname"><em>preread</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
         </tr>
         <tr>
@@ -266,9 +278,9 @@ Additional Inherited Members</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p><span class="tt">preread</span>: the connection's first bytes, already read by the listener. <span class="tt">host_id</span>: this computer's 16-byte ID, told to the device in the handshake (it picks its pairing by it). <span class="tt">place</span>: the listener's count of connections that have proven nothing yet, let go of once this one has or ends. </p>
+<p><span class="tt">preread</span>: the connection's first bytes, already read by the listener. <span class="tt">host_id</span>: this computer's 16-byte ID, told to the device in the handshake (it picks its pairing by it). <span class="tt">udp</span>: where video and sound go out, for a device that can take them over UDP. <span class="tt">place</span>: the listener's count of connections that have proven nothing yet, let go of once this one has or ends. </p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00049">49</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00062">62</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 
 </div>
 </div>
@@ -313,7 +325,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00238">238</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00239">239</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 
 </div>
 </div>
@@ -344,7 +356,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classspanly_1_1Link.html#ab9562b24c633c234ccdca8ce4821b67f">spanly::Link</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00073">73</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00088">88</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 
 </div>
 </div>
@@ -375,7 +387,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classspanly_1_1Link.html#abc22c3d13d1475a77a2306ff692c4f8f">spanly::Link</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00060">60</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00075">75</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 
 </div>
 </div>
@@ -404,7 +416,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classspanly_1_1Link.html#a40b274a17b2a234b9b51d559d16a67a1">spanly::Link</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00255">255</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00256">256</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 
 </div>
 </div>
@@ -433,7 +445,75 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classspanly_1_1Link.html#ad3b4bbfe5bee90a3fe6c437f64671e19">spanly::Link</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8hpp_source.html#l00062">62</a> of file <a class="el" href="tcp__link_8hpp_source.html">tcp_link.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8hpp_source.html#l00063">63</a> of file <a class="el" href="tcp__link_8hpp_source.html">tcp_link.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a070733ab61b48707e6f00cf881cd9922" name="a070733ab61b48707e6f00cf881cd9922"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a070733ab61b48707e6f00cf881cd9922">&#9670;&#160;</a></span>OnDatagram()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void spanly::TcpLink::OnDatagram </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a></td>          <td class="paramname"><span class="paramname"><em>datagram</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>A datagram from the device's UDP address (receive thread): its input. </p>
+<p>UDP receive thread. </p>
+
+<p>Implements <a class="el" href="classspanly_1_1UdpPeer.html#a8a0c68cda12f0c573063846e8720c4f5">spanly::UdpPeer</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="tcp__link__input_8cpp_source.html#l00026">26</a> of file <a class="el" href="tcp__link__input_8cpp_source.html">tcp_link_input.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ac5a0e32b3b4e62a517dad6d31e58d080" name="ac5a0e32b3b4e62a517dad6d31e58d080"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac5a0e32b3b4e62a517dad6d31e58d080">&#9670;&#160;</a></span>OnRegistered()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void spanly::TcpLink::OnRegistered </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structspanly_1_1net_1_1Address.html">net::Address</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>from</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>heard</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The device registered over UDP (receive thread). </p>
+<p>Every registration gets a ping, so the device knows UDP reaches it; once it does, both ways work and the video and sound move over. </p>
+
+<p>Implements <a class="el" href="classspanly_1_1UdpPeer.html#a89a7bad410f891d407397d41810d4cdb">spanly::UdpPeer</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00159">159</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 
 </div>
 </div>
@@ -454,7 +534,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Start the reader and writer threads (after the callbacks are set). </p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00067">67</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00082">82</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 
 </div>
 </div>
@@ -494,7 +574,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classspanly_1_1Link.html#a9fb027282820735bfe7fb0ade56aab2b">spanly::Link</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00078">78</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00093">93</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 
 </div>
 </div>
@@ -512,7 +592,7 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 <p>Called once when the connection ends, whether or not the device said HELLO. </p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8hpp_source.html#l00067">67</a> of file <a class="el" href="tcp__link_8hpp_source.html">tcp_link.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8hpp_source.html#l00073">73</a> of file <a class="el" href="tcp__link_8hpp_source.html">tcp_link.hpp</a>.</p>
 
 </div>
 </div>

@@ -10,9 +10,10 @@ var classspanly_1_1platform_1_1Pointer =
     [ "Text", "classspanly_1_1platform_1_1Pointer.html#af638a7b2d567b9ce26aa6ad9851d4432", null ],
     [ "Touch", "classspanly_1_1platform_1_1Pointer.html#aa4d69adbf1579c6970111e8995e45c6c", null ],
     [ "TouchActive", "classspanly_1_1platform_1_1Pointer.html#aeadcf63d45fa47502f245bc80b984be8", null ],
-    [ "Touches", "classspanly_1_1platform_1_1Pointer.html#ad9407e743324f179abc0361939aa12b6", null ],
+    [ "Touches", "classspanly_1_1platform_1_1Pointer.html#a02f4fe583211ba375b7041ae89b52aad", null ],
     [ "Wheel", "classspanly_1_1platform_1_1Pointer.html#a68f3c2a0aabaf7e676079f84b4c48501", null ],
     [ "Zoom", "classspanly_1_1platform_1_1Pointer.html#a16fc6a18745d0a9abf7a55163821eeeb", null ],
     [ "display", "classspanly_1_1platform_1_1Pointer.html#a8d90f6b17386a6ea3ddb61917f28a9a3", null ],
+    [ "kTouchLinger", "classspanly_1_1platform_1_1Pointer.html#a2744bc8bf9156c84ba1182ca50a31668", null ],
     [ "restore_cursor", "classspanly_1_1platform_1_1Pointer.html#a9e9af90ce985bf9e05b6ca0e026aaef3", null ]
 ];

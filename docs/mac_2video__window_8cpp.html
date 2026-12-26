@@ -120,15 +120,15 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('mac_2video__wi
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &lt;CoreGraphics/CoreGraphics.h&gt;</code><br />
-<code>#include &lt;CoreMedia/CoreMedia.h&gt;</code><br />
-<code>#include &lt;dispatch/dispatch.h&gt;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;iterator&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
-<code>#include &lt;vector&gt;</code><br />
+<code>#include &quot;<a class="el" href="remote__key_8hpp_source.html">core/protocol/remote_key.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="appkit_8hpp_source.html">platform/mac/appkit.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="objc_8hpp_source.html">platform/mac/objc.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="video__layer_8hpp_source.html">platform/mac/video_layer.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="platform_8hpp_source.html">platform/platform.hpp</a>&quot;</code><br />
 </div>
 <p><a href="mac_2video__window_8cpp_source.html">Go to the source code of this file.</a></p>
@@ -149,7 +149,6 @@ Typedefs</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a1e2afe9fd3aab788c4676f3695029c49" id="r_a1e2afe9fd3aab788c4676f3695029c49"><td class="memItemLeft">uint8_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#a1e2afe9fd3aab788c4676f3695029c49">spanly::platform::anonymous_namespace{video_window.cpp}::NalType</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> nal)</td></tr>
 <tr class="memitem:a8362e585e4845d7d47f8216eeac07faa" id="r_a8362e585e4845d7d47f8216eeac07faa"><td class="memItemLeft"><a class="el" href="namespacespanly_1_1mac.html#ab9b4fccab00a61a1d4995f60ec2342c2">Obj</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform.html#a8362e585e4845d7d47f8216eeac07faa">spanly::platform::Cls</a> (const char *name)</td></tr>
 <tr class="memitem:a3b529696df6eb079bfeaa2fc0d1bbf26" id="r_a3b529696df6eb079bfeaa2fc0d1bbf26"><td class="memTemplParams" colspan="2">template&lt;class T&gt; </td></tr>
 <tr class="memitem:a3b529696df6eb079bfeaa2fc0d1bbf26 template"><td class="memItemLeft"><a class="el" href="namespacespanly_1_1mac.html#ab9b4fccab00a61a1d4995f60ec2342c2">Obj</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform.html#a3b529696df6eb079bfeaa2fc0d1bbf26">spanly::platform::Instance</a> (Class cls, T *cpp_object, bool init=true)</td></tr>
@@ -168,6 +167,21 @@ Functions</h2></td></tr>
 <tr class="memitem:a39754b4a18c2017a4e8179cebb551cfc template"><td class="memItemLeft">R&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform.html#a39754b4a18c2017a4e8179cebb551cfc">spanly::platform::SendSuper</a> (<a class="el" href="namespacespanly_1_1mac.html#ab9b4fccab00a61a1d4995f60ec2342c2">Obj</a> self, const char *selector, Args... args)</td></tr>
 <tr class="memdesc:a39754b4a18c2017a4e8179cebb551cfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">[super selector:args...] from a method of a <a class="el" href="classspanly_1_1platform_1_1ClassBuilder.html">ClassBuilder</a> class.  <br /></td></tr>
 <tr class="memitem:a3aaabcc512533de5265c266580e77519" id="r_a3aaabcc512533de5265c266580e77519"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform.html#a3aaabcc512533de5265c266580e77519">spanly::platform::ToString</a> (<a class="el" href="namespacespanly_1_1mac.html#ab9b4fccab00a61a1d4995f60ec2342c2">Obj</a> ns_string)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:a4113f833ecd08ef06569824ce551912d" id="r_a4113f833ecd08ef06569824ce551912d"><td class="memItemLeft">constexpr uint16_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#a4113f833ecd08ef06569824ce551912d">spanly::platform::anonymous_namespace{video_window.cpp}::kMacReturn</a> = 36</td></tr>
+<tr class="memitem:a21c710cb7424c012b03dfd1f062d59f3" id="r_a21c710cb7424c012b03dfd1f062d59f3"><td class="memItemLeft">constexpr uint16_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#a21c710cb7424c012b03dfd1f062d59f3">spanly::platform::anonymous_namespace{video_window.cpp}::kMacTab</a> = 48</td></tr>
+<tr class="memitem:ae592548c18e654c782634d3aa65907c6" id="r_ae592548c18e654c782634d3aa65907c6"><td class="memItemLeft">constexpr uint16_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#ae592548c18e654c782634d3aa65907c6">spanly::platform::anonymous_namespace{video_window.cpp}::kMacDelete</a> = 51</td></tr>
+<tr class="memitem:ad85195a015d2049f765e35cc1379d973" id="r_ad85195a015d2049f765e35cc1379d973"><td class="memItemLeft">constexpr uint16_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#ad85195a015d2049f765e35cc1379d973">spanly::platform::anonymous_namespace{video_window.cpp}::kMacEscape</a> = 53</td></tr>
+<tr class="memitem:a3ff9b97ce92f776d714a97b9c01529a7" id="r_a3ff9b97ce92f776d714a97b9c01529a7"><td class="memItemLeft">constexpr uint16_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#a3ff9b97ce92f776d714a97b9c01529a7">spanly::platform::anonymous_namespace{video_window.cpp}::kMacKeypadEnter</a> = 76</td></tr>
+<tr class="memitem:a70cb5d699972f5a7921e817399c68393" id="r_a70cb5d699972f5a7921e817399c68393"><td class="memItemLeft">constexpr uint16_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#a70cb5d699972f5a7921e817399c68393">spanly::platform::anonymous_namespace{video_window.cpp}::kMacForwardDelete</a> = 117</td></tr>
+<tr class="memitem:aa0cafab71b4a92f392d60afab01d52ea" id="r_aa0cafab71b4a92f392d60afab01d52ea"><td class="memItemLeft">constexpr uint16_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#aa0cafab71b4a92f392d60afab01d52ea">spanly::platform::anonymous_namespace{video_window.cpp}::kMacLeft</a> = 123</td></tr>
+<tr class="memitem:a658fc6b2eb561617ccb1d34b5d691e48" id="r_a658fc6b2eb561617ccb1d34b5d691e48"><td class="memItemLeft">constexpr uint16_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#a658fc6b2eb561617ccb1d34b5d691e48">spanly::platform::anonymous_namespace{video_window.cpp}::kMacRight</a> = 124</td></tr>
+<tr class="memitem:a15f21f68599a9524cd39987e2f07aac6" id="r_a15f21f68599a9524cd39987e2f07aac6"><td class="memItemLeft">constexpr uint16_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#a15f21f68599a9524cd39987e2f07aac6">spanly::platform::anonymous_namespace{video_window.cpp}::kMacDown</a> = 125</td></tr>
+<tr class="memitem:af0816cb2e6e5dc7303dca53a6c164b40" id="r_af0816cb2e6e5dc7303dca53a6c164b40"><td class="memItemLeft">constexpr uint16_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#af0816cb2e6e5dc7303dca53a6c164b40">spanly::platform::anonymous_namespace{video_window.cpp}::kMacUp</a> = 126</td></tr>
+<tr class="memitem:ac436be3bc84d4adad5a7b0906eeac964" id="r_ac436be3bc84d4adad5a7b0906eeac964"><td class="memItemLeft">constexpr double&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#ac436be3bc84d4adad5a7b0906eeac964">spanly::platform::anonymous_namespace{video_window.cpp}::kNoScreenHeight</a> = 700</td></tr>
+<tr class="memitem:af0971c6d2cb3e5556c5cf664b2632227" id="r_af0971c6d2cb3e5556c5cf664b2632227"><td class="memItemLeft">constexpr double&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#af0971c6d2cb3e5556c5cf664b2632227">spanly::platform::anonymous_namespace{video_window.cpp}::kLine</a> = 12</td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

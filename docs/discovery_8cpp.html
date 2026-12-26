@@ -124,12 +124,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('discovery_8cpp
 <code>#include &lt;netinet/in.h&gt;</code><br />
 <code>#include &lt;sys/socket.h&gt;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;array&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cstring&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
+<code>#include &quot;<a class="el" href="beacon_8hpp_source.html">core/discovery/beacon.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="log_8hpp_source.html">core/log.hpp</a>&quot;</code><br />
 </div>
 <p><a href="discovery_8cpp_source.html">Go to the source code of this file.</a></p>
@@ -149,6 +151,8 @@ Functions</h2></td></tr>
 Variables</h2></td></tr>
 <tr class="memitem:ab7c62bd60ff4936c1edb8eff619e57a4" id="r_ab7c62bd60ff4936c1edb8eff619e57a4"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02discovery_8cpp_03.html#ab7c62bd60ff4936c1edb8eff619e57a4">spanly::anonymous_namespace{discovery.cpp}::kMaxHeard</a> = 64</td></tr>
 <tr class="memdesc:ab7c62bd60ff4936c1edb8eff619e57a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hosts remembered at once, and hosts logged in all.  <br /></td></tr>
+<tr class="memitem:a74e7960e8b318178da43ced59d9dc86c" id="r_a74e7960e8b318178da43ced59d9dc86c"><td class="memItemLeft">constexpr std::chrono::seconds&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02discovery_8cpp_03.html#a74e7960e8b318178da43ced59d9dc86c">spanly::anonymous_namespace{discovery.cpp}::kNearbyFor</a> {5}</td></tr>
+<tr class="memitem:a21e964bbd41325a9409f294830cf9dc9" id="r_a21e964bbd41325a9409f294830cf9dc9"><td class="memItemLeft">constexpr std::chrono::seconds&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02discovery_8cpp_03.html#a21e964bbd41325a9409f294830cf9dc9">spanly::anonymous_namespace{discovery.cpp}::kPairableFor</a> {3}</td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

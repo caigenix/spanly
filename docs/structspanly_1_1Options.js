@@ -7,6 +7,8 @@ var structspanly_1_1Options =
     [ "display_name", "structspanly_1_1Options.html#a5f20bbeacab0d936a25af549785c80d4", null ],
     [ "fps", "structspanly_1_1Options.html#a63bc32ac35548a3ced274a3cbd69707b", null ],
     [ "hi_dpi", "structspanly_1_1Options.html#a4e15d30ff13fe8ae5d082fb7e8b68aa7", null ],
+    [ "kBatteryFps", "structspanly_1_1Options.html#a004f1e9ce5c40d17f457c29117e862c3", null ],
+    [ "kLingerSeconds", "structspanly_1_1Options.html#ad93a8f591405c9c3bdb12d94b36c7012", null ],
     [ "linger_seconds", "structspanly_1_1Options.html#ab7c1879353085228463696c84b72d681", null ],
     [ "max_width", "structspanly_1_1Options.html#ac59e622a21136a8ec58fffba7e46f70c", null ],
     [ "position", "structspanly_1_1Options.html#af0a1f78ed7953b9f99d9058ab147b91e", null ],

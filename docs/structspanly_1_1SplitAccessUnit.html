@@ -120,52 +120,81 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structspanly_1
 </div><!--header-->
 <div class="contents">
 
-<p><code>#include &lt;<a class="el" href="protocol_8hpp_source.html">core/protocol/protocol.hpp</a>&gt;</code></p>
+<p><code>#include &lt;<a class="el" href="nal_8hpp_source.html">core/protocol/nal.hpp</a>&gt;</code></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:ad97c283d1a77b6a735614afc1dfd8fe7" id="r_ad97c283d1a77b6a735614afc1dfd8fe7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad97c283d1a77b6a735614afc1dfd8fe7">Split</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> annex_b, bool hevc=false)</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:a2e540de5ff0251044e3620b1af7d02d2" id="r_a2e540de5ff0251044e3620b1af7d02d2"><td class="memItemLeft"><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2e540de5ff0251044e3620b1af7d02d2">picture</a></td></tr>
-<tr class="memitem:aef952450b0bfa659e4f34b705f1035ac" id="r_aef952450b0bfa659e4f34b705f1035ac"><td class="memItemLeft">std::optional&lt; <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aef952450b0bfa659e4f34b705f1035ac">config</a></td></tr>
+<tr class="memitem:a44cfbc91b34a7a5b7d8a571190948fc1" id="r_a44cfbc91b34a7a5b7d8a571190948fc1"><td class="memItemLeft"><a class="el" href="classspanly_1_1Buffer.html">Buffer</a>&#160;</td><td class="memItemRight"><a class="el" href="#a44cfbc91b34a7a5b7d8a571190948fc1">picture</a></td></tr>
+<tr class="memitem:a715014bcbbaced70d0333bf9593593af" id="r_a715014bcbbaced70d0333bf9593593af"><td class="memItemLeft"><a class="el" href="classspanly_1_1Buffer.html">Buffer</a>&#160;</td><td class="memItemRight"><a class="el" href="#a715014bcbbaced70d0333bf9593593af">config</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>An H.264 or HEVC access unit with its parameter sets (SPS, PPS, and HEVC's VPS) moved out, for encoders that put them inline: CONFIG carries them, FRAME only the picture. Both stay Annex-B. </p>
+<div class="textblock"><p>An H.264 or HEVC access unit with its parameter sets (SPS, PPS, and HEVC's VPS) moved out, for encoders that put them inline: CONFIG carries them, FRAME only the picture. Both stay Annex-B. An encoder keeps one and splits every picture into it: its memory is used again. </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00255">255</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
-</div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="aef952450b0bfa659e4f34b705f1035ac" name="aef952450b0bfa659e4f34b705f1035ac"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aef952450b0bfa659e4f34b705f1035ac">&#9670;&#160;</a></span>config</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::optional&lt;<a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>&gt; spanly::SplitAccessUnit::config</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00257">257</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
-
-</div>
-</div>
-<a id="a2e540de5ff0251044e3620b1af7d02d2" name="a2e540de5ff0251044e3620b1af7d02d2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2e540de5ff0251044e3620b1af7d02d2">&#9670;&#160;</a></span>picture</h2>
+<p class="definition">Definition at line <a class="el" href="nal_8hpp_source.html#l00071">71</a> of file <a class="el" href="nal_8hpp_source.html">nal.hpp</a>.</p>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="ad97c283d1a77b6a735614afc1dfd8fe7" name="ad97c283d1a77b6a735614afc1dfd8fe7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad97c283d1a77b6a735614afc1dfd8fe7">&#9670;&#160;</a></span>Split()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> spanly::SplitAccessUnit::picture</td>
+          <td class="memname">void spanly::SplitAccessUnit::Split </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a></td>          <td class="paramname"><span class="paramname"><em>annex_b</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>hevc</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00256">256</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nal_8cpp_source.html#l00085">85</a> of file <a class="el" href="nal_8cpp_source.html">nal.cpp</a>.</p>
 
 </div>
 </div>
-<hr/>The documentation for this struct was generated from the following file:<ul>
-<li>src/core/protocol/<a class="el" href="protocol_8hpp_source.html">protocol.hpp</a></li>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a715014bcbbaced70d0333bf9593593af" name="a715014bcbbaced70d0333bf9593593af"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a715014bcbbaced70d0333bf9593593af">&#9670;&#160;</a></span>config</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classspanly_1_1Buffer.html">Buffer</a> spanly::SplitAccessUnit::config</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="nal_8hpp_source.html#l00073">73</a> of file <a class="el" href="nal_8hpp_source.html">nal.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a44cfbc91b34a7a5b7d8a571190948fc1" name="a44cfbc91b34a7a5b7d8a571190948fc1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a44cfbc91b34a7a5b7d8a571190948fc1">&#9670;&#160;</a></span>picture</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classspanly_1_1Buffer.html">Buffer</a> spanly::SplitAccessUnit::picture</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="nal_8hpp_source.html#l00072">72</a> of file <a class="el" href="nal_8hpp_source.html">nal.hpp</a>.</p>
+
+</div>
+</div>
+<hr/>The documentation for this struct was generated from the following files:<ul>
+<li>src/core/protocol/<a class="el" href="nal_8hpp_source.html">nal.hpp</a></li>
+<li>src/core/protocol/<a class="el" href="nal_8cpp_source.html">nal.cpp</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

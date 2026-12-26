@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['h264slicestarts_0',['H264SliceStarts',['../namespacespanly.html#a65b3cc35ac84768fed68b25ac300b38f',1,'spanly']]],
+  ['h264slicestarts_0',['H264SliceStarts',['../namespacespanly.html#aaf62d5a996c4859493ac74b51e5abda7',1,'spanly']]],
   ['handle_1',['handle',['../classspanly_1_1net_1_1Socket.html#a96edf0984343bd9d1985d696f3047517',1,'spanly::net::Socket']]],
   ['handlemessage_2',['HandleMessage',['../classspanly_1_1Link.html#a40b274a17b2a234b9b51d559d16a67a1',1,'spanly::Link::HandleMessage()'],['../classspanly_1_1PlainLink.html#a6d12f9d7026a244e3c92d5652f4913f6',1,'spanly::PlainLink::HandleMessage()'],['../classspanly_1_1TcpLink.html#afb37bf79b5dd0142f0a2b4c572d203a9',1,'spanly::TcpLink::HandleMessage()'],['../classspanly_1_1UsbLink.html#a1ebc28b38518a22f5dd09ec27fe52413',1,'spanly::UsbLink::HandleMessage()']]],
   ['handofftorunningapp_3',['HandOffToRunningApp',['../namespacespanly_1_1platform.html#aec08aa5b2bdc98174e3649ce126c6529',1,'spanly::platform']]],
@@ -17,13 +17,12 @@ var searchData=
   ['hex_14',['Hex',['../namespacespanly_1_1anonymous__namespace_02viewer__hosts_8cpp_03.html#ae7f48ca8e5f85e720c169ee839743b34',1,'spanly::anonymous_namespace{viewer_hosts.cpp}']]],
   ['hexbyte_15',['HexByte',['../namespacespanly_1_1platform_1_1anonymous__namespace_02file__store_8cpp_03.html#ae657c20e44862958947a7bf574f20734',1,'spanly::platform::anonymous_namespace{file_store.cpp}']]],
   ['hexdigit_16',['HexDigit',['../namespacespanly_1_1platform_1_1anonymous__namespace_02file__store_8cpp_03.html#af990a5b3c0780456f27a295ba28f0939',1,'spanly::platform::anonymous_namespace{file_store.cpp}']]],
-  ['hexvalue_17',['HexValue',['../namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html#aed946c4892940ad9d45c0129748d9a5d',1,'spanly::update::anonymous_namespace{update.cpp}']]],
-  ['hidedevicescreen_18',['HideDeviceScreen',['../classspanly_1_1Controller.html#acfa3578a0d8f9075f28b8032e72d6777',1,'spanly::Controller']]],
-  ['hidpi_19',['HiDpi',['../classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1PortalDisplay.html#ac2230082872cd64462189f573fb17e4e',1,'spanly::platform::anonymous_namespace{display.cpp}::PortalDisplay::HiDpi()'],['../classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1MacVirtualDisplay.html#a7d4d33c93101aeb710ffe32a878b6c37',1,'spanly::platform::anonymous_namespace{display.cpp}::MacVirtualDisplay::HiDpi()'],['../classspanly_1_1platform_1_1VirtualDisplay.html#aa11c52f044a4da455a9efe1237a173e5',1,'spanly::platform::VirtualDisplay::HiDpi()'],['../classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1WinVirtualDisplay.html#aed8c536040ce3e9c1bd81fbf12d78d7d',1,'spanly::platform::anonymous_namespace{display.cpp}::WinVirtualDisplay::HiDpi()']]],
-  ['hkdf_20',['Hkdf',['../namespacespanly_1_1crypto.html#a5c67cffe32623cae80f53f747d50dced',1,'spanly::crypto']]],
-  ['homedirectory_21',['HomeDirectory',['../namespacespanly_1_1platform.html#a8bb47f2ae3ca362257fcf2f5de9206f2',1,'spanly::platform']]],
-  ['host_22',['Host',['../classspanly_1_1pairing_1_1Host.html#acd526f98a4009d237481dd537fe72f4f',1,'spanly::pairing::Host']]],
-  ['hostid_23',['HostId',['../classspanly_1_1ViewerSession.html#ad277d4c09f08108c938f0f39bbdeea3d',1,'spanly::ViewerSession']]],
-  ['hostname_24',['HostName',['../classspanly_1_1ViewerSession.html#aa8cc8df0770a59942c9cce0007b5e94e',1,'spanly::ViewerSession']]],
-  ['hwencoder_25',['HwEncoder',['../classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#ac51c1d7e7f02c4dee3906fc4782ff10e',1,'spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::HwEncoder']]]
+  ['hidedevicescreen_17',['HideDeviceScreen',['../classspanly_1_1Controller.html#acfa3578a0d8f9075f28b8032e72d6777',1,'spanly::Controller']]],
+  ['hidpi_18',['HiDpi',['../classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1PortalDisplay.html#ac2230082872cd64462189f573fb17e4e',1,'spanly::platform::anonymous_namespace{display.cpp}::PortalDisplay::HiDpi()'],['../classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1MacVirtualDisplay.html#a7d4d33c93101aeb710ffe32a878b6c37',1,'spanly::platform::anonymous_namespace{display.cpp}::MacVirtualDisplay::HiDpi()'],['../classspanly_1_1platform_1_1VirtualDisplay.html#aa11c52f044a4da455a9efe1237a173e5',1,'spanly::platform::VirtualDisplay::HiDpi()'],['../classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1WinVirtualDisplay.html#aed8c536040ce3e9c1bd81fbf12d78d7d',1,'spanly::platform::anonymous_namespace{display.cpp}::WinVirtualDisplay::HiDpi()']]],
+  ['hkdf_19',['Hkdf',['../namespacespanly_1_1crypto.html#a5c67cffe32623cae80f53f747d50dced',1,'spanly::crypto']]],
+  ['homedirectory_20',['HomeDirectory',['../namespacespanly_1_1platform.html#a8bb47f2ae3ca362257fcf2f5de9206f2',1,'spanly::platform']]],
+  ['host_21',['Host',['../classspanly_1_1pairing_1_1Host.html#acd526f98a4009d237481dd537fe72f4f',1,'spanly::pairing::Host']]],
+  ['hostid_22',['HostId',['../classspanly_1_1ViewerSession.html#ad277d4c09f08108c938f0f39bbdeea3d',1,'spanly::ViewerSession']]],
+  ['hostname_23',['HostName',['../classspanly_1_1ViewerSession.html#aa8cc8df0770a59942c9cce0007b5e94e',1,'spanly::ViewerSession']]],
+  ['hwencoder_24',['HwEncoder',['../classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#ac51c1d7e7f02c4dee3906fc4782ff10e',1,'spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::HwEncoder']]]
 ];

@@ -1,16 +1,29 @@
 var namespacespanly_1_1mac =
 [
     [ "anonymous_namespace{input.cpp}", "namespacespanly_1_1mac_1_1anonymous__namespace_02input_8cpp_03.html", [
+      [ "TypedText", "namespacespanly_1_1mac_1_1anonymous__namespace_02input_8cpp_03.html#a816826dc82f499afe05946cfee12a123", null ],
+      [ "NextTyped", "namespacespanly_1_1mac_1_1anonymous__namespace_02input_8cpp_03.html#a6147b88b1ae033b5ac6b9be8ef330c3d", null ],
       [ "PostEvent", "namespacespanly_1_1mac_1_1anonymous__namespace_02input_8cpp_03.html#af5609bf55f7b6f19f9de51c95fe7d1c8", null ],
-      [ "Utf16", "namespacespanly_1_1mac_1_1anonymous__namespace_02input_8cpp_03.html#a8775dd32c3074118482e7f40567b0202", null ],
       [ "kDeviceId", "namespacespanly_1_1mac_1_1anonymous__namespace_02input_8cpp_03.html#adf9236326b29bbd7bca2b34e887a65bd", null ],
-      [ "kPenCapabilities", "namespacespanly_1_1mac_1_1anonymous__namespace_02input_8cpp_03.html#aa36021db9e0dc9b36d6aa63deda7c17f", null ]
+      [ "kMaxTyped", "namespacespanly_1_1mac_1_1anonymous__namespace_02input_8cpp_03.html#a85ae15d720c3b6fb64bd7530b5c48508", null ],
+      [ "kPenCapabilities", "namespacespanly_1_1mac_1_1anonymous__namespace_02input_8cpp_03.html#aa36021db9e0dc9b36d6aa63deda7c17f", null ],
+      [ "kPenVendorType", "namespacespanly_1_1mac_1_1anonymous__namespace_02input_8cpp_03.html#a3966d46394162caa85e717ac5a465e48", null ]
+    ] ],
+    [ "anonymous_namespace{video_layer.cpp}", "namespacespanly_1_1mac_1_1anonymous__namespace_02video__layer_8cpp_03.html", [
+      [ "CreatePicture", "namespacespanly_1_1mac_1_1anonymous__namespace_02video__layer_8cpp_03.html#a9d89af6d93cea300a0ee051ca3632632", null ],
+      [ "IsPicture", "namespacespanly_1_1mac_1_1anonymous__namespace_02video__layer_8cpp_03.html#ae5a41d33f5873f7ae2491dd07a8a9b3f", null ],
+      [ "kFailed", "namespacespanly_1_1mac_1_1anonymous__namespace_02video__layer_8cpp_03.html#a19298a41b65e0fb75390139467e1a158", null ],
+      [ "kH264Sets", "namespacespanly_1_1mac_1_1anonymous__namespace_02video__layer_8cpp_03.html#a01b8f657c0f6c0ab22dbecbe1bc39a95", null ],
+      [ "kHevcSets", "namespacespanly_1_1mac_1_1anonymous__namespace_02video__layer_8cpp_03.html#a8614b8ab0d3b3506c9103f7e9799ac57", null ],
+      [ "kLengthSize", "namespacespanly_1_1mac_1_1anonymous__namespace_02video__layer_8cpp_03.html#a12937cb30588a71da284045a69cf695c", null ],
+      [ "kMaxSets", "namespacespanly_1_1mac_1_1anonymous__namespace_02video__layer_8cpp_03.html#a8308a2c96b3f868fa00d1bc193b4f25d", null ]
     ] ],
     [ "ClassBuilder", "classspanly_1_1mac_1_1ClassBuilder.html", "classspanly_1_1mac_1_1ClassBuilder" ],
     [ "Keyboard", "classspanly_1_1mac_1_1Keyboard.html", "classspanly_1_1mac_1_1Keyboard" ],
     [ "Pen", "classspanly_1_1mac_1_1Pen.html", "classspanly_1_1mac_1_1Pen" ],
     [ "Pool", "classspanly_1_1mac_1_1Pool.html", "classspanly_1_1mac_1_1Pool" ],
     [ "Ref", "classspanly_1_1mac_1_1Ref.html", "classspanly_1_1mac_1_1Ref" ],
+    [ "VideoLayer", "classspanly_1_1mac_1_1VideoLayer.html", "classspanly_1_1mac_1_1VideoLayer" ],
     [ "Obj", "namespacespanly_1_1mac.html#ab9b4fccab00a61a1d4995f60ec2342c2", null ],
     [ "BlockObject", "namespacespanly_1_1mac.html#a2c051d1d037e8247d8183c5613134d59", null ],
     [ "Cls", "namespacespanly_1_1mac.html#a8362e585e4845d7d47f8216eeac07faa", null ],
@@ -24,5 +37,18 @@ var namespacespanly_1_1mac =
     [ "Sel", "namespacespanly_1_1mac.html#a9f7533515e2dc6155c4e6ba8109abd2f", null ],
     [ "Send", "namespacespanly_1_1mac.html#af199819285aac273887f26c0f5d42577", null ],
     [ "SendSuper", "namespacespanly_1_1mac.html#a39754b4a18c2017a4e8179cebb551cfc", null ],
-    [ "ToString", "namespacespanly_1_1mac.html#a3aaabcc512533de5265c266580e77519", null ]
+    [ "ToString", "namespacespanly_1_1mac.html#a3aaabcc512533de5265c266580e77519", null ],
+    [ "kBuffered", "namespacespanly_1_1mac.html#a9c4f39c304de919ed234d8c3bd27464e", null ],
+    [ "kClosable", "namespacespanly_1_1mac.html#a47cff9b4d1b71c9d86649f2ef2799650", null ],
+    [ "kCommand", "namespacespanly_1_1mac.html#a1bbce3b2e49e1d74639082e6045731b6", null ],
+    [ "kControl", "namespacespanly_1_1mac.html#ab3706ab6ac5cda587a0e703357066c20", null ],
+    [ "kFirstButton", "namespacespanly_1_1mac.html#a939da89945eb8ec2b4b4a9e824263449", null ],
+    [ "kFullScreen", "namespacespanly_1_1mac.html#a86900d1d2cadee3da05b5c0c6b884ac0", null ],
+    [ "kMiniaturizable", "namespacespanly_1_1mac.html#a6d7253f529cb7e6ef717faab0d8b2807", null ],
+    [ "kOption", "namespacespanly_1_1mac.html#a2454adbf74f165e058acf4d4c4da6f60", null ],
+    [ "kResizable", "namespacespanly_1_1mac.html#af19c49aa8e60fa6517d2d2d5616d4004", null ],
+    [ "kScreenShare", "namespacespanly_1_1mac.html#a5442ffd20161524ce51455ba4ce4bf38", null ],
+    [ "kShift", "namespacespanly_1_1mac.html#adf7c9fbec41fc21b17aef389d8522140", null ],
+    [ "kTitled", "namespacespanly_1_1mac.html#a07c5900245b1ad3016c59495ce346242", null ],
+    [ "kUsualWindow", "namespacespanly_1_1mac.html#a52711cf6b4913d81bd6209a06a525e2a", null ]
 ];

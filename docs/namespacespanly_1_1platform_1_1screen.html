@@ -135,6 +135,12 @@ Functions</h2></td></tr>
 <tr class="memdesc:a02a755450fd03b5b35f7f39ffb2b6fe2"><td class="mdescLeft">&#160;</td><td class="mdescRight">The session that made display <span class="tt">id</span>, if any.  <br /></td></tr>
 <tr class="memitem:ab56dae60a45411bf5a3cc11158529836" id="r_ab56dae60a45411bf5a3cc11158529836"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab56dae60a45411bf5a3cc11158529836">RegisterSession</a> (<a class="el" href="classspanly_1_1platform_1_1screen_1_1Session.html">Session</a> *s)</td></tr>
 <tr class="memitem:a25f6674df49b35369a7942752ea0a83d" id="r_a25f6674df49b35369a7942752ea0a83d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a25f6674df49b35369a7942752ea0a83d">UnregisterSession</a> (<a class="el" href="classspanly_1_1platform_1_1screen_1_1Session.html">Session</a> *s)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:a017a49bc25019d384721f7e0bcbf854d" id="r_a017a49bc25019d384721f7e0bcbf854d"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#a017a49bc25019d384721f7e0bcbf854d">kButtonLeft</a> = 0x110</td></tr>
+<tr class="memitem:a45c6fe406b599caa741025b96e5bc78a" id="r_a45c6fe406b599caa741025b96e5bc78a"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#a45c6fe406b599caa741025b96e5bc78a">kButtonRight</a> = 0x111</td></tr>
+<tr class="memitem:a18c1ea99f298a6cf063ad9138d6e44c8" id="r_a18c1ea99f298a6cf063ad9138d6e44c8"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#a18c1ea99f298a6cf063ad9138d6e44c8">kMouseButtons</a> []</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="aa4508943b85cdc47c89d2f0a1184eb8a" name="aa4508943b85cdc47c89d2f0a1184eb8a"></a>
@@ -214,6 +220,76 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="screen_8cpp_source.html#l00054">54</a> of file <a class="el" href="screen_8cpp_source.html">screen.cpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="a017a49bc25019d384721f7e0bcbf854d" name="a017a49bc25019d384721f7e0bcbf854d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a017a49bc25019d384721f7e0bcbf854d">&#9670;&#160;</a></span>kButtonLeft</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spanly::platform::screen::kButtonLeft = 0x110</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>evdev's mouse buttons (BTN_LEFT and on), and all in <a class="el" href="structspanly_1_1MouseEvent.html" title="MOUSE: a mouse or touchpad on the device (or the viewing computer&#39;s own).">MouseEvent</a>'s order: left, right, middle, back (BTN_SIDE), forward (BTN_EXTRA). </p>
+
+<p class="definition">Definition at line <a class="el" href="screen_8hpp_source.html#l00023">23</a> of file <a class="el" href="screen_8hpp_source.html">screen.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a45c6fe406b599caa741025b96e5bc78a" name="a45c6fe406b599caa741025b96e5bc78a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a45c6fe406b599caa741025b96e5bc78a">&#9670;&#160;</a></span>kButtonRight</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spanly::platform::screen::kButtonRight = 0x111</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="screen_8hpp_source.html#l00023">23</a> of file <a class="el" href="screen_8hpp_source.html">screen.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a18c1ea99f298a6cf063ad9138d6e44c8" name="a18c1ea99f298a6cf063ad9138d6e44c8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a18c1ea99f298a6cf063ad9138d6e44c8">&#9670;&#160;</a></span>kMouseButtons</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spanly::platform::screen::kMouseButtons[]</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">= {<a class="code hl_variable" href="#a017a49bc25019d384721f7e0bcbf854d">kButtonLeft</a>, <a class="code hl_variable" href="#a45c6fe406b599caa741025b96e5bc78a">kButtonRight</a>, 0x112, 0x113,</div>
+<div class="line">     0x114}</div>
+<div class="ttc" id="anamespacespanly_1_1platform_1_1screen_html_a017a49bc25019d384721f7e0bcbf854d"><div class="ttname"><a href="#a017a49bc25019d384721f7e0bcbf854d">spanly::platform::screen::kButtonLeft</a></div><div class="ttdeci">constexpr int kButtonLeft</div><div class="ttdef"><b>Definition</b> <a href="screen_8hpp_source.html#l00023">screen.hpp:23</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1platform_1_1screen_html_a45c6fe406b599caa741025b96e5bc78a"><div class="ttname"><a href="#a45c6fe406b599caa741025b96e5bc78a">spanly::platform::screen::kButtonRight</a></div><div class="ttdeci">constexpr int kButtonRight</div><div class="ttdef"><b>Definition</b> <a href="screen_8hpp_source.html#l00023">screen.hpp:23</a></div></div>
+</div><!-- fragment -->
+<p class="definition">Definition at line <a class="el" href="screen_8hpp_source.html#l00024">24</a> of file <a class="el" href="screen_8hpp_source.html">screen.hpp</a>.</p>
 
 </div>
 </div>

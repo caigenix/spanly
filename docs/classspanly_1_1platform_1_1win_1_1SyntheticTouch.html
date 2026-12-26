@@ -129,13 +129,14 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a66b699e77763b19448f8926400ce5400" id="r_a66b699e77763b19448f8926400ce5400"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a66b699e77763b19448f8926400ce5400">SyntheticTouch</a> (const SyntheticTouch &amp;)=delete</td></tr>
 <tr class="memitem:a81b3d3f8b759462f34b3577b85742d30" id="r_a81b3d3f8b759462f34b3577b85742d30"><td class="memItemLeft"><a class="el" href="#a9e49c224c058beaa07dacdcb30381fe5">SyntheticTouch</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a81b3d3f8b759462f34b3577b85742d30">operator=</a> (const <a class="el" href="#a9e49c224c058beaa07dacdcb30381fe5">SyntheticTouch</a> &amp;)=delete</td></tr>
 <tr class="memitem:a9a5357a2ba85cd05e2d7e1a9cc33f0aa" id="r_a9a5357a2ba85cd05e2d7e1a9cc33f0aa"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a9a5357a2ba85cd05e2d7e1a9cc33f0aa">Ready</a> () const</td></tr>
-<tr class="memitem:a4fc9d6ccb883bbaf9794f2c24aca50a2" id="r_a4fc9d6ccb883bbaf9794f2c24aca50a2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4fc9d6ccb883bbaf9794f2c24aca50a2">Post</a> (const std::vector&lt; std::pair&lt; <a class="el" href="structspanly_1_1Finger.html">Finger</a>, POINT &gt; &gt; &amp;changed)</td></tr>
+<tr class="memitem:a044b95e1d8bb82552fca6ee23825d33e" id="r_a044b95e1d8bb82552fca6ee23825d33e"><td class="memTemplParams" colspan="2">template&lt;class Where&gt; </td></tr>
+<tr class="memitem:a044b95e1d8bb82552fca6ee23825d33e template"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a044b95e1d8bb82552fca6ee23825d33e">Post</a> (std::span&lt; const <a class="el" href="structspanly_1_1Finger.html">Finger</a> &gt; changed, Where at)</td></tr>
 <tr class="memitem:a6f78205b9b37fec7eb80a35518e81965" id="r_a6f78205b9b37fec7eb80a35518e81965"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6f78205b9b37fec7eb80a35518e81965">CancelAll</a> ()</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Up to ten fingers as real touches: Windows' own pinch, pan, edge swipes and touch keyboard work. </p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2input_8hpp_source.html#l00075">75</a> of file <a class="el" href="windows_2input_8hpp_source.html">input.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2input_8hpp_source.html#l00074">74</a> of file <a class="el" href="windows_2input_8hpp_source.html">input.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a9e49c224c058beaa07dacdcb30381fe5" name="a9e49c224c058beaa07dacdcb30381fe5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9e49c224c058beaa07dacdcb30381fe5">&#9670;&#160;</a></span>SyntheticTouch() <span class="overload">[1/2]</span></h2>
@@ -152,7 +153,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="windows_2input_8cpp_source.html#l00151">151</a> of file <a class="el" href="windows_2input_8cpp_source.html">input.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2input_8cpp_source.html#l00148">148</a> of file <a class="el" href="windows_2input_8cpp_source.html">input.cpp</a>.</p>
 
 </div>
 </div>
@@ -171,7 +172,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="windows_2input_8cpp_source.html#l00158">158</a> of file <a class="el" href="windows_2input_8cpp_source.html">input.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2input_8cpp_source.html#l00155">155</a> of file <a class="el" href="windows_2input_8cpp_source.html">input.cpp</a>.</p>
 
 </div>
 </div>
@@ -216,7 +217,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="windows_2input_8cpp_source.html#l00228">228</a> of file <a class="el" href="windows_2input_8cpp_source.html">input.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2input_8cpp_source.html#l00232">232</a> of file <a class="el" href="windows_2input_8cpp_source.html">input.cpp</a>.</p>
 
 </div>
 </div>
@@ -245,23 +246,37 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a4fc9d6ccb883bbaf9794f2c24aca50a2" name="a4fc9d6ccb883bbaf9794f2c24aca50a2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4fc9d6ccb883bbaf9794f2c24aca50a2">&#9670;&#160;</a></span>Post()</h2>
+<a id="a044b95e1d8bb82552fca6ee23825d33e" name="a044b95e1d8bb82552fca6ee23825d33e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a044b95e1d8bb82552fca6ee23825d33e">&#9670;&#160;</a></span>Post()</h2>
 
 <div class="memitem">
 <div class="memproto">
+<div class="memtemplate">
+template&lt;class Where&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void spanly::platform::win::SyntheticTouch::Post </td>
           <td>(</td>
-          <td class="paramtype">const std::vector&lt; std::pair&lt; <a class="el" href="structspanly_1_1Finger.html">Finger</a>, POINT &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>changed</em></span></td><td>)</td>
+          <td class="paramtype">std::span&lt; const <a class="el" href="structspanly_1_1Finger.html">Finger</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>changed</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">Where</td>          <td class="paramname"><span class="paramname"><em>at</em></span>&#160;)</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
-<p>The fingers that changed, with positions in screen pixels. Every finger still touching goes out in each frame, as Windows wants. </p>
+<p>The fingers that changed; <span class="tt">at</span> gives each one's screen pixel. Every finger still touching goes out in each frame, as Windows wants. </p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2input_8cpp_source.html#l00162">162</a> of file <a class="el" href="windows_2input_8cpp_source.html">input.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2input_8hpp_source.html#l00084">84</a> of file <a class="el" href="windows_2input_8hpp_source.html">input.hpp</a>.</p>
 
 </div>
 </div>
@@ -288,7 +303,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="windows_2input_8hpp_source.html#l00081">81</a> of file <a class="el" href="windows_2input_8hpp_source.html">input.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2input_8hpp_source.html#l00080">80</a> of file <a class="el" href="windows_2input_8hpp_source.html">input.hpp</a>.</p>
 
 </div>
 </div>

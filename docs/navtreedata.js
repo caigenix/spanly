@@ -34,6 +34,7 @@ var NAVTREE =
     [ "How Spanly works", "md_docs_2architecture.html", [
       [ "The picture and the input", "md_docs_2architecture.html#the-picture-and-the-input", null ],
       [ "The code", "md_docs_2architecture.html#the-code", null ],
+      [ "How the parts are joined", "md_docs_2architecture.html#how-the-parts-are-joined", null ],
       [ "A session", "md_docs_2architecture.html#a-session", null ],
       [ "Which link a device uses", "md_docs_2architecture.html#which-link-a-device-uses", null ]
     ] ],
@@ -116,7 +117,7 @@ var NAVTREE =
       [ "Namespace Members", "namespacemembers.html", [
         [ "All", "namespacemembers.html", "namespacemembers_dup" ],
         [ "Functions", "namespacemembers_func.html", "namespacemembers_func" ],
-        [ "Variables", "namespacemembers_vars.html", null ],
+        [ "Variables", "namespacemembers_vars.html", "namespacemembers_vars" ],
         [ "Typedefs", "namespacemembers_type.html", null ],
         [ "Enumerations", "namespacemembers_enum.html", null ]
       ] ]
@@ -151,23 +152,26 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"classspanly_1_1DeviceSession.html#acbec10023179a632383bbe6590f5f669",
-"classspanly_1_1Settings.html#a2500f31db95f18bd149c286cb591f9fb",
-"classspanly_1_1UsbLink.html#aac1dab9ce1584d52079a864965e1334e",
-"classspanly_1_1net_1_1Socket.html#ab9dfb0849895804a67405f644c880fc1",
-"classspanly_1_1platform_1_1ViewerWindow.html#a78b590ac2ae16454bcb9b938b4fa0ebc",
-"classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1CpuEncoder.html#a874f54e4719c64283a32da8fc795cc98",
-"classspanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03_1_1Internet.html",
-"classspanly_1_1platform_1_1screen_1_1Session.html#aa74af9a19a9bd28c30c8657633515895",
-"functions_func.html",
-"menu__display_8cpp_source.html",
-"namespacespanly_1_1anonymous__namespace_02updater_8cpp_03.html#ad3b2d7053c894c9904aeb5a267e5a714",
-"namespacespanly_1_1platform.html#aae25de6a2007cf9b3536eba48190224b",
-"namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#a00a0ea70597457c90b8f9d3fb26c30b1",
-"structspanly_1_1CaptureRoute.html",
-"structspanly_1_1PairedDevice.html#a881707839d70c5b9db284f5be3a2b771",
-"structspanly_1_1pairing_1_1Agreement.html#a7390b6e0da66afbd79dda0c4c9460ab2",
-"structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry.html#a22d7b068f474798a9c77e3d244e19352"
+"classspanly_1_1DeviceSession.html#abee6918a5e3be82b5ab9d14b6e537822",
+"classspanly_1_1NalUnits_1_1Iterator.html#aab95e6a496c4c3f8e4f99697388c1cc8",
+"classspanly_1_1Stats.html#a92e16f36a9f3d0c22fe1a5b886db76c0",
+"classspanly_1_1ViewerLink.html#a1f852ae6c0e7647e6545b10f803ddf7f",
+"classspanly_1_1platform_1_1Capture.html#a5f1ac100b830c6ac6b363c988f0dfbf7",
+"classspanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03_1_1MacAppSound.html#a0c4a0252539722b2c2f58ac8fe521473",
+"classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1MacEncoder.html#a0a2834f37ea23bfecce77984bce3ec4c",
+"classspanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03_1_1MacVideoWindow.html#a3be87fb9d6e4560b18069505d9526928",
+"classspanly_1_1platform_1_1win_1_1H264Decoder.html#a53eb3bfa4f9764e1f3a84a6110127964",
+"functions_func_v.html",
+"namespacemembers_func_b.html",
+"namespacespanly_1_1anonymous__namespace_02controller__input_8cpp_03.html#a040c9aa66019511863697351b69c4254",
+"namespacespanly_1_1hid.html#a5c52310cc9ceb3f3deca6e2faa9d7d62",
+"namespacespanly_1_1platform_1_1anonymous__namespace_02app__sound_8cpp_03.html",
+"namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__dialog_8cpp_03.html#afa604fd7048d4addaf1e0fdca42dcd07",
+"properties_8cpp.html#a1cb8b46797cd12fc36e337da1fdfab80",
+"structspanly_1_1MenuItem.html#a38ee4548c47b33bbfacf9eed7eceef64",
+"structspanly_1_1Translation.html",
+"structspanly_1_1platform_1_1MenuItem.html#a88d63afd87f624c3c649eb8affee8f74",
+"structspanly_1_1platform_1_1win_1_1anonymous__namespace_02system_8cpp_03_1_1MainState.html#abbc875449b80857dddec4cd1fb5c0b9c"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

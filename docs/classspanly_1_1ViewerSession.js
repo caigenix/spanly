@@ -1,7 +1,8 @@
 var classspanly_1_1ViewerSession =
 [
     [ "Events", "structspanly_1_1ViewerSession_1_1Events.html", "structspanly_1_1ViewerSession_1_1Events" ],
-    [ "ViewerSession", "classspanly_1_1ViewerSession.html#a8c32862d0818c949dbc6fd5e380c0e1d", null ],
+    [ "Backend", "structspanly_1_1ViewerSession_1_1Backend.html", "structspanly_1_1ViewerSession_1_1Backend" ],
+    [ "ViewerSession", "classspanly_1_1ViewerSession.html#ab0634bdfadb286cb579f451a13f5bb07", null ],
     [ "~ViewerSession", "classspanly_1_1ViewerSession.html#a1381eae2365bd06c410607342ebdfcaa", null ],
     [ "ViewerSession", "classspanly_1_1ViewerSession.html#a5c34b5355a5eb3395dd8012ca7832395", null ],
     [ "Attach", "classspanly_1_1ViewerSession.html#a619a7e1b4269fa770271218b70e40dd6", null ],

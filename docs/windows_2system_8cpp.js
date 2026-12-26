@@ -36,7 +36,10 @@ var windows_2system_8cpp =
     [ "spanly::platform::win::Utf8", "namespacespanly_1_1platform_1_1win.html#a8304f6308e0c3b767448ab85e6cfd4b9", null ],
     [ "spanly::platform::WatchSystem", "namespacespanly_1_1platform.html#af117681c7511b17e72bcc0b9cb3dfc92", null ],
     [ "spanly::platform::win::Wide", "namespacespanly_1_1platform_1_1win.html#a5c3a1467a788d453b668bc651d34c250", null ],
+    [ "spanly::platform::anonymous_namespace{system.cpp}::kBeforeRestart", "namespacespanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03.html#aca38f85251412741f80f61789ea4dca2", null ],
+    [ "spanly::platform::anonymous_namespace{system.cpp}::kInThisLong", "namespacespanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03.html#a7560312beff11ad298ce2619f72ab188", null ],
     [ "spanly::platform::anonymous_namespace{system.cpp}::kKeptRunning", "namespacespanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03.html#aa403cf6eec09c1b8343a18abb103335d", null ],
     [ "spanly::platform::win::anonymous_namespace{system.cpp}::kMainClass", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02system_8cpp_03.html#ad2a11f5a0b573b83fee52bae91b383ee", null ],
-    [ "spanly::platform::anonymous_namespace{system.cpp}::kRunKey", "namespacespanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03.html#a2da2ffd0828ad4bbfe2dbab8d6196e2d", null ]
+    [ "spanly::platform::anonymous_namespace{system.cpp}::kRunKey", "namespacespanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03.html#a2da2ffd0828ad4bbfe2dbab8d6196e2d", null ],
+    [ "spanly::platform::anonymous_namespace{system.cpp}::kTooMany", "namespacespanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03.html#a264a95bdedda1f658a7930267a888e99", null ]
 ];

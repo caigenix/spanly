@@ -133,6 +133,7 @@ Classes</h2></td></tr>
 <tr class="memitem:GpuConverter" id="r_GpuConverter"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1win_1_1GpuConverter.html">GpuConverter</a></td></tr>
 <tr class="memitem:H264Decoder" id="r_H264Decoder"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1win_1_1H264Decoder.html">H264Decoder</a></td></tr>
 <tr class="memitem:Keyboard" id="r_Keyboard"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1win_1_1Keyboard.html">Keyboard</a></td></tr>
+<tr class="memitem:PictureQueue" id="r_PictureQueue"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1win_1_1PictureQueue.html">PictureQueue</a></td></tr>
 <tr class="memitem:PointerTypeInfo" id="r_PointerTypeInfo"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structspanly_1_1platform_1_1win_1_1PointerTypeInfo.html">PointerTypeInfo</a></td></tr>
 <tr class="memitem:SoundCapture" id="r_SoundCapture"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1win_1_1SoundCapture.html">SoundCapture</a></td></tr>
 <tr class="memitem:SyntheticApi" id="r_SyntheticApi"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structspanly_1_1platform_1_1win_1_1SyntheticApi.html">SyntheticApi</a></td></tr>
@@ -158,6 +159,8 @@ Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
+<tr class="memitem:a7ad885db5003897d84a963d84868ad5c" id="r_a7ad885db5003897d84a963d84868ad5c"><td class="memItemLeft">constexpr LONGLONG&#160;</td><td class="memItemRight"><a class="el" href="#a7ad885db5003897d84a963d84868ad5c">kMediaSecond</a> = 10'000'000</td></tr>
+<tr class="memdesc:a7ad885db5003897d84a963d84868ad5c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Media Foundation's time: 100 ns units.  <br /></td></tr>
 <tr class="memitem:a74524d0de06935a68a27fbfd5d3f82b6" id="r_a74524d0de06935a68a27fbfd5d3f82b6"><td class="memItemLeft">constexpr UINT&#160;</td><td class="memItemRight"><a class="el" href="#a74524d0de06935a68a27fbfd5d3f82b6">kRunMessage</a> = WM_APP + 1</td></tr>
 <tr class="memitem:ac90149063c33015a2dd4a5d9dd835b57" id="r_ac90149063c33015a2dd4a5d9dd835b57"><td class="memItemLeft">constexpr UINT&#160;</td><td class="memItemRight"><a class="el" href="#ac90149063c33015a2dd4a5d9dd835b57">kTrayMessage</a> = WM_APP + 2</td></tr>
 <tr class="memitem:aec1796a40721cf0b4e3d536f4d116c4e" id="r_aec1796a40721cf0b4e3d536f4d116c4e"><td class="memItemLeft">constexpr UINT&#160;</td><td class="memItemRight"><a class="el" href="#aec1796a40721cf0b4e3d536f4d116c4e">kQuitMessage</a> = WM_APP + 3</td></tr>
@@ -201,7 +204,7 @@ Variables</h2></td></tr>
 
 <p>The menu's "Encoder: Processor (CPU)" (capture.cpp). </p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00427">427</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00464">464</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
 
 </div>
 </div>
@@ -221,7 +224,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>Takes the Virtual Display Driver's monitor off the desktop, if it is on it (display.cpp): it is there only while a device extends it. </p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2display_8cpp_source.html#l00439">439</a> of file <a class="el" href="windows_2display_8cpp_source.html">display.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2display_8cpp_source.html#l00443">443</a> of file <a class="el" href="windows_2display_8cpp_source.html">display.cpp</a>.</p>
 
 </div>
 </div>
@@ -245,7 +248,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>Whether a hardware encoder for <span class="tt">codec</span> (Media Foundation) exists on this adapter. </p>
 
-<p class="definition">Definition at line <a class="el" href="encoder__hw_8cpp_source.html#l00462">462</a> of file <a class="el" href="encoder__hw_8cpp_source.html">encoder_hw.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="encoder__hw_8cpp_source.html#l00461">461</a> of file <a class="el" href="encoder__hw_8cpp_source.html">encoder_hw.cpp</a>.</p>
 
 </div>
 </div>
@@ -265,7 +268,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>Whether the pictures of <span class="tt">display</span> will come on a GPU that encodes HEVC: its adapter has a hardware HEVC encoder (and H.264's, for the GPU path), and the menu hasn't chosen the CPU. </p>
 
-<p class="definition">Definition at line <a class="el" href="encoder__hw_8cpp_source.html#l00468">468</a> of file <a class="el" href="encoder__hw_8cpp_source.html">encoder_hw.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="encoder__hw_8cpp_source.html#l00467">467</a> of file <a class="el" href="encoder__hw_8cpp_source.html">encoder_hw.cpp</a>.</p>
 
 </div>
 </div>
@@ -331,7 +334,7 @@ Variables</h2></td></tr>
 <p>A hardware encoder for <span class="tt">codec</span> on <span class="tt">device</span>'s GPU, or null. </p>
 <p>A hardware encoder on the frame's GPU, or null (the caller then uses the software one for H.264). </p>
 
-<p class="definition">Definition at line <a class="el" href="encoder__hw_8cpp_source.html#l00477">477</a> of file <a class="el" href="encoder__hw_8cpp_source.html">encoder_hw.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="encoder__hw_8cpp_source.html#l00476">476</a> of file <a class="el" href="encoder__hw_8cpp_source.html">encoder_hw.cpp</a>.</p>
 
 </div>
 </div>
@@ -375,7 +378,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>Windows can play synthetic pen and touch input (InjectSyntheticPointerInput, Windows 10 1809 and later; input.cpp). </p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2input_8cpp_source.html#l00067">67</a> of file <a class="el" href="windows_2input_8cpp_source.html">input.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2input_8cpp_source.html#l00062">62</a> of file <a class="el" href="windows_2input_8cpp_source.html">input.cpp</a>.</p>
 
 </div>
 </div>
@@ -418,6 +421,32 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="a7ad885db5003897d84a963d84868ad5c" name="a7ad885db5003897d84a963d84868ad5c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7ad885db5003897d84a963d84868ad5c">&#9670;&#160;</a></span>kMediaSecond</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">LONGLONG spanly::platform::win::kMediaSecond = 10'000'000</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Media Foundation's time: 100 ns units. </p>
+
+<p class="definition">Definition at line <a class="el" href="d3d_8hpp_source.html#l00023">23</a> of file <a class="el" href="d3d_8hpp_source.html">d3d.hpp</a>.</p>
+
+</div>
+</div>
 <a id="aec1796a40721cf0b4e3d536f4d116c4e" name="aec1796a40721cf0b4e3d536f4d116c4e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aec1796a40721cf0b4e3d536f4d116c4e">&#9670;&#160;</a></span>kQuitMessage</h2>
 

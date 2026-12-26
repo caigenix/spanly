@@ -120,8 +120,6 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('udp__video_8hp
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &lt;array&gt;</code><br />
-<code>#include &lt;atomic&gt;</code><br />
-<code>#include &lt;functional&gt;</code><br />
 <code>#include &lt;map&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;mutex&gt;</code><br />
@@ -135,19 +133,26 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('udp__video_8hp
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:spanly_3A_3AUdpPeer" id="r_spanly_3A_3AUdpPeer"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1UdpPeer.html">spanly::UdpPeer</a></td></tr>
 <tr class="memitem:spanly_3A_3AUdpEndpoint" id="r_spanly_3A_3AUdpEndpoint"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1UdpEndpoint.html">spanly::UdpEndpoint</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The host end: one socket for every device.  <a href="classspanly_1_1UdpEndpoint.html#details">More...</a><br /></td></tr>
 <tr class="memitem:spanly_3A_3AUdpPacketizer" id="r_spanly_3A_3AUdpPacketizer"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1UdpPacketizer.html">spanly::UdpPacketizer</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:spanly" id="r_spanly"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html">spanly</a></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:a02a254b7d6d6543acf0d999c0269e7db" id="r_a02a254b7d6d6543acf0d999c0269e7db"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a02a254b7d6d6543acf0d999c0269e7db">spanly::UdpToken</a> = std::array&lt;uint8_t, <a class="el" href="namespacespanly.html#abc569b1ab5893b15264be6e03869924f">kUdpTokenSize</a>&gt;</td></tr>
+<tr class="memdesc:a02a254b7d6d6543acf0d999c0269e7db"><td class="mdescLeft">&#160;</td><td class="mdescRight">What a device registers with: random, from its UDP_OFFER.  <br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:a9e241ac4b305f87d5a1b0846ce3a7a63" id="r_a9e241ac4b305f87d5a1b0846ce3a7a63"><td class="memItemLeft">constexpr uint16_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a9e241ac4b305f87d5a1b0846ce3a7a63">spanly::kUdpVideoPort</a> = 27185</td></tr>
 <tr class="memitem:a0dd8c0b56d43a380fb28783c2ecd694c" id="r_a0dd8c0b56d43a380fb28783c2ecd694c"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a0dd8c0b56d43a380fb28783c2ecd694c">spanly::kUdpChunk</a> = 1150</td></tr>
-<tr class="memitem:abc569b1ab5893b15264be6e03869924f" id="r_abc569b1ab5893b15264be6e03869924f"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#abc569b1ab5893b15264be6e03869924f">spanly::kUdpTokenSize</a> = 16</td></tr>
+<tr class="memitem:a640db943b985c0e79cfae631e56f47ba" id="r_a640db943b985c0e79cfae631e56f47ba"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a640db943b985c0e79cfae631e56f47ba">spanly::kUdpSeqSize</a> = sizeof(uint64_t)</td></tr>
+<tr class="memitem:a7282e3ff42e1dca741530eec04b680c1" id="r_a7282e3ff42e1dca741530eec04b680c1"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a7282e3ff42e1dca741530eec04b680c1">spanly::kMaxUdpReceive</a> = 2048</td></tr>
+<tr class="memdesc:a7282e3ff42e1dca741530eec04b680c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Room for any datagram a device sends.  <br /></td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

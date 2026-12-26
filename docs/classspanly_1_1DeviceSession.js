@@ -1,6 +1,8 @@
 var classspanly_1_1DeviceSession =
 [
-    [ "DeviceSession", "classspanly_1_1DeviceSession.html#a51953f4266d34fb763ff95446fb9c2ee", null ],
+    [ "Backend", "structspanly_1_1DeviceSession_1_1Backend.html", "structspanly_1_1DeviceSession_1_1Backend" ],
+    [ "Parts", "structspanly_1_1DeviceSession_1_1Parts.html", "structspanly_1_1DeviceSession_1_1Parts" ],
+    [ "DeviceSession", "classspanly_1_1DeviceSession.html#a8e51b416d997e92a40c47ba73daeebd4", null ],
     [ "DeviceSession", "classspanly_1_1DeviceSession.html#a2341f9b32582d79d9c57f96455321626", null ],
     [ "~DeviceSession", "classspanly_1_1DeviceSession.html#a6f2bc5872a26f2fbfffd707119c5ae3f", null ],
     [ "Acked", "classspanly_1_1DeviceSession.html#acbec10023179a632383bbe6590f5f669", null ],
@@ -9,6 +11,7 @@ var classspanly_1_1DeviceSession =
     [ "ApplyFrameRate", "classspanly_1_1DeviceSession.html#ab0267ccf7731bce8035780fb2aacfd08", null ],
     [ "ApplyTextSize", "classspanly_1_1DeviceSession.html#a1085f48e82a1fea84aa7e57afcd2fd78", null ],
     [ "Behind", "classspanly_1_1DeviceSession.html#a449cbc90f2573ff695022b459361aed6", null ],
+    [ "BitsPerSecond", "classspanly_1_1DeviceSession.html#a92135795f08ea988e31dc8680f8872df", null ],
     [ "codec", "classspanly_1_1DeviceSession.html#a754ec9523a9cf0400cc62985b80e3c3e", null ],
     [ "CurrentFps", "classspanly_1_1DeviceSession.html#acd1472dbb2bb84ba8992124029958803", null ],
     [ "display_id", "classspanly_1_1DeviceSession.html#a9f79f1aba3f53e1a7a42f4f11e6a74fd", null ],
@@ -26,7 +29,7 @@ var classspanly_1_1DeviceSession =
     [ "operator=", "classspanly_1_1DeviceSession.html#a6e1f22f0f77cb077a84b330f7e2efbd8", null ],
     [ "Pause", "classspanly_1_1DeviceSession.html#ab94d0ac3240037458724b8f2376dad70", null ],
     [ "Paused", "classspanly_1_1DeviceSession.html#a14ffde1a098f8158326edba71b4f5128", null ],
-    [ "Picture", "classspanly_1_1DeviceSession.html#ad177cb6d6a91a0d5b8be58c8db84ac28", null ],
+    [ "Picture", "classspanly_1_1DeviceSession.html#ae7c3dae0aeedcbadaf6db1bf52a5cc9b", null ],
     [ "PlaceDisplay", "classspanly_1_1DeviceSession.html#a4532ce2976f165b39e9b3199cfce1f49", null ],
     [ "RecreateDisplay", "classspanly_1_1DeviceSession.html#aa03c5aff4d2f56f71b9dce8c77b47172", null ],
     [ "RequestKeyframe", "classspanly_1_1DeviceSession.html#a176d14080a9e05e5d85c862fe226133c", null ],
@@ -41,7 +44,7 @@ var classspanly_1_1DeviceSession =
     [ "SetViewing", "classspanly_1_1DeviceSession.html#adcd4ca957580d1430009e7412a479a8f", null ],
     [ "Size", "classspanly_1_1DeviceSession.html#af39314d70de62483c8dbfc90e9da97cd", null ],
     [ "Skipped", "classspanly_1_1DeviceSession.html#aa56b37b1bfce4d4f885fa881b1e41071", null ],
-    [ "Sound", "classspanly_1_1DeviceSession.html#ab0132597bac97f426a40bc62b2519ef3", null ],
+    [ "Sound", "classspanly_1_1DeviceSession.html#a282b059dd6aaab735206c965b5990f43", null ],
     [ "Started", "classspanly_1_1DeviceSession.html#a8d76d324ec836f6996048535add77865", null ],
     [ "stats", "classspanly_1_1DeviceSession.html#ac2b2fa2029f9a2b13e598c8bd887123c", null ],
     [ "Stop", "classspanly_1_1DeviceSession.html#a66b1bbefd2e73c5b1fd2f5d28ef273e4", null ],
@@ -49,5 +52,6 @@ var classspanly_1_1DeviceSession =
     [ "Streaming", "classspanly_1_1DeviceSession.html#a90d2a3a6dc9d131c877dd00f22a19b4b", null ],
     [ "UpdateCursorVisibility", "classspanly_1_1DeviceSession.html#a597d8e3ed090c26a7c613c770dc118ce", null ],
     [ "VirtualDisplayId", "classspanly_1_1DeviceSession.html#a09eb960631d81b06e9c8ffb1fdf641dd", null ],
-    [ "Watching", "classspanly_1_1DeviceSession.html#a2f5ecae6c176d42305a98ad9a464100c", null ]
+    [ "Watching", "classspanly_1_1DeviceSession.html#a2f5ecae6c176d42305a98ad9a464100c", null ],
+    [ "kAnonymousDevice", "classspanly_1_1DeviceSession.html#acdf84011d7ccbeea3c109906231d2913", null ]
 ];

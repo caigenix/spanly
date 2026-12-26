@@ -120,18 +120,16 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('mac_2viewer__w
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &lt;CoreGraphics/CoreGraphics.h&gt;</code><br />
-<code>#include &lt;CoreMedia/CoreMedia.h&gt;</code><br />
-<code>#include &lt;dispatch/dispatch.h&gt;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;atomic&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
-<code>#include &lt;set&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
-<code>#include &lt;vector&gt;</code><br />
 <code>#include &quot;<a class="el" href="hid_8hpp_source.html">core/protocol/hid.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="appkit_8hpp_source.html">platform/mac/appkit.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="cursor_8hpp_source.html">platform/mac/cursor.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="objc_8hpp_source.html">platform/mac/objc.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="video__layer_8hpp_source.html">platform/mac/video_layer.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="platform_8hpp_source.html">platform/platform.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="platform_2viewer_8hpp_source.html">platform/viewer.hpp</a>&quot;</code><br />
 </div>
@@ -153,17 +151,11 @@ Typedefs</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a6c8587acfcb2cc5b8c78a0a1887de873" id="r_a6c8587acfcb2cc5b8c78a0a1887de873"><td class="memItemLeft">uint8_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#a6c8587acfcb2cc5b8c78a0a1887de873">spanly::platform::anonymous_namespace{viewer_window.cpp}::NalType</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> nal, bool hevc)</td></tr>
-<tr class="memdesc:a6c8587acfcb2cc5b8c78a0a1887de873"><td class="mdescLeft">&#160;</td><td class="mdescRight">A NAL unit's type: H.264's low 5 bits, HEVC's bits 1-6.  <br /></td></tr>
-<tr class="memitem:a1d7f241e22e06dc1a62e6decd8265b05" id="r_a1d7f241e22e06dc1a62e6decd8265b05"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#a1d7f241e22e06dc1a62e6decd8265b05">spanly::platform::anonymous_namespace{viewer_window.cpp}::NotPicture</a> (uint8_t type, bool hevc)</td></tr>
-<tr class="memdesc:a1d7f241e22e06dc1a62e6decd8265b05"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parameter sets (VPS, SPS, PPS) and access unit delimiters: not pictures.  <br /></td></tr>
-<tr class="memitem:a7347767ff9e2b3127730f0162609e260" id="r_a7347767ff9e2b3127730f0162609e260"><td class="memTemplParams" colspan="2">template&lt;void(MacViewerWindow::*)(<a class="el" href="namespacespanly_1_1mac.html#ab9b4fccab00a61a1d4995f60ec2342c2">Obj</a>) F&gt; </td></tr>
+<tr class="memitem:a7347767ff9e2b3127730f0162609e260" id="r_a7347767ff9e2b3127730f0162609e260"><td class="memTemplParams" colspan="2">template&lt;void(MacViewerWindow::*)(<a class="el" href="namespacespanly_1_1mac.html#ab9b4fccab00a61a1d4995f60ec2342c2">Obj</a>) kMethod&gt; </td></tr>
 <tr class="memitem:a7347767ff9e2b3127730f0162609e260 template"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#a7347767ff9e2b3127730f0162609e260">spanly::platform::anonymous_namespace{viewer_window.cpp}::Forward</a> (<a class="el" href="namespacespanly_1_1mac.html#ab9b4fccab00a61a1d4995f60ec2342c2">Obj</a> o, SEL, <a class="el" href="namespacespanly_1_1mac.html#ab9b4fccab00a61a1d4995f60ec2342c2">Obj</a> e)</td></tr>
 <tr class="memitem:a8362e585e4845d7d47f8216eeac07faa" id="r_a8362e585e4845d7d47f8216eeac07faa"><td class="memItemLeft"><a class="el" href="namespacespanly_1_1mac.html#ab9b4fccab00a61a1d4995f60ec2342c2">Obj</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform.html#a8362e585e4845d7d47f8216eeac07faa">spanly::platform::Cls</a> (const char *name)</td></tr>
 <tr class="memitem:a3b529696df6eb079bfeaa2fc0d1bbf26" id="r_a3b529696df6eb079bfeaa2fc0d1bbf26"><td class="memTemplParams" colspan="2">template&lt;class T&gt; </td></tr>
 <tr class="memitem:a3b529696df6eb079bfeaa2fc0d1bbf26 template"><td class="memItemLeft"><a class="el" href="namespacespanly_1_1mac.html#ab9b4fccab00a61a1d4995f60ec2342c2">Obj</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform.html#a3b529696df6eb079bfeaa2fc0d1bbf26">spanly::platform::Instance</a> (Class cls, T *cpp_object, bool init=true)</td></tr>
-<tr class="memitem:a5b0bd0076cf6004ad33fb270e693a2de" id="r_a5b0bd0076cf6004ad33fb270e693a2de"><td class="memItemLeft"><a class="el" href="namespacespanly_1_1mac.html#ab9b4fccab00a61a1d4995f60ec2342c2">Obj</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform.html#a5b0bd0076cf6004ad33fb270e693a2de">spanly::platform::Make</a> (const char *class_name)</td></tr>
-<tr class="memdesc:a5b0bd0076cf6004ad33fb270e693a2de"><td class="mdescLeft">&#160;</td><td class="mdescRight">[[Class alloc] init]: an owned (+1) object.  <br /></td></tr>
 <tr class="memitem:a3c40cf2303fbb6b4da413dc605db9586" id="r_a3c40cf2303fbb6b4da413dc605db9586"><td class="memItemLeft"><a class="el" href="namespacespanly_1_1mac.html#ab9b4fccab00a61a1d4995f60ec2342c2">Obj</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform.html#a3c40cf2303fbb6b4da413dc605db9586">spanly::platform::NsString</a> (std::string_view s)</td></tr>
 <tr class="memdesc:a3c40cf2303fbb6b4da413dc605db9586"><td class="mdescLeft">&#160;</td><td class="mdescRight">An autoreleased NSString.  <br /></td></tr>
 <tr class="memitem:a6c04dd1dd7f95c00684adfce141a1a32" id="r_a6c04dd1dd7f95c00684adfce141a1a32"><td class="memTemplParams" colspan="2">template&lt;class T&gt; </td></tr>
@@ -178,13 +170,12 @@ Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
-<tr class="memitem:a03901236731faa835478667fc5e8eac7" id="r_a03901236731faa835478667fc5e8eac7"><td class="memItemLeft">constexpr uint64_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#a03901236731faa835478667fc5e8eac7">spanly::platform::anonymous_namespace{viewer_window.cpp}::kShift</a> = 1UL &lt;&lt; 17</td></tr>
-<tr class="memitem:a5fdedb5021cf4e4ce19c5ca4e8bf1bd2" id="r_a5fdedb5021cf4e4ce19c5ca4e8bf1bd2"><td class="memItemLeft">constexpr uint64_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#a5fdedb5021cf4e4ce19c5ca4e8bf1bd2">spanly::platform::anonymous_namespace{viewer_window.cpp}::kControl</a> = 1UL &lt;&lt; 18</td></tr>
-<tr class="memitem:a4a1cf3c3e0f4aea9c929c7142fc0c26b" id="r_a4a1cf3c3e0f4aea9c929c7142fc0c26b"><td class="memItemLeft">constexpr uint64_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#a4a1cf3c3e0f4aea9c929c7142fc0c26b">spanly::platform::anonymous_namespace{viewer_window.cpp}::kOption</a> = 1UL &lt;&lt; 19</td></tr>
-<tr class="memitem:a88dbc970a9eb87d72036d23da06b92a4" id="r_a88dbc970a9eb87d72036d23da06b92a4"><td class="memItemLeft">constexpr uint64_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#a88dbc970a9eb87d72036d23da06b92a4">spanly::platform::anonymous_namespace{viewer_window.cpp}::kCommand</a> = 1UL &lt;&lt; 20</td></tr>
-<tr class="memitem:a8b1e81a81c6154b92309bb7e74347f51" id="r_a8b1e81a81c6154b92309bb7e74347f51"><td class="memItemLeft">constexpr uint64_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#a8b1e81a81c6154b92309bb7e74347f51">spanly::platform::anonymous_namespace{viewer_window.cpp}::kFullScreenStyle</a> = 1UL &lt;&lt; 14</td></tr>
 <tr class="memitem:a5ec76711109f307d14455a4f8a88774e" id="r_a5ec76711109f307d14455a4f8a88774e"><td class="memItemLeft">constexpr uint16_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#a5ec76711109f307d14455a4f8a88774e">spanly::platform::anonymous_namespace{viewer_window.cpp}::kKeyF</a> = 3</td></tr>
 <tr class="memitem:a1590b75e98b030c80e97797febef8ff5" id="r_a1590b75e98b030c80e97797febef8ff5"><td class="memItemLeft">constexpr uint16_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#a1590b75e98b030c80e97797febef8ff5">spanly::platform::anonymous_namespace{viewer_window.cpp}::kCapsLock</a> = 0x39</td></tr>
+<tr class="memitem:aa2f46bca31836f52ec2b13b792c3f17d" id="r_aa2f46bca31836f52ec2b13b792c3f17d"><td class="memItemLeft">constexpr uint64_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#aa2f46bca31836f52ec2b13b792c3f17d">spanly::platform::anonymous_namespace{viewer_window.cpp}::kKeyDownEvent</a> = 10</td></tr>
+<tr class="memitem:ad74b7efa8978532faa9b357c2992ae79" id="r_ad74b7efa8978532faa9b357c2992ae79"><td class="memItemLeft">constexpr uint64_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#ad74b7efa8978532faa9b357c2992ae79">spanly::platform::anonymous_namespace{viewer_window.cpp}::kFullScreenPrimary</a> = 1U &lt;&lt; 7U</td></tr>
+<tr class="memitem:a0a0db53283d4ac596b474b1b7b8fe983" id="r_a0a0db53283d4ac596b474b1b7b8fe983"><td class="memItemLeft">constexpr double&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#a0a0db53283d4ac596b474b1b7b8fe983">spanly::platform::anonymous_namespace{viewer_window.cpp}::kUsualDpi</a> = 110</td></tr>
+<tr class="memitem:a0fb5a191d73d58f5aefb61011ef35cd4" id="r_a0fb5a191d73d58f5aefb61011ef35cd4"><td class="memItemLeft">constexpr double&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03.html#a0fb5a191d73d58f5aefb61011ef35cd4">spanly::platform::anonymous_namespace{viewer_window.cpp}::kPointsPerNotch</a> = 10</td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

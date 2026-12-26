@@ -23,9 +23,12 @@ var namespacespanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03 =
     [ "ServiceFile", "namespacespanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03.html#a4d3f089a19b70f10275c90effaf7c814", null ],
     [ "ThisExe", "namespacespanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03.html#a4b230458e6ad134b77b281ff1ad6f219", null ],
     [ "Xdg", "namespacespanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03.html#ac055de85e67497a032bea8dc416fdcbe", null ],
+    [ "kBeforeRestart", "namespacespanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03.html#aca38f85251412741f80f61789ea4dca2", null ],
     [ "kBusName", "namespacespanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03.html#ab4b901fdc1b91e5b1c59031e7a9a34ab", null ],
     [ "kInterfaceXml", "namespacespanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03.html#af9808ae610e7b89f6be67d85a628d67b", null ],
+    [ "kInThisLong", "namespacespanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03.html#a7560312beff11ad298ce2619f72ab188", null ],
     [ "kKeptRunning", "namespacespanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03.html#aa403cf6eec09c1b8343a18abb103335d", null ],
     [ "kObjectPath", "namespacespanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03.html#ae08574a725f679c79c6167773d853eec", null ],
-    [ "kRunKey", "namespacespanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03.html#a2da2ffd0828ad4bbfe2dbab8d6196e2d", null ]
+    [ "kRunKey", "namespacespanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03.html#a2da2ffd0828ad4bbfe2dbab8d6196e2d", null ],
+    [ "kTooMany", "namespacespanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03.html#a264a95bdedda1f658a7930267a888e99", null ]
 ];

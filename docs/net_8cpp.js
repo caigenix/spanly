@@ -15,6 +15,7 @@ var net_8cpp =
     [ "spanly::net::OpenSocket", "namespacespanly_1_1net.html#aa48b838cef6e749411d84f64d08d3d10", null ],
     [ "spanly::net::PollOne", "namespacespanly_1_1net.html#a84a2f0984c153d249528a9e75fbe2aaa", null ],
     [ "spanly::net::Receive", "namespacespanly_1_1net.html#a3d1caf97524d35b23ff47d1c805c581d", null ],
+    [ "spanly::net::ReceiveAll", "namespacespanly_1_1net.html#acbfdb714bfcb54b236b89aed94efa6fc", null ],
     [ "spanly::net::ReceiveFrom", "namespacespanly_1_1net.html#a90bca2b063a220a9d899a59f78964bcf", null ],
     [ "spanly::net::SendAll", "namespacespanly_1_1net.html#af1884612da18580b9c261a40bc89fca3", null ],
     [ "spanly::net::SendAllNodes", "namespacespanly_1_1net.html#aadc894d49a022712610c1d3fa5aecc86", null ],

@@ -152,13 +152,18 @@ Static Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:ae85645a01d81e1bda0cff5f23efccc4e" id="r_ae85645a01d81e1bda0cff5f23efccc4e"><td class="memItemLeft">std::function&lt; void(<a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>, bool, std::optional&lt; <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &gt;, Clock::time_point)&gt;&#160;</td><td class="memItemRight"><a class="el" href="#ae85645a01d81e1bda0cff5f23efccc4e">on_frame</a></td></tr>
-<tr class="memitem:af20620bbadaf1c280df9e4fb9ba6164c" id="r_af20620bbadaf1c280df9e4fb9ba6164c"><td class="memItemLeft">std::function&lt; void(<a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>, bool, std::optional&lt; <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &gt;, Clock::time_point, uint8_t, bool)&gt;&#160;</td><td class="memItemRight"><a class="el" href="#af20620bbadaf1c280df9e4fb9ba6164c">on_part</a></td></tr>
+<tr class="memitem:a34c5b1299a0786977ca214c87f1d3a7d" id="r_a34c5b1299a0786977ca214c87f1d3a7d"><td class="memItemLeft">std::function&lt; void(<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>, bool, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>, Clock::time_point)&gt;&#160;</td><td class="memItemRight"><a class="el" href="#a34c5b1299a0786977ca214c87f1d3a7d">on_frame</a></td></tr>
+<tr class="memitem:afb7a9ce96a99d94143068661f1207d7a" id="r_afb7a9ce96a99d94143068661f1207d7a"><td class="memItemLeft">std::function&lt; void(<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>, bool, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>, Clock::time_point, uint8_t, bool)&gt;&#160;</td><td class="memItemRight"><a class="el" href="#afb7a9ce96a99d94143068661f1207d7a">on_part</a></td></tr>
 <tr class="memitem:a5a2b2a522fce9bbcda7a133d271d1339" id="r_a5a2b2a522fce9bbcda7a133d271d1339"><td class="memItemLeft">std::function&lt; void()&gt;&#160;</td><td class="memItemRight"><a class="el" href="#a5a2b2a522fce9bbcda7a133d271d1339">on_failure</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:a8764f0ccc6c576c28b54e9c4a057ef7c" id="r_a8764f0ccc6c576c28b54e9c4a057ef7c"><td class="memItemLeft">static constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#a8764f0ccc6c576c28b54e9c4a057ef7c">kKeyframeSeconds</a> = 10</td></tr>
+<tr class="memdesc:a8764f0ccc6c576c28b54e9c4a057ef7c"><td class="mdescLeft">&#160;</td><td class="mdescRight">A keyframe at least this often; most come on request.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00151">151</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00156">156</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a75fbdabbdc7b623d117e003018479f6f" name="a75fbdabbdc7b623d117e003018479f6f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a75fbdabbdc7b623d117e003018479f6f">&#9670;&#160;</a></span>~Encoder()</h2>
@@ -261,7 +266,7 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>Hardware encoder tuned for latency, for the pictures of <span class="tt">display</span>; null if this codec/size isn't available there. </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2encoder_8cpp_source.html#l00302">302</a> of file <a class="el" href="linux_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2encoder_8cpp_source.html#l00304">304</a> of file <a class="el" href="linux_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
 
 </div>
 </div>
@@ -402,6 +407,32 @@ Public Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a8764f0ccc6c576c28b54e9c4a057ef7c" name="a8764f0ccc6c576c28b54e9c4a057ef7c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8764f0ccc6c576c28b54e9c4a057ef7c">&#9670;&#160;</a></span>kKeyframeSeconds</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spanly::platform::Encoder::kKeyframeSeconds = 10</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>A keyframe at least this often; most come on request. </p>
+
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00159">159</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a5a2b2a522fce9bbcda7a133d271d1339" name="a5a2b2a522fce9bbcda7a133d271d1339"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5a2b2a522fce9bbcda7a133d271d1339">&#9670;&#160;</a></span>on_failure</h2>
 
@@ -415,41 +446,41 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>This codec can't go on after all (Windows: the pictures didn't come on a GPU with an HEVC encoder): make another encoder, in H.264. Once, on the capture thread. </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00173">173</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00181">181</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
-<a id="ae85645a01d81e1bda0cff5f23efccc4e" name="ae85645a01d81e1bda0cff5f23efccc4e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae85645a01d81e1bda0cff5f23efccc4e">&#9670;&#160;</a></span>on_frame</h2>
+<a id="a34c5b1299a0786977ca214c87f1d3a7d" name="a34c5b1299a0786977ca214c87f1d3a7d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a34c5b1299a0786977ca214c87f1d3a7d">&#9670;&#160;</a></span>on_frame</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">std::function&lt;void(<a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>, bool, std::optional&lt;<a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>&gt;, Clock::time_point)&gt; spanly::platform::Encoder::on_frame</td>
+          <td class="memname">std::function&lt;void(<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>, bool, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>, Clock::time_point)&gt; spanly::platform::Encoder::on_frame</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>(Annex-B access unit, keyframe, Annex-B parameter sets on keyframes, capture time) </p>
+<p>(Annex-B access unit, keyframe, Annex-B parameter sets on keyframes (else empty), capture time). Both lie in the encoder's memory, which it uses again for the next picture: they are valid during the call. </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00163">163</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00171">171</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
-<a id="af20620bbadaf1c280df9e4fb9ba6164c" name="af20620bbadaf1c280df9e4fb9ba6164c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af20620bbadaf1c280df9e4fb9ba6164c">&#9670;&#160;</a></span>on_part</h2>
+<a id="afb7a9ce96a99d94143068661f1207d7a" name="afb7a9ce96a99d94143068661f1207d7a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afb7a9ce96a99d94143068661f1207d7a">&#9670;&#160;</a></span>on_part</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">std::function&lt;void(<a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>, bool, std::optional&lt;<a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>&gt;, Clock::time_point, uint8_t, bool)&gt; spanly::platform::Encoder::on_part</td>
+          <td class="memname">std::function&lt;void(<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>, bool, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>, Clock::time_point, uint8_t, bool)&gt; spanly::platform::Encoder::on_part</td>
         </tr>
       </table>
 </div><div class="memdoc">
 <p>Instead, where the encoder hands a picture over slice by slice: each part as soon as it's encoded (whole NAL units, keyframe, parameter sets with a keyframe's first part, capture time, part number from 0, last part). </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00169">169</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00177">177</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>

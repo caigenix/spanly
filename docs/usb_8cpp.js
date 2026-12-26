@@ -6,7 +6,22 @@ var usb_8cpp =
     [ "spanly::anonymous_namespace{usb.cpp}::LooksLikeAndroid", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#adb0b5e4e43624a222d6e83245e3ab402", null ],
     [ "spanly::anonymous_namespace{usb.cpp}::Lower", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#add56243e3209ac66a42d331bb69e1089", null ],
     [ "spanly::anonymous_namespace{usb.cpp}::Text", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#a19ef3f17a222c7f7a0b71ddbff181ef1", null ],
+    [ "spanly::anonymous_namespace{usb.cpp}::kAdbClass", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#a4ee0371bc53d302f666e400bfb65f0a6", null ],
+    [ "spanly::anonymous_namespace{usb.cpp}::kAdbProtocol", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#a86905a623539fab8504249ed88ab55d8", null ],
+    [ "spanly::anonymous_namespace{usb.cpp}::kAdbSubClass", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#a3ca8cfe5d46e1b5db644cd0ca6db32b5", null ],
     [ "spanly::anonymous_namespace{usb.cpp}::kAndroidVendors", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#a67c3ef4b75e474da9ad7e4f4259270ad", null ],
     [ "spanly::anonymous_namespace{usb.cpp}::kApple", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#a013abaaa34a6d00e3bd97895373e569f", null ],
-    [ "spanly::anonymous_namespace{usb.cpp}::kGoogle", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#aba0e1fee4dd7f17c7d4fe9a3060926d8", null ]
+    [ "spanly::anonymous_namespace{usb.cpp}::kControlTimeoutMs", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#acdef3320ebe3fdd899fd9a2973d129b3", null ],
+    [ "spanly::anonymous_namespace{usb.cpp}::kFirstAccessory", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#aab0f299bb97334d8ce9b5a35cfdd13d1", null ],
+    [ "spanly::anonymous_namespace{usb.cpp}::kGetProtocol", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#a52339640b8452684e60c46dd6ea8d4ef", null ],
+    [ "spanly::anonymous_namespace{usb.cpp}::kGoogle", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#aba0e1fee4dd7f17c7d4fe9a3060926d8", null ],
+    [ "spanly::anonymous_namespace{usb.cpp}::kImageClass", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#a4e891dbe49d9c7f3586b90c58217ea87", null ],
+    [ "spanly::anonymous_namespace{usb.cpp}::kLastAccessory", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#ac30f2a7302ed41731fecd597f651c571", null ],
+    [ "spanly::anonymous_namespace{usb.cpp}::kLeaveAlone", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#a050fef28490b3ee8a92c219ba63ea193", null ],
+    [ "spanly::anonymous_namespace{usb.cpp}::kScanEvery", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#aaf4b416f4467ecfeb7999321a9a1a3e4", null ],
+    [ "spanly::anonymous_namespace{usb.cpp}::kSendString", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#a1b959a6c6051524e90e0a17c1e368bbb", null ],
+    [ "spanly::anonymous_namespace{usb.cpp}::kStart", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#a924292564b9847ad10c5d61ddd906689", null ],
+    [ "spanly::anonymous_namespace{usb.cpp}::kSwitchTime", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#afee6d0620ae5c2ff67ed0fc05518f773", null ],
+    [ "spanly::anonymous_namespace{usb.cpp}::kVendorIn", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#ae5d596538ee95ea88c40b0cea5ac7e64", null ],
+    [ "spanly::anonymous_namespace{usb.cpp}::kVendorOut", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#aa3bdc99c4c03cbfd188ebe0f181d5d5d", null ]
 ];

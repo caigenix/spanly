@@ -22,6 +22,5 @@ var namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03 =
     [ "kMicrophoneSink", "namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03.html#af12c83b1ab3a4f8b422f1d610603699e", null ],
     [ "kMicrophoneSource", "namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03.html#a98b61b0ca702b2bbf548695a13b00da8", null ],
     [ "kMute", "namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03.html#a5cbadc856e07a7bf0ac4b3fd49c73486", null ],
-    [ "kMutedKey", "namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03.html#af81fe298a431e39d4a65f56accb143f2", null ],
-    [ "kRate", "namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03.html#a11195b76be023c8a3e6a6e7c4ff79e91", null ]
+    [ "kMutedKey", "namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03.html#af81fe298a431e39d4a65f56accb143f2", null ]
 ];

@@ -133,54 +133,153 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
-<tr class="memitem:a851a1e23f7267c4f8a36eb39c091a79f" id="r_a851a1e23f7267c4f8a36eb39c091a79f"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a851a1e23f7267c4f8a36eb39c091a79f">Key</a> = std::array&lt;uint8_t, 32&gt;</td></tr>
+<tr class="memitem:a26bd6fa1d8c24d720b9f0b45fd27835a" id="r_a26bd6fa1d8c24d720b9f0b45fd27835a"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a26bd6fa1d8c24d720b9f0b45fd27835a">Key</a> = std::array&lt;uint8_t, <a class="el" href="#a49420988f7448144a64f6b103b909254">kKeySize</a>&gt;</td></tr>
+<tr class="memitem:a68fe05fdb68d4e82822aa6183eb0d3c7" id="r_a68fe05fdb68d4e82822aa6183eb0d3c7"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a68fe05fdb68d4e82822aa6183eb0d3c7">Digest</a> = std::array&lt;uint8_t, <a class="el" href="#ada2a0ab477546a0ff19a2dddab86014e">kDigestSize</a>&gt;</td></tr>
+<tr class="memitem:ac12b9152fe5495a144d4dbac3fd8a514" id="r_ac12b9152fe5495a144d4dbac3fd8a514"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#ac12b9152fe5495a144d4dbac3fd8a514">SessionNonce</a> = std::array&lt;uint8_t, <a class="el" href="#a17454e68c07282c4c3b5fa4161b851f7">kNonceSize</a>&gt;</td></tr>
+<tr class="memdesc:ac12b9152fe5495a144d4dbac3fd8a514"><td class="mdescLeft">&#160;</td><td class="mdescRight">Each side's random nonce in a handshake.  <br /></td></tr>
+<tr class="memitem:a0ccddfa34b77de554ef76e73941af306" id="r_a0ccddfa34b77de554ef76e73941af306"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a> = std::span&lt;const uint8_t, <a class="el" href="#a17454e68c07282c4c3b5fa4161b851f7">kNonceSize</a>&gt;</td></tr>
+<tr class="memitem:ab178c0fcd0c87b9df9bb0a97f5299cbe" id="r_ab178c0fcd0c87b9df9bb0a97f5299cbe"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#ab178c0fcd0c87b9df9bb0a97f5299cbe">PublicKeyBytes</a> = std::array&lt;uint8_t, <a class="el" href="#a6c0f4c545122553a7a2e7f6a0875deaa">kPublicKeySize</a>&gt;</td></tr>
+<tr class="memitem:ace7bb6b1c09939746922ae29d5f8c516" id="r_ace7bb6b1c09939746922ae29d5f8c516"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#ace7bb6b1c09939746922ae29d5f8c516">SharedSecret</a> = std::array&lt;uint8_t, <a class="el" href="#a9fcf3f07b01ebf76d0307aac13077f22">kSharedSecretSize</a>&gt;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a15fb07cd7d6c00cca314d07dbb702004" id="r_a15fb07cd7d6c00cca314d07dbb702004"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a15fb07cd7d6c00cca314d07dbb702004">RandomBytes</a> (uint8_t *out, size_t n)</td></tr>
-<tr class="memitem:adcce5f8f2cb914305ae5f0e2e4b3d997" id="r_adcce5f8f2cb914305ae5f0e2e4b3d997"><td class="memItemLeft"><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>&#160;</td><td class="memItemRight"><a class="el" href="#adcce5f8f2cb914305ae5f0e2e4b3d997">Random</a> (size_t n)</td></tr>
-<tr class="memitem:a5c67cffe32623cae80f53f747d50dced" id="r_a5c67cffe32623cae80f53f747d50dced"><td class="memItemLeft"><a class="el" href="#a851a1e23f7267c4f8a36eb39c091a79f">Key</a>&#160;</td><td class="memItemRight"><a class="el" href="#a5c67cffe32623cae80f53f747d50dced">Hkdf</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> secret, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> salt, std::string_view info)</td></tr>
-<tr class="memitem:a192c87f06630393a1c7ded59955b43f8" id="r_a192c87f06630393a1c7ded59955b43f8"><td class="memItemLeft"><a class="el" href="structspanly_1_1crypto_1_1Keys.html">Keys</a>&#160;</td><td class="memItemRight"><a class="el" href="#a192c87f06630393a1c7ded59955b43f8">ServerKeys</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> secret, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> client_nonce, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> server_nonce)</td></tr>
-<tr class="memdesc:a192c87f06630393a1c7ded59955b43f8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Session keys for the host (server) side.  <br /></td></tr>
-<tr class="memitem:af7caef6d8b35b4efae05212961644ebd" id="r_af7caef6d8b35b4efae05212961644ebd"><td class="memItemLeft"><a class="el" href="structspanly_1_1crypto_1_1Keys.html">Keys</a>&#160;</td><td class="memItemRight"><a class="el" href="#af7caef6d8b35b4efae05212961644ebd">ClientKeys</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> secret, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> client_nonce, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> server_nonce)</td></tr>
-<tr class="memitem:afa44af5896183c71fa566ca869f50378" id="r_afa44af5896183c71fa566ca869f50378"><td class="memItemLeft"><a class="el" href="#a851a1e23f7267c4f8a36eb39c091a79f">Key</a>&#160;</td><td class="memItemRight"><a class="el" href="#afa44af5896183c71fa566ca869f50378">UdpKey</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> secret, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> client_nonce, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> server_nonce)</td></tr>
-<tr class="memdesc:afa44af5896183c71fa566ca869f50378"><td class="mdescLeft">&#160;</td><td class="mdescRight">The key for video datagrams (host to device) of one Wi-Fi session.  <br /></td></tr>
-<tr class="memitem:a2d1e12977574147dddeccda3210fb06d" id="r_a2d1e12977574147dddeccda3210fb06d"><td class="memItemLeft"><a class="el" href="#a851a1e23f7267c4f8a36eb39c091a79f">Key</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2d1e12977574147dddeccda3210fb06d">UdpInputKey</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> secret, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> client_nonce, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> server_nonce)</td></tr>
-<tr class="memdesc:a2d1e12977574147dddeccda3210fb06d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The key for input datagrams (device to host) of the same session.  <br /></td></tr>
-<tr class="memitem:a140e00c70ea2c66b10dc1cbb27bccb89" id="r_a140e00c70ea2c66b10dc1cbb27bccb89"><td class="memItemLeft"><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>&#160;</td><td class="memItemRight"><a class="el" href="#a140e00c70ea2c66b10dc1cbb27bccb89">Seal</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> plain, const <a class="el" href="#a851a1e23f7267c4f8a36eb39c091a79f">Key</a> &amp;key, uint64_t counter)</td></tr>
+<tr class="memitem:a5c67cffe32623cae80f53f747d50dced" id="r_a5c67cffe32623cae80f53f747d50dced"><td class="memItemLeft"><a class="el" href="#a26bd6fa1d8c24d720b9f0b45fd27835a">Key</a>&#160;</td><td class="memItemRight"><a class="el" href="#a5c67cffe32623cae80f53f747d50dced">Hkdf</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> secret, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> salt, std::string_view info)</td></tr>
+<tr class="memitem:a02b79e4cb4de3dd356c957482bf5506f" id="r_a02b79e4cb4de3dd356c957482bf5506f"><td class="memItemLeft"><a class="el" href="structspanly_1_1crypto_1_1Keys.html">Keys</a>&#160;</td><td class="memItemRight"><a class="el" href="#a02b79e4cb4de3dd356c957482bf5506f">ServerKeys</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> secret, <a class="el" href="#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a> client_nonce, <a class="el" href="#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a> server_nonce)</td></tr>
+<tr class="memdesc:a02b79e4cb4de3dd356c957482bf5506f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Session keys for the host (server) side.  <br /></td></tr>
+<tr class="memitem:a4c5b2bee583bf9ec6d57c476a58f74a1" id="r_a4c5b2bee583bf9ec6d57c476a58f74a1"><td class="memItemLeft"><a class="el" href="structspanly_1_1crypto_1_1Keys.html">Keys</a>&#160;</td><td class="memItemRight"><a class="el" href="#a4c5b2bee583bf9ec6d57c476a58f74a1">ClientKeys</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> secret, <a class="el" href="#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a> client_nonce, <a class="el" href="#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a> server_nonce)</td></tr>
+<tr class="memitem:a05647edfe42a6b9eeb49ef7907bbc6a9" id="r_a05647edfe42a6b9eeb49ef7907bbc6a9"><td class="memItemLeft"><a class="el" href="#a26bd6fa1d8c24d720b9f0b45fd27835a">Key</a>&#160;</td><td class="memItemRight"><a class="el" href="#a05647edfe42a6b9eeb49ef7907bbc6a9">UdpKey</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> secret, <a class="el" href="#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a> client_nonce, <a class="el" href="#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a> server_nonce)</td></tr>
+<tr class="memdesc:a05647edfe42a6b9eeb49ef7907bbc6a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The key for video datagrams (host to device) of one Wi-Fi session.  <br /></td></tr>
+<tr class="memitem:a852f0b417dab2520dfc7c2a0206a34b0" id="r_a852f0b417dab2520dfc7c2a0206a34b0"><td class="memItemLeft"><a class="el" href="#a26bd6fa1d8c24d720b9f0b45fd27835a">Key</a>&#160;</td><td class="memItemRight"><a class="el" href="#a852f0b417dab2520dfc7c2a0206a34b0">UdpInputKey</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> secret, <a class="el" href="#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a> client_nonce, <a class="el" href="#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a> server_nonce)</td></tr>
+<tr class="memdesc:a852f0b417dab2520dfc7c2a0206a34b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">The key for input datagrams (device to host) of the same session.  <br /></td></tr>
+<tr class="memitem:a6c46bec235cd02babe89dc684dc3a587" id="r_a6c46bec235cd02babe89dc684dc3a587"><td class="memItemLeft"><a class="el" href="#a26bd6fa1d8c24d720b9f0b45fd27835a">Key</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6c46bec235cd02babe89dc684dc3a587">PairingKey</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> shared, <a class="el" href="#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a> viewer_nonce, <a class="el" href="#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a> host_nonce)</td></tr>
+<tr class="memdesc:a6c46bec235cd02babe89dc684dc3a587"><td class="mdescLeft">&#160;</td><td class="mdescRight">The key two devices pairing by code agree on.  <br /></td></tr>
+<tr class="memitem:a140e00c70ea2c66b10dc1cbb27bccb89" id="r_a140e00c70ea2c66b10dc1cbb27bccb89"><td class="memItemLeft"><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>&#160;</td><td class="memItemRight"><a class="el" href="#a140e00c70ea2c66b10dc1cbb27bccb89">Seal</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> plain, const <a class="el" href="#a26bd6fa1d8c24d720b9f0b45fd27835a">Key</a> &amp;key, uint64_t counter)</td></tr>
 <tr class="memdesc:a140e00c70ea2c66b10dc1cbb27bccb89"><td class="mdescLeft">&#160;</td><td class="mdescRight">ciphertext || tag  <br /></td></tr>
-<tr class="memitem:a01d0d1320f155805dad3da1c34ff24ad" id="r_a01d0d1320f155805dad3da1c34ff24ad"><td class="memItemLeft">std::optional&lt; <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a01d0d1320f155805dad3da1c34ff24ad">Open</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> record, const <a class="el" href="#a851a1e23f7267c4f8a36eb39c091a79f">Key</a> &amp;key, uint64_t counter)</td></tr>
-<tr class="memitem:a8fe0e3944153eee8bc7f558811900fc7" id="r_a8fe0e3944153eee8bc7f558811900fc7"><td class="memItemLeft"><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>&#160;</td><td class="memItemRight"><a class="el" href="#a8fe0e3944153eee8bc7f558811900fc7">LengthPrefixedSha256</a> (std::initializer_list&lt; <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> &gt; parts)</td></tr>
-<tr class="memitem:a2a6bebd29a8211b632fac35bdcf87a68" id="r_a2a6bebd29a8211b632fac35bdcf87a68"><td class="memItemLeft"><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2a6bebd29a8211b632fac35bdcf87a68">Sha256</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> data)</td></tr>
+<tr class="memitem:a01d0d1320f155805dad3da1c34ff24ad" id="r_a01d0d1320f155805dad3da1c34ff24ad"><td class="memItemLeft">std::optional&lt; <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a01d0d1320f155805dad3da1c34ff24ad">Open</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> record, const <a class="el" href="#a26bd6fa1d8c24d720b9f0b45fd27835a">Key</a> &amp;key, uint64_t counter)</td></tr>
+<tr class="memitem:a21181dc08fcbef65a3f7c1d8d4a2d4c3" id="r_a21181dc08fcbef65a3f7c1d8d4a2d4c3"><td class="memItemLeft"><a class="el" href="#a68fe05fdb68d4e82822aa6183eb0d3c7">Digest</a>&#160;</td><td class="memItemRight"><a class="el" href="#a21181dc08fcbef65a3f7c1d8d4a2d4c3">LengthPrefixedSha256</a> (std::initializer_list&lt; <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> &gt; parts)</td></tr>
+<tr class="memitem:a980a259ee2fe4ccb916aed5a7becccad" id="r_a980a259ee2fe4ccb916aed5a7becccad"><td class="memItemLeft"><a class="el" href="#a68fe05fdb68d4e82822aa6183eb0d3c7">Digest</a>&#160;</td><td class="memItemRight"><a class="el" href="#a980a259ee2fe4ccb916aed5a7becccad">Sha256</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> data)</td></tr>
 <tr class="memitem:a9df5a37ebb9127d5dc33a606684d0bfa" id="r_a9df5a37ebb9127d5dc33a606684d0bfa"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a9df5a37ebb9127d5dc33a606684d0bfa">VerifySignature</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> public_key, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> message, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> signature)</td></tr>
+<tr class="memitem:a155e33099e6572777af7d979fca29a8b" id="r_a155e33099e6572777af7d979fca29a8b"><td class="memTemplParams" colspan="2">template&lt;size_t kSize&gt; </td></tr>
+<tr class="memitem:a155e33099e6572777af7d979fca29a8b template"><td class="memItemLeft">std::array&lt; uint8_t, kSize &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a155e33099e6572777af7d979fca29a8b">Random</a> ()</td></tr>
+<tr class="memdesc:a155e33099e6572777af7d979fca29a8b"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">kSize</span> random bytes, on the stack: a nonce, a token.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
+<tr class="memitem:a49420988f7448144a64f6b103b909254" id="r_a49420988f7448144a64f6b103b909254"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#a49420988f7448144a64f6b103b909254">kKeySize</a> = 32</td></tr>
+<tr class="memitem:ada2a0ab477546a0ff19a2dddab86014e" id="r_ada2a0ab477546a0ff19a2dddab86014e"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#ada2a0ab477546a0ff19a2dddab86014e">kDigestSize</a> = 32</td></tr>
+<tr class="memdesc:ada2a0ab477546a0ff19a2dddab86014e"><td class="mdescLeft">&#160;</td><td class="mdescRight">A SHA-256 hash.  <br /></td></tr>
 <tr class="memitem:a2a90fdb9153b61fc82ad57e6df424642" id="r_a2a90fdb9153b61fc82ad57e6df424642"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="#a2a90fdb9153b61fc82ad57e6df424642">kMagic</a> = &quot;SPW3&quot;</td></tr>
-<tr class="memitem:a32ff7a784fa69766535af4b7cbcfbddd" id="r_a32ff7a784fa69766535af4b7cbcfbddd"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#a32ff7a784fa69766535af4b7cbcfbddd">kIdSize</a> = 16</td></tr>
 <tr class="memitem:a17454e68c07282c4c3b5fa4161b851f7" id="r_a17454e68c07282c4c3b5fa4161b851f7"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#a17454e68c07282c4c3b5fa4161b851f7">kNonceSize</a> = 16</td></tr>
 <tr class="memitem:a3db99bd7de02c81003cc96a3152fa130" id="r_a3db99bd7de02c81003cc96a3152fa130"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#a3db99bd7de02c81003cc96a3152fa130">kTagSize</a> = 16</td></tr>
+<tr class="memitem:a6c0f4c545122553a7a2e7f6a0875deaa" id="r_a6c0f4c545122553a7a2e7f6a0875deaa"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#a6c0f4c545122553a7a2e7f6a0875deaa">kPublicKeySize</a> = 91</td></tr>
+<tr class="memdesc:a6c0f4c545122553a7a2e7f6a0875deaa"><td class="mdescLeft">&#160;</td><td class="mdescRight">A P-256 public key as X.509 SubjectPublicKeyInfo, and an ECDH secret.  <br /></td></tr>
+<tr class="memitem:a9fcf3f07b01ebf76d0307aac13077f22" id="r_a9fcf3f07b01ebf76d0307aac13077f22"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#a9fcf3f07b01ebf76d0307aac13077f22">kSharedSecretSize</a> = 32</td></tr>
+<tr class="memitem:a1cc0dea35fb09483787291fb0f6c0021" id="r_a1cc0dea35fb09483787291fb0f6c0021"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#a1cc0dea35fb09483787291fb0f6c0021">kIdSize</a></td></tr>
+<tr class="memdesc:a1cc0dea35fb09483787291fb0f6c0021"><td class="mdescLeft">&#160;</td><td class="mdescRight">A device's or a computer's ID: random bytes, made once and kept.  <br /></td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
-<a id="a851a1e23f7267c4f8a36eb39c091a79f" name="a851a1e23f7267c4f8a36eb39c091a79f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a851a1e23f7267c4f8a36eb39c091a79f">&#9670;&#160;</a></span>Key</h2>
+<a id="a68fe05fdb68d4e82822aa6183eb0d3c7" name="a68fe05fdb68d4e82822aa6183eb0d3c7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a68fe05fdb68d4e82822aa6183eb0d3c7">&#9670;&#160;</a></span>Digest</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#a851a1e23f7267c4f8a36eb39c091a79f">spanly::crypto::Key</a> = std::array&lt;uint8_t, 32&gt;</td>
+          <td class="memname">using <a class="el" href="#a68fe05fdb68d4e82822aa6183eb0d3c7">spanly::crypto::Digest</a> = std::array&lt;uint8_t, <a class="el" href="#ada2a0ab477546a0ff19a2dddab86014e">kDigestSize</a>&gt;</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="crypto_8hpp_source.html#l00023">23</a> of file <a class="el" href="crypto_8hpp_source.html">crypto.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8hpp_source.html#l00027">27</a> of file <a class="el" href="crypto_8hpp_source.html">crypto.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a26bd6fa1d8c24d720b9f0b45fd27835a" name="a26bd6fa1d8c24d720b9f0b45fd27835a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a26bd6fa1d8c24d720b9f0b45fd27835a">&#9670;&#160;</a></span>Key</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a26bd6fa1d8c24d720b9f0b45fd27835a">spanly::crypto::Key</a> = std::array&lt;uint8_t, <a class="el" href="#a49420988f7448144a64f6b103b909254">kKeySize</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="crypto_8hpp_source.html#l00024">24</a> of file <a class="el" href="crypto_8hpp_source.html">crypto.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ab178c0fcd0c87b9df9bb0a97f5299cbe" name="ab178c0fcd0c87b9df9bb0a97f5299cbe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab178c0fcd0c87b9df9bb0a97f5299cbe">&#9670;&#160;</a></span>PublicKeyBytes</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#ab178c0fcd0c87b9df9bb0a97f5299cbe">spanly::crypto::PublicKeyBytes</a> = std::array&lt;uint8_t, <a class="el" href="#a6c0f4c545122553a7a2e7f6a0875deaa">kPublicKeySize</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="crypto_8hpp_source.html#l00040">40</a> of file <a class="el" href="crypto_8hpp_source.html">crypto.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ac12b9152fe5495a144d4dbac3fd8a514" name="ac12b9152fe5495a144d4dbac3fd8a514"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac12b9152fe5495a144d4dbac3fd8a514">&#9670;&#160;</a></span>SessionNonce</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#ac12b9152fe5495a144d4dbac3fd8a514">spanly::crypto::SessionNonce</a> = std::array&lt;uint8_t, <a class="el" href="#a17454e68c07282c4c3b5fa4161b851f7">kNonceSize</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Each side's random nonce in a handshake. </p>
+
+<p class="definition">Definition at line <a class="el" href="crypto_8hpp_source.html#l00036">36</a> of file <a class="el" href="crypto_8hpp_source.html">crypto.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a0ccddfa34b77de554ef76e73941af306" name="a0ccddfa34b77de554ef76e73941af306"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0ccddfa34b77de554ef76e73941af306">&#9670;&#160;</a></span>SessionNonceView</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a0ccddfa34b77de554ef76e73941af306">spanly::crypto::SessionNonceView</a> = std::span&lt;const uint8_t, <a class="el" href="#a17454e68c07282c4c3b5fa4161b851f7">kNonceSize</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="crypto_8hpp_source.html#l00037">37</a> of file <a class="el" href="crypto_8hpp_source.html">crypto.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ace7bb6b1c09939746922ae29d5f8c516" name="ace7bb6b1c09939746922ae29d5f8c516"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ace7bb6b1c09939746922ae29d5f8c516">&#9670;&#160;</a></span>SharedSecret</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#ace7bb6b1c09939746922ae29d5f8c516">spanly::crypto::SharedSecret</a> = std::array&lt;uint8_t, <a class="el" href="#a9fcf3f07b01ebf76d0307aac13077f22">kSharedSecretSize</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="crypto_8hpp_source.html#l00042">42</a> of file <a class="el" href="crypto_8hpp_source.html">crypto.hpp</a>.</p>
 
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="af7caef6d8b35b4efae05212961644ebd" name="af7caef6d8b35b4efae05212961644ebd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af7caef6d8b35b4efae05212961644ebd">&#9670;&#160;</a></span>ClientKeys()</h2>
+<a id="a4c5b2bee583bf9ec6d57c476a58f74a1" name="a4c5b2bee583bf9ec6d57c476a58f74a1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4c5b2bee583bf9ec6d57c476a58f74a1">&#9670;&#160;</a></span>ClientKeys()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -193,18 +292,18 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a></td>          <td class="paramname"><span class="paramname"><em>client_nonce</em></span>, </td>
+          <td class="paramtype"><a class="el" href="#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a></td>          <td class="paramname"><span class="paramname"><em>client_nonce</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a></td>          <td class="paramname"><span class="paramname"><em>server_nonce</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a></td>          <td class="paramname"><span class="paramname"><em>server_nonce</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 <p>The same session's keys for the viewer (client) side: send and receive swapped. </p>
 
-<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00070">70</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00079">79</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
 
 </div>
 </div>
@@ -215,7 +314,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#a851a1e23f7267c4f8a36eb39c091a79f">Key</a> spanly::crypto::Hkdf </td>
+          <td class="memname"><a class="el" href="#a26bd6fa1d8c24d720b9f0b45fd27835a">Key</a> spanly::crypto::Hkdf </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a></td>          <td class="paramname"><span class="paramname"><em>secret</em></span>, </td>
         </tr>
@@ -232,18 +331,18 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00055">55</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00052">52</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a8fe0e3944153eee8bc7f558811900fc7" name="a8fe0e3944153eee8bc7f558811900fc7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8fe0e3944153eee8bc7f558811900fc7">&#9670;&#160;</a></span>LengthPrefixedSha256()</h2>
+<a id="a21181dc08fcbef65a3f7c1d8d4a2d4c3" name="a21181dc08fcbef65a3f7c1d8d4a2d4c3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a21181dc08fcbef65a3f7c1d8d4a2d4c3">&#9670;&#160;</a></span>LengthPrefixedSha256()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> spanly::crypto::LengthPrefixedSha256 </td>
+          <td class="memname"><a class="el" href="#a68fe05fdb68d4e82822aa6183eb0d3c7">Digest</a> spanly::crypto::LengthPrefixedSha256 </td>
           <td>(</td>
           <td class="paramtype">std::initializer_list&lt; <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>parts</em></span></td><td>)</td>
           <td></td>
@@ -252,7 +351,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>SHA-256 of <span class="tt">parts</span>, each preceded by its length as a big-endian u16, so the parts can't run into each other (pairing by code). </p>
 
-<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00149">149</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00171">171</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
 
 </div>
 </div>
@@ -270,7 +369,7 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="#a851a1e23f7267c4f8a36eb39c091a79f">Key</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="#a26bd6fa1d8c24d720b9f0b45fd27835a">Key</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -280,26 +379,60 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00135">135</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00157">157</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
 
 </div>
 </div>
-<a id="adcce5f8f2cb914305ae5f0e2e4b3d997" name="adcce5f8f2cb914305ae5f0e2e4b3d997"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adcce5f8f2cb914305ae5f0e2e4b3d997">&#9670;&#160;</a></span>Random()</h2>
+<a id="a6c46bec235cd02babe89dc684dc3a587" name="a6c46bec235cd02babe89dc684dc3a587"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6c46bec235cd02babe89dc684dc3a587">&#9670;&#160;</a></span>PairingKey()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> spanly::crypto::Random </td>
+          <td class="memname"><a class="el" href="#a26bd6fa1d8c24d720b9f0b45fd27835a">Key</a> spanly::crypto::PairingKey </td>
           <td>(</td>
-          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>n</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a></td>          <td class="paramname"><span class="paramname"><em>shared</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a></td>          <td class="paramname"><span class="paramname"><em>viewer_nonce</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a></td>          <td class="paramname"><span class="paramname"><em>host_nonce</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The key two devices pairing by code agree on. </p>
+
+<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00095">95</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a155e33099e6572777af7d979fca29a8b" name="a155e33099e6572777af7d979fca29a8b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a155e33099e6572777af7d979fca29a8b">&#9670;&#160;</a></span>Random()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;size_t kSize&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">std::array&lt; uint8_t, kSize &gt; spanly::crypto::Random </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00049">49</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+<p><span class="tt">kSize</span> random bytes, on the stack: a nonce, a token. </p>
+
+<p class="definition">Definition at line <a class="el" href="crypto_8hpp_source.html#l00052">52</a> of file <a class="el" href="crypto_8hpp_source.html">crypto.hpp</a>.</p>
 
 </div>
 </div>
@@ -322,7 +455,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00032">32</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00034">34</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
 
 </div>
 </div>
@@ -340,7 +473,7 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="#a851a1e23f7267c4f8a36eb39c091a79f">Key</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="#a26bd6fa1d8c24d720b9f0b45fd27835a">Key</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -352,12 +485,12 @@ Variables</h2></td></tr>
 
 <p>ciphertext || tag </p>
 
-<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00125">125</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00147">147</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a192c87f06630393a1c7ded59955b43f8" name="a192c87f06630393a1c7ded59955b43f8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a192c87f06630393a1c7ded59955b43f8">&#9670;&#160;</a></span>ServerKeys()</h2>
+<a id="a02b79e4cb4de3dd356c957482bf5506f" name="a02b79e4cb4de3dd356c957482bf5506f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a02b79e4cb4de3dd356c957482bf5506f">&#9670;&#160;</a></span>ServerKeys()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -370,30 +503,30 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a></td>          <td class="paramname"><span class="paramname"><em>client_nonce</em></span>, </td>
+          <td class="paramtype"><a class="el" href="#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a></td>          <td class="paramname"><span class="paramname"><em>client_nonce</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a></td>          <td class="paramname"><span class="paramname"><em>server_nonce</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a></td>          <td class="paramname"><span class="paramname"><em>server_nonce</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 <p>Session keys for the host (server) side. </p>
 
-<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00064">64</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00073">73</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a2a6bebd29a8211b632fac35bdcf87a68" name="a2a6bebd29a8211b632fac35bdcf87a68"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2a6bebd29a8211b632fac35bdcf87a68">&#9670;&#160;</a></span>Sha256()</h2>
+<a id="a980a259ee2fe4ccb916aed5a7becccad" name="a980a259ee2fe4ccb916aed5a7becccad"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a980a259ee2fe4ccb916aed5a7becccad">&#9670;&#160;</a></span>Sha256()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> spanly::crypto::Sha256 </td>
+          <td class="memname"><a class="el" href="#a68fe05fdb68d4e82822aa6183eb0d3c7">Digest</a> spanly::crypto::Sha256 </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a></td>          <td class="paramname"><span class="paramname"><em>data</em></span></td><td>)</td>
           <td></td>
@@ -401,67 +534,67 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00165">165</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00186">186</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a2d1e12977574147dddeccda3210fb06d" name="a2d1e12977574147dddeccda3210fb06d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2d1e12977574147dddeccda3210fb06d">&#9670;&#160;</a></span>UdpInputKey()</h2>
+<a id="a852f0b417dab2520dfc7c2a0206a34b0" name="a852f0b417dab2520dfc7c2a0206a34b0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a852f0b417dab2520dfc7c2a0206a34b0">&#9670;&#160;</a></span>UdpInputKey()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#a851a1e23f7267c4f8a36eb39c091a79f">Key</a> spanly::crypto::UdpInputKey </td>
+          <td class="memname"><a class="el" href="#a26bd6fa1d8c24d720b9f0b45fd27835a">Key</a> spanly::crypto::UdpInputKey </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a></td>          <td class="paramname"><span class="paramname"><em>secret</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a></td>          <td class="paramname"><span class="paramname"><em>client_nonce</em></span>, </td>
+          <td class="paramtype"><a class="el" href="#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a></td>          <td class="paramname"><span class="paramname"><em>client_nonce</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a></td>          <td class="paramname"><span class="paramname"><em>server_nonce</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a></td>          <td class="paramname"><span class="paramname"><em>server_nonce</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 <p>The key for input datagrams (device to host) of the same session. </p>
 
-<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00081">81</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00090">90</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
 
 </div>
 </div>
-<a id="afa44af5896183c71fa566ca869f50378" name="afa44af5896183c71fa566ca869f50378"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afa44af5896183c71fa566ca869f50378">&#9670;&#160;</a></span>UdpKey()</h2>
+<a id="a05647edfe42a6b9eeb49ef7907bbc6a9" name="a05647edfe42a6b9eeb49ef7907bbc6a9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a05647edfe42a6b9eeb49ef7907bbc6a9">&#9670;&#160;</a></span>UdpKey()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#a851a1e23f7267c4f8a36eb39c091a79f">Key</a> spanly::crypto::UdpKey </td>
+          <td class="memname"><a class="el" href="#a26bd6fa1d8c24d720b9f0b45fd27835a">Key</a> spanly::crypto::UdpKey </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a></td>          <td class="paramname"><span class="paramname"><em>secret</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a></td>          <td class="paramname"><span class="paramname"><em>client_nonce</em></span>, </td>
+          <td class="paramtype"><a class="el" href="#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a></td>          <td class="paramname"><span class="paramname"><em>client_nonce</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a></td>          <td class="paramname"><span class="paramname"><em>server_nonce</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="#a0ccddfa34b77de554ef76e73941af306">SessionNonceView</a></td>          <td class="paramname"><span class="paramname"><em>server_nonce</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 <p>The key for video datagrams (host to device) of one Wi-Fi session. </p>
 
-<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00075">75</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00085">85</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
 
 </div>
 </div>
@@ -490,13 +623,13 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>Whether <span class="tt">signature</span> (DER, as OpenSSL writes it) is an ECDSA signature of <span class="tt">message</span>'s SHA-256 by the P-256 key <span class="tt">public_key</span> (X.509 SubjectPublicKeyInfo): how updates are checked (<a class="el" href="update_8hpp.html">core/security/update.hpp</a>). </p>
 
-<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00265">265</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00285">285</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
 
 </div>
 </div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
-<a id="a32ff7a784fa69766535af4b7cbcfbddd" name="a32ff7a784fa69766535af4b7cbcfbddd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a32ff7a784fa69766535af4b7cbcfbddd">&#9670;&#160;</a></span>kIdSize</h2>
+<a id="ada2a0ab477546a0ff19a2dddab86014e" name="ada2a0ab477546a0ff19a2dddab86014e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ada2a0ab477546a0ff19a2dddab86014e">&#9670;&#160;</a></span>kDigestSize</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -505,7 +638,7 @@ Variables</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">size_t spanly::crypto::kIdSize = 16</td>
+          <td class="memname">size_t spanly::crypto::kDigestSize = 32</td>
         </tr>
       </table>
   </td>
@@ -515,7 +648,59 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="crypto_8hpp_source.html#l00028">28</a> of file <a class="el" href="crypto_8hpp_source.html">crypto.hpp</a>.</p>
+<p>A SHA-256 hash. </p>
+
+<p class="definition">Definition at line <a class="el" href="crypto_8hpp_source.html#l00026">26</a> of file <a class="el" href="crypto_8hpp_source.html">crypto.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a1cc0dea35fb09483787291fb0f6c0021" name="a1cc0dea35fb09483787291fb0f6c0021"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1cc0dea35fb09483787291fb0f6c0021">&#9670;&#160;</a></span>kIdSize</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t <a class="el" href="namespacespanly.html#a1cc0dea35fb09483787291fb0f6c0021">spanly::kIdSize</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>A device's or a computer's ID: random bytes, made once and kept. </p>
+
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00133">133</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a49420988f7448144a64f6b103b909254" name="a49420988f7448144a64f6b103b909254"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a49420988f7448144a64f6b103b909254">&#9670;&#160;</a></span>kKeySize</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t spanly::crypto::kKeySize = 32</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="crypto_8hpp_source.html#l00023">23</a> of file <a class="el" href="crypto_8hpp_source.html">crypto.hpp</a>.</p>
 
 </div>
 </div>
@@ -539,7 +724,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="crypto_8hpp_source.html#l00027">27</a> of file <a class="el" href="crypto_8hpp_source.html">crypto.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8hpp_source.html#l00031">31</a> of file <a class="el" href="crypto_8hpp_source.html">crypto.hpp</a>.</p>
 
 </div>
 </div>
@@ -563,7 +748,57 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="crypto_8hpp_source.html#l00029">29</a> of file <a class="el" href="crypto_8hpp_source.html">crypto.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8hpp_source.html#l00033">33</a> of file <a class="el" href="crypto_8hpp_source.html">crypto.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a6c0f4c545122553a7a2e7f6a0875deaa" name="a6c0f4c545122553a7a2e7f6a0875deaa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6c0f4c545122553a7a2e7f6a0875deaa">&#9670;&#160;</a></span>kPublicKeySize</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t spanly::crypto::kPublicKeySize = 91</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>A P-256 public key as X.509 SubjectPublicKeyInfo, and an ECDH secret. </p>
+
+<p class="definition">Definition at line <a class="el" href="crypto_8hpp_source.html#l00039">39</a> of file <a class="el" href="crypto_8hpp_source.html">crypto.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a9fcf3f07b01ebf76d0307aac13077f22" name="a9fcf3f07b01ebf76d0307aac13077f22"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9fcf3f07b01ebf76d0307aac13077f22">&#9670;&#160;</a></span>kSharedSecretSize</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t spanly::crypto::kSharedSecretSize = 32</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="crypto_8hpp_source.html#l00041">41</a> of file <a class="el" href="crypto_8hpp_source.html">crypto.hpp</a>.</p>
 
 </div>
 </div>
@@ -587,7 +822,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="crypto_8hpp_source.html#l00030">30</a> of file <a class="el" href="crypto_8hpp_source.html">crypto.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8hpp_source.html#l00034">34</a> of file <a class="el" href="crypto_8hpp_source.html">crypto.hpp</a>.</p>
 
 </div>
 </div>

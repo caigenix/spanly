@@ -132,6 +132,7 @@ Classes</h2></td></tr>
 Typedefs</h2></td></tr>
 <tr class="memitem:a25db4645c156a563be71eed6867c8917" id="r_a25db4645c156a563be71eed6867c8917"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a25db4645c156a563be71eed6867c8917">Socklen</a> = socklen_t</td></tr>
 <tr class="memitem:a3d7cef53b1e532053c26472eee7bae87" id="r_a3d7cef53b1e532053c26472eee7bae87"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a3d7cef53b1e532053c26472eee7bae87">Handle</a> = int</td></tr>
+<tr class="memitem:a80baf7cb155950d28acffa493ee0b201" id="r_a80baf7cb155950d28acffa493ee0b201"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a80baf7cb155950d28acffa493ee0b201">ReadChunk</a> = std::array&lt;uint8_t, <a class="el" href="#abbcb04f29b7a856a04968d1040917013">kReadChunkSize</a>&gt;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -154,6 +155,8 @@ Functions</h2></td></tr>
 <tr class="memitem:ab5e1692bc5df1ac3943656910ba683a4" id="r_ab5e1692bc5df1ac3943656910ba683a4"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab5e1692bc5df1ac3943656910ba683a4">SetReceiveTimeout</a> (const <a class="el" href="classspanly_1_1net_1_1Socket.html">Socket</a> &amp;s, int ms)</td></tr>
 <tr class="memitem:af1884612da18580b9c261a40bc89fca3" id="r_af1884612da18580b9c261a40bc89fca3"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#af1884612da18580b9c261a40bc89fca3">SendAll</a> (const <a class="el" href="classspanly_1_1net_1_1Socket.html">Socket</a> &amp;s, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> data)</td></tr>
 <tr class="memitem:a3d1caf97524d35b23ff47d1c805c581d" id="r_a3d1caf97524d35b23ff47d1c805c581d"><td class="memItemLeft">int64_t&#160;</td><td class="memItemRight"><a class="el" href="#a3d1caf97524d35b23ff47d1c805c581d">Receive</a> (const <a class="el" href="classspanly_1_1net_1_1Socket.html">Socket</a> &amp;s, uint8_t *buf, size_t size)</td></tr>
+<tr class="memitem:acbfdb714bfcb54b236b89aed94efa6fc" id="r_acbfdb714bfcb54b236b89aed94efa6fc"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#acbfdb714bfcb54b236b89aed94efa6fc">ReceiveAll</a> (const <a class="el" href="classspanly_1_1net_1_1Socket.html">Socket</a> &amp;s, std::span&lt; uint8_t &gt; out)</td></tr>
+<tr class="memdesc:acbfdb714bfcb54b236b89aed94efa6fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fills <span class="tt">out</span>. False if the connection ended, or timed out, first.  <br /></td></tr>
 <tr class="memitem:a8204ed77494fdaa4ed85be82b5dc43e0" id="r_a8204ed77494fdaa4ed85be82b5dc43e0"><td class="memItemLeft">std::vector&lt; <a class="el" href="structspanly_1_1net_1_1Interface.html">Interface</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a8204ed77494fdaa4ed85be82b5dc43e0">Interfaces</a> ()</td></tr>
 <tr class="memitem:ad459cce88d827a385fb3edd4df35d6a4" id="r_ad459cce88d827a385fb3edd4df35d6a4"><td class="memItemLeft"><a class="el" href="classspanly_1_1net_1_1Socket.html">Socket</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad459cce88d827a385fb3edd4df35d6a4">Udp</a> (bool ipv6)</td></tr>
 <tr class="memitem:a1b54fc567a08cb8c87c0cf59a00a6ce2" id="r_a1b54fc567a08cb8c87c0cf59a00a6ce2"><td class="memItemLeft"><a class="el" href="classspanly_1_1net_1_1Socket.html">Socket</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1b54fc567a08cb8c87c0cf59a00a6ce2">BindUdp</a> (uint16_t port)</td></tr>
@@ -169,6 +172,7 @@ Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:a364c0c19597145750a10860c78dd0d2b" id="r_a364c0c19597145750a10860c78dd0d2b"><td class="memItemLeft">constexpr <a class="el" href="#a3d7cef53b1e532053c26472eee7bae87">Handle</a>&#160;</td><td class="memItemRight"><a class="el" href="#a364c0c19597145750a10860c78dd0d2b">kInvalid</a> = -1</td></tr>
+<tr class="memitem:abbcb04f29b7a856a04968d1040917013" id="r_abbcb04f29b7a856a04968d1040917013"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#abbcb04f29b7a856a04968d1040917013">kReadChunkSize</a> = size_t{32} &lt;&lt; 10</td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="a3d7cef53b1e532053c26472eee7bae87" name="a3d7cef53b1e532053c26472eee7bae87"></a>
@@ -183,7 +187,23 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="net_8hpp_source.html#l00023">23</a> of file <a class="el" href="net_8hpp_source.html">net.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8hpp_source.html#l00024">24</a> of file <a class="el" href="net_8hpp_source.html">net.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a80baf7cb155950d28acffa493ee0b201" name="a80baf7cb155950d28acffa493ee0b201"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a80baf7cb155950d28acffa493ee0b201">&#9670;&#160;</a></span>ReadChunk</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a80baf7cb155950d28acffa493ee0b201">spanly::net::ReadChunk</a> = std::array&lt;uint8_t, <a class="el" href="#abbcb04f29b7a856a04968d1040917013">kReadChunkSize</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="net_8hpp_source.html#l00080">80</a> of file <a class="el" href="net_8hpp_source.html">net.hpp</a>.</p>
 
 </div>
 </div>
@@ -199,7 +219,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00041">41</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00042">42</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -230,7 +250,7 @@ Variables</h2></td></tr>
 
 <p>Wait up to <span class="tt">timeout_ms</span> for a connection; invalid socket on timeout. </p>
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00148">148</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00150">150</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -268,7 +288,7 @@ Variables</h2></td></tr>
 
 <p>::accept, for a socket the programs Spanly starts don't inherit either. </p>
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00099">99</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00100">100</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -288,7 +308,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>A UDP socket on all interfaces, IPv4 and IPv6. Non-blocking: a send the system can't queue now fails (SendTo is false), and the datagram is lost. </p>
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00335">335</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00346">346</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -315,7 +335,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00042">42</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00043">43</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -335,7 +355,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>A TCP connection to <span class="tt">port</span> on 127.0.0.1 (the tests use it to play the device). </p>
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00177">177</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00179">179</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -356,7 +376,7 @@ Variables</h2></td></tr>
 
 <p>A Unix domain socket connection (macOS and Linux; invalid on Windows). </p>
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00190">190</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00192">192</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -375,7 +395,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00071">71</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00072">72</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -395,7 +415,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>Up, non-loopback interfaces with an IPv4 or IPv6 address (one entry per address family). </p>
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00253">253</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00265">265</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -420,7 +440,7 @@ Variables</h2></td></tr>
 
 <p>TCP listener: loopback only (127.0.0.1), or all interfaces, IPv4 and IPv6. </p>
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00113">113</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00114">114</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -441,7 +461,7 @@ Variables</h2></td></tr>
 
 <p>The port a socket is bound to (after listening on port 0, say). </p>
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00167">167</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00169">169</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -462,7 +482,7 @@ Variables</h2></td></tr>
 
 <p>[::1]:port, for a socket from BindUdp. </p>
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00361">361</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00373">373</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -491,7 +511,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>A socket (::socket's arguments) that the programs Spanly starts don't inherit: one that outlived Spanly would keep its ports. </p>
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00081">81</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00082">82</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -522,7 +542,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00043">43</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00044">44</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -553,7 +573,32 @@ Variables</h2></td></tr>
 <p>0: bytes read; 0: connection closed; &lt; 0: error or timeout. </p>
 </blockquote>
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00248">248</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00251">251</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+
+</div>
+</div>
+<a id="acbfdb714bfcb54b236b89aed94efa6fc" name="acbfdb714bfcb54b236b89aed94efa6fc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acbfdb714bfcb54b236b89aed94efa6fc">&#9670;&#160;</a></span>ReceiveAll()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool spanly::net::ReceiveAll </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classspanly_1_1net_1_1Socket.html">Socket</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>s</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::span&lt; uint8_t &gt;</td>          <td class="paramname"><span class="paramname"><em>out</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Fills <span class="tt">out</span>. False if the connection ended, or timed out, first. </p>
+
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00256">256</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -593,7 +638,7 @@ Variables</h2></td></tr>
 
 <p>Wait up to <span class="tt">timeout_ms</span> for a datagram; its size (0 on timeout) and sender. </p>
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00372">372</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00384">384</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -616,7 +661,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00231">231</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00234">234</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -651,7 +696,7 @@ Variables</h2></td></tr>
 
 <p>To ff02::1 (all nodes on the link) through interface <span class="tt">index</span>. </p>
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00403">403</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00415">415</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -684,7 +729,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00392">392</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00404">404</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -712,7 +757,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00383">383</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00395">395</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -731,7 +776,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00211">211</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00213">213</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -754,7 +799,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00220">220</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00222">222</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -773,7 +818,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00324">324</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8cpp_source.html#l00335">335</a> of file <a class="el" href="net_8cpp_source.html">net.cpp</a>.</p>
 
 </div>
 </div>
@@ -798,7 +843,32 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="net_8hpp_source.html#l00024">24</a> of file <a class="el" href="net_8hpp_source.html">net.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="net_8hpp_source.html#l00025">25</a> of file <a class="el" href="net_8hpp_source.html">net.hpp</a>.</p>
+
+</div>
+</div>
+<a id="abbcb04f29b7a856a04968d1040917013" name="abbcb04f29b7a856a04968d1040917013"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abbcb04f29b7a856a04968d1040917013">&#9670;&#160;</a></span>kReadChunkSize</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t spanly::net::kReadChunkSize = size_t{32} &lt;&lt; 10</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Where a link's reader thread receives into, on its stack: well within the 512 KB a thread has on a Mac. </p>
+
+<p class="definition">Definition at line <a class="el" href="net_8hpp_source.html#l00079">79</a> of file <a class="el" href="net_8hpp_source.html">net.hpp</a>.</p>
 
 </div>
 </div>

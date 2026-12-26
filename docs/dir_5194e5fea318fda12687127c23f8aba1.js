@@ -2,6 +2,8 @@ var dir_5194e5fea318fda12687127c23f8aba1 =
 [
     [ "host", "dir_30ac89976ab4cf7008c0807c62dad1ff.html", "dir_30ac89976ab4cf7008c0807c62dad1ff" ],
     [ "viewer", "dir_b4e903b9aa21e51fe2f428408076c9e0.html", "dir_b4e903b9aa21e51fe2f428408076c9e0" ],
+    [ "app.cpp", "app_8cpp.html", "app_8cpp" ],
+    [ "app.hpp", "app_8hpp.html", "app_8hpp" ],
     [ "i18n.cpp", "i18n_8cpp.html", "i18n_8cpp" ],
     [ "i18n.hpp", "i18n_8hpp.html", "i18n_8hpp" ],
     [ "main.cpp", "main_8cpp.html", "main_8cpp" ],

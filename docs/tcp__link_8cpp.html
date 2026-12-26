@@ -120,8 +120,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('tcp__link_8cpp
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &quot;<a class="el" href="tcp__link_8hpp_source.html">core/link/tcp_link.hpp</a>&quot;</code><br />
+<code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;array&gt;</code><br />
-<code>#include &lt;cstring&gt;</code><br />
 <code>#include &lt;map&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
@@ -143,6 +143,13 @@ Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:aecc7dab89f83d2250e1d3f55803c4c81" id="r_aecc7dab89f83d2250e1d3f55803c4c81"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02tcp__link_8cpp_03.html#aecc7dab89f83d2250e1d3f55803c4c81">spanly::anonymous_namespace{tcp_link.cpp}::kMaxFirstRecord</a> = size_t{64} * 1024</td></tr>
+<tr class="memitem:a83883d3e5aee1689c9e1018ab6c7c2b3" id="r_a83883d3e5aee1689c9e1018ab6c7c2b3"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02tcp__link_8cpp_03.html#a83883d3e5aee1689c9e1018ab6c7c2b3">spanly::anonymous_namespace{tcp_link.cpp}::kFirstBytes</a></td></tr>
+<tr class="memdesc:a83883d3e5aee1689c9e1018ab6c7c2b3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The device's first bytes: "SPW3", its ID and its nonce.  <br /></td></tr>
+<tr class="memitem:a2a36bdaca1e24eb3de59c4f99d64fba7" id="r_a2a36bdaca1e24eb3de59c4f99d64fba7"><td class="memItemLeft">constexpr uint64_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02tcp__link_8cpp_03.html#a2a36bdaca1e24eb3de59c4f99d64fba7">spanly::anonymous_namespace{tcp_link.cpp}::kFirstAudioSeq</a> = uint64_t{1} &lt;&lt; 63U</td></tr>
+<tr class="memitem:a226d8287e6f551abcc321747d04938a7" id="r_a226d8287e6f551abcc321747d04938a7"><td class="memItemLeft">constexpr std::chrono::milliseconds&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02tcp__link_8cpp_03.html#a226d8287e6f551abcc321747d04938a7">spanly::anonymous_namespace{tcp_link.cpp}::kUdpProbeTime</a> {500}</td></tr>
+<tr class="memdesc:a226d8287e6f551abcc321747d04938a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">How long video and sound wait for UDP to get through at the start.  <br /></td></tr>
+<tr class="memitem:ab0cd6ddc6cc653a6085f3b36a045a011" id="r_ab0cd6ddc6cc653a6085f3b36a045a011"><td class="memItemLeft">constexpr std::chrono::seconds&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02tcp__link_8cpp_03.html#ab0cd6ddc6cc653a6085f3b36a045a011">spanly::anonymous_namespace{tcp_link.cpp}::kProofTime</a> {5}</td></tr>
+<tr class="memdesc:ab0cd6ddc6cc653a6085f3b36a045a011"><td class="mdescLeft">&#160;</td><td class="mdescRight">How long a device has to prove that it knows its secret.  <br /></td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

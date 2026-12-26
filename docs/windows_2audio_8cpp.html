@@ -127,16 +127,19 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('windows_2audio
 <code>#include &lt;shellapi.h&gt;</code><br />
 <code>#include &lt;wrl/client.h&gt;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;array&gt;</code><br />
 <code>#include &lt;atomic&gt;</code><br />
-<code>#include &lt;deque&gt;</code><br />
+<code>#include &lt;cstring&gt;</code><br />
 <code>#include &lt;future&gt;</code><br />
+<code>#include &lt;limits&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
-<code>#include &lt;mutex&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;thread&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 <code>#include &quot;<a class="el" href="log_8hpp_source.html">core/log.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="audio__codec_8hpp_source.html">core/media/audio_codec.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="pcm__queue_8hpp_source.html">core/media/pcm_queue.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="platform_8hpp_source.html">platform/platform.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="win_8hpp_source.html">platform/windows/win.hpp</a>&quot;</code><br />
 </div>
@@ -170,7 +173,6 @@ Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
-<tr class="memitem:a11195b76be023c8a3e6a6e7c4ff79e91" id="r_a11195b76be023c8a3e6a6e7c4ff79e91"><td class="memItemLeft">constexpr DWORD&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03.html#a11195b76be023c8a3e6a6e7c4ff79e91">spanly::platform::anonymous_namespace{audio.cpp}::kRate</a> = 48000</td></tr>
 <tr class="memitem:a01de0cc7de9c0c87872a952d7e4b639f" id="r_a01de0cc7de9c0c87872a952d7e4b639f"><td class="memItemLeft">constexpr REFERENCE_TIME&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03.html#a01de0cc7de9c0c87872a952d7e4b639f">spanly::platform::anonymous_namespace{audio.cpp}::kBufferTime</a> = 1'000'000</td></tr>
 <tr class="memitem:a91bb678cac6f45db613ad659e9aa5e2d" id="r_a91bb678cac6f45db613ad659e9aa5e2d"><td class="memItemLeft">constexpr const wchar_t *&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03.html#a91bb678cac6f45db613ad659e9aa5e2d">spanly::platform::anonymous_namespace{audio.cpp}::kCableName</a> = L&quot;CABLE Input&quot;</td></tr>
 <tr class="memitem:a266c895fd9f2d619f970d364221a01b4" id="r_a266c895fd9f2d619f970d364221a01b4"><td class="memItemLeft">constexpr const char *&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03.html#a266c895fd9f2d619f970d364221a01b4">spanly::platform::anonymous_namespace{audio.cpp}::kCableUrl</a> = &quot;https://vb-audio.com/Cable/&quot;</td></tr>

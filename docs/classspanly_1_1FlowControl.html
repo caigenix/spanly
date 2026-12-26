@@ -129,6 +129,7 @@ Classes</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a7bc71eff656461c36b1e8edaf3a036d7" id="r_a7bc71eff656461c36b1e8edaf3a036d7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7bc71eff656461c36b1e8edaf3a036d7">Reset</a> (uint32_t max_in_flight)</td></tr>
+<tr class="memdesc:a7bc71eff656461c36b1e8edaf3a036d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Forget what's in flight (new stream).  <br /></td></tr>
 <tr class="memitem:aabb838932bde57c59194904993433282" id="r_aabb838932bde57c59194904993433282"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aabb838932bde57c59194904993433282">SetMaxInFlight</a> (uint32_t n)</td></tr>
 <tr class="memitem:a36ecb6157cca8026ed19070ed153913a" id="r_a36ecb6157cca8026ed19070ed153913a"><td class="memItemLeft">uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#a36ecb6157cca8026ed19070ed153913a">RegisterFrame</a> (Clock::time_point captured)</td></tr>
 <tr class="memdesc:a36ecb6157cca8026ed19070ed153913a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Id for a frame about to be sent; <span class="tt">captured</span> is when its picture was taken.  <br /></td></tr>
@@ -138,7 +139,7 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="flow_8hpp_source.html#l00019">19</a> of file <a class="el" href="flow_8hpp_source.html">flow.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="flow_8hpp_source.html#l00024">24</a> of file <a class="el" href="flow_8hpp_source.html">flow.hpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="afd227f53f84f659d91c0855580829d52" name="afd227f53f84f659d91c0855580829d52"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#afd227f53f84f659d91c0855580829d52">&#9670;&#160;</a></span>Acked()</h2>
@@ -156,7 +157,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>The device decoded frame <span class="tt">id</span> (and so everything before it): its latency in ms. </p>
 
-<p class="definition">Definition at line <a class="el" href="flow_8cpp_source.html#l00031">31</a> of file <a class="el" href="flow_8cpp_source.html">flow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="flow_8cpp_source.html#l00033">33</a> of file <a class="el" href="flow_8cpp_source.html">flow.cpp</a>.</p>
 
 </div>
 </div>
@@ -177,7 +178,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Id for a frame about to be sent; <span class="tt">captured</span> is when its picture was taken. </p>
 
-<p class="definition">Definition at line <a class="el" href="flow_8cpp_source.html#l00024">24</a> of file <a class="el" href="flow_8cpp_source.html">flow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="flow_8cpp_source.html#l00026">26</a> of file <a class="el" href="flow_8cpp_source.html">flow.cpp</a>.</p>
 
 </div>
 </div>
@@ -195,9 +196,10 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Forget what's in flight (new stream). Wi-Fi's longer round trip needs more in flight. </p>
 
-<p class="definition">Definition at line <a class="el" href="flow_8cpp_source.html#l00011">11</a> of file <a class="el" href="flow_8cpp_source.html">flow.cpp</a>.</p>
+<p>Forget what's in flight (new stream). </p>
+
+<p class="definition">Definition at line <a class="el" href="flow_8cpp_source.html#l00013">13</a> of file <a class="el" href="flow_8cpp_source.html">flow.cpp</a>.</p>
 
 </div>
 </div>
@@ -216,7 +218,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="flow_8cpp_source.html#l00019">19</a> of file <a class="el" href="flow_8cpp_source.html">flow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="flow_8cpp_source.html#l00021">21</a> of file <a class="el" href="flow_8cpp_source.html">flow.cpp</a>.</p>
 
 </div>
 </div>
@@ -235,7 +237,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="flow_8cpp_source.html#l00064">64</a> of file <a class="el" href="flow_8cpp_source.html">flow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="flow_8cpp_source.html#l00063">63</a> of file <a class="el" href="flow_8cpp_source.html">flow.cpp</a>.</p>
 
 </div>
 </div>
@@ -255,7 +257,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>True while the device is behind (skip this capture). Stops waiting after 250 ms without ACKs. </p>
 
-<p class="definition">Definition at line <a class="el" href="flow_8cpp_source.html#l00051">51</a> of file <a class="el" href="flow_8cpp_source.html">flow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="flow_8cpp_source.html#l00049">49</a> of file <a class="el" href="flow_8cpp_source.html">flow.cpp</a>.</p>
 
 </div>
 </div>

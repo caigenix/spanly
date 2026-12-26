@@ -150,13 +150,13 @@ Public Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:ac0a9b89a36266e35b766cfcd3e153f47" id="r_ac0a9b89a36266e35b766cfcd3e153f47"><td class="memItemLeft">std::function&lt; void(const <a class="el" href="structspanly_1_1Message.html">Message</a> &amp;)&gt;&#160;</td><td class="memItemRight"><a class="el" href="#ac0a9b89a36266e35b766cfcd3e153f47">on_message</a></td></tr>
-<tr class="memdesc:ac0a9b89a36266e35b766cfcd3e153f47"><td class="mdescLeft">&#160;</td><td class="mdescRight">Each message from the host, on the reader thread.  <br /></td></tr>
+<tr class="memdesc:ac0a9b89a36266e35b766cfcd3e153f47"><td class="mdescLeft">&#160;</td><td class="mdescRight">Each message from the host, on the reader thread; valid during the call.  <br /></td></tr>
 <tr class="memitem:ae4991844670621302c44449f32523a3a" id="r_ae4991844670621302c44449f32523a3a"><td class="memItemLeft">std::function&lt; void(const std::string &amp;reason)&gt;&#160;</td><td class="memItemRight"><a class="el" href="#ae4991844670621302c44449f32523a3a">on_closed</a></td></tr>
 <tr class="memdesc:ae4991844670621302c44449f32523a3a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Once, when the connection ends (any thread).  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="tcp__client_8hpp_source.html#l00059">59</a> of file <a class="el" href="tcp__client_8hpp_source.html">tcp_client.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__client_8hpp_source.html#l00051">51</a> of file <a class="el" href="tcp__client_8hpp_source.html">tcp_client.hpp</a>.</p>
 </div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
 <a id="a4962ceccb38162804b0824a1e12d2989" name="a4962ceccb38162804b0824a1e12d2989"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4962ceccb38162804b0824a1e12d2989">&#9670;&#160;</a></span>SecretLookup</h2>
@@ -173,7 +173,7 @@ Public Attributes</h2></td></tr>
 <div class="line">std::function&lt;std::optional&lt;Bytes&gt;(<span class="keyword">const</span> std::string&amp; host_id)&gt;</div>
 </div><!-- fragment --><p>The secret this computer was given by the paired host with this ID (hex), or none: not paired with it. Called on the handshake's thread. </p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__client_8hpp_source.html#l00063">63</a> of file <a class="el" href="tcp__client_8hpp_source.html">tcp_client.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__client_8hpp_source.html#l00055">55</a> of file <a class="el" href="tcp__client_8hpp_source.html">tcp_client.hpp</a>.</p>
 
 </div>
 </div>
@@ -204,7 +204,7 @@ Public Attributes</h2></td></tr>
 
 <p><span class="tt">own_id</span>: this computer's 16-byte ID, as the host paired it. </p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__client_8cpp_source.html#l00174">174</a> of file <a class="el" href="tcp__client_8cpp_source.html">tcp_client.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__client_8cpp_source.html#l00147">147</a> of file <a class="el" href="tcp__client_8cpp_source.html">tcp_client.cpp</a>.</p>
 
 </div>
 </div>
@@ -274,7 +274,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="tcp__client_8cpp_source.html#l00233">233</a> of file <a class="el" href="tcp__client_8cpp_source.html">tcp_client.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__client_8cpp_source.html#l00205">205</a> of file <a class="el" href="tcp__client_8cpp_source.html">tcp_client.cpp</a>.</p>
 
 </div>
 </div>
@@ -293,7 +293,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="tcp__client_8cpp_source.html#l00224">224</a> of file <a class="el" href="tcp__client_8cpp_source.html">tcp_client.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__client_8cpp_source.html#l00196">196</a> of file <a class="el" href="tcp__client_8cpp_source.html">tcp_client.cpp</a>.</p>
 
 </div>
 </div>
@@ -313,7 +313,7 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>Blocking, before <a class="el" href="#a1f852ae6c0e7647e6545b10f803ddf7f" title="Start the reader and writer threads (after the callbacks are set).">Start()</a>: the host's ID (hex) once it has answered and this computer is paired with it; none if it hung up (it doesn't know this computer) or answered as a host this computer isn't paired with. </p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__client_8cpp_source.html#l00183">183</a> of file <a class="el" href="tcp__client_8cpp_source.html">tcp_client.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__client_8cpp_source.html#l00156">156</a> of file <a class="el" href="tcp__client_8cpp_source.html">tcp_client.cpp</a>.</p>
 
 </div>
 </div>
@@ -363,7 +363,7 @@ Public Attributes</h2></td></tr>
 
 <p>Queue a message for the host (dropped once closed). </p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__client_8cpp_source.html#l00229">229</a> of file <a class="el" href="tcp__client_8cpp_source.html">tcp_client.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__client_8cpp_source.html#l00201">201</a> of file <a class="el" href="tcp__client_8cpp_source.html">tcp_client.cpp</a>.</p>
 
 </div>
 </div>
@@ -384,7 +384,7 @@ Public Attributes</h2></td></tr>
 
 <p>Start the reader and writer threads (after the callbacks are set). </p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__client_8cpp_source.html#l00212">212</a> of file <a class="el" href="tcp__client_8cpp_source.html">tcp_client.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__client_8cpp_source.html#l00184">184</a> of file <a class="el" href="tcp__client_8cpp_source.html">tcp_client.cpp</a>.</p>
 
 </div>
 </div>
@@ -403,7 +403,7 @@ Public Attributes</h2></td></tr>
 
 <p>Once, when the connection ends (any thread). </p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__client_8hpp_source.html#l00086">86</a> of file <a class="el" href="tcp__client_8hpp_source.html">tcp_client.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__client_8hpp_source.html#l00078">78</a> of file <a class="el" href="tcp__client_8hpp_source.html">tcp_client.hpp</a>.</p>
 
 </div>
 </div>
@@ -419,9 +419,9 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Each message from the host, on the reader thread. </p>
+<p>Each message from the host, on the reader thread; valid during the call. </p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__client_8hpp_source.html#l00084">84</a> of file <a class="el" href="tcp__client_8hpp_source.html">tcp_client.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__client_8hpp_source.html#l00076">76</a> of file <a class="el" href="tcp__client_8hpp_source.html">tcp_client.hpp</a>.</p>
 
 </div>
 </div>

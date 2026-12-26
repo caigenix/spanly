@@ -124,8 +124,6 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('windows_2video
 <code>#include &lt;wrl/client.h&gt;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;atomic&gt;</code><br />
-<code>#include &lt;condition_variable&gt;</code><br />
-<code>#include &lt;deque&gt;</code><br />
 <code>#include &lt;iterator&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;mutex&gt;</code><br />
@@ -134,8 +132,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('windows_2video
 <code>#include &lt;utility&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 <code>#include &quot;<a class="el" href="log_8hpp_source.html">core/log.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="remote__key_8hpp_source.html">core/protocol/remote_key.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="platform_8hpp_source.html">platform/platform.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="h264__decoder_8hpp_source.html">platform/windows/h264_decoder.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="picture__queue_8hpp_source.html">platform/windows/picture_queue.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="win_8hpp_source.html">platform/windows/win.hpp</a>&quot;</code><br />
 </div>
 <p><a href="windows_2video__window_8cpp_source.html">Go to the source code of this file.</a></p>
@@ -153,9 +153,8 @@ Namespaces</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:aa8931caa3500bbf059909164c6f7c61f" id="r_aa8931caa3500bbf059909164c6f7c61f"><td class="memItemLeft">constexpr const wchar_t *&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#aa8931caa3500bbf059909164c6f7c61f">spanly::platform::anonymous_namespace{video_window.cpp}::kClass</a> = L&quot;SpanlyDevice&quot;</td></tr>
-<tr class="memitem:a80e07942be15bb20b7c73a7d25cc4ca2" id="r_a80e07942be15bb20b7c73a7d25cc4ca2"><td class="memItemLeft">constexpr UINT&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#a80e07942be15bb20b7c73a7d25cc4ca2">spanly::platform::anonymous_namespace{video_window.cpp}::kBack</a> = 1</td></tr>
-<tr class="memitem:a1002b6e3f3c11480bed269710e5912b5" id="r_a1002b6e3f3c11480bed269710e5912b5"><td class="memItemLeft">constexpr UINT&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#a1002b6e3f3c11480bed269710e5912b5">spanly::platform::anonymous_namespace{video_window.cpp}::kHome</a> = 2</td></tr>
-<tr class="memitem:aad5cdddd5814788e1bab3bca98198a09" id="r_aad5cdddd5814788e1bab3bca98198a09"><td class="memItemLeft">constexpr UINT&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#aad5cdddd5814788e1bab3bca98198a09">spanly::platform::anonymous_namespace{video_window.cpp}::kRecents</a> = 3</td></tr>
+<tr class="memitem:ad26e764937dbf7b0836173e3c3c62a0c" id="r_ad26e764937dbf7b0836173e3c3c62a0c"><td class="memItemLeft">constexpr double&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#ad26e764937dbf7b0836173e3c3c62a0c">spanly::platform::anonymous_namespace{video_window.cpp}::kScreenShare</a> = 0.8</td></tr>
+<tr class="memitem:a6516a330ab5ab6912d0de7193de12e68" id="r_a6516a330ab5ab6912d0de7193de12e68"><td class="memItemLeft">constexpr WORD&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03.html#a6516a330ab5ab6912d0de7193de12e68">spanly::platform::anonymous_namespace{video_window.cpp}::kBitsPerPixel</a> = 32</td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

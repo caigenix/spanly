@@ -123,8 +123,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('mac_2input_8cp
 <code>#include &lt;IOKit/hidsystem/IOLLEvent.h&gt;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
-<code>#include &lt;vector&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
+<code>#include &quot;<a class="el" href="inplace__vector_8hpp_source.html">core/inplace_vector.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="hid_8hpp_source.html">core/protocol/hid.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="utf8_8hpp_source.html">core/utf8.hpp</a>&quot;</code><br />
 </div>
 <p><a href="mac_2input_8cpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -134,16 +136,22 @@ Namespaces</h2></td></tr>
 <tr class="memitem:spanly_3A_3Amac" id="r_spanly_3A_3Amac"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1mac.html">spanly::mac</a></td></tr>
 <tr class="memitem:spanly_3A_3Amac_3A_3Aanonymous_5Fnamespace_7Binput_2Ecpp_7D" id="r_spanly_3A_3Amac_3A_3Aanonymous_5Fnamespace_7Binput_2Ecpp_7D"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1mac_1_1anonymous__namespace_02input_8cpp_03.html">spanly::mac::anonymous_namespace{input.cpp}</a></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:a816826dc82f499afe05946cfee12a123" id="r_a816826dc82f499afe05946cfee12a123"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1mac_1_1anonymous__namespace_02input_8cpp_03.html#a816826dc82f499afe05946cfee12a123">spanly::mac::anonymous_namespace{input.cpp}::TypedText</a> = <a class="el" href="classspanly_1_1InplaceVector.html">InplaceVector</a>&lt;UniChar, <a class="el" href="namespacespanly_1_1mac_1_1anonymous__namespace_02input_8cpp_03.html#a85ae15d720c3b6fb64bd7530b5c48508">kMaxTyped</a>&gt;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:af5609bf55f7b6f19f9de51c95fe7d1c8" id="r_af5609bf55f7b6f19f9de51c95fe7d1c8"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1mac_1_1anonymous__namespace_02input_8cpp_03.html#af5609bf55f7b6f19f9de51c95fe7d1c8">spanly::mac::anonymous_namespace{input.cpp}::PostEvent</a> (CGEventRef e)</td></tr>
-<tr class="memitem:a8775dd32c3074118482e7f40567b0202" id="r_a8775dd32c3074118482e7f40567b0202"><td class="memItemLeft">std::vector&lt; UniChar &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1mac_1_1anonymous__namespace_02input_8cpp_03.html#a8775dd32c3074118482e7f40567b0202">spanly::mac::anonymous_namespace{input.cpp}::Utf16</a> (const std::string &amp;s)</td></tr>
-<tr class="memdesc:a8775dd32c3074118482e7f40567b0202"><td class="mdescLeft">&#160;</td><td class="mdescRight">UTF-8 to UTF-16, for CGEventKeyboardSetUnicodeString.  <br /></td></tr>
+<tr class="memitem:a6147b88b1ae033b5ac6b9be8ef330c3d" id="r_a6147b88b1ae033b5ac6b9be8ef330c3d"><td class="memItemLeft"><a class="el" href="namespacespanly_1_1mac_1_1anonymous__namespace_02input_8cpp_03.html#a816826dc82f499afe05946cfee12a123">TypedText</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1mac_1_1anonymous__namespace_02input_8cpp_03.html#a6147b88b1ae033b5ac6b9be8ef330c3d">spanly::mac::anonymous_namespace{input.cpp}::NextTyped</a> (std::string_view &amp;text)</td></tr>
+<tr class="memdesc:a6147b88b1ae033b5ac6b9be8ef330c3d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Up to an event's worth off the front of UTF-8 <span class="tt">text</span>.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:adf9236326b29bbd7bca2b34e887a65bd" id="r_adf9236326b29bbd7bca2b34e887a65bd"><td class="memItemLeft">constexpr int64_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1mac_1_1anonymous__namespace_02input_8cpp_03.html#adf9236326b29bbd7bca2b34e887a65bd">spanly::mac::anonymous_namespace{input.cpp}::kDeviceId</a> = 0x5350</td></tr>
+<tr class="memitem:a3966d46394162caa85e717ac5a465e48" id="r_a3966d46394162caa85e717ac5a465e48"><td class="memItemLeft">constexpr int64_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1mac_1_1anonymous__namespace_02input_8cpp_03.html#a3966d46394162caa85e717ac5a465e48">spanly::mac::anonymous_namespace{input.cpp}::kPenVendorType</a> = 0x0802</td></tr>
 <tr class="memitem:aa36021db9e0dc9b36d6aa63deda7c17f" id="r_aa36021db9e0dc9b36d6aa63deda7c17f"><td class="memItemLeft">constexpr int64_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1mac_1_1anonymous__namespace_02input_8cpp_03.html#aa36021db9e0dc9b36d6aa63deda7c17f">spanly::mac::anonymous_namespace{input.cpp}::kPenCapabilities</a></td></tr>
+<tr class="memitem:a85ae15d720c3b6fb64bd7530b5c48508" id="r_a85ae15d720c3b6fb64bd7530b5c48508"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1mac_1_1anonymous__namespace_02input_8cpp_03.html#a85ae15d720c3b6fb64bd7530b5c48508">spanly::mac::anonymous_namespace{input.cpp}::kMaxTyped</a> = 20</td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

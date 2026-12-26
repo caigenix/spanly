@@ -127,7 +127,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a88b91d75919b56331dfb1e1a83adbaa6" id="r_a88b91d75919b56331dfb1e1a83adbaa6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a88b91d75919b56331dfb1e1a83adbaa6">CountFrame</a> (size_t bytes, std::chrono::nanoseconds send, const <a class="el" href="structspanly_1_1SendCost.html">SendCost</a> &amp;cost)</td></tr>
 <tr class="memitem:a451270a19dd98665e8a3b8f3f1a2ec6d" id="r_a451270a19dd98665e8a3b8f3f1a2ec6d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a451270a19dd98665e8a3b8f3f1a2ec6d">Drop</a> ()</td></tr>
 <tr class="memitem:a92e16f36a9f3d0c22fe1a5b886db76c0" id="r_a92e16f36a9f3d0c22fe1a5b886db76c0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a92e16f36a9f3d0c22fe1a5b886db76c0">Latency</a> (double ms)</td></tr>
-<tr class="memitem:a61a7a850b850f36471f28e5dbd3e8fe2" id="r_a61a7a850b850f36471f28e5dbd3e8fe2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a61a7a850b850f36471f28e5dbd3e8fe2">Audio</a> (const <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;pcm)</td></tr>
+<tr class="memitem:acdd2def56f4db36a88d6cb9cd0524d38" id="r_acdd2def56f4db36a88d6cb9cd0524d38"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#acdd2def56f4db36a88d6cb9cd0524d38">Audio</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> pcm)</td></tr>
 <tr class="memitem:a7bdb521e3cee3cec07dfa13ca029a246" id="r_a7bdb521e3cee3cec07dfa13ca029a246"><td class="memItemLeft">std::optional&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a7bdb521e3cee3cec07dfa13ca029a246">Report</a> (double seconds)</td></tr>
 <tr class="memdesc:a7bdb521e3cee3cec07dfa13ca029a246"><td class="mdescLeft">&#160;</td><td class="mdescRight">One line for the last <span class="tt">seconds</span>, or nothing if idle; resets the counters.  <br /></td></tr>
 </table>
@@ -135,8 +135,8 @@ Public Member Functions</h2></td></tr>
 <div class="textblock">
 <p class="definition">Definition at line <a class="el" href="stats_8hpp_source.html#l00019">19</a> of file <a class="el" href="stats_8hpp_source.html">stats.hpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a61a7a850b850f36471f28e5dbd3e8fe2" name="a61a7a850b850f36471f28e5dbd3e8fe2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a61a7a850b850f36471f28e5dbd3e8fe2">&#9670;&#160;</a></span>Audio()</h2>
+<a id="acdd2def56f4db36a88d6cb9cd0524d38" name="acdd2def56f4db36a88d6cb9cd0524d38"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acdd2def56f4db36a88d6cb9cd0524d38">&#9670;&#160;</a></span>Audio()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -144,13 +144,13 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="memname">void spanly::Stats::Audio </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>pcm</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a></td>          <td class="paramname"><span class="paramname"><em>pcm</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="stats_8cpp_source.html#l00039">39</a> of file <a class="el" href="stats_8cpp_source.html">stats.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stats_8cpp_source.html#l00040">40</a> of file <a class="el" href="stats_8cpp_source.html">stats.cpp</a>.</p>
 
 </div>
 </div>
@@ -179,7 +179,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>A frame sent: <span class="tt">send</span>, how long that took the encoder's thread, of which <span class="tt">cost</span> says how much went to UDP datagrams. </p>
 
-<p class="definition">Definition at line <a class="el" href="stats_8cpp_source.html#l00015">15</a> of file <a class="el" href="stats_8cpp_source.html">stats.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stats_8cpp_source.html#l00016">16</a> of file <a class="el" href="stats_8cpp_source.html">stats.cpp</a>.</p>
 
 </div>
 </div>
@@ -198,7 +198,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="stats_8cpp_source.html#l00027">27</a> of file <a class="el" href="stats_8cpp_source.html">stats.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stats_8cpp_source.html#l00028">28</a> of file <a class="el" href="stats_8cpp_source.html">stats.cpp</a>.</p>
 
 </div>
 </div>
@@ -217,7 +217,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="stats_8cpp_source.html#l00032">32</a> of file <a class="el" href="stats_8cpp_source.html">stats.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stats_8cpp_source.html#l00033">33</a> of file <a class="el" href="stats_8cpp_source.html">stats.cpp</a>.</p>
 
 </div>
 </div>
@@ -238,7 +238,7 @@ Public Member Functions</h2></td></tr>
 
 <p>One line for the last <span class="tt">seconds</span>, or nothing if idle; resets the counters. </p>
 
-<p class="definition">Definition at line <a class="el" href="stats_8cpp_source.html#l00050">50</a> of file <a class="el" href="stats_8cpp_source.html">stats.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stats_8cpp_source.html#l00051">51</a> of file <a class="el" href="stats_8cpp_source.html">stats.cpp</a>.</p>
 
 </div>
 </div>

@@ -1,6 +1,6 @@
 var classspanly_1_1Settings =
 [
-    [ "Settings", "classspanly_1_1Settings.html#a885c7824f58bb78a956b92b40152cad4", null ],
+    [ "Settings", "classspanly_1_1Settings.html#a66e167c58b7ae96b7b6ab435e059ff41", null ],
     [ "ClearDevice", "classspanly_1_1Settings.html#a3c178b15acb23f884075e08b8220bf4b", null ],
     [ "computer_id", "classspanly_1_1Settings.html#aa8d23788eaea596722a7cb852f273374", null ],
     [ "cpu_encoding", "classspanly_1_1Settings.html#a2a26b38267be909dc41b2c4997dad870", null ],
@@ -12,6 +12,7 @@ var classspanly_1_1Settings =
     [ "mode", "classspanly_1_1Settings.html#aabbe2d886fd2af41cb47c84df33c8a6e", null ],
     [ "ModeFor", "classspanly_1_1Settings.html#aed9f504f4e1abd66c0358c224e406994", null ],
     [ "native_touch", "classspanly_1_1Settings.html#a49494641d386e3c0148bfab7331fcad9", null ],
+    [ "onboarded", "classspanly_1_1Settings.html#aa3e96d54533d7813b239c40a867df533", null ],
     [ "paired_devices", "classspanly_1_1Settings.html#a38e1066f97ff8e9c8e2b3f80284e2de7", null ],
     [ "position", "classspanly_1_1Settings.html#a1dee43b51c8687a292b74165a6a937d0", null ],
     [ "quality", "classspanly_1_1Settings.html#ab66f62f0b5f3220e15f032bc1656bc9a", null ],
@@ -22,6 +23,7 @@ var classspanly_1_1Settings =
     [ "set_device_microphone", "classspanly_1_1Settings.html#af27aee582b312e4f258b15eb0b665e60", null ],
     [ "set_mode", "classspanly_1_1Settings.html#a28cbf339a477424d8880e13868013fc2", null ],
     [ "set_native_touch", "classspanly_1_1Settings.html#a4e1f998875e49ec028e66dc61599812e", null ],
+    [ "set_onboarded", "classspanly_1_1Settings.html#a896a348c2e4fc861a9b62402baf7d8de", null ],
     [ "set_paired_devices", "classspanly_1_1Settings.html#a43cb0cea87a422a5fd884042db3bc2eb", null ],
     [ "set_position", "classspanly_1_1Settings.html#a2fe88d8bc54b8ffe4f3eb6b7f5019483", null ],
     [ "set_quality", "classspanly_1_1Settings.html#a10419882980519ababeed078906019bc", null ],
@@ -29,6 +31,8 @@ var classspanly_1_1Settings =
     [ "set_sound", "classspanly_1_1Settings.html#a09d3deb54d5f6a2b1ec52e1176afe42a", null ],
     [ "set_update_checked_at", "classspanly_1_1Settings.html#aebde9b6397f538a6d15fe51e594883be", null ],
     [ "set_update_checks", "classspanly_1_1Settings.html#a28a18f7ba67ee59fe9b4874ef3ab6292", null ],
+    [ "set_viewer_full_screen", "classspanly_1_1Settings.html#abfe06090cb3581d84a114e8e8b13779b", null ],
+    [ "set_viewer_hosts", "classspanly_1_1Settings.html#aa407852f0d29c5531230826cb2e26c8f", null ],
     [ "set_wifi", "classspanly_1_1Settings.html#a5a553e833c2eaef5a42aedd21b86352c", null ],
     [ "SetDevice", "classspanly_1_1Settings.html#af6189d430017a9aecbe80bbaae458f0d", null ],
     [ "SetFrameRateFor", "classspanly_1_1Settings.html#a2b37bb57e53f7ed22a5ec16e7ac01b5e", null ],
@@ -39,5 +43,7 @@ var classspanly_1_1Settings =
     [ "TextSizeFor", "classspanly_1_1Settings.html#a12229cfaf7e20a04e41ef7cb2c6ccd52", null ],
     [ "update_checked_at", "classspanly_1_1Settings.html#af58a81046d9e4f01e290f39ad1badf6f", null ],
     [ "update_checks", "classspanly_1_1Settings.html#a447a0ba6da229f959cdeeba9e31d10fb", null ],
+    [ "viewer_full_screen", "classspanly_1_1Settings.html#ab4a716ded6957c68c6f62a9860272aba", null ],
+    [ "viewer_hosts", "classspanly_1_1Settings.html#a9c44b61ddea9667abcfcff735cd1c9ef", null ],
     [ "wifi", "classspanly_1_1Settings.html#a271778cebaf37accd54bcc35a74e4409", null ]
 ];

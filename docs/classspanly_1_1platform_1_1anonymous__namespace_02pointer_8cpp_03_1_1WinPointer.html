@@ -133,8 +133,8 @@ Inheritance diagram for spanly::platform::anonymous_namespace{pointer.cpp}::WinP
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a57116a9b2bc49a6e2d66cfae5eb592d0" id="r_a57116a9b2bc49a6e2d66cfae5eb592d0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a57116a9b2bc49a6e2d66cfae5eb592d0">Touch</a> (uint8_t action, float x, float y) override</td></tr>
 <tr class="memitem:a6bc73f18d0c02fbe962388ede4eaa549" id="r_a6bc73f18d0c02fbe962388ede4eaa549"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6bc73f18d0c02fbe962388ede4eaa549">Pen</a> (const <a class="el" href="structspanly_1_1PenEvent.html">PenEvent</a> &amp;e) override</td></tr>
-<tr class="memitem:afaf53add197fd34a74b34053862810d4" id="r_afaf53add197fd34a74b34053862810d4"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#afaf53add197fd34a74b34053862810d4">Touches</a> (const std::vector&lt; <a class="el" href="structspanly_1_1Finger.html">Finger</a> &gt; &amp;fingers) override</td></tr>
-<tr class="memdesc:afaf53add197fd34a74b34053862810d4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Every finger as it is, where Supports(Feature::kNativeTouch).  <br /></td></tr>
+<tr class="memitem:a3bddac9a9d939d81cebe2cc271a673fc" id="r_a3bddac9a9d939d81cebe2cc271a673fc"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3bddac9a9d939d81cebe2cc271a673fc">Touches</a> (std::span&lt; const <a class="el" href="structspanly_1_1Finger.html">Finger</a> &gt; fingers) override</td></tr>
+<tr class="memdesc:a3bddac9a9d939d81cebe2cc271a673fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Every finger as it is, where Supports(Feature::kNativeTouch).  <br /></td></tr>
 <tr class="memitem:aff1f2ea009107598b6a9cfab6b2ee1a2" id="r_aff1f2ea009107598b6a9cfab6b2ee1a2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aff1f2ea009107598b6a9cfab6b2ee1a2">Mouse</a> (const <a class="el" href="structspanly_1_1MouseEvent.html">MouseEvent</a> &amp;m) override</td></tr>
 <tr class="memdesc:aff1f2ea009107598b6a9cfab6b2ee1a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">The device's own mouse: the cursor stays where it is put.  <br /></td></tr>
 <tr class="memitem:ad836db05765c80a72409858097751b26" id="r_ad836db05765c80a72409858097751b26"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad836db05765c80a72409858097751b26">Wheel</a> (float x, float y, float dx, float dy) override</td></tr>
@@ -157,10 +157,13 @@ Additional Inherited Members</h2></td></tr>
 <tr class="inherit_header pub_attribs_classspanly_1_1platform_1_1Pointer"><td colspan="2">Public Attributes inherited from <a class="el" href="classspanly_1_1platform_1_1Pointer.html">spanly::platform::Pointer</a></td></tr>
 <tr class="memitem:a8d90f6b17386a6ea3ddb61917f28a9a3 pub_attribs_classspanly_1_1platform_1_1Pointer" id="r_a8d90f6b17386a6ea3ddb61917f28a9a3"><td class="memItemLeft"><a class="el" href="namespacespanly_1_1platform.html#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a>&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1Pointer.html#a8d90f6b17386a6ea3ddb61917f28a9a3">display</a> = 0</td></tr>
 <tr class="memitem:a9e9af90ce985bf9e05b6ca0e026aaef3 pub_attribs_classspanly_1_1platform_1_1Pointer" id="r_a9e9af90ce985bf9e05b6ca0e026aaef3"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1Pointer.html#a9e9af90ce985bf9e05b6ca0e026aaef3">restore_cursor</a> = true</td></tr>
+<tr class="inherit_header pub_static_attribs_classspanly_1_1platform_1_1Pointer"><td colspan="2">Static Public Attributes inherited from <a class="el" href="classspanly_1_1platform_1_1Pointer.html">spanly::platform::Pointer</a></td></tr>
+<tr class="memitem:a2744bc8bf9156c84ba1182ca50a31668 pub_static_attribs_classspanly_1_1platform_1_1Pointer" id="r_a2744bc8bf9156c84ba1182ca50a31668"><td class="memItemLeft">static constexpr std::chrono::milliseconds&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1Pointer.html#a2744bc8bf9156c84ba1182ca50a31668">kTouchLinger</a> {600}</td></tr>
+<tr class="memdesc:a2744bc8bf9156c84ba1182ca50a31668 pub_static_attribs_classspanly_1_1platform_1_1Pointer"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classspanly_1_1platform_1_1Pointer.html#aeadcf63d45fa47502f245bc80b984be8">TouchActive()</a> for this long after the last touch.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00028">28</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00034">34</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a61a0a2d99671e9e659e604bbed32cbb2" name="a61a0a2d99671e9e659e604bbed32cbb2"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a61a0a2d99671e9e659e604bbed32cbb2">&#9670;&#160;</a></span>Key()</h2>
@@ -192,7 +195,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Pointer.html#aaffa91be21e95b3c6f044b97673e792a">spanly::platform::Pointer</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00119">119</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00126">126</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
 
 </div>
 </div>
@@ -223,7 +226,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Pointer.html#aeee4e96e8641dacacc29e653b7de399d">spanly::platform::Pointer</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00071">71</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00076">76</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
 
 </div>
 </div>
@@ -253,7 +256,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Pointer.html#a1416bee5413d1efda571e3c53480aff2">spanly::platform::Pointer</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00046">46</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00053">53</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
 
 </div>
 </div>
@@ -284,7 +287,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Pointer.html#a0f629e4d5d48227ff11a22ae7557ad8b">spanly::platform::Pointer</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00125">125</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00132">132</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
 
 </div>
 </div>
@@ -343,7 +346,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Pointer.html#a5f3bbac922643df3862cbc5b53bac4bb">spanly::platform::Pointer</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00145">145</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00154">154</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
 
 </div>
 </div>
@@ -374,7 +377,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Pointer.html#af638a7b2d567b9ce26aa6ad9851d4432">spanly::platform::Pointer</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00123">123</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00130">130</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
 
 </div>
 </div>
@@ -412,7 +415,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Pointer.html#aa4d69adbf1579c6970111e8995e45c6c">spanly::platform::Pointer</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00030">30</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00036">36</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
 
 </div>
 </div>
@@ -442,12 +445,12 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Pointer.html#aeadcf63d45fa47502f245bc80b984be8">spanly::platform::Pointer</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00164">164</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00178">178</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
 
 </div>
 </div>
-<a id="afaf53add197fd34a74b34053862810d4" name="afaf53add197fd34a74b34053862810d4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afaf53add197fd34a74b34053862810d4">&#9670;&#160;</a></span>Touches()</h2>
+<a id="a3bddac9a9d939d81cebe2cc271a673fc" name="a3bddac9a9d939d81cebe2cc271a673fc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3bddac9a9d939d81cebe2cc271a673fc">&#9670;&#160;</a></span>Touches()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -458,7 +461,7 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="memname">void spanly::platform::anonymous_namespace{pointer.cpp}::WinPointer::Touches </td>
           <td>(</td>
-          <td class="paramtype">const std::vector&lt; <a class="el" href="structspanly_1_1Finger.html">Finger</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>fingers</em></span></td><td>)</td>
+          <td class="paramtype">std::span&lt; const <a class="el" href="structspanly_1_1Finger.html">Finger</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>fingers</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -471,9 +474,9 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Every finger as it is, where Supports(Feature::kNativeTouch). </p>
 
-<p>Reimplemented from <a class="el" href="classspanly_1_1platform_1_1Pointer.html#ad9407e743324f179abc0361939aa12b6">spanly::platform::Pointer</a>.</p>
+<p>Reimplemented from <a class="el" href="classspanly_1_1platform_1_1Pointer.html#a02f4fe583211ba375b7041ae89b52aad">spanly::platform::Pointer</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00062">62</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00070">70</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
 
 </div>
 </div>
@@ -513,11 +516,11 @@ Additional Inherited Members</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>120 wheel units a notch; dy &gt; 0 (away from the user) scrolls up, as Windows' own wheel does. </p>
+<p>WHEEL_DELTA units a notch; dy &gt; 0 (away from the user) scrolls up, as Windows' own wheel does. </p>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Pointer.html#a68f3c2a0aabaf7e676079f84b4c48501">spanly::platform::Pointer</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00106">106</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00112">112</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
 
 </div>
 </div>
@@ -557,7 +560,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Pointer.html#a16fc6a18745d0a9abf7a55163821eeeb">spanly::platform::Pointer</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00158">158</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2pointer_8cpp_source.html#l00168">168</a> of file <a class="el" href="windows_2pointer_8cpp_source.html">pointer.cpp</a>.</p>
 
 </div>
 </div>

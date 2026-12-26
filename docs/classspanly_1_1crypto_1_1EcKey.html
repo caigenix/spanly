@@ -138,8 +138,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a459c1d53fc59761ee2b47081b91fc076" id="r_a459c1d53fc59761ee2b47081b91fc076"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a459c1d53fc59761ee2b47081b91fc076">~EcKey</a> ()</td></tr>
 <tr class="memitem:a7cc379f2369b5f783e3039abf9702b81" id="r_a7cc379f2369b5f783e3039abf9702b81"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7cc379f2369b5f783e3039abf9702b81">EcKey</a> (EcKey &amp;&amp;) noexcept</td></tr>
 <tr class="memitem:a3185120509d716cab66956a1f33aab55" id="r_a3185120509d716cab66956a1f33aab55"><td class="memItemLeft"><a class="el" href="#a79d4a434cd160bcbd62f94d9cafc4b80">EcKey</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a3185120509d716cab66956a1f33aab55">operator=</a> (<a class="el" href="#a79d4a434cd160bcbd62f94d9cafc4b80">EcKey</a> &amp;&amp;) noexcept</td></tr>
-<tr class="memitem:ae6140bed5244ff80dd47973ea09818d1" id="r_ae6140bed5244ff80dd47973ea09818d1"><td class="memItemLeft"><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae6140bed5244ff80dd47973ea09818d1">PublicKey</a> () const</td></tr>
-<tr class="memitem:a0c7873afd25b6469407244c03a190895" id="r_a0c7873afd25b6469407244c03a190895"><td class="memItemLeft">std::optional&lt; <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0c7873afd25b6469407244c03a190895">Agree</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> peer) const</td></tr>
+<tr class="memitem:ad9daf7a13cacb35eb8c168a732166978" id="r_ad9daf7a13cacb35eb8c168a732166978"><td class="memItemLeft"><a class="el" href="namespacespanly_1_1crypto.html#ab178c0fcd0c87b9df9bb0a97f5299cbe">PublicKeyBytes</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad9daf7a13cacb35eb8c168a732166978">PublicKey</a> () const</td></tr>
+<tr class="memitem:a36958c08be1188af2b13c687de212aa7" id="r_a36958c08be1188af2b13c687de212aa7"><td class="memItemLeft">std::optional&lt; <a class="el" href="namespacespanly_1_1crypto.html#ace7bb6b1c09939746922ae29d5f8c516">SharedSecret</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a36958c08be1188af2b13c687de212aa7">Agree</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> peer) const</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
@@ -149,7 +149,7 @@ Static Public Member Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A P-256 key pair, for agreeing on a key with a device being paired by code. </p>
 
-<p class="definition">Definition at line <a class="el" href="crypto_8hpp_source.html#l00090">90</a> of file <a class="el" href="crypto_8hpp_source.html">crypto.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8hpp_source.html#l00121">121</a> of file <a class="el" href="crypto_8hpp_source.html">crypto.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a79d4a434cd160bcbd62f94d9cafc4b80" name="a79d4a434cd160bcbd62f94d9cafc4b80"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a79d4a434cd160bcbd62f94d9cafc4b80">&#9670;&#160;</a></span>EcKey() <span class="overload">[1/3]</span></h2>
@@ -168,7 +168,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>A new random key pair. </p>
 
-<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00210">210</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00232">232</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
 
 </div>
 </div>
@@ -248,14 +248,14 @@ Static Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a0c7873afd25b6469407244c03a190895" name="a0c7873afd25b6469407244c03a190895"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0c7873afd25b6469407244c03a190895">&#9670;&#160;</a></span>Agree()</h2>
+<a id="a36958c08be1188af2b13c687de212aa7" name="a36958c08be1188af2b13c687de212aa7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a36958c08be1188af2b13c687de212aa7">&#9670;&#160;</a></span>Agree()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">std::optional&lt; <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &gt; spanly::crypto::EcKey::Agree </td>
+          <td class="memname">std::optional&lt; <a class="el" href="namespacespanly_1_1crypto.html#ace7bb6b1c09939746922ae29d5f8c516">SharedSecret</a> &gt; spanly::crypto::EcKey::Agree </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a></td>          <td class="paramname"><span class="paramname"><em>peer</em></span></td><td>)</td>
           <td> const</td>
@@ -264,7 +264,7 @@ Static Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>ECDH with another P-256 public key in that form: the shared x-coordinate (32 bytes), as Java's KeyAgreement gives it. None if <span class="tt">peer</span> isn't a valid P-256 key. </p>
 
-<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00241">241</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00261">261</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
 
 </div>
 </div>
@@ -293,7 +293,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>The key pair with this private scalar (32 bytes, big-endian); for tests. </p>
 
-<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00219">219</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00241">241</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
 
 </div>
 </div>
@@ -347,23 +347,23 @@ Static Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="ae6140bed5244ff80dd47973ea09818d1" name="ae6140bed5244ff80dd47973ea09818d1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae6140bed5244ff80dd47973ea09818d1">&#9670;&#160;</a></span>PublicKey()</h2>
+<a id="ad9daf7a13cacb35eb8c168a732166978" name="ad9daf7a13cacb35eb8c168a732166978"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad9daf7a13cacb35eb8c168a732166978">&#9670;&#160;</a></span>PublicKey()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> spanly::crypto::EcKey::PublicKey </td>
+          <td class="memname"><a class="el" href="namespacespanly_1_1crypto.html#ab178c0fcd0c87b9df9bb0a97f5299cbe">PublicKeyBytes</a> spanly::crypto::EcKey::PublicKey </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>The public key as X.509 SubjectPublicKeyInfo (91 bytes), the form Java's PublicKey.getEncoded() gives and X509EncodedKeySpec reads. </p>
+<p>The public key as X.509 SubjectPublicKeyInfo, the form Java's PublicKey.getEncoded() gives and X509EncodedKeySpec reads. </p>
 
-<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00230">230</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="crypto_8cpp_source.html#l00252">252</a> of file <a class="el" href="crypto_8cpp_source.html">crypto.cpp</a>.</p>
 
 </div>
 </div>

@@ -123,13 +123,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('mac_2capture_8
 <code>#include &lt;CoreVideo/CoreVideo.h&gt;</code><br />
 <code>#include &lt;dispatch/dispatch.h&gt;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;array&gt;</code><br />
 <code>#include &lt;atomic&gt;</code><br />
+<code>#include &lt;cstddef&gt;</code><br />
+<code>#include &lt;limits&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;mutex&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 <code>#include &quot;<a class="el" href="log_8hpp_source.html">core/log.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="audio__codec_8hpp_source.html">core/media/audio_codec.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="objc_8hpp_source.html">platform/mac/objc.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="platform_8hpp_source.html">platform/platform.hpp</a>&quot;</code><br />
 </div>
@@ -153,7 +157,7 @@ Typedefs</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a66c9793cc3b0f43e058d32447138aaf2" id="r_a66c9793cc3b0f43e058d32447138aaf2"><td class="memItemLeft">std::optional&lt; <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#a66c9793cc3b0f43e058d32447138aaf2">spanly::platform::anonymous_namespace{capture.cpp}::InterleavedInt16</a> (CMSampleBufferRef sb)</td></tr>
+<tr class="memitem:ab60041f20d74e5f3a7191bc5e59b9348" id="r_ab60041f20d74e5f3a7191bc5e59b9348"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#ab60041f20d74e5f3a7191bc5e59b9348">spanly::platform::anonymous_namespace{capture.cpp}::InterleavedInt16</a> (CMSampleBufferRef sb, std::vector&lt; int16_t &gt; &amp;out)</td></tr>
 <tr class="memitem:a2c051d1d037e8247d8183c5613134d59" id="r_a2c051d1d037e8247d8183c5613134d59"><td class="memTemplParams" colspan="2">template&lt;class Block&gt; </td></tr>
 <tr class="memitem:a2c051d1d037e8247d8183c5613134d59 template"><td class="memItemLeft"><a class="el" href="namespacespanly_1_1mac.html#ab9b4fccab00a61a1d4995f60ec2342c2">Obj</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform.html#a2c051d1d037e8247d8183c5613134d59">spanly::platform::BlockObject</a> (Block block)</td></tr>
 <tr class="memdesc:a2c051d1d037e8247d8183c5613134d59"><td class="mdescLeft">&#160;</td><td class="mdescRight">A block (^{...}) passed where an Objective-C object is expected.  <br /></td></tr>
@@ -173,6 +177,10 @@ Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:afe23a4c20200e2e05174bac466a578a2" id="r_afe23a4c20200e2e05174bac466a578a2"><td class="memItemLeft">id&#160;</td><td class="memItemRight"><a class="el" href="#afe23a4c20200e2e05174bac466a578a2">SCStreamFrameInfoStatus</a></td></tr>
+<tr class="memitem:a07814c55bdea0b2acaf137dc50f2bc9b" id="r_a07814c55bdea0b2acaf137dc50f2bc9b"><td class="memItemLeft">constexpr int64_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#a07814c55bdea0b2acaf137dc50f2bc9b">spanly::platform::anonymous_namespace{capture.cpp}::kScreenOutput</a> = 0</td></tr>
+<tr class="memitem:a4f95460d118fbc040fb5f0b4f2cd4bca" id="r_a4f95460d118fbc040fb5f0b4f2cd4bca"><td class="memItemLeft">constexpr int64_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#a4f95460d118fbc040fb5f0b4f2cd4bca">spanly::platform::anonymous_namespace{capture.cpp}::kAudioOutput</a> = 1</td></tr>
+<tr class="memitem:afef28ba36f507f9a338f5c9c7a4c6698" id="r_afef28ba36f507f9a338f5c9c7a4c6698"><td class="memItemLeft">constexpr int64_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#afef28ba36f507f9a338f5c9c7a4c6698">spanly::platform::anonymous_namespace{capture.cpp}::kQueueDepth</a> = 5</td></tr>
+<tr class="memitem:a2502b4535acd4e8f6f6ac15ae176681e" id="r_a2502b4535acd4e8f6f6ac15ae176681e"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#a2502b4535acd4e8f6f6ac15ae176681e">spanly::platform::anonymous_namespace{capture.cpp}::kFrameComplete</a> = 0</td></tr>
 </table>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
 <a id="afe23a4c20200e2e05174bac466a578a2" name="afe23a4c20200e2e05174bac466a578a2"></a>
@@ -187,7 +195,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="mac_2capture_8cpp_source.html#l00026">26</a> of file <a class="el" href="mac_2capture_8cpp_source.html">capture.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mac_2capture_8cpp_source.html#l00030">30</a> of file <a class="el" href="mac_2capture_8cpp_source.html">capture.cpp</a>.</p>
 
 </div>
 </div>

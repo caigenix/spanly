@@ -2,12 +2,24 @@ var namespacespanly_1_1platform_1_1win =
 [
     [ "anonymous_namespace{encoder_hw.cpp}", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03" ],
     [ "anonymous_namespace{h264_decoder.cpp}", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02h264__decoder_8cpp_03.html", [
-      [ "Nv12ToBgra", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02h264__decoder_8cpp_03.html#a7589857d94e5c1a9788d3a8504339780", null ]
+      [ "Nv12ToBgra", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02h264__decoder_8cpp_03.html#a7589857d94e5c1a9788d3a8504339780", null ],
+      [ "kBits", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02h264__decoder_8cpp_03.html#a4d1355bd9eff7dfd91eae7d3003b276a", null ],
+      [ "kBlack", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02h264__decoder_8cpp_03.html#a9739c5e20c0be368ff0748d352381006", null ],
+      [ "kBlueU", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02h264__decoder_8cpp_03.html#a6f886ba830074b85f1c6b5159bf8a9ad", null ],
+      [ "kFrameTime", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02h264__decoder_8cpp_03.html#ac75ab031e4ca9ee8c135c2c7eb9eba7a", null ],
+      [ "kGray", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02h264__decoder_8cpp_03.html#a489c24ce34883ffc65307f230d6d8065", null ],
+      [ "kGreenShift", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02h264__decoder_8cpp_03.html#a2ad0840669de3962bfa48e5d05399bf1", null ],
+      [ "kGreenU", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02h264__decoder_8cpp_03.html#a4d73a8350d52a3ed16d86c30289d30e3", null ],
+      [ "kGreenV", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02h264__decoder_8cpp_03.html#af9d751f8c5d4434d7351431a9dbe15d4", null ],
+      [ "kHalf", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02h264__decoder_8cpp_03.html#a595042fb22ab92cc1a78e03ffc9ce44d", null ],
+      [ "kLuma", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02h264__decoder_8cpp_03.html#aeeeb1ddf3048c162f87b579f386c8c79", null ],
+      [ "kOpaque", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02h264__decoder_8cpp_03.html#ad800e2da7c2ffa721b7885543258e4df", null ],
+      [ "kRedShift", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02h264__decoder_8cpp_03.html#a44fcc46b2f27b18e220350a77749f5ff", null ],
+      [ "kRedV", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02h264__decoder_8cpp_03.html#a43225960bb5f2561c78899e12b49e9dd", null ]
     ] ],
     [ "anonymous_namespace{input.cpp}", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02input_8cpp_03.html", [
       [ "Info", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02input_8cpp_03.html#ad88fb654db896c79415d2c3c5e467c6e", null ],
       [ "ScanCode", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02input_8cpp_03.html#a3f2a92faf2792ec04c4f97e188ab965d", null ],
-      [ "SendInputs", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02input_8cpp_03.html#ae069d21f59b2f5646ff8ed0ea5c86495", null ],
       [ "kFeedbackDefault", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02input_8cpp_03.html#a44ee0a0e3fc440681044de25ede48bd3", null ],
       [ "kRepeatSeconds", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02input_8cpp_03.html#a16be0c136619b329bbd3d392e6fea8f0", null ]
     ] ],
@@ -16,6 +28,7 @@ var namespacespanly_1_1platform_1_1win =
     [ "GpuConverter", "classspanly_1_1platform_1_1win_1_1GpuConverter.html", "classspanly_1_1platform_1_1win_1_1GpuConverter" ],
     [ "H264Decoder", "classspanly_1_1platform_1_1win_1_1H264Decoder.html", "classspanly_1_1platform_1_1win_1_1H264Decoder" ],
     [ "Keyboard", "classspanly_1_1platform_1_1win_1_1Keyboard.html", "classspanly_1_1platform_1_1win_1_1Keyboard" ],
+    [ "PictureQueue", "classspanly_1_1platform_1_1win_1_1PictureQueue.html", "classspanly_1_1platform_1_1win_1_1PictureQueue" ],
     [ "PointerTypeInfo", "structspanly_1_1platform_1_1win_1_1PointerTypeInfo.html", "structspanly_1_1platform_1_1win_1_1PointerTypeInfo" ],
     [ "SoundCapture", "classspanly_1_1platform_1_1win_1_1SoundCapture.html", "classspanly_1_1platform_1_1win_1_1SoundCapture" ],
     [ "SyntheticApi", "structspanly_1_1platform_1_1win_1_1SyntheticApi.html", "structspanly_1_1platform_1_1win_1_1SyntheticApi" ],
@@ -33,6 +46,7 @@ var namespacespanly_1_1platform_1_1win =
     [ "SyntheticPointerAvailable", "namespacespanly_1_1platform_1_1win.html#abf7988466c007e36081fcd49170e22c9", null ],
     [ "Utf8", "namespacespanly_1_1platform_1_1win.html#a8304f6308e0c3b767448ab85e6cfd4b9", null ],
     [ "Wide", "namespacespanly_1_1platform_1_1win.html#a5c3a1467a788d453b668bc651d34c250", null ],
+    [ "kMediaSecond", "namespacespanly_1_1platform_1_1win.html#a7ad885db5003897d84a963d84868ad5c", null ],
     [ "kQuitMessage", "namespacespanly_1_1platform_1_1win.html#aec1796a40721cf0b4e3d536f4d116c4e", null ],
     [ "kRunMessage", "namespacespanly_1_1platform_1_1win.html#a74524d0de06935a68a27fbfd5d3f82b6", null ],
     [ "kTrayMessage", "namespacespanly_1_1platform_1_1win.html#ac90149063c33015a2dd4a5d9dd835b57", null ]

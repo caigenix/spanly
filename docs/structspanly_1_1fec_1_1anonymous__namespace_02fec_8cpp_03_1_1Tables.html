@@ -126,17 +126,18 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:ae5d8408626a5d3cbc6a67257005bdeb5" id="r_ae5d8408626a5d3cbc6a67257005bdeb5"><td class="memItemLeft">std::array&lt; uint8_t, 512 &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ae5d8408626a5d3cbc6a67257005bdeb5">exp</a> {}</td></tr>
-<tr class="memitem:a49851bfd94a68620c963f133e9328c15" id="r_a49851bfd94a68620c963f133e9328c15"><td class="memItemLeft">std::array&lt; uint8_t, 256 &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a49851bfd94a68620c963f133e9328c15">log</a> {}</td></tr>
-<tr class="memitem:a1716dde49c80feffe2028e517d8f15f2" id="r_a1716dde49c80feffe2028e517d8f15f2"><td class="memItemLeft">std::array&lt; std::array&lt; uint8_t, 256 &gt;, 256 &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a1716dde49c80feffe2028e517d8f15f2">mul</a> {}</td></tr>
-<tr class="memdesc:a1716dde49c80feffe2028e517d8f15f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">mul[a][b] = a * b: one lookup per byte when making parity.  <br /></td></tr>
-<tr class="memitem:a95fdfc5b89d5a050cb43fe06738f3261" id="r_a95fdfc5b89d5a050cb43fe06738f3261"><td class="memItemLeft">std::array&lt; std::array&lt; uint8_t, 16 &gt;, 256 &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a95fdfc5b89d5a050cb43fe06738f3261">low</a> {}</td></tr>
-<tr class="memdesc:a95fdfc5b89d5a050cb43fe06738f3261"><td class="mdescLeft">&#160;</td><td class="mdescRight">c * v for v's low and high half: low[c][v &amp; 15] ^ high[c][v &gt;&gt; 4].  <br /></td></tr>
-<tr class="memitem:a8a8c54c58deee1e837cef15fd21f970f" id="r_a8a8c54c58deee1e837cef15fd21f970f"><td class="memItemLeft">std::array&lt; std::array&lt; uint8_t, 16 &gt;, 256 &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a8a8c54c58deee1e837cef15fd21f970f">high</a> {}</td></tr>
+<tr class="memitem:a6ef770111803b59d063a27d342e3cc02" id="r_a6ef770111803b59d063a27d342e3cc02"><td class="memItemLeft">std::array&lt; uint8_t, 2 *<a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a0b4d87860ac08cdc92e571aec3b3d76d">kElements</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a6ef770111803b59d063a27d342e3cc02">exp</a> {}</td></tr>
+<tr class="memdesc:a6ef770111803b59d063a27d342e3cc02"><td class="mdescLeft">&#160;</td><td class="mdescRight">Twice over, so that the sum of two logs is a place in it.  <br /></td></tr>
+<tr class="memitem:a7e2016b81004b8cf4620e7e6275f0dbc" id="r_a7e2016b81004b8cf4620e7e6275f0dbc"><td class="memItemLeft">std::array&lt; uint8_t, <a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a0b4d87860ac08cdc92e571aec3b3d76d">kElements</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a7e2016b81004b8cf4620e7e6275f0dbc">log</a> {}</td></tr>
+<tr class="memitem:aaa113b7a6fe4195980998112379a700b" id="r_aaa113b7a6fe4195980998112379a700b"><td class="memItemLeft">std::array&lt; std::array&lt; uint8_t, <a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a0b4d87860ac08cdc92e571aec3b3d76d">kElements</a> &gt;, <a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a0b4d87860ac08cdc92e571aec3b3d76d">kElements</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aaa113b7a6fe4195980998112379a700b">mul</a> {}</td></tr>
+<tr class="memdesc:aaa113b7a6fe4195980998112379a700b"><td class="mdescLeft">&#160;</td><td class="mdescRight">mul[a][b] = a * b: one lookup per byte when making parity.  <br /></td></tr>
+<tr class="memitem:aad0a41d7e19123a53f5b7f70991a1d2b" id="r_aad0a41d7e19123a53f5b7f70991a1d2b"><td class="memItemLeft">std::array&lt; std::array&lt; uint8_t, <a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a168d2e4c384fe69328742f9baf636974">kHalves</a> &gt;, <a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a0b4d87860ac08cdc92e571aec3b3d76d">kElements</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aad0a41d7e19123a53f5b7f70991a1d2b">low</a> {}</td></tr>
+<tr class="memdesc:aad0a41d7e19123a53f5b7f70991a1d2b"><td class="mdescLeft">&#160;</td><td class="mdescRight">c * v for v's low and high half: low[c][v &amp; 15] ^ high[c][v &gt;&gt; 4].  <br /></td></tr>
+<tr class="memitem:a23359b9fd4be544051756afa1396cff8" id="r_a23359b9fd4be544051756afa1396cff8"><td class="memItemLeft">std::array&lt; std::array&lt; uint8_t, <a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a168d2e4c384fe69328742f9baf636974">kHalves</a> &gt;, <a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a0b4d87860ac08cdc92e571aec3b3d76d">kElements</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a23359b9fd4be544051756afa1396cff8">high</a> {}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00035">35</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00044">44</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a614cb2ffa574547d017c30f56de8305d" name="a614cb2ffa574547d017c30f56de8305d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a614cb2ffa574547d017c30f56de8305d">&#9670;&#160;</a></span>Tables()</h2>
@@ -161,92 +162,94 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00042">42</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00052">52</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
 
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="ae5d8408626a5d3cbc6a67257005bdeb5" name="ae5d8408626a5d3cbc6a67257005bdeb5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae5d8408626a5d3cbc6a67257005bdeb5">&#9670;&#160;</a></span>exp</h2>
+<a id="a6ef770111803b59d063a27d342e3cc02" name="a6ef770111803b59d063a27d342e3cc02"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6ef770111803b59d063a27d342e3cc02">&#9670;&#160;</a></span>exp</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">std::array&lt;uint8_t, 512&gt; spanly::fec::anonymous_namespace{fec.cpp}::Tables::exp {}</td>
+          <td class="memname">std::array&lt;uint8_t, 2 * <a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a0b4d87860ac08cdc92e571aec3b3d76d">kElements</a>&gt; spanly::fec::anonymous_namespace{fec.cpp}::Tables::exp {}</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00036">36</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
+<p>Twice over, so that the sum of two logs is a place in it. </p>
+
+<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00046">46</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a8a8c54c58deee1e837cef15fd21f970f" name="a8a8c54c58deee1e837cef15fd21f970f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8a8c54c58deee1e837cef15fd21f970f">&#9670;&#160;</a></span>high</h2>
+<a id="a23359b9fd4be544051756afa1396cff8" name="a23359b9fd4be544051756afa1396cff8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a23359b9fd4be544051756afa1396cff8">&#9670;&#160;</a></span>high</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">std::array&lt;std::array&lt;uint8_t, 16&gt;, 256&gt; spanly::fec::anonymous_namespace{fec.cpp}::Tables::high {}</td>
+          <td class="memname">std::array&lt;std::array&lt;uint8_t, <a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a168d2e4c384fe69328742f9baf636974">kHalves</a>&gt;, <a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a0b4d87860ac08cdc92e571aec3b3d76d">kElements</a>&gt; spanly::fec::anonymous_namespace{fec.cpp}::Tables::high {}</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00041">41</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00051">51</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a49851bfd94a68620c963f133e9328c15" name="a49851bfd94a68620c963f133e9328c15"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a49851bfd94a68620c963f133e9328c15">&#9670;&#160;</a></span>log</h2>
+<a id="a7e2016b81004b8cf4620e7e6275f0dbc" name="a7e2016b81004b8cf4620e7e6275f0dbc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7e2016b81004b8cf4620e7e6275f0dbc">&#9670;&#160;</a></span>log</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">std::array&lt;uint8_t, 256&gt; spanly::fec::anonymous_namespace{fec.cpp}::Tables::log {}</td>
+          <td class="memname">std::array&lt;uint8_t, <a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a0b4d87860ac08cdc92e571aec3b3d76d">kElements</a>&gt; spanly::fec::anonymous_namespace{fec.cpp}::Tables::log {}</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00037">37</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00047">47</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a95fdfc5b89d5a050cb43fe06738f3261" name="a95fdfc5b89d5a050cb43fe06738f3261"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a95fdfc5b89d5a050cb43fe06738f3261">&#9670;&#160;</a></span>low</h2>
+<a id="aad0a41d7e19123a53f5b7f70991a1d2b" name="aad0a41d7e19123a53f5b7f70991a1d2b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aad0a41d7e19123a53f5b7f70991a1d2b">&#9670;&#160;</a></span>low</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">std::array&lt;std::array&lt;uint8_t, 16&gt;, 256&gt; spanly::fec::anonymous_namespace{fec.cpp}::Tables::low {}</td>
+          <td class="memname">std::array&lt;std::array&lt;uint8_t, <a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a168d2e4c384fe69328742f9baf636974">kHalves</a>&gt;, <a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a0b4d87860ac08cdc92e571aec3b3d76d">kElements</a>&gt; spanly::fec::anonymous_namespace{fec.cpp}::Tables::low {}</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 <p>c * v for v's low and high half: low[c][v &amp; 15] ^ high[c][v &gt;&gt; 4]. </p>
 
-<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00041">41</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00051">51</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a1716dde49c80feffe2028e517d8f15f2" name="a1716dde49c80feffe2028e517d8f15f2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1716dde49c80feffe2028e517d8f15f2">&#9670;&#160;</a></span>mul</h2>
+<a id="aaa113b7a6fe4195980998112379a700b" name="aaa113b7a6fe4195980998112379a700b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaa113b7a6fe4195980998112379a700b">&#9670;&#160;</a></span>mul</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">std::array&lt;std::array&lt;uint8_t, 256&gt;, 256&gt; spanly::fec::anonymous_namespace{fec.cpp}::Tables::mul {}</td>
+          <td class="memname">std::array&lt;std::array&lt;uint8_t, <a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a0b4d87860ac08cdc92e571aec3b3d76d">kElements</a>&gt;, <a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a0b4d87860ac08cdc92e571aec3b3d76d">kElements</a>&gt; spanly::fec::anonymous_namespace{fec.cpp}::Tables::mul {}</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 <p>mul[a][b] = a * b: one lookup per byte when making parity. </p>
 
-<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00039">39</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fec_8cpp_source.html#l00049">49</a> of file <a class="el" href="fec_8cpp_source.html">fec.cpp</a>.</p>
 
 </div>
 </div>

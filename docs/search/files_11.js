@@ -11,5 +11,6 @@ var searchData=
   ['usb_2ehpp_8',['usb.hpp',['../usb_8hpp.html',1,'']]],
   ['usb_5fio_2ecpp_9',['usb_io.cpp',['../usb__io_8cpp.html',1,'']]],
   ['usbmux_2ecpp_10',['usbmux.cpp',['../usbmux_8cpp.html',1,'']]],
-  ['usbmux_2ehpp_11',['usbmux.hpp',['../usbmux_8hpp.html',1,'']]]
+  ['usbmux_2ehpp_11',['usbmux.hpp',['../usbmux_8hpp.html',1,'']]],
+  ['utf8_2ehpp_12',['utf8.hpp',['../utf8_8hpp.html',1,'']]]
 ];

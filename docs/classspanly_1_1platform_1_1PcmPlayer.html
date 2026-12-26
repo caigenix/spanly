@@ -136,7 +136,7 @@ Inheritance diagram for spanly::platform::PcmPlayer:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a0bcdf60de9bebd7e02d42f752836e2f2" id="r_a0bcdf60de9bebd7e02d42f752836e2f2"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="#a0bcdf60de9bebd7e02d42f752836e2f2">~PcmPlayer</a> ()=default</td></tr>
-<tr class="memitem:a76e2e0162227c3ff3731490658a9cfb4" id="r_a76e2e0162227c3ff3731490658a9cfb4"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a76e2e0162227c3ff3731490658a9cfb4">Play</a> (const <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;pcm)=0</td></tr>
+<tr class="memitem:a5ab3efbdbe6e8255d750b375c795cc0c" id="r_a5ab3efbdbe6e8255d750b375c795cc0c"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a5ab3efbdbe6e8255d750b375c795cc0c">Play</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> pcm)=0</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
@@ -145,7 +145,7 @@ Static Public Member Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Plays 48 kHz 16-bit PCM from the device (its own sound, or its microphone into the virtual microphone device). Keeps at most ~150 ms queued so it never drifts behind. </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00235">235</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00246">246</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a0bcdf60de9bebd7e02d42f752836e2f2" name="a0bcdf60de9bebd7e02d42f752836e2f2"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0bcdf60de9bebd7e02d42f752836e2f2">&#9670;&#160;</a></span>~PcmPlayer()</h2>
@@ -201,12 +201,12 @@ Static Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 <p><span class="tt">device_uid</span>: play into that device instead of the default output. Null if unavailable. </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2audio_8cpp_source.html#l00178">178</a> of file <a class="el" href="linux_2audio_8cpp_source.html">audio.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2audio_8cpp_source.html#l00179">179</a> of file <a class="el" href="linux_2audio_8cpp_source.html">audio.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a76e2e0162227c3ff3731490658a9cfb4" name="a76e2e0162227c3ff3731490658a9cfb4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a76e2e0162227c3ff3731490658a9cfb4">&#9670;&#160;</a></span>Play()</h2>
+<a id="a5ab3efbdbe6e8255d750b375c795cc0c" name="a5ab3efbdbe6e8255d750b375c795cc0c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5ab3efbdbe6e8255d750b375c795cc0c">&#9670;&#160;</a></span>Play()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -217,7 +217,7 @@ Static Public Member Functions</h2></td></tr>
         <tr>
           <td class="memname">virtual void spanly::platform::PcmPlayer::Play </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>pcm</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a></td>          <td class="paramname"><span class="paramname"><em>pcm</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -228,7 +228,7 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implemented in <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1GstPcmPlayer.html#a5e7e42547075d4ade2b2fe730034d32d">spanly::platform::anonymous_namespace{audio.cpp}::GstPcmPlayer</a>, <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1MacPcmPlayer.html#acf68f27135909b78d996703d86ca9f15">spanly::platform::anonymous_namespace{audio.cpp}::MacPcmPlayer</a>, and <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1WasapiPcmPlayer.html#a775b6f319318b845c6076c5f05ee9eff">spanly::platform::anonymous_namespace{audio.cpp}::WasapiPcmPlayer</a>.</p>
+<p>Implemented in <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1GstPcmPlayer.html#a5b8f2367d7314d2903724a9ba78b1107">spanly::platform::anonymous_namespace{audio.cpp}::GstPcmPlayer</a>, <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1MacPcmPlayer.html#af137521df27c035ecec1478bfc2421b0">spanly::platform::anonymous_namespace{audio.cpp}::MacPcmPlayer</a>, and <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1WasapiPcmPlayer.html#a1852108e600d54cf8a5b5d0f15bdfd9f">spanly::platform::anonymous_namespace{audio.cpp}::WasapiPcmPlayer</a>.</p>
 
 </div>
 </div>

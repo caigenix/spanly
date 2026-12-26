@@ -15,6 +15,5 @@ var windows_2audio_8cpp =
     [ "spanly::platform::anonymous_namespace{audio.cpp}::kCableName", "namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03.html#a91bb678cac6f45db613ad659e9aa5e2d", null ],
     [ "spanly::platform::anonymous_namespace{audio.cpp}::kCableUrl", "namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03.html#a266c895fd9f2d619f970d364221a01b4", null ],
     [ "spanly::platform::anonymous_namespace{audio.cpp}::kConvert", "namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03.html#a1310299ec57398fdd17fcb4864276226", null ],
-    [ "spanly::platform::anonymous_namespace{audio.cpp}::kFriendlyName", "namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03.html#aa105be3c9afbe0ce063652b0a17175e5", null ],
-    [ "spanly::platform::anonymous_namespace{audio.cpp}::kRate", "namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03.html#a11195b76be023c8a3e6a6e7c4ff79e91", null ]
+    [ "spanly::platform::anonymous_namespace{audio.cpp}::kFriendlyName", "namespacespanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03.html#aa105be3c9afbe0ce063652b0a17175e5", null ]
 ];

@@ -2,6 +2,8 @@ var dir_d495f64980bbe38b051833e2ea235ce7 =
 [
     [ "app_sound.cpp", "app__sound_8cpp.html", "app__sound_8cpp" ],
     [ "app_sound.hpp", "app__sound_8hpp.html", "app__sound_8hpp" ],
+    [ "app_windows.cpp", "app__windows_8cpp.html", "app__windows_8cpp" ],
+    [ "appkit.hpp", "appkit_8hpp.html", "appkit_8hpp" ],
     [ "audio.cpp", "mac_2audio_8cpp.html", "mac_2audio_8cpp" ],
     [ "capture.cpp", "mac_2capture_8cpp.html", "mac_2capture_8cpp" ],
     [ "cursor.cpp", "cursor_8cpp.html", "cursor_8cpp" ],
@@ -16,6 +18,8 @@ var dir_d495f64980bbe38b051833e2ea235ce7 =
     [ "system.cpp", "mac_2system_8cpp.html", "mac_2system_8cpp" ],
     [ "tray.cpp", "mac_2tray_8cpp.html", "mac_2tray_8cpp" ],
     [ "update.cpp", "platform_2mac_2update_8cpp.html", "platform_2mac_2update_8cpp" ],
+    [ "video_layer.cpp", "video__layer_8cpp.html", "video__layer_8cpp" ],
+    [ "video_layer.hpp", "video__layer_8hpp.html", "video__layer_8hpp" ],
     [ "video_window.cpp", "mac_2video__window_8cpp.html", "mac_2video__window_8cpp" ],
     [ "viewer_dialog.cpp", "mac_2viewer__dialog_8cpp.html", "mac_2viewer__dialog_8cpp" ],
     [ "viewer_window.cpp", "mac_2viewer__window_8cpp.html", "mac_2viewer__window_8cpp" ]

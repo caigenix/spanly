@@ -4,6 +4,9 @@ var annotated_dup =
       [ "anonymous_namespace{log.cpp}", "namespacespanly_1_1anonymous__namespace_02log_8cpp_03.html", [
         [ "Sink", "structspanly_1_1anonymous__namespace_02log_8cpp_03_1_1Sink.html", "structspanly_1_1anonymous__namespace_02log_8cpp_03_1_1Sink" ]
       ] ],
+      [ "anonymous_namespace{nv12.cpp}", "namespacespanly_1_1anonymous__namespace_02nv12_8cpp_03.html", [
+        [ "Weights", "structspanly_1_1anonymous__namespace_02nv12_8cpp_03_1_1Weights.html", "structspanly_1_1anonymous__namespace_02nv12_8cpp_03_1_1Weights" ]
+      ] ],
       [ "crypto", "namespacespanly_1_1crypto.html", [
         [ "anonymous_namespace{crypto.cpp}", "namespacespanly_1_1crypto_1_1anonymous__namespace_02crypto_8cpp_03.html", [
           [ "Gcm", "structspanly_1_1crypto_1_1anonymous__namespace_02crypto_8cpp_03_1_1Gcm.html", "structspanly_1_1crypto_1_1anonymous__namespace_02crypto_8cpp_03_1_1Gcm" ]
@@ -20,14 +23,16 @@ var annotated_dup =
         [ "FecOverhead", "classspanly_1_1fec_1_1FecOverhead.html", "classspanly_1_1fec_1_1FecOverhead" ]
       ] ],
       [ "hid", "namespacespanly_1_1hid.html", [
-        [ "Key", "structspanly_1_1hid_1_1Key.html", "structspanly_1_1hid_1_1Key" ]
+        [ "Key", "structspanly_1_1hid_1_1Key.html", "structspanly_1_1hid_1_1Key" ],
+        [ "KeySet", "classspanly_1_1hid_1_1KeySet.html", "classspanly_1_1hid_1_1KeySet" ]
       ] ],
       [ "mac", "namespacespanly_1_1mac.html", [
         [ "ClassBuilder", "classspanly_1_1mac_1_1ClassBuilder.html", "classspanly_1_1mac_1_1ClassBuilder" ],
         [ "Keyboard", "classspanly_1_1mac_1_1Keyboard.html", "classspanly_1_1mac_1_1Keyboard" ],
         [ "Pen", "classspanly_1_1mac_1_1Pen.html", "classspanly_1_1mac_1_1Pen" ],
         [ "Pool", "classspanly_1_1mac_1_1Pool.html", "classspanly_1_1mac_1_1Pool" ],
-        [ "Ref", "classspanly_1_1mac_1_1Ref.html", "classspanly_1_1mac_1_1Ref" ]
+        [ "Ref", "classspanly_1_1mac_1_1Ref.html", "classspanly_1_1mac_1_1Ref" ],
+        [ "VideoLayer", "classspanly_1_1mac_1_1VideoLayer.html", "classspanly_1_1mac_1_1VideoLayer" ]
       ] ],
       [ "net", "namespacespanly_1_1net.html", [
         [ "Socket", "classspanly_1_1net_1_1Socket.html", "classspanly_1_1net_1_1Socket" ],
@@ -55,6 +60,7 @@ var annotated_dup =
           [ "Anchor", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Anchor.html", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Anchor" ],
           [ "Duplicator", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator" ],
           [ "DxgiCapture", "classspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1DxgiCapture.html", "classspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1DxgiCapture" ],
+          [ "FramePool", "classspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1FramePool.html", "classspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1FramePool" ],
           [ "GstCapture", "classspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1GstCapture.html", "classspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1GstCapture" ],
           [ "MacCapture", "classspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1MacCapture.html", "classspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1MacCapture" ]
         ] ],
@@ -112,6 +118,9 @@ var annotated_dup =
           [ "MacViewerWindow", "classspanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03_1_1MacViewerWindow.html", "classspanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03_1_1MacViewerWindow" ],
           [ "WinViewerWindow", "classspanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03_1_1WinViewerWindow.html", "classspanly_1_1platform_1_1anonymous__namespace_02viewer__window_8cpp_03_1_1WinViewerWindow" ]
         ] ],
+        [ "gtk", "namespacespanly_1_1platform_1_1gtk.html", [
+          [ "AccessUnits", "classspanly_1_1platform_1_1gtk_1_1AccessUnits.html", "classspanly_1_1platform_1_1gtk_1_1AccessUnits" ]
+        ] ],
         [ "portal", "namespacespanly_1_1platform_1_1portal.html", [
           [ "anonymous_namespace{portal.cpp}", "namespacespanly_1_1platform_1_1portal_1_1anonymous__namespace_02portal_8cpp_03.html", [
             [ "Request", "classspanly_1_1platform_1_1portal_1_1anonymous__namespace_02portal_8cpp_03_1_1Request.html", "classspanly_1_1platform_1_1portal_1_1anonymous__namespace_02portal_8cpp_03_1_1Request" ]
@@ -135,6 +144,7 @@ var annotated_dup =
           [ "GpuConverter", "classspanly_1_1platform_1_1win_1_1GpuConverter.html", "classspanly_1_1platform_1_1win_1_1GpuConverter" ],
           [ "H264Decoder", "classspanly_1_1platform_1_1win_1_1H264Decoder.html", "classspanly_1_1platform_1_1win_1_1H264Decoder" ],
           [ "Keyboard", "classspanly_1_1platform_1_1win_1_1Keyboard.html", "classspanly_1_1platform_1_1win_1_1Keyboard" ],
+          [ "PictureQueue", "classspanly_1_1platform_1_1win_1_1PictureQueue.html", "classspanly_1_1platform_1_1win_1_1PictureQueue" ],
           [ "PointerTypeInfo", "structspanly_1_1platform_1_1win_1_1PointerTypeInfo.html", "structspanly_1_1platform_1_1win_1_1PointerTypeInfo" ],
           [ "SoundCapture", "classspanly_1_1platform_1_1win_1_1SoundCapture.html", "classspanly_1_1platform_1_1win_1_1SoundCapture" ],
           [ "SyntheticApi", "structspanly_1_1platform_1_1win_1_1SyntheticApi.html", "structspanly_1_1platform_1_1win_1_1SyntheticApi" ],
@@ -180,6 +190,7 @@ var annotated_dup =
         [ "Download", "structspanly_1_1update_1_1Download.html", "structspanly_1_1update_1_1Download" ],
         [ "Release", "structspanly_1_1update_1_1Release.html", "structspanly_1_1update_1_1Release" ]
       ] ],
+      [ "App", "classspanly_1_1App.html", "classspanly_1_1App" ],
       [ "AudioDecoder", "classspanly_1_1AudioDecoder.html", "classspanly_1_1AudioDecoder" ],
       [ "AudioEncoder", "classspanly_1_1AudioEncoder.html", "classspanly_1_1AudioEncoder" ],
       [ "Beacon", "classspanly_1_1Beacon.html", "classspanly_1_1Beacon" ],
@@ -189,30 +200,41 @@ var annotated_dup =
       [ "Controller", "classspanly_1_1Controller.html", "classspanly_1_1Controller" ],
       [ "DeviceSession", "classspanly_1_1DeviceSession.html", "classspanly_1_1DeviceSession" ],
       [ "Discovery", "classspanly_1_1Discovery.html", "classspanly_1_1Discovery" ],
+      [ "FieldReader", "classspanly_1_1FieldReader.html", "classspanly_1_1FieldReader" ],
       [ "Finger", "structspanly_1_1Finger.html", "structspanly_1_1Finger" ],
+      [ "FixedBytes", "classspanly_1_1FixedBytes.html", "classspanly_1_1FixedBytes" ],
       [ "FlowControl", "classspanly_1_1FlowControl.html", "classspanly_1_1FlowControl" ],
       [ "Heard", "structspanly_1_1Heard.html", "structspanly_1_1Heard" ],
       [ "Hello", "structspanly_1_1Hello.html", "structspanly_1_1Hello" ],
       [ "HostAddress", "structspanly_1_1HostAddress.html", "structspanly_1_1HostAddress" ],
       [ "HostChoices", "structspanly_1_1HostChoices.html", "structspanly_1_1HostChoices" ],
+      [ "InplaceVector", "classspanly_1_1InplaceVector.html", "classspanly_1_1InplaceVector" ],
+      [ "InputEvent", "structspanly_1_1InputEvent.html", "structspanly_1_1InputEvent" ],
+      [ "InputQueue", "classspanly_1_1InputQueue.html", "classspanly_1_1InputQueue" ],
       [ "KeyEvent", "structspanly_1_1KeyEvent.html", "structspanly_1_1KeyEvent" ],
       [ "Link", "classspanly_1_1Link.html", "classspanly_1_1Link" ],
       [ "Menu", "classspanly_1_1Menu.html", "classspanly_1_1Menu" ],
       [ "MenuItem", "structspanly_1_1MenuItem.html", "structspanly_1_1MenuItem" ],
       [ "Message", "structspanly_1_1Message.html", "structspanly_1_1Message" ],
       [ "MouseEvent", "structspanly_1_1MouseEvent.html", "structspanly_1_1MouseEvent" ],
+      [ "NalUnits", "classspanly_1_1NalUnits.html", "classspanly_1_1NalUnits" ],
       [ "NearbyHost", "structspanly_1_1NearbyHost.html", "structspanly_1_1NearbyHost" ],
       [ "Options", "structspanly_1_1Options.html", "structspanly_1_1Options" ],
       [ "PairedDevice", "structspanly_1_1PairedDevice.html", "structspanly_1_1PairedDevice" ],
       [ "PairedDevices", "classspanly_1_1PairedDevices.html", "classspanly_1_1PairedDevices" ],
+      [ "PcmQueue", "classspanly_1_1PcmQueue.html", "classspanly_1_1PcmQueue" ],
       [ "PenEvent", "structspanly_1_1PenEvent.html", "structspanly_1_1PenEvent" ],
       [ "PlainLink", "classspanly_1_1PlainLink.html", "classspanly_1_1PlainLink" ],
       [ "Reader", "classspanly_1_1Reader.html", "classspanly_1_1Reader" ],
       [ "RecordOpener", "classspanly_1_1RecordOpener.html", "classspanly_1_1RecordOpener" ],
       [ "RecordSealer", "classspanly_1_1RecordSealer.html", "classspanly_1_1RecordSealer" ],
+      [ "Ring", "classspanly_1_1Ring.html", "classspanly_1_1Ring" ],
+      [ "ScrollEvent", "structspanly_1_1ScrollEvent.html", "structspanly_1_1ScrollEvent" ],
       [ "SendCost", "structspanly_1_1SendCost.html", "structspanly_1_1SendCost" ],
       [ "SendQueue", "classspanly_1_1SendQueue.html", "classspanly_1_1SendQueue" ],
+      [ "SessionHost", "classspanly_1_1SessionHost.html", "classspanly_1_1SessionHost" ],
       [ "Settings", "classspanly_1_1Settings.html", "classspanly_1_1Settings" ],
+      [ "SliceStarts", "structspanly_1_1SliceStarts.html", "structspanly_1_1SliceStarts" ],
       [ "SplitAccessUnit", "structspanly_1_1SplitAccessUnit.html", "structspanly_1_1SplitAccessUnit" ],
       [ "Stats", "classspanly_1_1Stats.html", "classspanly_1_1Stats" ],
       [ "Stream", "classspanly_1_1Stream.html", "classspanly_1_1Stream" ],
@@ -222,9 +244,11 @@ var annotated_dup =
       [ "StreamShared", "structspanly_1_1StreamShared.html", "structspanly_1_1StreamShared" ],
       [ "TcpLink", "classspanly_1_1TcpLink.html", "classspanly_1_1TcpLink" ],
       [ "TcpListener", "classspanly_1_1TcpListener.html", "classspanly_1_1TcpListener" ],
+      [ "TouchEvent", "structspanly_1_1TouchEvent.html", "structspanly_1_1TouchEvent" ],
       [ "Translation", "structspanly_1_1Translation.html", "structspanly_1_1Translation" ],
       [ "UdpEndpoint", "classspanly_1_1UdpEndpoint.html", "classspanly_1_1UdpEndpoint" ],
       [ "UdpPacketizer", "classspanly_1_1UdpPacketizer.html", "classspanly_1_1UdpPacketizer" ],
+      [ "UdpPeer", "classspanly_1_1UdpPeer.html", "classspanly_1_1UdpPeer" ],
       [ "Updater", "classspanly_1_1Updater.html", "classspanly_1_1Updater" ],
       [ "UsbDevice", "structspanly_1_1UsbDevice.html", "structspanly_1_1UsbDevice" ],
       [ "UsbLink", "classspanly_1_1UsbLink.html", "classspanly_1_1UsbLink" ],
@@ -234,6 +258,8 @@ var annotated_dup =
       [ "ViewerHosts", "classspanly_1_1ViewerHosts.html", "classspanly_1_1ViewerHosts" ],
       [ "ViewerLink", "classspanly_1_1ViewerLink.html", "classspanly_1_1ViewerLink" ],
       [ "ViewerReader", "classspanly_1_1ViewerReader.html", "classspanly_1_1ViewerReader" ],
-      [ "ViewerSession", "classspanly_1_1ViewerSession.html", "classspanly_1_1ViewerSession" ]
+      [ "ViewerSession", "classspanly_1_1ViewerSession.html", "classspanly_1_1ViewerSession" ],
+      [ "WheelEvent", "structspanly_1_1WheelEvent.html", "structspanly_1_1WheelEvent" ],
+      [ "ZoomEvent", "structspanly_1_1ZoomEvent.html", "structspanly_1_1ZoomEvent" ]
     ] ]
 ];

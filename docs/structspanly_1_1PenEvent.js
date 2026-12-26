@@ -7,7 +7,7 @@ var structspanly_1_1PenEvent =
       [ "kUp", "structspanly_1_1PenEvent.html#acd48785d55d0f67bac9bf9d04a0a2ea1ad743a32e513df37d113c3e7a44064f6e", null ],
       [ "kOut", "structspanly_1_1PenEvent.html#acd48785d55d0f67bac9bf9d04a0a2ea1a136bf6a61c6acd29a2675532189f5821", null ]
     ] ],
-    [ "Encode", "structspanly_1_1PenEvent.html#a4f965bda0f04e0893892b761d416093d", null ],
+    [ "Encode", "structspanly_1_1PenEvent.html#ab0a45c82d0845ecb035d18c1f04695d4", null ],
     [ "Parse", "structspanly_1_1PenEvent.html#adb739f3ae2c730849ba63dd1729cf6fb", null ],
     [ "action", "structspanly_1_1PenEvent.html#a47dbc3926edd23e55bb045d92bd64ae1", null ],
     [ "buttons", "structspanly_1_1PenEvent.html#ab1ba03949a93c2d90a485c0b03226115", null ],

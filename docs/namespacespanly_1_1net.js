@@ -4,6 +4,7 @@ var namespacespanly_1_1net =
     [ "Interface", "structspanly_1_1net_1_1Interface.html", "structspanly_1_1net_1_1Interface" ],
     [ "Address", "structspanly_1_1net_1_1Address.html", "structspanly_1_1net_1_1Address" ],
     [ "Handle", "namespacespanly_1_1net.html#a3d7cef53b1e532053c26472eee7bae87", null ],
+    [ "ReadChunk", "namespacespanly_1_1net.html#a80baf7cb155950d28acffa493ee0b201", null ],
     [ "Socklen", "namespacespanly_1_1net.html#a25db4645c156a563be71eed6867c8917", null ],
     [ "Accept", "namespacespanly_1_1net.html#abd3bba0405e972c89539eadcc2c4b36f", null ],
     [ "AcceptFrom", "namespacespanly_1_1net.html#a6ded89dd9444e5ea5ea1667d0c37adbe", null ],
@@ -19,6 +20,7 @@ var namespacespanly_1_1net =
     [ "OpenSocket", "namespacespanly_1_1net.html#aa48b838cef6e749411d84f64d08d3d10", null ],
     [ "PollOne", "namespacespanly_1_1net.html#a84a2f0984c153d249528a9e75fbe2aaa", null ],
     [ "Receive", "namespacespanly_1_1net.html#a3d1caf97524d35b23ff47d1c805c581d", null ],
+    [ "ReceiveAll", "namespacespanly_1_1net.html#acbfdb714bfcb54b236b89aed94efa6fc", null ],
     [ "ReceiveFrom", "namespacespanly_1_1net.html#a90bca2b063a220a9d899a59f78964bcf", null ],
     [ "SendAll", "namespacespanly_1_1net.html#af1884612da18580b9c261a40bc89fca3", null ],
     [ "SendAllNodes", "namespacespanly_1_1net.html#aadc894d49a022712610c1d3fa5aecc86", null ],
@@ -27,5 +29,6 @@ var namespacespanly_1_1net =
     [ "SetNoDelay", "namespacespanly_1_1net.html#a99b842523105b578417fb8cf99372a06", null ],
     [ "SetReceiveTimeout", "namespacespanly_1_1net.html#ab5e1692bc5df1ac3943656910ba683a4", null ],
     [ "Udp", "namespacespanly_1_1net.html#ad459cce88d827a385fb3edd4df35d6a4", null ],
-    [ "kInvalid", "namespacespanly_1_1net.html#a364c0c19597145750a10860c78dd0d2b", null ]
+    [ "kInvalid", "namespacespanly_1_1net.html#a364c0c19597145750a10860c78dd0d2b", null ],
+    [ "kReadChunkSize", "namespacespanly_1_1net.html#abbcb04f29b7a856a04968d1040917013", null ]
 ];

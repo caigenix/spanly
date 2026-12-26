@@ -136,15 +136,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:af4af7d062bded2fd1951de83ea89da9c" id="r_af4af7d062bded2fd1951de83ea89da9c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#af4af7d062bded2fd1951de83ea89da9c">MacPcmPlayer</a> (const MacPcmPlayer &amp;)=delete</td></tr>
 <tr class="memitem:aa40c30c4fb0defac868b2c4fbcf51023" id="r_aa40c30c4fb0defac868b2c4fbcf51023"><td class="memItemLeft"><a class="el" href="#aab702d3bb22fe9d8d00a6f02013f643c">MacPcmPlayer</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#aa40c30c4fb0defac868b2c4fbcf51023">operator=</a> (const <a class="el" href="#aab702d3bb22fe9d8d00a6f02013f643c">MacPcmPlayer</a> &amp;)=delete</td></tr>
 <tr class="memitem:a6f7b04b30c5d4830b6a7e1a1b10238e5" id="r_a6f7b04b30c5d4830b6a7e1a1b10238e5"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a6f7b04b30c5d4830b6a7e1a1b10238e5">~MacPcmPlayer</a> () override</td></tr>
-<tr class="memitem:acf68f27135909b78d996703d86ca9f15" id="r_acf68f27135909b78d996703d86ca9f15"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#acf68f27135909b78d996703d86ca9f15">Play</a> (const <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;pcm) override</td></tr>
+<tr class="memitem:af137521df27c035ecec1478bfc2421b0" id="r_af137521df27c035ecec1478bfc2421b0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af137521df27c035ecec1478bfc2421b0">Play</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> pcm) override</td></tr>
 <tr class="inherit_header pub_methods_classspanly_1_1platform_1_1PcmPlayer"><td colspan="2">Public Member Functions inherited from <a class="el" href="classspanly_1_1platform_1_1PcmPlayer.html">spanly::platform::PcmPlayer</a></td></tr>
 <tr class="memitem:a0bcdf60de9bebd7e02d42f752836e2f2 pub_methods_classspanly_1_1platform_1_1PcmPlayer" id="r_a0bcdf60de9bebd7e02d42f752836e2f2"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1PcmPlayer.html#a0bcdf60de9bebd7e02d42f752836e2f2">~PcmPlayer</a> ()=default</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
-Static Public Attributes</h2></td></tr>
-<tr class="memitem:aed2accb3133beceeb85992f41c8b18a4" id="r_aed2accb3133beceeb85992f41c8b18a4"><td class="memItemLeft">static constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#aed2accb3133beceeb85992f41c8b18a4">kRate</a> = 48000</td></tr>
-<tr class="memitem:a93eb17a4ae97f9c221be480e7258a684" id="r_a93eb17a4ae97f9c221be480e7258a684"><td class="memItemLeft">static constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#a93eb17a4ae97f9c221be480e7258a684">kBufferFrames</a> = 480</td></tr>
-<tr class="memitem:a42f3c72bf54db7044109295144453ec1" id="r_a42f3c72bf54db7044109295144453ec1"><td class="memItemLeft">static constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#a42f3c72bf54db7044109295144453ec1">kMaxQueued</a> = <a class="el" href="#aed2accb3133beceeb85992f41c8b18a4">kRate</a> * 150 / 1000</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
 Additional Inherited Members</h2></td></tr>
@@ -153,7 +147,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="mac_2audio_8cpp_source.html#l00098">98</a> of file <a class="el" href="mac_2audio_8cpp_source.html">audio.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mac_2audio_8cpp_source.html#l00099">99</a> of file <a class="el" href="mac_2audio_8cpp_source.html">audio.cpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="aab702d3bb22fe9d8d00a6f02013f643c" name="aab702d3bb22fe9d8d00a6f02013f643c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aab702d3bb22fe9d8d00a6f02013f643c">&#9670;&#160;</a></span>MacPcmPlayer() <span class="overload">[1/2]</span></h2>
@@ -178,7 +172,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="mac_2audio_8cpp_source.html#l00104">104</a> of file <a class="el" href="mac_2audio_8cpp_source.html">audio.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mac_2audio_8cpp_source.html#l00101">101</a> of file <a class="el" href="mac_2audio_8cpp_source.html">audio.cpp</a>.</p>
 
 </div>
 </div>
@@ -260,8 +254,8 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="acf68f27135909b78d996703d86ca9f15" name="acf68f27135909b78d996703d86ca9f15"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acf68f27135909b78d996703d86ca9f15">&#9670;&#160;</a></span>Play()</h2>
+<a id="af137521df27c035ecec1478bfc2421b0" name="af137521df27c035ecec1478bfc2421b0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af137521df27c035ecec1478bfc2421b0">&#9670;&#160;</a></span>Play()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -272,7 +266,7 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="memname">void spanly::platform::anonymous_namespace{audio.cpp}::MacPcmPlayer::Play </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>pcm</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a></td>          <td class="paramname"><span class="paramname"><em>pcm</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -283,7 +277,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implements <a class="el" href="classspanly_1_1platform_1_1PcmPlayer.html#a76e2e0162227c3ff3731490658a9cfb4">spanly::platform::PcmPlayer</a>.</p>
+<p>Implements <a class="el" href="classspanly_1_1platform_1_1PcmPlayer.html#a5ab3efbdbe6e8255d750b375c795cc0c">spanly::platform::PcmPlayer</a>.</p>
 
 <p class="definition">Definition at line <a class="el" href="mac_2audio_8cpp_source.html#l00145">145</a> of file <a class="el" href="mac_2audio_8cpp_source.html">audio.cpp</a>.</p>
 
@@ -312,80 +306,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="mac_2audio_8cpp_source.html#l00107">107</a> of file <a class="el" href="mac_2audio_8cpp_source.html">audio.cpp</a>.</p>
-
-</div>
-</div>
-<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="a93eb17a4ae97f9c221be480e7258a684" name="a93eb17a4ae97f9c221be480e7258a684"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a93eb17a4ae97f9c221be480e7258a684">&#9670;&#160;</a></span>kBufferFrames</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">size_t spanly::platform::anonymous_namespace{audio.cpp}::MacPcmPlayer::kBufferFrames = 480</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="mac_2audio_8cpp_source.html#l00101">101</a> of file <a class="el" href="mac_2audio_8cpp_source.html">audio.cpp</a>.</p>
-
-</div>
-</div>
-<a id="a42f3c72bf54db7044109295144453ec1" name="a42f3c72bf54db7044109295144453ec1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a42f3c72bf54db7044109295144453ec1">&#9670;&#160;</a></span>kMaxQueued</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">size_t spanly::platform::anonymous_namespace{audio.cpp}::MacPcmPlayer::kMaxQueued = <a class="el" href="#aed2accb3133beceeb85992f41c8b18a4">kRate</a> * 150 / 1000</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="mac_2audio_8cpp_source.html#l00102">102</a> of file <a class="el" href="mac_2audio_8cpp_source.html">audio.cpp</a>.</p>
-
-</div>
-</div>
-<a id="aed2accb3133beceeb85992f41c8b18a4" name="aed2accb3133beceeb85992f41c8b18a4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aed2accb3133beceeb85992f41c8b18a4">&#9670;&#160;</a></span>kRate</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">int spanly::platform::anonymous_namespace{audio.cpp}::MacPcmPlayer::kRate = 48000</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="mac_2audio_8cpp_source.html#l00100">100</a> of file <a class="el" href="mac_2audio_8cpp_source.html">audio.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mac_2audio_8cpp_source.html#l00104">104</a> of file <a class="el" href="mac_2audio_8cpp_source.html">audio.cpp</a>.</p>
 
 </div>
 </div>

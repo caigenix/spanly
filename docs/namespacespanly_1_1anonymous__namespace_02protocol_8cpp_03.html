@@ -122,29 +122,61 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespacespanl
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a7fb0be8d485f1dc5849435087ed3a474" id="r_a7fb0be8d485f1dc5849435087ed3a474"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7fb0be8d485f1dc5849435087ed3a474">PutF32</a> (<a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;out, float f)</td></tr>
+<tr class="memitem:a048c4f0997c5300ea2914fc2f81a95fb" id="r_a048c4f0997c5300ea2914fc2f81a95fb"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a048c4f0997c5300ea2914fc2f81a95fb">WholePcm</a> (size_t length, size_t channels)</td></tr>
+<tr class="memdesc:a048c4f0997c5300ea2914fc2f81a95fb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whole samples of 16-bit PCM, as much as one message carries.  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:af1ebdf82e1593f28a32e822831c7621f" id="r_af1ebdf82e1593f28a32e822831c7621f"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#af1ebdf82e1593f28a32e822831c7621f">kHexBase</a> = 16</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="a7fb0be8d485f1dc5849435087ed3a474" name="a7fb0be8d485f1dc5849435087ed3a474"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7fb0be8d485f1dc5849435087ed3a474">&#9670;&#160;</a></span>PutF32()</h2>
+<a id="a048c4f0997c5300ea2914fc2f81a95fb" name="a048c4f0997c5300ea2914fc2f81a95fb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a048c4f0997c5300ea2914fc2f81a95fb">&#9670;&#160;</a></span>WholePcm()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void spanly::anonymous_namespace{protocol.cpp}::PutF32 </td>
+          <td class="memname">bool spanly::anonymous_namespace{protocol.cpp}::WholePcm </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>out</em></span>, </td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>length</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>f</em></span>&#160;)</td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>channels</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00273">273</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p>Whole samples of 16-bit PCM, as much as one message carries. </p>
+
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00078">78</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="af1ebdf82e1593f28a32e822831c7621f" name="af1ebdf82e1593f28a32e822831c7621f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af1ebdf82e1593f28a32e822831c7621f">&#9670;&#160;</a></span>kHexBase</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spanly::anonymous_namespace{protocol.cpp}::kHexBase = 16</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00210">210</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>

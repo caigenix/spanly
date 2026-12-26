@@ -12,7 +12,7 @@ var structspanly_1_1MouseEvent =
       [ "kBack", "structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389eea0d30e696d27fbe3498ed055b86f09a28", null ],
       [ "kForward", "structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389eea71b7c924589bff5733e86c8c9991dc18", null ]
     ] ],
-    [ "Encode", "structspanly_1_1MouseEvent.html#aed0d566ed18cd34f4bc639460b695969", null ],
+    [ "Encode", "structspanly_1_1MouseEvent.html#abd36f2a62ac2a046b13c271b5de51cbe", null ],
     [ "Parse", "structspanly_1_1MouseEvent.html#a393bb77a104950c28a08d9f148fb2aa4", null ],
     [ "action", "structspanly_1_1MouseEvent.html#acde9a43e7d3bbdda7e445a994944753d", null ],
     [ "button", "structspanly_1_1MouseEvent.html#a14398dcd1c6d1d570574cf7fa8b689a6", null ],

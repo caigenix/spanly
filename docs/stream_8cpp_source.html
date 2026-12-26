@@ -129,527 +129,524 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('stream_8cpp_so
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;iterator&gt;</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;memory&gt;</span></div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &lt;mutex&gt;</span></div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &lt;optional&gt;</span></div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#include &lt;string&gt;</span></div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#include &lt;utility&gt;</span></div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#include &lt;vector&gt;</span></div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span> </div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacespanly.html">spanly</a> {</div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span></div>
-<div class="foldopen" id="foldopen00021" data-start="{" data-end="};">
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno"><a class="line" href="structspanly_1_1CaptureRoute.html">   21</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structspanly_1_1CaptureRoute.html">CaptureRoute</a> {</div>
-<div class="foldopen" id="foldopen00022" data-start="{" data-end="}">
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno"><a class="line" href="structspanly_1_1CaptureRoute.html#af93ddd5dff2416fa26778710ef4efdc2">   22</a></span>  std::shared_ptr&lt;Stream&gt; <a class="code hl_function" href="structspanly_1_1CaptureRoute.html#af93ddd5dff2416fa26778710ef4efdc2">Get</a>() {</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    std::scoped_lock lock(<a class="code hl_variable" href="structspanly_1_1CaptureRoute.html#a419a0c996689c1d787bc5a81ac973d91">m</a>);</div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    <span class="keywordflow">return</span> <a class="code hl_variable" href="structspanly_1_1CaptureRoute.html#abdd970e7d9766019dafa7169c493c2c0">stream</a>.lock();</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>  }</div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &lt;string&gt;</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#include &lt;utility&gt;</span></div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#include &lt;vector&gt;</span></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span> </div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacespanly.html">spanly</a> {</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span></div>
+<div class="foldopen" id="foldopen00020" data-start="{" data-end="};">
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno"><a class="line" href="structspanly_1_1CaptureRoute.html">   20</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structspanly_1_1CaptureRoute.html">CaptureRoute</a> {</div>
+<div class="foldopen" id="foldopen00021" data-start="{" data-end="}">
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno"><a class="line" href="structspanly_1_1CaptureRoute.html#af93ddd5dff2416fa26778710ef4efdc2">   21</a></span>  std::shared_ptr&lt;Stream&gt; <a class="code hl_function" href="structspanly_1_1CaptureRoute.html#af93ddd5dff2416fa26778710ef4efdc2">Get</a>() {</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    std::scoped_lock lock(<a class="code hl_variable" href="structspanly_1_1CaptureRoute.html#a419a0c996689c1d787bc5a81ac973d91">m</a>);</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    <span class="keywordflow">return</span> <a class="code hl_variable" href="structspanly_1_1CaptureRoute.html#abdd970e7d9766019dafa7169c493c2c0">stream</a>.lock();</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>  }</div>
 </div>
-<div class="foldopen" id="foldopen00026" data-start="{" data-end="}">
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno"><a class="line" href="structspanly_1_1CaptureRoute.html#a2912494ba4a67e8bfc9082ade76a013a">   26</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="structspanly_1_1CaptureRoute.html#a2912494ba4a67e8bfc9082ade76a013a">Set</a>(<span class="keyword">const</span> std::weak_ptr&lt;Stream&gt;&amp; s) {</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    std::scoped_lock lock(<a class="code hl_variable" href="structspanly_1_1CaptureRoute.html#a419a0c996689c1d787bc5a81ac973d91">m</a>);</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    <a class="code hl_variable" href="structspanly_1_1CaptureRoute.html#abdd970e7d9766019dafa7169c493c2c0">stream</a> = s;</div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>  }</div>
+<div class="foldopen" id="foldopen00025" data-start="{" data-end="}">
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno"><a class="line" href="structspanly_1_1CaptureRoute.html#a2912494ba4a67e8bfc9082ade76a013a">   25</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="structspanly_1_1CaptureRoute.html#a2912494ba4a67e8bfc9082ade76a013a">Set</a>(<span class="keyword">const</span> std::weak_ptr&lt;Stream&gt;&amp; s) {</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    std::scoped_lock lock(<a class="code hl_variable" href="structspanly_1_1CaptureRoute.html#a419a0c996689c1d787bc5a81ac973d91">m</a>);</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    <a class="code hl_variable" href="structspanly_1_1CaptureRoute.html#abdd970e7d9766019dafa7169c493c2c0">stream</a> = s;</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>  }</div>
 </div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span> </div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno"><a class="line" href="structspanly_1_1CaptureRoute.html#a419a0c996689c1d787bc5a81ac973d91">   31</a></span>  std::mutex <a class="code hl_variable" href="structspanly_1_1CaptureRoute.html#a419a0c996689c1d787bc5a81ac973d91">m</a>;</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno"><a class="line" href="structspanly_1_1CaptureRoute.html#abdd970e7d9766019dafa7169c493c2c0">   32</a></span>  std::weak_ptr&lt;Stream&gt; <a class="code hl_variable" href="structspanly_1_1CaptureRoute.html#abdd970e7d9766019dafa7169c493c2c0">stream</a>;</div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>};</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span> </div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno"><a class="line" href="structspanly_1_1CaptureRoute.html#a419a0c996689c1d787bc5a81ac973d91">   30</a></span>  std::mutex <a class="code hl_variable" href="structspanly_1_1CaptureRoute.html#a419a0c996689c1d787bc5a81ac973d91">m</a>;</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno"><a class="line" href="structspanly_1_1CaptureRoute.html#abdd970e7d9766019dafa7169c493c2c0">   31</a></span>  std::weak_ptr&lt;Stream&gt; <a class="code hl_variable" href="structspanly_1_1CaptureRoute.html#abdd970e7d9766019dafa7169c493c2c0">stream</a>;</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>};</div>
 </div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span> </div>
-<div class="foldopen" id="foldopen00035" data-start="{" data-end="};">
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno"><a class="line" href="structspanly_1_1StreamShared.html">   35</a></span><span class="keyword">struct </span><a class="code hl_function" href="structspanly_1_1StreamShared.html#a9f7612fdfb38f960be23d7b43dcdfc8c">StreamShared</a> {</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno"><a class="line" href="structspanly_1_1StreamShared.html#a9f7612fdfb38f960be23d7b43dcdfc8c">   36</a></span>  <span class="keyword">explicit</span> <a class="code hl_function" href="structspanly_1_1StreamShared.html#a9f7612fdfb38f960be23d7b43dcdfc8c">StreamShared</a>(<a class="code hl_struct" href="structspanly_1_1Streams_1_1Backend.html">Streams::Backend</a> b) : <a class="code hl_variable" href="structspanly_1_1StreamShared.html#a284b79cbc3e95590dc227bab582e9b45">backend</a>(std::move(b)) {}</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span> </div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno"><a class="line" href="structspanly_1_1StreamShared.html#a284b79cbc3e95590dc227bab582e9b45">   38</a></span>  <span class="keyword">const</span> <a class="code hl_struct" href="structspanly_1_1Streams_1_1Backend.html">Streams::Backend</a> <a class="code hl_variable" href="structspanly_1_1StreamShared.html#a284b79cbc3e95590dc227bab582e9b45">backend</a>;</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno"><a class="line" href="structspanly_1_1StreamShared.html#a4f37a7a601d7db1636a56181b7db3215">   39</a></span>  uint64_t <a class="code hl_variable" href="structspanly_1_1StreamShared.html#a4f37a7a601d7db1636a56181b7db3215">clock</a> = 0;  <span class="comment">// main thread</span></div>
-<div class="foldopen" id="foldopen00042" data-start="{" data-end="};">
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno"><a class="line" href="structspanly_1_1StreamShared_1_1Idle.html">   42</a></span>  <span class="keyword">struct </span><a class="code hl_struct" href="structspanly_1_1StreamShared_1_1Idle.html">Idle</a> {</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno"><a class="line" href="structspanly_1_1StreamShared_1_1Idle.html#a98a51cacff1b1af12ee4d2a3af74e27d">   43</a></span>    std::shared_ptr&lt;platform::Capture&gt; <a class="code hl_variable" href="structspanly_1_1StreamShared_1_1Idle.html#a98a51cacff1b1af12ee4d2a3af74e27d">capture</a>;</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno"><a class="line" href="structspanly_1_1StreamShared_1_1Idle.html#ade3627ddb514380014ed6fb8b766254f">   44</a></span>    std::shared_ptr&lt;CaptureRoute&gt; <a class="code hl_variable" href="structspanly_1_1StreamShared_1_1Idle.html#ade3627ddb514380014ed6fb8b766254f">route</a>;</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>  };</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span> </div>
+<div class="foldopen" id="foldopen00034" data-start="{" data-end="};">
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno"><a class="line" href="structspanly_1_1StreamShared.html">   34</a></span><span class="keyword">struct </span><a class="code hl_function" href="structspanly_1_1StreamShared.html#a9f7612fdfb38f960be23d7b43dcdfc8c">StreamShared</a> {</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno"><a class="line" href="structspanly_1_1StreamShared.html#a9f7612fdfb38f960be23d7b43dcdfc8c">   35</a></span>  <span class="keyword">explicit</span> <a class="code hl_function" href="structspanly_1_1StreamShared.html#a9f7612fdfb38f960be23d7b43dcdfc8c">StreamShared</a>(<a class="code hl_struct" href="structspanly_1_1Streams_1_1Backend.html">Streams::Backend</a> b) : <a class="code hl_variable" href="structspanly_1_1StreamShared.html#a284b79cbc3e95590dc227bab582e9b45">backend</a>(std::move(b)) {}</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span> </div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno"><a class="line" href="structspanly_1_1StreamShared.html#a284b79cbc3e95590dc227bab582e9b45">   37</a></span>  <span class="keyword">const</span> <a class="code hl_struct" href="structspanly_1_1Streams_1_1Backend.html">Streams::Backend</a> <a class="code hl_variable" href="structspanly_1_1StreamShared.html#a284b79cbc3e95590dc227bab582e9b45">backend</a>;</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno"><a class="line" href="structspanly_1_1StreamShared.html#a4f37a7a601d7db1636a56181b7db3215">   38</a></span>  uint64_t <a class="code hl_variable" href="structspanly_1_1StreamShared.html#a4f37a7a601d7db1636a56181b7db3215">clock</a> = 0;  <span class="comment">// main thread</span></div>
+<div class="foldopen" id="foldopen00041" data-start="{" data-end="};">
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno"><a class="line" href="structspanly_1_1StreamShared_1_1Idle.html">   41</a></span>  <span class="keyword">struct </span><a class="code hl_struct" href="structspanly_1_1StreamShared_1_1Idle.html">Idle</a> {</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno"><a class="line" href="structspanly_1_1StreamShared_1_1Idle.html#a98a51cacff1b1af12ee4d2a3af74e27d">   42</a></span>    std::shared_ptr&lt;platform::Capture&gt; <a class="code hl_variable" href="structspanly_1_1StreamShared_1_1Idle.html#a98a51cacff1b1af12ee4d2a3af74e27d">capture</a>;</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno"><a class="line" href="structspanly_1_1StreamShared_1_1Idle.html#ade3627ddb514380014ed6fb8b766254f">   43</a></span>    std::shared_ptr&lt;CaptureRoute&gt; <a class="code hl_variable" href="structspanly_1_1StreamShared_1_1Idle.html#ade3627ddb514380014ed6fb8b766254f">route</a>;</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>  };</div>
 </div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno"><a class="line" href="structspanly_1_1StreamShared.html#a068812e1b8bc75965a79a3e738dcdb75">   46</a></span>  std::mutex <a class="code hl_variable" href="structspanly_1_1StreamShared.html#a068812e1b8bc75965a79a3e738dcdb75">m</a>;  <span class="comment">// guards idle: a capture comes back on the thread it stops on</span></div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno"><a class="line" href="structspanly_1_1StreamShared.html#ab5ed41b8b2aaa9902c0d457401fe68c7">   47</a></span>  std::vector&lt;Idle&gt; <a class="code hl_variable" href="structspanly_1_1StreamShared.html#ab5ed41b8b2aaa9902c0d457401fe68c7">idle</a>;</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>};</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno"><a class="line" href="structspanly_1_1StreamShared.html#a068812e1b8bc75965a79a3e738dcdb75">   45</a></span>  std::mutex <a class="code hl_variable" href="structspanly_1_1StreamShared.html#a068812e1b8bc75965a79a3e738dcdb75">m</a>;  <span class="comment">// guards idle: a capture comes back on the thread it stops on</span></div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno"><a class="line" href="structspanly_1_1StreamShared.html#ab5ed41b8b2aaa9902c0d457401fe68c7">   46</a></span>  std::vector&lt;Idle&gt; <a class="code hl_variable" href="structspanly_1_1StreamShared.html#ab5ed41b8b2aaa9902c0d457401fe68c7">idle</a>;</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>};</div>
 </div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span> </div>
-<div class="foldopen" id="foldopen00050" data-start="{" data-end="}">
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno"><a class="line" href="namespacespanly_1_1anonymous__namespace_02stream_8cpp_03.html">   50</a></span><span class="keyword">namespace </span>{</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span></div>
-<div class="foldopen" id="foldopen00054" data-start="{" data-end="}">
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno"><a class="line" href="namespacespanly_1_1anonymous__namespace_02stream_8cpp_03.html#a5a0672d272ab687278c95547a2a11bf5">   54</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="namespacespanly_1_1anonymous__namespace_02stream_8cpp_03.html#a5a0672d272ab687278c95547a2a11bf5">GiveBack</a>(<span class="keyword">const</span> std::shared_ptr&lt;StreamShared&gt;&amp; shared,</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>              <span class="keyword">const</span> std::shared_ptr&lt;CaptureRoute&gt;&amp; route,</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>              <span class="keyword">const</span> std::shared_ptr&lt;platform::Capture&gt;&amp; capture,</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>              std::function&lt;<span class="keywordtype">void</span>()&gt; done) {</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>  route-&gt;Set({});  <span class="comment">// what it captures on its way out goes nowhere</span></div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>  capture-&gt;Stop([shared, route, capture, done = std::move(done)] {</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    {</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>      std::scoped_lock lock(shared-&gt;m);</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>      shared-&gt;idle.push_back({.capture = capture, .route = route});</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    }</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    <span class="keywordflow">if</span> (done) done();</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>  });</div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>}</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span> </div>
+<div class="foldopen" id="foldopen00049" data-start="{" data-end="}">
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno"><a class="line" href="namespacespanly_1_1anonymous__namespace_02stream_8cpp_03.html">   49</a></span><span class="keyword">namespace </span>{</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span></div>
+<div class="foldopen" id="foldopen00053" data-start="{" data-end="}">
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno"><a class="line" href="namespacespanly_1_1anonymous__namespace_02stream_8cpp_03.html#a5a0672d272ab687278c95547a2a11bf5">   53</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="namespacespanly_1_1anonymous__namespace_02stream_8cpp_03.html#a5a0672d272ab687278c95547a2a11bf5">GiveBack</a>(<span class="keyword">const</span> std::shared_ptr&lt;StreamShared&gt;&amp; shared,</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>              <span class="keyword">const</span> std::shared_ptr&lt;CaptureRoute&gt;&amp; route,</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>              <span class="keyword">const</span> std::shared_ptr&lt;platform::Capture&gt;&amp; capture,</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>              std::function&lt;<span class="keywordtype">void</span>()&gt; done) {</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>  route-&gt;Set({});  <span class="comment">// what it captures on its way out goes nowhere</span></div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>  capture-&gt;Stop([shared, route, capture, done = std::move(done)] {</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    {</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>      std::scoped_lock lock(shared-&gt;m);</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>      shared-&gt;idle.push_back({.capture = capture, .route = route});</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    }</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    <span class="keywordflow">if</span> (done) done();</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>  });</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>}</div>
 </div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span> </div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>}  <span class="comment">// namespace</span></div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span> </div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>}  <span class="comment">// namespace</span></div>
 </div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span> </div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span><span class="comment">// MARK: Streams</span></div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span> </div>
-<div class="foldopen" id="foldopen00072" data-start="{" data-end="}">
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno"><a class="line" href="classspanly_1_1Streams.html#a8a852a1e364ccdaceef7968c47da5122">   72</a></span><a class="code hl_function" href="classspanly_1_1Streams.html#a8a852a1e364ccdaceef7968c47da5122">Streams::Streams</a>(<a class="code hl_struct" href="structspanly_1_1Streams_1_1Backend.html">Backend</a> backend)</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    : shared_(std::make_shared&lt;<a class="code hl_struct" href="structspanly_1_1StreamShared.html">StreamShared</a>&gt;(std::move(backend))) {}</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span> </div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span><span class="comment">// MARK: Streams</span></div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span> </div>
+<div class="foldopen" id="foldopen00071" data-start="{" data-end="}">
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno"><a class="line" href="classspanly_1_1Streams.html#a8a852a1e364ccdaceef7968c47da5122">   71</a></span><a class="code hl_function" href="classspanly_1_1Streams.html#a8a852a1e364ccdaceef7968c47da5122">Streams::Streams</a>(<a class="code hl_struct" href="structspanly_1_1Streams_1_1Backend.html">Backend</a> backend)</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    : shared_(std::make_shared&lt;<a class="code hl_struct" href="structspanly_1_1StreamShared.html">StreamShared</a>&gt;(std::move(backend))) {}</div>
 </div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span> </div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno"><a class="line" href="classspanly_1_1Streams.html#a3ac42c17d8ff8238948b90c8820e1550">   75</a></span>uint64_t <a class="code hl_function" href="classspanly_1_1Streams.html#a3ac42c17d8ff8238948b90c8820e1550">Streams::Mark</a>() { <span class="keywordflow">return</span> ++shared_-&gt;clock; }</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span> </div>
-<div class="foldopen" id="foldopen00077" data-start="{" data-end="}">
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno"><a class="line" href="classspanly_1_1Streams.html#ae6b1fd5f8476e7758e3fe3017c6efdea">   77</a></span>std::shared_ptr&lt;Stream&gt; <a class="code hl_function" href="classspanly_1_1Streams.html#ae6b1fd5f8476e7758e3fe3017c6efdea">Streams::Join</a>(</div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>    <span class="keyword">const</span> <a class="code hl_struct" href="structspanly_1_1StreamSettings.html">StreamSettings</a>&amp; settings, <span class="keyword">const</span> std::shared_ptr&lt;StreamMember&gt;&amp; member,</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    <span class="keywordtype">int</span> bitrate, <span class="keywordtype">bool</span> sound, uint64_t since) {</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>  Stream::Entry entry{</div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>      .member = member, .id = member.get(), .sound = sound, .bitrate = bitrate};</div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>  <span class="keywordflow">if</span> (<span class="keyword">auto</span> s = Find(settings)) {</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    <span class="keywordtype">bool</span> starting = s-&gt;Add(std::move(entry));</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    s-&gt;UpdateBitrate();</div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>    <span class="keywordflow">if</span> (s-&gt;started_ &lt; since || (sound &amp;&amp; !s-&gt;sound_)) {</div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>      <span class="keywordtype">int</span> lowest = 0;</div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>      {</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>        std::scoped_lock lock(s-&gt;m_);</div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>        lowest = s-&gt;bitrate_;</div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>        <span class="comment">// With the sound if any of them wants it (one still to come back may).</span></div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>        s-&gt;sound_ = std::ranges::any_of(*s-&gt;entries_, &amp;Stream::Entry::sound);</div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>      }</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>      <span class="keywordflow">if</span> (<span class="keyword">auto</span> encoder = MakeEncoder(settings, lowest, s)) {</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>        s-&gt;SetEncoder(std::move(encoder));</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>      }</div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>      s-&gt;Restart(<a class="code hl_function" href="classspanly_1_1Streams.html#a3ac42c17d8ff8238948b90c8820e1550">Mark</a>());</div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (!starting) {</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>      member-&gt;Started(s, <span class="stringliteral">&quot;&quot;</span>);</div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    }</div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>    <span class="keywordflow">return</span> s;</div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>  }</div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>  <span class="keyword">auto</span> s = std::shared_ptr&lt;Stream&gt;(<span class="keyword">new</span> <a class="code hl_function" href="classspanly_1_1Stream.html#a71ca31a0baa0d136632e3e7855a6bfad">Stream</a>(shared_, settings));</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>  <span class="keyword">auto</span> encoder = MakeEncoder(settings, bitrate, s);</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>  <span class="keywordflow">if</span> (!encoder) <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>  <span class="keyword">auto</span> [capture, route] = TakeCapture();</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>  <span class="keywordflow">if</span> (!capture) <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>  route-&gt;Set(s);</div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>  s-&gt;capture_ = std::move(capture);</div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>  s-&gt;route_ = std::move(route);</div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>  s-&gt;sound_ = sound;</div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>  {</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    std::scoped_lock lock(s-&gt;m_);</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>    s-&gt;encoder_ = std::move(encoder);</div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>    s-&gt;bitrate_ = bitrate;</div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>    s-&gt;entries_ =</div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>        std::make_shared&lt;Stream::Entries&gt;(Stream::Entries{std::move(entry)});</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>  }</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>  streams_.push_back(s);</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>  s-&gt;Begin(<a class="code hl_function" href="classspanly_1_1Streams.html#a3ac42c17d8ff8238948b90c8820e1550">Mark</a>());</div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>  <span class="keywordflow">return</span> s;</div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>}</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span> </div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno"><a class="line" href="classspanly_1_1Streams.html#a3ac42c17d8ff8238948b90c8820e1550">   74</a></span>uint64_t <a class="code hl_function" href="classspanly_1_1Streams.html#a3ac42c17d8ff8238948b90c8820e1550">Streams::Mark</a>() { <span class="keywordflow">return</span> ++shared_-&gt;clock; }</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span> </div>
+<div class="foldopen" id="foldopen00076" data-start="{" data-end="}">
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno"><a class="line" href="classspanly_1_1Streams.html#ae6b1fd5f8476e7758e3fe3017c6efdea">   76</a></span>std::shared_ptr&lt;Stream&gt; <a class="code hl_function" href="classspanly_1_1Streams.html#ae6b1fd5f8476e7758e3fe3017c6efdea">Streams::Join</a>(</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>    <span class="keyword">const</span> <a class="code hl_struct" href="structspanly_1_1StreamSettings.html">StreamSettings</a>&amp; settings, <span class="keyword">const</span> std::shared_ptr&lt;StreamMember&gt;&amp; member,</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>    <span class="keywordtype">int</span> bitrate, <span class="keywordtype">bool</span> sound, uint64_t since) {</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>  Stream::Entry entry{</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>      .member = member, .id = member.get(), .sound = sound, .bitrate = bitrate};</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>  <span class="keywordflow">if</span> (<span class="keyword">auto</span> s = Find(settings)) {</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    <span class="keywordtype">bool</span> starting = s-&gt;Add(std::move(entry));</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    s-&gt;UpdateBitrate();</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    <span class="keywordflow">if</span> (s-&gt;started_ &lt; since || (sound &amp;&amp; !s-&gt;sound_)) {</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>      <span class="keywordtype">int</span> lowest = 0;</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>      {</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>        std::scoped_lock lock(s-&gt;m_);</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>        lowest = s-&gt;bitrate_;</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>        <span class="comment">// With the sound if any of them wants it (one still to come back may).</span></div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>        s-&gt;sound_ = std::ranges::any_of(*s-&gt;entries_, &amp;Stream::Entry::sound);</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>      }</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>      <span class="keywordflow">if</span> (<span class="keyword">auto</span> encoder = MakeEncoder(settings, lowest, s)) {</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>        s-&gt;SetEncoder(std::move(encoder));</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>      }</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>      s-&gt;Restart(<a class="code hl_function" href="classspanly_1_1Streams.html#a3ac42c17d8ff8238948b90c8820e1550">Mark</a>());</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (!starting) {</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>      member-&gt;Started(s, <span class="stringliteral">&quot;&quot;</span>);</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    }</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    <span class="keywordflow">return</span> s;</div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>  }</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>  <span class="keyword">auto</span> s = std::shared_ptr&lt;Stream&gt;(<span class="keyword">new</span> <a class="code hl_function" href="classspanly_1_1Stream.html#a71ca31a0baa0d136632e3e7855a6bfad">Stream</a>(shared_, settings));</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>  <span class="keyword">auto</span> encoder = MakeEncoder(settings, bitrate, s);</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>  <span class="keywordflow">if</span> (!encoder) <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>  <span class="keyword">auto</span> [capture, route] = TakeCapture();</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>  <span class="keywordflow">if</span> (!capture) <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>  route-&gt;Set(s);</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>  s-&gt;capture_ = std::move(capture);</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>  s-&gt;route_ = std::move(route);</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>  s-&gt;sound_ = sound;</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>  {</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>    std::scoped_lock lock(s-&gt;m_);</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    s-&gt;encoder_ = std::move(encoder);</div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>    s-&gt;bitrate_ = bitrate;</div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>    s-&gt;entries_ =</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>        std::make_shared&lt;Stream::Entries&gt;(Stream::Entries{std::move(entry)});</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>  }</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>  streams_.push_back(s);</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>  s-&gt;Begin(<a class="code hl_function" href="classspanly_1_1Streams.html#a3ac42c17d8ff8238948b90c8820e1550">Mark</a>());</div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>  <span class="keywordflow">return</span> s;</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>}</div>
 </div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span> </div>
-<div class="foldopen" id="foldopen00123" data-start="{" data-end="}">
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno"><a class="line" href="classspanly_1_1Streams.html#acd13c31b0ac1e2198bd483f5a33898ef">  123</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="classspanly_1_1Streams.html#acd13c31b0ac1e2198bd483f5a33898ef">Streams::Resize</a>(<span class="keyword">const</span> std::shared_ptr&lt;Stream&gt;&amp; stream,</div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>                     <span class="keyword">const</span> <a class="code hl_class" href="classspanly_1_1StreamMember.html">StreamMember</a>* member, <span class="keywordtype">int</span> width, <span class="keywordtype">int</span> height) {</div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>  <span class="keywordflow">if</span> (!stream-&gt;Live()) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>  <span class="keyword">auto</span> entries = stream-&gt;Snapshot();</div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>  <span class="keywordflow">if</span> (entries-&gt;size() != 1 || entries-&gt;front().id != member) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>  <a class="code hl_struct" href="structspanly_1_1StreamSettings.html">StreamSettings</a> target = stream-&gt;settings_;</div>
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>  target.<a class="code hl_variable" href="structspanly_1_1StreamSettings.html#a36f9fd5f581644be82ae452e4b4caa8e">width</a> = width;</div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>  target.<a class="code hl_variable" href="structspanly_1_1StreamSettings.html#a6998549c94be4a9c341038f84e238544">height</a> = height;</div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>  <span class="keywordflow">if</span> (Find(target)) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>  <span class="keywordtype">int</span> bitrate = 0;</div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>  {</div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>    std::scoped_lock lock(stream-&gt;m_);</div>
-<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>    bitrate = stream-&gt;bitrate_;</div>
-<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>  }</div>
-<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>  <span class="keyword">auto</span> encoder = MakeEncoder(target, bitrate, stream);</div>
-<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>  <span class="keywordflow">if</span> (!encoder) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>  stream-&gt;Resize(width, height, std::move(encoder));</div>
-<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>  <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>}</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span> </div>
+<div class="foldopen" id="foldopen00122" data-start="{" data-end="}">
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno"><a class="line" href="classspanly_1_1Streams.html#acd13c31b0ac1e2198bd483f5a33898ef">  122</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="classspanly_1_1Streams.html#acd13c31b0ac1e2198bd483f5a33898ef">Streams::Resize</a>(<span class="keyword">const</span> std::shared_ptr&lt;Stream&gt;&amp; stream,</div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>                     <span class="keyword">const</span> <a class="code hl_class" href="classspanly_1_1StreamMember.html">StreamMember</a>* member, <span class="keywordtype">int</span> width, <span class="keywordtype">int</span> height) {</div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>  <span class="keywordflow">if</span> (!stream-&gt;Live()) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>  <span class="keyword">auto</span> entries = stream-&gt;Snapshot();</div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>  <span class="keywordflow">if</span> (entries-&gt;size() != 1 || entries-&gt;front().id != member) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>  <a class="code hl_struct" href="structspanly_1_1StreamSettings.html">StreamSettings</a> target = stream-&gt;settings_;</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>  target.<a class="code hl_variable" href="structspanly_1_1StreamSettings.html#a36f9fd5f581644be82ae452e4b4caa8e">width</a> = width;</div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>  target.<a class="code hl_variable" href="structspanly_1_1StreamSettings.html#a6998549c94be4a9c341038f84e238544">height</a> = height;</div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>  <span class="keywordflow">if</span> (Find(target)) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>  <span class="keywordtype">int</span> bitrate = 0;</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>  {</div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>    std::scoped_lock lock(stream-&gt;m_);</div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>    bitrate = stream-&gt;bitrate_;</div>
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>  }</div>
+<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>  <span class="keyword">auto</span> encoder = MakeEncoder(target, bitrate, stream);</div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>  <span class="keywordflow">if</span> (!encoder) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>  stream-&gt;Resize(width, height, std::move(encoder));</div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>  <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>}</div>
 </div>
-<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span> </div>
-<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>std::shared_ptr&lt;Stream&gt; Streams::Find(<span class="keyword">const</span> <a class="code hl_struct" href="structspanly_1_1StreamSettings.html">StreamSettings</a>&amp; settings) {</div>
-<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>  std::erase_if(streams_, [](<span class="keyword">const</span> std::weak_ptr&lt;Stream&gt;&amp; w) {</div>
-<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>    <span class="keyword">auto</span> s = w.lock();</div>
-<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>    <span class="keywordflow">return</span> !s || !s-&gt;Live();</div>
-<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>  });</div>
-<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; w : streams_) {</div>
-<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>    <span class="keyword">auto</span> s = w.lock();</div>
-<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>    <span class="keywordflow">if</span> (s &amp;&amp; s-&gt;settings_ == settings) <span class="keywordflow">return</span> s;</div>
-<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>  }</div>
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>  <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>}</div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span></div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>std::shared_ptr&lt;platform::Encoder&gt; Streams::MakeEncoder(</div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>    <span class="keyword">const</span> <a class="code hl_struct" href="structspanly_1_1StreamSettings.html">StreamSettings</a>&amp; settings, <span class="keywordtype">int</span> bitrate,</div>
-<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>    <span class="keyword">const</span> std::shared_ptr&lt;Stream&gt;&amp; stream)<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>  <span class="keyword">const</span> <span class="keyword">auto</span>&amp; make = shared_-&gt;backend.encoder;</div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>  std::shared_ptr&lt;platform::Encoder&gt; encoder =</div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>      make(settings.width, settings.height, settings.fps, bitrate,</div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>           settings.codec, settings.display);</div>
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>  <span class="keywordflow">if</span> (!encoder &amp;&amp; settings.codec != <a class="code hl_enumvalue" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2aa233aa96b4ce956c827b445510f285bf">platform::Codec::kH264</a>) {</div>
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>    encoder = make(settings.width, settings.height, settings.fps, bitrate,</div>
-<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>                   <a class="code hl_enumvalue" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2aa233aa96b4ce956c827b445510f285bf">platform::Codec::kH264</a>, settings.display);</div>
-<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>  }</div>
-<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>  <span class="keywordflow">if</span> (!encoder) <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>  std::weak_ptr&lt;Stream&gt; weak = stream;</div>
-<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>  encoder-&gt;on_frame = [weak](<span class="keyword">const</span> <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>&amp; au, <span class="keywordtype">bool</span> key,</div>
-<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>                             <span class="keyword">const</span> std::optional&lt;Bytes&gt;&amp; config,</div>
-<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>                             Clock::time_point captured) {</div>
-<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> s = weak.lock()) s-&gt;Deliver(au, key, config, captured, 0, <span class="keyword">true</span>);</div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>  };</div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>  encoder-&gt;on_part =</div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>      [weak](<span class="keyword">const</span> <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>&amp; data, <span class="keywordtype">bool</span> key, <span class="keyword">const</span> std::optional&lt;Bytes&gt;&amp; config,</div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>             Clock::time_point captured, uint8_t part, <span class="keywordtype">bool</span> last) {</div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>        <span class="keywordflow">if</span> (<span class="keyword">auto</span> s = weak.lock())</div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>          s-&gt;Deliver(data, key, config, captured, part, last);</div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>      };</div>
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>  encoder-&gt;on_failure = [weak] {</div>
-<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> s = weak.lock()) s-&gt;OnEncoderFailed();</div>
-<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>  };</div>
-<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>  <span class="keywordflow">return</span> encoder;</div>
-<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>}</div>
-<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span> </div>
-<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>std::pair&lt;std::shared_ptr&lt;platform::Capture&gt;, std::shared_ptr&lt;CaptureRoute&gt;&gt;</div>
-<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>Streams::TakeCapture() {</div>
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>  {</div>
-<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>    std::scoped_lock lock(shared_-&gt;m);</div>
-<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>    <span class="keywordflow">if</span> (!shared_-&gt;idle.empty()) {</div>
-<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>      StreamShared::Idle idle = std::move(shared_-&gt;idle.back());</div>
-<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>      shared_-&gt;idle.pop_back();</div>
-<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>      <span class="keywordflow">return</span> {std::move(idle.capture), std::move(idle.route)};</div>
-<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>    }</div>
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>  }</div>
-<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>  std::shared_ptr&lt;platform::Capture&gt; capture = shared_-&gt;backend.capture();</div>
-<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>  <span class="keywordflow">if</span> (!capture) <span class="keywordflow">return</span> {};</div>
-<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>  <span class="keyword">auto</span> route = std::make_shared&lt;CaptureRoute&gt;();</div>
-<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>  capture-&gt;on_frame = [route](<span class="keyword">const</span> platform::Frame&amp; f) {</div>
-<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> s = route-&gt;Get()) s-&gt;OnFrame(f);</div>
-<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>  };</div>
-<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>  capture-&gt;on_audio = [route](<span class="keyword">const</span> <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>&amp; pcm) {</div>
-<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> s = route-&gt;Get()) s-&gt;OnSound(pcm);</div>
-<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>  };</div>
-<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>  capture-&gt;on_stop = [route](<span class="keywordtype">bool</span> by_user) {</div>
-<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> s = route-&gt;Get()) s-&gt;OnStopped(by_user);</div>
-<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>  };</div>
-<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>  <span class="keywordflow">return</span> {std::move(capture), std::move(route)};</div>
-<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>}</div>
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span> </div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>std::shared_ptr&lt;Stream&gt; Streams::Find(<span class="keyword">const</span> <a class="code hl_struct" href="structspanly_1_1StreamSettings.html">StreamSettings</a>&amp; settings) {</div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>  std::erase_if(streams_, [](<span class="keyword">const</span> std::weak_ptr&lt;Stream&gt;&amp; w) {</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>    <span class="keyword">auto</span> s = w.lock();</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>    <span class="keywordflow">return</span> !s || !s-&gt;Live();</div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>  });</div>
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; w : streams_) {</div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>    <span class="keyword">auto</span> s = w.lock();</div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>    <span class="keywordflow">if</span> (s &amp;&amp; s-&gt;settings_ == settings) <span class="keywordflow">return</span> s;</div>
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>  }</div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>  <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>}</div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span></div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>std::shared_ptr&lt;platform::Encoder&gt; Streams::MakeEncoder(</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>    <span class="keyword">const</span> <a class="code hl_struct" href="structspanly_1_1StreamSettings.html">StreamSettings</a>&amp; settings, <span class="keywordtype">int</span> bitrate,</div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>    <span class="keyword">const</span> std::shared_ptr&lt;Stream&gt;&amp; stream)<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>  <span class="keyword">const</span> <span class="keyword">auto</span>&amp; make = shared_-&gt;backend.encoder;</div>
+<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>  std::shared_ptr&lt;platform::Encoder&gt; encoder =</div>
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>      make(settings.width, settings.height, settings.fps, bitrate,</div>
+<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>           settings.codec, settings.display);</div>
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>  <span class="keywordflow">if</span> (!encoder &amp;&amp; settings.codec != <a class="code hl_enumvalue" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2aa233aa96b4ce956c827b445510f285bf">platform::Codec::kH264</a>) {</div>
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>    encoder = make(settings.width, settings.height, settings.fps, bitrate,</div>
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>                   <a class="code hl_enumvalue" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2aa233aa96b4ce956c827b445510f285bf">platform::Codec::kH264</a>, settings.display);</div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>  }</div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>  <span class="keywordflow">if</span> (!encoder) <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>  std::weak_ptr&lt;Stream&gt; weak = stream;</div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>  encoder-&gt;on_frame = [weak](<a class="code hl_typedef" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> au, <span class="keywordtype">bool</span> key, <a class="code hl_typedef" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> config,</div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>                             Clock::time_point captured) {</div>
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> s = weak.lock()) s-&gt;Deliver(au, key, config, captured, 0, <span class="keyword">true</span>);</div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>  };</div>
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>  encoder-&gt;on_part = [weak](<a class="code hl_typedef" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> data, <span class="keywordtype">bool</span> key, <a class="code hl_typedef" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> config,</div>
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>                            Clock::time_point captured, uint8_t part,</div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>                            <span class="keywordtype">bool</span> last) {</div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> s = weak.lock())</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>      s-&gt;Deliver(data, key, config, captured, part, last);</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>  };</div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>  encoder-&gt;on_failure = [weak] {</div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> s = weak.lock()) s-&gt;OnEncoderFailed();</div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>  };</div>
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>  <span class="keywordflow">return</span> encoder;</div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>}</div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span> </div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>std::pair&lt;std::shared_ptr&lt;platform::Capture&gt;, std::shared_ptr&lt;CaptureRoute&gt;&gt;</div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>Streams::TakeCapture() {</div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>  {</div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>    std::scoped_lock lock(shared_-&gt;m);</div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>    <span class="keywordflow">if</span> (!shared_-&gt;idle.empty()) {</div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>      StreamShared::Idle idle = std::move(shared_-&gt;idle.back());</div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>      shared_-&gt;idle.pop_back();</div>
+<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>      <span class="keywordflow">return</span> {std::move(idle.capture), std::move(idle.route)};</div>
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>    }</div>
+<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>  }</div>
+<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>  std::shared_ptr&lt;platform::Capture&gt; capture = shared_-&gt;backend.capture();</div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>  <span class="keywordflow">if</span> (!capture) <span class="keywordflow">return</span> {};</div>
+<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>  <span class="keyword">auto</span> route = std::make_shared&lt;CaptureRoute&gt;();</div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>  capture-&gt;on_frame = [route](<span class="keyword">const</span> platform::Frame&amp; f) {</div>
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> s = route-&gt;Get()) s-&gt;OnFrame(f);</div>
+<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>  };</div>
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>  capture-&gt;on_audio = [route](<a class="code hl_typedef" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> pcm) {</div>
+<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> s = route-&gt;Get()) s-&gt;OnSound(pcm);</div>
+<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>  };</div>
+<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>  capture-&gt;on_stop = [route](<span class="keywordtype">bool</span> by_user) {</div>
+<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> s = route-&gt;Get()) s-&gt;OnStopped(by_user);</div>
+<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>  };</div>
+<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>  <span class="keywordflow">return</span> {std::move(capture), std::move(route)};</div>
+<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>}</div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span> </div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span><span class="comment">// MARK: Stream</span></div>
 <div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span> </div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span><span class="comment">// MARK: Stream</span></div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span> </div>
-<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span><a class="code hl_function" href="classspanly_1_1Stream.html#a71ca31a0baa0d136632e3e7855a6bfad">Stream::Stream</a>(std::shared_ptr&lt;StreamShared&gt; shared,</div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>               <span class="keyword">const</span> <a class="code hl_struct" href="structspanly_1_1StreamSettings.html">StreamSettings</a>&amp; settings)</div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>    : shared_(std::move(shared)), settings_(settings) {}</div>
-<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span></div>
-<div class="foldopen" id="foldopen00220" data-start="{" data-end="}">
-<div class="line"><a id="l00220" name="l00220"></a><span class="lineno"><a class="line" href="classspanly_1_1Stream.html#ace6d79139a4795eaa4e78b34df131b0e">  220</a></span><a class="code hl_function" href="classspanly_1_1Stream.html#ace6d79139a4795eaa4e78b34df131b0e">Stream::~Stream</a>() {</div>
-<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>  <span class="keywordflow">if</span> (!encoder_ &amp;&amp; !capture_) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>  <span class="keywordflow">try</span> {</div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>    shared_-&gt;backend.on_main([shared = shared_, route = std::move(route_),</div>
-<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>                              capture = std::move(capture_),</div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>                              encoder = std::move(encoder_)] {</div>
-<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>      <span class="keywordflow">if</span> (capture) GiveBack(shared, route, capture, <span class="keyword">nullptr</span>);</div>
-<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>    });</div>
-<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    <span class="comment">// Nothing more to do while going away.</span></div>
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    <span class="comment">// NOLINTNEXTLINE(bugprone-empty-catch)</span></div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>  } <span class="keywordflow">catch</span> (...) {</div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>  }</div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>}</div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span><a class="code hl_function" href="classspanly_1_1Stream.html#a71ca31a0baa0d136632e3e7855a6bfad">Stream::Stream</a>(std::shared_ptr&lt;StreamShared&gt; shared,</div>
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>               <span class="keyword">const</span> <a class="code hl_struct" href="structspanly_1_1StreamSettings.html">StreamSettings</a>&amp; settings)</div>
+<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>    : shared_(std::move(shared)), settings_(settings) {}</div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span></div>
+<div class="foldopen" id="foldopen00218" data-start="{" data-end="}">
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno"><a class="line" href="classspanly_1_1Stream.html#ace6d79139a4795eaa4e78b34df131b0e">  218</a></span><a class="code hl_function" href="classspanly_1_1Stream.html#ace6d79139a4795eaa4e78b34df131b0e">Stream::~Stream</a>() {</div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>  <span class="keywordflow">if</span> (!encoder_ &amp;&amp; !capture_) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>  <span class="keywordflow">try</span> {</div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>    shared_-&gt;backend.on_main([shared = shared_, route = std::move(route_),</div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>                              capture = std::move(capture_),</div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>                              encoder = std::move(encoder_)] {</div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>      <span class="keywordflow">if</span> (capture) GiveBack(shared, route, capture, <span class="keyword">nullptr</span>);</div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>    });</div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>    <span class="comment">// Nothing more to do while going away.</span></div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>    <span class="comment">// NOLINTNEXTLINE(bugprone-empty-catch)</span></div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>  } <span class="keywordflow">catch</span> (...) {</div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>  }</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>}</div>
 </div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span> </div>
-<div class="foldopen" id="foldopen00234" data-start="{" data-end="}">
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno"><a class="line" href="classspanly_1_1Stream.html#a4ccd851d2bb1ba140ebcdd70013b80a1">  234</a></span><a class="code hl_enumeration" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">platform::Codec</a> <a class="code hl_function" href="classspanly_1_1Stream.html#a4ccd851d2bb1ba140ebcdd70013b80a1">Stream::codec</a>()<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>  std::scoped_lock lock(m_);</div>
-<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>  <span class="keywordflow">return</span> encoder_ ? encoder_-&gt;codec() : settings_.codec;</div>
-<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>}</div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span> </div>
+<div class="foldopen" id="foldopen00232" data-start="{" data-end="}">
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno"><a class="line" href="classspanly_1_1Stream.html#a4ccd851d2bb1ba140ebcdd70013b80a1">  232</a></span><a class="code hl_enumeration" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">platform::Codec</a> <a class="code hl_function" href="classspanly_1_1Stream.html#a4ccd851d2bb1ba140ebcdd70013b80a1">Stream::codec</a>()<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>  std::scoped_lock lock(m_);</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>  <span class="keywordflow">return</span> encoder_ ? encoder_-&gt;codec() : settings_.codec;</div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>}</div>
 </div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span> </div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno"><a class="line" href="classspanly_1_1Stream.html#ad6532bf8532f29d84a4a264ca289f386">  237</a></span><span class="keywordtype">size_t</span> <a class="code hl_function" href="classspanly_1_1Stream.html#ad6532bf8532f29d84a4a264ca289f386">Stream::Members</a>()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> Snapshot()-&gt;size(); }</div>
 <div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span> </div>
-<div class="line"><a id="l00239" name="l00239"></a><span class="lineno"><a class="line" href="classspanly_1_1Stream.html#ad6532bf8532f29d84a4a264ca289f386">  239</a></span><span class="keywordtype">size_t</span> <a class="code hl_function" href="classspanly_1_1Stream.html#ad6532bf8532f29d84a4a264ca289f386">Stream::Members</a>()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> Snapshot()-&gt;size(); }</div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span> </div>
-<div class="foldopen" id="foldopen00241" data-start="{" data-end="}">
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno"><a class="line" href="classspanly_1_1Stream.html#ae0ad69445e7070c5aa737386814ded09">  241</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1Stream.html#ae0ad69445e7070c5aa737386814ded09">Stream::Leave</a>(<span class="keyword">const</span> <a class="code hl_class" href="classspanly_1_1StreamMember.html">StreamMember</a>* member, std::function&lt;<span class="keywordtype">void</span>()&gt; done) {</div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>  <span class="keywordtype">bool</span> last = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>  {</div>
-<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>    std::scoped_lock lock(m_);</div>
-<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>    <span class="keyword">auto</span> rest = std::make_shared&lt;Entries&gt;();</div>
-<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>    std::ranges::copy_if(*entries_, std::back_inserter(*rest),</div>
-<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>                         [member](<span class="keyword">const</span> Entry&amp; e) { <span class="keywordflow">return</span> e.id != member; });</div>
-<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>    <span class="keywordtype">bool</span> found = rest-&gt;size() != entries_-&gt;size();</div>
-<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>    entries_ = std::move(rest);</div>
-<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>    last = found &amp;&amp; entries_-&gt;empty();</div>
-<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>    <span class="keywordflow">if</span> (last) {</div>
-<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>      live_ = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>      ++generation_;  <span class="comment">// a start on its way no longer matters</span></div>
-<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>    }</div>
-<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>  }</div>
-<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>  <span class="keywordflow">if</span> (!last) {</div>
-<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>    UpdateBitrate();</div>
-<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>    <span class="keywordflow">if</span> (done) done();</div>
-<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>  }</div>
-<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>  Release(std::move(done));</div>
-<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>}</div>
+<div class="foldopen" id="foldopen00239" data-start="{" data-end="}">
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno"><a class="line" href="classspanly_1_1Stream.html#ae0ad69445e7070c5aa737386814ded09">  239</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1Stream.html#ae0ad69445e7070c5aa737386814ded09">Stream::Leave</a>(<span class="keyword">const</span> <a class="code hl_class" href="classspanly_1_1StreamMember.html">StreamMember</a>* member, std::function&lt;<span class="keywordtype">void</span>()&gt; done) {</div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>  <span class="keywordtype">bool</span> last = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>  {</div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>    std::scoped_lock lock(m_);</div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>    <span class="keyword">auto</span> rest = std::make_shared&lt;Entries&gt;();</div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>    std::ranges::copy_if(*entries_, std::back_inserter(*rest),</div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>                         [member](<span class="keyword">const</span> Entry&amp; e) { <span class="keywordflow">return</span> e.id != member; });</div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>    <span class="keywordtype">bool</span> found = rest-&gt;size() != entries_-&gt;size();</div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>    entries_ = std::move(rest);</div>
+<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>    last = found &amp;&amp; entries_-&gt;empty();</div>
+<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>    <span class="keywordflow">if</span> (last) {</div>
+<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>      live_ = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>      ++generation_;  <span class="comment">// a start on its way no longer matters</span></div>
+<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>    }</div>
+<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>  }</div>
+<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>  <span class="keywordflow">if</span> (!last) {</div>
+<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>    UpdateBitrate();</div>
+<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>    <span class="keywordflow">if</span> (done) done();</div>
+<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>  }</div>
+<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>  Release(std::move(done));</div>
+<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>}</div>
 </div>
-<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span> </div>
-<div class="foldopen" id="foldopen00264" data-start="{" data-end="}">
-<div class="line"><a id="l00264" name="l00264"></a><span class="lineno"><a class="line" href="classspanly_1_1Stream.html#ab14f1325cf463ff0914baed38ca43b18">  264</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1Stream.html#ab14f1325cf463ff0914baed38ca43b18">Stream::SetBitrate</a>(<span class="keyword">const</span> <a class="code hl_class" href="classspanly_1_1StreamMember.html">StreamMember</a>* member, <span class="keywordtype">int</span> bitrate) {</div>
-<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>  {</div>
-<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>    std::scoped_lock lock(m_);</div>
-<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>    <span class="keyword">auto</span> it = std::ranges::find(*entries_, member, &amp;Entry::id);</div>
-<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>    <span class="keywordflow">if</span> (it == entries_-&gt;end() || it-&gt;bitrate == bitrate) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>    <span class="keyword">auto</span> next = std::make_shared&lt;Entries&gt;(*entries_);</div>
-<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>    std::ranges::find(*next, member, &amp;Entry::id)-&gt;bitrate = bitrate;</div>
-<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>    entries_ = std::move(next);</div>
-<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>  }</div>
-<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>  UpdateBitrate();</div>
-<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>}</div>
+<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span> </div>
+<div class="foldopen" id="foldopen00262" data-start="{" data-end="}">
+<div class="line"><a id="l00262" name="l00262"></a><span class="lineno"><a class="line" href="classspanly_1_1Stream.html#ab14f1325cf463ff0914baed38ca43b18">  262</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1Stream.html#ab14f1325cf463ff0914baed38ca43b18">Stream::SetBitrate</a>(<span class="keyword">const</span> <a class="code hl_class" href="classspanly_1_1StreamMember.html">StreamMember</a>* member, <span class="keywordtype">int</span> bitrate) {</div>
+<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>  {</div>
+<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>    std::scoped_lock lock(m_);</div>
+<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>    <span class="keyword">auto</span> it = std::ranges::find(*entries_, member, &amp;Entry::id);</div>
+<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>    <span class="keywordflow">if</span> (it == entries_-&gt;end() || it-&gt;bitrate == bitrate) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>    <span class="keyword">auto</span> next = std::make_shared&lt;Entries&gt;(*entries_);</div>
+<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>    std::ranges::find(*next, member, &amp;Entry::id)-&gt;bitrate = bitrate;</div>
+<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>    entries_ = std::move(next);</div>
+<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>  }</div>
+<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>  UpdateBitrate();</div>
+<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>}</div>
 </div>
-<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span> </div>
-<div class="foldopen" id="foldopen00276" data-start="{" data-end="}">
-<div class="line"><a id="l00276" name="l00276"></a><span class="lineno"><a class="line" href="classspanly_1_1Stream.html#ab67994bb7c340cefc7d6ad837b733943">  276</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1Stream.html#ab67994bb7c340cefc7d6ad837b733943">Stream::RequestKeyframe</a>() {</div>
-<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>  std::shared_ptr&lt;platform::Encoder&gt; encoder;</div>
-<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>  {</div>
-<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>    std::scoped_lock lock(m_);</div>
-<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>    encoder = encoder_;</div>
-<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>  }</div>
-<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>  <span class="keywordflow">if</span> (encoder) encoder-&gt;RequestKeyframe();</div>
-<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>}</div>
+<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span> </div>
+<div class="foldopen" id="foldopen00274" data-start="{" data-end="}">
+<div class="line"><a id="l00274" name="l00274"></a><span class="lineno"><a class="line" href="classspanly_1_1Stream.html#ab67994bb7c340cefc7d6ad837b733943">  274</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1Stream.html#ab67994bb7c340cefc7d6ad837b733943">Stream::RequestKeyframe</a>() {</div>
+<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>  std::shared_ptr&lt;platform::Encoder&gt; encoder;</div>
+<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>  {</div>
+<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>    std::scoped_lock lock(m_);</div>
+<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>    encoder = encoder_;</div>
+<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>  }</div>
+<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>  <span class="keywordflow">if</span> (encoder) encoder-&gt;RequestKeyframe();</div>
+<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>}</div>
 </div>
-<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span> </div>
-<div class="foldopen" id="foldopen00285" data-start="{" data-end="}">
-<div class="line"><a id="l00285" name="l00285"></a><span class="lineno"><a class="line" href="classspanly_1_1Stream.html#a28429801789259eed8f010167fc44877">  285</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1Stream.html#a28429801789259eed8f010167fc44877">Stream::ResendLast</a>() {</div>
-<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>  <span class="keywordflow">if</span> (capture_) capture_-&gt;ResendLast();</div>
-<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>}</div>
+<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span> </div>
+<div class="foldopen" id="foldopen00283" data-start="{" data-end="}">
+<div class="line"><a id="l00283" name="l00283"></a><span class="lineno"><a class="line" href="classspanly_1_1Stream.html#a28429801789259eed8f010167fc44877">  283</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1Stream.html#a28429801789259eed8f010167fc44877">Stream::ResendLast</a>() {</div>
+<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>  <span class="keywordflow">if</span> (capture_) capture_-&gt;ResendLast();</div>
+<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>}</div>
 </div>
-<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span> </div>
-<div class="foldopen" id="foldopen00289" data-start="{" data-end="}">
-<div class="line"><a id="l00289" name="l00289"></a><span class="lineno"><a class="line" href="classspanly_1_1Stream.html#aae6942ed79673fb30cdd51eb6f5da019">  289</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1Stream.html#aae6942ed79673fb30cdd51eb6f5da019">Stream::SetShowsCursor</a>(<span class="keywordtype">bool</span> show) {</div>
-<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>  <span class="keywordflow">if</span> (capture_) capture_-&gt;SetShowsCursor(show);</div>
-<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>}</div>
+<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span> </div>
+<div class="foldopen" id="foldopen00287" data-start="{" data-end="}">
+<div class="line"><a id="l00287" name="l00287"></a><span class="lineno"><a class="line" href="classspanly_1_1Stream.html#aae6942ed79673fb30cdd51eb6f5da019">  287</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1Stream.html#aae6942ed79673fb30cdd51eb6f5da019">Stream::SetShowsCursor</a>(<span class="keywordtype">bool</span> show) {</div>
+<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>  <span class="keywordflow">if</span> (capture_) capture_-&gt;SetShowsCursor(show);</div>
+<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>}</div>
 </div>
-<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span> </div>
-<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span><span class="keywordtype">bool</span> Stream::Add(Entry e) {</div>
-<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>  std::scoped_lock lock(m_);</div>
-<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>  <span class="keyword">auto</span> next = std::make_shared&lt;Entries&gt;(*entries_);</div>
-<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>  next-&gt;push_back(std::move(e));</div>
-<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>  entries_ = std::move(next);</div>
-<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>  <span class="keywordflow">return</span> starting_;</div>
-<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>}</div>
-<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span> </div>
-<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span><span class="keywordtype">void</span> Stream::UpdateBitrate() {</div>
-<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>  std::shared_ptr&lt;platform::Encoder&gt; encoder;</div>
-<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>  <span class="keywordtype">int</span> lowest = 0;</div>
-<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>  {</div>
-<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>    std::scoped_lock lock(m_);</div>
-<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>    <span class="keywordflow">if</span> (entries_-&gt;empty()) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>    lowest = std::ranges::min(*entries_, {}, &amp;Entry::bitrate).bitrate;</div>
-<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>    <span class="keywordflow">if</span> (lowest == bitrate_) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>    bitrate_ = lowest;</div>
-<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>    encoder = encoder_;</div>
-<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>  }</div>
-<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>  <span class="keywordflow">if</span> (encoder) encoder-&gt;SetBitrate(lowest);</div>
-<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>}</div>
-<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span> </div>
-<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span><span class="keywordtype">bool</span> Stream::Live()<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>  std::scoped_lock lock(m_);</div>
-<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>  <span class="keywordflow">return</span> live_;</div>
-<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>}</div>
-<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span> </div>
-<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span><span class="keywordtype">void</span> Stream::SetEncoder(std::shared_ptr&lt;platform::Encoder&gt; encoder) {</div>
-<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>  std::shared_ptr&lt;platform::Encoder&gt; old;</div>
-<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>  {</div>
-<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>    std::scoped_lock lock(m_);</div>
-<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>    old = std::exchange(encoder_, std::move(encoder));</div>
-<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>  }</div>
-<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>  <span class="comment">// `old` goes here, outside the lock its last pictures may be waiting for.</span></div>
-<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>}</div>
-<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span> </div>
-<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span><span class="keywordtype">void</span> Stream::Begin(uint64_t mark) {</div>
-<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>  uint64_t generation = 0;</div>
-<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>  {</div>
-<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>    std::scoped_lock lock(m_);</div>
-<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>    <span class="keywordflow">if</span> (!live_) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span>    starting_ = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>    generation = ++generation_;</div>
-<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>  }</div>
-<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>  started_ = mark;</div>
-<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>  std::weak_ptr&lt;Stream&gt; weak = weak_from_this();</div>
-<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>  capture_-&gt;Start(settings_.display, settings_.width, settings_.height,</div>
-<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>                  settings_.fps, sound_,</div>
-<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>                  [weak, generation](<span class="keyword">const</span> std::string&amp; error) {</div>
-<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>                    if (auto s = weak.lock()) s-&gt;Began(generation, error);</div>
-<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>                  });</div>
-<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>}</div>
-<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span> </div>
-<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span><span class="keywordtype">void</span> Stream::Began(uint64_t generation, <span class="keyword">const</span> std::string&amp; error) {</div>
-<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>  std::shared_ptr&lt;const Entries&gt; entries;</div>
-<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>  {</div>
-<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>    std::scoped_lock lock(m_);</div>
-<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>    <span class="keywordflow">if</span> (generation != generation_) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>    starting_ = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>    <span class="keywordflow">if</span> (!error.empty()) live_ = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>    entries = entries_;</div>
-<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>  }</div>
-<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>  <span class="keyword">auto</span> self = shared_from_this();</div>
-<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; e : *entries) {</div>
-<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> m = e.member.lock()) m-&gt;Started(self, error);</div>
-<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>  }</div>
-<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>}</div>
-<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span> </div>
-<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span><span class="keywordtype">void</span> Stream::Restart(uint64_t mark) {</div>
-<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>  {</div>
-<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>    std::scoped_lock lock(m_);</div>
-<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>    <span class="keywordflow">if</span> (!live_) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>    starting_ = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>    ++generation_;</div>
-<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>  }</div>
-<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>  started_ = mark;</div>
-<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>  std::weak_ptr&lt;Stream&gt; weak = weak_from_this();</div>
-<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>  capture_-&gt;Stop([weak, mark, shared = shared_] {</div>
-<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span>    shared-&gt;backend.on_main([weak, mark] {</div>
-<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span>      <span class="keywordflow">if</span> (<span class="keyword">auto</span> s = weak.lock()) s-&gt;Begin(mark);</div>
-<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>    });</div>
-<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>  });</div>
-<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span>}</div>
-<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span> </div>
-<div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span><span class="keywordtype">void</span> Stream::Release(std::function&lt;<span class="keywordtype">void</span>()&gt; done) {</div>
-<div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span>  <span class="keywordflow">if</span> (!capture_) {</div>
-<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>    <span class="keywordflow">if</span> (done) done();</div>
-<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>  }</div>
-<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>  <a class="code hl_function" href="namespacespanly_1_1anonymous__namespace_02stream_8cpp_03.html#a5a0672d272ab687278c95547a2a11bf5">GiveBack</a>(shared_, std::exchange(route_, <span class="keyword">nullptr</span>),</div>
-<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span>           std::exchange(capture_, <span class="keyword">nullptr</span>), std::move(done));</div>
-<div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span>}</div>
-<div class="line"><a id="l00385" name="l00385"></a><span class="lineno">  385</span> </div>
-<div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span><span class="keywordtype">void</span> Stream::Resize(<span class="keywordtype">int</span> width, <span class="keywordtype">int</span> height,</div>
-<div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span>                    std::shared_ptr&lt;platform::Encoder&gt; encoder) {</div>
-<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span>  settings_.width = width;</div>
-<div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span>  settings_.height = height;</div>
-<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>  SetEncoder(std::move(encoder));</div>
-<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span>  capture_-&gt;Resize(width, height);</div>
-<div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span>}</div>
+<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span> </div>
+<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span><span class="keywordtype">bool</span> Stream::Add(Entry e) {</div>
+<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>  std::scoped_lock lock(m_);</div>
+<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>  <span class="keyword">auto</span> next = std::make_shared&lt;Entries&gt;(*entries_);</div>
+<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>  next-&gt;push_back(std::move(e));</div>
+<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>  entries_ = std::move(next);</div>
+<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>  <span class="keywordflow">return</span> starting_;</div>
+<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>}</div>
+<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span> </div>
+<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span><span class="keywordtype">void</span> Stream::UpdateBitrate() {</div>
+<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>  std::shared_ptr&lt;platform::Encoder&gt; encoder;</div>
+<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>  <span class="keywordtype">int</span> lowest = 0;</div>
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>  {</div>
+<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>    std::scoped_lock lock(m_);</div>
+<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>    <span class="keywordflow">if</span> (entries_-&gt;empty()) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>    lowest = std::ranges::min(*entries_, {}, &amp;Entry::bitrate).bitrate;</div>
+<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>    <span class="keywordflow">if</span> (lowest == bitrate_) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>    bitrate_ = lowest;</div>
+<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>    encoder = encoder_;</div>
+<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>  }</div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>  <span class="keywordflow">if</span> (encoder) encoder-&gt;SetBitrate(lowest);</div>
+<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>}</div>
+<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span> </div>
+<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span><span class="keywordtype">bool</span> Stream::Live()<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>  std::scoped_lock lock(m_);</div>
+<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>  <span class="keywordflow">return</span> live_;</div>
+<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>}</div>
+<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span> </div>
+<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span><span class="keywordtype">void</span> Stream::SetEncoder(std::shared_ptr&lt;platform::Encoder&gt; encoder) {</div>
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>  std::shared_ptr&lt;platform::Encoder&gt; old;</div>
+<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>  {</div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>    std::scoped_lock lock(m_);</div>
+<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>    old = std::exchange(encoder_, std::move(encoder));</div>
+<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>  }</div>
+<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>  <span class="comment">// `old` goes here, outside the lock its last pictures may be waiting for.</span></div>
+<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>}</div>
+<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span> </div>
+<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span><span class="keywordtype">void</span> Stream::Begin(uint64_t mark) {</div>
+<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>  uint64_t generation = 0;</div>
+<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>  {</div>
+<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>    std::scoped_lock lock(m_);</div>
+<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>    <span class="keywordflow">if</span> (!live_) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>    starting_ = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>    generation = ++generation_;</div>
+<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span>  }</div>
+<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>  started_ = mark;</div>
+<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>  std::weak_ptr&lt;Stream&gt; weak = weak_from_this();</div>
+<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>  capture_-&gt;Start(settings_.display, settings_.width, settings_.height,</div>
+<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>                  settings_.fps, sound_,</div>
+<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>                  [weak, generation](<span class="keyword">const</span> std::string&amp; error) {</div>
+<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>                    if (auto s = weak.lock()) s-&gt;Began(generation, error);</div>
+<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>                  });</div>
+<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>}</div>
+<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span> </div>
+<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span><span class="keywordtype">void</span> Stream::Began(uint64_t generation, <span class="keyword">const</span> std::string&amp; error) {</div>
+<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>  std::shared_ptr&lt;const Entries&gt; entries;</div>
+<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>  {</div>
+<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>    std::scoped_lock lock(m_);</div>
+<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>    <span class="keywordflow">if</span> (generation != generation_) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>    starting_ = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>    <span class="keywordflow">if</span> (!error.empty()) live_ = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>    entries = entries_;</div>
+<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>  }</div>
+<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>  <span class="keyword">auto</span> self = shared_from_this();</div>
+<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; e : *entries) {</div>
+<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> m = e.member.lock()) m-&gt;Started(self, error);</div>
+<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>  }</div>
+<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>}</div>
+<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span> </div>
+<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span><span class="keywordtype">void</span> Stream::Restart(uint64_t mark) {</div>
+<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>  {</div>
+<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>    std::scoped_lock lock(m_);</div>
+<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>    <span class="keywordflow">if</span> (!live_) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>    starting_ = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>    ++generation_;</div>
+<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>  }</div>
+<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>  started_ = mark;</div>
+<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>  std::weak_ptr&lt;Stream&gt; weak = weak_from_this();</div>
+<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>  capture_-&gt;Stop([weak, mark, shared = shared_] {</div>
+<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>    shared-&gt;backend.on_main([weak, mark] {</div>
+<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>      <span class="keywordflow">if</span> (<span class="keyword">auto</span> s = weak.lock()) s-&gt;Begin(mark);</div>
+<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span>    });</div>
+<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span>  });</div>
+<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>}</div>
+<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span> </div>
+<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span><span class="keywordtype">void</span> Stream::Release(std::function&lt;<span class="keywordtype">void</span>()&gt; done) {</div>
+<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span>  <span class="keywordflow">if</span> (!capture_) {</div>
+<div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span>    <span class="keywordflow">if</span> (done) done();</div>
+<div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>  }</div>
+<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span>  <a class="code hl_function" href="namespacespanly_1_1anonymous__namespace_02stream_8cpp_03.html#a5a0672d272ab687278c95547a2a11bf5">GiveBack</a>(shared_, std::exchange(route_, <span class="keyword">nullptr</span>),</div>
+<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>           std::exchange(capture_, <span class="keyword">nullptr</span>), std::move(done));</div>
+<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>}</div>
+<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span> </div>
+<div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span><span class="keywordtype">void</span> Stream::Resize(<span class="keywordtype">int</span> width, <span class="keywordtype">int</span> height,</div>
+<div class="line"><a id="l00385" name="l00385"></a><span class="lineno">  385</span>                    std::shared_ptr&lt;platform::Encoder&gt; encoder) {</div>
+<div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span>  settings_.width = width;</div>
+<div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span>  settings_.height = height;</div>
+<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span>  SetEncoder(std::move(encoder));</div>
+<div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span>  capture_-&gt;Resize(width, height);</div>
+<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>}</div>
+<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span> </div>
+<div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span><span class="comment">// MARK: Callbacks</span></div>
 <div class="line"><a id="l00393" name="l00393"></a><span class="lineno">  393</span> </div>
-<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span><span class="comment">// MARK: Callbacks</span></div>
-<div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span> </div>
-<div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span>std::shared_ptr&lt;const Stream::Entries&gt; Stream::Snapshot()<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span>  std::scoped_lock lock(m_);</div>
-<div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span>  <span class="keywordflow">return</span> entries_;</div>
-<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>}</div>
-<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span></div>
-<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span><span class="keywordtype">void</span> Stream::OnFrame(<span class="keyword">const</span> <a class="code hl_struct" href="structspanly_1_1platform_1_1Frame.html">platform::Frame</a>&amp; frame) {</div>
-<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span>  std::shared_ptr&lt;const Entries&gt; entries;</div>
-<div class="line"><a id="l00404" name="l00404"></a><span class="lineno">  404</span>  std::shared_ptr&lt;platform::Encoder&gt; encoder;</div>
-<div class="line"><a id="l00405" name="l00405"></a><span class="lineno">  405</span>  {</div>
-<div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span>    std::scoped_lock lock(m_);</div>
-<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span>    entries = entries_;</div>
-<div class="line"><a id="l00408" name="l00408"></a><span class="lineno">  408</span>    encoder = encoder_;</div>
-<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span>  }</div>
-<div class="line"><a id="l00410" name="l00410"></a><span class="lineno">  410</span>  <span class="keywordtype">bool</span> watched = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00411" name="l00411"></a><span class="lineno">  411</span>  <span class="keywordtype">bool</span> behind = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; e : *entries) {</div>
-<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span>    <span class="keyword">auto</span> m = e.member.lock();</div>
-<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>    <span class="keywordflow">if</span> (!m || !m-&gt;Watching()) <span class="keywordflow">continue</span>;</div>
-<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>    watched = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span>    <span class="keywordflow">if</span> (m-&gt;Behind()) behind = <span class="keyword">true</span>;  <span class="comment">// each is asked: each keeps its own time</span></div>
-<div class="line"><a id="l00417" name="l00417"></a><span class="lineno">  417</span>  }</div>
-<div class="line"><a id="l00418" name="l00418"></a><span class="lineno">  418</span>  <span class="keywordflow">if</span> (!watched || !encoder) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00419" name="l00419"></a><span class="lineno">  419</span>  <span class="keywordflow">if</span> (behind) {</div>
-<div class="line"><a id="l00420" name="l00420"></a><span class="lineno">  420</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; e : *entries) {</div>
-<div class="line"><a id="l00421" name="l00421"></a><span class="lineno">  421</span>      <span class="keyword">auto</span> m = e.member.lock();</div>
-<div class="line"><a id="l00422" name="l00422"></a><span class="lineno">  422</span>      <span class="keywordflow">if</span> (m &amp;&amp; m-&gt;Watching()) m-&gt;Skipped();</div>
-<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span>    }</div>
-<div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>  }</div>
-<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>  encoder-&gt;Encode(frame);</div>
-<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span>}</div>
-<div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span> </div>
-<div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span><span class="keywordtype">void</span> Stream::OnSound(<span class="keyword">const</span> <a class="code hl_typedef" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>&amp; pcm) {</div>
-<div class="line"><a id="l00430" name="l00430"></a><span class="lineno">  430</span>  <span class="keyword">auto</span> entries = Snapshot();</div>
-<div class="line"><a id="l00431" name="l00431"></a><span class="lineno">  431</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; e : *entries) {</div>
-<div class="line"><a id="l00432" name="l00432"></a><span class="lineno">  432</span>    <span class="keywordflow">if</span> (!e.sound) <span class="keywordflow">continue</span>;</div>
-<div class="line"><a id="l00433" name="l00433"></a><span class="lineno">  433</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> m = e.member.lock()) m-&gt;Sound(pcm);</div>
-<div class="line"><a id="l00434" name="l00434"></a><span class="lineno">  434</span>  }</div>
-<div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span>}</div>
-<div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span> </div>
-<div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span><span class="keywordtype">void</span> Stream::OnStopped(<span class="keywordtype">bool</span> by_user) {</div>
-<div class="line"><a id="l00438" name="l00438"></a><span class="lineno">  438</span>  std::shared_ptr&lt;const Entries&gt; entries;</div>
-<div class="line"><a id="l00439" name="l00439"></a><span class="lineno">  439</span>  {</div>
-<div class="line"><a id="l00440" name="l00440"></a><span class="lineno">  440</span>    std::scoped_lock lock(m_);</div>
-<div class="line"><a id="l00441" name="l00441"></a><span class="lineno">  441</span>    <span class="keywordflow">if</span> (!live_) <span class="keywordflow">return</span>;  <span class="comment">// stopped on purpose</span></div>
-<div class="line"><a id="l00442" name="l00442"></a><span class="lineno">  442</span>    live_ = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00443" name="l00443"></a><span class="lineno">  443</span>    entries = entries_;</div>
-<div class="line"><a id="l00444" name="l00444"></a><span class="lineno">  444</span>  }</div>
-<div class="line"><a id="l00445" name="l00445"></a><span class="lineno">  445</span>  <span class="keyword">auto</span> self = shared_from_this();</div>
-<div class="line"><a id="l00446" name="l00446"></a><span class="lineno">  446</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; e : *entries) {</div>
-<div class="line"><a id="l00447" name="l00447"></a><span class="lineno">  447</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> m = e.member.lock()) m-&gt;Stopped(self, by_user);</div>
-<div class="line"><a id="l00448" name="l00448"></a><span class="lineno">  448</span>  }</div>
-<div class="line"><a id="l00449" name="l00449"></a><span class="lineno">  449</span>}</div>
-<div class="line"><a id="l00450" name="l00450"></a><span class="lineno">  450</span> </div>
-<div class="line"><a id="l00451" name="l00451"></a><span class="lineno">  451</span><span class="keywordtype">void</span> Stream::Deliver(<a class="code hl_typedef" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> au, <span class="keywordtype">bool</span> key, <span class="keyword">const</span> std::optional&lt;Bytes&gt;&amp; config,</div>
-<div class="line"><a id="l00452" name="l00452"></a><span class="lineno">  452</span>                     Clock::time_point captured, uint8_t part, <span class="keywordtype">bool</span> last) {</div>
-<div class="line"><a id="l00453" name="l00453"></a><span class="lineno">  453</span>  <span class="keyword">auto</span> entries = Snapshot();</div>
-<div class="line"><a id="l00454" name="l00454"></a><span class="lineno">  454</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; e : *entries) {</div>
-<div class="line"><a id="l00455" name="l00455"></a><span class="lineno">  455</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> m = e.member.lock()) {</div>
-<div class="line"><a id="l00456" name="l00456"></a><span class="lineno">  456</span>      m-&gt;Picture(au, key, config, captured, part, last);</div>
-<div class="line"><a id="l00457" name="l00457"></a><span class="lineno">  457</span>    }</div>
-<div class="line"><a id="l00458" name="l00458"></a><span class="lineno">  458</span>  }</div>
-<div class="line"><a id="l00459" name="l00459"></a><span class="lineno">  459</span>}</div>
-<div class="line"><a id="l00460" name="l00460"></a><span class="lineno">  460</span> </div>
-<div class="line"><a id="l00461" name="l00461"></a><span class="lineno">  461</span><span class="keywordtype">void</span> Stream::OnEncoderFailed() {</div>
-<div class="line"><a id="l00462" name="l00462"></a><span class="lineno">  462</span>  <span class="keyword">auto</span> entries = Snapshot();</div>
-<div class="line"><a id="l00463" name="l00463"></a><span class="lineno">  463</span>  <span class="keyword">auto</span> self = shared_from_this();</div>
-<div class="line"><a id="l00464" name="l00464"></a><span class="lineno">  464</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; e : *entries) {</div>
-<div class="line"><a id="l00465" name="l00465"></a><span class="lineno">  465</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> m = e.member.lock()) m-&gt;EncoderFailed(self);</div>
-<div class="line"><a id="l00466" name="l00466"></a><span class="lineno">  466</span>  }</div>
-<div class="line"><a id="l00467" name="l00467"></a><span class="lineno">  467</span>}</div>
-<div class="line"><a id="l00468" name="l00468"></a><span class="lineno">  468</span> </div>
-<div class="line"><a id="l00469" name="l00469"></a><span class="lineno">  469</span>}  <span class="comment">// namespace spanly</span></div>
-<div class="ttc" id="aclassspanly_1_1StreamMember_html"><div class="ttname"><a href="classspanly_1_1StreamMember.html">spanly::StreamMember</a></div><div class="ttdef"><b>Definition</b> <a href="stream_8hpp_source.html#l00051">stream.hpp:51</a></div></div>
-<div class="ttc" id="aclassspanly_1_1Stream_html_a28429801789259eed8f010167fc44877"><div class="ttname"><a href="classspanly_1_1Stream.html#a28429801789259eed8f010167fc44877">spanly::Stream::ResendLast</a></div><div class="ttdeci">void ResendLast()</div><div class="ttdoc">Main thread (Capture::ResendLast).</div><div class="ttdef"><b>Definition</b> <a href="#l00285">stream.cpp:285</a></div></div>
-<div class="ttc" id="aclassspanly_1_1Stream_html_a4ccd851d2bb1ba140ebcdd70013b80a1"><div class="ttname"><a href="classspanly_1_1Stream.html#a4ccd851d2bb1ba140ebcdd70013b80a1">spanly::Stream::codec</a></div><div class="ttdeci">platform::Codec codec() const</div><div class="ttdoc">The encoder&#39;s codec.</div><div class="ttdef"><b>Definition</b> <a href="#l00234">stream.cpp:234</a></div></div>
+<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span>std::shared_ptr&lt;const Stream::Entries&gt; Stream::Snapshot()<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span>  std::scoped_lock lock(m_);</div>
+<div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span>  <span class="keywordflow">return</span> entries_;</div>
+<div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span>}</div>
+<div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span></div>
+<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span><span class="keywordtype">void</span> Stream::OnFrame(<span class="keyword">const</span> <a class="code hl_struct" href="structspanly_1_1platform_1_1Frame.html">platform::Frame</a>&amp; frame) {</div>
+<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span>  std::shared_ptr&lt;const Entries&gt; entries;</div>
+<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span>  std::shared_ptr&lt;platform::Encoder&gt; encoder;</div>
+<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span>  {</div>
+<div class="line"><a id="l00404" name="l00404"></a><span class="lineno">  404</span>    std::scoped_lock lock(m_);</div>
+<div class="line"><a id="l00405" name="l00405"></a><span class="lineno">  405</span>    entries = entries_;</div>
+<div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span>    encoder = encoder_;</div>
+<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span>  }</div>
+<div class="line"><a id="l00408" name="l00408"></a><span class="lineno">  408</span>  <span class="keywordtype">bool</span> watched = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span>  <span class="keywordtype">bool</span> behind = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00410" name="l00410"></a><span class="lineno">  410</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; e : *entries) {</div>
+<div class="line"><a id="l00411" name="l00411"></a><span class="lineno">  411</span>    <span class="keyword">auto</span> m = e.member.lock();</div>
+<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span>    <span class="keywordflow">if</span> (!m || !m-&gt;Watching()) <span class="keywordflow">continue</span>;</div>
+<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span>    watched = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>    <span class="keywordflow">if</span> (m-&gt;Behind()) behind = <span class="keyword">true</span>;  <span class="comment">// each is asked: each keeps its own time</span></div>
+<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>  }</div>
+<div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span>  <span class="keywordflow">if</span> (!watched || !encoder) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00417" name="l00417"></a><span class="lineno">  417</span>  <span class="keywordflow">if</span> (behind) {</div>
+<div class="line"><a id="l00418" name="l00418"></a><span class="lineno">  418</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; e : *entries) {</div>
+<div class="line"><a id="l00419" name="l00419"></a><span class="lineno">  419</span>      <span class="keyword">auto</span> m = e.member.lock();</div>
+<div class="line"><a id="l00420" name="l00420"></a><span class="lineno">  420</span>      <span class="keywordflow">if</span> (m &amp;&amp; m-&gt;Watching()) m-&gt;Skipped();</div>
+<div class="line"><a id="l00421" name="l00421"></a><span class="lineno">  421</span>    }</div>
+<div class="line"><a id="l00422" name="l00422"></a><span class="lineno">  422</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span>  }</div>
+<div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>  encoder-&gt;Encode(frame);</div>
+<div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>}</div>
+<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span> </div>
+<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span><span class="keywordtype">void</span> Stream::OnSound(<a class="code hl_typedef" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> pcm) {</div>
+<div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>  <span class="keyword">auto</span> entries = Snapshot();</div>
+<div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; e : *entries) {</div>
+<div class="line"><a id="l00430" name="l00430"></a><span class="lineno">  430</span>    <span class="keywordflow">if</span> (!e.sound) <span class="keywordflow">continue</span>;</div>
+<div class="line"><a id="l00431" name="l00431"></a><span class="lineno">  431</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> m = e.member.lock()) m-&gt;Sound(pcm);</div>
+<div class="line"><a id="l00432" name="l00432"></a><span class="lineno">  432</span>  }</div>
+<div class="line"><a id="l00433" name="l00433"></a><span class="lineno">  433</span>}</div>
+<div class="line"><a id="l00434" name="l00434"></a><span class="lineno">  434</span> </div>
+<div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span><span class="keywordtype">void</span> Stream::OnStopped(<span class="keywordtype">bool</span> by_user) {</div>
+<div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span>  std::shared_ptr&lt;const Entries&gt; entries;</div>
+<div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span>  {</div>
+<div class="line"><a id="l00438" name="l00438"></a><span class="lineno">  438</span>    std::scoped_lock lock(m_);</div>
+<div class="line"><a id="l00439" name="l00439"></a><span class="lineno">  439</span>    <span class="keywordflow">if</span> (!live_) <span class="keywordflow">return</span>;  <span class="comment">// stopped on purpose</span></div>
+<div class="line"><a id="l00440" name="l00440"></a><span class="lineno">  440</span>    live_ = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00441" name="l00441"></a><span class="lineno">  441</span>    entries = entries_;</div>
+<div class="line"><a id="l00442" name="l00442"></a><span class="lineno">  442</span>  }</div>
+<div class="line"><a id="l00443" name="l00443"></a><span class="lineno">  443</span>  <span class="keyword">auto</span> self = shared_from_this();</div>
+<div class="line"><a id="l00444" name="l00444"></a><span class="lineno">  444</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; e : *entries) {</div>
+<div class="line"><a id="l00445" name="l00445"></a><span class="lineno">  445</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> m = e.member.lock()) m-&gt;Stopped(self, by_user);</div>
+<div class="line"><a id="l00446" name="l00446"></a><span class="lineno">  446</span>  }</div>
+<div class="line"><a id="l00447" name="l00447"></a><span class="lineno">  447</span>}</div>
+<div class="line"><a id="l00448" name="l00448"></a><span class="lineno">  448</span> </div>
+<div class="line"><a id="l00449" name="l00449"></a><span class="lineno">  449</span><span class="keywordtype">void</span> Stream::Deliver(<a class="code hl_typedef" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> au, <span class="keywordtype">bool</span> key, <a class="code hl_typedef" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> config,</div>
+<div class="line"><a id="l00450" name="l00450"></a><span class="lineno">  450</span>                     Clock::time_point captured, uint8_t part, <span class="keywordtype">bool</span> last) {</div>
+<div class="line"><a id="l00451" name="l00451"></a><span class="lineno">  451</span>  <span class="keyword">auto</span> entries = Snapshot();</div>
+<div class="line"><a id="l00452" name="l00452"></a><span class="lineno">  452</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; e : *entries) {</div>
+<div class="line"><a id="l00453" name="l00453"></a><span class="lineno">  453</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> m = e.member.lock()) {</div>
+<div class="line"><a id="l00454" name="l00454"></a><span class="lineno">  454</span>      m-&gt;Picture(au, key, config, captured, part, last);</div>
+<div class="line"><a id="l00455" name="l00455"></a><span class="lineno">  455</span>    }</div>
+<div class="line"><a id="l00456" name="l00456"></a><span class="lineno">  456</span>  }</div>
+<div class="line"><a id="l00457" name="l00457"></a><span class="lineno">  457</span>}</div>
+<div class="line"><a id="l00458" name="l00458"></a><span class="lineno">  458</span> </div>
+<div class="line"><a id="l00459" name="l00459"></a><span class="lineno">  459</span><span class="keywordtype">void</span> Stream::OnEncoderFailed() {</div>
+<div class="line"><a id="l00460" name="l00460"></a><span class="lineno">  460</span>  <span class="keyword">auto</span> entries = Snapshot();</div>
+<div class="line"><a id="l00461" name="l00461"></a><span class="lineno">  461</span>  <span class="keyword">auto</span> self = shared_from_this();</div>
+<div class="line"><a id="l00462" name="l00462"></a><span class="lineno">  462</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; e : *entries) {</div>
+<div class="line"><a id="l00463" name="l00463"></a><span class="lineno">  463</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> m = e.member.lock()) m-&gt;EncoderFailed(self);</div>
+<div class="line"><a id="l00464" name="l00464"></a><span class="lineno">  464</span>  }</div>
+<div class="line"><a id="l00465" name="l00465"></a><span class="lineno">  465</span>}</div>
+<div class="line"><a id="l00466" name="l00466"></a><span class="lineno">  466</span> </div>
+<div class="line"><a id="l00467" name="l00467"></a><span class="lineno">  467</span>}  <span class="comment">// namespace spanly</span></div>
+<div class="ttc" id="aclassspanly_1_1StreamMember_html"><div class="ttname"><a href="classspanly_1_1StreamMember.html">spanly::StreamMember</a></div><div class="ttdef"><b>Definition</b> <a href="stream_8hpp_source.html#l00050">stream.hpp:50</a></div></div>
+<div class="ttc" id="aclassspanly_1_1Stream_html_a28429801789259eed8f010167fc44877"><div class="ttname"><a href="classspanly_1_1Stream.html#a28429801789259eed8f010167fc44877">spanly::Stream::ResendLast</a></div><div class="ttdeci">void ResendLast()</div><div class="ttdoc">Main thread (Capture::ResendLast).</div><div class="ttdef"><b>Definition</b> <a href="#l00283">stream.cpp:283</a></div></div>
+<div class="ttc" id="aclassspanly_1_1Stream_html_a4ccd851d2bb1ba140ebcdd70013b80a1"><div class="ttname"><a href="classspanly_1_1Stream.html#a4ccd851d2bb1ba140ebcdd70013b80a1">spanly::Stream::codec</a></div><div class="ttdeci">platform::Codec codec() const</div><div class="ttdoc">The encoder&#39;s codec.</div><div class="ttdef"><b>Definition</b> <a href="#l00232">stream.cpp:232</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Stream_html_a71ca31a0baa0d136632e3e7855a6bfad"><div class="ttname"><a href="classspanly_1_1Stream.html#a71ca31a0baa0d136632e3e7855a6bfad">spanly::Stream::Stream</a></div><div class="ttdeci">Stream(const Stream &amp;)=delete</div></div>
-<div class="ttc" id="aclassspanly_1_1Stream_html_aae6942ed79673fb30cdd51eb6f5da019"><div class="ttname"><a href="classspanly_1_1Stream.html#aae6942ed79673fb30cdd51eb6f5da019">spanly::Stream::SetShowsCursor</a></div><div class="ttdeci">void SetShowsCursor(bool show)</div><div class="ttdoc">Main thread.</div><div class="ttdef"><b>Definition</b> <a href="#l00289">stream.cpp:289</a></div></div>
-<div class="ttc" id="aclassspanly_1_1Stream_html_ab14f1325cf463ff0914baed38ca43b18"><div class="ttname"><a href="classspanly_1_1Stream.html#ab14f1325cf463ff0914baed38ca43b18">spanly::Stream::SetBitrate</a></div><div class="ttdeci">void SetBitrate(const StreamMember *member, int bitrate)</div><div class="ttdef"><b>Definition</b> <a href="#l00264">stream.cpp:264</a></div></div>
-<div class="ttc" id="aclassspanly_1_1Stream_html_ab67994bb7c340cefc7d6ad837b733943"><div class="ttname"><a href="classspanly_1_1Stream.html#ab67994bb7c340cefc7d6ad837b733943">spanly::Stream::RequestKeyframe</a></div><div class="ttdeci">void RequestKeyframe()</div><div class="ttdef"><b>Definition</b> <a href="#l00276">stream.cpp:276</a></div></div>
-<div class="ttc" id="aclassspanly_1_1Stream_html_ace6d79139a4795eaa4e78b34df131b0e"><div class="ttname"><a href="classspanly_1_1Stream.html#ace6d79139a4795eaa4e78b34df131b0e">spanly::Stream::~Stream</a></div><div class="ttdeci">~Stream()</div><div class="ttdef"><b>Definition</b> <a href="#l00220">stream.cpp:220</a></div></div>
-<div class="ttc" id="aclassspanly_1_1Stream_html_ad6532bf8532f29d84a4a264ca289f386"><div class="ttname"><a href="classspanly_1_1Stream.html#ad6532bf8532f29d84a4a264ca289f386">spanly::Stream::Members</a></div><div class="ttdeci">size_t Members() const</div><div class="ttdoc">How many devices it streams to.</div><div class="ttdef"><b>Definition</b> <a href="#l00239">stream.cpp:239</a></div></div>
-<div class="ttc" id="aclassspanly_1_1Stream_html_ae0ad69445e7070c5aa737386814ded09"><div class="ttname"><a href="classspanly_1_1Stream.html#ae0ad69445e7070c5aa737386814ded09">spanly::Stream::Leave</a></div><div class="ttdeci">void Leave(const StreamMember *member, std::function&lt; void()&gt; done)</div><div class="ttdef"><b>Definition</b> <a href="#l00241">stream.cpp:241</a></div></div>
-<div class="ttc" id="aclassspanly_1_1Streams_html_a3ac42c17d8ff8238948b90c8820e1550"><div class="ttname"><a href="classspanly_1_1Streams.html#a3ac42c17d8ff8238948b90c8820e1550">spanly::Streams::Mark</a></div><div class="ttdeci">uint64_t Mark()</div><div class="ttdoc">A point in time, for Join&#39;s since.</div><div class="ttdef"><b>Definition</b> <a href="#l00075">stream.cpp:75</a></div></div>
-<div class="ttc" id="aclassspanly_1_1Streams_html_a8a852a1e364ccdaceef7968c47da5122"><div class="ttname"><a href="classspanly_1_1Streams.html#a8a852a1e364ccdaceef7968c47da5122">spanly::Streams::Streams</a></div><div class="ttdeci">Streams(Backend backend)</div><div class="ttdef"><b>Definition</b> <a href="#l00072">stream.cpp:72</a></div></div>
-<div class="ttc" id="aclassspanly_1_1Streams_html_acd13c31b0ac1e2198bd483f5a33898ef"><div class="ttname"><a href="classspanly_1_1Streams.html#acd13c31b0ac1e2198bd483f5a33898ef">spanly::Streams::Resize</a></div><div class="ttdeci">bool Resize(const std::shared_ptr&lt; Stream &gt; &amp;stream, const StreamMember *member, int width, int height)</div><div class="ttdef"><b>Definition</b> <a href="#l00123">stream.cpp:123</a></div></div>
-<div class="ttc" id="aclassspanly_1_1Streams_html_ae6b1fd5f8476e7758e3fe3017c6efdea"><div class="ttname"><a href="classspanly_1_1Streams.html#ae6b1fd5f8476e7758e3fe3017c6efdea">spanly::Streams::Join</a></div><div class="ttdeci">std::shared_ptr&lt; Stream &gt; Join(const StreamSettings &amp;settings, const std::shared_ptr&lt; StreamMember &gt; &amp;member, int bitrate, bool sound, uint64_t since)</div><div class="ttdef"><b>Definition</b> <a href="#l00077">stream.cpp:77</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1anonymous__namespace_02stream_8cpp_03_html_a5a0672d272ab687278c95547a2a11bf5"><div class="ttname"><a href="namespacespanly_1_1anonymous__namespace_02stream_8cpp_03.html#a5a0672d272ab687278c95547a2a11bf5">spanly::anonymous_namespace{stream.cpp}::GiveBack</a></div><div class="ttdeci">void GiveBack(const std::shared_ptr&lt; StreamShared &gt; &amp;shared, const std::shared_ptr&lt; CaptureRoute &gt; &amp;route, const std::shared_ptr&lt; platform::Capture &gt; &amp;capture, std::function&lt; void()&gt; done)</div><div class="ttdef"><b>Definition</b> <a href="#l00054">stream.cpp:54</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1platform_html_ad485422a2cebd2b3b47d27e8913465b2"><div class="ttname"><a href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">spanly::platform::Codec</a></div><div class="ttdeci">Codec</div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00149">platform.hpp:149</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1platform_html_ad485422a2cebd2b3b47d27e8913465b2aa233aa96b4ce956c827b445510f285bf"><div class="ttname"><a href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2aa233aa96b4ce956c827b445510f285bf">spanly::platform::Codec::kH264</a></div><div class="ttdeci">@ kH264</div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00149">platform.hpp:149</a></div></div>
-<div class="ttc" id="anamespacespanly_html"><div class="ttname"><a href="namespacespanly.html">spanly</a></div><div class="ttdef"><b>Definition</b> <a href="controller_8cpp_source.html#l00017">controller.cpp:17</a></div></div>
-<div class="ttc" id="anamespacespanly_html_a02279663a8a445fb2fff9d9793d25864"><div class="ttname"><a href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">spanly::Bytes</a></div><div class="ttdeci">std::vector&lt; uint8_t &gt; Bytes</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00022">protocol.hpp:22</a></div></div>
-<div class="ttc" id="anamespacespanly_html_a33c3a537bdb492d98a6b8c649b098c9b"><div class="ttname"><a href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">spanly::ByteView</a></div><div class="ttdeci">std::span&lt; const uint8_t &gt; ByteView</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00023">protocol.hpp:23</a></div></div>
+<div class="ttc" id="aclassspanly_1_1Stream_html_aae6942ed79673fb30cdd51eb6f5da019"><div class="ttname"><a href="classspanly_1_1Stream.html#aae6942ed79673fb30cdd51eb6f5da019">spanly::Stream::SetShowsCursor</a></div><div class="ttdeci">void SetShowsCursor(bool show)</div><div class="ttdoc">Main thread.</div><div class="ttdef"><b>Definition</b> <a href="#l00287">stream.cpp:287</a></div></div>
+<div class="ttc" id="aclassspanly_1_1Stream_html_ab14f1325cf463ff0914baed38ca43b18"><div class="ttname"><a href="classspanly_1_1Stream.html#ab14f1325cf463ff0914baed38ca43b18">spanly::Stream::SetBitrate</a></div><div class="ttdeci">void SetBitrate(const StreamMember *member, int bitrate)</div><div class="ttdef"><b>Definition</b> <a href="#l00262">stream.cpp:262</a></div></div>
+<div class="ttc" id="aclassspanly_1_1Stream_html_ab67994bb7c340cefc7d6ad837b733943"><div class="ttname"><a href="classspanly_1_1Stream.html#ab67994bb7c340cefc7d6ad837b733943">spanly::Stream::RequestKeyframe</a></div><div class="ttdeci">void RequestKeyframe()</div><div class="ttdef"><b>Definition</b> <a href="#l00274">stream.cpp:274</a></div></div>
+<div class="ttc" id="aclassspanly_1_1Stream_html_ace6d79139a4795eaa4e78b34df131b0e"><div class="ttname"><a href="classspanly_1_1Stream.html#ace6d79139a4795eaa4e78b34df131b0e">spanly::Stream::~Stream</a></div><div class="ttdeci">~Stream()</div><div class="ttdef"><b>Definition</b> <a href="#l00218">stream.cpp:218</a></div></div>
+<div class="ttc" id="aclassspanly_1_1Stream_html_ad6532bf8532f29d84a4a264ca289f386"><div class="ttname"><a href="classspanly_1_1Stream.html#ad6532bf8532f29d84a4a264ca289f386">spanly::Stream::Members</a></div><div class="ttdeci">size_t Members() const</div><div class="ttdoc">How many devices it streams to.</div><div class="ttdef"><b>Definition</b> <a href="#l00237">stream.cpp:237</a></div></div>
+<div class="ttc" id="aclassspanly_1_1Stream_html_ae0ad69445e7070c5aa737386814ded09"><div class="ttname"><a href="classspanly_1_1Stream.html#ae0ad69445e7070c5aa737386814ded09">spanly::Stream::Leave</a></div><div class="ttdeci">void Leave(const StreamMember *member, std::function&lt; void()&gt; done)</div><div class="ttdef"><b>Definition</b> <a href="#l00239">stream.cpp:239</a></div></div>
+<div class="ttc" id="aclassspanly_1_1Streams_html_a3ac42c17d8ff8238948b90c8820e1550"><div class="ttname"><a href="classspanly_1_1Streams.html#a3ac42c17d8ff8238948b90c8820e1550">spanly::Streams::Mark</a></div><div class="ttdeci">uint64_t Mark()</div><div class="ttdoc">A point in time, for Join&#39;s since.</div><div class="ttdef"><b>Definition</b> <a href="#l00074">stream.cpp:74</a></div></div>
+<div class="ttc" id="aclassspanly_1_1Streams_html_a8a852a1e364ccdaceef7968c47da5122"><div class="ttname"><a href="classspanly_1_1Streams.html#a8a852a1e364ccdaceef7968c47da5122">spanly::Streams::Streams</a></div><div class="ttdeci">Streams(Backend backend)</div><div class="ttdef"><b>Definition</b> <a href="#l00071">stream.cpp:71</a></div></div>
+<div class="ttc" id="aclassspanly_1_1Streams_html_acd13c31b0ac1e2198bd483f5a33898ef"><div class="ttname"><a href="classspanly_1_1Streams.html#acd13c31b0ac1e2198bd483f5a33898ef">spanly::Streams::Resize</a></div><div class="ttdeci">bool Resize(const std::shared_ptr&lt; Stream &gt; &amp;stream, const StreamMember *member, int width, int height)</div><div class="ttdef"><b>Definition</b> <a href="#l00122">stream.cpp:122</a></div></div>
+<div class="ttc" id="aclassspanly_1_1Streams_html_ae6b1fd5f8476e7758e3fe3017c6efdea"><div class="ttname"><a href="classspanly_1_1Streams.html#ae6b1fd5f8476e7758e3fe3017c6efdea">spanly::Streams::Join</a></div><div class="ttdeci">std::shared_ptr&lt; Stream &gt; Join(const StreamSettings &amp;settings, const std::shared_ptr&lt; StreamMember &gt; &amp;member, int bitrate, bool sound, uint64_t since)</div><div class="ttdef"><b>Definition</b> <a href="#l00076">stream.cpp:76</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1anonymous__namespace_02stream_8cpp_03_html_a5a0672d272ab687278c95547a2a11bf5"><div class="ttname"><a href="namespacespanly_1_1anonymous__namespace_02stream_8cpp_03.html#a5a0672d272ab687278c95547a2a11bf5">spanly::anonymous_namespace{stream.cpp}::GiveBack</a></div><div class="ttdeci">void GiveBack(const std::shared_ptr&lt; StreamShared &gt; &amp;shared, const std::shared_ptr&lt; CaptureRoute &gt; &amp;route, const std::shared_ptr&lt; platform::Capture &gt; &amp;capture, std::function&lt; void()&gt; done)</div><div class="ttdef"><b>Definition</b> <a href="#l00053">stream.cpp:53</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1platform_html_ad485422a2cebd2b3b47d27e8913465b2"><div class="ttname"><a href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">spanly::platform::Codec</a></div><div class="ttdeci">Codec</div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00154">platform.hpp:154</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1platform_html_ad485422a2cebd2b3b47d27e8913465b2aa233aa96b4ce956c827b445510f285bf"><div class="ttname"><a href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2aa233aa96b4ce956c827b445510f285bf">spanly::platform::Codec::kH264</a></div><div class="ttdeci">@ kH264</div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00154">platform.hpp:154</a></div></div>
+<div class="ttc" id="anamespacespanly_html"><div class="ttname"><a href="namespacespanly.html">spanly</a></div><div class="ttdef"><b>Definition</b> <a href="app_8cpp_source.html#l00019">app.cpp:19</a></div></div>
+<div class="ttc" id="anamespacespanly_html_a33c3a537bdb492d98a6b8c649b098c9b"><div class="ttname"><a href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">spanly::ByteView</a></div><div class="ttdeci">std::span&lt; const uint8_t &gt; ByteView</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00026">protocol.hpp:26</a></div></div>
 <div class="ttc" id="astream_8hpp_html"><div class="ttname"><a href="stream_8hpp.html">stream.hpp</a></div></div>
-<div class="ttc" id="astructspanly_1_1CaptureRoute_html"><div class="ttname"><a href="structspanly_1_1CaptureRoute.html">spanly::CaptureRoute</a></div><div class="ttdef"><b>Definition</b> <a href="#l00021">stream.cpp:21</a></div></div>
-<div class="ttc" id="astructspanly_1_1CaptureRoute_html_a2912494ba4a67e8bfc9082ade76a013a"><div class="ttname"><a href="structspanly_1_1CaptureRoute.html#a2912494ba4a67e8bfc9082ade76a013a">spanly::CaptureRoute::Set</a></div><div class="ttdeci">void Set(const std::weak_ptr&lt; Stream &gt; &amp;s)</div><div class="ttdef"><b>Definition</b> <a href="#l00026">stream.cpp:26</a></div></div>
-<div class="ttc" id="astructspanly_1_1CaptureRoute_html_a419a0c996689c1d787bc5a81ac973d91"><div class="ttname"><a href="structspanly_1_1CaptureRoute.html#a419a0c996689c1d787bc5a81ac973d91">spanly::CaptureRoute::m</a></div><div class="ttdeci">std::mutex m</div><div class="ttdef"><b>Definition</b> <a href="#l00031">stream.cpp:31</a></div></div>
-<div class="ttc" id="astructspanly_1_1CaptureRoute_html_abdd970e7d9766019dafa7169c493c2c0"><div class="ttname"><a href="structspanly_1_1CaptureRoute.html#abdd970e7d9766019dafa7169c493c2c0">spanly::CaptureRoute::stream</a></div><div class="ttdeci">std::weak_ptr&lt; Stream &gt; stream</div><div class="ttdef"><b>Definition</b> <a href="#l00032">stream.cpp:32</a></div></div>
-<div class="ttc" id="astructspanly_1_1CaptureRoute_html_af93ddd5dff2416fa26778710ef4efdc2"><div class="ttname"><a href="structspanly_1_1CaptureRoute.html#af93ddd5dff2416fa26778710ef4efdc2">spanly::CaptureRoute::Get</a></div><div class="ttdeci">std::shared_ptr&lt; Stream &gt; Get()</div><div class="ttdef"><b>Definition</b> <a href="#l00022">stream.cpp:22</a></div></div>
-<div class="ttc" id="astructspanly_1_1StreamSettings_html"><div class="ttname"><a href="structspanly_1_1StreamSettings.html">spanly::StreamSettings</a></div><div class="ttdef"><b>Definition</b> <a href="stream_8hpp_source.html#l00041">stream.hpp:41</a></div></div>
-<div class="ttc" id="astructspanly_1_1StreamSettings_html_a36f9fd5f581644be82ae452e4b4caa8e"><div class="ttname"><a href="structspanly_1_1StreamSettings.html#a36f9fd5f581644be82ae452e4b4caa8e">spanly::StreamSettings::width</a></div><div class="ttdeci">int width</div><div class="ttdef"><b>Definition</b> <a href="stream_8hpp_source.html#l00043">stream.hpp:43</a></div></div>
-<div class="ttc" id="astructspanly_1_1StreamSettings_html_a6998549c94be4a9c341038f84e238544"><div class="ttname"><a href="structspanly_1_1StreamSettings.html#a6998549c94be4a9c341038f84e238544">spanly::StreamSettings::height</a></div><div class="ttdeci">int height</div><div class="ttdef"><b>Definition</b> <a href="stream_8hpp_source.html#l00043">stream.hpp:43</a></div></div>
-<div class="ttc" id="astructspanly_1_1StreamShared_1_1Idle_html"><div class="ttname"><a href="structspanly_1_1StreamShared_1_1Idle.html">spanly::StreamShared::Idle</a></div><div class="ttdef"><b>Definition</b> <a href="#l00042">stream.cpp:42</a></div></div>
-<div class="ttc" id="astructspanly_1_1StreamShared_1_1Idle_html_a98a51cacff1b1af12ee4d2a3af74e27d"><div class="ttname"><a href="structspanly_1_1StreamShared_1_1Idle.html#a98a51cacff1b1af12ee4d2a3af74e27d">spanly::StreamShared::Idle::capture</a></div><div class="ttdeci">std::shared_ptr&lt; platform::Capture &gt; capture</div><div class="ttdef"><b>Definition</b> <a href="#l00043">stream.cpp:43</a></div></div>
-<div class="ttc" id="astructspanly_1_1StreamShared_1_1Idle_html_ade3627ddb514380014ed6fb8b766254f"><div class="ttname"><a href="structspanly_1_1StreamShared_1_1Idle.html#ade3627ddb514380014ed6fb8b766254f">spanly::StreamShared::Idle::route</a></div><div class="ttdeci">std::shared_ptr&lt; CaptureRoute &gt; route</div><div class="ttdef"><b>Definition</b> <a href="#l00044">stream.cpp:44</a></div></div>
-<div class="ttc" id="astructspanly_1_1StreamShared_html"><div class="ttname"><a href="structspanly_1_1StreamShared.html">spanly::StreamShared</a></div><div class="ttdef"><b>Definition</b> <a href="#l00035">stream.cpp:35</a></div></div>
-<div class="ttc" id="astructspanly_1_1StreamShared_html_a068812e1b8bc75965a79a3e738dcdb75"><div class="ttname"><a href="structspanly_1_1StreamShared.html#a068812e1b8bc75965a79a3e738dcdb75">spanly::StreamShared::m</a></div><div class="ttdeci">std::mutex m</div><div class="ttdef"><b>Definition</b> <a href="#l00046">stream.cpp:46</a></div></div>
-<div class="ttc" id="astructspanly_1_1StreamShared_html_a284b79cbc3e95590dc227bab582e9b45"><div class="ttname"><a href="structspanly_1_1StreamShared.html#a284b79cbc3e95590dc227bab582e9b45">spanly::StreamShared::backend</a></div><div class="ttdeci">const Streams::Backend backend</div><div class="ttdef"><b>Definition</b> <a href="#l00038">stream.cpp:38</a></div></div>
-<div class="ttc" id="astructspanly_1_1StreamShared_html_a4f37a7a601d7db1636a56181b7db3215"><div class="ttname"><a href="structspanly_1_1StreamShared.html#a4f37a7a601d7db1636a56181b7db3215">spanly::StreamShared::clock</a></div><div class="ttdeci">uint64_t clock</div><div class="ttdef"><b>Definition</b> <a href="#l00039">stream.cpp:39</a></div></div>
-<div class="ttc" id="astructspanly_1_1StreamShared_html_a9f7612fdfb38f960be23d7b43dcdfc8c"><div class="ttname"><a href="structspanly_1_1StreamShared.html#a9f7612fdfb38f960be23d7b43dcdfc8c">spanly::StreamShared::StreamShared</a></div><div class="ttdeci">StreamShared(Streams::Backend b)</div><div class="ttdef"><b>Definition</b> <a href="#l00036">stream.cpp:36</a></div></div>
-<div class="ttc" id="astructspanly_1_1StreamShared_html_ab5ed41b8b2aaa9902c0d457401fe68c7"><div class="ttname"><a href="structspanly_1_1StreamShared.html#ab5ed41b8b2aaa9902c0d457401fe68c7">spanly::StreamShared::idle</a></div><div class="ttdeci">std::vector&lt; Idle &gt; idle</div><div class="ttdef"><b>Definition</b> <a href="#l00047">stream.cpp:47</a></div></div>
-<div class="ttc" id="astructspanly_1_1Streams_1_1Backend_html"><div class="ttname"><a href="structspanly_1_1Streams_1_1Backend.html">spanly::Streams::Backend</a></div><div class="ttdoc">What streams are made of: the system&#39;s, or a test&#39;s.</div><div class="ttdef"><b>Definition</b> <a href="stream_8hpp_source.html#l00081">stream.hpp:81</a></div></div>
-<div class="ttc" id="astructspanly_1_1platform_1_1Frame_html"><div class="ttname"><a href="structspanly_1_1platform_1_1Frame.html">spanly::platform::Frame</a></div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00116">platform.hpp:116</a></div></div>
+<div class="ttc" id="astructspanly_1_1CaptureRoute_html"><div class="ttname"><a href="structspanly_1_1CaptureRoute.html">spanly::CaptureRoute</a></div><div class="ttdef"><b>Definition</b> <a href="#l00020">stream.cpp:20</a></div></div>
+<div class="ttc" id="astructspanly_1_1CaptureRoute_html_a2912494ba4a67e8bfc9082ade76a013a"><div class="ttname"><a href="structspanly_1_1CaptureRoute.html#a2912494ba4a67e8bfc9082ade76a013a">spanly::CaptureRoute::Set</a></div><div class="ttdeci">void Set(const std::weak_ptr&lt; Stream &gt; &amp;s)</div><div class="ttdef"><b>Definition</b> <a href="#l00025">stream.cpp:25</a></div></div>
+<div class="ttc" id="astructspanly_1_1CaptureRoute_html_a419a0c996689c1d787bc5a81ac973d91"><div class="ttname"><a href="structspanly_1_1CaptureRoute.html#a419a0c996689c1d787bc5a81ac973d91">spanly::CaptureRoute::m</a></div><div class="ttdeci">std::mutex m</div><div class="ttdef"><b>Definition</b> <a href="#l00030">stream.cpp:30</a></div></div>
+<div class="ttc" id="astructspanly_1_1CaptureRoute_html_abdd970e7d9766019dafa7169c493c2c0"><div class="ttname"><a href="structspanly_1_1CaptureRoute.html#abdd970e7d9766019dafa7169c493c2c0">spanly::CaptureRoute::stream</a></div><div class="ttdeci">std::weak_ptr&lt; Stream &gt; stream</div><div class="ttdef"><b>Definition</b> <a href="#l00031">stream.cpp:31</a></div></div>
+<div class="ttc" id="astructspanly_1_1CaptureRoute_html_af93ddd5dff2416fa26778710ef4efdc2"><div class="ttname"><a href="structspanly_1_1CaptureRoute.html#af93ddd5dff2416fa26778710ef4efdc2">spanly::CaptureRoute::Get</a></div><div class="ttdeci">std::shared_ptr&lt; Stream &gt; Get()</div><div class="ttdef"><b>Definition</b> <a href="#l00021">stream.cpp:21</a></div></div>
+<div class="ttc" id="astructspanly_1_1StreamSettings_html"><div class="ttname"><a href="structspanly_1_1StreamSettings.html">spanly::StreamSettings</a></div><div class="ttdef"><b>Definition</b> <a href="stream_8hpp_source.html#l00040">stream.hpp:40</a></div></div>
+<div class="ttc" id="astructspanly_1_1StreamSettings_html_a36f9fd5f581644be82ae452e4b4caa8e"><div class="ttname"><a href="structspanly_1_1StreamSettings.html#a36f9fd5f581644be82ae452e4b4caa8e">spanly::StreamSettings::width</a></div><div class="ttdeci">int width</div><div class="ttdef"><b>Definition</b> <a href="stream_8hpp_source.html#l00042">stream.hpp:42</a></div></div>
+<div class="ttc" id="astructspanly_1_1StreamSettings_html_a6998549c94be4a9c341038f84e238544"><div class="ttname"><a href="structspanly_1_1StreamSettings.html#a6998549c94be4a9c341038f84e238544">spanly::StreamSettings::height</a></div><div class="ttdeci">int height</div><div class="ttdef"><b>Definition</b> <a href="stream_8hpp_source.html#l00042">stream.hpp:42</a></div></div>
+<div class="ttc" id="astructspanly_1_1StreamShared_1_1Idle_html"><div class="ttname"><a href="structspanly_1_1StreamShared_1_1Idle.html">spanly::StreamShared::Idle</a></div><div class="ttdef"><b>Definition</b> <a href="#l00041">stream.cpp:41</a></div></div>
+<div class="ttc" id="astructspanly_1_1StreamShared_1_1Idle_html_a98a51cacff1b1af12ee4d2a3af74e27d"><div class="ttname"><a href="structspanly_1_1StreamShared_1_1Idle.html#a98a51cacff1b1af12ee4d2a3af74e27d">spanly::StreamShared::Idle::capture</a></div><div class="ttdeci">std::shared_ptr&lt; platform::Capture &gt; capture</div><div class="ttdef"><b>Definition</b> <a href="#l00042">stream.cpp:42</a></div></div>
+<div class="ttc" id="astructspanly_1_1StreamShared_1_1Idle_html_ade3627ddb514380014ed6fb8b766254f"><div class="ttname"><a href="structspanly_1_1StreamShared_1_1Idle.html#ade3627ddb514380014ed6fb8b766254f">spanly::StreamShared::Idle::route</a></div><div class="ttdeci">std::shared_ptr&lt; CaptureRoute &gt; route</div><div class="ttdef"><b>Definition</b> <a href="#l00043">stream.cpp:43</a></div></div>
+<div class="ttc" id="astructspanly_1_1StreamShared_html"><div class="ttname"><a href="structspanly_1_1StreamShared.html">spanly::StreamShared</a></div><div class="ttdef"><b>Definition</b> <a href="#l00034">stream.cpp:34</a></div></div>
+<div class="ttc" id="astructspanly_1_1StreamShared_html_a068812e1b8bc75965a79a3e738dcdb75"><div class="ttname"><a href="structspanly_1_1StreamShared.html#a068812e1b8bc75965a79a3e738dcdb75">spanly::StreamShared::m</a></div><div class="ttdeci">std::mutex m</div><div class="ttdef"><b>Definition</b> <a href="#l00045">stream.cpp:45</a></div></div>
+<div class="ttc" id="astructspanly_1_1StreamShared_html_a284b79cbc3e95590dc227bab582e9b45"><div class="ttname"><a href="structspanly_1_1StreamShared.html#a284b79cbc3e95590dc227bab582e9b45">spanly::StreamShared::backend</a></div><div class="ttdeci">const Streams::Backend backend</div><div class="ttdef"><b>Definition</b> <a href="#l00037">stream.cpp:37</a></div></div>
+<div class="ttc" id="astructspanly_1_1StreamShared_html_a4f37a7a601d7db1636a56181b7db3215"><div class="ttname"><a href="structspanly_1_1StreamShared.html#a4f37a7a601d7db1636a56181b7db3215">spanly::StreamShared::clock</a></div><div class="ttdeci">uint64_t clock</div><div class="ttdef"><b>Definition</b> <a href="#l00038">stream.cpp:38</a></div></div>
+<div class="ttc" id="astructspanly_1_1StreamShared_html_a9f7612fdfb38f960be23d7b43dcdfc8c"><div class="ttname"><a href="structspanly_1_1StreamShared.html#a9f7612fdfb38f960be23d7b43dcdfc8c">spanly::StreamShared::StreamShared</a></div><div class="ttdeci">StreamShared(Streams::Backend b)</div><div class="ttdef"><b>Definition</b> <a href="#l00035">stream.cpp:35</a></div></div>
+<div class="ttc" id="astructspanly_1_1StreamShared_html_ab5ed41b8b2aaa9902c0d457401fe68c7"><div class="ttname"><a href="structspanly_1_1StreamShared.html#ab5ed41b8b2aaa9902c0d457401fe68c7">spanly::StreamShared::idle</a></div><div class="ttdeci">std::vector&lt; Idle &gt; idle</div><div class="ttdef"><b>Definition</b> <a href="#l00046">stream.cpp:46</a></div></div>
+<div class="ttc" id="astructspanly_1_1Streams_1_1Backend_html"><div class="ttname"><a href="structspanly_1_1Streams_1_1Backend.html">spanly::Streams::Backend</a></div><div class="ttdoc">What streams are made of: the system&#39;s, or a test&#39;s.</div><div class="ttdef"><b>Definition</b> <a href="stream_8hpp_source.html#l00080">stream.hpp:80</a></div></div>
+<div class="ttc" id="astructspanly_1_1platform_1_1Frame_html"><div class="ttname"><a href="structspanly_1_1platform_1_1Frame.html">spanly::platform::Frame</a></div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00121">platform.hpp:121</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

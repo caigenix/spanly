@@ -7,7 +7,7 @@ var classspanly_1_1platform_1_1Capture =
     [ "SetShowsCursor", "classspanly_1_1platform_1_1Capture.html#ad74ebde8cad5c343abd807556c3d0dfd", null ],
     [ "Start", "classspanly_1_1platform_1_1Capture.html#ae4d6226f03de2d7b9570b47678f1ca22", null ],
     [ "Stop", "classspanly_1_1platform_1_1Capture.html#a1d2ca0669caecf0493f17add878c313c", null ],
-    [ "on_audio", "classspanly_1_1platform_1_1Capture.html#a2b9c924e7812544016cb87dee8c964eb", null ],
+    [ "on_audio", "classspanly_1_1platform_1_1Capture.html#ad64c9e3aceaad976dfdfac4f28f98d76", null ],
     [ "on_frame", "classspanly_1_1platform_1_1Capture.html#a5f1ac100b830c6ac6b363c988f0dfbf7", null ],
     [ "on_stop", "classspanly_1_1platform_1_1Capture.html#a1a3699fadbe8c47903ee6dfdbc61bdfa", null ]
 ];

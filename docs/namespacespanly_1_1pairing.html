@@ -134,8 +134,8 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a425ae4845cfd26a5e25dc2d08d120b13" id="r_a425ae4845cfd26a5e25dc2d08d120b13"><td class="memItemLeft"><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a>&#160;</td><td class="memItemRight"><a class="el" href="#a425ae4845cfd26a5e25dc2d08d120b13">Commitment</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> public_key, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> nonce)</td></tr>
-<tr class="memdesc:a425ae4845cfd26a5e25dc2d08d120b13"><td class="mdescLeft">&#160;</td><td class="mdescRight">SHA-256 of "spanly commit", the host's public key and its nonce.  <br /></td></tr>
+<tr class="memitem:a0a39d09bf09cce265b1366b4ed44eb85" id="r_a0a39d09bf09cce265b1366b4ed44eb85"><td class="memItemLeft"><a class="el" href="namespacespanly_1_1crypto.html#a68fe05fdb68d4e82822aa6183eb0d3c7">crypto::Digest</a>&#160;</td><td class="memItemRight"><a class="el" href="#a0a39d09bf09cce265b1366b4ed44eb85">Commitment</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> public_key, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> nonce)</td></tr>
+<tr class="memdesc:a0a39d09bf09cce265b1366b4ed44eb85"><td class="mdescLeft">&#160;</td><td class="mdescRight">SHA-256 of "spanly commit", the host's public key and its nonce.  <br /></td></tr>
 <tr class="memitem:a0a1f72cadbaf73d452db864a0900ab39" id="r_a0a1f72cadbaf73d452db864a0900ab39"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a0a1f72cadbaf73d452db864a0900ab39">Code</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> viewer_key, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> host_key, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> viewer_nonce, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> host_nonce, const <a class="el" href="structspanly_1_1pairing_1_1Peer.html">Peer</a> &amp;viewer, const <a class="el" href="structspanly_1_1pairing_1_1Peer.html">Peer</a> &amp;host)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
@@ -183,18 +183,18 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>Six digits from the whole exchange; both sides get the same only if nobody changed a byte. </p>
 
-<p class="definition">Definition at line <a class="el" href="code__pairing_8cpp_source.html#l00065">65</a> of file <a class="el" href="code__pairing_8cpp_source.html">code_pairing.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="code__pairing_8cpp_source.html#l00078">78</a> of file <a class="el" href="code__pairing_8cpp_source.html">code_pairing.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a425ae4845cfd26a5e25dc2d08d120b13" name="a425ae4845cfd26a5e25dc2d08d120b13"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a425ae4845cfd26a5e25dc2d08d120b13">&#9670;&#160;</a></span>Commitment()</h2>
+<a id="a0a39d09bf09cce265b1366b4ed44eb85" name="a0a39d09bf09cce265b1366b4ed44eb85"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0a39d09bf09cce265b1366b4ed44eb85">&#9670;&#160;</a></span>Commitment()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> spanly::pairing::Commitment </td>
+          <td class="memname"><a class="el" href="namespacespanly_1_1crypto.html#a68fe05fdb68d4e82822aa6183eb0d3c7">crypto::Digest</a> spanly::pairing::Commitment </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a></td>          <td class="paramname"><span class="paramname"><em>public_key</em></span>, </td>
         </tr>
@@ -208,7 +208,7 @@ Variables</h2></td></tr>
 
 <p>SHA-256 of "spanly commit", the host's public key and its nonce. </p>
 
-<p class="definition">Definition at line <a class="el" href="code__pairing_8cpp_source.html#l00060">60</a> of file <a class="el" href="code__pairing_8cpp_source.html">code_pairing.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="code__pairing_8cpp_source.html#l00073">73</a> of file <a class="el" href="code__pairing_8cpp_source.html">code_pairing.cpp</a>.</p>
 
 </div>
 </div>

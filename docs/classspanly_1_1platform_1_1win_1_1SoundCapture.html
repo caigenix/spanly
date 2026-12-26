@@ -137,8 +137,8 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:a5962baa2ccf99b8801850000f26d765f" id="r_a5962baa2ccf99b8801850000f26d765f"><td class="memItemLeft">static std::unique_ptr&lt; <a class="el" href="classspanly_1_1platform_1_1win_1_1SoundCapture.html">SoundCapture</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a5962baa2ccf99b8801850000f26d765f">Start</a> (std::function&lt; void(const <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;)&gt; on_audio)</td></tr>
-<tr class="memdesc:a5962baa2ccf99b8801850000f26d765f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Null if there is no output device or loopback isn't available.  <br /></td></tr>
+<tr class="memitem:a9d231e6ac1a5b2dd120c2c500123e7fd" id="r_a9d231e6ac1a5b2dd120c2c500123e7fd"><td class="memItemLeft">static std::unique_ptr&lt; <a class="el" href="classspanly_1_1platform_1_1win_1_1SoundCapture.html">SoundCapture</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a9d231e6ac1a5b2dd120c2c500123e7fd">Start</a> (std::function&lt; void(<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>)&gt; on_audio)</td></tr>
+<tr class="memdesc:a9d231e6ac1a5b2dd120c2c500123e7fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Null if there is no output device or loopback isn't available.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Everything the default output plays (WASAPI loopback), as 48 kHz 16-bit stereo PCM, about 10 ms at a time, from its own thread. Nothing arrives while nothing plays. </p>
@@ -171,8 +171,8 @@ Static Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a5962baa2ccf99b8801850000f26d765f" name="a5962baa2ccf99b8801850000f26d765f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5962baa2ccf99b8801850000f26d765f">&#9670;&#160;</a></span>Start()</h2>
+<a id="a9d231e6ac1a5b2dd120c2c500123e7fd" name="a9d231e6ac1a5b2dd120c2c500123e7fd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9d231e6ac1a5b2dd120c2c500123e7fd">&#9670;&#160;</a></span>Start()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -183,7 +183,7 @@ Static Public Member Functions</h2></td></tr>
         <tr>
           <td class="memname">std::unique_ptr&lt; <a class="el" href="classspanly_1_1platform_1_1win_1_1SoundCapture.html">win::SoundCapture</a> &gt; spanly::platform::win::SoundCapture::Start </td>
           <td>(</td>
-          <td class="paramtype">std::function&lt; void(const <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;)&gt;</td>          <td class="paramname"><span class="paramname"><em>on_audio</em></span></td><td>)</td>
+          <td class="paramtype">std::function&lt; void(<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>)&gt;</td>          <td class="paramname"><span class="paramname"><em>on_audio</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -196,7 +196,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Null if there is no output device or loopback isn't available. </p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2audio_8cpp_source.html#l00300">300</a> of file <a class="el" href="windows_2audio_8cpp_source.html">audio.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2audio_8cpp_source.html#l00294">294</a> of file <a class="el" href="windows_2audio_8cpp_source.html">audio.cpp</a>.</p>
 
 </div>
 </div>

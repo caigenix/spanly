@@ -121,6 +121,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('beacon_8hpp.ht
 <div class="contents">
 <div class="textblock"><code>#include &lt;atomic&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;thread&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 <code>#include &quot;<a class="el" href="protocol_8hpp_source.html">core/protocol/protocol.hpp</a>&quot;</code><br />
@@ -134,6 +135,13 @@ Classes</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:spanly" id="r_spanly"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html">spanly</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:a6a971ee07079865f55575e29189e783f" id="r_a6a971ee07079865f55575e29189e783f"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a6a971ee07079865f55575e29189e783f">spanly::kBeaconMagic</a> = &quot;SPB2&quot;</td></tr>
+<tr class="memitem:af27f7e9a30bf3dacfe36c479617bae43" id="r_af27f7e9a30bf3dacfe36c479617bae43"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#af27f7e9a30bf3dacfe36c479617bae43">spanly::kPairingBeaconMagic</a> = &quot;SPB3&quot;</td></tr>
+<tr class="memitem:ae2695b800b0082dc4bb378eb9dd77497" id="r_ae2695b800b0082dc4bb378eb9dd77497"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#ae2695b800b0082dc4bb378eb9dd77497">spanly::kBeaconHead</a> = kBeaconMagic.size() + <a class="el" href="namespacespanly.html#a1cc0dea35fb09483787291fb0f6c0021">kIdSize</a></td></tr>
+<tr class="memdesc:ae2695b800b0082dc4bb378eb9dd77497"><td class="mdescLeft">&#160;</td><td class="mdescRight">Either one before the computer's name.  <br /></td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

@@ -448,112 +448,114 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('platform_2linu
 <div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>  }</div>
 <div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>  <span class="keywordtype">void</span>* easy = curl.init();</div>
 <div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>  <span class="keywordflow">if</span> (!easy) <span class="keywordflow">return</span> std::nullopt;</div>
-<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>  Sink sink{{}, max_bytes};</div>
-<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>  curl.setopt(easy, kCurlUrl, url.c_str());</div>
-<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>  curl.setopt(easy, kCurlFollowLocation, 1L);</div>
-<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>  curl.setopt(easy, kCurlMaxRedirs, 10L);</div>
-<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>  curl.setopt(easy, kCurlFailOnError, 1L);</div>
-<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>  curl.setopt(easy, kCurlNoSignal, 1L);</div>
-<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>  curl.setopt(easy, kCurlConnectTimeout, 30L);</div>
-<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>  <span class="comment">// Give up when less than a byte a second arrives for a minute.</span></div>
-<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>  curl.setopt(easy, kCurlLowSpeedLimit, 1L);</div>
-<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>  curl.setopt(easy, kCurlLowSpeedTime, 60L);</div>
-<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>  curl.setopt(easy, kCurlUserAgent, <span class="stringliteral">&quot;Spanly&quot;</span>);</div>
-<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>  curl.setopt(easy, kCurlWriteFunction, &amp;Write);</div>
-<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>  curl.setopt(easy, kCurlWriteData, &amp;sink);</div>
-<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>  <span class="keywordtype">int</span> result = curl.perform(easy);</div>
-<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>  int64_t code = 0;  <span class="comment">// libcurl&#39;s long, which it is on Linux</span></div>
-<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>  curl.getinfo(easy, kCurlInfoResponseCode, &amp;code);</div>
-<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>  curl.cleanup(easy);</div>
-<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>  <span class="keywordflow">if</span> (result != 0 || (https &amp;&amp; code != 200)) {</div>
-<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>    <a class="code hl_function" href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">Log</a>(<span class="stringliteral">&quot;updates: {}: {}{}&quot;</span>, url,</div>
-<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>        sink.too_big ? <span class="stringliteral">&quot;more than the most expected&quot;</span> : curl.error_text(result),</div>
-<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>        https ? std::format(<span class="stringliteral">&quot; (HTTP {})&quot;</span>, code) : <span class="stringliteral">&quot;&quot;</span>);</div>
-<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>    <span class="keywordflow">return</span> std::nullopt;</div>
-<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>  }</div>
-<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span>  <span class="keywordflow">return</span> std::move(sink.body);</div>
-<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>}</div>
+<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>  <span class="comment">// Seconds; gives up when less than a byte a second arrives for so long.</span></div>
+<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>  <span class="keyword">constexpr</span> int64_t kConnectTimeout = 30, <a class="code hl_variable" href="namespacespanly.html#a73f811e8ff5336837ea1d675073e0455">kSilence</a> = 60;</div>
+<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>  <span class="keyword">constexpr</span> int64_t kMaxRedirects = 10;</div>
+<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>  Sink sink{{}, max_bytes};</div>
+<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>  curl.setopt(easy, kCurlUrl, url.c_str());</div>
+<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>  curl.setopt(easy, kCurlFollowLocation, 1L);</div>
+<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>  curl.setopt(easy, kCurlMaxRedirs, kMaxRedirects);</div>
+<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>  curl.setopt(easy, kCurlFailOnError, 1L);</div>
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>  curl.setopt(easy, kCurlNoSignal, 1L);</div>
+<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>  curl.setopt(easy, kCurlConnectTimeout, kConnectTimeout);</div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>  curl.setopt(easy, kCurlLowSpeedLimit, 1L);</div>
+<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>  curl.setopt(easy, kCurlLowSpeedTime, <a class="code hl_variable" href="namespacespanly.html#a73f811e8ff5336837ea1d675073e0455">kSilence</a>);</div>
+<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>  curl.setopt(easy, kCurlUserAgent, <span class="stringliteral">&quot;Spanly&quot;</span>);</div>
+<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>  curl.setopt(easy, kCurlWriteFunction, &amp;Write);</div>
+<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>  curl.setopt(easy, kCurlWriteData, &amp;sink);</div>
+<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>  <span class="keywordtype">int</span> result = curl.perform(easy);</div>
+<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>  int64_t code = 0;  <span class="comment">// libcurl&#39;s long, which it is on Linux</span></div>
+<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>  curl.getinfo(easy, kCurlInfoResponseCode, &amp;code);</div>
+<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>  curl.cleanup(easy);</div>
+<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>  <span class="keywordflow">if</span> (result != 0 || (https &amp;&amp; code != <a class="code hl_variable" href="namespacespanly_1_1platform.html#ae9c24a4c90558ddda9517340fec49a5d">kHttpOk</a>)) {</div>
+<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>    <a class="code hl_function" href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">Log</a>(<span class="stringliteral">&quot;updates: {}: {}{}&quot;</span>, url,</div>
+<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>        sink.too_big ? <span class="stringliteral">&quot;more than the most expected&quot;</span> : curl.error_text(result),</div>
+<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>        https ? std::format(<span class="stringliteral">&quot; (HTTP {})&quot;</span>, code) : <span class="stringliteral">&quot;&quot;</span>);</div>
+<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span>    <span class="keywordflow">return</span> std::nullopt;</div>
+<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>  }</div>
+<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>  <span class="keywordflow">return</span> std::move(sink.body);</div>
+<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>}</div>
 </div>
-<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span> </div>
-<div class="foldopen" id="foldopen00337" data-start="{" data-end="}">
-<div class="line"><a id="l00337" name="l00337"></a><span class="lineno"><a class="line" href="namespacespanly_1_1platform.html#a4f50f04123bdb8b42110054906065234">  337</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="namespacespanly_1_1platform.html#a4f50f04123bdb8b42110054906065234">OpenLink</a>(<span class="keyword">const</span> std::string&amp; url) {</div>
-<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>  GError* error = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>  <span class="keywordflow">if</span> (!g_app_info_launch_default_for_uri(url.c_str(), <span class="keyword">nullptr</span>, &amp;error)) {</div>
-<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>    <a class="code hl_function" href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">Log</a>(<span class="stringliteral">&quot;could not open {}: {}&quot;</span>, url, error ? error-&gt;message : <span class="stringliteral">&quot;?&quot;</span>);</div>
-<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>    <span class="keywordflow">if</span> (error) g_error_free(error);</div>
-<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>  }</div>
-<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>}</div>
+<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span> </div>
+<div class="foldopen" id="foldopen00339" data-start="{" data-end="}">
+<div class="line"><a id="l00339" name="l00339"></a><span class="lineno"><a class="line" href="namespacespanly_1_1platform.html#a4f50f04123bdb8b42110054906065234">  339</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="namespacespanly_1_1platform.html#a4f50f04123bdb8b42110054906065234">OpenLink</a>(<span class="keyword">const</span> std::string&amp; url) {</div>
+<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>  GError* error = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>  <span class="keywordflow">if</span> (!g_app_info_launch_default_for_uri(url.c_str(), <span class="keyword">nullptr</span>, &amp;error)) {</div>
+<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>    <a class="code hl_function" href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">Log</a>(<span class="stringliteral">&quot;could not open {}: {}&quot;</span>, url, error ? error-&gt;message : <span class="stringliteral">&quot;?&quot;</span>);</div>
+<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>    <span class="keywordflow">if</span> (error) g_error_free(error);</div>
+<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>  }</div>
+<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>}</div>
 </div>
-<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span> </div>
-<div class="foldopen" id="foldopen00345" data-start="{" data-end="}">
-<div class="line"><a id="l00345" name="l00345"></a><span class="lineno"><a class="line" href="namespacespanly_1_1platform.html#a0061c7b23a60df7449bc9ad1d3611e41">  345</a></span>std::string <a class="code hl_function" href="namespacespanly_1_1platform.html#a0061c7b23a60df7449bc9ad1d3611e41">UpdateDirectory</a>() {</div>
-<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>  std::string dir =</div>
-<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>      <a class="code hl_function" href="namespacespanly.html#ab21598e36405fb9fd8e0bf5047f3b7fa">Env</a>(<span class="stringliteral">&quot;XDG_CACHE_HOME&quot;</span>).value_or(<a class="code hl_function" href="namespacespanly_1_1platform.html#a8bb47f2ae3ca362257fcf2f5de9206f2">HomeDirectory</a>() + <span class="stringliteral">&quot;/.cache&quot;</span>) +</div>
-<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>      <span class="stringliteral">&quot;/spanly/updates&quot;</span>;</div>
-<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>  std::error_code ec;</div>
-<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>  fs::create_directories(dir, ec);</div>
-<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>  <span class="keywordflow">return</span> dir;</div>
-<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>}</div>
+<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span> </div>
+<div class="foldopen" id="foldopen00347" data-start="{" data-end="}">
+<div class="line"><a id="l00347" name="l00347"></a><span class="lineno"><a class="line" href="namespacespanly_1_1platform.html#a0061c7b23a60df7449bc9ad1d3611e41">  347</a></span>std::string <a class="code hl_function" href="namespacespanly_1_1platform.html#a0061c7b23a60df7449bc9ad1d3611e41">UpdateDirectory</a>() {</div>
+<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>  std::string dir =</div>
+<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>      <a class="code hl_function" href="namespacespanly.html#ab21598e36405fb9fd8e0bf5047f3b7fa">Env</a>(<span class="stringliteral">&quot;XDG_CACHE_HOME&quot;</span>).value_or(<a class="code hl_function" href="namespacespanly_1_1platform.html#a8bb47f2ae3ca362257fcf2f5de9206f2">HomeDirectory</a>() + <span class="stringliteral">&quot;/.cache&quot;</span>) +</div>
+<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>      <span class="stringliteral">&quot;/spanly/updates&quot;</span>;</div>
+<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>  std::error_code ec;</div>
+<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>  fs::create_directories(dir, ec);</div>
+<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>  <span class="keywordflow">return</span> dir;</div>
+<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>}</div>
 </div>
-<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span> </div>
-<div class="foldopen" id="foldopen00354" data-start="{" data-end="}">
-<div class="line"><a id="l00354" name="l00354"></a><span class="lineno"><a class="line" href="namespacespanly_1_1platform.html#a3123cc90c6d4ab85b3210185ddf5c534">  354</a></span>std::string <a class="code hl_function" href="namespacespanly_1_1platform.html#a3123cc90c6d4ab85b3210185ddf5c534">UpdateDownload</a>() {</div>
-<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>  utsname system{};</div>
-<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>  uname(&amp;system);</div>
-<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>  <span class="comment">// As the release names them: spanly-linux-&lt;uname -m&gt;.</span></div>
-<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>  std::string name = std::string(<span class="stringliteral">&quot;spanly-linux-&quot;</span>) + system.machine;</div>
-<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>  <span class="keywordflow">switch</span> (InstallKind()) {</div>
-<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>    <span class="keywordflow">case</span> Kind::kDeb:</div>
-<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>      <span class="keywordflow">return</span> name + <span class="stringliteral">&quot;.deb&quot;</span>;</div>
-<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>    <span class="keywordflow">case</span> Kind::kRpm:</div>
-<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>      <span class="keywordflow">return</span> name + <span class="stringliteral">&quot;.rpm&quot;</span>;</div>
-<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>    <span class="keywordflow">case</span> Kind::kArchive:</div>
-<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>      <span class="keywordflow">return</span> name + <span class="stringliteral">&quot;.tar.gz&quot;</span>;</div>
-<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>    <span class="keywordflow">case</span> Kind::kNone:</div>
-<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>      <span class="keywordflow">break</span>;</div>
-<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>  }</div>
-<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>  <span class="keywordflow">return</span> {};</div>
-<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>}</div>
+<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span> </div>
+<div class="foldopen" id="foldopen00356" data-start="{" data-end="}">
+<div class="line"><a id="l00356" name="l00356"></a><span class="lineno"><a class="line" href="namespacespanly_1_1platform.html#a3123cc90c6d4ab85b3210185ddf5c534">  356</a></span>std::string <a class="code hl_function" href="namespacespanly_1_1platform.html#a3123cc90c6d4ab85b3210185ddf5c534">UpdateDownload</a>() {</div>
+<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>  utsname system{};</div>
+<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>  uname(&amp;system);</div>
+<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>  <span class="comment">// As the release names them: spanly-linux-&lt;uname -m&gt;.</span></div>
+<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>  std::string name = std::string(<span class="stringliteral">&quot;spanly-linux-&quot;</span>) + system.machine;</div>
+<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>  <span class="keywordflow">switch</span> (InstallKind()) {</div>
+<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>    <span class="keywordflow">case</span> Kind::kDeb:</div>
+<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>      <span class="keywordflow">return</span> name + <span class="stringliteral">&quot;.deb&quot;</span>;</div>
+<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>    <span class="keywordflow">case</span> Kind::kRpm:</div>
+<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>      <span class="keywordflow">return</span> name + <span class="stringliteral">&quot;.rpm&quot;</span>;</div>
+<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>    <span class="keywordflow">case</span> Kind::kArchive:</div>
+<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>      <span class="keywordflow">return</span> name + <span class="stringliteral">&quot;.tar.gz&quot;</span>;</div>
+<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>    <span class="keywordflow">case</span> Kind::kNone:</div>
+<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>      <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>  }</div>
+<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span>  <span class="keywordflow">return</span> {};</div>
+<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span>}</div>
 </div>
-<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span> </div>
-<div class="foldopen" id="foldopen00372" data-start="{" data-end="}">
-<div class="line"><a id="l00372" name="l00372"></a><span class="lineno"><a class="line" href="namespacespanly_1_1platform.html#aa3f5f5d06a82c384e08547455a6526ff">  372</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="namespacespanly_1_1platform.html#aa3f5f5d06a82c384e08547455a6526ff">InstallUpdate</a>(<span class="keyword">const</span> std::string&amp; path,</div>
-<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>                   std::function&lt;<span class="keywordtype">void</span>(<span class="keywordtype">bool</span> cancelled)&gt; failed) {</div>
-<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>  <span class="comment">// A package manager takes a while: on a thread of its own.</span></div>
-<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span>  std::thread([path, failed = std::move(failed)] {</div>
-<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span>    <span class="comment">// Before the update replaces it.</span></div>
-<div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span>    fs::path exe = ThisExe();</div>
-<div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span>    Kind kind = InstallKind();</div>
-<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>    <span class="keywordtype">bool</span> done = <span class="keyword">false</span>, cancelled = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span>    <span class="keywordflow">if</span> (kind == Kind::kArchive) {</div>
-<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>      done = InstallArchive(path);</div>
-<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (kind != Kind::kNone) {</div>
-<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span>      std::string pkexec = First({<span class="stringliteral">&quot;/usr/bin/pkexec&quot;</span>});</div>
-<div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span>      <span class="keywordflow">if</span> (pkexec.empty()) {</div>
-<div class="line"><a id="l00385" name="l00385"></a><span class="lineno">  385</span>        <a class="code hl_function" href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">Log</a>(<span class="stringliteral">&quot;updates: pkexec (polkit) isn&#39;t installed&quot;</span>);</div>
-<div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span>      } <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span>        <span class="keywordtype">int</span> status = -1;</div>
-<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span>        std::string out =</div>
-<div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span>            <a class="code hl_function" href="namespacespanly_1_1platform.html#ab55e79bf51fc1f1f95b0f26ebbf1fdc4">RunProcess</a>(pkexec, PackageCommand(kind, path), &amp;status);</div>
-<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>        done = status == 0;</div>
-<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span>        <span class="comment">// 126: the password dialog was closed.</span></div>
-<div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span>        cancelled = status == 126;</div>
-<div class="line"><a id="l00393" name="l00393"></a><span class="lineno">  393</span>        <span class="keywordflow">if</span> (!done)</div>
-<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span>          <a class="code hl_function" href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">Log</a>(<span class="stringliteral">&quot;updates: installing {} failed ({}): {}&quot;</span>, path, status, out);</div>
-<div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span>      }</div>
-<div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span>    }</div>
-<div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span>    <a class="code hl_function" href="namespacespanly_1_1platform.html#ab9b9d66baf91a0cef1e9cbb939dc04a3">RunOnMain</a>([done, cancelled, failed, exe] {</div>
-<div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span>      <span class="keywordflow">if</span> (done) {</div>
-<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>        Relaunch(exe);</div>
-<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span>      } <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span>        failed(cancelled);</div>
-<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span>      }</div>
-<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span>    });</div>
-<div class="line"><a id="l00404" name="l00404"></a><span class="lineno">  404</span>  }).detach();</div>
-<div class="line"><a id="l00405" name="l00405"></a><span class="lineno">  405</span>}</div>
+<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span> </div>
+<div class="foldopen" id="foldopen00374" data-start="{" data-end="}">
+<div class="line"><a id="l00374" name="l00374"></a><span class="lineno"><a class="line" href="namespacespanly_1_1platform.html#aa3f5f5d06a82c384e08547455a6526ff">  374</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="namespacespanly_1_1platform.html#aa3f5f5d06a82c384e08547455a6526ff">InstallUpdate</a>(<span class="keyword">const</span> std::string&amp; path,</div>
+<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span>                   std::function&lt;<span class="keywordtype">void</span>(<span class="keywordtype">bool</span> cancelled)&gt; failed) {</div>
+<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span>  <span class="comment">// A package manager takes a while: on a thread of its own.</span></div>
+<div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span>  std::thread([path, failed = std::move(failed)] {</div>
+<div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span>    <span class="comment">// Before the update replaces it.</span></div>
+<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>    fs::path exe = ThisExe();</div>
+<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span>    Kind kind = InstallKind();</div>
+<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>    <span class="keywordtype">bool</span> done = <span class="keyword">false</span>, cancelled = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>    <span class="keywordflow">if</span> (kind == Kind::kArchive) {</div>
+<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span>      done = InstallArchive(path);</div>
+<div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (kind != Kind::kNone) {</div>
+<div class="line"><a id="l00385" name="l00385"></a><span class="lineno">  385</span>      std::string pkexec = First({<span class="stringliteral">&quot;/usr/bin/pkexec&quot;</span>});</div>
+<div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span>      <span class="keywordflow">if</span> (pkexec.empty()) {</div>
+<div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span>        <a class="code hl_function" href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">Log</a>(<span class="stringliteral">&quot;updates: pkexec (polkit) isn&#39;t installed&quot;</span>);</div>
+<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span>      } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span>        <span class="keywordtype">int</span> status = -1;</div>
+<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>        std::string out =</div>
+<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span>            <a class="code hl_function" href="namespacespanly_1_1platform.html#ab55e79bf51fc1f1f95b0f26ebbf1fdc4">RunProcess</a>(pkexec, PackageCommand(kind, path), &amp;status);</div>
+<div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span>        done = status == 0;</div>
+<div class="line"><a id="l00393" name="l00393"></a><span class="lineno">  393</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> kDialogClosed = 126;  <span class="comment">// pkexec&#39;s</span></div>
+<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span>        cancelled = status == kDialogClosed;</div>
+<div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span>        <span class="keywordflow">if</span> (!done)</div>
+<div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span>          <a class="code hl_function" href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">Log</a>(<span class="stringliteral">&quot;updates: installing {} failed ({}): {}&quot;</span>, path, status, out);</div>
+<div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span>      }</div>
+<div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span>    }</div>
+<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>    <a class="code hl_function" href="namespacespanly_1_1platform.html#ab9b9d66baf91a0cef1e9cbb939dc04a3">RunOnMain</a>([done, cancelled, failed, exe] {</div>
+<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span>      <span class="keywordflow">if</span> (done) {</div>
+<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span>        Relaunch(exe);</div>
+<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span>      } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span>        failed(cancelled);</div>
+<div class="line"><a id="l00404" name="l00404"></a><span class="lineno">  404</span>      }</div>
+<div class="line"><a id="l00405" name="l00405"></a><span class="lineno">  405</span>    });</div>
+<div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span>  }).detach();</div>
+<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span>}</div>
 </div>
-<div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span> </div>
-<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span>}  <span class="comment">// namespace spanly::platform</span></div>
+<div class="line"><a id="l00408" name="l00408"></a><span class="lineno">  408</span> </div>
+<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span>}  <span class="comment">// namespace spanly::platform</span></div>
 <div class="ttc" id="aclassspanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03_1_1Curl_html_a1459e3272da6858a9c90561ef3dcdbd6"><div class="ttname"><a href="classspanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03_1_1Curl.html#a1459e3272da6858a9c90561ef3dcdbd6">spanly::platform::anonymous_namespace{update.cpp}::Curl::operator=</a></div><div class="ttdeci">Curl &amp; operator=(const Curl &amp;)=delete</div></div>
 <div class="ttc" id="aclassspanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03_1_1Curl_html_a445d9bbafbbf0f3d73e79e0335957550"><div class="ttname"><a href="classspanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03_1_1Curl.html#a445d9bbafbbf0f3d73e79e0335957550">spanly::platform::anonymous_namespace{update.cpp}::Curl::Curl</a></div><div class="ttdeci">Curl()</div><div class="ttdef"><b>Definition</b> <a href="#l00066">update.cpp:66</a></div></div>
 <div class="ttc" id="aclassspanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03_1_1Curl_html_a451225db40159ef7b78b67b23ab102ff"><div class="ttname"><a href="classspanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03_1_1Curl.html#a451225db40159ef7b78b67b23ab102ff">spanly::platform::anonymous_namespace{update.cpp}::Curl::cleanup</a></div><div class="ttdeci">void(*) cleanup(void *)</div><div class="ttdef"><b>Definition</b> <a href="#l00093">update.cpp:93</a></div></div>
@@ -596,17 +598,19 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('platform_2linu
 <div class="ttc" id="anamespacespanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03_html_afc355d0ebe44476e115b601c98a14548"><div class="ttname"><a href="namespacespanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03.html#afc355d0ebe44476e115b601c98a14548">spanly::platform::anonymous_namespace{update.cpp}::kCurlLowSpeedLimit</a></div><div class="ttdeci">constexpr int kCurlLowSpeedLimit</div><div class="ttdef"><b>Definition</b> <a href="#l00052">update.cpp:52</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03_html_afd8cc3a2f8d4e150469d34795b2115d2"><div class="ttname"><a href="namespacespanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03.html#afd8cc3a2f8d4e150469d34795b2115d2">spanly::platform::anonymous_namespace{update.cpp}::First</a></div><div class="ttdeci">std::string First(std::initializer_list&lt; const char * &gt; paths)</div><div class="ttdoc">The first of these files that exists, or empty.</div><div class="ttdef"><b>Definition</b> <a href="#l00138">update.cpp:138</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1platform_html"><div class="ttname"><a href="namespacespanly_1_1platform.html">spanly::platform</a></div><div class="ttdef"><b>Definition</b> <a href="settings_8hpp_source.html#l00017">settings.hpp:17</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1platform_html_a0061c7b23a60df7449bc9ad1d3611e41"><div class="ttname"><a href="namespacespanly_1_1platform.html#a0061c7b23a60df7449bc9ad1d3611e41">spanly::platform::UpdateDirectory</a></div><div class="ttdeci">std::string UpdateDirectory()</div><div class="ttdoc">Where downloaded updates wait to be installed (made if needed).</div><div class="ttdef"><b>Definition</b> <a href="#l00345">update.cpp:345</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1platform_html_a3123cc90c6d4ab85b3210185ddf5c534"><div class="ttname"><a href="namespacespanly_1_1platform.html#a3123cc90c6d4ab85b3210185ddf5c534">spanly::platform::UpdateDownload</a></div><div class="ttdeci">std::string UpdateDownload()</div><div class="ttdef"><b>Definition</b> <a href="#l00354">update.cpp:354</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1platform_html_a4f50f04123bdb8b42110054906065234"><div class="ttname"><a href="namespacespanly_1_1platform.html#a4f50f04123bdb8b42110054906065234">spanly::platform::OpenLink</a></div><div class="ttdeci">void OpenLink(const std::string &amp;url)</div><div class="ttdoc">Open a web page in the user&#39;s browser.</div><div class="ttdef"><b>Definition</b> <a href="#l00337">update.cpp:337</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1platform_html_a57d4c00c2bb737d6f36bad61546f30d8"><div class="ttname"><a href="namespacespanly_1_1platform.html#a57d4c00c2bb737d6f36bad61546f30d8">spanly::platform::SpawnDetached</a></div><div class="ttdeci">bool SpawnDetached(const std::string &amp;path, const std::vector&lt; std::string &gt; &amp;args)</div><div class="ttdef"><b>Definition</b> <a href="process_8cpp_source.html#l00091">process.cpp:91</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1platform_html_a5c2f32ff2efa95c6dd548caf940d1362"><div class="ttname"><a href="namespacespanly_1_1platform.html#a5c2f32ff2efa95c6dd548caf940d1362">spanly::platform::Quit</a></div><div class="ttdeci">void Quit()</div><div class="ttdef"><b>Definition</b> <a href="linux_2system_8cpp_source.html#l00125">system.cpp:125</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1platform_html_a8bb47f2ae3ca362257fcf2f5de9206f2"><div class="ttname"><a href="namespacespanly_1_1platform.html#a8bb47f2ae3ca362257fcf2f5de9206f2">spanly::platform::HomeDirectory</a></div><div class="ttdeci">std::string HomeDirectory()</div><div class="ttdef"><b>Definition</b> <a href="process_8cpp_source.html#l00105">process.cpp:105</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1platform_html_aa3f5f5d06a82c384e08547455a6526ff"><div class="ttname"><a href="namespacespanly_1_1platform.html#aa3f5f5d06a82c384e08547455a6526ff">spanly::platform::InstallUpdate</a></div><div class="ttdeci">void InstallUpdate(const std::string &amp;path, std::function&lt; void(bool cancelled)&gt; failed)</div><div class="ttdef"><b>Definition</b> <a href="#l00372">update.cpp:372</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1platform_html_a0061c7b23a60df7449bc9ad1d3611e41"><div class="ttname"><a href="namespacespanly_1_1platform.html#a0061c7b23a60df7449bc9ad1d3611e41">spanly::platform::UpdateDirectory</a></div><div class="ttdeci">std::string UpdateDirectory()</div><div class="ttdoc">Where downloaded updates wait to be installed (made if needed).</div><div class="ttdef"><b>Definition</b> <a href="#l00347">update.cpp:347</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1platform_html_a3123cc90c6d4ab85b3210185ddf5c534"><div class="ttname"><a href="namespacespanly_1_1platform.html#a3123cc90c6d4ab85b3210185ddf5c534">spanly::platform::UpdateDownload</a></div><div class="ttdeci">std::string UpdateDownload()</div><div class="ttdef"><b>Definition</b> <a href="#l00356">update.cpp:356</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1platform_html_a4f50f04123bdb8b42110054906065234"><div class="ttname"><a href="namespacespanly_1_1platform.html#a4f50f04123bdb8b42110054906065234">spanly::platform::OpenLink</a></div><div class="ttdeci">void OpenLink(const std::string &amp;url)</div><div class="ttdoc">Open a web page in the user&#39;s browser.</div><div class="ttdef"><b>Definition</b> <a href="#l00339">update.cpp:339</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1platform_html_a57d4c00c2bb737d6f36bad61546f30d8"><div class="ttname"><a href="namespacespanly_1_1platform.html#a57d4c00c2bb737d6f36bad61546f30d8">spanly::platform::SpawnDetached</a></div><div class="ttdeci">bool SpawnDetached(const std::string &amp;path, const std::vector&lt; std::string &gt; &amp;args)</div><div class="ttdef"><b>Definition</b> <a href="process_8cpp_source.html#l00092">process.cpp:92</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1platform_html_a5c2f32ff2efa95c6dd548caf940d1362"><div class="ttname"><a href="namespacespanly_1_1platform.html#a5c2f32ff2efa95c6dd548caf940d1362">spanly::platform::Quit</a></div><div class="ttdeci">void Quit()</div><div class="ttdef"><b>Definition</b> <a href="linux_2system_8cpp_source.html#l00126">system.cpp:126</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1platform_html_a8bb47f2ae3ca362257fcf2f5de9206f2"><div class="ttname"><a href="namespacespanly_1_1platform.html#a8bb47f2ae3ca362257fcf2f5de9206f2">spanly::platform::HomeDirectory</a></div><div class="ttdeci">std::string HomeDirectory()</div><div class="ttdef"><b>Definition</b> <a href="process_8cpp_source.html#l00106">process.cpp:106</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1platform_html_aa3f5f5d06a82c384e08547455a6526ff"><div class="ttname"><a href="namespacespanly_1_1platform.html#aa3f5f5d06a82c384e08547455a6526ff">spanly::platform::InstallUpdate</a></div><div class="ttdeci">void InstallUpdate(const std::string &amp;path, std::function&lt; void(bool cancelled)&gt; failed)</div><div class="ttdef"><b>Definition</b> <a href="#l00374">update.cpp:374</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1platform_html_ab55e79bf51fc1f1f95b0f26ebbf1fdc4"><div class="ttname"><a href="namespacespanly_1_1platform.html#ab55e79bf51fc1f1f95b0f26ebbf1fdc4">spanly::platform::RunProcess</a></div><div class="ttdeci">std::string RunProcess(const std::string &amp;path, const std::vector&lt; std::string &gt; &amp;args, int *status=nullptr)</div><div class="ttdef"><b>Definition</b> <a href="process_8cpp_source.html#l00061">process.cpp:61</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1platform_html_ab9b9d66baf91a0cef1e9cbb939dc04a3"><div class="ttname"><a href="namespacespanly_1_1platform.html#ab9b9d66baf91a0cef1e9cbb939dc04a3">spanly::platform::RunOnMain</a></div><div class="ttdeci">void RunOnMain(std::function&lt; void()&gt; fn)</div><div class="ttdef"><b>Definition</b> <a href="linux_2system_8cpp_source.html#l00129">system.cpp:129</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1platform_html_ab9b9d66baf91a0cef1e9cbb939dc04a3"><div class="ttname"><a href="namespacespanly_1_1platform.html#ab9b9d66baf91a0cef1e9cbb939dc04a3">spanly::platform::RunOnMain</a></div><div class="ttdeci">void RunOnMain(std::function&lt; void()&gt; fn)</div><div class="ttdef"><b>Definition</b> <a href="linux_2system_8cpp_source.html#l00130">system.cpp:130</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1platform_html_ae9c24a4c90558ddda9517340fec49a5d"><div class="ttname"><a href="namespacespanly_1_1platform.html#ae9c24a4c90558ddda9517340fec49a5d">spanly::platform::kHttpOk</a></div><div class="ttdeci">constexpr int kHttpOk</div><div class="ttdef"><b>Definition</b> <a href="platform_8hpp_source.html#l00422">platform.hpp:422</a></div></div>
 <div class="ttc" id="anamespacespanly_1_1platform_html_aedbc0b728b0fed4f5956076014c21fd7"><div class="ttname"><a href="namespacespanly_1_1platform.html#aedbc0b728b0fed4f5956076014c21fd7">spanly::platform::Fetch</a></div><div class="ttdeci">std::optional&lt; std::string &gt; Fetch(const std::string &amp;url, size_t max_bytes)</div><div class="ttdef"><b>Definition</b> <a href="#l00301">update.cpp:301</a></div></div>
 <div class="ttc" id="anamespacespanly_html_a5561b86474d63c717fa0110ce1be4dac"><div class="ttname"><a href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">spanly::Log</a></div><div class="ttdeci">void Log(std::format_string&lt; Args... &gt; fmt, Args &amp;&amp;... args)</div><div class="ttdef"><b>Definition</b> <a href="log_8hpp_source.html#l00016">log.hpp:16</a></div></div>
+<div class="ttc" id="anamespacespanly_html_a73f811e8ff5336837ea1d675073e0455"><div class="ttname"><a href="namespacespanly.html#a73f811e8ff5336837ea1d675073e0455">spanly::kSilence</a></div><div class="ttdeci">constexpr std::chrono::seconds kSilence</div><div class="ttdoc">A link that heard nothing for this long is taken for dead.</div><div class="ttdef"><b>Definition</b> <a href="send__queue_8hpp_source.html#l00023">send_queue.hpp:23</a></div></div>
 <div class="ttc" id="anamespacespanly_html_ab21598e36405fb9fd8e0bf5047f3b7fa"><div class="ttname"><a href="namespacespanly.html#ab21598e36405fb9fd8e0bf5047f3b7fa">spanly::Env</a></div><div class="ttdeci">std::optional&lt; std::string &gt; Env(const char *name)</div><div class="ttdoc">The variable&#39;s value, or nothing if it isn&#39;t set or is empty.</div><div class="ttdef"><b>Definition</b> <a href="env_8hpp_source.html#l00016">env.hpp:16</a></div></div>
 <div class="ttc" id="aplatform_8hpp_html"><div class="ttname"><a href="platform_8hpp.html">platform.hpp</a></div></div>
 <div class="ttc" id="astructspanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03_1_1Sink_html"><div class="ttname"><a href="structspanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03_1_1Sink.html">spanly::platform::anonymous_namespace{update.cpp}::Sink</a></div><div class="ttdoc">Where a download goes, up to its limit.</div><div class="ttdef"><b>Definition</b> <a href="#l00106">update.cpp:106</a></div></div>

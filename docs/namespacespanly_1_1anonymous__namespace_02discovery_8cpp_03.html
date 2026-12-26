@@ -128,6 +128,8 @@ Functions</h2></td></tr>
 Variables</h2></td></tr>
 <tr class="memitem:ab7c62bd60ff4936c1edb8eff619e57a4" id="r_ab7c62bd60ff4936c1edb8eff619e57a4"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#ab7c62bd60ff4936c1edb8eff619e57a4">kMaxHeard</a> = 64</td></tr>
 <tr class="memdesc:ab7c62bd60ff4936c1edb8eff619e57a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hosts remembered at once, and hosts logged in all.  <br /></td></tr>
+<tr class="memitem:a74e7960e8b318178da43ced59d9dc86c" id="r_a74e7960e8b318178da43ced59d9dc86c"><td class="memItemLeft">constexpr std::chrono::seconds&#160;</td><td class="memItemRight"><a class="el" href="#a74e7960e8b318178da43ced59d9dc86c">kNearbyFor</a> {5}</td></tr>
+<tr class="memitem:a21e964bbd41325a9409f294830cf9dc9" id="r_a21e964bbd41325a9409f294830cf9dc9"><td class="memItemLeft">constexpr std::chrono::seconds&#160;</td><td class="memItemRight"><a class="el" href="#a21e964bbd41325a9409f294830cf9dc9">kPairableFor</a> {3}</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a037616575ab74b5b66264b23ddd98a5e" name="a037616575ab74b5b66264b23ddd98a5e"></a>
@@ -150,7 +152,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>A UDP socket on <span class="tt">port</span> for one address family, shared with any other listener there (several apps may want the beacons). </p>
 
-<p class="definition">Definition at line <a class="el" href="discovery_8cpp_source.html#l00062">62</a> of file <a class="el" href="discovery_8cpp_source.html">discovery.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="discovery_8cpp_source.html#l00068">68</a> of file <a class="el" href="discovery_8cpp_source.html">discovery.cpp</a>.</p>
 
 </div>
 </div>
@@ -177,7 +179,56 @@ Variables</h2></td></tr>
 
 <p>Hosts remembered at once, and hosts logged in all. </p>
 
-<p class="definition">Definition at line <a class="el" href="discovery_8cpp_source.html#l00058">58</a> of file <a class="el" href="discovery_8cpp_source.html">discovery.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="discovery_8cpp_source.html#l00060">60</a> of file <a class="el" href="discovery_8cpp_source.html">discovery.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a74e7960e8b318178da43ced59d9dc86c" name="a74e7960e8b318178da43ced59d9dc86c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a74e7960e8b318178da43ced59d9dc86c">&#9670;&#160;</a></span>kNearbyFor</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::chrono::seconds spanly::anonymous_namespace{discovery.cpp}::kNearbyFor {5}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>How long a host counts as nearby, and as open to pairing, without another beacon (it sends one a second). </p>
+
+<p class="definition">Definition at line <a class="el" href="discovery_8cpp_source.html#l00063">63</a> of file <a class="el" href="discovery_8cpp_source.html">discovery.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a21e964bbd41325a9409f294830cf9dc9" name="a21e964bbd41325a9409f294830cf9dc9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a21e964bbd41325a9409f294830cf9dc9">&#9670;&#160;</a></span>kPairableFor</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::chrono::seconds spanly::anonymous_namespace{discovery.cpp}::kPairableFor {3}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="discovery_8cpp_source.html#l00064">64</a> of file <a class="el" href="discovery_8cpp_source.html">discovery.cpp</a>.</p>
 
 </div>
 </div>

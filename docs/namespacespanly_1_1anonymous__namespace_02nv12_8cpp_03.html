@@ -120,6 +120,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespacespanl
 </div><!--header-->
 <div class="contents">
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:Weights" id="r_Weights"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structspanly_1_1anonymous__namespace_02nv12_8cpp_03_1_1Weights.html">Weights</a></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
 <tr class="memitem:a5c9b86718b0f971e236e72e550a0487e" id="r_a5c9b86718b0f971e236e72e550a0487e"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a5c9b86718b0f971e236e72e550a0487e">RowsFn</a></td></tr>
@@ -127,6 +131,7 @@ Typedefs</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:abbdefcb37857c86c3caaaeb3c5f4c551" id="r_abbdefcb37857c86c3caaaeb3c5f4c551"><td class="memItemLeft">uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#abbdefcb37857c86c3caaaeb3c5f4c551">Avg</a> (uint8_t a, uint8_t b)</td></tr>
+<tr class="memitem:a98da2e8160bd3c2e3d559c176c1ce21d" id="r_a98da2e8160bd3c2e3d559c176c1ce21d"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#a98da2e8160bd3c2e3d559c176c1ce21d">Sum</a> (const <a class="el" href="structspanly_1_1anonymous__namespace_02nv12_8cpp_03_1_1Weights.html">Weights</a> &amp;w, const uint8_t *p)</td></tr>
 <tr class="memitem:ad2b5b4e0913d65ac9f5d48ca7aa9b204" id="r_ad2b5b4e0913d65ac9f5d48ca7aa9b204"><td class="memItemLeft">uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#ad2b5b4e0913d65ac9f5d48ca7aa9b204">LumaOf</a> (const uint8_t *p)</td></tr>
 <tr class="memitem:ae44e19bcf29d2267b1a046b08ab9db97" id="r_ae44e19bcf29d2267b1a046b08ab9db97"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae44e19bcf29d2267b1a046b08ab9db97">ChromaOf</a> (const uint8_t *a, const uint8_t *b, uint8_t *uv)</td></tr>
 <tr class="memdesc:ae44e19bcf29d2267b1a046b08ab9db97"><td class="mdescLeft">&#160;</td><td class="mdescRight">U and V of the block whose top pixels start at <span class="tt">a</span> and bottom at <span class="tt">b</span>.  <br /></td></tr>
@@ -134,6 +139,18 @@ Functions</h2></td></tr>
 <tr class="memdesc:a2a8d0f6c11fee308dbb7c2dcd6a7e151"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pixels [x0, w) of a pair of rows.  <br /></td></tr>
 <tr class="memitem:a08e5f9cb279bae7b0c39a088bdfd158e" id="r_a08e5f9cb279bae7b0c39a088bdfd158e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a08e5f9cb279bae7b0c39a088bdfd158e">RowsPlainAll</a> (const uint8_t *r0, const uint8_t *r1, int w, uint8_t *y0, uint8_t *y1, uint8_t *uv)</td></tr>
 <tr class="memitem:a898caedc3c476e86d4a153a62e00f21a" id="r_a898caedc3c476e86d4a153a62e00f21a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a898caedc3c476e86d4a153a62e00f21a">Convert</a> (const uint8_t *src, int sw, int sh, int pitch, int w, int h, <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;out, <a class="el" href="#a5c9b86718b0f971e236e72e550a0487e">RowsFn</a> rows)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:ae3d2b57ab35bd62ef0a3c9e2a813f699" id="r_ae3d2b57ab35bd62ef0a3c9e2a813f699"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#ae3d2b57ab35bd62ef0a3c9e2a813f699">kPixel</a> = 4</td></tr>
+<tr class="memdesc:ae3d2b57ab35bd62ef0a3c9e2a813f699"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> in a BGRA pixel.  <br /></td></tr>
+<tr class="memitem:ae49e1a7de3e9686e6bff65c2b68bbbeb" id="r_ae49e1a7de3e9686e6bff65c2b68bbbeb"><td class="memItemLeft">constexpr <a class="el" href="structspanly_1_1anonymous__namespace_02nv12_8cpp_03_1_1Weights.html">Weights</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae49e1a7de3e9686e6bff65c2b68bbbeb">kY</a> {25, 129, 66}</td></tr>
+<tr class="memitem:af23503609224604ee3fabebf8d5a8548" id="r_af23503609224604ee3fabebf8d5a8548"><td class="memItemLeft">constexpr <a class="el" href="structspanly_1_1anonymous__namespace_02nv12_8cpp_03_1_1Weights.html">Weights</a>&#160;</td><td class="memItemRight"><a class="el" href="#af23503609224604ee3fabebf8d5a8548">kU</a> {112, -74, -38}</td></tr>
+<tr class="memitem:a99705ae3b19cff5724f76445d25d1112" id="r_a99705ae3b19cff5724f76445d25d1112"><td class="memItemLeft">constexpr <a class="el" href="structspanly_1_1anonymous__namespace_02nv12_8cpp_03_1_1Weights.html">Weights</a>&#160;</td><td class="memItemRight"><a class="el" href="#a99705ae3b19cff5724f76445d25d1112">kV</a> {-18, -94, 112}</td></tr>
+<tr class="memitem:aaa1b5c94ef6697de58774db38663ced3" id="r_aaa1b5c94ef6697de58774db38663ced3"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#aaa1b5c94ef6697de58774db38663ced3">kWeightBits</a> = 8</td></tr>
+<tr class="memitem:a9ab37a5b17b176f2dee7bf4431377e95" id="r_a9ab37a5b17b176f2dee7bf4431377e95"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#a9ab37a5b17b176f2dee7bf4431377e95">kHalf</a> = 1 &lt;&lt; (<a class="el" href="#aaa1b5c94ef6697de58774db38663ced3">kWeightBits</a> - 1)</td></tr>
+<tr class="memitem:ab438caea836a0e4e7bc7a481282b5ba1" id="r_ab438caea836a0e4e7bc7a481282b5ba1"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#ab438caea836a0e4e7bc7a481282b5ba1">kBlack</a> = 16</td></tr>
+<tr class="memitem:a4769250208d1f05c7fce5c5bee70916c" id="r_a4769250208d1f05c7fce5c5bee70916c"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#a4769250208d1f05c7fce5c5bee70916c">kGrey</a> = (128 &lt;&lt; <a class="el" href="#aaa1b5c94ef6697de58774db38663ced3">kWeightBits</a>) + <a class="el" href="#a9ab37a5b17b176f2dee7bf4431377e95">kHalf</a></td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="a5c9b86718b0f971e236e72e550a0487e" name="a5c9b86718b0f971e236e72e550a0487e"></a>
@@ -150,7 +167,7 @@ Functions</h2></td></tr>
 <b>Initial value:</b><div class="fragment"><div class="line">void (*)(<span class="keyword">const</span> uint8_t*, <span class="keyword">const</span> uint8_t*, int, uint8_t*, uint8_t*,</div>
 <div class="line">                       uint8_t*)</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00139">139</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00170">170</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
 
 </div>
 </div>
@@ -220,7 +237,7 @@ Functions</h2></td></tr>
 
 <p>U and V of the block whose top pixels start at <span class="tt">a</span> and bottom at <span class="tt">b</span>. </p>
 
-<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00046">46</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00063">63</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
 
 </div>
 </div>
@@ -273,7 +290,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00147">147</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00178">178</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
 
 </div>
 </div>
@@ -300,7 +317,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00040">40</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00058">58</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
 
 </div>
 </div>
@@ -350,7 +367,7 @@ Functions</h2></td></tr>
 
 <p>Pixels [x0, w) of a pair of rows. </p>
 
-<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00057">57</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00072">72</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
 
 </div>
 </div>
@@ -393,7 +410,217 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00142">142</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00173">173</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a98da2e8160bd3c2e3d559c176c1ce21d" name="a98da2e8160bd3c2e3d559c176c1ce21d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a98da2e8160bd3c2e3d559c176c1ce21d">&#9670;&#160;</a></span>Sum()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spanly::anonymous_namespace{nv12.cpp}::Sum </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structspanly_1_1anonymous__namespace_02nv12_8cpp_03_1_1Weights.html">Weights</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>w</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const uint8_t *</td>          <td class="paramname"><span class="paramname"><em>p</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00054">54</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="ab438caea836a0e4e7bc7a481282b5ba1" name="ab438caea836a0e4e7bc7a481282b5ba1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab438caea836a0e4e7bc7a481282b5ba1">&#9670;&#160;</a></span>kBlack</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spanly::anonymous_namespace{nv12.cpp}::kBlack = 16</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00051">51</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a4769250208d1f05c7fce5c5bee70916c" name="a4769250208d1f05c7fce5c5bee70916c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4769250208d1f05c7fce5c5bee70916c">&#9670;&#160;</a></span>kGrey</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spanly::anonymous_namespace{nv12.cpp}::kGrey = (128 &lt;&lt; <a class="el" href="#aaa1b5c94ef6697de58774db38663ced3">kWeightBits</a>) + <a class="el" href="#a9ab37a5b17b176f2dee7bf4431377e95">kHalf</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00052">52</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a9ab37a5b17b176f2dee7bf4431377e95" name="a9ab37a5b17b176f2dee7bf4431377e95"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9ab37a5b17b176f2dee7bf4431377e95">&#9670;&#160;</a></span>kHalf</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spanly::anonymous_namespace{nv12.cpp}::kHalf = 1 &lt;&lt; (<a class="el" href="#aaa1b5c94ef6697de58774db38663ced3">kWeightBits</a> - 1)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00050">50</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ae3d2b57ab35bd62ef0a3c9e2a813f699" name="ae3d2b57ab35bd62ef0a3c9e2a813f699"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae3d2b57ab35bd62ef0a3c9e2a813f699">&#9670;&#160;</a></span>kPixel</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t spanly::anonymous_namespace{nv12.cpp}::kPixel = 4</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> in a BGRA pixel. </p>
+
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00041">41</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+
+</div>
+</div>
+<a id="af23503609224604ee3fabebf8d5a8548" name="af23503609224604ee3fabebf8d5a8548"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af23503609224604ee3fabebf8d5a8548">&#9670;&#160;</a></span>kU</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structspanly_1_1anonymous__namespace_02nv12_8cpp_03_1_1Weights.html">Weights</a> spanly::anonymous_namespace{nv12.cpp}::kU {112, -74, -38}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00048">48</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a99705ae3b19cff5724f76445d25d1112" name="a99705ae3b19cff5724f76445d25d1112"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a99705ae3b19cff5724f76445d25d1112">&#9670;&#160;</a></span>kV</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structspanly_1_1anonymous__namespace_02nv12_8cpp_03_1_1Weights.html">Weights</a> spanly::anonymous_namespace{nv12.cpp}::kV {-18, -94, 112}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00048">48</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+
+</div>
+</div>
+<a id="aaa1b5c94ef6697de58774db38663ced3" name="aaa1b5c94ef6697de58774db38663ced3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaa1b5c94ef6697de58774db38663ced3">&#9670;&#160;</a></span>kWeightBits</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spanly::anonymous_namespace{nv12.cpp}::kWeightBits = 8</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00049">49</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ae49e1a7de3e9686e6bff65c2b68bbbeb" name="ae49e1a7de3e9686e6bff65c2b68bbbeb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae49e1a7de3e9686e6bff65c2b68bbbeb">&#9670;&#160;</a></span>kY</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structspanly_1_1anonymous__namespace_02nv12_8cpp_03_1_1Weights.html">Weights</a> spanly::anonymous_namespace{nv12.cpp}::kY {25, 129, 66}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00048">48</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
 
 </div>
 </div>

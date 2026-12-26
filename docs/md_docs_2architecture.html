@@ -161,7 +161,7 @@ The code</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">src/core/media</span>  </td><td class="markdownTableBodyNone">sound as Opus, and pictures as NV12  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><span class="tt">src/app</span>  </td><td class="markdownTableBodyNone"><span class="tt"><a class="el" href="main_8cpp.html#a3c04138a5bfe5d72780bb7e82a18e627">main</a></span>, the menu, settings, updates (<span class="tt">updater</span>), the translations (from <span class="tt">po/</span>: see <a class="el" href="md_docs_2translations.html" title="Translations">Translations</a>)  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">src/app</span>  </td><td class="markdownTableBodyNone"><span class="tt"><a class="el" href="main_8cpp.html#a3c04138a5bfe5d72780bb7e82a18e627">main</a></span>, the composition root (<span class="tt">app</span>: <a class="el" href="#how-the-parts-are-joined" title="How the parts are joined">below</a>), the menu, settings, updates (<span class="tt">updater</span>), the translations (from <span class="tt">po/</span>: see <a class="el" href="md_docs_2translations.html" title="Translations">Translations</a>)  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">src/app/host</span>  </td><td class="markdownTableBodyNone">one session per device (display, adaptive bitrate), the streams (capture and encoder, shared by devices showing the same display alike), the controller matching connections to devices, Automatic sound's routing  </td></tr>
 <tr class="markdownTableRowOdd">
@@ -179,13 +179,14 @@ The code</h1>
 <div class="mermaidgraph">
 <pre class="mermaid">
 flowchart TB
-    main[&quot;main.cpp&quot;] --&gt; controller[&quot;Controller&lt;br/&gt;(src/app/host)&quot;]
-    main --&gt; menu[&quot;Menu&quot;]
-    main --&gt; updater[&quot;Updater&quot;]
-    main --&gt; viewerApp[&quot;Viewer&lt;br/&gt;this computer showing another&quot;]
+    main[&quot;main.cpp&quot;] --&gt; app[&quot;App&lt;br/&gt;makes and joins the parts&quot;]
+    app --&gt; controller[&quot;Controller&lt;br/&gt;(src/app/host)&quot;]
+    app --&gt; menu[&quot;Menu&quot;]
+    app --&gt; updater[&quot;Updater&quot;]
+    app --&gt; viewerApp[&quot;Viewer&lt;br/&gt;this computer showing another&quot;]
+    app --&gt; paired[&quot;PairedDevices&lt;br/&gt;each device&#39;s secret&quot;]
+    app --&gt; settings[&quot;Settings&quot;]
     controller --&gt; sessions[&quot;DeviceSession&lt;br/&gt;one per device&quot;]
-    controller --&gt; paired[&quot;PairedDevices&lt;br/&gt;each device&#39;s secret&quot;]
-    controller --&gt; settings[&quot;Settings&quot;]
     controller --&gt; usbLink[&quot;UsbLink&lt;br/&gt;the chosen Android device&quot;]
     controller --&gt; usbMux[&quot;UsbMux&lt;br/&gt;iPads and iPhones&quot;]
     controller --&gt; listener[&quot;TcpListener&lt;br/&gt;TCP 27184&quot;]
@@ -202,6 +203,10 @@ flowchart TB
 </div>
 <p><span class="tt">UsbLink</span>, <span class="tt">PlainLink</span> and <span class="tt">TcpLink</span> are all a <span class="tt">Link</span>: a reader thread turns bytes into messages, a writer thread sends queued ones, and callbacks (<span class="tt">on_hello</span>, <span class="tt">on_disconnect</span>) reach the <span class="tt">Controller</span> on the main thread. The device's ID in HELLO tells the controller which <span class="tt">DeviceSession</span> a link belongs to, so a device that moves from USB to Wi-Fi keeps its display.</p>
 <p>Each <span class="tt">DeviceSession</span> gets its pictures from a <span class="tt">Stream</span> (<span class="tt"><a class="el" href="stream_8hpp.html">src/app/host/stream.hpp</a></span>): a capture and an encoder. Devices that show the same display at the same size, frame rate and codec, such as two on USB mirroring the main screen, share one, so that display is captured and encoded once. They keep one pace: a picture is encoded only when every device watching has room for it, at the lowest bitrate any of them asks for, and a keyframe one asks for goes to all; each keeps its own link, frame IDs, ACKs and stats. A device whose size changes (USB to Wi-Fi, say) moves to a stream of its new size, and a restart they all ask for (the display woke, a setting changed) starts the shared capture again once.</p>
+<h1 class="doxsection"><a class="anchor" id="how-the-parts-are-joined"></a>
+How the parts are joined</h1>
+<p><span class="tt">App</span> (<span class="tt"><a class="el" href="app_8hpp.html">src/app/app.hpp</a></span>) is the composition root: the one place that makes the long-lived parts and gives each what it works with, in its constructor. <span class="tt"><a class="el" href="main_8cpp.html">main.cpp</a></span> makes the <span class="tt">App</span> and runs the event loop. No part reaches another through a global, and what one makes while it runs (a display, a capture, an encoder, a window) it makes with the functions it was given, its <span class="tt">Backend</span>. So the tests put the host together with parts of their own (<span class="tt">tests/host_test.cpp</span>). The links belong to the <span class="tt">Controller</span> they call, so their threads end before it does. The parts are joined before any picture flows: the capture, encoding, sending and input paths use plain references.</p>
+<p>The rules for new code are in <a href="https://github.com/caigenix/spanly/blob/main/AGENTS.md">AGENTS.md</a>.</p>
 <h1 class="doxsection"><a class="anchor" id="a-session"></a>
 A session</h1>
 <div class="mermaidgraph">

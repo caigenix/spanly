@@ -122,9 +122,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespacespanl
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
-<tr class="memitem:a1d67bc4eadef74b7ace6ba37f9cde2de" id="r_a1d67bc4eadef74b7ace6ba37f9cde2de"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#a1d67bc4eadef74b7ace6ba37f9cde2de">kInputHead</a> = 5</td></tr>
-<tr class="memitem:a5f5624abb171757918903a472551f0cf" id="r_a5f5624abb171757918903a472551f0cf"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#a5f5624abb171757918903a472551f0cf">kMessageHead</a> = 3</td></tr>
-<tr class="memitem:ab05a4e67ff65512cd99e52737cb767d8" id="r_ab05a4e67ff65512cd99e52737cb767d8"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#ab05a4e67ff65512cd99e52737cb767d8">kMaxEarly</a> = 64</td></tr>
+<tr class="memitem:a1d67bc4eadef74b7ace6ba37f9cde2de" id="r_a1d67bc4eadef74b7ace6ba37f9cde2de"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#a1d67bc4eadef74b7ace6ba37f9cde2de">kInputHead</a> = sizeof(uint32_t) + 1</td></tr>
+<tr class="memitem:a5f5624abb171757918903a472551f0cf" id="r_a5f5624abb171757918903a472551f0cf"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#a5f5624abb171757918903a472551f0cf">kMessageHead</a> = 1 + sizeof(uint16_t)</td></tr>
 </table>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
 <a id="a1d67bc4eadef74b7ace6ba37f9cde2de" name="a1d67bc4eadef74b7ace6ba37f9cde2de"></a>
@@ -137,7 +136,7 @@ Variables</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">size_t spanly::anonymous_namespace{tcp_link_input.cpp}::kInputHead = 5</td>
+          <td class="memname">size_t spanly::anonymous_namespace{tcp_link_input.cpp}::kInputHead = sizeof(uint32_t) + 1</td>
         </tr>
       </table>
   </td>
@@ -147,31 +146,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="tcp__link__input_8cpp_source.html#l00021">21</a> of file <a class="el" href="tcp__link__input_8cpp_source.html">tcp_link_input.cpp</a>.</p>
-
-</div>
-</div>
-<a id="ab05a4e67ff65512cd99e52737cb767d8" name="ab05a4e67ff65512cd99e52737cb767d8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab05a4e67ff65512cd99e52737cb767d8">&#9670;&#160;</a></span>kMaxEarly</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">size_t spanly::anonymous_namespace{tcp_link_input.cpp}::kMaxEarly = 64</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="tcp__link__input_8cpp_source.html#l00023">23</a> of file <a class="el" href="tcp__link__input_8cpp_source.html">tcp_link_input.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link__input_8cpp_source.html#l00020">20</a> of file <a class="el" href="tcp__link__input_8cpp_source.html">tcp_link_input.cpp</a>.</p>
 
 </div>
 </div>
@@ -185,7 +160,7 @@ Variables</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">size_t spanly::anonymous_namespace{tcp_link_input.cpp}::kMessageHead = 3</td>
+          <td class="memname">size_t spanly::anonymous_namespace{tcp_link_input.cpp}::kMessageHead = 1 + sizeof(uint16_t)</td>
         </tr>
       </table>
   </td>
@@ -195,7 +170,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="tcp__link__input_8cpp_source.html#l00022">22</a> of file <a class="el" href="tcp__link__input_8cpp_source.html">tcp_link_input.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link__input_8cpp_source.html#l00021">21</a> of file <a class="el" href="tcp__link__input_8cpp_source.html">tcp_link_input.cpp</a>.</p>
 
 </div>
 </div>

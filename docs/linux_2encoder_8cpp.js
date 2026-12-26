@@ -8,5 +8,6 @@ var linux_2encoder_8cpp =
     [ "spanly::platform::anonymous_namespace{encoder.cpp}::SetIfPresent", "namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#ae9e0eb2a1e017a2daf607bb921afd315", null ],
     [ "spanly::platform::anonymous_namespace{encoder.cpp}::Usable", "namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a5e6a0e2e72b87e98822970d0b09aac3c", null ],
     [ "spanly::platform::anonymous_namespace{encoder.cpp}::kH264", "namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a423bb2f4044bb1a81e6ef6c25f03d7cb", null ],
-    [ "spanly::platform::anonymous_namespace{encoder.cpp}::kHevc", "namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a79cf583955e5b9eadda4ebfdbd6a8de2", null ]
+    [ "spanly::platform::anonymous_namespace{encoder.cpp}::kHevc", "namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a79cf583955e5b9eadda4ebfdbd6a8de2", null ],
+    [ "spanly::platform::anonymous_namespace{encoder.cpp}::kKilo", "namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a6558cda7c7eaab0585a9f89d1bb2cf20", null ]
 ];

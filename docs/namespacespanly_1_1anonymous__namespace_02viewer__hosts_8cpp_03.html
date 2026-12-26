@@ -125,30 +125,10 @@ Functions</h2></td></tr>
 <tr class="memitem:a29162152f2f7dbd601bfc9ab0455c402" id="r_a29162152f2f7dbd601bfc9ab0455c402"><td class="memItemLeft">int64_t&#160;</td><td class="memItemRight"><a class="el" href="#a29162152f2f7dbd601bfc9ab0455c402">Now</a> ()</td></tr>
 <tr class="memitem:ae7f48ca8e5f85e720c169ee839743b34" id="r_ae7f48ca8e5f85e720c169ee839743b34"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#ae7f48ca8e5f85e720c169ee839743b34">Hex</a> (std::string_view s)</td></tr>
 <tr class="memdesc:ae7f48ca8e5f85e720c169ee839743b34"><td class="mdescLeft">&#160;</td><td class="mdescRight">"-" for nothing, so every field has a word of its own.  <br /></td></tr>
-<tr class="memitem:af5734d8e2c60da169fd496706692f51b" id="r_af5734d8e2c60da169fd496706692f51b"><td class="memItemLeft">std::optional&lt; <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#af5734d8e2c60da169fd496706692f51b">FromHex</a> (std::string_view s)</td></tr>
-<tr class="memitem:a2e0a437a29bcedaa19ab307a4f15ffdc" id="r_a2e0a437a29bcedaa19ab307a4f15ffdc"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a2e0a437a29bcedaa19ab307a4f15ffdc">IsId</a> (std::string_view s)</td></tr>
+<tr class="memitem:a9def59a7a8c5779825977c31c72edd3a" id="r_a9def59a7a8c5779825977c31c72edd3a"><td class="memItemLeft">std::optional&lt; <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a9def59a7a8c5779825977c31c72edd3a">Unhex</a> (std::string_view s)</td></tr>
 <tr class="memitem:ac661367c4228903ba72898112fe17ba8" id="r_ac661367c4228903ba72898112fe17ba8"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac661367c4228903ba72898112fe17ba8">SortAndTrim</a> (std::vector&lt; <a class="el" href="structspanly_1_1ViewerHost.html">ViewerHost</a> &gt; &amp;list)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="af5734d8e2c60da169fd496706692f51b" name="af5734d8e2c60da169fd496706692f51b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af5734d8e2c60da169fd496706692f51b">&#9670;&#160;</a></span>FromHex()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::optional&lt; <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &gt; spanly::anonymous_namespace{viewer_hosts.cpp}::FromHex </td>
-          <td>(</td>
-          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>s</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="viewer__hosts_8cpp_source.html#l00031">31</a> of file <a class="el" href="viewer__hosts_8cpp_source.html">viewer_hosts.cpp</a>.</p>
-
-</div>
-</div>
 <a id="ae7f48ca8e5f85e720c169ee839743b34" name="ae7f48ca8e5f85e720c169ee839743b34"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae7f48ca8e5f85e720c169ee839743b34">&#9670;&#160;</a></span>Hex()</h2>
 
@@ -167,25 +147,6 @@ Functions</h2></td></tr>
 <p>"-" for nothing, so every field has a word of its own. </p>
 
 <p class="definition">Definition at line <a class="el" href="viewer__hosts_8cpp_source.html#l00026">26</a> of file <a class="el" href="viewer__hosts_8cpp_source.html">viewer_hosts.cpp</a>.</p>
-
-</div>
-</div>
-<a id="a2e0a437a29bcedaa19ab307a4f15ffdc" name="a2e0a437a29bcedaa19ab307a4f15ffdc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2e0a437a29bcedaa19ab307a4f15ffdc">&#9670;&#160;</a></span>IsId()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool spanly::anonymous_namespace{viewer_hosts.cpp}::IsId </td>
-          <td>(</td>
-          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>s</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="viewer__hosts_8cpp_source.html#l00044">44</a> of file <a class="el" href="viewer__hosts_8cpp_source.html">viewer_hosts.cpp</a>.</p>
 
 </div>
 </div>
@@ -223,7 +184,26 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="viewer__hosts_8cpp_source.html#l00050">50</a> of file <a class="el" href="viewer__hosts_8cpp_source.html">viewer_hosts.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="viewer__hosts_8cpp_source.html#l00035">35</a> of file <a class="el" href="viewer__hosts_8cpp_source.html">viewer_hosts.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a9def59a7a8c5779825977c31c72edd3a" name="a9def59a7a8c5779825977c31c72edd3a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9def59a7a8c5779825977c31c72edd3a">&#9670;&#160;</a></span>Unhex()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &gt; spanly::anonymous_namespace{viewer_hosts.cpp}::Unhex </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>s</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="viewer__hosts_8cpp_source.html#l00031">31</a> of file <a class="el" href="viewer__hosts_8cpp_source.html">viewer_hosts.cpp</a>.</p>
 
 </div>
 </div>

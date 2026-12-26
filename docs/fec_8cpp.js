@@ -15,5 +15,10 @@ var fec_8cpp =
     [ "spanly::fec::anonymous_namespace{fec.cpp}::RegionFor", "namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#af0f949f9d98d17e8f86d26b0cb5029cf", null ],
     [ "spanly::fec::anonymous_namespace{fec.cpp}::RegionNone", "namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a4c5947f07f424ffc118ae34c0911d114", null ],
     [ "spanly::fec::Supported", "namespacespanly_1_1fec.html#ac7a561ef13e4b7cc3bfa9962c0eb0f42", null ],
-    [ "spanly::fec::anonymous_namespace{fec.cpp}::T", "namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#aa34ff8aec8f2c6341d0e4b9990549e9c", null ]
+    [ "spanly::fec::anonymous_namespace{fec.cpp}::T", "namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#aa34ff8aec8f2c6341d0e4b9990549e9c", null ],
+    [ "spanly::fec::anonymous_namespace{fec.cpp}::kElements", "namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a0b4d87860ac08cdc92e571aec3b3d76d", null ],
+    [ "spanly::fec::anonymous_namespace{fec.cpp}::kHalves", "namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a168d2e4c384fe69328742f9baf636974", null ],
+    [ "spanly::fec::anonymous_namespace{fec.cpp}::kLowHalf", "namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a2fb9a50442129f5a2965d497ad0db0a6", null ],
+    [ "spanly::fec::anonymous_namespace{fec.cpp}::kPolynomial", "namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#ab2f40e1d5480134469b170f1e4bc3227", null ],
+    [ "spanly::fec::anonymous_namespace{fec.cpp}::kPowers", "namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a7514c00bb9ebdf6cef19213d01d9ae07", null ]
 ];

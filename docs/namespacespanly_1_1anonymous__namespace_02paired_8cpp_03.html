@@ -125,10 +125,12 @@ Functions</h2></td></tr>
 <tr class="memitem:a2ddf040b7727a5d2386175d8be028b29" id="r_a2ddf040b7727a5d2386175d8be028b29"><td class="memItemLeft">int64_t&#160;</td><td class="memItemRight"><a class="el" href="#a2ddf040b7727a5d2386175d8be028b29">Now</a> ()</td></tr>
 <tr class="memitem:a8fb7672a2e7e293875994ff7762b4962" id="r_a8fb7672a2e7e293875994ff7762b4962"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a8fb7672a2e7e293875994ff7762b4962">Clean</a> (std::string s)</td></tr>
 <tr class="memdesc:a8fb7672a2e7e293875994ff7762b4962"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tabs and line breaks separate the fields and the devices.  <br /></td></tr>
-<tr class="memitem:a1d0d322e5af9ce65a30adef4a9849f71" id="r_a1d0d322e5af9ce65a30adef4a9849f71"><td class="memItemLeft">std::optional&lt; <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a1d0d322e5af9ce65a30adef4a9849f71">FromHex</a> (std::string_view s, size_t bytes)</td></tr>
-<tr class="memitem:a6974e983bee86118f6ce2b087782f1c0" id="r_a6974e983bee86118f6ce2b087782f1c0"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a6974e983bee86118f6ce2b087782f1c0">IsId</a> (std::string_view s)</td></tr>
 <tr class="memitem:a4621615d6c4f85f128fa80b1609ef802" id="r_a4621615d6c4f85f128fa80b1609ef802"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a4621615d6c4f85f128fa80b1609ef802">OnCable</a> (const <a class="el" href="structspanly_1_1PairedDevice.html">PairedDevice</a> &amp;d, const std::string &amp;usb_serial)</td></tr>
 <tr class="memitem:aec196823b0a0175d281d76dfac009155" id="r_aec196823b0a0175d281d76dfac009155"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aec196823b0a0175d281d76dfac009155">Sort</a> (std::vector&lt; <a class="el" href="structspanly_1_1PairedDevice.html">PairedDevice</a> &gt; &amp;list)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:a8e1ff5795782105cbc9dae64ea5954bd" id="r_a8e1ff5795782105cbc9dae64ea5954bd"><td class="memItemLeft">constexpr int64_t&#160;</td><td class="memItemRight"><a class="el" href="#a8e1ff5795782105cbc9dae64ea5954bd">kSaveEvery</a> = 60</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a8fb7672a2e7e293875994ff7762b4962" name="a8fb7672a2e7e293875994ff7762b4962"></a>
@@ -149,48 +151,6 @@ Functions</h2></td></tr>
 <p>Tabs and line breaks separate the fields and the devices. </p>
 
 <p class="definition">Definition at line <a class="el" href="paired_8cpp_source.html#l00028">28</a> of file <a class="el" href="paired_8cpp_source.html">paired.cpp</a>.</p>
-
-</div>
-</div>
-<a id="a1d0d322e5af9ce65a30adef4a9849f71" name="a1d0d322e5af9ce65a30adef4a9849f71"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1d0d322e5af9ce65a30adef4a9849f71">&#9670;&#160;</a></span>FromHex()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::optional&lt; <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &gt; spanly::anonymous_namespace{paired.cpp}::FromHex </td>
-          <td>(</td>
-          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>s</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>bytes</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="paired_8cpp_source.html#l00034">34</a> of file <a class="el" href="paired_8cpp_source.html">paired.cpp</a>.</p>
-
-</div>
-</div>
-<a id="a6974e983bee86118f6ce2b087782f1c0" name="a6974e983bee86118f6ce2b087782f1c0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6974e983bee86118f6ce2b087782f1c0">&#9670;&#160;</a></span>IsId()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool spanly::anonymous_namespace{paired.cpp}::IsId </td>
-          <td>(</td>
-          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>s</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="paired_8cpp_source.html#l00046">46</a> of file <a class="el" href="paired_8cpp_source.html">paired.cpp</a>.</p>
 
 </div>
 </div>
@@ -232,7 +192,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="paired_8cpp_source.html#l00052">52</a> of file <a class="el" href="paired_8cpp_source.html">paired.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="paired_8cpp_source.html#l00038">38</a> of file <a class="el" href="paired_8cpp_source.html">paired.cpp</a>.</p>
 
 </div>
 </div>
@@ -251,7 +211,33 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="paired_8cpp_source.html#l00056">56</a> of file <a class="el" href="paired_8cpp_source.html">paired.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="paired_8cpp_source.html#l00042">42</a> of file <a class="el" href="paired_8cpp_source.html">paired.cpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="a8e1ff5795782105cbc9dae64ea5954bd" name="a8e1ff5795782105cbc9dae64ea5954bd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8e1ff5795782105cbc9dae64ea5954bd">&#9670;&#160;</a></span>kSaveEvery</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int64_t spanly::anonymous_namespace{paired.cpp}::kSaveEvery = 60</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Its last use is saved at most this often, in seconds: a device says HELLO again each time it turns. </p>
+
+<p class="definition">Definition at line <a class="el" href="paired_8cpp_source.html#l00036">36</a> of file <a class="el" href="paired_8cpp_source.html">paired.cpp</a>.</p>
 
 </div>
 </div>

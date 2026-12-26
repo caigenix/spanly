@@ -4,6 +4,7 @@ var net_8hpp =
     [ "spanly::net::Interface", "structspanly_1_1net_1_1Interface.html", "structspanly_1_1net_1_1Interface" ],
     [ "spanly::net::Address", "structspanly_1_1net_1_1Address.html", "structspanly_1_1net_1_1Address" ],
     [ "spanly::net::Handle", "namespacespanly_1_1net.html#a3d7cef53b1e532053c26472eee7bae87", null ],
+    [ "spanly::net::ReadChunk", "namespacespanly_1_1net.html#a80baf7cb155950d28acffa493ee0b201", null ],
     [ "spanly::net::Accept", "namespacespanly_1_1net.html#abd3bba0405e972c89539eadcc2c4b36f", null ],
     [ "spanly::net::BindUdp", "namespacespanly_1_1net.html#a1b54fc567a08cb8c87c0cf59a00a6ce2", null ],
     [ "spanly::net::ConnectLoopback", "namespacespanly_1_1net.html#a737d8b8f07349d4258bbac20f589ed56", null ],
@@ -15,6 +16,7 @@ var net_8hpp =
     [ "spanly::net::LoopbackAddress", "namespacespanly_1_1net.html#af1363dd5db78a7d5df04723eaf14aa94", null ],
     [ "spanly::net::OpenSocket", "namespacespanly_1_1net.html#aa48b838cef6e749411d84f64d08d3d10", null ],
     [ "spanly::net::Receive", "namespacespanly_1_1net.html#a3d1caf97524d35b23ff47d1c805c581d", null ],
+    [ "spanly::net::ReceiveAll", "namespacespanly_1_1net.html#acbfdb714bfcb54b236b89aed94efa6fc", null ],
     [ "spanly::net::ReceiveFrom", "namespacespanly_1_1net.html#a90bca2b063a220a9d899a59f78964bcf", null ],
     [ "spanly::net::SendAll", "namespacespanly_1_1net.html#af1884612da18580b9c261a40bc89fca3", null ],
     [ "spanly::net::SendAllNodes", "namespacespanly_1_1net.html#aadc894d49a022712610c1d3fa5aecc86", null ],
@@ -23,5 +25,6 @@ var net_8hpp =
     [ "spanly::net::SetNoDelay", "namespacespanly_1_1net.html#a99b842523105b578417fb8cf99372a06", null ],
     [ "spanly::net::SetReceiveTimeout", "namespacespanly_1_1net.html#ab5e1692bc5df1ac3943656910ba683a4", null ],
     [ "spanly::net::Udp", "namespacespanly_1_1net.html#ad459cce88d827a385fb3edd4df35d6a4", null ],
-    [ "spanly::net::kInvalid", "namespacespanly_1_1net.html#a364c0c19597145750a10860c78dd0d2b", null ]
+    [ "spanly::net::kInvalid", "namespacespanly_1_1net.html#a364c0c19597145750a10860c78dd0d2b", null ],
+    [ "spanly::net::kReadChunkSize", "namespacespanly_1_1net.html#abbcb04f29b7a856a04968d1040917013", null ]
 ];

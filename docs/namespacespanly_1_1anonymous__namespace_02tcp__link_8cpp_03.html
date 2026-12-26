@@ -127,6 +127,13 @@ Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:aecc7dab89f83d2250e1d3f55803c4c81" id="r_aecc7dab89f83d2250e1d3f55803c4c81"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#aecc7dab89f83d2250e1d3f55803c4c81">kMaxFirstRecord</a> = size_t{64} * 1024</td></tr>
+<tr class="memitem:a83883d3e5aee1689c9e1018ab6c7c2b3" id="r_a83883d3e5aee1689c9e1018ab6c7c2b3"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#a83883d3e5aee1689c9e1018ab6c7c2b3">kFirstBytes</a></td></tr>
+<tr class="memdesc:a83883d3e5aee1689c9e1018ab6c7c2b3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The device's first bytes: "SPW3", its ID and its nonce.  <br /></td></tr>
+<tr class="memitem:a2a36bdaca1e24eb3de59c4f99d64fba7" id="r_a2a36bdaca1e24eb3de59c4f99d64fba7"><td class="memItemLeft">constexpr uint64_t&#160;</td><td class="memItemRight"><a class="el" href="#a2a36bdaca1e24eb3de59c4f99d64fba7">kFirstAudioSeq</a> = uint64_t{1} &lt;&lt; 63U</td></tr>
+<tr class="memitem:a226d8287e6f551abcc321747d04938a7" id="r_a226d8287e6f551abcc321747d04938a7"><td class="memItemLeft">constexpr std::chrono::milliseconds&#160;</td><td class="memItemRight"><a class="el" href="#a226d8287e6f551abcc321747d04938a7">kUdpProbeTime</a> {500}</td></tr>
+<tr class="memdesc:a226d8287e6f551abcc321747d04938a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">How long video and sound wait for UDP to get through at the start.  <br /></td></tr>
+<tr class="memitem:ab0cd6ddc6cc653a6085f3b36a045a011" id="r_ab0cd6ddc6cc653a6085f3b36a045a011"><td class="memItemLeft">constexpr std::chrono::seconds&#160;</td><td class="memItemRight"><a class="el" href="#ab0cd6ddc6cc653a6085f3b36a045a011">kProofTime</a> {5}</td></tr>
+<tr class="memdesc:ab0cd6ddc6cc653a6085f3b36a045a011"><td class="mdescLeft">&#160;</td><td class="mdescRight">How long a device has to prove that it knows its secret.  <br /></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a955d0d92d66106b7f1f0a7f624c4282f" name="a955d0d92d66106b7f1f0a7f624c4282f"></a>
@@ -145,11 +152,67 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>A device with an old or wrong pairing retries every half second: say so once a minute. </p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00029">29</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00039">39</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 
 </div>
 </div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="a2a36bdaca1e24eb3de59c4f99d64fba7" name="a2a36bdaca1e24eb3de59c4f99d64fba7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2a36bdaca1e24eb3de59c4f99d64fba7">&#9670;&#160;</a></span>kFirstAudioSeq</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t spanly::anonymous_namespace{tcp_link.cpp}::kFirstAudioSeq = uint64_t{1} &lt;&lt; 63U</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p><a class="el" href="namespacespanly.html#ad42815184a6f1a57fe5a9254ff3342c2">Sound</a>'s datagrams are sealed with the video's key: their numbers start here, which the video's never reach. </p>
+
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00030">30</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a83883d3e5aee1689c9e1018ab6c7c2b3" name="a83883d3e5aee1689c9e1018ab6c7c2b3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a83883d3e5aee1689c9e1018ab6c7c2b3">&#9670;&#160;</a></span>kFirstBytes</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t spanly::anonymous_namespace{tcp_link.cpp}::kFirstBytes</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">                         =</div>
+<div class="line"><a class="code hl_variable" href="namespacespanly_1_1crypto.html#a2a90fdb9153b61fc82ad57e6df424642">crypto::kMagic</a>.size() + <a class="code hl_variable" href="namespacespanly_1_1crypto.html#a1cc0dea35fb09483787291fb0f6c0021">crypto::kIdSize</a> + <a class="code hl_variable" href="namespacespanly_1_1crypto.html#a17454e68c07282c4c3b5fa4161b851f7">crypto::kNonceSize</a></div>
+<div class="ttc" id="anamespacespanly_1_1crypto_html_a17454e68c07282c4c3b5fa4161b851f7"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a17454e68c07282c4c3b5fa4161b851f7">spanly::crypto::kNonceSize</a></div><div class="ttdeci">constexpr size_t kNonceSize</div><div class="ttdef"><b>Definition</b> <a href="crypto_8hpp_source.html#l00033">crypto.hpp:33</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1crypto_html_a1cc0dea35fb09483787291fb0f6c0021"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a1cc0dea35fb09483787291fb0f6c0021">spanly::crypto::kIdSize</a></div><div class="ttdeci">constexpr size_t kIdSize</div><div class="ttdoc">A device&#39;s or a computer&#39;s ID: random bytes, made once and kept.</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00133">protocol.hpp:133</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1crypto_html_a2a90fdb9153b61fc82ad57e6df424642"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a2a90fdb9153b61fc82ad57e6df424642">spanly::crypto::kMagic</a></div><div class="ttdeci">constexpr std::string_view kMagic</div><div class="ttdef"><b>Definition</b> <a href="crypto_8hpp_source.html#l00031">crypto.hpp:31</a></div></div>
+</div><!-- fragment -->
+<p>The device's first bytes: "SPW3", its ID and its nonce. </p>
+
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00025">25</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+
+</div>
+</div>
 <a id="aecc7dab89f83d2250e1d3f55803c4c81" name="aecc7dab89f83d2250e1d3f55803c4c81"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aecc7dab89f83d2250e1d3f55803c4c81">&#9670;&#160;</a></span>kMaxFirstRecord</h2>
 
@@ -171,7 +234,59 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>The largest first record a device may send: a HELLO or STANDBY is far smaller. </p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00025">25</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00022">22</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ab0cd6ddc6cc653a6085f3b36a045a011" name="ab0cd6ddc6cc653a6085f3b36a045a011"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0cd6ddc6cc653a6085f3b36a045a011">&#9670;&#160;</a></span>kProofTime</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::chrono::seconds spanly::anonymous_namespace{tcp_link.cpp}::kProofTime {5}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>How long a device has to prove that it knows its secret. </p>
+
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00035">35</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a226d8287e6f551abcc321747d04938a7" name="a226d8287e6f551abcc321747d04938a7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a226d8287e6f551abcc321747d04938a7">&#9670;&#160;</a></span>kUdpProbeTime</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::chrono::milliseconds spanly::anonymous_namespace{tcp_link.cpp}::kUdpProbeTime {500}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>How long video and sound wait for UDP to get through at the start. </p>
+
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00033">33</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 
 </div>
 </div>

@@ -124,7 +124,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classspanly_1_
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a885c7824f58bb78a956b92b40152cad4" id="r_a885c7824f58bb78a956b92b40152cad4"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a885c7824f58bb78a956b92b40152cad4">Settings</a> ()</td></tr>
+<tr class="memitem:a66e167c58b7ae96b7b6ab435e059ff41" id="r_a66e167c58b7ae96b7b6ab435e059ff41"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a66e167c58b7ae96b7b6ab435e059ff41">Settings</a> (<a class="el" href="classspanly_1_1platform_1_1Store.html">platform::Store</a> &amp;store)</td></tr>
+<tr class="memdesc:a66e167c58b7ae96b7b6ab435e059ff41"><td class="mdescLeft">&#160;</td><td class="mdescRight">Kept in <span class="tt">store</span>, which outlives this.  <br /></td></tr>
 <tr class="memitem:aabbe2d886fd2af41cb47c84df33c8a6e" id="r_aabbe2d886fd2af41cb47c84df33c8a6e"><td class="memItemLeft"><a class="el" href="namespacespanly.html#a149153c4a31ee68e0eb6c779f27bf2c8">Mode</a>&#160;</td><td class="memItemRight"><a class="el" href="#aabbe2d886fd2af41cb47c84df33c8a6e">mode</a> () const</td></tr>
 <tr class="memitem:a28cbf339a477424d8880e13868013fc2" id="r_a28cbf339a477424d8880e13868013fc2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a28cbf339a477424d8880e13868013fc2">set_mode</a> (<a class="el" href="namespacespanly.html#a149153c4a31ee68e0eb6c779f27bf2c8">Mode</a> m)</td></tr>
 <tr class="memitem:aed9f504f4e1abd66c0358c224e406994" id="r_aed9f504f4e1abd66c0358c224e406994"><td class="memItemLeft"><a class="el" href="namespacespanly.html#a149153c4a31ee68e0eb6c779f27bf2c8">Mode</a>&#160;</td><td class="memItemRight"><a class="el" href="#aed9f504f4e1abd66c0358c224e406994">ModeFor</a> (const std::string &amp;device) const</td></tr>
@@ -174,27 +175,46 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aebde9b6397f538a6d15fe51e594883be" id="r_aebde9b6397f538a6d15fe51e594883be"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aebde9b6397f538a6d15fe51e594883be">set_update_checked_at</a> (int64_t seconds)</td></tr>
 <tr class="memitem:aabced5da1d250fe56c3567180b8e890e" id="r_aabced5da1d250fe56c3567180b8e890e"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#aabced5da1d250fe56c3567180b8e890e">declined_update</a> () const</td></tr>
 <tr class="memitem:ae34acb60259238ab3a87058a3263dfb1" id="r_ae34acb60259238ab3a87058a3263dfb1"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae34acb60259238ab3a87058a3263dfb1">set_declined_update</a> (const std::string &amp;version)</td></tr>
+<tr class="memitem:a9c44b61ddea9667abcfcff735cd1c9ef" id="r_a9c44b61ddea9667abcfcff735cd1c9ef"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a9c44b61ddea9667abcfcff735cd1c9ef">viewer_hosts</a> () const</td></tr>
+<tr class="memdesc:a9c44b61ddea9667abcfcff735cd1c9ef"><td class="mdescLeft">&#160;</td><td class="mdescRight">The computers this one may show the screen of (<a class="el" href="classspanly_1_1ViewerHosts.html#a9d9da9c3920f5af37082d62e58803b25" title="One line per host: ID, secret, last use, name and address (both hex).">ViewerHosts::Encode</a>).  <br /></td></tr>
+<tr class="memitem:aa407852f0d29c5531230826cb2e26c8f" id="r_aa407852f0d29c5531230826cb2e26c8f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa407852f0d29c5531230826cb2e26c8f">set_viewer_hosts</a> (const std::string &amp;encoded)</td></tr>
+<tr class="memitem:ab4a716ded6957c68c6f62a9860272aba" id="r_ab4a716ded6957c68c6f62a9860272aba"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ab4a716ded6957c68c6f62a9860272aba">viewer_full_screen</a> () const</td></tr>
+<tr class="memdesc:ab4a716ded6957c68c6f62a9860272aba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Another computer's screen opens full screen (on unless turned off).  <br /></td></tr>
+<tr class="memitem:abfe06090cb3581d84a114e8e8b13779b" id="r_abfe06090cb3581d84a114e8e8b13779b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#abfe06090cb3581d84a114e8e8b13779b">set_viewer_full_screen</a> (bool on)</td></tr>
+<tr class="memitem:aa3e96d54533d7813b239c40a867df533" id="r_aa3e96d54533d7813b239c40a867df533"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#aa3e96d54533d7813b239c40a867df533">onboarded</a> () const</td></tr>
+<tr class="memdesc:aa3e96d54533d7813b239c40a867df533"><td class="mdescLeft">&#160;</td><td class="mdescRight">Spanly has run here before (<a class="el" href="classspanly_1_1Menu.html#a8f0645f7161781cee8be58c20d646e18">Menu::OnboardIfNeeded</a>).  <br /></td></tr>
+<tr class="memitem:a896a348c2e4fc861a9b62402baf7d8de" id="r_a896a348c2e4fc861a9b62402baf7d8de"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a896a348c2e4fc861a9b62402baf7d8de">set_onboarded</a> (bool on)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
 <p class="definition">Definition at line <a class="el" href="settings_8hpp_source.html#l00037">37</a> of file <a class="el" href="settings_8hpp_source.html">settings.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a885c7824f58bb78a956b92b40152cad4" name="a885c7824f58bb78a956b92b40152cad4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a885c7824f58bb78a956b92b40152cad4">&#9670;&#160;</a></span>Settings()</h2>
+<a id="a66e167c58b7ae96b7b6ab435e059ff41" name="a66e167c58b7ae96b7b6ab435e059ff41"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a66e167c58b7ae96b7b6ab435e059ff41">&#9670;&#160;</a></span>Settings()</h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">spanly::Settings::Settings </td>
           <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="classspanly_1_1platform_1_1Store.html">platform::Store</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>store</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel explicit">explicit</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00026">26</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p>Kept in <span class="tt">store</span>, which outlives this. </p>
+
+<p class="definition">Definition at line <a class="el" href="settings_8hpp_source.html#l00040">40</a> of file <a class="el" href="settings_8hpp_source.html">settings.hpp</a>.</p>
 
 </div>
 </div>
@@ -216,7 +236,7 @@ Public Member Functions</h2></td></tr>
 
 <p>No device chosen (it was forgotten): it is used again only once chosen. </p>
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00168">168</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00167">167</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -236,7 +256,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>This computer's 16-byte ID for devices (made once; forgetting devices keeps it, so a re-paired device replaces its old pairing rather than adding one). </p>
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00113">113</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00111">111</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -257,7 +277,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Encode on the CPU even where the GPU could (off: the GPU when it can). </p>
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00146">146</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00145">145</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -277,7 +297,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>A new version the user said "Not Now" to: not offered again by itself (the menu still offers it). </p>
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00191">191</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00190">190</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -296,7 +316,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00139">139</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00138">138</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -315,7 +335,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00161">161</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00160">160</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -336,7 +356,7 @@ Public Member Functions</h2></td></tr>
 
 <p>USB serial number of the device to use; other devices are never touched. </p>
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00158">158</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00157">157</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -357,7 +377,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Each device's frame rate; 0 (unset): Automatic. </p>
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00074">74</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00072">72</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -377,7 +397,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>The mode for devices that have none of their own yet: the one last chosen in the menu. </p>
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00028">28</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00026">26</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -398,7 +418,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Each device's own mode (by its ID), chosen in the menu or on the device. </p>
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00033">33</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00031">31</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -418,7 +438,28 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>Touches as the system's own (Windows Touch), where the system can; otherwise as mouse gestures. On unless turned off. </p>
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00081">81</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00079">79</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+
+</div>
+</div>
+<a id="aa3e96d54533d7813b239c40a867df533" name="aa3e96d54533d7813b239c40a867df533"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa3e96d54533d7813b239c40a867df533">&#9670;&#160;</a></span>onboarded()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool spanly::Settings::onboarded </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Spanly has run here before (<a class="el" href="classspanly_1_1Menu.html#a8f0645f7161781cee8be58c20d646e18">Menu::OnboardIfNeeded</a>). </p>
+
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00211">211</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -438,7 +479,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>The devices paired with this computer, each with its own Wi-Fi secret (<a class="el" href="classspanly_1_1PairedDevices.html#aae0f64474c14a3acefbc62fa28042d08" title="One line per device: ID, secret (hex), last use, USB serial, name.">PairedDevices::Encode</a>). </p>
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00107">107</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00105">105</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -459,7 +500,7 @@ Public Member Functions</h2></td></tr>
 
 <p>right, left, above, below or keep </p>
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00097">97</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00095">95</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -479,7 +520,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>The resolution for devices that have none of their own yet: the one last chosen in the menu. </p>
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00040">40</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00038">38</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -500,7 +541,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Each device's own resolution, chosen in the menu or on the device. </p>
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00047">47</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00045">45</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -519,7 +560,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00153">153</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00152">152</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -538,7 +579,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00149">149</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00148">148</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -557,7 +598,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00194">194</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00193">193</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -576,7 +617,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00142">142</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00141">141</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -595,7 +636,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00031">31</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00029">29</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -614,7 +655,26 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00084">84</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00082">82</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a896a348c2e4fc861a9b62402baf7d8de" name="a896a348c2e4fc861a9b62402baf7d8de"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a896a348c2e4fc861a9b62402baf7d8de">&#9670;&#160;</a></span>set_onboarded()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void spanly::Settings::set_onboarded </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>on</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00214">214</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -633,7 +693,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00110">110</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00108">108</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -652,7 +712,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00100">100</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00098">98</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -671,7 +731,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00043">43</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00041">41</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -690,7 +750,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00156">156</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00155">155</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -709,7 +769,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00132">132</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00131">131</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -728,7 +788,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00187">187</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00186">186</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -747,7 +807,45 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00176">176</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00175">175</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+
+</div>
+</div>
+<a id="abfe06090cb3581d84a114e8e8b13779b" name="abfe06090cb3581d84a114e8e8b13779b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abfe06090cb3581d84a114e8e8b13779b">&#9670;&#160;</a></span>set_viewer_full_screen()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void spanly::Settings::set_viewer_full_screen </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>on</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00207">207</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+
+</div>
+</div>
+<a id="aa407852f0d29c5531230826cb2e26c8f" name="aa407852f0d29c5531230826cb2e26c8f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa407852f0d29c5531230826cb2e26c8f">&#9670;&#160;</a></span>set_viewer_hosts()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void spanly::Settings::set_viewer_hosts </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>encoded</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00200">200</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -766,7 +864,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00105">105</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00103">103</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -789,7 +887,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00164">164</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00163">163</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -812,7 +910,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00077">77</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00075">75</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -835,7 +933,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00036">36</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00034">34</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -858,7 +956,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00051">51</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00049">49</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -881,7 +979,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00070">70</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00068">68</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -900,7 +998,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00122">122</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00121">121</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -921,7 +1019,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Each device's text size in percent; 0 (unset): the system's own choice. </p>
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00067">67</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00065">65</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -941,7 +1039,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>When Spanly last found out which version is the newest (seconds since 1970; 0: never). </p>
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00178">178</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00177">177</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -962,7 +1060,49 @@ Public Member Functions</h2></td></tr>
 
 <p>Look for a new version of Spanly once a day (on unless turned off). </p>
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00173">173</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00172">172</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ab4a716ded6957c68c6f62a9860272aba" name="ab4a716ded6957c68c6f62a9860272aba"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab4a716ded6957c68c6f62a9860272aba">&#9670;&#160;</a></span>viewer_full_screen()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool spanly::Settings::viewer_full_screen </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Another computer's screen opens full screen (on unless turned off). </p>
+
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00204">204</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a9c44b61ddea9667abcfcff735cd1c9ef" name="a9c44b61ddea9667abcfcff735cd1c9ef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9c44b61ddea9667abcfcff735cd1c9ef">&#9670;&#160;</a></span>viewer_hosts()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string spanly::Settings::viewer_hosts </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The computers this one may show the screen of (<a class="el" href="classspanly_1_1ViewerHosts.html#a9d9da9c3920f5af37082d62e58803b25" title="One line per host: ID, secret, last use, name and address (both hex).">ViewerHosts::Encode</a>). </p>
+
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00197">197</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>
@@ -983,7 +1123,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Accept paired devices over Wi-Fi (on unless turned off). </p>
 
-<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00104">104</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="settings_8cpp_source.html#l00102">102</a> of file <a class="el" href="settings_8cpp_source.html">settings.cpp</a>.</p>
 
 </div>
 </div>

@@ -121,9 +121,23 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classspanly_1_
 <div class="contents">
 
 <p><code>#include &lt;<a class="el" href="protocol_8hpp_source.html">core/protocol/protocol.hpp</a>&gt;</code></p>
+<div class="dynheader">
+Inheritance diagram for spanly::Reader:</div>
+<div class="dyncontent">
+ <div class="center">
+  <img src="classspanly_1_1Reader.png" usemap="#spanly_3A_3AReader_map" alt=""/>
+  <map id="spanly_3A_3AReader_map" name="spanly_3A_3AReader_map">
+<area href="classspanly_1_1ViewerReader.html" title="Reader with the checks for what a host sends." alt="spanly::ViewerReader" shape="rect" coords="0,56,136,80"/>
+  </map>
+</div></div>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
+Public Types</h2></td></tr>
+<tr class="memitem:ae89f88471615d1f1329893288995218d" id="r_ae89f88471615d1f1329893288995218d"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#ae89f88471615d1f1329893288995218d">Check</a> = bool (*)(uint8_t type, size_t length)</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
+<tr class="memitem:a93a7270fb375ca2ababdef03aa07883d" id="r_a93a7270fb375ca2ababdef03aa07883d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a93a7270fb375ca2ababdef03aa07883d">Reader</a> (<a class="el" href="#ae89f88471615d1f1329893288995218d">Check</a> plausible=<a class="el" href="namespacespanly.html#a036f55e8e38a04eddbdfdbd87f52a0d7">Plausible</a>)</td></tr>
 <tr class="memitem:a4281c90ccf0cbcc33e7bbd0939de275a" id="r_a4281c90ccf0cbcc33e7bbd0939de275a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4281c90ccf0cbcc33e7bbd0939de275a">Push</a> (<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> data)</td></tr>
 <tr class="memitem:abaf82a6d0268d3978a0d0cfb21fbf1ab" id="r_abaf82a6d0268d3978a0d0cfb21fbf1ab"><td class="memItemLeft">std::optional&lt; <a class="el" href="structspanly_1_1Message.html">Message</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#abaf82a6d0268d3978a0d0cfb21fbf1ab">Next</a> ()</td></tr>
 </table><table class="memberdecls">
@@ -132,10 +146,55 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:af7e9e5f03500f836ef079b239ac12a0d" id="r_af7e9e5f03500f836ef079b239ac12a0d"><td class="memItemLeft">size_t&#160;</td><td class="memItemRight"><a class="el" href="#af7e9e5f03500f836ef079b239ac12a0d">skipped</a> = 0</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Collects bytes from a link and yields complete messages, skipping anything that doesn't start a plausible one. </p>
+<div class="textblock"><p>Collects bytes from a link and yields complete messages, skipping anything that doesn't start a plausible one: Plausible for what a host receives, PlausibleToViewer for a computer showing another's screen. Once its buffer has held the largest burst, reading allocates nothing. </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00148">148</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
-</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00208">208</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+</div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
+<a id="ae89f88471615d1f1329893288995218d" name="ae89f88471615d1f1329893288995218d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae89f88471615d1f1329893288995218d">&#9670;&#160;</a></span>Check</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#ae89f88471615d1f1329893288995218d">spanly::Reader::Check</a> = bool (*)(uint8_t type, size_t length)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00210">210</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a93a7270fb375ca2ababdef03aa07883d" name="a93a7270fb375ca2ababdef03aa07883d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a93a7270fb375ca2ababdef03aa07883d">&#9670;&#160;</a></span>Reader()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">spanly::Reader::Reader </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#ae89f88471615d1f1329893288995218d">Check</a></td>          <td class="paramname"><span class="paramname"><em>plausible</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="namespacespanly.html#a036f55e8e38a04eddbdfdbd87f52a0d7">Plausible</a></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel explicit">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00211">211</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="abaf82a6d0268d3978a0d0cfb21fbf1ab" name="abaf82a6d0268d3978a0d0cfb21fbf1ab"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abaf82a6d0268d3978a0d0cfb21fbf1ab">&#9670;&#160;</a></span>Next()</h2>
 
@@ -151,7 +210,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00209">209</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00192">192</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -170,7 +229,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00201">201</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00184">184</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -187,7 +246,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00153">153</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00215">215</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>

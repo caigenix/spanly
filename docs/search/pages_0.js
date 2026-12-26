@@ -19,8 +19,9 @@ var searchData=
   ['anywhere_16',['From anywhere',['../md_docs_2usage.html#from-anywhere',1,'']]],
   ['api_20documentation_17',['API documentation',['../md_docs_2building.html#api-documentation',1,'']]],
   ['app_18',['Leak checks while using the app',['../md_docs_2checks.html#leak-checks-while-using-the-app',1,'']]],
-  ['are_20kept_19',['Where the secrets are kept',['../md_docs_2authentication.html#where-the-secrets-are-kept',1,'']]],
-  ['arm_20pcs_20experimental_20',['ARM PCs (experimental)',['../md_docs_2install.html#arm-pcs-experimental',1,'']]],
-  ['as_20the_20viewer_21',['A computer as the viewer',['../md_docs_2PROTOCOL.html#a-computer-as-the-viewer',1,'']]],
-  ['asks_20for_22',['What the system asks for',['../md_docs_2authentication.html#what-the-system-asks-for',1,'']]]
+  ['are_20joined_19',['How the parts are joined',['../md_docs_2architecture.html#how-the-parts-are-joined',1,'']]],
+  ['are_20kept_20',['Where the secrets are kept',['../md_docs_2authentication.html#where-the-secrets-are-kept',1,'']]],
+  ['arm_20pcs_20experimental_21',['ARM PCs (experimental)',['../md_docs_2install.html#arm-pcs-experimental',1,'']]],
+  ['as_20the_20viewer_22',['A computer as the viewer',['../md_docs_2PROTOCOL.html#a-computer-as-the-viewer',1,'']]],
+  ['asks_20for_23',['What the system asks for',['../md_docs_2authentication.html#what-the-system-asks-for',1,'']]]
 ];

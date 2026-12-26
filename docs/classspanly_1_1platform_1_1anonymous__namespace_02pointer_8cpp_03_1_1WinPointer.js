@@ -8,7 +8,7 @@ var classspanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03_1_1WinPoin
     [ "Text", "classspanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03_1_1WinPointer.html#a39d2c4f489188e3482552bf93f28c55a", null ],
     [ "Touch", "classspanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03_1_1WinPointer.html#a57116a9b2bc49a6e2d66cfae5eb592d0", null ],
     [ "TouchActive", "classspanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03_1_1WinPointer.html#a56628069614b8bdb9d109de434d19bd0", null ],
-    [ "Touches", "classspanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03_1_1WinPointer.html#afaf53add197fd34a74b34053862810d4", null ],
+    [ "Touches", "classspanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03_1_1WinPointer.html#a3bddac9a9d939d81cebe2cc271a673fc", null ],
     [ "Wheel", "classspanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03_1_1WinPointer.html#ad836db05765c80a72409858097751b26", null ],
     [ "Zoom", "classspanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03_1_1WinPointer.html#ac7dcc403ab74bf4585d3efb8ef937bad", null ]
 ];
