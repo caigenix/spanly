@@ -121,15 +121,19 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('usbmux_8cpp.ht
 <div class="contents">
 <div class="textblock"><code>#include &quot;<a class="el" href="usbmux_8hpp_source.html">core/link/usbmux.hpp</a>&quot;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;array&gt;</code><br />
+<code>#include &lt;bit&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;exception&gt;</code><br />
 <code>#include &lt;functional&gt;</code><br />
 <code>#include &lt;map&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
+<code>#include &lt;span&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;thread&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
+<code>#include &quot;<a class="el" href="big__endian_8hpp_source.html">core/big_endian.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="log_8hpp_source.html">core/log.hpp</a>&quot;</code><br />
 </div>
 <p><a href="usbmux_8cpp_source.html">Go to the source code of this file.</a></p>
@@ -139,6 +143,7 @@ Namespaces</h2></td></tr>
 <tr class="memitem:spanly" id="r_spanly"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html">spanly</a></td></tr>
 <tr class="memitem:spanly_3A_3Ausbmux" id="r_spanly_3A_3Ausbmux"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1usbmux.html">spanly::usbmux</a></td></tr>
 <tr class="memitem:spanly_3A_3Ausbmux_3A_3Aanonymous_5Fnamespace_7Busbmux_2Ecpp_7D" id="r_spanly_3A_3Ausbmux_3A_3Aanonymous_5Fnamespace_7Busbmux_2Ecpp_7D"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1usbmux_1_1anonymous__namespace_02usbmux_8cpp_03.html">spanly::usbmux::anonymous_namespace{usbmux.cpp}</a></td></tr>
+<tr class="memitem:spanly_3A_3Aanonymous_5Fnamespace_7Busbmux_2Ecpp_7D" id="r_spanly_3A_3Aanonymous_5Fnamespace_7Busbmux_2Ecpp_7D"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02usbmux_8cpp_03.html">spanly::anonymous_namespace{usbmux.cpp}</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -164,6 +169,14 @@ Variables</h2></td></tr>
 <tr class="memitem:a2e3adddf4052b18627ccaa7706810149" id="r_a2e3adddf4052b18627ccaa7706810149"><td class="memItemLeft">constexpr uint32_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1usbmux_1_1anonymous__namespace_02usbmux_8cpp_03.html#a2e3adddf4052b18627ccaa7706810149">spanly::usbmux::anonymous_namespace{usbmux.cpp}::kVersion</a> = 1</td></tr>
 <tr class="memitem:a8a0940c9e8fe841c93fb44f5d8b33956" id="r_a8a0940c9e8fe841c93fb44f5d8b33956"><td class="memItemLeft">constexpr uint32_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1usbmux_1_1anonymous__namespace_02usbmux_8cpp_03.html#a8a0940c9e8fe841c93fb44f5d8b33956">spanly::usbmux::anonymous_namespace{usbmux.cpp}::kPlistMessage</a> = 8</td></tr>
 <tr class="memitem:ae51745a3cfaa917135ff6b7341e5ccae" id="r_ae51745a3cfaa917135ff6b7341e5ccae"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1usbmux_1_1anonymous__namespace_02usbmux_8cpp_03.html#ae51745a3cfaa917135ff6b7341e5ccae">spanly::usbmux::anonymous_namespace{usbmux.cpp}::kHeader</a> = 16</td></tr>
+<tr class="memitem:af69adcb5b208c8e90bca86dec96b6300" id="r_af69adcb5b208c8e90bca86dec96b6300"><td class="memItemLeft">constexpr uint32_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1usbmux_1_1anonymous__namespace_02usbmux_8cpp_03.html#af69adcb5b208c8e90bca86dec96b6300">spanly::usbmux::anonymous_namespace{usbmux.cpp}::kMaxMessage</a> = 1U &lt;&lt; 20U</td></tr>
+<tr class="memitem:af0d9aab738cad881f7dd59d0d1143e1e" id="r_af0d9aab738cad881f7dd59d0d1143e1e"><td class="memItemLeft">constexpr std::chrono::seconds&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02usbmux_8cpp_03.html#af0d9aab738cad881f7dd59d0d1143e1e">spanly::anonymous_namespace{usbmux.cpp}::kAskEvery</a> {2}</td></tr>
+<tr class="memitem:acbf943b9d689036fd5ea399377cecabf" id="r_acbf943b9d689036fd5ea399377cecabf"><td class="memItemLeft">constexpr std::chrono::seconds&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02usbmux_8cpp_03.html#acbf943b9d689036fd5ea399377cecabf">spanly::anonymous_namespace{usbmux.cpp}::kReopenEvery</a> {5}</td></tr>
+<tr class="memitem:a602fb691da5d40fe5cbc932c40a0baec" id="r_a602fb691da5d40fe5cbc932c40a0baec"><td class="memItemLeft">constexpr std::chrono::milliseconds&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02usbmux_8cpp_03.html#a602fb691da5d40fe5cbc932c40a0baec">spanly::anonymous_namespace{usbmux.cpp}::kQuitCheck</a> {100}</td></tr>
+<tr class="memdesc:a602fb691da5d40fe5cbc932c40a0baec"><td class="mdescLeft">&#160;</td><td class="mdescRight">How soon a wait notices that Spanly is quitting.  <br /></td></tr>
+<tr class="memitem:a325235221ce6e15105ac38f8d0e0e003" id="r_a325235221ce6e15105ac38f8d0e0e003"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02usbmux_8cpp_03.html#a325235221ce6e15105ac38f8d0e0e003">spanly::anonymous_namespace{usbmux.cpp}::kReplyTimeoutMs</a> = 3000</td></tr>
+<tr class="memitem:aad5e210b785ae74e45b87b4b46c56246" id="r_aad5e210b785ae74e45b87b4b46c56246"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02usbmux_8cpp_03.html#aad5e210b785ae74e45b87b4b46c56246">spanly::anonymous_namespace{usbmux.cpp}::kMaxWait</a> = 60</td></tr>
+<tr class="memitem:a60e865e739e43ec336688a9bac8c76d0" id="r_a60e865e739e43ec336688a9bac8c76d0"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02usbmux_8cpp_03.html#a60e865e739e43ec336688a9bac8c76d0">spanly::anonymous_namespace{usbmux.cpp}::kDoublings</a> = 5</td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

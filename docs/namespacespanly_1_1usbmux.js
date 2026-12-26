@@ -8,6 +8,7 @@ var namespacespanly_1_1usbmux =
       [ "Request", "namespacespanly_1_1usbmux_1_1anonymous__namespace_02usbmux_8cpp_03.html#a554dae137c47afbdafe9016bd2754677", null ],
       [ "Value", "namespacespanly_1_1usbmux_1_1anonymous__namespace_02usbmux_8cpp_03.html#aa78575b3c9841d022e2c66beb992b5fa", null ],
       [ "kHeader", "namespacespanly_1_1usbmux_1_1anonymous__namespace_02usbmux_8cpp_03.html#ae51745a3cfaa917135ff6b7341e5ccae", null ],
+      [ "kMaxMessage", "namespacespanly_1_1usbmux_1_1anonymous__namespace_02usbmux_8cpp_03.html#af69adcb5b208c8e90bca86dec96b6300", null ],
       [ "kPlistMessage", "namespacespanly_1_1usbmux_1_1anonymous__namespace_02usbmux_8cpp_03.html#a8a0940c9e8fe841c93fb44f5d8b33956", null ],
       [ "kVersion", "namespacespanly_1_1usbmux_1_1anonymous__namespace_02usbmux_8cpp_03.html#a2e3adddf4052b18627ccaa7706810149", null ]
     ] ],

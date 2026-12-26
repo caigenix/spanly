@@ -166,6 +166,14 @@ var namespacespanly =
       [ "kVendorIn", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#ae5d596538ee95ea88c40b0cea5ac7e64", null ],
       [ "kVendorOut", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#aa3bdc99c4c03cbfd188ebe0f181d5d5d", null ]
     ] ],
+    [ "anonymous_namespace{usbmux.cpp}", "namespacespanly_1_1anonymous__namespace_02usbmux_8cpp_03.html", [
+      [ "kAskEvery", "namespacespanly_1_1anonymous__namespace_02usbmux_8cpp_03.html#af0d9aab738cad881f7dd59d0d1143e1e", null ],
+      [ "kDoublings", "namespacespanly_1_1anonymous__namespace_02usbmux_8cpp_03.html#a60e865e739e43ec336688a9bac8c76d0", null ],
+      [ "kMaxWait", "namespacespanly_1_1anonymous__namespace_02usbmux_8cpp_03.html#aad5e210b785ae74e45b87b4b46c56246", null ],
+      [ "kQuitCheck", "namespacespanly_1_1anonymous__namespace_02usbmux_8cpp_03.html#a602fb691da5d40fe5cbc932c40a0baec", null ],
+      [ "kReopenEvery", "namespacespanly_1_1anonymous__namespace_02usbmux_8cpp_03.html#acbf943b9d689036fd5ea399377cecabf", null ],
+      [ "kReplyTimeoutMs", "namespacespanly_1_1anonymous__namespace_02usbmux_8cpp_03.html#a325235221ce6e15105ac38f8d0e0e003", null ]
+    ] ],
     [ "anonymous_namespace{viewer.cpp}", "namespacespanly_1_1anonymous__namespace_02viewer_8cpp_03.html", [
       [ "AddressText", "namespacespanly_1_1anonymous__namespace_02viewer_8cpp_03.html#a67911eb65c6b5131a92b930e0bfdd661", null ],
       [ "Tell", "namespacespanly_1_1anonymous__namespace_02viewer_8cpp_03.html#a84edf175f3c7f56d7dd39fd5f42ad521", null ],
