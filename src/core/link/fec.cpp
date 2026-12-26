@@ -32,31 +32,41 @@
 namespace spanly::fec {
 namespace {
 
+/// GF(2^8): its elements, the powers of 2 that run through all but 0, and the
+/// polynomial it is reduced by.
+constexpr unsigned kElements = 256;
+constexpr unsigned kPowers = kElements - 1;
+constexpr unsigned kPolynomial = 0x11D;
+/// The values of half a byte, and the bits that hold its low half.
+constexpr unsigned kHalves = 16;
+constexpr uint8_t kLowHalf = kHalves - 1;
+
 struct Tables {
-  std::array<uint8_t, 512> exp{};
-  std::array<uint8_t, 256> log{};
+  /// Twice over, so that the sum of two logs is a place in it.
+  std::array<uint8_t, 2 * kElements> exp{};
+  std::array<uint8_t, kElements> log{};
   /// mul[a][b] = a * b: one lookup per byte when making parity.
-  std::array<std::array<uint8_t, 256>, 256> mul{};
+  std::array<std::array<uint8_t, kElements>, kElements> mul{};
   /// c * v for v's low and high half: low[c][v & 15] ^ high[c][v >> 4].
-  std::array<std::array<uint8_t, 16>, 256> low{}, high{};
+  std::array<std::array<uint8_t, kHalves>, kElements> low{}, high{};
   Tables() {
     unsigned x = 1;
-    for (unsigned i = 0; i < 255; ++i) {
+    for (unsigned i = 0; i < kPowers; ++i) {
       exp[i] = static_cast<uint8_t>(x);
-      exp[i + 255] = static_cast<uint8_t>(x);
+      exp[i + kPowers] = static_cast<uint8_t>(x);
       log[x] = static_cast<uint8_t>(i);
       x <<= 1U;
-      if ((x & 0x100U) != 0) x ^= 0x11DU;
+      if (x >= kElements) x ^= kPolynomial;
     }
-    for (unsigned a = 1; a < 256; ++a) {
-      for (unsigned b = 1; b < 256; ++b) {
+    for (unsigned a = 1; a < kElements; ++a) {
+      for (unsigned b = 1; b < kElements; ++b) {
         mul[a][b] = exp[log[a] + log[b]];
       }
     }
-    for (size_t c = 0; c < 256; ++c) {
-      for (size_t v = 0; v < 16; ++v) {
+    for (size_t c = 0; c < kElements; ++c) {
+      for (size_t v = 0; v < kHalves; ++v) {
         low[c][v] = mul[c][v];
-        high[c][v] = mul[c][v * 16];
+        high[c][v] = mul[c][v * kHalves];
       }
     }
   }
@@ -86,9 +96,9 @@ size_t RegionSsse3(uint8_t* dst, const uint8_t* src, size_t n, uint8_t c,
       _mm_loadu_si128(reinterpret_cast<const __m128i*>(t.low[c].data()));
   const __m128i hi =
       _mm_loadu_si128(reinterpret_cast<const __m128i*>(t.high[c].data()));
-  const __m128i mask = _mm_set1_epi8(0x0F);
+  const __m128i mask = _mm_set1_epi8(kLowHalf);
   size_t x = 0;
-  for (; x + 16 <= n; x += 16) {
+  for (; x + sizeof(__m128i) <= n; x += sizeof(__m128i)) {
     const __m128i v =
         _mm_loadu_si128(reinterpret_cast<const __m128i*>(src + x));
     __m128i p = _mm_xor_si128(
@@ -110,9 +120,9 @@ size_t RegionAvx2(uint8_t* dst, const uint8_t* src, size_t n, uint8_t c,
       _mm_loadu_si128(reinterpret_cast<const __m128i*>(t.low[c].data())));
   const __m256i hi = _mm256_broadcastsi128_si256(
       _mm_loadu_si128(reinterpret_cast<const __m128i*>(t.high[c].data())));
-  const __m256i mask = _mm256_set1_epi8(0x0F);
+  const __m256i mask = _mm256_set1_epi8(kLowHalf);
   size_t x = 0;
-  for (; x + 32 <= n; x += 32) {
+  for (; x + sizeof(__m256i) <= n; x += sizeof(__m256i)) {
     const __m256i v =
         _mm256_loadu_si256(reinterpret_cast<const __m256i*>(src + x));
     __m256i p = _mm256_xor_si256(
@@ -159,9 +169,9 @@ size_t RegionNeon(uint8_t* dst, const uint8_t* src, size_t n, uint8_t c,
   const Tables& t = T();
   const uint8x16_t lo = vld1q_u8(t.low[c].data());
   const uint8x16_t hi = vld1q_u8(t.high[c].data());
-  const uint8x16_t mask = vdupq_n_u8(0x0F);
+  const uint8x16_t mask = vdupq_n_u8(kLowHalf);
   size_t x = 0;
-  for (; x + 16 <= n; x += 16) {
+  for (; x + sizeof(uint8x16_t) <= n; x += sizeof(uint8x16_t)) {
     const uint8x16_t v = vld1q_u8(src + x);
     uint8x16_t p = veorq_u8(vqtbl1q_u8(lo, vandq_u8(v, mask)),
                             vqtbl1q_u8(hi, vshrq_n_u8(v, 4)));
@@ -234,7 +244,7 @@ uint8_t Mul(uint8_t a, uint8_t b) { return T().mul[a][b]; }
 
 uint8_t Inv(uint8_t a) {
   const Tables& t = T();
-  return t.exp[255 - t.log[a]];
+  return t.exp[kPowers - t.log[a]];
 }
 
 uint8_t Coefficient(size_t k, size_t j, size_t i) {
@@ -271,10 +281,11 @@ size_t Layout::ShardLength(size_t g) const {
 }
 
 size_t ParityCount(size_t k, double overhead) {
-  // The small allowance keeps 20 * 0.15 at 3, not 4 from rounding.
+  // Keeps 20 * 0.15 at 3, not 4 from rounding.
+  constexpr double kRounding = 1e-9;
   auto m = static_cast<size_t>(
-      std::ceil((static_cast<double>(k) * overhead) - 1e-9));
-  return std::clamp<size_t>(m, 1, std::min(kMaxParity, 256 - k));
+      std::ceil((static_cast<double>(k) * overhead) - kRounding));
+  return std::clamp<size_t>(m, 1, std::min(kMaxParity, kElements - k));
 }
 
 bool Recover(std::span<uint8_t* const> shards, std::span<const bool> present,

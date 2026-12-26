@@ -18,9 +18,7 @@ void Controller::StartMux() {
   mux_->on_link = [this](const std::shared_ptr<PlainLink>& l) {
     Wire(l);
     // Who is on the cable, before the device decides whether to say HELLO.
-    Bytes identity = computer_id_;
-    identity.insert(identity.end(), name_.begin(), name_.end());
-    l->Send(Msg::kIdentity, identity);
+    SendNamed(*l, Msg::kIdentity, computer_id_);
     l->Start();
   };
   mux_->Start();
@@ -50,9 +48,7 @@ bool Controller::TrustCable(const Hello& h,
     }
     Log("paired with {} over USB", name);
   }
-  Bytes pair = paired_.Pair(h.id, name, l->Serial(), false);
-  pair.insert(pair.end(), name_.begin(), name_.end());
-  l->Send(Msg::kPair, pair);
+  SendNamed(*l, Msg::kPair, paired_.Pair(h.id, name, l->Serial(), false));
   return true;
 }
 

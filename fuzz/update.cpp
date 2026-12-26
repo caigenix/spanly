@@ -14,7 +14,7 @@
 namespace spanly {
 
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
-  static const Bytes kKey = crypto::EcKey().PublicKey();
+  static const crypto::PublicKeyBytes kKey = crypto::EcKey().PublicKey();
   std::string_view text(reinterpret_cast<const char*>(data), size);
   if (auto r = update::ParseUpdateFile(text)) {
     if (r->version_text.empty() || r->page.empty()) __builtin_trap();

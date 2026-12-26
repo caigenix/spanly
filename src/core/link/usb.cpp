@@ -33,17 +33,31 @@ constexpr std::array<uint16_t, 22> kAndroidVendors = {
     0x0FCE, 0x19D2, 0x2A45, 0x05C6, 0x0E8D, 0x1BBB, 0x17EF, 0x0B05,
     0x22D9, 0x2D95, 0x2AE5, 0x29A9, 0x1949, 0x2916};
 
+/// The product IDs a device has in accessory mode.
+constexpr uint16_t kFirstAccessory = 0x2D00, kLastAccessory = 0x2D05;
+
+/// An adb interface's class, subclass and protocol; PTP and MTP's class.
+constexpr uint8_t kAdbClass = 0xFF, kAdbSubClass = 0x42, kAdbProtocol = 0x01;
+constexpr uint8_t kImageClass = 0x06;
+
+/// Android Open Accessory's requests to the device (USB control transfers).
+constexpr uint8_t kVendorIn = 0xC0, kVendorOut = 0x40;
+constexpr uint8_t kGetProtocol = 51, kSendString = 52, kStart = 53;
+constexpr unsigned kControlTimeoutMs = 1000;
+
 bool IsAccessory(const libusb_device_descriptor& d) {
-  return d.idVendor == kGoogle && d.idProduct >= 0x2D00 &&
-         d.idProduct <= 0x2D05;
+  return d.idVendor == kGoogle && d.idProduct >= kFirstAccessory &&
+         d.idProduct <= kLastAccessory;
 }
 
 std::string Text(libusb_device_handle* h, uint8_t index) {
   if (index == 0) return {};
-  unsigned char buf[256];
-  int n = libusb_get_string_descriptor_ascii(h, index, buf, sizeof buf);
+  constexpr size_t kMaxDescriptor = 256;  // its length is one byte
+  std::array<unsigned char, kMaxDescriptor> buf{};
+  int n = libusb_get_string_descriptor_ascii(h, index, buf.data(),
+                                             static_cast<int>(buf.size()));
   if (n <= 0) return {};
-  std::string s(reinterpret_cast<char*>(buf), static_cast<size_t>(n));
+  std::string s(reinterpret_cast<char*>(buf.data()), static_cast<size_t>(n));
   while (!s.empty() && std::isspace(static_cast<unsigned char>(s.back())))
     s.pop_back();
   return s;
@@ -77,9 +91,10 @@ bool LooksLikeAndroid(libusb_device* dev, const libusb_device_descriptor& d) {
   bool found = false;
   for (unsigned i = 0; i < cfg->bNumInterfaces && !found; ++i) {
     const auto& alt = cfg->interface[i].altsetting[0];
-    bool adb = alt.bInterfaceClass == 0xFF && alt.bInterfaceSubClass == 0x42 &&
-               alt.bInterfaceProtocol == 0x01;
-    found = adb || alt.bInterfaceClass == 0x06;  // PTP / MTP
+    bool adb = alt.bInterfaceClass == kAdbClass &&
+               alt.bInterfaceSubClass == kAdbSubClass &&
+               alt.bInterfaceProtocol == kAdbProtocol;
+    found = adb || alt.bInterfaceClass == kImageClass;
   }
   libusb_free_config_descriptor(cfg);
   return found;
@@ -242,7 +257,7 @@ std::vector<UsbDevice> UsbLink::Devices() {
   return found;
 }
 
-/// AOA handshake: GET_PROTOCOL (51), SEND_STRING (52) x6, START (53).
+/// AOA handshake: GET_PROTOCOL, SEND_STRING x6, START.
 void UsbLink::SwitchToAccessory(libusb_device* dev, const std::string& serial) {
   auto last = last_switch_.find(serial);
   if (last != last_switch_.end() &&
@@ -252,7 +267,8 @@ void UsbLink::SwitchToAccessory(libusb_device* dev, const std::string& serial) {
   libusb_device_handle* h = nullptr;
   if (libusb_open(dev, &h) != 0) return;
   unsigned char version[2] = {};
-  if (libusb_control_transfer(h, 0xC0, 51, 0, 0, version, 2, 1000) != 2 ||
+  if (libusb_control_transfer(h, kVendorIn, kGetProtocol, 0, 0, version, 2,
+                              kControlTimeoutMs) != 2 ||
       version[0] < 1) {
     Log("the device does not support USB accessory mode");
     last_switch_[serial] = std::chrono::steady_clock::now() + 24h;
@@ -270,11 +286,13 @@ void UsbLink::SwitchToAccessory(libusb_device* dev, const std::string& serial) {
       computer_id_.empty() ? "spanly" : computer_id_};
   for (size_t i = 0; i < strings.size(); ++i) {
     std::string s = strings[i];
-    libusb_control_transfer(h, 0x40, 52, 0, static_cast<uint16_t>(i),
-                            reinterpret_cast<unsigned char*>(s.data()),
-                            static_cast<uint16_t>(s.size() + 1), 1000);
+    libusb_control_transfer(
+        h, kVendorOut, kSendString, 0, static_cast<uint16_t>(i),
+        reinterpret_cast<unsigned char*>(s.data()),
+        static_cast<uint16_t>(s.size() + 1), kControlTimeoutMs);
   }
-  libusb_control_transfer(h, 0x40, 53, 0, 0, nullptr, 0, 1000);
+  libusb_control_transfer(h, kVendorOut, kStart, 0, 0, nullptr, 0,
+                          kControlTimeoutMs);
   libusb_close(h);
   last_switch_[serial] = std::chrono::steady_clock::now();
   Log("asked the device to switch to USB accessory mode");
@@ -289,8 +307,11 @@ void UsbLink::Open(libusb_device* dev) {
 
   // Interface 0 is the accessory interface (interface 1, if present, is adb).
   libusb_config_descriptor* cfg = nullptr;
+  // The endpoint's packet size: USB 2.0's for bulk transfers, and USB 1.1's
+  // (the least there is).
+  constexpr size_t kUsb2Packet = 512, kUsb1Packet = 64;
   uint8_t in = 0, out = 0;
-  size_t packet = 512;
+  size_t packet = kUsb2Packet;
   if (libusb_get_active_config_descriptor(dev, &cfg) == 0) {
     const auto& alt = cfg->interface[0].altsetting[0];
     for (unsigned e = 0; e < alt.bNumEndpoints; ++e) {
@@ -300,7 +321,7 @@ void UsbLink::Open(libusb_device* dev) {
         in = ep.bEndpointAddress;
       } else {
         out = ep.bEndpointAddress;
-        packet = std::max<size_t>(ep.wMaxPacketSize, 64);
+        packet = std::max<size_t>(ep.wMaxPacketSize, kUsb1Packet);
       }
     }
     libusb_free_config_descriptor(cfg);

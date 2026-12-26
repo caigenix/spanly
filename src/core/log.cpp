@@ -10,6 +10,7 @@
 
 #ifndef _WIN32
 #include <fcntl.h>
+#include <sys/stat.h>
 
 #include <string>
 #endif
@@ -41,8 +42,9 @@ void SetLogFile(const std::string& path) {
   if (fopen_s(&out.file, path.c_str(), "a") != 0) out.file = nullptr;
 #else
   // Only this user may read it (it names devices and networks).
-  int fd =
-      ::open(path.c_str(), O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0600);
+  constexpr mode_t kOnlyOwner = S_IRUSR | S_IWUSR;
+  int fd = ::open(path.c_str(), O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC,
+                  kOnlyOwner);
   out.file = fd >= 0 ? fdopen(fd, "a") : nullptr;
 #endif
 }
@@ -63,7 +65,7 @@ void LogLine(const std::string& message) {
 #else
   localtime_r(&now, &t);
 #endif
-  char stamp[16];
+  char stamp[sizeof "HH:MM:SS"];
   (void)std::strftime(stamp, sizeof stamp, "%H:%M:%S", &t);
   Sink& out = Out();
   std::scoped_lock l(out.lock);

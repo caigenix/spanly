@@ -21,9 +21,12 @@ namespace spanly::platform {
 
 /// The screen a window is on, as the other computer should make its display.
 struct ScreenInfo {
-  int width = 1920, height = 1080;  // pixels
-  int dpi = 96;
-  int refresh = 60;  // Hz
+  // Where the system can't say: a usual monitor.
+  static constexpr int kUsualWidth = 1920, kUsualHeight = 1080, kUsualDpi = 96;
+
+  int width = kUsualWidth, height = kUsualHeight;  // pixels
+  int dpi = kUsualDpi;
+  int refresh = Hello::kUsualRefresh;  // Hz
 };
 
 class ViewerWindow {
@@ -64,14 +67,15 @@ class ViewerWindow {
   /// The screen the window is on (or will open on).
   virtual ScreenInfo Screen() const = 0;
 
-  // Any thread, in the order the messages came: SIZE, CONFIG, FRAME.
+  // Any thread, in the order the messages came: SIZE, CONFIG, FRAME. Each
+  // copies what it still needs once it returns.
   /// A new stream: its size, and HEVC (else H.264). The pictures wait for the
   /// parameter sets that follow.
   virtual void SetVideo(int width, int height, bool hevc) = 0;
-  virtual void Config(const Bytes& annex_b) = 0;
+  virtual void Config(ByteView annex_b) = 0;
   /// One access unit; Input::shown gets `frame_id` once it is on its way to the
   /// screen (decoded, or given to the system's decoder).
-  virtual void ShowFrame(const Bytes& annex_b, uint32_t frame_id) = 0;
+  virtual void ShowFrame(ByteView annex_b, uint32_t frame_id) = 0;
   /// Drop the picture (the other computer stopped sharing).
   virtual void Clear() = 0;
 };

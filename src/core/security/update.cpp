@@ -4,8 +4,9 @@
 #include "core/security/update.hpp"
 
 #include <algorithm>
+#include <charconv>
 #include <cstdint>
-#include <numeric>
+#include <iterator>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -43,36 +44,20 @@ bool AllDigits(std::string_view s) {
   return !s.empty() && std::ranges::all_of(s, IsDigit);
 }
 
-int HexValue(char c) {
-  if (IsDigit(c)) return c - '0';
-  if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-  if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-  return -1;
-}
-
 bool AllHex(std::string_view s) {
-  return !s.empty() &&
-         std::ranges::all_of(s, [](char c) { return HexValue(c) >= 0; });
-}
-
-std::optional<Bytes> FromHex(std::string_view s) {
-  if (s.size() % 2 != 0 || !AllHex(s)) return std::nullopt;
-  Bytes out;
-  out.reserve(s.size() / 2);
-  for (size_t i = 0; i < s.size(); i += 2) {
-    out.push_back(
-        static_cast<uint8_t>(HexValue(s[i]) * 16 + HexValue(s[i + 1])));
-  }
-  return out;
+  return !s.empty() && std::ranges::all_of(s, [](char c) {
+    return IsDigit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+  });
 }
 
 /// A decimal number of at most `digits` digits.
 std::optional<uint64_t> Number(std::string_view s, size_t digits) {
-  if (!AllDigits(s) || s.size() > digits) return std::nullopt;
-  return std::accumulate(s.begin(), s.end(), uint64_t{0},
-                         [](uint64_t n, char c) {
-                           return n * 10 + static_cast<uint64_t>(c - '0');
-                         });
+  uint64_t n = 0;
+  if (!AllDigits(s) || s.size() > digits ||
+      std::from_chars(s.data(), s.data() + s.size(), n).ec != std::errc()) {
+    return std::nullopt;
+  }
+  return n;
 }
 
 bool IsIdentifierChar(char c) {
@@ -98,17 +83,19 @@ int ComparePre(const std::vector<std::string>& a,
 }
 
 bool ValidName(std::string_view name) {
-  return !name.empty() && name.size() <= 100 && name[0] != '.' &&
+  constexpr size_t kMaxName = 100;
+  return !name.empty() && name.size() <= kMaxName && name[0] != '.' &&
          std::ranges::all_of(name, [](char c) {
            return IsIdentifierChar(c) || c == '.' || c == '_';
          });
 }
 
 bool ValidUrl(std::string_view url) {
+  constexpr size_t kMaxUrl = 2048;
   return (url.starts_with("https://") || url.starts_with("file://")) &&
-         url.size() <= 2048 && std::ranges::all_of(url, [](char c) {
-           auto u = static_cast<unsigned char>(c);
-           return u > 0x20 && u != 0x7f;
+         url.size() <= kMaxUrl && std::ranges::all_of(url, [](char c) {
+           // No spaces or control characters.
+           return static_cast<unsigned char>(c) > ' ' && c != '\x7F';
          });
 }
 
@@ -148,14 +135,19 @@ std::optional<Release> ParseBody(std::string_view body) {
         return std::nullopt;
       r.page = f[1];
     } else if (f[0] == "file") {
-      if (f.size() != 5 || !ValidName(f[1]) || r.Find(f[1]) ||
+      // "file", its name, its size, its SHA-256 and its URL.
+      constexpr size_t kFields = 5;
+      if (f.size() != kFields || !ValidName(f[1]) || r.Find(f[1]) ||
           !ValidUrl(f[4])) {
         return std::nullopt;
       }
-      auto size = Number(f[2], 12);
-      auto sha = f[3].size() == 64 ? FromHex(f[3]) : std::nullopt;
-      if (!size || *size == 0 || *size > kMaxDownload || !sha)
+      constexpr size_t kMaxSizeDigits = 12;
+      auto size = Number(f[2], kMaxSizeDigits);
+      auto sha = FromHex(f[3]);
+      if (!size || *size == 0 || *size > kMaxDownload || !sha ||
+          sha->size() != std::tuple_size_v<crypto::Digest>) {
         return std::nullopt;
+      }
       r.downloads.push_back(
           {std::string(f[1]), *size, std::move(*sha), std::string(f[4])});
     }
@@ -164,13 +156,13 @@ std::optional<Release> ParseBody(std::string_view body) {
   return r;
 }
 
-int Base64Value(char c) {
-  if (c >= 'A' && c <= 'Z') return c - 'A';
-  if (c >= 'a' && c <= 'z') return c - 'a' + 26;
-  if (IsDigit(c)) return c - '0' + 52;
-  if (c == '+') return 62;
-  if (c == '/') return 63;
-  return -1;
+/// What the character stands for: its place in base 64's alphabet.
+std::optional<uint32_t> Base64Value(char c) {
+  constexpr std::string_view kAlphabet =
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  size_t at = kAlphabet.find(c);
+  if (at == std::string_view::npos) return std::nullopt;
+  return static_cast<uint32_t>(at);
 }
 
 }  // namespace
@@ -181,20 +173,22 @@ std::optional<Version> Version::Parse(std::string_view text) {
   if (numbers.size() != 3) return std::nullopt;
   Version v;
   int* fields[] = {&v.major, &v.minor, &v.patch};
-  for (size_t i = 0; i < 3; ++i) {
-    auto n = Number(numbers[i], 9);
+  constexpr size_t kMaxDigits = 9;  // fits an int
+  for (size_t i = 0; i < std::size(fields); ++i) {
+    auto n = Number(numbers[i], kMaxDigits);
     if (!n) return std::nullopt;
     *fields[i] = static_cast<int>(*n);
   }
   if (dash == std::string_view::npos) return v;
   std::string_view rest = text.substr(dash + 1);
-  if (rest == "dirty") {
+  constexpr std::string_view kDirty = "-dirty";
+  if (rest == kDirty.substr(1)) {
     v.later = true;
     return v;
   }
-  if (rest.ends_with("-dirty")) {
+  if (rest.ends_with(kDirty)) {
     v.later = true;
-    rest.remove_suffix(6);
+    rest.remove_suffix(kDirty.size());
   }
   // git describe's "<commits>-g<hash>" at the end, maybe after a
   // pre-release's parts.
@@ -264,23 +258,26 @@ std::optional<Bytes> FromPem(std::string_view pem) {
   begin += kBegin.size();
   size_t end = pem.find(kEnd, begin);
   if (end == std::string_view::npos) return std::nullopt;
+  // Each character brings 6 bits; a byte goes out whenever 8 are there.
+  constexpr unsigned kCharBits = 6, kByteBits = 8;
   Bytes out;
   uint32_t bits = 0;
-  int count = 0, padding = 0;
+  unsigned count = 0;
+  int padding = 0;
   for (char c : pem.substr(begin, end - begin)) {
     if (c == '\n' || c == '\r' || c == ' ' || c == '\t') continue;
     if (c == '=') {
       ++padding;
       continue;
     }
-    int value = Base64Value(c);
-    if (value < 0 || padding > 0) return std::nullopt;
-    bits = (bits << 6U) | static_cast<uint32_t>(value);
-    count += 6;
-    if (count >= 8) {
-      count -= 8;
-      out.push_back(static_cast<uint8_t>(bits >> static_cast<unsigned>(count)));
-      bits &= (1U << static_cast<unsigned>(count)) - 1;
+    auto value = Base64Value(c);
+    if (!value || padding > 0) return std::nullopt;
+    bits = (bits << kCharBits) | *value;
+    count += kCharBits;
+    if (count >= kByteBits) {
+      count -= kByteBits;
+      out.push_back(static_cast<uint8_t>(bits >> count));
+      bits &= (1U << count) - 1;
     }
   }
   if (padding > 2 || out.empty()) return std::nullopt;
@@ -288,7 +285,8 @@ std::optional<Bytes> FromPem(std::string_view pem) {
 }
 
 bool Matches(ByteView data, const Download& d) {
-  return data.size() == d.size && crypto::Sha256(data) == d.sha256;
+  return data.size() == d.size &&
+         std::ranges::equal(crypto::Sha256(data), d.sha256);
 }
 
 }  // namespace spanly::update

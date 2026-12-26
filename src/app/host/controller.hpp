@@ -23,6 +23,7 @@
 #include <utility>
 #include <vector>
 
+#include "app/host/input_queue.hpp"
 #include "app/host/session.hpp"
 #include "app/host/stream.hpp"
 #include "app/options.hpp"
@@ -136,6 +137,10 @@ class Controller : public SessionHost {
 
  private:
   void Wire(const std::shared_ptr<Link>& l);
+  // The devices' input (controller_input.cpp).
+  void WireInput(const std::shared_ptr<Link>& l);
+  void PlayInput();
+  void SendNamed(Link& l, Msg type, ByteView head) const;
   void OnHello(const Hello& h, const std::shared_ptr<Link>& l);
   void Closed(const std::shared_ptr<Link>& l);
   void RememberDevice(const Hello& h);
@@ -160,6 +165,8 @@ class Controller : public SessionHost {
   const std::string name_;
   PairedDevices& paired_;
   std::unique_ptr<platform::Pointer> pointer_;
+  InputQueue input_;
+  InputQueue::Batch played_;  // main thread: the last batch's memory, empty
   std::shared_ptr<UsbLink> usb_;
   std::unique_ptr<UsbMux> mux_;
   std::set<std::string> asking_;  // cable devices being asked about

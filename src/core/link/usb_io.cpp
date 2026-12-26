@@ -5,9 +5,9 @@
 // usb.hpp).
 #include <libusb.h>
 
+#include <array>
 #include <string>
 #include <utility>
-#include <vector>
 
 #include "core/link/usb.hpp"
 #include "core/log.hpp"
@@ -34,8 +34,10 @@ void UsbLink::HandleMessage(const Message& m) {
 /// gone. (Frequent timeouts are also worth avoiding: libusb on macOS aborts the
 /// pipe on each one.)
 void UsbLink::ReadLoop(libusb_device_handle* h, uint8_t ep) {
+  constexpr unsigned kReadTimeoutMs = 3000;
+  // As much as Android's accessory driver sends at once.
+  std::array<unsigned char, 16384> chunk{};
   Reader reader;
-  std::vector<unsigned char> chunk(16384);
   while (true) {
     {
       std::scoped_lock l(m_);
@@ -43,7 +45,8 @@ void UsbLink::ReadLoop(libusb_device_handle* h, uint8_t ep) {
     }
     int got = 0;
     int r = libusb_bulk_transfer(h, ep, chunk.data(),
-                                 static_cast<int>(chunk.size()), &got, 3000);
+                                 static_cast<int>(chunk.size()), &got,
+                                 kReadTimeoutMs);
     {
       // Closed while this read was waiting: whatever arrived belongs to the
       // next session.
@@ -76,6 +79,7 @@ SendCost UsbLink::Transmit(Msg type, ByteView head, ByteView body) {
 
 /// Everything queued goes out in one transfer.
 void UsbLink::WriteLoop(libusb_device_handle* h, uint8_t ep, size_t packet) {
+  constexpr unsigned kWriteTimeoutMs = 1000;
   Buffer batch;
   while (queue_.Take(batch) == SendQueue::Taken::kBatch) {
     // A transfer that is an exact multiple of the packet size would need a
@@ -88,7 +92,7 @@ void UsbLink::WriteLoop(libusb_device_handle* h, uint8_t ep, size_t packet) {
       int sent = 0;
       r = libusb_bulk_transfer(h, ep, batch.data() + off,
                                static_cast<int>(batch.size() - off), &sent,
-                               1000);
+                               kWriteTimeoutMs);
       off += static_cast<size_t>(sent);
     }
     if (r != 0) {

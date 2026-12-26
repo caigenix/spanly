@@ -68,9 +68,10 @@ void PlainLink::HandleMessage(const Message& m) {
 }
 
 void PlainLink::ReadLoop() {
-  net::SetReceiveTimeout(socket_, 1000);
+  constexpr int kWaitMs = 1000;
+  net::SetReceiveTimeout(socket_, kWaitMs);
   Reader reader;
-  Bytes chunk(64 * 1024);
+  net::ReadChunk chunk{};
   while (true) {
     int64_t n = net::Receive(socket_, chunk.data(), chunk.size());
     {

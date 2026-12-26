@@ -20,6 +20,7 @@
 
 #include "app/host/controller.hpp"
 #include "core/link/tcp_client.hpp"
+#include "tests/bytes.hpp"
 #include "tests/fake_platform.hpp"
 #include "tests/udp_endpoint.hpp"
 
@@ -247,7 +248,7 @@ class HostTest : public ::testing::Test {
         });
     device_->on_message = [this](const Message& m) {
       std::scoped_lock l(got_m_);
-      got_.push_back(m);
+      got_.push_back(Keep(m));
     };
     ASSERT_TRUE(device_->Handshake());
     device_->Start();
@@ -262,11 +263,11 @@ class HostTest : public ::testing::Test {
   }
 
   /// The first message of this type the device got; waits for it.
-  std::optional<Message> Next(Msg type) {
-    auto find = [&]() -> std::optional<Message> {
+  std::optional<KeptMessage> Next(Msg type) {
+    auto find = [&]() -> std::optional<KeptMessage> {
       std::scoped_lock l(got_m_);
-      auto it =
-          std::ranges::find(got_, static_cast<uint8_t>(type), &Message::type);
+      auto it = std::ranges::find(got_, static_cast<uint8_t>(type),
+                                  &KeptMessage::type);
       return it == got_.end() ? std::nullopt : std::optional(*it);
     };
     fake::RunMainUntil([&] { return find().has_value(); }, 10s);
@@ -286,7 +287,7 @@ class HostTest : public ::testing::Test {
   std::unique_ptr<Controller> controller_;
   std::shared_ptr<ViewerLink> device_;
   std::mutex got_m_;
-  std::vector<Message> got_;  // guarded by got_m_
+  std::vector<KeptMessage> got_;  // guarded by got_m_
 };
 
 TEST_F(HostTest, APairedDeviceGetsADisplayOfItsOwnAndItsPicture) {

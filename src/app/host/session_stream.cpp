@@ -3,10 +3,8 @@
 
 // A device in its stream (app/host/stream.hpp): what the stream asks of it and
 // tells it, and the pictures it passes on to the device.
-#include <array>
 #include <format>
 #include <memory>
-#include <optional>
 #include <string>
 #include <utility>
 
@@ -41,11 +39,10 @@ void DeviceSession::OnStreamStarted(const std::shared_ptr<Stream>& from,
       from->codec() == Codec::kHevc ? "hevc" : "h264", active_bitrate_,
       sound_ ? ", with the computer's sound" : "", shared);
   if (link()->Connected()) {
-    flow_.SetMaxInFlight(OnWifi() ? 6 : 3);
+    flow_.SetMaxInFlight(MaxInFlight());
     // Streaming again (e.g. after "Resume Sharing"): the device keeps its
     // screen on.
-    Bytes awake{static_cast<uint8_t>(host_.DisplayOn() ? 1 : 0)};
-    link()->Send(Msg::kDisplay, awake);
+    SendDisplay(host_.DisplayOn());
     if (std::exchange(send_size_, false)) SendSize();
     from->RequestKeyframe();
     from->ResendLast();  // a stream it joined may have nothing new to show
@@ -99,8 +96,7 @@ void DeviceSession::EncoderFailed(const std::shared_ptr<Stream>& /*from*/) {
 
 /// Encoder thread. A shared stream's pictures come while the device's app is in
 /// the background too: from part 0 on, they wait for it to come back.
-void DeviceSession::Picture(ByteView au, bool key,
-                            const std::optional<Bytes>& config,
+void DeviceSession::Picture(ByteView au, bool key, ByteView config,
                             Clock::time_point captured, uint8_t part,
                             bool last) {
   auto l = link();
@@ -119,15 +115,15 @@ void DeviceSession::Picture(ByteView au, bool key,
   bool measure = opts_.stats;
   Clock::time_point start = measure ? Clock::now() : Clock::time_point{};
   SendCost cost;
-  if (config) cost = l->Send(Msg::kConfig, *config);
-  // Flags (bit 0 keyframe, bit 1 the last part), frame ID, part number, then
-  // the picture as it is. All of it at once: a FRAME, without the part.
+  if (!config.empty()) cost = l->Send(Msg::kConfig, config);
+  // Flags, frame ID and part number, then the picture as it is. All of it at
+  // once: a FRAME, without the part.
   bool whole = part == 0 && last;
-  std::array<uint8_t, 6> head{
-      static_cast<uint8_t>((key ? 1U : 0U) | (last && !whole ? 2U : 0U))};
-  PutU32(head.data() + 1, part_frame_);
-  head[5] = part;
-  ByteView h(head.data(), whole ? 5 : 6);
+  uint8_t flags = key ? kKeyframeFlag : 0;
+  if (last && !whole) flags |= kLastPartFlag;
+  FixedBytes<kFramePartHead> h;
+  h.U8(flags).U32(part_frame_);
+  if (!whole) h.U8(part);
   SendCost sent = l->Send(whole ? Msg::kFrame : Msg::kFramePart, h, au);
   if (!measure) return;
   part_cost_.datagrams += cost.datagrams + sent.datagrams;

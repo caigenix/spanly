@@ -18,6 +18,7 @@
 #include "core/link/link.hpp"
 #include "core/protocol/hid.hpp"
 #include "core/protocol/protocol.hpp"
+#include "tests/bytes.hpp"
 
 namespace spanly {
 namespace {
@@ -27,8 +28,8 @@ uint8_t Type(Msg m) { return static_cast<uint8_t>(m); }
 TEST(InputTest, PenCarriesPressureTiltAndEraser) {
   PenEvent e{
       PenEvent::kMove, PenEvent::kEraser, 0.25F, 0.5F, 0.75F, -30.F, 45.F};
-  Bytes p = e.Encode();
-  ASSERT_EQ(p.size(), kPenSize);
+  auto p = e.Encode();
+  ASSERT_EQ(p.size(), kPenLength);
   ASSERT_TRUE(Plausible(Type(Msg::kPen), p.size()));
   EXPECT_FALSE(Plausible(Type(Msg::kPen), 14));  // the old layout
   // Big-endian floats, after action and buttons: x = 0.25 is 0x3E800000.
@@ -43,7 +44,7 @@ TEST(InputTest, PenCarriesPressureTiltAndEraser) {
 
 TEST(InputTest, MouseAndWheel) {
   MouseEvent m{MouseEvent::kDown, MouseEvent::kBack, 0.5F, 1.F};
-  Bytes p = m.Encode();
+  auto p = m.Encode();
   ASSERT_TRUE(Plausible(Type(Msg::kMouse), p.size()));
   MouseEvent back = MouseEvent::Parse(p);
   EXPECT_EQ(back.action, MouseEvent::kDown);
@@ -56,7 +57,7 @@ TEST(InputTest, MouseAndWheel) {
 TEST(InputTest, TouchesCarryEveryFinger) {
   std::vector<Finger> fingers = {{3, Finger::kDown, 0.1F, 0.2F},
                                  {7, Finger::kMove, 0.3F, 0.4F}};
-  Bytes p = EncodeTouches(fingers);
+  auto p = EncodeTouches(fingers);
   ASSERT_EQ(p.size(), 21U);
   ASSERT_TRUE(Plausible(Type(Msg::kTouches), p.size()));
   EXPECT_FALSE(Plausible(Type(Msg::kTouches), 20));  // not whole fingers
@@ -73,8 +74,8 @@ TEST(InputTest, TouchesCarryEveryFinger) {
 
 TEST(InputTest, KeysAsHidUsagesAndText) {
   KeyEvent k{KeyEvent::kHid, true, 0x04, {}};  // A, down
-  Bytes p = k.Encode();
-  EXPECT_EQ(p, (Bytes{3, 1, 0x00, 0x04}));
+  auto p = k.Encode();
+  EXPECT_EQ(ToBytes(p), (Bytes{3, 1, 0x00, 0x04}));
   auto back = KeyEvent::Parse(p);
   ASSERT_TRUE(back.has_value());
   EXPECT_TRUE(back->pressed);
@@ -129,7 +130,8 @@ TEST(InputTest, InputFloatsAreFiniteAndBounded) {
   EXPECT_EQ(p.tilt_x, kMaxInputValue);
   EXPECT_EQ(p.tilt_y, -kMaxInputValue);
 
-  auto fingers = ParseTouches(EncodeTouches({{1, Finger::kDown, kNan, 2e9F}}));
+  const Finger far{1, Finger::kDown, kNan, 2e9F};
+  auto fingers = ParseTouches(EncodeTouches({&far, 1}));
   ASSERT_EQ(fingers.size(), 1U);
   EXPECT_EQ(fingers[0].x, 0.F);
   EXPECT_EQ(fingers[0].y, kMaxInputValue);

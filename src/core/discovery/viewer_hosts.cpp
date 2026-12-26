@@ -28,23 +28,8 @@ std::string Hex(std::string_view s) {
   return ToHex(ByteView(reinterpret_cast<const uint8_t*>(s.data()), s.size()));
 }
 
-std::optional<Bytes> FromHex(std::string_view s) {
-  if (s == "-") return Bytes{};
-  if (s.size() % 2 != 0) return std::nullopt;
-  Bytes out(s.size() / 2);
-  for (size_t i = 0; i < out.size(); ++i) {
-    auto [end, error] =
-        std::from_chars(s.data() + i * 2, s.data() + i * 2 + 2, out[i], 16);
-    if (error != std::errc() || end != s.data() + i * 2 + 2)
-      return std::nullopt;
-  }
-  return out;
-}
-
-bool IsId(std::string_view s) {
-  return s.size() == 32 && std::ranges::all_of(s, [](char c) {
-           return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
-         });
+std::optional<Bytes> Unhex(std::string_view s) {
+  return s == "-" ? Bytes{} : FromHex(s);
 }
 
 void SortAndTrim(std::vector<ViewerHost>& list) {
@@ -138,12 +123,12 @@ std::vector<ViewerHost> ViewerHosts::Decode(const std::string& text) {
     std::string id, secret, used, name, address;
     if (!(fields >> id >> secret >> used >> name >> address)) continue;
     auto key = FromHex(secret);
-    auto name_bytes = FromHex(name);
-    auto address_bytes = FromHex(address);
+    auto name_bytes = Unhex(name);
+    auto address_bytes = Unhex(address);
     int64_t last = 0;
     auto [end, error] =
         std::from_chars(used.data(), used.data() + used.size(), last);
-    if (!IsId(id) || !key || key->size() != 32 || !name_bytes ||
+    if (!IsHexId(id) || !key || key->size() != kSecretSize || !name_bytes ||
         !address_bytes || error != std::errc() ||
         end != used.data() + used.size()) {
       continue;

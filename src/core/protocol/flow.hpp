@@ -6,15 +6,20 @@
 // Frames sent but not yet decoded on the device (it ACKs each one), the latency
 // those ACKs reveal, and the adaptive bitrate built on them.
 
+#include <array>
 #include <chrono>
 #include <cstdint>
-#include <map>
 #include <mutex>
 #include <optional>
 
 namespace spanly {
 
 using Clock = std::chrono::steady_clock;
+
+/// Frames sent and not yet ACKed before captures are skipped. Wi-Fi's longer
+/// round trip needs more.
+constexpr uint32_t kUsbInFlight = 3;
+constexpr uint32_t kWifiInFlight = 6;
 
 class FlowControl {
  public:
@@ -24,8 +29,7 @@ class FlowControl {
     uint32_t skipped = 0;
   };
 
-  /// Forget what's in flight (new stream). Wi-Fi's longer round trip needs more
-  /// in flight.
+  /// Forget what's in flight (new stream).
   void Reset(uint32_t max_in_flight);
   void SetMaxInFlight(uint32_t n);
 
@@ -43,12 +47,21 @@ class FlowControl {
   Window TakeWindow();
 
  private:
+  /// The last frames sent, by their IDs: a few more than are ever in flight.
+  /// One that falls out of here only leaves its latency unmeasured.
+  static constexpr uint32_t kRemembered = 16;
+  static_assert(kRemembered > kWifiInFlight);
+  struct Sent {
+    uint32_t id = 0;  // 0: none
+    Clock::time_point captured;
+  };
+
   std::mutex m_;
-  uint32_t max_in_flight_ = 3;
+  uint32_t max_in_flight_ = kUsbInFlight;
   uint32_t next_id_ = 1;
   uint32_t last_acked_ = 0;
   Clock::time_point last_ack_ = Clock::now();
-  std::map<uint32_t, Clock::time_point> sent_at_;
+  std::array<Sent, kRemembered> sent_;  // frame `id` at id % kRemembered
   Window window_;
   double latency_sum_ = 0;
 };

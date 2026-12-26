@@ -18,8 +18,8 @@
 // carry the input just before it: each goes to the callbacks once, in order,
 // from whichever path brings it first (tcp_link_input.cpp).
 
+#include <array>
 #include <atomic>
-#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -35,7 +35,7 @@
 
 namespace spanly {
 
-class TcpLink : public Link {
+class TcpLink : public Link, public UdpPeer {
  public:
   /// A paired device's secret by its ID (hex), or none: not paired. Called on
   /// the link's reader thread.
@@ -77,7 +77,9 @@ class TcpLink : public Link {
   bool Handshake(Bytes& raw);
   void OfferUdp();
   /// The device registered over UDP (receive thread).
-  void Registered(const net::Address& from, bool heard);
+  void OnRegistered(const net::Address& from, bool heard) override;
+  /// A datagram from the device's UDP address (receive thread): its input.
+  void OnDatagram(ByteView datagram) override;
   /// True while video and sound wait for UDP at the start (then dropped).
   bool HoldingForUdp();
   /// The path changed: no picture until a keyframe, which is asked for.
@@ -85,8 +87,6 @@ class TcpLink : public Link {
   /// None if the device isn't on UDP (send over TCP instead).
   std::optional<SendCost> SendUdp(Msg type, ByteView head, ByteView body);
   std::optional<SendCost> SendAudioUdp(ByteView packet);
-  /// A datagram from the device's UDP address (receive thread): its input.
-  void InputDatagram(ByteView datagram);
   /// The device's input number `index`, from either path, under input_m_.
   void Input(uint32_t index, const Message& m);
 
@@ -114,12 +114,12 @@ class TcpLink : public Link {
 
   // Video and sound over UDP, when the device can take it.
   crypto::Key udp_key_{};
-  Bytes udp_token_;
+  std::optional<UdpToken> udp_token_;
   std::optional<net::Address> udp_peer_;  // guarded by m_
   // The encoder's thread sends with them (one at a time: an encoder being
   // replaced may still be finishing a frame).
   std::mutex udp_m_;
-  std::unique_ptr<UdpPacketizer> packetizer_;
+  std::optional<UdpPacketizer> packetizer_;
   // How much parity to send: raised by the reader thread when the device
   // still loses a frame, read by the encoder's.
   std::mutex fec_m_;
@@ -128,7 +128,7 @@ class TcpLink : public Link {
   // Sound has its own, so a frame going out never holds it up: the capture
   // thread sends with it. Its sequence numbers start at 2^63.
   std::mutex audio_m_;
-  std::unique_ptr<UdpPacketizer> audio_packetizer_;
+  std::optional<UdpPacketizer> audio_packetizer_;
   uint32_t audio_id_ = 0;
   // Steady-clock time until which video and sound wait for UDP; 0: no wait.
   std::atomic<Clock::rep> hold_until_{0};
@@ -136,12 +136,20 @@ class TcpLink : public Link {
   std::atomic<bool> need_key_{false};
 
   // Input: counted on TCP and numbered in datagrams, delivered once each.
-  crypto::Key input_key_{};
+  std::optional<crypto::Aead> input_aead_;  // the receive thread's, once set
   std::mutex input_m_;
-  uint32_t tcp_inputs_ = 0;            // guarded by input_m_
-  uint32_t next_input_ = 0;            // the next one to deliver; input_m_
-  uint64_t input_seq_ = 0;             // the newest datagram's; input_m_
-  std::map<uint32_t, Message> early_;  // came before the ones ahead; input_m_
+  uint32_t tcp_inputs_ = 0;  // guarded by input_m_
+  uint32_t next_input_ = 0;  // the next one to deliver; input_m_
+  uint64_t input_seq_ = 0;   // the newest datagram's; input_m_
+  /// Inputs that came before the ones ahead of them, each at its number
+  /// modulo kMaxEarly; input_m_.
+  static constexpr uint32_t kMaxEarly = 64;
+  struct EarlyInput {
+    bool waiting = false;
+    uint8_t type = 0;
+    InplaceVector<uint8_t, kMaxInputLength> payload;
+  };
+  std::array<EarlyInput, kMaxEarly> early_;
 };
 
 }  // namespace spanly

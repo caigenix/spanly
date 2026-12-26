@@ -8,7 +8,6 @@
 #include <iterator>
 #include <memory>
 #include <mutex>
-#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -166,17 +165,16 @@ std::shared_ptr<platform::Encoder> Streams::MakeEncoder(
   }
   if (!encoder) return nullptr;
   std::weak_ptr<Stream> weak = stream;
-  encoder->on_frame = [weak](const Bytes& au, bool key,
-                             const std::optional<Bytes>& config,
+  encoder->on_frame = [weak](ByteView au, bool key, ByteView config,
                              Clock::time_point captured) {
     if (auto s = weak.lock()) s->Deliver(au, key, config, captured, 0, true);
   };
-  encoder->on_part =
-      [weak](const Bytes& data, bool key, const std::optional<Bytes>& config,
-             Clock::time_point captured, uint8_t part, bool last) {
-        if (auto s = weak.lock())
-          s->Deliver(data, key, config, captured, part, last);
-      };
+  encoder->on_part = [weak](ByteView data, bool key, ByteView config,
+                            Clock::time_point captured, uint8_t part,
+                            bool last) {
+    if (auto s = weak.lock())
+      s->Deliver(data, key, config, captured, part, last);
+  };
   encoder->on_failure = [weak] {
     if (auto s = weak.lock()) s->OnEncoderFailed();
   };
@@ -199,7 +197,7 @@ Streams::TakeCapture() {
   capture->on_frame = [route](const platform::Frame& f) {
     if (auto s = route->Get()) s->OnFrame(f);
   };
-  capture->on_audio = [route](const Bytes& pcm) {
+  capture->on_audio = [route](ByteView pcm) {
     if (auto s = route->Get()) s->OnSound(pcm);
   };
   capture->on_stop = [route](bool by_user) {
@@ -426,7 +424,7 @@ void Stream::OnFrame(const platform::Frame& frame) {
   encoder->Encode(frame);
 }
 
-void Stream::OnSound(const Bytes& pcm) {
+void Stream::OnSound(ByteView pcm) {
   auto entries = Snapshot();
   for (const auto& e : *entries) {
     if (!e.sound) continue;
@@ -448,7 +446,7 @@ void Stream::OnStopped(bool by_user) {
   }
 }
 
-void Stream::Deliver(ByteView au, bool key, const std::optional<Bytes>& config,
+void Stream::Deliver(ByteView au, bool key, ByteView config,
                      Clock::time_point captured, uint8_t part, bool last) {
   auto entries = Snapshot();
   for (const auto& e : *entries) {

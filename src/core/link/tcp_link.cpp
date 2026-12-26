@@ -3,8 +3,8 @@
 
 #include "core/link/tcp_link.hpp"
 
+#include <algorithm>
 #include <array>
-#include <cstring>
 #include <map>
 #include <memory>
 #include <string>
@@ -24,9 +24,19 @@ namespace {
 /// smaller.
 constexpr size_t kMaxFirstRecord = size_t{64} * 1024;
 
+/// The device's first bytes: "SPW3", its ID and its nonce.
+constexpr size_t kFirstBytes =
+    crypto::kMagic.size() + crypto::kIdSize + crypto::kNonceSize;
+
+/// Sound's datagrams are sealed with the video's key: their numbers start
+/// here, which the video's never reach.
+constexpr uint64_t kFirstAudioSeq = uint64_t{1} << 63U;
+
 /// A device with an old or wrong pairing retries every half second: say so once
 /// a minute.
 void LogUnpaired(const std::string& peer) {
+  // Plenty to remember, and to log, in a minute.
+  constexpr size_t kMaxPeers = 64;
   // Never destroyed: connections are handled on threads that outlive main.
   struct Said {
     std::mutex lock;
@@ -37,8 +47,8 @@ void LogUnpaired(const std::string& peer) {
   std::scoped_lock l(said.lock);
   std::erase_if(said.last,
                 [now](const auto& e) { return now - e.second >= 60s; });
-  // 64 addresses a minute are plenty to remember, and to log.
-  if (said.last.size() >= 64 || !said.last.emplace(peer, now).second) return;
+  if (said.last.size() >= kMaxPeers || !said.last.emplace(peer, now).second)
+    return;
   Log("Wi-Fi: a device that isn't paired tried to connect ({}); pair it "
       "from the menu (Paired Devices) or plug it in with USB",
       peer);
@@ -90,10 +100,10 @@ SendCost TcpLink::Transmit(Msg type, ByteView head, ByteView body) {
     return {};
   }
   if (picture && need_key_.load()) {
-    // Flags byte, bit 0: a keyframe (from its first part). Until one, the
-    // device couldn't show it.
-    bool first = type == Msg::kFrame || (head.size() >= 6 && head[5] == 0);
-    if (head.empty() || (head[0] & 1U) == 0 || !first) {
+    // A keyframe, from its first part: until one, the device couldn't show it.
+    bool first = type == Msg::kFrame ||
+                 (head.size() >= kFramePartHead && head[kFrameHead] == 0);
+    if (head.empty() || (head[0] & kKeyframeFlag) == 0 || !first) {
       NeedKeyframe();
       return {};
     }
@@ -125,36 +135,25 @@ void TcpLink::NeedKeyframe() {
 
 void TcpLink::OfferUdp() {
   if (!udp_.Available()) return;
-  udp_token_ = crypto::Random(kUdpTokenSize);
+  udp_token_ = crypto::Random<kUdpTokenSize>();
   {
     std::scoped_lock l(udp_m_);
-    packetizer_ = std::make_unique<UdpPacketizer>(udp_key_);
+    packetizer_.emplace(udp_key_);
   }
   {
     std::scoped_lock l(audio_m_);
-    audio_packetizer_ =
-        std::make_unique<UdpPacketizer>(udp_key_, uint64_t{1} << 63U);
+    audio_packetizer_.emplace(udp_key_, kFirstAudioSeq);
   }
   hold_until_ = (Clock::now() + 500ms).time_since_epoch().count();
-  std::weak_ptr<TcpLink> weak =
-      std::static_pointer_cast<TcpLink>(shared_from_this());
-  udp_.Expect(
-      udp_token_,
-      [weak](const net::Address& from, bool heard) {
-        if (auto self = weak.lock()) self->Registered(from, heard);
-      },
-      [weak](ByteView datagram) {
-        if (auto self = weak.lock()) self->InputDatagram(datagram);
-      });
-  Bytes offer = udp_token_;
-  offer.push_back(static_cast<uint8_t>(kUdpVideoPort >> 8U));
-  offer.push_back(static_cast<uint8_t>(kUdpVideoPort & 0xFFU));
-  queue_.Push(Msg::kUdpOffer, offer);
+  udp_.Expect(*udp_token_,
+              std::static_pointer_cast<TcpLink>(shared_from_this()));
+  FixedBytes<kUdpOfferLength> offer;
+  queue_.Push(Msg::kUdpOffer, offer.Raw(*udp_token_).U16(kUdpVideoPort));
 }
 
 /// Every registration gets a ping, so the device knows UDP reaches it; once it
 /// does, both ways work and the video and sound move over.
-void TcpLink::Registered(const net::Address& from, bool heard) {
+void TcpLink::OnRegistered(const net::Address& from, bool heard) {
   {
     std::scoped_lock l(audio_m_);
     if (audio_packetizer_) {
@@ -187,10 +186,10 @@ std::optional<SendCost> TcpLink::SendUdp(Msg type, ByteView head,
   if (!peer) return std::nullopt;
   std::scoped_lock l(udp_m_);
   if (!packetizer_) return std::nullopt;
-  // A frame's ID: payload bytes 1-4, after its flags.
+  // A frame's own ID comes after its flags.
   uint32_t id = 0;
-  if (type == Msg::kFrame && head.size() + body.size() >= 5) {
-    std::array<uint8_t, 5> start{};
+  if (type == Msg::kFrame && head.size() + body.size() >= kFrameHead) {
+    std::array<uint8_t, kFrameHead> start{};
     CopyJoined(head, body, 0, start.size(), start.data());
     id = U32At(start, 1);
   } else {
@@ -244,7 +243,7 @@ void TcpLink::Close(const std::string& reason) {
   }
   queue_.Close();      // wakes the writer
   socket_.Shutdown();  // wakes the reader
-  if (!udp_token_.empty()) udp_.Forget(udp_token_);
+  if (udp_token_) udp_.Forget(*udp_token_);
   if (on_closed) on_closed();
   if (!was_up) return;
   Log("Wi-Fi link closed ({})", reason);
@@ -265,10 +264,7 @@ void TcpLink::HandleMessage(const Message& m) {
       hello_seen_ = established_ = true;
     }
     if (first) Log("device connected over Wi-Fi");
-    // Caps bit 1: the device can take its video over UDP.
-    if (first && m.payload.size() >= 16 && (U32At(m.payload, 12) & 2U)) {
-      OfferUdp();
-    }
+    if (first && (Hello::Parse(m.payload).caps & kCanUdp) != 0) OfferUdp();
   } else if (m.type == static_cast<uint8_t>(Msg::kUdpLost)) {
     bool was = false;
     {
@@ -297,13 +293,14 @@ void TcpLink::HandleMessage(const Message& m) {
 }
 
 void TcpLink::ReadLoop() {
-  net::SetReceiveTimeout(socket_, 1000);
+  constexpr int kWaitMs = 1000;
+  net::SetReceiveTimeout(socket_, kWaitMs);
   Bytes raw = std::move(preread_);
   // Given back once the device proves it is paired, or when this returns.
   std::shared_ptr<void> place = std::move(place_);
   const auto started = Clock::now();
   Reader reader;
-  Bytes chunk(64 * 1024);
+  net::ReadChunk chunk{};
   bool keys_ready = false;
   while (true) {
     int64_t n = net::Receive(socket_, chunk.data(), chunk.size());
@@ -326,10 +323,7 @@ void TcpLink::ReadLoop() {
     last_receive_ = Clock::now().time_since_epoch().count();
     raw.insert(raw.end(), chunk.begin(), chunk.begin() + n);
     if (!keys_ready) {
-      if (raw.size() <
-          crypto::kMagic.size() + crypto::kIdSize + crypto::kNonceSize) {
-        continue;
-      }
+      if (raw.size() < kFirstBytes) continue;
       if (!Handshake(raw)) {
         LogUnpaired(peer_);
         return Close("not paired");
@@ -352,17 +346,14 @@ void TcpLink::ReadLoop() {
 /// beacon) and derive the session keys from that device's secret. False if it
 /// isn't paired.
 bool TcpLink::Handshake(Bytes& raw) {
-  if (std::memcmp(raw.data(), crypto::kMagic.data(), crypto::kMagic.size()) !=
-      0) {
+  FieldReader in(raw);
+  if (!std::ranges::equal(in.Raw(crypto::kMagic.size()), crypto::kMagic))
     return false;
-  }
-  std::string id =
-      ToHex(ByteView(raw.data() + crypto::kMagic.size(), crypto::kIdSize));
+  std::string id = ToHex(in.Raw(crypto::kIdSize));
   std::optional<Bytes> secret = secret_ ? secret_(id) : std::nullopt;
   if (!secret) return false;
-  ByteView client_nonce(raw.data() + crypto::kMagic.size() + crypto::kIdSize,
-                        crypto::kNonceSize);
-  Bytes server_nonce = crypto::Random(crypto::kNonceSize);
+  auto client_nonce = in.Raw(crypto::kNonceSize).first<crypto::kNonceSize>();
+  auto server_nonce = crypto::Random<crypto::kNonceSize>();
   crypto::Keys keys = crypto::ServerKeys(*secret, client_nonce, server_nonce);
   {
     std::scoped_lock l(m_);  // the writer thread reads sealer_
@@ -371,14 +362,10 @@ bool TcpLink::Handshake(Bytes& raw) {
   }
   opener_.emplace(keys.receive);
   udp_key_ = crypto::UdpKey(*secret, client_nonce, server_nonce);
-  input_key_ = crypto::UdpInputKey(*secret, client_nonce, server_nonce);
-  raw.erase(raw.begin(),
-            raw.begin() +
-                static_cast<ptrdiff_t>(crypto::kMagic.size() + crypto::kIdSize +
-                                       crypto::kNonceSize));
-  Bytes reply = host_id_;
-  reply.resize(crypto::kIdSize);
-  reply.insert(reply.end(), server_nonce.begin(), server_nonce.end());
+  input_aead_.emplace(crypto::UdpInputKey(*secret, client_nonce, server_nonce));
+  raw.erase(raw.begin(), raw.begin() + kFirstBytes);
+  FixedBytes<crypto::kIdSize + crypto::kNonceSize> reply;
+  reply.Raw(host_id_).Raw(server_nonce);
   return net::SendAll(socket_, reply);
 }
 

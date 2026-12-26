@@ -10,6 +10,8 @@
 #include <vector>
 
 #include "core/discovery/beacon.hpp"
+#include "core/protocol/nal.hpp"
+#include "tests/bytes.hpp"
 
 namespace spanly {
 namespace {
@@ -86,7 +88,7 @@ TEST(ProtocolTest, ParsesHelloWithDeviceIdAndName) {
   EXPECT_EQ(h.refresh, 120);
   EXPECT_EQ(h.id, "000102030405060708090a0b0c0d0e0f");
   EXPECT_EQ(h.name, "Redmi Pad 2");
-  EXPECT_EQ(h.Encode(), p);  // what a viewer computer sends
+  EXPECT_EQ(ToBytes(h.Encode()), p);  // what a viewer computer sends
 }
 
 TEST(ProtocolTest, HelloWithoutItsFieldsIsNotAHello) {
@@ -100,7 +102,8 @@ TEST(ProtocolTest, HelloWithoutItsFieldsIsNotAHello) {
 
 TEST(ProtocolTest, SplitsAnnexB) {
   Bytes s{0, 0, 0, 1, 0x67, 1, 2, 0, 0, 1, 0x68, 3, 0, 0, 0, 1, 0x65, 4, 5};
-  auto nals = NalUnits(s);
+  std::vector<ByteView> nals;
+  for (ByteView nal : NalUnits(s)) nals.push_back(nal);
   ASSERT_EQ(nals.size(), 3U);
   EXPECT_EQ(nals[0].size(), 3U);
   EXPECT_EQ(nals[0][0], 0x67);
@@ -111,11 +114,15 @@ TEST(ProtocolTest, SplitsAnnexB) {
 TEST(ProtocolTest, MovesParameterSetsToConfig) {
   Bytes s{0, 0, 0, 1, 0x09, 0x10, 0, 0, 0, 1, 0x67, 1,
           0, 0, 0, 1, 0x68, 2,    0, 0, 0, 1, 0x65, 3};
-  auto split = SplitParameterSets(s);
-  EXPECT_EQ(split.config, (Bytes{0, 0, 0, 1, 0x67, 1, 0, 0, 0, 1, 0x68, 2}));
-  EXPECT_EQ(split.picture, (Bytes{0, 0, 0, 1, 0x65, 3}));
+  SplitAccessUnit split;
+  split.Split(s);
+  EXPECT_EQ(ToBytes(split.config),
+            (Bytes{0, 0, 0, 1, 0x67, 1, 0, 0, 0, 1, 0x68, 2}));
+  EXPECT_EQ(ToBytes(split.picture), (Bytes{0, 0, 0, 1, 0x65, 3}));
   Bytes p{0, 0, 0, 1, 0x41, 7};
-  EXPECT_FALSE(SplitParameterSets(p).config.has_value());
+  split.Split(p);  // into the same memory: nothing of the last one stays
+  EXPECT_TRUE(split.config.empty());
+  EXPECT_EQ(ToBytes(split.picture), p);
 }
 
 TEST(ProtocolTest, MovesHevcParameterSetsToConfig) {
@@ -123,23 +130,32 @@ TEST(ProtocolTest, MovesHevcParameterSetsToConfig) {
   // bits 1-6 of byte 0.
   Bytes s{0,    0, 0, 1, 0x46, 1, 0, 0,    0, 1, 0x40, 1, 2, 0, 0,    0, 1,
           0x42, 1, 3, 0, 0,    0, 1, 0x44, 1, 4, 0,    0, 0, 1, 0x26, 1, 5};
-  auto split = SplitParameterSets(s, true);
-  EXPECT_EQ(split.config, (Bytes{0,    0, 0, 1, 0x40, 1, 2, 0,    0, 0, 1,
-                                 0x42, 1, 3, 0, 0,    0, 1, 0x44, 1, 4}));
-  EXPECT_EQ(split.picture, (Bytes{0, 0, 0, 1, 0x26, 1, 5}));
+  SplitAccessUnit split;
+  split.Split(s, true);
+  EXPECT_EQ(ToBytes(split.config),
+            (Bytes{0,    0, 0, 1, 0x40, 1, 2, 0,    0, 0, 1,
+                   0x42, 1, 3, 0, 0,    0, 1, 0x44, 1, 4}));
+  EXPECT_EQ(ToBytes(split.picture), (Bytes{0, 0, 0, 1, 0x26, 1, 5}));
   Bytes p{0, 0, 0, 1, 0x02, 1, 6};  // a P slice (1)
-  EXPECT_FALSE(SplitParameterSets(p, true).config.has_value());
+  split.Split(p, true);
+  EXPECT_TRUE(split.config.empty());
 }
 
 TEST(ProtocolTest, FindsWhereAnH264SliceStarts) {
   // first_mb_in_slice 0 ("1") and 120 (Exp-Golomb "0000001111001").
   Bytes first{0, 0, 0, 1, 0x65, 0x88, 0x84};
-  EXPECT_EQ(H264SliceStarts(first), std::vector<uint32_t>{0});
+  auto one = H264SliceStarts(first);
+  ASSERT_TRUE(one.has_value());
+  EXPECT_EQ(one->first, 0U);
+  EXPECT_EQ(one->last, 0U);
   Bytes both{0,    0,    0, 1, 0x67, 1,    0,    0,    0,   1,
              0x41, 0x88, 0, 0, 1,    0x41, 0x03, 0xC8, 0x80};
-  EXPECT_EQ(H264SliceStarts(both), (std::vector<uint32_t>{0, 120}));
+  auto two = H264SliceStarts(both);
+  ASSERT_TRUE(two.has_value());
+  EXPECT_EQ(two->first, 0U);
+  EXPECT_EQ(two->last, 120U);
   Bytes sps{0, 0, 0, 1, 0x67, 1, 2};
-  EXPECT_TRUE(H264SliceStarts(sps).empty());
+  EXPECT_FALSE(H264SliceStarts(sps).has_value());
 }
 
 TEST(ProtocolTest, WritesHex) {

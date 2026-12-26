@@ -21,6 +21,7 @@
 #include "core/link/send_queue.hpp"
 #include "core/link/udp_video.hpp"
 #include "core/media/nv12.hpp"
+#include "core/protocol/nal.hpp"
 #include "core/protocol/protocol.hpp"
 #include "core/security/crypto.hpp"
 #include "core/security/records.hpp"
@@ -314,8 +315,7 @@ Bytes Keyframe(int64_t size) {
 void FindNalUnits(benchmark::State& state) {
   Bytes frame = Keyframe(state.range(0));
   for ([[maybe_unused]] auto iteration : state) {
-    auto units = NalUnits(frame);
-    benchmark::DoNotOptimize(units.data());
+    for (ByteView unit : NalUnits(frame)) benchmark::DoNotOptimize(unit.data());
   }
   SetThroughput(state);
 }
@@ -324,8 +324,9 @@ BENCHMARK(FindNalUnits)->Arg(kFrame)->Arg(kKeyframe);
 /// Moving a keyframe's parameter sets to the decoder configuration.
 void SplitKeyframe(benchmark::State& state) {
   Bytes frame = Keyframe(state.range(0));
+  SplitAccessUnit split;  // kept by the encoder, as here
   for ([[maybe_unused]] auto iteration : state) {
-    auto split = SplitParameterSets(frame);
+    split.Split(frame);
     benchmark::DoNotOptimize(split.picture.data());
   }
   SetThroughput(state);

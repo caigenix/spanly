@@ -4,6 +4,7 @@
 // H.264 streams the device sends when it shares its screen (the Mac shows them
 // with VideoToolbox after splitting them into NAL units), and the parameter-set
 // split used on the encoders' output.
+#include "core/protocol/nal.hpp"
 #include "core/protocol/protocol.hpp"
 
 namespace spanly {
@@ -17,8 +18,14 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
     total += nal.size();
   }
   if (total > size) __builtin_trap();
-  auto split = SplitParameterSets(s);
-  if (split.config && split.config->empty()) __builtin_trap();
+  static SplitAccessUnit split;
+  for (bool hevc : {false, true}) {
+    split.Split(s, hevc);
+    // At most one start code byte more for each unit's three.
+    if (split.picture.size() + split.config.size() > size + size / 3)
+      __builtin_trap();
+  }
+  if (auto starts = H264SliceStarts(s); starts && size < 4) __builtin_trap();
   return 0;
 }
 

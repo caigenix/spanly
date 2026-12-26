@@ -22,6 +22,9 @@ namespace {
 
 constexpr uint16_t kPort = TcpListener::kWifiPort;
 
+/// The most of it the beacon carries.
+constexpr size_t kMaxName = 200;
+
 /// This computer's name as devices know it: in PAIR, as the USB accessory's
 /// description, and in the beacon.
 std::string PairingName() {
@@ -29,7 +32,7 @@ std::string PairingName() {
   // paired with two.
   return Env("SPANLY_COMPUTER_NAME")
       .value_or(platform::ComputerName())
-      .substr(0, 200);
+      .substr(0, kMaxName);
 }
 
 }  // namespace

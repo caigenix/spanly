@@ -15,6 +15,15 @@
 
 namespace spanly {
 
+namespace {
+
+/// How often it looks where the cursor is, whether it runs on battery, and
+/// logs --stats; and how soon streams start again once the power changes.
+constexpr double kCursorSeconds = 0.1, kPowerSeconds = 5, kStatsSeconds = 5,
+                 kRestartSeconds = 0.2;
+
+}  // namespace
+
 Controller::Controller(Parts parts)
     : opts_(parts.opts),
       settings_(parts.settings),
@@ -52,7 +61,7 @@ void Controller::Start() {
   SetWifi(settings_.wifi());
   platform::SetCpuEncoding(settings_.cpu_encoding());
 
-  Every(0.1, [this] {
+  Every(kCursorSeconds, [this] {
     auto here = platform::CursorLocation();
     for (auto& s : sessions_)
       s->UpdateCursorVisibility(here, pointer_->TouchActive());
@@ -62,9 +71,10 @@ void Controller::Start() {
     RouteAppSound();
   });
   if (opts_.stats) {
-    Every(5, [this] {
+    Every(kStatsSeconds, [this] {
       for (auto& s : sessions_) {
-        if (auto line = s->stats().Report(5)) Log("{}: {}", s->Name(), *line);
+        if (auto line = s->stats().Report(kStatsSeconds))
+          Log("{}: {}", s->Name(), *line);
       }
     });
   }
@@ -82,7 +92,7 @@ void Controller::Start() {
       .will_quit = [] { platform::RestoreSpeakers(); },
   });
   on_battery_ = platform::OnBattery();
-  Every(5, [this] { CheckPower(); });
+  Every(kPowerSeconds, [this] { CheckPower(); });
   bool extend = platform::Supports(platform::Feature::kExtend);
   Log("waiting for devices (USB{}); {} when one connects",
       settings_.wifi() ? ", Wi-Fi" : "",
@@ -196,7 +206,7 @@ void Controller::CheckPower() {
   Log("{}", now ? "on battery" : "on power");
   for (auto& s : sessions_) {
     if (s->Streaming() && settings_.FrameRateFor(s->Id()) == 0)
-      s->ScheduleRestart(0.2);
+      s->ScheduleRestart(kRestartSeconds);
   }
 }
 
@@ -229,51 +239,8 @@ void Controller::Wire(const std::shared_ptr<Link>& l) {
     auto l = weak.lock();
     if (auto s = l ? l->Session() : nullptr) s->Acked(frame_id);
   };
-  // Input goes to the display of the device it came from.
-  auto input = [this, weak](std::function<void(platform::Pointer&)> event) {
-    auto l = weak.lock();
-    auto s = l ? l->Session() : nullptr;
-    if (!s) return;
-    // Std::function owns it (analyzer false positive)
-    // NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDeleteLeaks)
-    platform::RunOnMain([this, s, event = std::move(event)] {
-      if (!platform::AccessibilityAllowed()) return;
-      pointer_->display = s->display_id();
-      event(*pointer_);
-    });
-  };
-  l->on_touch = [input](uint8_t a, float x, float y) {
-    input([=](platform::Pointer& p) { p.Touch(a, x, y); });
-  };
-  l->on_scroll = [input](uint8_t kind, uint8_t phase, bool last, float x,
-                         float y, float dx, float dy) {
-    input([=](platform::Pointer& p) {
-      p.Scroll(kind, phase, last, x, y, dx, dy);
-    });
-  };
-  l->on_pen = [input](const PenEvent& e) {
-    input([=](platform::Pointer& p) { p.Pen(e); });
-  };
-  l->on_mouse = [input](const MouseEvent& e) {
-    input([=](platform::Pointer& p) { p.Mouse(e); });
-  };
-  l->on_wheel = [input](float x, float y, float dx, float dy) {
-    input([=](platform::Pointer& p) { p.Wheel(x, y, dx, dy); });
-  };
-  l->on_key = [input](const KeyEvent& k) {
-    if (k.kind == KeyEvent::kHid) {
-      input([=](platform::Pointer& p) { p.Key(k.usage, k.pressed); });
-    } else if (k.kind == KeyEvent::kText && !k.text.empty()) {
-      input([=](platform::Pointer& p) { p.Text(k.text); });
-    }
-  };
-  l->on_touches = [input](const std::vector<Finger>& fingers) {
-    input([=](platform::Pointer& p) { p.Touches(fingers); });
-  };
-  l->on_zoom = [input](int8_t dir, float x, float y) {
-    input([=](platform::Pointer& p) { p.Zoom(dir, x, y); });
-  };
-  l->on_mic_audio = [this, weak](const Bytes& pcm) {
+  WireInput(l);
+  l->on_mic_audio = [this, weak](ByteView pcm) {
     auto l = weak.lock();
     auto s = l ? l->Session() : nullptr;
     std::scoped_lock lock(mic_lock_);
@@ -348,15 +315,17 @@ void Controller::OnHello(const Hello& h, const std::shared_ptr<Link>& l) {
     s->SetViewing(*v);
   // Who this computer is, for devices that tell computers apart by ID (before
   // PAIR, which it names).
-  if ((h.caps & 4U) != 0) {
-    Bytes identity = computer_id_;
-    identity.insert(identity.end(), name_.begin(), name_.end());
-    l->Send(Msg::kIdentity, identity);
-  }
+  if ((h.caps & kCanIdentity) != 0) SendNamed(*l, Msg::kIdentity, computer_id_);
   if (l == usb_) RememberDevice(h);
   s->OnHello(h);
   s->SendMode();
   s->SendDisplayOptions();
+}
+
+/// A message that ends with this computer's name.
+void Controller::SendNamed(Link& l, Msg type, ByteView head) const {
+  l.Send(type, head,
+         {reinterpret_cast<const uint8_t*>(name_.data()), name_.size()});
 }
 
 void Controller::Closed(const std::shared_ptr<Link>& l) {
@@ -416,10 +385,9 @@ void Controller::RememberDevice(const Hello& h) {
   }
   bool known = paired_.PairedOnCable(h.id, t->serial);
   std::string name = h.name.empty() ? t->name : h.name;
-  Bytes pair = paired_.Pair(h.id, name, t->serial, false);
+  Bytes secret = paired_.Pair(h.id, name, t->serial, false);
   if (!known) Log("paired with {} over USB", name);
-  pair.insert(pair.end(), name_.begin(), name_.end());
-  usb_->Send(Msg::kPair, pair);
+  SendNamed(*usb_, Msg::kPair, secret);
   if (settings_.device_name() != t->name)
     settings_.SetDevice(t->serial, t->name);
 }

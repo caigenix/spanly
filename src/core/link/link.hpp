@@ -13,8 +13,8 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <span>
 #include <string>
-#include <vector>
 
 #include "core/protocol/protocol.hpp"
 
@@ -51,7 +51,8 @@ class Link : public std::enable_shared_from_this<Link> {
   static std::shared_ptr<Link> None();
   static const char* KindName(Kind k);
 
-  // Received messages.
+  // Received messages. What a callback is given as a view lies in the link's
+  // memory and is gone once it returns.
   std::function<void(const Hello&)> on_hello;
   std::function<void()> on_disconnect;
   std::function<void(uint32_t)> on_ack;
@@ -65,14 +66,14 @@ class Link : public std::enable_shared_from_this<Link> {
   /// (x, y, dx, dy): a wheel, in notches.
   std::function<void(float, float, float, float)> on_wheel;
   std::function<void(const KeyEvent&)> on_key;
-  std::function<void(const std::vector<Finger>&)> on_touches;
+  std::function<void(std::span<const Finger>)> on_touches;
   std::function<void(bool)> on_viewing;
   std::function<void(int w, int h)> on_share_size;
-  std::function<void(const Bytes&)> on_share_config;
-  std::function<void(const Bytes&)> on_share_frame;  // flags byte stripped
+  std::function<void(ByteView)> on_share_config;
+  std::function<void(ByteView)> on_share_frame;  // flags byte stripped
   std::function<void(uint8_t state, bool control)> on_share_status;
-  std::function<void(const Bytes&)> on_share_audio;
-  std::function<void(const Bytes&)> on_mic_audio;
+  std::function<void(ByteView)> on_share_audio;
+  std::function<void(ByteView)> on_mic_audio;
   std::function<void()> on_keyframe_request;
   /// The device chose extend (0) or mirror (1) for itself.
   std::function<void(uint8_t mode)> on_set_mode;

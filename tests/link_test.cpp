@@ -158,7 +158,7 @@ Bytes Secret(uint8_t fill) {
 std::optional<crypto::Keys> Handshake(const net::Socket& device,
                                       const Bytes& key,
                                       const Bytes& id = DeviceIdBytes()) {
-  Bytes client_nonce = crypto::Random(crypto::kNonceSize);
+  auto client_nonce = crypto::Random<crypto::kNonceSize>();
   // Sized once: growing a 4-byte vector here, GCC 15 at -O3 wrongly warns
   // that the copy writes past it (-Warray-bounds).
   Bytes first(crypto::kMagic.size() + id.size() + client_nonce.size());
@@ -169,7 +169,8 @@ std::optional<crypto::Keys> Handshake(const net::Socket& device,
   Bytes reply(crypto::kIdSize + crypto::kNonceSize);
   if (!ReceiveExactly(device, reply.data(), reply.size())) return std::nullopt;
   EXPECT_EQ(Bytes(reply.begin(), reply.begin() + crypto::kIdSize), HostId());
-  Bytes server_nonce(reply.begin() + crypto::kIdSize, reply.end());
+  auto server_nonce =
+      ByteView(reply).subspan(crypto::kIdSize).first<crypto::kNonceSize>();
   // The device's send key is the host's receive key.
   return crypto::ClientKeys(key, client_nonce, server_nonce);
 }

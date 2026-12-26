@@ -24,7 +24,7 @@ class Stats {
                   const SendCost& cost);
   void Drop();
   void Latency(double ms);
-  void Audio(const Bytes& pcm);
+  void Audio(ByteView pcm);
   /// One line for the last `seconds`, or nothing if idle; resets the counters.
   std::optional<std::string> Report(double seconds);
 

@@ -125,13 +125,14 @@ std::vector<MenuItem> Menu::FrameRateItems() {
         MenuItem::Label(Trf("{} fps (set on the command line)", *opts_.fps))};
   }
   return PerDevice(devices, [this](const auto& s) {
+    constexpr int kLighterFps = 30;
     ChoiceList rates;
     for (int fps : kFrameRates) {
       if (fps > s->MaxFps()) continue;
       rates.emplace_back(std::to_string(fps),
-                         fps == 0    ? Tr("Automatic (60, or 30 on battery)")
-                         : fps == 30 ? Tr("30 fps (lighter)")
-                                     : Trf("{} fps", fps));
+                         fps == 0 ? Tr("Automatic (60, or 30 on battery)")
+                         : fps == kLighterFps ? Tr("30 fps (lighter)")
+                                              : Trf("{} fps", fps));
     }
     std::weak_ptr<DeviceSession> weak = s;
     return Choices(rates, std::to_string(settings_.FrameRateFor(s->Id())),

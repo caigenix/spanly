@@ -15,12 +15,20 @@
 
 #include <atomic>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <vector>
 
 #include "core/protocol/protocol.hpp"
 
 namespace spanly {
+
+/// What starts the beacons that carry an ID: every second, and while open to
+/// pairing.
+constexpr std::string_view kBeaconMagic = "SPB2";
+constexpr std::string_view kPairingBeaconMagic = "SPB3";
+/// Either one before the computer's name.
+constexpr size_t kBeaconHead = kBeaconMagic.size() + kIdSize;
 
 class Beacon {
  public:

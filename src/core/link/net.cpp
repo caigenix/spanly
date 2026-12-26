@@ -4,6 +4,7 @@
 #include "core/link/net.hpp"
 
 #include <cstring>
+#include <limits>
 #include <set>
 #include <utility>
 
@@ -111,6 +112,7 @@ static Socket AcceptFrom(Handle listener, sockaddr* a, Socklen* len) {
 }
 
 Socket ListenTcp(uint16_t port, bool loopback_only) {
+  constexpr int kBacklog = 8;  // connections waiting to be accepted
   Init();
   int one = 1, zero = 0;
   if (loopback_only) {
@@ -123,7 +125,7 @@ Socket ListenTcp(uint16_t port, bool loopback_only) {
     a.sin_port = htons(port);
     a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     if (::bind(s.handle(), reinterpret_cast<sockaddr*>(&a), sizeof a) != 0 ||
-        ::listen(s.handle(), 4) != 0) {
+        ::listen(s.handle(), kBacklog) != 0) {
       return {};
     }
     return s;
@@ -139,7 +141,7 @@ Socket ListenTcp(uint16_t port, bool loopback_only) {
   a.sin6_port = htons(port);
   a.sin6_addr = in6addr_any;
   if (::bind(s.handle(), reinterpret_cast<sockaddr*>(&a), sizeof a) != 0 ||
-      ::listen(s.handle(), 8) != 0) {
+      ::listen(s.handle(), kBacklog) != 0) {
     return {};
   }
   return s;
@@ -223,7 +225,8 @@ void SetReceiveTimeout(const Socket& s, int ms) {
   setsockopt(s.handle(), SOL_SOCKET, SO_RCVTIMEO,
              reinterpret_cast<const char*>(&t), sizeof t);
 #else
-  timeval t{ms / 1000, (ms % 1000) * 1000};
+  constexpr int kMsPerSecond = 1000, kUsPerMs = 1000;
+  timeval t{ms / kMsPerSecond, (ms % kMsPerSecond) * kUsPerMs};
   setsockopt(s.handle(), SOL_SOCKET, SO_RCVTIMEO, &t, sizeof t);
 #endif
 }
@@ -250,10 +253,19 @@ int64_t Receive(const Socket& s, uint8_t* buf, size_t size) {
                                      static_cast<int>(size), 0));
 }
 
+bool ReceiveAll(const Socket& s, std::span<uint8_t> out) {
+  while (!out.empty()) {
+    int64_t n = Receive(s, out.data(), out.size());
+    if (n <= 0) return false;
+    out = out.subspan(static_cast<size_t>(n));
+  }
+  return true;
+}
+
 std::vector<Interface> Interfaces() {
   std::vector<Interface> out;
 #ifdef _WIN32
-  ULONG size = 16 * 1024;
+  ULONG size = 16 * 1024;  // what Windows recommends to start with
   std::vector<uint8_t> buf(size);
   auto* list = reinterpret_cast<IP_ADAPTER_ADDRESSES*>(buf.data());
   if (GetAdaptersAddresses(AF_UNSPEC,
@@ -283,13 +295,12 @@ std::vector<Interface> Interfaces() {
       if (family == AF_INET) {
         auto* sin = reinterpret_cast<sockaddr_in*>(u->Address.lpSockaddr);
         uint32_t ip = ntohl(sin->sin_addr.s_addr);
-        uint32_t mask =
-            u->OnLinkPrefixLength ? ~0u << (32 - u->OnLinkPrefixLength) : 0;
-        uint32_t b = ip | ~mask;
+        uint32_t mask = u->OnLinkPrefixLength
+                            ? ~0u << (std::numeric_limits<uint32_t>::digits -
+                                      u->OnLinkPrefixLength)
+                            : 0;
         i.has_broadcast = true;
-        i.broadcast = {static_cast<uint8_t>(b >> 24),
-                       static_cast<uint8_t>(b >> 16),
-                       static_cast<uint8_t>(b >> 8), static_cast<uint8_t>(b)};
+        i.broadcast = BigBytes(ip | ~mask);
       }
       out.push_back(i);
     }
@@ -336,7 +347,8 @@ Socket BindUdp(uint16_t port) {
   Init();
   Socket s = OpenSocket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP);
   if (!s.Valid()) return {};
-  int zero = 0, size = 1 << 20;
+  constexpr int kSendBuffer = 1024 * 1024;  // a keyframe's datagrams
+  int zero = 0, size = kSendBuffer;
   setsockopt(s.handle(), IPPROTO_IPV6, IPV6_V6ONLY,
              reinterpret_cast<const char*>(&zero), sizeof zero);
   setsockopt(s.handle(), SOL_SOCKET, SO_SNDBUF,
@@ -347,8 +359,8 @@ Socket BindUdp(uint16_t port) {
   a.sin6_addr = in6addr_any;
   if (::bind(s.handle(), reinterpret_cast<sockaddr*>(&a), sizeof a) != 0)
     return {};
-  // Never waits to send: with the system's queue full, the datagram is dropped
-  // (and the caller counts it) rather than holding up the encoder.
+    // Never waits to send: with the system's queue full, the datagram is
+    // dropped (and the caller counts it) rather than holding up the encoder.
 #ifdef _WIN32
   u_long nonblocking = 1;
   ioctlsocket(static_cast<SOCKET>(s.handle()), FIONBIO, &nonblocking);

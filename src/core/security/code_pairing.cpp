@@ -3,6 +3,8 @@
 
 #include "core/security/code_pairing.hpp"
 
+#include <algorithm>
+#include <array>
 #include <format>
 #include <string>
 #include <utility>
@@ -12,88 +14,96 @@ namespace spanly::pairing {
 namespace {
 
 constexpr size_t kMaxKey = 200;
+constexpr size_t kMaxName = 255;  // its length goes in one byte
+/// Each side's answer to the question on its screen.
+constexpr uint8_t kNo = 0, kYes = 1;
+
+using KeyBytes = InplaceVector<uint8_t, kMaxKey>;
+/// Room for any message of the exchange: a magic, a key with its length, a
+/// nonce, and an ID and a name with its length.
+using Outgoing =
+    FixedBytes<kMagic.size() + sizeof(uint16_t) + kMaxKey + crypto::kNonceSize +
+               kIdSize + sizeof(uint8_t) + kMaxName>;
 
 ByteView Text(std::string_view s) {
   return {reinterpret_cast<const uint8_t*>(s.data()), s.size()};
 }
 
-/// Exactly `n` bytes, or none if the connection ended or timed out first.
-std::optional<Bytes> Read(const net::Socket& s, size_t n) {
-  Bytes out(n);
-  for (size_t got = 0; got < n;) {
-    int64_t r = net::Receive(s, out.data() + got, n - got);
-    if (r <= 0) return std::nullopt;
-    got += static_cast<size_t>(r);
-  }
+/// The next `kSize` bytes, or none if the connection ended or timed out first.
+template <size_t kSize>
+std::optional<std::array<uint8_t, kSize>> Read(const net::Socket& s) {
+  std::array<uint8_t, kSize> out{};
+  if (!net::ReceiveAll(s, out)) return std::nullopt;
   return out;
 }
 
-std::optional<size_t> ReadU16(const net::Socket& s) {
-  auto b = Read(s, 2);
-  if (!b) return std::nullopt;
-  return (static_cast<size_t>((*b)[0]) << 8U) | (*b)[1];
+std::optional<KeyBytes> ReadKey(const net::Socket& s) {
+  auto length = Read<sizeof(uint16_t)>(s);
+  if (!length) return std::nullopt;
+  size_t size = LoadBig<uint16_t>(length->data());
+  if (size == 0 || size > kMaxKey) return std::nullopt;
+  KeyBytes key;
+  if (!net::ReceiveAll(s, {key.Extend(size), size})) return std::nullopt;
+  return key;
 }
 
 std::optional<Peer> ReadPeer(const net::Socket& s) {
-  auto id = Read(s, crypto::kIdSize);
-  auto length = id ? Read(s, 1) : std::nullopt;
-  auto name = length ? Read(s, (*length)[0]) : std::nullopt;
-  if (!name) return std::nullopt;
-  return Peer{std::move(*id), std::string(name->begin(), name->end())};
+  auto id = Read<kIdSize>(s);
+  auto length = id ? Read<1>(s) : std::nullopt;
+  if (!length) return std::nullopt;
+  std::array<uint8_t, kMaxName> name{};
+  std::span<uint8_t> said = std::span(name).first(length->front());
+  if (!net::ReceiveAll(s, said)) return std::nullopt;
+  return Peer{Bytes(id->begin(), id->end()),
+              std::string(said.begin(), said.end())};
 }
 
-void PutKey(Bytes& out, ByteView key) {
-  out.push_back(static_cast<uint8_t>(key.size() >> 8U));
-  out.push_back(static_cast<uint8_t>(key.size()));
-  out.insert(out.end(), key.begin(), key.end());
+void PutKey(Outgoing& out, ByteView key) {
+  out.U16(static_cast<uint16_t>(key.size())).Raw(key);
 }
 
-void PutPeer(Bytes& out, const Peer& p) {
-  out.insert(out.end(), p.id.begin(), p.id.end());
-  std::string name = p.name.substr(0, 255);
-  out.push_back(static_cast<uint8_t>(name.size()));
-  out.insert(out.end(), name.begin(), name.end());
+void PutPeer(Outgoing& out, const Peer& p) {
+  ByteView name = Text(p.name);
+  name = name.first(std::min(name.size(), kMaxName));
+  out.Raw(p.id).U8(static_cast<uint8_t>(name.size())).Raw(name);
 }
 
 }  // namespace
 
-Bytes Commitment(ByteView public_key, ByteView nonce) {
+crypto::Digest Commitment(ByteView public_key, ByteView nonce) {
   return crypto::LengthPrefixedSha256(
       {Text("spanly commit"), public_key, nonce});
 }
 
 std::string Code(ByteView viewer_key, ByteView host_key, ByteView viewer_nonce,
                  ByteView host_nonce, const Peer& viewer, const Peer& host) {
-  Bytes h = crypto::LengthPrefixedSha256(
+  constexpr uint32_t kCodes = 1'000'000;  // six digits
+  crypto::Digest h = crypto::LengthPrefixedSha256(
       {Text("spanly code"), viewer_key, host_key, viewer_nonce, host_nonce,
        viewer.id, Text(viewer.name), host.id, Text(host.name)});
-  return std::format("{:06}", U32At(h, 0) % 1'000'000U);
+  return std::format("{:06}", U32At(h, 0) % kCodes);
 }
 
 Host::Host(const net::Socket& socket, Peer self)
     : socket_(socket), self_(std::move(self)) {}
 
 std::optional<Agreement> Host::Start() {
-  auto key_size = ReadU16(socket_);
-  if (!key_size || *key_size == 0 || *key_size > kMaxKey) return std::nullopt;
-  auto viewer_key = Read(socket_, *key_size);
+  auto viewer_key = ReadKey(socket_);
   auto viewer = viewer_key ? ReadPeer(socket_) : std::nullopt;
   if (!viewer) return std::nullopt;
-  Bytes own_key = key_.PublicKey();
-  Bytes nonce = crypto::Random(crypto::kNonceSize);
+  auto own_key = key_.PublicKey();
+  auto nonce = crypto::Random<crypto::kNonceSize>();
   if (!net::SendAll(socket_, Commitment(own_key, nonce))) return std::nullopt;
-  auto viewer_nonce = Read(socket_, crypto::kNonceSize);
+  auto viewer_nonce = Read<crypto::kNonceSize>(socket_);
   if (!viewer_nonce) return std::nullopt;
-  Bytes reply;
+  Outgoing reply;
   PutKey(reply, own_key);
-  reply.insert(reply.end(), nonce.begin(), nonce.end());
+  reply.Raw(nonce);
   PutPeer(reply, self_);
   if (!net::SendAll(socket_, reply)) return std::nullopt;
   auto shared = key_.Agree(*viewer_key);
   if (!shared) return std::nullopt;
-  Bytes salt = *viewer_nonce;
-  salt.insert(salt.end(), nonce.begin(), nonce.end());
-  agreed_ = crypto::Hkdf(*shared, salt, "spanly pair");
+  agreed_ = crypto::PairingKey(*shared, *viewer_nonce, nonce);
   return Agreement{
       Code(*viewer_key, own_key, *viewer_nonce, nonce, *viewer, self_),
       *agreed_, std::move(*viewer)};
@@ -102,24 +112,23 @@ std::optional<Agreement> Host::Start() {
 Viewer::Viewer(const net::Socket& socket, Peer self)
     : socket_(socket), self_(std::move(self)) {
   // The name as it goes out, which is what the host's code covers.
-  if (self_.name.size() > 255) self_.name.resize(255);
+  if (self_.name.size() > kMaxName) self_.name.resize(kMaxName);
 }
 
 std::optional<Agreement> Viewer::Start() {
-  Bytes own_key = key_.PublicKey();
+  auto own_key = key_.PublicKey();
   // Each step goes out whole, so the host never waits on half of it.
-  Bytes hello(kMagic.begin(), kMagic.end());
+  Outgoing hello;
+  hello.Raw(Text(kMagic));
   PutKey(hello, own_key);
   PutPeer(hello, self_);
   if (!net::SendAll(socket_, hello)) return std::nullopt;
-  auto promised = Read(socket_, 32);
+  auto promised = Read<std::tuple_size_v<crypto::Digest>>(socket_);
   if (!promised) return std::nullopt;
-  Bytes nonce = crypto::Random(crypto::kNonceSize);
+  auto nonce = crypto::Random<crypto::kNonceSize>();
   if (!net::SendAll(socket_, nonce)) return std::nullopt;
-  auto key_size = ReadU16(socket_);
-  if (!key_size || *key_size == 0 || *key_size > kMaxKey) return std::nullopt;
-  auto host_key = Read(socket_, *key_size);
-  auto host_nonce = host_key ? Read(socket_, crypto::kNonceSize) : std::nullopt;
+  auto host_key = ReadKey(socket_);
+  auto host_nonce = host_key ? Read<crypto::kNonceSize>(socket_) : std::nullopt;
   auto host = host_nonce ? ReadPeer(socket_) : std::nullopt;
   // The host promised this key and nonce before it saw ours: holding it to
   // that leaves a device in the middle one guess at the code.
@@ -127,36 +136,35 @@ std::optional<Agreement> Viewer::Start() {
     return std::nullopt;
   auto shared = key_.Agree(*host_key);
   if (!shared) return std::nullopt;
-  Bytes salt = nonce;
-  salt.insert(salt.end(), host_nonce->begin(), host_nonce->end());
-  agreed_ = crypto::Hkdf(*shared, salt, "spanly pair");
+  agreed_ = crypto::PairingKey(*shared, nonce, *host_nonce);
   // Its name as the code covers it: what the host sent, as it was.
   std::string code = Code(own_key, *host_key, nonce, *host_nonce, self_, *host);
   return Agreement{std::move(code), *agreed_, std::move(*host)};
 }
 
 std::optional<Bytes> Viewer::Finish(bool accept) const {
-  if (!net::SendAll(socket_, Bytes{static_cast<uint8_t>(accept ? 1 : 0)}) ||
-      !accept || !agreed_) {
+  const std::array<uint8_t, 1> answer{accept ? kYes : kNo};
+  if (!net::SendAll(socket_, answer) || !accept || !agreed_)
     return std::nullopt;
-  }
-  auto result = Read(socket_, 1);
-  if (!result || (*result)[0] != 1) return std::nullopt;
-  auto sealed = Read(socket_, 32 + crypto::kTagSize);
+  auto result = Read<1>(socket_);
+  if (!result || result->front() != kYes) return std::nullopt;
+  auto sealed = Read<kSecretSize + crypto::kTagSize>(socket_);
   if (!sealed) return std::nullopt;
   return crypto::Open(*sealed, *agreed_, 0);
 }
 
 bool Host::ViewerAnswer() const {
-  auto answer = Read(socket_, 1);
-  return answer && (*answer)[0] == 1;
+  auto answer = Read<1>(socket_);
+  return answer && answer->front() == kYes;
 }
 
 bool Host::Finish(const std::optional<Bytes>& secret) const {
-  if (!secret || !agreed_) return net::SendAll(socket_, Bytes{0});
-  Bytes out{1};
-  Bytes sealed = crypto::Seal(*secret, *agreed_, 0);
-  out.insert(out.end(), sealed.begin(), sealed.end());
+  FixedBytes<1 + kSecretSize + crypto::kTagSize> out;
+  if (!secret || secret->size() != kSecretSize || !agreed_)
+    return net::SendAll(socket_, out.U8(kNo));
+  out.U8(kYes);
+  uint8_t* sealed = out.Extend(kSecretSize + crypto::kTagSize);
+  crypto::Aead(*agreed_).Seal(secret->data(), secret->size(), sealed, 0);
   return net::SendAll(socket_, out);
 }
 

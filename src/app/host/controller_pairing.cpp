@@ -45,6 +45,9 @@ void Controller::Unpair(const PairedDevice& d) {
 
 namespace {
 
+/// How long both users have to compare the codes.
+constexpr std::chrono::seconds kAskFor{120};
+
 /// The answer, or false if none came in time.
 bool Answer(std::future<bool>& f, std::chrono::seconds wait) {
   try {
@@ -151,7 +154,8 @@ void Controller::PairByCode(net::Socket s, const std::string& peer) {
 
   // The device's user may answer first: if they said no, the question here
   // goes away.
-  net::SetReceiveTimeout(s, 130000);
+  net::SetReceiveTimeout(
+      s, static_cast<int>(std::chrono::milliseconds(kAskFor + 10s).count()));
   std::promise<bool> viewer;
   std::future<bool> viewer_said = viewer.get_future();
   std::thread reader([this, &side, &viewer] {
@@ -159,9 +163,9 @@ void Controller::PairByCode(net::Socket s, const std::string& peer) {
     if (!yes) platform::RunOnMain([this] { TakeBackCode(); });
     viewer.set_value(yes);
   });
-  bool here = Answer(user, 120s);
+  bool here = Answer(user, kAskFor);
   if (!here) platform::RunOnMain([this] { TakeBackCode(); });
-  bool both = here && Answer(viewer_said, 120s);
+  bool both = here && Answer(viewer_said, kAskFor);
   std::optional<Bytes> secret;
   if (both) secret = paired_.Pair(id, name, "", true);
   side.Finish(secret);

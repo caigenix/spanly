@@ -109,10 +109,11 @@ void Settings::set_paired_devices(const std::string& encoded) {
   store_->Set("pairedDevices", encoded);
 }
 Bytes Settings::computer_id() {
-  if (auto s = store_->Data("computerId"); s && s->size() == 16) {
+  if (auto s = store_->Data("computerId"); s && s->size() == kIdSize) {
     return *s;
   }
-  Bytes id = crypto::Random(16);
+  Bytes id(kIdSize);
+  crypto::RandomBytes(id.data(), id.size());
   store_->Set("computerId", id);
   return id;
 }

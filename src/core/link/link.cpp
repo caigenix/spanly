@@ -44,33 +44,39 @@ void Link::Drain(Reader& reader) {
 }
 
 void Link::HandleMessage(const Message& m) {
-  const Bytes& p = m.payload;
+  ByteView p = m.payload;
+  FieldReader in(p);  // its fields in order (Plausible checked the length)
   switch (static_cast<Msg>(m.type)) {
-    case Msg::kTouch:
-      if (on_touch) on_touch(p[0], InputF32At(p, 1), InputF32At(p, 5));
+    case Msg::kTouch: {
+      uint8_t action = in.U8();
+      float x = in.Input(), y = in.Input();
+      if (on_touch) on_touch(action, x, y);
       break;
-    case Msg::kScroll:
-      if (on_scroll) {
-        on_scroll(p[0], p[1], p[2] != 0, InputF32At(p, 3), InputF32At(p, 7),
-                  InputF32At(p, 11), InputF32At(p, 15));
-      }
+    }
+    case Msg::kScroll: {
+      uint8_t kind = in.U8(), phase = in.U8();
+      bool last = in.U8() != 0;
+      float x = in.Input(), y = in.Input(), dx = in.Input(), dy = in.Input();
+      if (on_scroll) on_scroll(kind, phase, last, x, y, dx, dy);
       break;
-    case Msg::kZoom:
-      if (on_zoom)
-        on_zoom(static_cast<int8_t>(p[0]), InputF32At(p, 1), InputF32At(p, 5));
+    }
+    case Msg::kZoom: {
+      auto direction = static_cast<int8_t>(in.U8());
+      float x = in.Input(), y = in.Input();
+      if (on_zoom) on_zoom(direction, x, y);
       break;
+    }
     case Msg::kPen:
       if (on_pen) on_pen(PenEvent::Parse(p));
       break;
     case Msg::kMouse:
       if (on_mouse) on_mouse(MouseEvent::Parse(p));
       break;
-    case Msg::kWheel:
-      if (on_wheel) {
-        on_wheel(InputF32At(p, 0), InputF32At(p, 4), InputF32At(p, 8),
-                 InputF32At(p, 12));
-      }
+    case Msg::kWheel: {
+      float x = in.Input(), y = in.Input(), dx = in.Input(), dy = in.Input();
+      if (on_wheel) on_wheel(x, y, dx, dy);
       break;
+    }
     case Msg::kKey: {
       auto k = KeyEvent::Parse(p);
       if (k && on_key) on_key(*k);
@@ -83,7 +89,7 @@ void Link::HandleMessage(const Message& m) {
       if (on_viewing) on_viewing(p[0] != 0);
       break;
     case Msg::kShareSize: {
-      uint32_t w = U32At(p, 0), h = U32At(p, 4);
+      uint32_t w = in.U32(), h = in.U32();
       // A window of that shape: none for a size no screen has.
       if (on_share_size && w > 0 && h > 0 && w <= kMaxScreenSide &&
           h <= kMaxScreenSide) {
@@ -95,7 +101,7 @@ void Link::HandleMessage(const Message& m) {
       if (on_share_config) on_share_config(p);
       break;
     case Msg::kShareFrame:
-      if (on_share_frame) on_share_frame(Bytes(p.begin() + 1, p.end()));
+      if (on_share_frame) on_share_frame(p.subspan(1));
       break;
     case Msg::kShareAudio:
       if (on_share_audio) on_share_audio(p);
@@ -110,15 +116,19 @@ void Link::HandleMessage(const Message& m) {
       if (on_keyframe_request) on_keyframe_request();
       break;
     case Msg::kAck:
-      if (on_ack) on_ack(U32At(p, 0));
+      if (on_ack) on_ack(in.U32());
       break;
     case Msg::kSetMode:
       if (on_set_mode) on_set_mode(p[0]);
       break;
-    case Msg::kSetDisplayOptions:
+    case Msg::kSetDisplayOptions: {
+      uint8_t resolution = in.U8();
+      uint16_t text_size = in.U16();
+      uint8_t fps = in.U8();
       if (on_set_display_options)
-        on_set_display_options(p[0], (p[1] << 8) | p[2], p[3]);
+        on_set_display_options(resolution, text_size, fps);
       break;
+    }
     case Msg::kHello:
       // Its size shapes a display of its own: none for a size no screen has.
       if (on_hello && Hello::PlausibleScreen(p)) on_hello(Hello::Parse(p));

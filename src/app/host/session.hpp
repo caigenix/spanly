@@ -134,6 +134,10 @@ class DeviceSession : public std::enable_shared_from_this<DeviceSession>,
   /// Stop streaming and remove the display; `done` runs on the main thread.
   void Stop(std::function<void()> done);
 
+  static constexpr int BitsPerSecond(double mbps) {
+    constexpr double kMega = 1e6;
+    return static_cast<int>(mbps * kMega);
+  }
   void AdaptBitrate();
   void UpdateCursorVisibility(platform::Point cursor, bool touch_active);
   void SetDisplayAwake(bool on);
@@ -159,9 +163,9 @@ class DeviceSession : public std::enable_shared_from_this<DeviceSession>,
   bool Behind() override;
   void Skipped() override;
   /// A picture, or part `part` of one (FRAME_PART, unless it's all of it).
-  void Picture(ByteView au, bool key, const std::optional<Bytes>& config,
+  void Picture(ByteView au, bool key, ByteView config,
                Clock::time_point captured, uint8_t part, bool last) override;
-  void Sound(const Bytes& pcm) override { SendAudio(pcm); }
+  void Sound(ByteView pcm) override { SendAudio(pcm); }
   void Started(const std::shared_ptr<Stream>& from,
                const std::string& error) override;
   void Stopped(const std::shared_ptr<Stream>& from, bool by_user) override;
@@ -180,12 +184,16 @@ class DeviceSession : public std::enable_shared_from_this<DeviceSession>,
   void LeaveStream(std::function<void()> done);
   /// Capture the computer's whole sound with the screen (not "Automatic").
   bool CapturesSound() const;
-  void SendAudio(const Bytes& pcm);
+  void SendAudio(ByteView pcm);
   void FollowLink();
   void StartStream();
   void SendSize() const;
   std::optional<std::tuple<platform::DisplayId, int, int>> FindDisplay() const;
   std::pair<int, int> StreamSize() const;
+  /// DISPLAY: the computer's display is on, or off (the device's may sleep).
+  void SendDisplay(bool on) const;
+  /// How many frames may be on their way to it.
+  uint32_t MaxInFlight() const;
   std::shared_ptr<Stream> stream() const;
   bool WantHiDpi() const;
   double BitrateMbps() const;

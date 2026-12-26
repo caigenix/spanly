@@ -22,6 +22,7 @@
 #include "core/link/tcp_client.hpp"
 #include "core/link/tcp_link.hpp"
 #include "core/security/records.hpp"
+#include "tests/bytes.hpp"
 #include "tests/udp_endpoint.hpp"
 
 namespace spanly {
@@ -70,7 +71,7 @@ class Device {
 
   /// The handshake, then HELLO saying it takes video over UDP.
   bool Join() {
-    Bytes nonce = crypto::Random(crypto::kNonceSize);
+    auto nonce = crypto::Random<crypto::kNonceSize>();
     Bytes first(crypto::kMagic.begin(), crypto::kMagic.end());
     Bytes id = DeviceIdBytes();
     first.insert(first.end(), id.begin(), id.end());
@@ -82,7 +83,8 @@ class Device {
       if (n <= 0) return false;
       got += static_cast<size_t>(n);
     }
-    ByteView server_nonce = ByteView(reply).subspan(crypto::kIdSize);
+    auto server_nonce =
+        ByteView(reply).subspan(crypto::kIdSize).first<crypto::kNonceSize>();
     crypto::Keys keys = crypto::ClientKeys(Secret(), nonce, server_nonce);
     sealer_.emplace(keys.send);
     receive_key_ = keys.receive;
@@ -101,10 +103,10 @@ class Device {
   }
 
   /// The next message of `type` over TCP (skipping the rest), within 5 s.
-  std::optional<Message> Next(Msg type) {
+  std::optional<KeptMessage> Next(Msg type) {
     for (auto end = Clock::now() + 5s; Clock::now() < end;) {
       while (auto m = reader_.Next()) {
-        if (m->type == static_cast<uint8_t>(type)) return m;
+        if (m->type == static_cast<uint8_t>(type)) return Keep(*m);
       }
       uint8_t buf[4096];
       int64_t n = net::Receive(tcp_, buf, sizeof buf);

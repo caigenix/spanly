@@ -13,16 +13,18 @@ namespace spanly {
 namespace {
 
 // The same vectors are checked by the Android app (SecureChannelTest).
-void Vectors(Bytes& secret, Bytes& cn, Bytes& sn) {
+void Vectors(Bytes& secret, crypto::SessionNonce& cn,
+             crypto::SessionNonce& sn) {
   for (uint8_t i = 1; i <= 32; ++i) secret.push_back(i);
   for (uint8_t i = 0; i < 16; ++i) {
-    cn.push_back(0xA0 + i);
-    sn.push_back(0xB0 + i);
+    cn[i] = 0xA0 + i;
+    sn[i] = 0xB0 + i;
   }
 }
 
 TEST(CryptoTest, DerivesTheSameKeysAsTheDevice) {
-  Bytes secret, cn, sn;
+  Bytes secret;
+  crypto::SessionNonce cn{}, sn{};
   Vectors(secret, cn, sn);
   auto keys = crypto::ServerKeys(secret, cn, sn);
   EXPECT_EQ(ToHex(keys.receive),
@@ -32,7 +34,8 @@ TEST(CryptoTest, DerivesTheSameKeysAsTheDevice) {
 }
 
 TEST(CryptoTest, SealsLikeTheDevice) {
-  Bytes secret, cn, sn;
+  Bytes secret;
+  crypto::SessionNonce cn{}, sn{};
   Vectors(secret, cn, sn);
   auto keys = crypto::ServerKeys(secret, cn, sn);
   std::string text = "hello tablet";

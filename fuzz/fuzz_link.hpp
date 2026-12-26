@@ -6,7 +6,7 @@
 // A Link whose every callback is set, so fuzzed messages reach every handler.
 
 #include <cstring>
-#include <vector>
+#include <span>
 
 #include "core/link/link.hpp"
 #include "core/log.hpp"
@@ -44,7 +44,7 @@ class FuzzLink : public Link {
     on_key = [this](const KeyEvent& k) {
       sink_ += k.kind + k.usage + k.pressed + k.text.size();
     };
-    on_touches = [this](const std::vector<Finger>& fingers) {
+    on_touches = [this](std::span<const Finger> fingers) {
       for (const Finger& f : fingers) Take(f.id + f.action, f.x, f.y);
     };
     on_set_mode = [this](uint8_t m) { sink_ += m; };
@@ -56,11 +56,11 @@ class FuzzLink : public Link {
       sink_ += static_cast<size_t>(static_cast<uint32_t>(w)) ^
                static_cast<size_t>(static_cast<uint32_t>(h));
     };
-    on_share_config = [this](const Bytes& b) { sink_ += b.size(); };
-    on_share_frame = [this](const Bytes& b) { sink_ += b.size(); };
+    on_share_config = [this](ByteView b) { sink_ += b.size(); };
+    on_share_frame = [this](ByteView b) { sink_ += b.size(); };
     on_share_status = [this](uint8_t s, bool c) { sink_ += s + c; };
-    on_share_audio = [this](const Bytes& b) { sink_ += b.size(); };
-    on_mic_audio = [this](const Bytes& b) { sink_ += b.size(); };
+    on_share_audio = [this](ByteView b) { sink_ += b.size(); };
+    on_mic_audio = [this](ByteView b) { sink_ += b.size(); };
     on_keyframe_request = [this] { ++sink_; };
   }
 

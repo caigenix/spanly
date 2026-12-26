@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -71,6 +72,11 @@ void SetReceiveTimeout(const Socket& s, int ms);
 bool SendAll(const Socket& s, ByteView data);
 /// > 0: bytes read; 0: connection closed; < 0: error or timeout.
 int64_t Receive(const Socket& s, uint8_t* buf, size_t size);
+/// Fills `out`. False if the connection ended, or timed out, first.
+bool ReceiveAll(const Socket& s, std::span<uint8_t> out);
+/// Where a link's reader thread receives into, on its stack: well within the
+/// 512 KB a thread has on a Mac.
+using ReadChunk = std::array<uint8_t, size_t{32} * 1024>;
 
 struct Interface {
   std::string name;

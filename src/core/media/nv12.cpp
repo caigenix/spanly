@@ -37,32 +37,47 @@ inline uint8_t Avg(uint8_t a, uint8_t b) {
   return static_cast<uint8_t>((a + b + 1) >> 1);  // as _mm_avg_epu8
 }
 
+/// Bytes in a BGRA pixel.
+constexpr size_t kPixel = 4;
+
+/// BT.601's weights for B, G and R, in 1/256ths, and what is added: half a
+/// step to round, black at 16, and grey (no colour) at 128.
+struct Weights {
+  int b, g, r;
+};
+constexpr Weights kY{25, 129, 66}, kU{112, -74, -38}, kV{-18, -94, 112};
+constexpr int kWeightBits = 8;
+constexpr int kHalf = 1 << (kWeightBits - 1);
+constexpr int kBlack = 16;
+constexpr int kGrey = (128 << kWeightBits) + kHalf;
+
+constexpr int Sum(const Weights& w, const uint8_t* p) {
+  return w.b * p[0] + w.g * p[1] + w.r * p[2];
+}
+
 inline uint8_t LumaOf(const uint8_t* p) {
-  return static_cast<uint8_t>(
-      ((25 * p[0] + 129 * p[1] + 66 * p[2] + 128) >> 8) + 16);
+  return static_cast<uint8_t>(((Sum(kY, p) + kHalf) >> kWeightBits) + kBlack);
 }
 
 /// U and V of the block whose top pixels start at `a` and bottom at `b`.
 inline void ChromaOf(const uint8_t* a, const uint8_t* b, uint8_t* uv) {
   uint8_t m[3];
   for (int c = 0; c < 3; ++c)
-    m[c] = Avg(Avg(a[c], b[c]), Avg(a[4 + c], b[4 + c]));
-  int u = 112 * m[0] - 74 * m[1] - 38 * m[2];
-  int v = -18 * m[0] - 94 * m[1] + 112 * m[2];
-  uv[0] = static_cast<uint8_t>((u + 0x8080) >> 8);
-  uv[1] = static_cast<uint8_t>((v + 0x8080) >> 8);
+    m[c] = Avg(Avg(a[c], b[c]), Avg(a[kPixel + c], b[kPixel + c]));
+  uv[0] = static_cast<uint8_t>((Sum(kU, m) + kGrey) >> kWeightBits);
+  uv[1] = static_cast<uint8_t>((Sum(kV, m) + kGrey) >> kWeightBits);
 }
 
 /// Pixels [x0, w) of a pair of rows.
 void RowsPlain(const uint8_t* r0, const uint8_t* r1, int x0, int w, uint8_t* y0,
                uint8_t* y1, uint8_t* uv) {
   for (int x = x0; x < w; ++x) {
-    y0[x] = LumaOf(r0 + static_cast<size_t>(x) * 4);
-    y1[x] = LumaOf(r1 + static_cast<size_t>(x) * 4);
+    y0[x] = LumaOf(r0 + static_cast<size_t>(x) * kPixel);
+    y1[x] = LumaOf(r1 + static_cast<size_t>(x) * kPixel);
   }
   for (int x = x0 & ~1; x + 1 < w; x += 2) {
-    ChromaOf(r0 + static_cast<size_t>(x) * 4, r1 + static_cast<size_t>(x) * 4,
-             uv + x);
+    ChromaOf(r0 + static_cast<size_t>(x) * kPixel,
+             r1 + static_cast<size_t>(x) * kPixel, uv + x);
   }
 }
 
@@ -73,31 +88,47 @@ inline __m128i Load(const uint8_t* p) {
   return _mm_loadu_si128(reinterpret_cast<const __m128i*>(p));
 }
 
+/// Pixels done at a time, each row's 4 registers.
+constexpr int kStep = 16, kHalfStep = kStep / 2;
+/// Bytes in a register: 4 pixels.
+constexpr size_t kRegister = sizeof(__m128i);
+
+/// A row of weights for `pmaddubsw`, one register: B, G, R and nothing for A.
+SPANLY_TARGET_SSSE3 inline __m128i ByteWeights(const Weights& w) {
+  auto b = static_cast<char>(w.b), g = static_cast<char>(w.g),
+       r = static_cast<char>(w.r);
+  return _mm_setr_epi8(b, g, r, 0, b, g, r, 0, b, g, r, 0, b, g, r, 0);
+}
+
 /// 4 pixels -> their 4 sums (32 bits each, rounded and shifted).
 SPANLY_TARGET_SSSE3 inline __m128i Luma4(const uint8_t* p) {
-  const __m128i weights = _mm_setr_epi16(25, 129, 66, 0, 25, 129, 66, 0);
+  const __m128i weights =
+      _mm_setr_epi16(kY.b, kY.g, kY.r, 0, kY.b, kY.g, kY.r, 0);
   const __m128i zero = _mm_setzero_si128();
   __m128i px = Load(p);
   __m128i lo = _mm_madd_epi16(_mm_unpacklo_epi8(px, zero), weights);
   __m128i hi = _mm_madd_epi16(_mm_unpackhi_epi8(px, zero), weights);
   return _mm_srli_epi32(
-      _mm_add_epi32(_mm_hadd_epi32(lo, hi), _mm_set1_epi32(128)), 8);
+      _mm_add_epi32(_mm_hadd_epi32(lo, hi), _mm_set1_epi32(kHalf)),
+      kWeightBits);
 }
 
 /// Y of 16 pixels.
 SPANLY_TARGET_SSSE3 inline void Luma16(const uint8_t* p, uint8_t* y) {
-  const __m128i offset = _mm_set1_epi16(16);
-  __m128i lo = _mm_add_epi16(_mm_packs_epi32(Luma4(p), Luma4(p + 16)), offset);
-  __m128i hi =
-      _mm_add_epi16(_mm_packs_epi32(Luma4(p + 32), Luma4(p + 48)), offset);
+  const __m128i offset = _mm_set1_epi16(kBlack);
+  __m128i lo =
+      _mm_add_epi16(_mm_packs_epi32(Luma4(p), Luma4(p + kRegister)), offset);
+  __m128i hi = _mm_add_epi16(
+      _mm_packs_epi32(Luma4(p + 2 * kRegister), Luma4(p + 3 * kRegister)),
+      offset);
   _mm_storeu_si128(reinterpret_cast<__m128i*>(y), _mm_packus_epi16(lo, hi));
 }
 
 /// U and V of 4 blocks (8 pixels of each row), interleaved.
 SPANLY_TARGET_SSSE3 inline void Chroma8(const uint8_t* a, const uint8_t* b,
                                         uint8_t* uv) {
-  __m128i m0 = _mm_avg_epu8(Load(a), Load(b));            // pixels 0-3
-  __m128i m1 = _mm_avg_epu8(Load(a + 16), Load(b + 16));  // 4-7
+  __m128i m0 = _mm_avg_epu8(Load(a), Load(b));  // pixels 0-3
+  __m128i m1 = _mm_avg_epu8(Load(a + kRegister), Load(b + kRegister));  // 4-7
   // Even and odd pixels side by side, then averaged: one per block.
   __m128 f0 = _mm_castsi128_ps(m0), f1 = _mm_castsi128_ps(m1);
   __m128i even =
@@ -105,16 +136,13 @@ SPANLY_TARGET_SSSE3 inline void Chroma8(const uint8_t* a, const uint8_t* b,
   __m128i odd =
       _mm_castps_si128(_mm_shuffle_ps(f0, f1, _MM_SHUFFLE(3, 1, 3, 1)));
   __m128i block = _mm_avg_epu8(even, odd);
-  const __m128i u_weights = _mm_setr_epi8(112, -74, -38, 0, 112, -74, -38, 0,
-                                          112, -74, -38, 0, 112, -74, -38, 0);
-  const __m128i v_weights = _mm_setr_epi8(-18, -94, 112, 0, -18, -94, 112, 0,
-                                          -18, -94, 112, 0, -18, -94, 112, 0);
-  __m128i sums = _mm_hadd_epi16(_mm_maddubs_epi16(block, u_weights),
-                                _mm_maddubs_epi16(block, v_weights));
-  // (sum + 0x8080) >> 8 in unsigned 16 bits: U0-U3, V0-V3.
-  const __m128i bias = _mm_set1_epi16(static_cast<int16_t>(-0x7F80));  // 0x8080
-  sums = _mm_srli_epi16(_mm_add_epi16(sums, bias), 8);
+  __m128i sums = _mm_hadd_epi16(_mm_maddubs_epi16(block, ByteWeights(kU)),
+                                _mm_maddubs_epi16(block, ByteWeights(kV)));
+  // (sum + kGrey) >> 8 in unsigned 16 bits: U0-U3, V0-V3.
+  const __m128i bias = _mm_set1_epi16(static_cast<int16_t>(kGrey));
+  sums = _mm_srli_epi16(_mm_add_epi16(sums, bias), kWeightBits);
   __m128i bytes = _mm_packus_epi16(sums, sums);
+  // U0, V0, U1, V1, ...: where each byte comes from (-1: nowhere).
   const __m128i interleave =
       _mm_setr_epi8(0, 4, 1, 5, 2, 6, 3, 7, -1, -1, -1, -1, -1, -1, -1, -1);
   _mm_storel_epi64(reinterpret_cast<__m128i*>(uv),
@@ -124,13 +152,14 @@ SPANLY_TARGET_SSSE3 inline void Chroma8(const uint8_t* a, const uint8_t* b,
 SPANLY_TARGET_SSSE3 void RowsSimd(const uint8_t* r0, const uint8_t* r1, int w,
                                   uint8_t* y0, uint8_t* y1, uint8_t* uv) {
   int x = 0;
-  for (; x + 16 <= w; x += 16) {
-    Luma16(r0 + static_cast<size_t>(x) * 4, y0 + x);
-    Luma16(r1 + static_cast<size_t>(x) * 4, y1 + x);
-    Chroma8(r0 + static_cast<size_t>(x) * 4, r1 + static_cast<size_t>(x) * 4,
-            uv + x);
-    Chroma8(r0 + static_cast<size_t>(x + 8) * 4,
-            r1 + static_cast<size_t>(x + 8) * 4, uv + x + 8);
+  for (; x + kStep <= w; x += kStep) {
+    Luma16(r0 + static_cast<size_t>(x) * kPixel, y0 + x);
+    Luma16(r1 + static_cast<size_t>(x) * kPixel, y1 + x);
+    Chroma8(r0 + static_cast<size_t>(x) * kPixel,
+            r1 + static_cast<size_t>(x) * kPixel, uv + x);
+    Chroma8(r0 + static_cast<size_t>(x + kHalfStep) * kPixel,
+            r1 + static_cast<size_t>(x + kHalfStep) * kPixel,
+            uv + x + kHalfStep);
   }
   RowsPlain(r0, r1, x, w, y0, y1, uv);
 }
@@ -154,7 +183,8 @@ void Convert(const uint8_t* src, int sw, int sh, int pitch, int w, int h,
   // Scaled: each output row is gathered first (nearest neighbour), then
   // converted like an unscaled one.
   bool scaled = sw != w;
-  std::vector<uint32_t> xmap, row0, row1;
+  // Kept by the thread that converts every picture, to use again.
+  thread_local std::vector<uint32_t> xmap, row0, row1;
   if (scaled) {
     xmap.resize(static_cast<size_t>(w));
     for (int x = 0; x < w; ++x) {
@@ -170,8 +200,10 @@ void Convert(const uint8_t* src, int sw, int sh, int pitch, int w, int h,
                   static_cast<size_t>(pitch);
     if (!scaled) return r;
     for (int x = 0; x < w; ++x) {
-      std::memcpy(&buf[static_cast<size_t>(x)],
-                  r + static_cast<size_t>(xmap[static_cast<size_t>(x)]) * 4, 4);
+      std::memcpy(
+          &buf[static_cast<size_t>(x)],
+          r + static_cast<size_t>(xmap[static_cast<size_t>(x)]) * kPixel,
+          kPixel);
     }
     return reinterpret_cast<const uint8_t*>(buf.data());
   };

@@ -90,7 +90,7 @@ class FakeEncoder : public platform::Encoder {
   void Encode(const platform::Frame& frame) override {
     ++log_->encoded;
     bool key = std::exchange(key_, false);
-    on_frame(Bytes{static_cast<uint8_t>(log_->encoded)}, key, std::nullopt,
+    on_frame(Bytes{static_cast<uint8_t>(log_->encoded)}, key, {},
              frame.captured);
   }
   void RequestKeyframe() override {
@@ -148,14 +148,13 @@ class FakeMember : public StreamMember {
     return behind;
   }
   void Skipped() override { ++skipped; }
-  void Picture(ByteView /*au*/, bool key,
-               const std::optional<Bytes>& /*config*/,
+  void Picture(ByteView /*au*/, bool key, ByteView /*config*/,
                Clock::time_point /*captured*/, uint8_t /*part*/,
                bool /*last*/) override {
     ++pictures;
     if (key) ++keyframes;
   }
-  void Sound(const Bytes& /*pcm*/) override { ++sounds; }
+  void Sound(ByteView /*pcm*/) override { ++sounds; }
   void Started(const std::shared_ptr<Stream>& /*stream*/,
                const std::string& error) override {
     started.push_back(error);

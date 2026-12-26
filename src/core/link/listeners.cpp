@@ -4,6 +4,7 @@
 #include "core/link/listeners.hpp"
 
 #include <algorithm>
+#include <array>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -71,9 +72,10 @@ void TcpListener::CloseDevice(const std::string& id) {
 }
 
 void TcpListener::AcceptLoop() {
+  constexpr int kWaitMs = 500;  // then it looks whether to stop
   while (running_) {
     std::string peer;
-    net::Socket s = net::Accept(socket_, 500, &peer);
+    net::Socket s = net::Accept(socket_, kWaitMs, &peer);
     if (!s.Valid()) continue;
     if (*unproven_ >= kMaxUnproven) continue;  // closes it
     ++*unproven_;
@@ -90,13 +92,11 @@ void TcpListener::AcceptLoop() {
 
 void TcpListener::Route(net::Socket s, const std::string& peer,
                         std::shared_ptr<void> place) {
-  net::SetReceiveTimeout(s, 3000);
-  Bytes magic(4);
-  for (size_t got = 0; got < magic.size();) {
-    int64_t n = net::Receive(s, magic.data() + got, magic.size() - got);
-    if (n <= 0) return;
-    got += static_cast<size_t>(n);
-  }
+  constexpr int kSayWhatMs = 3000;
+  net::SetReceiveTimeout(s, kSayWhatMs);
+  static_assert(pairing::kMagic.size() == crypto::kMagic.size());
+  std::array<uint8_t, crypto::kMagic.size()> magic{};
+  if (!net::ReceiveAll(s, magic)) return;
   std::string_view first(reinterpret_cast<const char*>(magic.data()),
                          magic.size());
   if (first == pairing::kMagic) {
@@ -105,7 +105,8 @@ void TcpListener::Route(net::Socket s, const std::string& peer,
   }
   if (first != crypto::kMagic) return;
   auto link = std::make_shared<TcpLink>(std::move(s), secret_, peer, host_id_,
-                                        udp_, magic, std::move(place));
+                                        udp_, Bytes(magic.begin(), magic.end()),
+                                        std::move(place));
   {
     std::scoped_lock l(m_);
     if (!running_) return;  // stopped meanwhile

@@ -100,7 +100,7 @@ class ViewerSession : public std::enable_shared_from_this<ViewerSession> {
   // part it needs, and the parts so far.
   uint32_t part_frame_ = 0;
   int next_part_ = -1;  // -1: none under way
-  Bytes parts_;
+  Buffer parts_;
   std::unique_ptr<platform::PcmPlayer> sound_;  // connection's thread
   AudioDecoder sound_decoder_;                  // the host's Opus, ditto
   platform::ScreenInfo hello_screen_;           // as the last HELLO said

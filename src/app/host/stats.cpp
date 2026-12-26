@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <climits>
 #include <cstdlib>
 #include <cstring>
 #include <format>
@@ -36,7 +37,7 @@ void Stats::Latency(double ms) {
   max_latency_ms_ = std::max(max_latency_ms_, ms);
 }
 
-void Stats::Audio(const Bytes& pcm) {
+void Stats::Audio(ByteView pcm) {
   int peak = 0;
   for (size_t i = 0; i + 1 < pcm.size(); i += 2) {
     int16_t s = 0;
@@ -49,6 +50,7 @@ void Stats::Audio(const Bytes& pcm) {
 
 std::optional<std::string> Stats::Report(double seconds) {
   std::scoped_lock l(m_);
+  constexpr double kMega = 1e6;
   std::optional<std::string> line;
   if (frames_ > 0) {
     line = std::format(
@@ -56,7 +58,7 @@ std::optional<std::string> Stats::Report(double seconds) {
         "Mbit/s, {} skipped",
         static_cast<double>(frames_) / seconds,
         acks_ ? latency_ms_ / static_cast<double>(acks_) : 0.0, max_latency_ms_,
-        static_cast<double>(bytes_) * 8 / seconds / 1e6, dropped_);
+        static_cast<double>(bytes_) * CHAR_BIT / seconds / kMega, dropped_);
     // What sending took the encoder's thread (over UDP, the datagrams go out
     // right there: so much of it was in the system's send calls).
     auto us = [](std::chrono::nanoseconds t) {

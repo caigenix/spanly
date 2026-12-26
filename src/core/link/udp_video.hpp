@@ -21,7 +21,6 @@
 // u16, payload), key "spanly udp c2s": the newest input and the ones before it.
 
 #include <array>
-#include <functional>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -37,7 +36,25 @@ namespace spanly {
 constexpr uint16_t kUdpVideoPort = 27185;
 // Keeps datagrams under ~1200 bytes: no IP fragmentation.
 constexpr size_t kUdpChunk = 1150;
-constexpr size_t kUdpTokenSize = 16;
+/// What a device registers with: random, from its UDP_OFFER.
+using UdpToken = std::array<uint8_t, kUdpTokenSize>;
+/// In front of every datagram but a registration: its number, the nonce it is
+/// sealed with.
+constexpr size_t kUdpSeqSize = sizeof(uint64_t);
+/// Room for any datagram a device sends.
+constexpr size_t kMaxUdpReceive = 2048;
+
+/// The link of a device that takes its video over UDP (TcpLink). Called on
+/// the endpoint's receive thread.
+class UdpPeer {
+ public:
+  virtual ~UdpPeer() = default;
+  /// The device registered, from `from`; `heard`: it hears the host's pings.
+  virtual void OnRegistered(const net::Address& from, bool heard) = 0;
+  /// Any other datagram from the address the device last registered from
+  /// (hearing the host's pings); valid during the call.
+  virtual void OnDatagram(ByteView datagram) = 0;
+};
 
 /// The host end: one socket for every device, opened once and given to the
 /// listener whose links send with it.
@@ -48,15 +65,10 @@ class UdpEndpoint {
   /// the process ends, also while exit() runs the static destructors.
   static UdpEndpoint& Open(bool enabled);
   bool Available() const { return enabled_ && socket_.Valid(); }
-  /// Runs on the receive thread for each registration: where it came from,
-  /// and whether the device hears the host's pings.
-  using Attached = std::function<void(const net::Address&, bool heard)>;
-  /// Runs on the receive thread for every other datagram from the address the
-  /// device last registered from (hearing the host's pings).
-  using Datagram = std::function<void(ByteView)>;
-  /// Wait for a device presenting `token`.
-  void Expect(const Bytes& token, Attached attached, Datagram datagram);
-  void Forget(const Bytes& token);
+  /// Wait for a device presenting `token`: `peer` hears of it, and of what it
+  /// sends.
+  void Expect(const UdpToken& token, std::weak_ptr<UdpPeer> peer);
+  void Forget(const UdpToken& token);
   bool Send(const net::Address& to, ByteView datagram) const {
     return net::SendTo(socket_, to, datagram);
   }
@@ -64,36 +76,37 @@ class UdpEndpoint {
  private:
   explicit UdpEndpoint(bool enabled);
   void ReceiveLoop();
+  /// The link of the device that last registered from `from`, if any.
+  std::shared_ptr<UdpPeer> PeerAt(const net::Address& from);
 
   net::Socket socket_;
   const bool enabled_;
   std::mutex m_;
-  using Token = std::array<uint8_t, kUdpTokenSize>;
-  static std::optional<Token> ParseToken(ByteView bytes);
   struct Expected {
-    Attached attached;
-    Datagram datagram;
+    std::weak_ptr<UdpPeer> peer;
     std::optional<net::Address> from;  // its last registration's
   };
-  std::map<Token, Expected> expected_;
+  std::map<UdpToken, Expected> expected_;
   std::thread thread_;
 };
 
 /// Splits a message into encrypted datagrams for one device, one at a time in
 /// the same memory, with each block's parity datagrams after its data
-/// (core/link/fec.hpp). One thread at a time.
+/// (core/link/fec.hpp). One thread at a time. All its memory is in the object
+/// (some 40 KB, most of it parity): a member of its link, not a local.
 class UdpPacketizer {
  public:
   /// The plaintext header: type, id, length, block, index and parity count.
-  static constexpr size_t kHeader = 13;
+  static constexpr size_t kHeader = sizeof(uint8_t) + 2 * sizeof(uint32_t) +
+                                    sizeof(uint16_t) + 2 * sizeof(uint8_t);
   /// seq + header + chunk + tag.
   static constexpr size_t kMaxDatagram =
-      8 + kHeader + kUdpChunk + crypto::kTagSize;
+      kUdpSeqSize + kHeader + kUdpChunk + crypto::kTagSize;
 
   /// `first_seq`: where its sequence numbers (the nonces) start; two
   /// packetizers with one key must never reach each other's.
   explicit UdpPacketizer(const crypto::Key& key, uint64_t first_seq = 1)
-      : aead_(key), seq_(first_seq), parity_(std::make_unique<Parity>()) {}
+      : aead_(key), seq_(first_seq) {}
   /// Parity shards per data shard (fec::ParityCount), from the next Start().
   void SetOverhead(double overhead) { overhead_ = overhead; }
   /// Starts on a message whose payload is `head` followed by `body` (both kept
@@ -119,10 +132,8 @@ class UdpPacketizer {
   double overhead_ = fec::kBaseOverhead;
   fec::Layout layout_{0, kUdpChunk};
   size_t block_ = 0, index_ = 0, k_ = 0, m_ = 0, parity_length_ = 0;
-  /// The current block's parity, made as its data goes out (on the heap: too
-  /// big for a stack).
-  using Parity = std::array<std::array<uint8_t, kUdpChunk>, fec::kMaxParity>;
-  std::unique_ptr<Parity> parity_;
+  /// The current block's parity, made as its data goes out.
+  std::array<std::array<uint8_t, kUdpChunk>, fec::kMaxParity> parity_{};
 };
 
 }  // namespace spanly

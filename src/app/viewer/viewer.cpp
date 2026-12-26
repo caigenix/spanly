@@ -23,6 +23,11 @@ namespace {
 
 constexpr uint16_t kPort = 27184;   // hosts' Wi-Fi port and beacon
 constexpr auto kGiveUpAfter = 30s;  // reconnecting a lost connection
+/// Connecting, connecting to pair, and each step of pairing.
+constexpr int kConnectMs = 4000, kPairConnectMs = 3000, kPairStepMs = 5000;
+/// How long the users have to compare the codes.
+constexpr auto kAskFor = 130s;
+constexpr int kAskForMs = std::chrono::milliseconds(kAskFor).count();
 
 /// As the user would type it back: the port only when it isn't the usual one.
 std::string AddressText(const HostAddress& a) {
@@ -85,7 +90,7 @@ void Viewer::Connect(const Target& t) {
     std::shared_ptr<ViewerLink> link;
     std::optional<std::string> id;
     std::string why;
-    net::Socket s = ConnectTcp(t.address.host, t.address.port, 4000);
+    net::Socket s = ConnectTcp(t.address.host, t.address.port, kConnectMs);
     if (!s.Valid()) {
       why = "unreachable";
     } else {
@@ -225,12 +230,12 @@ void Viewer::Pair(const NearbyHost& host) {
   if (pairing_.exchange(true)) return;
   std::thread([this, host, hosts = hosts_, alive = alive_,
                self = pairing::Peer{own_id_, own_name_}] {
-    net::Socket s = ConnectTcp(host.address, kPort, 3000);
+    net::Socket s = ConnectTcp(host.address, kPort, kPairConnectMs);
     std::optional<pairing::Agreement> agreement;
     std::optional<Bytes> secret;
     bool yes = false;
     if (s.Valid()) {
-      net::SetReceiveTimeout(s, 5000);
+      net::SetReceiveTimeout(s, kPairStepMs);
       pairing::Viewer side(s, self);
       agreement = side.Start();
       if (agreement) {
@@ -245,8 +250,8 @@ void Viewer::Pair(const NearbyHost& host) {
                   code.substr(0, 3), code.substr(3), name),
               Tr("Pair"), Tr("Cancel")));
         });
-        yes = said.wait_for(130s) == std::future_status::ready && said.get();
-        net::SetReceiveTimeout(s, 130000);  // the other user may still look
+        yes = said.wait_for(kAskFor) == std::future_status::ready && said.get();
+        net::SetReceiveTimeout(s, kAskForMs);  // the other user may still look
         secret = side.Finish(yes);
       }
     }
@@ -261,7 +266,7 @@ void Viewer::Pair(const NearbyHost& host) {
         return;
       }
       std::string id = ToHex(agreement->peer.id);
-      if (!secret || secret->size() != 32) {
+      if (!secret || secret->size() != kSecretSize) {
         Log("viewer: {} wasn't paired", agreement->peer.name);
         if (yes) {
           Tell(Trf("{} wasn't paired", agreement->peer.name),

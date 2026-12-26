@@ -31,23 +31,9 @@ std::string Clean(std::string s) {
   return s;
 }
 
-std::optional<Bytes> FromHex(std::string_view s, size_t bytes) {
-  if (s.size() != bytes * 2) return std::nullopt;
-  Bytes out(bytes);
-  for (size_t i = 0; i < bytes; ++i) {
-    auto [end, error] =
-        std::from_chars(s.data() + i * 2, s.data() + i * 2 + 2, out[i], 16);
-    if (error != std::errc() || end != s.data() + i * 2 + 2)
-      return std::nullopt;
-  }
-  return out;
-}
-
-bool IsId(std::string_view s) {
-  return s.size() == 32 && std::ranges::all_of(s, [](char c) {
-           return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
-         });
-}
+/// Its last use is saved at most this often, in seconds: a device says HELLO
+/// again each time it turns.
+constexpr int64_t kSaveEvery = 60;
 
 bool OnCable(const PairedDevice& d, const std::string& usb_serial) {
   return !d.usb_serial.empty() && d.usb_serial == Clean(usb_serial);
@@ -96,8 +82,9 @@ Bytes PairedDevices::Pair(const std::string& id, const std::string& name,
     list_.push_back({id, Clean(name), {}, 0, {}});
     it = std::prev(list_.end());
   }
-  if (renew || !OnCable(*it, usb_serial) || it->secret.size() != 32) {
-    it->secret = crypto::Random(32);
+  if (renew || !OnCable(*it, usb_serial) || it->secret.size() != kSecretSize) {
+    it->secret.resize(kSecretSize);
+    crypto::RandomBytes(it->secret.data(), it->secret.size());
     changed = true;
   }
   if (!name.empty() && Clean(name) != it->name) {
@@ -109,9 +96,8 @@ Bytes PairedDevices::Pair(const std::string& id, const std::string& name,
     changed = true;
   }
   Bytes secret = it->secret;
-  // A device says HELLO again each time it turns: save at most once a minute.
   int64_t now = Now();
-  if (changed || now - it->last_used >= 60) {
+  if (changed || now - it->last_used >= kSaveEvery) {
     it->last_used = now;
     Sort(list_);
     SaveLocked();
@@ -125,7 +111,7 @@ void PairedDevices::Used(const std::string& id, const std::string& name) {
   if (it == list_.end()) return;
   int64_t now = Now();
   bool renamed = !name.empty() && Clean(name) != it->name;
-  if (!renamed && now - it->last_used < 60) return;
+  if (!renamed && now - it->last_used < kSaveEvery) return;
   if (renamed) it->name = Clean(name);
   it->last_used = now;
   Sort(list_);
@@ -172,19 +158,20 @@ std::vector<PairedDevice> PairedDevices::Decode(const std::string& text) {
     rest = end == std::string_view::npos ? std::string_view{}
                                          : rest.substr(end + 1);
     // ID, secret, last use, USB serial; the name is the rest of the line.
-    std::vector<std::string_view> fields;
-    for (int i = 0; i < 4; ++i) {
+    constexpr size_t kBeforeName = 4;
+    InplaceVector<std::string_view, kBeforeName> fields;
+    while (fields.size() < kBeforeName) {
       size_t tab = line.find('\t');
       if (tab == std::string_view::npos) break;
       fields.push_back(line.substr(0, tab));
       line.remove_prefix(tab + 1);
     }
-    if (fields.size() != 4 || !IsId(fields[0])) continue;
-    auto secret = FromHex(fields[1], 32);
+    if (fields.size() != kBeforeName || !IsHexId(fields[0])) continue;
+    auto secret = FromHex(fields[1]);
     int64_t used = 0;
     auto [p, error] = std::from_chars(
         fields[2].data(), fields[2].data() + fields[2].size(), used);
-    if (!secret || error != std::errc() ||
+    if (!secret || secret->size() != kSecretSize || error != std::errc() ||
         p != fields[2].data() + fields[2].size() ||
         std::ranges::find(out, fields[0], &PairedDevice::id) != out.end()) {
       continue;
