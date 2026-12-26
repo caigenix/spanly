@@ -130,29 +130,32 @@ void Pen::Proximity(bool enter, bool eraser) {
 }
 
 void Pen::Post(const PenEvent& pe, CGPoint p, int clicks, CGEventFlags flags) {
-  if (pe.action == PenEvent::kOut) return Leave(p);
+  if (pe.action == PenEvent::Action::kOut) return Leave(p);
   bool eraser = (pe.buttons & PenEvent::kEraser) != 0;
   if (in_range_ && eraser != eraser_) Proximity(false, eraser_);
   if (!in_range_) Proximity(true, eraser);
   CGEventType type = kCGEventNull;
   switch (pe.action) {
-    case PenEvent::kDown:
+    case PenEvent::Action::kDown:
       down_ = true;
       right_ = (pe.buttons & PenEvent::kBarrel) != 0;
       type = right_ ? kCGEventRightMouseDown : kCGEventLeftMouseDown;
       break;
-    case PenEvent::kMove:
+    case PenEvent::Action::kMove:
       type = !down_   ? kCGEventMouseMoved
              : right_ ? kCGEventRightMouseDragged
                       : kCGEventLeftMouseDragged;
       break;
-    case PenEvent::kUp:
+    case PenEvent::Action::kUp:
       if (!down_) return;
       down_ = false;
       type = right_ ? kCGEventRightMouseUp : kCGEventLeftMouseUp;
       break;
-    default:  // hover
+    case PenEvent::Action::kHover:
       type = kCGEventMouseMoved;
+      break;
+    case PenEvent::Action::kOut:
+      return;  // Leave, above
   }
   CGEventRef e = CGEventCreateMouseEvent(
       nullptr, type, p, right_ ? kCGMouseButtonRight : kCGMouseButtonLeft);

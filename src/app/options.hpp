@@ -8,6 +8,8 @@
 #include <optional>
 #include <string>
 
+#include "platform/platform.hpp"
+
 namespace spanly {
 
 struct Options {
@@ -18,11 +20,12 @@ struct Options {
   std::optional<std::string> display_name;
   // Unset: Retina over USB, standard over Wi-Fi.
   std::optional<bool> hi_dpi;
-  std::string codec = "hevc";
+  // The best one to use; H.264 where the device can't decode HEVC.
+  platform::Codec codec = platform::Codec::kHevc;
   // While on battery, on Automatic; 0: the same as on power.
   int battery_fps = kBatteryFps;
   bool stats = false;
-  std::optional<std::string> position;
+  std::optional<platform::Placement> position;
   double linger_seconds = kLingerSeconds;
   std::optional<int> fps;  // instead of each device's frame rate
   std::optional<double> bitrate_mbps;
@@ -34,7 +37,7 @@ struct Options {
   std::optional<std::string> url;
 
   /// Nothing when the app should exit right away (--help, --version, an unknown
-  /// option), with the exit code in `exit_code`.
+  /// option or choice), with the exit code in `exit_code`.
   static std::optional<Options> Parse(int argc, char** argv, int& exit_code);
 };
 

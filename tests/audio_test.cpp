@@ -126,7 +126,7 @@ TEST(AudioCodecTest, AUdpPacketIsADatagramAndItsCopy) {
   key[0] = 9;
   UdpPacketizer packetizer(key, uint64_t{1} << 63U);
   const Bytes packet(160, 0x42);
-  packetizer.Start(static_cast<uint8_t>(Msg::kAudio), 7, packet);
+  packetizer.Start(Msg::kAudio, 7, packet);
   std::vector<Bytes> plain;
   for (ByteView d = packetizer.Next(); !d.empty(); d = packetizer.Next()) {
     uint64_t seq = 0;

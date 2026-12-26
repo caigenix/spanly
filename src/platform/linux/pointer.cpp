@@ -6,10 +6,10 @@
 // (neither has a pen), the device's own mouse and keyboard as a mouse and
 // keyboard.
 #include <chrono>
-#include <iterator>
 #include <memory>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include "core/protocol/hid.hpp"
 #include "core/utf8.hpp"
@@ -36,20 +36,26 @@ int Keysym(uint32_t c) {
 
 class ScreenPointer : public Pointer {
  public:
-  void Touch(uint8_t action, float x, float y) override {
+  void Touch(TouchAction action, float x, float y) override {
     auto* s = Session();
     if (!s) return;
     last_touch_ = Clock::now();
     MoveTo(*s, x, y);
-    if (action == kTouchDown) {
-      down_ = true;
-      s->Button(screen::kButtonLeft, true);
-    } else if (action == kTouchUp && down_) {
-      down_ = false;
-      s->Button(screen::kButtonLeft, false);
-    } else if (action == kTouchLongPress) {
-      s->Button(screen::kButtonRight, true);
-      s->Button(screen::kButtonRight, false);
+    switch (action) {
+      case TouchAction::kDown:
+        down_ = true;
+        s->Button(screen::kButtonLeft, true);
+        break;
+      case TouchAction::kMove:
+        break;
+      case TouchAction::kUp:
+        if (down_) s->Button(screen::kButtonLeft, false);
+        down_ = false;
+        break;
+      case TouchAction::kLongPress:
+        s->Button(screen::kButtonRight, true);
+        s->Button(screen::kButtonRight, false);
+        break;
     }
   }
 
@@ -59,32 +65,42 @@ class ScreenPointer : public Pointer {
     auto* s = Session();
     if (!s) return;
     MoveTo(*s, e.x, e.y);
-    if (e.action == PenEvent::kDown) {
-      pen_button_ = (e.buttons & PenEvent::kBarrel) != 0 ? screen::kButtonRight
-                                                         : screen::kButtonLeft;
-      s->Button(pen_button_, true);
-    } else if ((e.action == PenEvent::kUp || e.action == PenEvent::kOut) &&
-               pen_button_ != 0) {
-      s->Button(pen_button_, false);
-      pen_button_ = 0;
+    switch (e.action) {
+      case PenEvent::Action::kDown:
+        pen_button_ = (e.buttons & PenEvent::kBarrel) != 0
+                          ? screen::kButtonRight
+                          : screen::kButtonLeft;
+        s->Button(pen_button_, true);
+        break;
+      case PenEvent::Action::kUp:
+      case PenEvent::Action::kOut:
+        if (pen_button_ != 0) s->Button(pen_button_, false);
+        pen_button_ = 0;
+        break;
+      case PenEvent::Action::kHover:
+      case PenEvent::Action::kMove:
+        break;
     }
   }
 
   void Mouse(const MouseEvent& m) override {
     auto* s = Session();
-    if (!s || m.button >= std::size(screen::kMouseButtons)) return;
+    if (!s) return;
     MoveTo(*s, m.x, m.y);
-    if (m.action == MouseEvent::kMove) return;
-    int button = screen::kMouseButtons[m.button];
-    unsigned bit = 1U << m.button;
-    if (m.action == MouseEvent::kDown) {
-      buttons_ |= bit;
-    } else if ((buttons_ & bit) == 0) {
-      return;
-    } else {
-      buttons_ &= ~bit;
+    int button = screen::kMouseButtons[std::to_underlying(m.button)];
+    unsigned bit = ButtonBit(m.button);
+    switch (m.action) {
+      case MouseEvent::Action::kMove:
+        break;
+      case MouseEvent::Action::kDown:
+        buttons_ |= bit;
+        s->Button(button, true);
+        break;
+      case MouseEvent::Action::kUp:
+        if ((buttons_ & bit) != 0) s->Button(button, false);
+        buttons_ &= ~bit;
+        break;
     }
-    s->Button(button, m.action == MouseEvent::kDown);
   }
 
   /// A wheel turned away from the user scrolls up.
@@ -122,9 +138,9 @@ class ScreenPointer : public Pointer {
       keys_.ForEach([s](uint16_t usage) {
         if (auto key = hid::ByUsage(usage)) s->SendKey(key->evdev, false);
       });
-      for (size_t i = 0; i < std::size(screen::kMouseButtons); ++i) {
-        if ((buttons_ & (1U << i)) != 0)
-          s->Button(screen::kMouseButtons[i], false);
+      for (MouseEvent::Button b : kEveryMouseButton) {
+        if ((buttons_ & ButtonBit(b)) != 0)
+          s->Button(screen::kMouseButtons[std::to_underlying(b)], false);
       }
       if (pen_button_ != 0) s->Button(pen_button_, false);
       if (down_) s->Button(screen::kButtonLeft, false);
@@ -136,7 +152,7 @@ class ScreenPointer : public Pointer {
   }
 
   /// Content follows the fingers: dragged down, it scrolls up.
-  void Scroll(uint8_t, uint8_t, bool, float x, float y, float dx,
+  void Scroll(ScrollKind, ScrollPhase, bool, float x, float y, float dx,
               float dy) override {
     auto* s = Session();
     if (!s) return;
@@ -146,10 +162,10 @@ class ScreenPointer : public Pointer {
              -static_cast<double>(dy) * s->Height());
   }
 
-  void Zoom(int8_t direction, float, float) override {
+  void Zoom(ZoomStep step, float, float) override {
     auto* s = Session();
     if (!s) return;
-    int key = direction > 0 ? kKeyEqual : kKeyMinus;
+    int key = step == ZoomStep::kIn ? kKeyEqual : kKeyMinus;
     s->SendKey(kKeyLeftCtrl, true);
     s->SendKey(key, true);
     s->SendKey(key, false);

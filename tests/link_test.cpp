@@ -116,8 +116,7 @@ std::optional<uint32_t> NextAck(const net::Socket& device,
   uint8_t buf[4096];
   for (auto deadline = Clock::now() + 5s; Clock::now() < deadline;) {
     while (auto m = reader.Next()) {
-      if (m->type == static_cast<uint8_t>(Msg::kAck))
-        return U32At(m->payload, 0);
+      if (m->type == Msg::kAck) return U32At(m->payload, 0);
     }
     int64_t n = net::Receive(device, buf, sizeof buf);
     if (n <= 0) return std::nullopt;
@@ -136,8 +135,7 @@ std::vector<uint32_t> NextAcks(const net::Socket& device, RecordOpener& opener,
   std::vector<uint32_t> ids;
   for (auto deadline = Clock::now() + 5s; Clock::now() < deadline;) {
     while (auto m = reader.Next()) {
-      if (m->type == static_cast<uint8_t>(Msg::kAck))
-        ids.push_back(U32At(m->payload, 0));
+      if (m->type == Msg::kAck) ids.push_back(U32At(m->payload, 0));
     }
     if (ids.size() >= n) break;
     int64_t got = net::Receive(device, buf, sizeof buf);

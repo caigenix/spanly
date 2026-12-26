@@ -20,6 +20,8 @@ cmake --build --preset linux-tidy --target cppcheck   # Cppcheck (2.19, as on Ub
   ([AGENTS.md](https://github.com/caigenix/spanly/blob/main/AGENTS.md), "Numbers have names"), but in
   `tests/` and `bench/`. The audio driver (`src/driver`) isn't checked. MSVC's `/analyze` covers the
   Windows code (`windows-analyze` preset), and CodeQL scans for security issues.
+- **Compiler warnings**: every one is an error in CI (`SPANLY_WERROR`). A `switch` that misses one of
+  an enum's choices is among them (`-Wswitch`; C4062 with MSVC, which `/W4` leaves out).
 - **Cppcheck**: a second static analyzer, with every check on (`--enable=all`, inconclusive ones,
   exhaustive depth). Suppressions, each with its reason, are in `tools/cppcheck-suppressions.txt`.
 - **Memory errors and leaks**: the `<os>-asan` presets build with AddressSanitizer, UBSan and

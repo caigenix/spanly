@@ -15,7 +15,7 @@
 namespace spanly {
 
 void UsbLink::HandleMessage(const Message& m) {
-  if (m.type == static_cast<uint8_t>(Msg::kHello)) {
+  if (m.type == Msg::kHello) {
     bool first = false;
     {
       std::scoped_lock l(m_);

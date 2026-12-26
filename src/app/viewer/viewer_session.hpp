@@ -27,9 +27,9 @@ namespace spanly {
 
 /// What the host said it offers (MODE and DISPLAY_OPTIONS).
 struct HostChoices {
-  uint8_t mode = 0;        // 0 extend, 1 mirror
-  uint8_t modes = 0;       // bit 0 extend, bit 1 mirror
-  uint8_t resolution = 0;  // 0 automatic, 1 sharpest, 2 lightest
+  Mode mode = Mode::kExtend;
+  uint8_t modes = 0;  // bit 0 extend, bit 1 mirror
+  Quality resolution = Quality::kAuto;
   uint16_t text_size = 0;  // percent, 0 = the host's own choice
   uint8_t frame_rate = 0;  // 0 automatic
   uint8_t can_choose = 0;  // bit 0 resolution, bit 1 text size, bit 2 rate
@@ -75,8 +75,8 @@ class ViewerSession : public std::enable_shared_from_this<ViewerSession> {
   const std::string& HostName() const { return host_name_; }
   bool Connected() const;
   HostChoices Choices() const;
-  void SetMode(uint8_t mode);
-  void SetResolution(uint8_t resolution);
+  void SetMode(Mode mode);
+  void SetResolution(Quality resolution);
   void SetFullScreen(bool on);
 
  private:

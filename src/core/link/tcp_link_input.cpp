@@ -44,9 +44,10 @@ void TcpLink::OnDatagram(ByteView datagram) {
   uint32_t count = in.U8();
   for (uint32_t i = 0; i < count; ++i) {
     if (in.Left() < kMessageHead) return;
-    uint8_t type = in.U8();
+    uint8_t said = in.U8();
     size_t size = in.U16();
-    if (size > in.Left() || !IsInput(type) || !Plausible(type, size)) return;
+    auto type = static_cast<Msg>(said);
+    if (size > in.Left() || !IsInput(type) || !Plausible(said, size)) return;
     Input(first + i, {type, in.Raw(size)});
   }
 }

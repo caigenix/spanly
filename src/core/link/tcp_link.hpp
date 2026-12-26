@@ -147,7 +147,7 @@ class TcpLink : public Link, public UdpPeer {
   static constexpr uint32_t kMaxEarly = 64;
   struct EarlyInput {
     bool waiting = false;
-    uint8_t type = 0;
+    Msg type = Msg::kNop;
     InplaceVector<uint8_t, kMaxInputLength> payload;
   };
   std::array<EarlyInput, kMaxEarly> early_;
