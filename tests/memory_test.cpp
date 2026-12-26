@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <memory>
 #include <span>
 #include <string_view>
 #include <vector>
@@ -83,32 +84,32 @@ std::vector<int16_t> Rising(size_t n, int16_t& next) {
 }
 
 TEST(PcmQueueTest, KeepsTheOrderAroundTheRing) {
-  PcmQueue queue(2);
+  auto queue = std::make_unique<PcmQueue>(2);  // too large for a stack
   int16_t next = 0, expected = 0;
   std::array<int16_t, 960> out{};
   // Many times round, now and then with some left for later.
   for (int i = 0; i < 400; ++i) {
     std::vector<int16_t> in = Rising(960, next);
-    queue.Push(AsBytes(in));
+    queue->Push(AsBytes(in));
     std::span got(out.data(),
-                  queue.Pop(out.data(), i % 10 == 0 ? 480 : out.size()));
+                  queue->Pop(out.data(), i % 10 == 0 ? 480 : out.size()));
     ASSERT_TRUE(std::ranges::equal(got, Rising(got.size(), expected)));
     if (i % 10 == 9) {  // catches up
-      got = got.first(queue.Pop(out.data(), 480));
+      got = got.first(queue->Pop(out.data(), 480));
       ASSERT_TRUE(std::ranges::equal(got, Rising(got.size(), expected)));
     }
   }
 }
 
 TEST(PcmQueueTest, DropsRatherThanDrifts) {
-  PcmQueue queue(1);
+  auto queue = std::make_unique<PcmQueue>(1);  // too large for a stack
   std::vector<int16_t> ten_ms(480, 1);
-  for (int i = 0; i < 100; ++i) queue.Push(AsBytes(ten_ms));
+  for (int i = 0; i < 100; ++i) queue->Push(AsBytes(ten_ms));
   // 150 ms, and the message that went past it.
-  EXPECT_EQ(queue.Frames(), 480U * 16);
+  EXPECT_EQ(queue->Frames(), 480U * 16);
   std::array<int16_t, 480> out{};
-  EXPECT_EQ(queue.Pop(out.data(), out.size()), out.size());
-  EXPECT_EQ(queue.Frames(), 480U * 15);
+  EXPECT_EQ(queue->Pop(out.data(), out.size()), out.size());
+  EXPECT_EQ(queue->Frames(), 480U * 15);
 }
 
 TEST(Utf8Test, TakesACharacterAtATime) {
