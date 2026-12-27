@@ -138,78 +138,89 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('pcm__queue_8hp
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &quot;<a class="code" href="audio__codec_8hpp.html">core/media/audio_codec.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &quot;<a class="code" href="protocol_8hpp.html">core/protocol/protocol.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span> </div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacespanly.html">spanly</a> {</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
-<div class="foldopen" id="foldopen00022" data-start="{" data-end="};">
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno"><a class="line" href="classspanly_1_1PcmQueue.html">   22</a></span><span class="keyword">class </span><a class="code hl_function" href="classspanly_1_1PcmQueue.html#a5f58b7a7c05cacb5faae97d83c8346e6">PcmQueue</a> {</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> <span class="keyword">public</span>:</div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno"><a class="line" href="classspanly_1_1PcmQueue.html#a5f58b7a7c05cacb5faae97d83c8346e6">   24</a></span>  <span class="keyword">explicit</span> <a class="code hl_function" href="classspanly_1_1PcmQueue.html#a5f58b7a7c05cacb5faae97d83c8346e6">PcmQueue</a>(<span class="keywordtype">size_t</span> channels) : channels_(channels) {}</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span></div>
-<div class="foldopen" id="foldopen00027" data-start="{" data-end="}">
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno"><a class="line" href="classspanly_1_1PcmQueue.html#adc246844d663d0a8b6bbfe121c329fab">   27</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1PcmQueue.html#adc246844d663d0a8b6bbfe121c329fab">Push</a>(<a class="code hl_typedef" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> pcm) {</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    <span class="keywordtype">size_t</span> n = pcm.size() / <span class="keyword">sizeof</span>(int16_t);</div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    std::scoped_lock l(m_);</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>    <span class="keywordflow">if</span> (size_ &gt; kMaxBehind * channels_ || n &gt; kCapacity - size_) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    <span class="keywordtype">size_t</span> at = (first_ + size_) % kCapacity;</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    <span class="keywordtype">size_t</span> head = std::min(n, kCapacity - at);</div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    <span class="keywordflow">if</span> (head &gt; 0)</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>      std::memcpy(&amp;samples_[at], pcm.data(), head * <span class="keyword">sizeof</span>(int16_t));</div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    <span class="keywordflow">if</span> (n &gt; head) {</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>      std::memcpy(samples_.data(), pcm.data() + head * <span class="keyword">sizeof</span>(int16_t),</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>                  (n - head) * <span class="keyword">sizeof</span>(int16_t));</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    }</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    size_ += n;</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>  }</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacespanly.html">spanly</a></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>{</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
+<div class="foldopen" id="foldopen00023" data-start="{" data-end="};">
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno"><a class="line" href="classspanly_1_1PcmQueue.html">   23</a></span><span class="keyword">class </span><a class="code hl_function" href="classspanly_1_1PcmQueue.html#a5f58b7a7c05cacb5faae97d83c8346e6">PcmQueue</a></div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>{</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span> <span class="keyword">public</span>:</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno"><a class="line" href="classspanly_1_1PcmQueue.html#a5f58b7a7c05cacb5faae97d83c8346e6">   26</a></span>  <span class="keyword">explicit</span> <a class="code hl_function" href="classspanly_1_1PcmQueue.html#a5f58b7a7c05cacb5faae97d83c8346e6">PcmQueue</a>(<span class="keywordtype">size_t</span> channels) : channels_(channels) {}</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span></div>
+<div class="foldopen" id="foldopen00029" data-start="{" data-end="}">
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno"><a class="line" href="classspanly_1_1PcmQueue.html#adc246844d663d0a8b6bbfe121c329fab">   29</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classspanly_1_1PcmQueue.html#adc246844d663d0a8b6bbfe121c329fab">Push</a>(<a class="code hl_typedef" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> pcm)</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>  {</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    <span class="keywordtype">size_t</span> n = pcm.size() / <span class="keyword">sizeof</span>(int16_t);</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    std::scoped_lock l(m_);</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    <span class="keywordflow">if</span> (size_ &gt; kMaxBehind * channels_ || n &gt; kCapacity - size_)</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    {</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>      <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    }</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    <span class="keywordtype">size_t</span> at = (first_ + size_) % kCapacity;</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    <span class="keywordtype">size_t</span> head = std::min(n, kCapacity - at);</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    <span class="keywordflow">if</span> (head &gt; 0)</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>    {</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>      std::memcpy(&amp;samples_[at], pcm.data(), head * <span class="keyword">sizeof</span>(int16_t));</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    }</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    <span class="keywordflow">if</span> (n &gt; head)</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    {</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>      std::memcpy(samples_.data(), pcm.data() + head * <span class="keyword">sizeof</span>(int16_t),</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>                  (n - head) * <span class="keyword">sizeof</span>(int16_t));</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    }</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    size_ += n;</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>  }</div>
 </div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span></div>
-<div class="foldopen" id="foldopen00043" data-start="{" data-end="}">
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno"><a class="line" href="classspanly_1_1PcmQueue.html#a35828ad8dc5f74830dd166c4a151ea87">   43</a></span>  <span class="keywordtype">size_t</span> <a class="code hl_function" href="classspanly_1_1PcmQueue.html#a35828ad8dc5f74830dd166c4a151ea87">Pop</a>(int16_t* out, <span class="keywordtype">size_t</span> n) {</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    std::scoped_lock l(m_);</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    n = std::min(n, size_);</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    n -= n % channels_;</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    <span class="keywordtype">size_t</span> head = std::min(n, kCapacity - first_);</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    std::copy_n(samples_.begin() + <span class="keyword">static_cast&lt;</span>ptrdiff_t<span class="keyword">&gt;</span>(first_), head, out);</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    std::copy_n(samples_.begin(), n - head, out + head);</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    first_ = (first_ + n) % kCapacity;</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    size_ -= n;</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    <span class="keywordflow">return</span> n;</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>  }</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span></div>
+<div class="foldopen" id="foldopen00052" data-start="{" data-end="}">
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno"><a class="line" href="classspanly_1_1PcmQueue.html#a35828ad8dc5f74830dd166c4a151ea87">   52</a></span>  <span class="keywordtype">size_t</span> <a class="code hl_function" href="classspanly_1_1PcmQueue.html#a35828ad8dc5f74830dd166c4a151ea87">Pop</a>(int16_t* out, <span class="keywordtype">size_t</span> n)</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>  {</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>    std::scoped_lock l(m_);</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    n = std::min(n, size_);</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    n -= n % channels_;</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    <span class="keywordtype">size_t</span> head = std::min(n, kCapacity - first_);</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    std::copy_n(samples_.begin() + <span class="keyword">static_cast&lt;</span>ptrdiff_t<span class="keyword">&gt;</span>(first_), head, out);</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    std::copy_n(samples_.begin(), n - head, out + head);</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    first_ = (first_ + n) % kCapacity;</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>    size_ -= n;</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    <span class="keywordflow">return</span> n;</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>  }</div>
 </div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span></div>
-<div class="foldopen" id="foldopen00056" data-start="{" data-end="}">
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno"><a class="line" href="classspanly_1_1PcmQueue.html#af409eb573874012be5cccadae5ec33d0">   56</a></span>  <span class="keywordtype">size_t</span> <a class="code hl_function" href="classspanly_1_1PcmQueue.html#af409eb573874012be5cccadae5ec33d0">Frames</a>() {</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    std::scoped_lock l(m_);</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    <span class="keywordflow">return</span> size_ / channels_;</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>  }</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span></div>
+<div class="foldopen" id="foldopen00066" data-start="{" data-end="}">
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno"><a class="line" href="classspanly_1_1PcmQueue.html#af409eb573874012be5cccadae5ec33d0">   66</a></span>  <span class="keywordtype">size_t</span> <a class="code hl_function" href="classspanly_1_1PcmQueue.html#af409eb573874012be5cccadae5ec33d0">Frames</a>()</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>  {</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    std::scoped_lock l(m_);</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    <span class="keywordflow">return</span> size_ / channels_;</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>  }</div>
 </div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span> </div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span> <span class="keyword">private</span>:</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>  <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">size_t</span> kMillisecond = <a class="code hl_variable" href="namespacespanly.html#af7a25acbec9ed921f3ae9a2f4407faa3">kAudioRate</a> / 1000;</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>  <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">size_t</span> kMaxBehind = 150 * kMillisecond;  <span class="comment">// frames</span></div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>  <span class="comment">// Room for that in stereo and what comes on top: a message&#39;s worth.</span></div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>  <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">size_t</span> kCapacity =</div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>      2 * kMaxBehind + <a class="code hl_variable" href="namespacespanly.html#ab7ce498128a8e2ea3816d0ff0f663de5">kMaxPcm</a> / <span class="keyword">sizeof</span>(int16_t);</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span> </div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>  <span class="keyword">const</span> <span class="keywordtype">size_t</span> channels_;</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>  std::mutex m_;</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>  std::array&lt;int16_t, kCapacity&gt; samples_{};</div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>  <span class="keywordtype">size_t</span> first_ = 0;</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>  <span class="keywordtype">size_t</span> size_ = 0;</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>};</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span> </div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span> <span class="keyword">private</span>:</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>  <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">size_t</span> kMillisecond = <a class="code hl_variable" href="namespacespanly.html#af7a25acbec9ed921f3ae9a2f4407faa3">kAudioRate</a> / 1000;</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>  <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">size_t</span> kMaxBehind = 150 * kMillisecond;  <span class="comment">// frames</span></div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>  <span class="comment">// Room for that in stereo and what comes on top: a message&#39;s worth.</span></div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>  <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">size_t</span> kCapacity =</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>      2 * kMaxBehind + <a class="code hl_variable" href="namespacespanly.html#ab7ce498128a8e2ea3816d0ff0f663de5">kMaxPcm</a> / <span class="keyword">sizeof</span>(int16_t);</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span> </div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>  <span class="keyword">const</span> <span class="keywordtype">size_t</span> channels_;</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>  std::mutex m_;</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>  std::array&lt;int16_t, kCapacity&gt; samples_{};</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>  <span class="keywordtype">size_t</span> first_ = 0;</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>  <span class="keywordtype">size_t</span> size_ = 0;</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>};</div>
 </div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span> </div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>}  <span class="comment">// namespace spanly</span></div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span> </div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_MEDIA_PCM_QUEUE_HPP_</span></div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span> </div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>}  <span class="comment">// namespace spanly</span></div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span> </div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_MEDIA_PCM_QUEUE_HPP_</span></div>
 <div class="ttc" id="aaudio__codec_8hpp_html"><div class="ttname"><a href="audio__codec_8hpp.html">audio_codec.hpp</a></div></div>
-<div class="ttc" id="aclassspanly_1_1PcmQueue_html_a35828ad8dc5f74830dd166c4a151ea87"><div class="ttname"><a href="classspanly_1_1PcmQueue.html#a35828ad8dc5f74830dd166c4a151ea87">spanly::PcmQueue::Pop</a></div><div class="ttdeci">size_t Pop(int16_t *out, size_t n)</div><div class="ttdoc">The next samples, whole frames, n at most; how many there were.</div><div class="ttdef"><b>Definition</b> <a href="#l00043">pcm_queue.hpp:43</a></div></div>
-<div class="ttc" id="aclassspanly_1_1PcmQueue_html_a5f58b7a7c05cacb5faae97d83c8346e6"><div class="ttname"><a href="classspanly_1_1PcmQueue.html#a5f58b7a7c05cacb5faae97d83c8346e6">spanly::PcmQueue::PcmQueue</a></div><div class="ttdeci">PcmQueue(size_t channels)</div><div class="ttdef"><b>Definition</b> <a href="#l00024">pcm_queue.hpp:24</a></div></div>
-<div class="ttc" id="aclassspanly_1_1PcmQueue_html_adc246844d663d0a8b6bbfe121c329fab"><div class="ttname"><a href="classspanly_1_1PcmQueue.html#adc246844d663d0a8b6bbfe121c329fab">spanly::PcmQueue::Push</a></div><div class="ttdeci">void Push(ByteView pcm)</div><div class="ttdoc">pcm: whole 16-bit samples, interleaved.</div><div class="ttdef"><b>Definition</b> <a href="#l00027">pcm_queue.hpp:27</a></div></div>
-<div class="ttc" id="aclassspanly_1_1PcmQueue_html_af409eb573874012be5cccadae5ec33d0"><div class="ttname"><a href="classspanly_1_1PcmQueue.html#af409eb573874012be5cccadae5ec33d0">spanly::PcmQueue::Frames</a></div><div class="ttdeci">size_t Frames()</div><div class="ttdoc">Whole frames waiting.</div><div class="ttdef"><b>Definition</b> <a href="#l00056">pcm_queue.hpp:56</a></div></div>
-<div class="ttc" id="anamespacespanly_html"><div class="ttname"><a href="namespacespanly.html">spanly</a></div><div class="ttdef"><b>Definition</b> <a href="app_8cpp_source.html#l00019">app.cpp:19</a></div></div>
-<div class="ttc" id="anamespacespanly_html_a33c3a537bdb492d98a6b8c649b098c9b"><div class="ttname"><a href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">spanly::ByteView</a></div><div class="ttdeci">std::span&lt; const uint8_t &gt; ByteView</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00029">protocol.hpp:29</a></div></div>
-<div class="ttc" id="anamespacespanly_html_ab7ce498128a8e2ea3816d0ff0f663de5"><div class="ttname"><a href="namespacespanly.html#ab7ce498128a8e2ea3816d0ff0f663de5">spanly::kMaxPcm</a></div><div class="ttdeci">constexpr size_t kMaxPcm</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00177">protocol.hpp:177</a></div></div>
-<div class="ttc" id="anamespacespanly_html_af7a25acbec9ed921f3ae9a2f4407faa3"><div class="ttname"><a href="namespacespanly.html#af7a25acbec9ed921f3ae9a2f4407faa3">spanly::kAudioRate</a></div><div class="ttdeci">constexpr int kAudioRate</div><div class="ttdef"><b>Definition</b> <a href="audio__codec_8hpp_source.html#l00024">audio_codec.hpp:24</a></div></div>
+<div class="ttc" id="aclassspanly_1_1PcmQueue_html_a35828ad8dc5f74830dd166c4a151ea87"><div class="ttname"><a href="classspanly_1_1PcmQueue.html#a35828ad8dc5f74830dd166c4a151ea87">spanly::PcmQueue::Pop</a></div><div class="ttdeci">size_t Pop(int16_t *out, size_t n)</div><div class="ttdoc">The next samples, whole frames, n at most; how many there were.</div><div class="ttdef"><b>Definition</b> <a href="#l00052">pcm_queue.hpp:52</a></div></div>
+<div class="ttc" id="aclassspanly_1_1PcmQueue_html_a5f58b7a7c05cacb5faae97d83c8346e6"><div class="ttname"><a href="classspanly_1_1PcmQueue.html#a5f58b7a7c05cacb5faae97d83c8346e6">spanly::PcmQueue::PcmQueue</a></div><div class="ttdeci">PcmQueue(size_t channels)</div><div class="ttdef"><b>Definition</b> <a href="#l00026">pcm_queue.hpp:26</a></div></div>
+<div class="ttc" id="aclassspanly_1_1PcmQueue_html_adc246844d663d0a8b6bbfe121c329fab"><div class="ttname"><a href="classspanly_1_1PcmQueue.html#adc246844d663d0a8b6bbfe121c329fab">spanly::PcmQueue::Push</a></div><div class="ttdeci">void Push(ByteView pcm)</div><div class="ttdoc">pcm: whole 16-bit samples, interleaved.</div><div class="ttdef"><b>Definition</b> <a href="#l00029">pcm_queue.hpp:29</a></div></div>
+<div class="ttc" id="aclassspanly_1_1PcmQueue_html_af409eb573874012be5cccadae5ec33d0"><div class="ttname"><a href="classspanly_1_1PcmQueue.html#af409eb573874012be5cccadae5ec33d0">spanly::PcmQueue::Frames</a></div><div class="ttdeci">size_t Frames()</div><div class="ttdoc">Whole frames waiting.</div><div class="ttdef"><b>Definition</b> <a href="#l00066">pcm_queue.hpp:66</a></div></div>
+<div class="ttc" id="anamespacespanly_html"><div class="ttname"><a href="namespacespanly.html">spanly</a></div><div class="ttdef"><b>Definition</b> <a href="app_8cpp_source.html#l00019">app.cpp:20</a></div></div>
+<div class="ttc" id="anamespacespanly_html_a33c3a537bdb492d98a6b8c649b098c9b"><div class="ttname"><a href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">spanly::ByteView</a></div><div class="ttdeci">std::span&lt; const uint8_t &gt; ByteView</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00030">protocol.hpp:30</a></div></div>
+<div class="ttc" id="anamespacespanly_html_ab7ce498128a8e2ea3816d0ff0f663de5"><div class="ttname"><a href="namespacespanly.html#ab7ce498128a8e2ea3816d0ff0f663de5">spanly::kMaxPcm</a></div><div class="ttdeci">constexpr size_t kMaxPcm</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00179">protocol.hpp:179</a></div></div>
+<div class="ttc" id="anamespacespanly_html_af7a25acbec9ed921f3ae9a2f4407faa3"><div class="ttname"><a href="namespacespanly.html#af7a25acbec9ed921f3ae9a2f4407faa3">spanly::kAudioRate</a></div><div class="ttdeci">constexpr int kAudioRate</div><div class="ttdef"><b>Definition</b> <a href="audio__codec_8hpp_source.html#l00025">audio_codec.hpp:25</a></div></div>
 <div class="ttc" id="aprotocol_8hpp_html"><div class="ttname"><a href="protocol_8hpp.html">protocol.hpp</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->

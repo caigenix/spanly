@@ -120,10 +120,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2check
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="code-style-and-checks"></a></p>
-<p>The C++ follows the <a href="https://google.github.io/styleguide/cppguide.html">Google C++ Style Guide</a> (one exception: <span class="tt">std::filesystem</span> is used, see <span class="tt">CPPLINT.cfg</span>). CI checks it, and everything below runs the same locally with the pinned versions:</p>
+<p>The C++ follows the <a href="https://google.github.io/styleguide/cppguide.html">Google C++ Style Guide</a> with two exceptions: braces are Allman's, each on a line of its own, with one around every body (<a href="https://github.com/caigenix/spanly/blob/main/AGENTS.md">AGENTS.md</a>, "Braces"), and <span class="tt">std::filesystem</span> is used (see <span class="tt">CPPLINT.cfg</span>). CI checks it, and everything below runs the same locally with the pinned versions:</p>
 <div class="fragment"><div class="line">pip install clang-format==23.1.1 clang-tidy==22.1.8 cpplint==2.0.2</div>
 <div class="line">FILES=$(git ls-files &#39;src/*.[ch]pp&#39; &#39;tests/*.[ch]pp&#39; &#39;fuzz/*.[ch]pp&#39; &#39;bench/*.[ch]pp&#39;)</div>
-<div class="line">clang-format -i $FILES                 # layout (.clang-format: Google)</div>
+<div class="line">clang-format -i $FILES                 # layout (.clang-format: Google, Allman braces)</div>
 <div class="line">cpplint --quiet $FILES                 # the guide&#39;s other rules (CPPLINT.cfg)</div>
 <div class="line">cmake --preset linux-tidy &amp;&amp; cmake --build --preset linux-tidy</div>
 <div class="line">clang-tidy -p out/build/linux-tidy $(git ls-files &#39;src/core/*.cpp&#39; &#39;src/app/*.cpp&#39; &#39;tests/*.cpp&#39; &#39;bench/*.cpp&#39;)</div>
@@ -165,8 +165,10 @@ Rules from safety-critical code</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">Every choice of an enum in its <span class="tt">switch</span>  </td><td class="markdownTableBodyNone"><span class="tt">-Wswitch</span>, C4062  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">Numbers have names  </td><td class="markdownTableBodyNone"><span class="tt">readability-magic-numbers</span>  </td></tr>
+<td class="markdownTableBodyNone">Braces around every body  </td><td class="markdownTableBodyNone">clang-format (<span class="tt">InsertBraces</span>), <span class="tt">readability-braces-around-statements</span>  </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Numbers have names  </td><td class="markdownTableBodyNone"><span class="tt">readability-magic-numbers</span>  </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">No unused, unreachable or repeated code  </td><td class="markdownTableBodyNone"><span class="tt">-Wall -Wextra</span>, <span class="tt">misc-unused-*</span>, <span class="tt">bugprone-*</span>, Cppcheck  </td></tr>
 </table>
 <p>And these are left out on purpose:</p>

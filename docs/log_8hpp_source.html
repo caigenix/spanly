@@ -128,29 +128,31 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('log_8hpp_sourc
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;string&gt;</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;utility&gt;</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span> </div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacespanly.html">spanly</a> {</div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span></div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="keywordtype">void</span> <a class="code hl_function" href="namespacespanly.html#a65ec78a78adf0d3c3e019411615fb096">LogLine</a>(<span class="keyword">const</span> std::string&amp; message);</div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span> </div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="keyword">template</span> &lt;<span class="keyword">class</span>... Args&gt;</div>
-<div class="foldopen" id="foldopen00016" data-start="{" data-end="}">
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno"><a class="line" href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">   16</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">Log</a>(std::format_string&lt;Args...&gt; fmt, Args&amp;&amp;... args) {</div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>  <a class="code hl_function" href="namespacespanly.html#a65ec78a78adf0d3c3e019411615fb096">LogLine</a>(std::format(fmt, std::forward&lt;Args&gt;(args)...));</div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>}</div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacespanly.html">spanly</a></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span>{</div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="keywordtype">void</span> <a class="code hl_function" href="namespacespanly.html#a65ec78a78adf0d3c3e019411615fb096">LogLine</a>(<span class="keyword">const</span> std::string&amp; message);</div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span> </div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="keyword">template</span> &lt;<span class="keyword">class</span>... Args&gt;</div>
+<div class="foldopen" id="foldopen00017" data-start="{" data-end="}">
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno"><a class="line" href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">   17</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">Log</a>(std::format_string&lt;Args...&gt; fmt, Args&amp;&amp;... args)</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>{</div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>  <a class="code hl_function" href="namespacespanly.html#a65ec78a78adf0d3c3e019411615fb096">LogLine</a>(std::format(fmt, std::forward&lt;Args&gt;(args)...));</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>}</div>
 </div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span></div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="keywordtype">void</span> <a class="code hl_function" href="namespacespanly.html#a834fe2335000d652eb414d34062e541c">SetLogFile</a>(<span class="keyword">const</span> std::string&amp; path);</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span></div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="keywordtype">void</span> <a class="code hl_function" href="namespacespanly.html#a9c48e5b7f3e427069f74442ceb17950f">SetLogToStderr</a>(<span class="keywordtype">bool</span> on);</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span> </div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>}  <span class="comment">// namespace spanly</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="keywordtype">void</span> <a class="code hl_function" href="namespacespanly.html#a834fe2335000d652eb414d34062e541c">SetLogFile</a>(<span class="keyword">const</span> std::string&amp; path);</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span></div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="keywordtype">void</span> <a class="code hl_function" href="namespacespanly.html#a9c48e5b7f3e427069f74442ceb17950f">SetLogToStderr</a>(<span class="keywordtype">bool</span> on);</div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span> </div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_LOG_HPP_</span></div>
-<div class="ttc" id="anamespacespanly_html"><div class="ttname"><a href="namespacespanly.html">spanly</a></div><div class="ttdef"><b>Definition</b> <a href="app_8cpp_source.html#l00019">app.cpp:19</a></div></div>
-<div class="ttc" id="anamespacespanly_html_a5561b86474d63c717fa0110ce1be4dac"><div class="ttname"><a href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">spanly::Log</a></div><div class="ttdeci">void Log(std::format_string&lt; Args... &gt; fmt, Args &amp;&amp;... args)</div><div class="ttdef"><b>Definition</b> <a href="#l00016">log.hpp:16</a></div></div>
-<div class="ttc" id="anamespacespanly_html_a65ec78a78adf0d3c3e019411615fb096"><div class="ttname"><a href="namespacespanly.html#a65ec78a78adf0d3c3e019411615fb096">spanly::LogLine</a></div><div class="ttdeci">void LogLine(const std::string &amp;message)</div><div class="ttdoc">Write &quot;[HH:MM:SS] message&quot; to stderr and the log file (see SetLogFile).</div><div class="ttdef"><b>Definition</b> <a href="log_8cpp_source.html#l00063">log.cpp:63</a></div></div>
-<div class="ttc" id="anamespacespanly_html_a834fe2335000d652eb414d34062e541c"><div class="ttname"><a href="namespacespanly.html#a834fe2335000d652eb414d34062e541c">spanly::SetLogFile</a></div><div class="ttdeci">void SetLogFile(const std::string &amp;path)</div><div class="ttdoc">Also append log lines to this file (e.g. ~/Library/Logs/Spanly.log).</div><div class="ttdef"><b>Definition</b> <a href="log_8cpp_source.html#l00041">log.cpp:41</a></div></div>
-<div class="ttc" id="anamespacespanly_html_a9c48e5b7f3e427069f74442ceb17950f"><div class="ttname"><a href="namespacespanly.html#a9c48e5b7f3e427069f74442ceb17950f">spanly::SetLogToStderr</a></div><div class="ttdeci">void SetLogToStderr(bool on)</div><div class="ttdef"><b>Definition</b> <a href="log_8cpp_source.html#l00057">log.cpp:57</a></div></div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>}  <span class="comment">// namespace spanly</span></div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span> </div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="preprocessor">#endif  </span><span class="comment">// CORE_LOG_HPP_</span></div>
+<div class="ttc" id="anamespacespanly_html"><div class="ttname"><a href="namespacespanly.html">spanly</a></div><div class="ttdef"><b>Definition</b> <a href="app_8cpp_source.html#l00019">app.cpp:20</a></div></div>
+<div class="ttc" id="anamespacespanly_html_a5561b86474d63c717fa0110ce1be4dac"><div class="ttname"><a href="namespacespanly.html#a5561b86474d63c717fa0110ce1be4dac">spanly::Log</a></div><div class="ttdeci">void Log(std::format_string&lt; Args... &gt; fmt, Args &amp;&amp;... args)</div><div class="ttdef"><b>Definition</b> <a href="#l00017">log.hpp:17</a></div></div>
+<div class="ttc" id="anamespacespanly_html_a65ec78a78adf0d3c3e019411615fb096"><div class="ttname"><a href="namespacespanly.html#a65ec78a78adf0d3c3e019411615fb096">spanly::LogLine</a></div><div class="ttdeci">void LogLine(const std::string &amp;message)</div><div class="ttdoc">Write &quot;[HH:MM:SS] message&quot; to stderr and the log file (see SetLogFile).</div><div class="ttdef"><b>Definition</b> <a href="log_8cpp_source.html#l00075">log.cpp:75</a></div></div>
+<div class="ttc" id="anamespacespanly_html_a834fe2335000d652eb414d34062e541c"><div class="ttname"><a href="namespacespanly.html#a834fe2335000d652eb414d34062e541c">spanly::SetLogFile</a></div><div class="ttdeci">void SetLogFile(const std::string &amp;path)</div><div class="ttdoc">Also append log lines to this file (e.g. ~/Library/Logs/Spanly.log).</div><div class="ttdef"><b>Definition</b> <a href="log_8cpp_source.html#l00045">log.cpp:45</a></div></div>
+<div class="ttc" id="anamespacespanly_html_a9c48e5b7f3e427069f74442ceb17950f"><div class="ttname"><a href="namespacespanly.html#a9c48e5b7f3e427069f74442ceb17950f">spanly::SetLogToStderr</a></div><div class="ttdeci">void SetLogToStderr(bool on)</div><div class="ttdef"><b>Definition</b> <a href="log_8cpp_source.html#l00068">log.cpp:68</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

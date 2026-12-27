@@ -153,7 +153,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p><a class="el" href="namespacespanly.html#a325ba04ab3064b738c0dd0e0b05e90a4">Sound</a>'s datagrams are sealed with the video's key: their numbers start here, which the video's never reach. </p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00029">29</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00031">31</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 
 </div>
 </div>
@@ -178,13 +178,13 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <b>Initial value:</b><div class="fragment"><div class="line">                         =</div>
 <div class="line"><a class="code hl_variable" href="namespacespanly_1_1crypto.html#a2a90fdb9153b61fc82ad57e6df424642">crypto::kMagic</a>.size() + <a class="code hl_variable" href="namespacespanly_1_1crypto.html#a1cc0dea35fb09483787291fb0f6c0021">crypto::kIdSize</a> + <a class="code hl_variable" href="namespacespanly_1_1crypto.html#a17454e68c07282c4c3b5fa4161b851f7">crypto::kNonceSize</a></div>
-<div class="ttc" id="anamespacespanly_1_1crypto_html_a17454e68c07282c4c3b5fa4161b851f7"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a17454e68c07282c4c3b5fa4161b851f7">spanly::crypto::kNonceSize</a></div><div class="ttdeci">constexpr size_t kNonceSize</div><div class="ttdef"><b>Definition</b> <a href="crypto_8hpp_source.html#l00033">crypto.hpp:33</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1crypto_html_a1cc0dea35fb09483787291fb0f6c0021"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a1cc0dea35fb09483787291fb0f6c0021">spanly::crypto::kIdSize</a></div><div class="ttdeci">constexpr size_t kIdSize</div><div class="ttdoc">A device&#39;s or a computer&#39;s ID: random bytes, made once and kept.</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00137">protocol.hpp:137</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1crypto_html_a2a90fdb9153b61fc82ad57e6df424642"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a2a90fdb9153b61fc82ad57e6df424642">spanly::crypto::kMagic</a></div><div class="ttdeci">constexpr std::string_view kMagic</div><div class="ttdef"><b>Definition</b> <a href="crypto_8hpp_source.html#l00031">crypto.hpp:31</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1crypto_html_a17454e68c07282c4c3b5fa4161b851f7"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a17454e68c07282c4c3b5fa4161b851f7">spanly::crypto::kNonceSize</a></div><div class="ttdeci">constexpr size_t kNonceSize</div><div class="ttdef"><b>Definition</b> <a href="crypto_8hpp_source.html#l00034">crypto.hpp:34</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1crypto_html_a1cc0dea35fb09483787291fb0f6c0021"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a1cc0dea35fb09483787291fb0f6c0021">spanly::crypto::kIdSize</a></div><div class="ttdeci">constexpr size_t kIdSize</div><div class="ttdoc">A device&#39;s or a computer&#39;s ID: random bytes, made once and kept.</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00139">protocol.hpp:139</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1crypto_html_a2a90fdb9153b61fc82ad57e6df424642"><div class="ttname"><a href="namespacespanly_1_1crypto.html#a2a90fdb9153b61fc82ad57e6df424642">spanly::crypto::kMagic</a></div><div class="ttdeci">constexpr std::string_view kMagic</div><div class="ttdef"><b>Definition</b> <a href="crypto_8hpp_source.html#l00032">crypto.hpp:32</a></div></div>
 </div><!-- fragment -->
 <p>The device's first bytes: "SPW3", its ID and its nonce. </p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00024">24</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00026">26</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 
 </div>
 </div>
@@ -209,7 +209,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>The largest first record a device may send: a HELLO or STANDBY is far smaller. </p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00021">21</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00023">23</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 
 </div>
 </div>
@@ -235,7 +235,7 @@ Variables</h2></td></tr>
 
 <p>How long a device has to prove that it knows its secret. </p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00034">34</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00036">36</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 
 </div>
 </div>
@@ -261,7 +261,7 @@ Variables</h2></td></tr>
 
 <p>How long video and sound wait for UDP to get through at the start. </p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00032">32</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00034">34</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 
 </div>
 </div>
