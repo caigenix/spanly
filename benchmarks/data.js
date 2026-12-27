@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798341768072,
+  "lastUpdate": 1798397389279,
   "repoUrl": "https://github.com/caigenix/spanly",
   "entries": {
     "Spanly core": [
@@ -10512,6 +10512,270 @@ window.BENCHMARK_DATA = {
             "value": 2484903.7153026112,
             "unit": "ns/iter",
             "extra": "iterations: 5\ncpu: 2484680.3024910577 ns\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "blackb1rd.mov@gmail.com",
+            "name": "Prachya Saechua",
+            "username": "blackb1rd"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "19a1c9e42502e47dc54b723bb148baf1ef761b8c",
+          "message": "The tray icon's tooltip says what the menu's first line says; Esc answers the Mac's questions (#37)\n\n* The tray icon's tooltip says what the menu's first line says, in your language\n\nLinux's tooltip was English only and said \"Connect an Android device\" to iPad\nusers; Windows' said only \"Spanly\" or \"Spanly: streaming\", and VoiceOver read\n\"Spanly\" whatever the state. Now the menu gives each system the line it already\nshows at its top (Streaming to \u2026, Waiting for \u2026, No device chosen, Spanly needs\nyour permission), already translated, as the tooltip on Linux and Windows and\nas the tooltip and VoiceOver label on the Mac.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01D3D4zg4VifUSKViu13LkwG\n\n* An '&' in a device's name shows in the Windows menu instead of underlining\n\nWindows reads '&' in a menu item as the mark of its access key, so \"Tom & Ann's\ntablet\" showed as \"Tom  Ann's tablet\" with the space underlined, and screen\nreaders read it that way. Each '&' is doubled, as Linux's tray already doubles\ndbusmenu's '_'.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01D3D4zg4VifUSKViu13LkwG\n\n* Esc answers a question's second button on the Mac, in every language\n\nAppKit gives Esc only to a button titled \"Cancel\" in its own language, so \"Not\nNow\", \"Later\" and every translated Cancel could only be clicked. The second\nbutton now always has Esc, as on Windows (TDF_ALLOW_DIALOG_CANCELLATION) and in\nGTK's dialogs.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01D3D4zg4VifUSKViu13LkwG\n\n* The command line names the option that lacks its value\n\n\"spanly --fps\" said \"unknown option --fps\"; it now says \"--fps needs a value\",\nand an unknown option points to spanly --help.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01D3D4zg4VifUSKViu13LkwG\n\n* The menu's table lists what the menu shows\n\nIts first lines (with Resume Sharing and the permission items), the Version\nline, and Show Another Computer's Screen's Forget and its choices while a\ncomputer is shown, as menu.cpp and viewer_menu.cpp build them.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01D3D4zg4VifUSKViu13LkwG\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T01:41:44+07:00",
+          "tree_id": "00bb73ae39c08df0b0faa3bdedca481449bd8667",
+          "url": "https://github.com/caigenix/spanly/commit/19a1c9e42502e47dc54b723bb148baf1ef761b8c"
+        },
+        "date": 1798397389279,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "EncodeMessage/1920",
+            "value": 37.12744933144036,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 37.1211223719041 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/83000",
+            "value": 1753.1575485648596,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 1753.1342450171246 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/1048576",
+            "value": 37828.10657487479,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 37826.592325755206 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeIntoBuffer/1920",
+            "value": 16.98347487944147,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 16.982827124624283 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeIntoBuffer/83000",
+            "value": 1765.1598899693004,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 1765.0714713408393 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeIntoBuffer/1048576",
+            "value": 37319.99283728899,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 37319.29142612788 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1920",
+            "value": 101.32967298668572,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 101.3264803965504 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/83000",
+            "value": 19370.64570874835,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 19369.351578073052 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1048576",
+            "value": 530733.7382198981,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 530714.8249812991 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1920",
+            "value": 4308.48109095084,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 4308.365472166979 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/83000",
+            "value": 173969.57142857206,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 173959.87652173906 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1048576",
+            "value": 2205308.037854892,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2205221.2933753924 ns\nthreads: 1"
+          },
+          {
+            "name": "SealInPlace/1920",
+            "value": 4081.3534470193836,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 4081.300894913278 ns\nthreads: 1"
+          },
+          {
+            "name": "SealInPlace/83000",
+            "value": 172463.15594974635,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 172453.22271495595 ns\nthreads: 1"
+          },
+          {
+            "name": "SealInPlace/1048576",
+            "value": 2178879.4627330056,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2178674.496894407 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1920",
+            "value": 4041.186934038188,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 4040.7802516662914 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/83000",
+            "value": 173908.70476973712,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 173887.58689692995 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1048576",
+            "value": 2086853.440476216,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2086735.0208333202 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenRecords/1920",
+            "value": 36410.65976430153,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 36407.25029820117 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenRecords/83000",
+            "value": 1346630.8826923415,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 1346563.6038461619 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenRecords/1048576",
+            "value": 18395914.07692299,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 18394399.69230756 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1920",
+            "value": 4249.657115632023,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 4249.151374086613 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/83000",
+            "value": 177997.9281528615,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 177981.54573248432 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1048576",
+            "value": 2252182.8456591386,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2252069.7266880856 ns\nthreads: 1"
+          },
+          {
+            "name": "ParityMulAdd/1150/0",
+            "value": 382.23891298262583,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 382.1997177384653 ns\nthreads: 1"
+          },
+          {
+            "name": "ParityMulAdd/1150/1",
+            "value": 62.24012842363334,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 62.23905401297172 ns\nthreads: 1"
+          },
+          {
+            "name": "ParityMulAdd/1150/2",
+            "value": 36.819042632054575,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 36.81751553964872 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/83000/15",
+            "value": 229852.84241628292,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 229849.1089954021 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/1048576/15",
+            "value": 3025016.5108225443,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3024989.082251061 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/1048576/50",
+            "value": 4791010.299319791,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 4790893.959183632 ns\nthreads: 1"
+          },
+          {
+            "name": "QueueAndSealForTcp/83000",
+            "value": 188163.31587429525,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 188160.93875906547 ns\nthreads: 1"
+          },
+          {
+            "name": "QueueAndSealForTcp/1048576",
+            "value": 2337970.2809364838,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2337884.672240818 ns\nthreads: 1"
+          },
+          {
+            "name": "SendOverLoopbackUdp/83000",
+            "value": 355519.16032461205,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 355520.6184680128 ns\nthreads: 1"
+          },
+          {
+            "name": "SendOverLoopbackUdp/1048576",
+            "value": 4667328.78000054,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 4666213.460000582 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/83000",
+            "value": 2975.4758400638157,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2975.330179420399 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/1048576",
+            "value": 37806.42273644962,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 37804.89035564544 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/83000",
+            "value": 3740.877299170181,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3740.6780573616647 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/1048576",
+            "value": 67391.1745875883,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 67386.33208955197 ns\nthreads: 1"
+          },
+          {
+            "name": "BgraToNv12/simd",
+            "value": 2459408.6654929216,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2459285.9718309934 ns\nthreads: 1"
+          },
+          {
+            "name": "BgraToNv12/plain",
+            "value": 2812113.044176746,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2812050.2369478415 ns\nthreads: 1"
           }
         ]
       }
