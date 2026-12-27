@@ -3,6 +3,8 @@
 
 #include "app/options.hpp"
 
+#include <algorithm>
+#include <array>
 #include <cstdio>
 #include <cstdlib>
 #include <optional>
@@ -53,6 +55,15 @@ std::nullopt_t Refuse(std::string_view option, std::string_view value,
   Log("{} can't be {}", option, value);
   exit_code = 2;
   return std::nullopt;
+}
+
+/// Whether `option` is one that takes a value: a word or number after it.
+bool TakesValue(std::string_view option)
+{
+  constexpr std::array<std::string_view, 7> kWithValue = {
+      "--display", "--codec",   "--battery-fps", "--position",
+      "--fps",     "--bitrate", "--max-width"};
+  return std::ranges::find(kWithValue, option) != kWithValue.end();
 }
 
 }  // namespace
@@ -151,9 +162,15 @@ std::optional<Options> Options::Parse(int argc, char** argv, int& exit_code)
       // macOS may pass a process serial number.
       continue;
     }
+    else if (TakesValue(a))
+    {
+      Log("{} needs a value (spanly --help)", a);
+      exit_code = 2;
+      return std::nullopt;
+    }
     else
     {
-      Log("unknown option {}", a);
+      Log("unknown option {} (spanly --help lists them)", a);
       exit_code = 2;
       return std::nullopt;
     }

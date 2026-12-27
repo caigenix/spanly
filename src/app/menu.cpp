@@ -69,10 +69,10 @@ void Menu::Tick()
 {
   bool permissions =
       platform::ScreenRecordingAllowed() && platform::AccessibilityAllowed();
-  tray_->SetState(!permissions ? platform::TrayState::kWarning
-                  : c_.StreamStatus().empty()
-                      ? platform::TrayState::kIdle
-                      : platform::TrayState::kStreaming);
+  tray_->SetState(!permissions                ? platform::TrayState::kWarning
+                  : c_.StreamStatus().empty() ? platform::TrayState::kIdle
+                                              : platform::TrayState::kStreaming,
+                  TrayTip(permissions));
   // With no device chosen, offer the first Android device that shows up.
   if (c_.ChosenSerial().empty())
   {
@@ -327,6 +327,37 @@ std::vector<MenuItem> Menu::Build()
   quit.key = "q";
   m.push_back(quit);
   return m;
+}
+
+std::string Menu::TrayTip(bool permissions) const
+{
+  if (!permissions)
+  {
+    return text_.Tr("Spanly needs your permission");
+  }
+  std::string tip;
+  for (const auto& [device, detail] : c_.StreamStatus())
+  {
+    tip += (tip.empty() ? "" : "\n") + text_.Trf("Streaming to {}", device);
+  }
+  for (const auto& session : c_.Sessions())
+  {
+    if (session->Paused())
+    {
+      tip += (tip.empty() ? "" : "\n") +
+             text_.Trf("Sharing to {} stopped", session->Name());
+    }
+  }
+  if (!tip.empty())
+  {
+    return tip;
+  }
+  if (!c_.ChosenSerial().empty())
+  {
+    return text_.Trf("Waiting for {}",
+                     settings_.device_name().value_or(text_.Tr("your device")));
+  }
+  return text_.Tr("No device chosen");
 }
 
 std::vector<MenuItem> Menu::SoundItems(const std::string& device)
