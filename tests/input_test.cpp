@@ -6,6 +6,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <array>
 #include <cstring>
 #include <format>
 #include <initializer_list>
@@ -204,9 +205,10 @@ TEST(InputTest, ChoicesThatDontExistAreIgnored) {
   struct Case {
     Msg type;
     size_t length;
-    Bytes known, unknown;
+    Bytes known;
+    Bytes unknown;
   };
-  const Case cases[] = {
+  const auto cases = std::to_array<Case>({
       {Msg::kTouch, kTouchLength, {3}, {4}},
       {Msg::kScroll, kScrollLength, {1, 4}, {2, 4}},
       {Msg::kScroll, kScrollLength, {0, 2}, {0, 3}},
@@ -219,7 +221,7 @@ TEST(InputTest, ChoicesThatDontExistAreIgnored) {
       {Msg::kShareStatus, kShareStatusLength, {2}, {3}},
       {Msg::kSetMode, 1, {1}, {2}},
       {Msg::kSetDisplayOptions, kSetDisplayOptionsLength, {2}, {0xFF}},
-  };
+  });
   for (const Case& c : cases) {
     heard = 0;
     link.Feed(Encode(c.type, Padded(c.unknown, c.length)));
@@ -293,7 +295,8 @@ TEST(InputTest, ViewerSideHeaderChecks) {
 // read as a u32 above 2^31 is negative), so neither reaches the session.
 TEST(InputTest, ScreenSizesAreOnesADeviceCanHave) {
   FedLink link;
-  std::vector<std::vector<int>> hellos, shares;
+  std::vector<std::vector<int>> hellos;
+  std::vector<std::vector<int>> shares;
   link.on_hello = [&](const Hello& h) { hellos.push_back({h.w, h.h, h.dpi}); };
   link.on_share_size = [&](int w, int h) { shares.push_back({w, h}); };
   auto say_hello = [&](uint32_t w, uint32_t h, uint32_t dpi) {
@@ -368,7 +371,9 @@ TEST(I18nTest, TranslationsKeepTheirPlaceholders) {
           << c.language << ": " << t.english;
       // It formats with as many values as the English takes ({} and {0}
       // can't mix, and none may point past them).
-      std::string a = "a", b = "b", d = "d";
+      std::string a = "a";
+      std::string b = "b";
+      std::string d = "d";
       EXPECT_NO_THROW(
           (void)std::vformat(t.text, std::make_format_args(a, b, d)))
           << c.language << ": " << t.text;
@@ -383,16 +388,16 @@ TEST(I18nTest, TranslationsKeepTheirPlaceholders) {
 
 TEST(I18nTest, EachContextHasItsOwnTranslation) {
   for (const Catalog& c : Catalogs()) {
-    SetLanguage(c.language);
+    const Language language(&c);
     for (size_t i = 0; i < c.count; ++i) {
       const Translation& t = c.entries[i];
-      EXPECT_EQ(TrC(t.context, t.english), t.text)
+      EXPECT_EQ(language.TrC(t.context, t.english), t.text)
           << c.language << ": " << t.context << " " << t.english;
     }
     // Not another context's translation: the English.
-    EXPECT_EQ(TrC("no such context", "Automatic"), "Automatic") << c.language;
+    EXPECT_EQ(language.TrC("no such context", "Automatic"), "Automatic")
+        << c.language;
   }
-  SetLanguage("");
 }
 
 TEST(I18nTest, PicksTheBestLanguage) {
@@ -421,10 +426,10 @@ TEST(I18nTest, PicksTheBestLanguage) {
     EXPECT_STREQ(BestCatalog({"pt-PT"})->language, "pt-BR");
   }
   // Untranslated texts show as they are.
-  SetLanguage("de");
-  EXPECT_EQ(Tr("No such text in any catalog"), "No such text in any catalog");
-  SetLanguage("");
-  EXPECT_EQ(Tr("Mode"), "Mode");
+  const Language german(BestCatalog({"de"}));
+  EXPECT_EQ(german.Tr("No such text in any catalog"),
+            "No such text in any catalog");
+  EXPECT_EQ(Language().Tr("Mode"), "Mode");
 }
 
 }  // namespace

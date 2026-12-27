@@ -31,9 +31,14 @@ struct Key {
 
 // Modifiers (left, then right): Control, Shift, Alt/Option, GUI (Command,
 // Windows key, Meta).
-constexpr uint16_t kLeftControl = 0xE0, kLeftShift = 0xE1, kLeftAlt = 0xE2,
-                   kLeftGui = 0xE3, kRightControl = 0xE4, kRightShift = 0xE5,
-                   kRightAlt = 0xE6, kRightGui = 0xE7;
+constexpr uint16_t kLeftControl = 0xE0;
+constexpr uint16_t kLeftShift = 0xE1;
+constexpr uint16_t kLeftAlt = 0xE2;
+constexpr uint16_t kLeftGui = 0xE3;
+constexpr uint16_t kRightControl = 0xE4;
+constexpr uint16_t kRightShift = 0xE5;
+constexpr uint16_t kRightAlt = 0xE6;
+constexpr uint16_t kRightGui = 0xE7;
 constexpr bool IsModifier(uint16_t usage) {
   return usage >= kLeftControl && usage <= kRightGui;
 }

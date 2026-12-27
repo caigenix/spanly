@@ -10,6 +10,7 @@
 #include <shellapi.h>
 // clang-format on
 
+#include <array>
 #include <chrono>
 #include <cstdlib>
 #include <filesystem>
@@ -52,7 +53,7 @@ constexpr const wchar_t* kMainClass = L"SpanlyMain";
 /// What the main window keeps, for as long as it exists (the app's whole
 /// run). The window owns it, in its user data, so none of it is global.
 struct MainState {
-  HICON icons[2] = {};  // AppIcon's: large, small
+  std::array<HICON, 2> icons{};  // AppIcon's: large, small
   std::map<UINT, std::vector<std::function<void(WPARAM, LPARAM)>>> handlers;
   std::map<UINT_PTR, std::function<void()>> timers;  // RunAfter's, by id
   UINT_PTR next_timer = 1;
@@ -130,8 +131,8 @@ HWND CreateMainWindow() {
 HICON AppIcon(bool small_size) { return State().icons[small_size ? 1 : 0]; }
 
 HWND MainWindow() {
-  // The one thing any thread must find (RunOnMain posts to it); all the rest
-  // is the window's own.
+  // One per process: the one thing any thread must find (RunOnMain posts to
+  // it); all the rest is the window's own.
   static const HWND kWindow = CreateMainWindow();
   return kWindow;
 }
@@ -211,14 +212,15 @@ void RequestAccessibility() {}
 // MARK: Names and paths
 
 std::string ComputerName() {
-  wchar_t name[MAX_COMPUTERNAME_LENGTH + 1] = {};
+  std::array<wchar_t, MAX_COMPUTERNAME_LENGTH + 1> name{};
   DWORD size = MAX_COMPUTERNAME_LENGTH + 1;
-  GetComputerNameW(name, &size);
-  return win::Utf8(name);
+  GetComputerNameW(name.data(), &size);
+  return win::Utf8(name.data());
 }
 
 std::vector<std::string> PreferredLanguages() {
-  ULONG count = 0, size = 0;
+  ULONG count = 0;
+  ULONG size = 0;
   if (!GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &count, nullptr, &size))
     return {};
   std::wstring names(size, L'\0');
@@ -275,15 +277,17 @@ constexpr const wchar_t* kRunKey =
     L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 
 std::wstring ThisExe() {
-  wchar_t exe[MAX_PATH] = {};
-  GetModuleFileNameW(nullptr, exe, MAX_PATH);
-  return exe;
+  std::array<wchar_t, MAX_PATH> exe{};
+  GetModuleFileNameW(nullptr, exe.data(), MAX_PATH);
+  return exe.data();
 }
 
 /// How a crashed Spanly ends: an exception, or abort(). A quit, a hand-off to
 /// a running copy (0) or the end of the session doesn't count.
 bool Crashed(DWORD code) {
-  constexpr DWORD kAbort = 3, kFirstError = 0xC0000000;  // STATUS_*
+  // STATUS_*
+  constexpr DWORD kAbort = 3;
+  constexpr DWORD kFirstError = 0xC0000000;
   return code == kAbort || code >= kFirstError;
 }
 
@@ -396,10 +400,12 @@ HRESULT CALLBACK OnDialog(HWND hwnd, UINT event, WPARAM, LPARAM,
 bool Confirm(const std::string& title, const std::string& message,
              const std::string& ok, const std::string& cancel,
              const std::shared_ptr<std::function<void()>>& close) {
-  std::wstring heading = win::Wide(title), text = win::Wide(message),
-               yes = win::Wide(ok), no = win::Wide(cancel);
-  const TASKDIALOG_BUTTON buttons[] = {{IDOK, yes.c_str()},
-                                       {IDCANCEL, no.c_str()}};
+  std::wstring heading = win::Wide(title);
+  std::wstring text = win::Wide(message);
+  std::wstring yes = win::Wide(ok);
+  std::wstring no = win::Wide(cancel);
+  const auto buttons = std::to_array<TASKDIALOG_BUTTON>(
+      {{IDOK, yes.c_str()}, {IDCANCEL, no.c_str()}});
   // Its window while it is open; `close` keeps it too, and may outlive this.
   auto box = std::make_shared<HWND>(nullptr);
   TASKDIALOGCONFIG c{};
@@ -411,7 +417,7 @@ bool Confirm(const std::string& title, const std::string& message,
   c.pszMainIcon = MAKEINTRESOURCEW(1);  // the app's (spanly.rc.in)
   c.pszMainInstruction = heading.c_str();
   c.pszContent = text.c_str();
-  c.pButtons = buttons;
+  c.pButtons = buttons.data();
   c.cButtons = cancel.empty() ? 1u : 2u;
   c.nDefaultButton = IDOK;
   c.pfCallback = OnDialog;

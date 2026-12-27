@@ -41,28 +41,35 @@ struct Catalog {
 /// Every language Spanly has: one per po/*.po (made by the build).
 const std::vector<Catalog>& Catalogs();
 
-/// `english` in the user's language, or as it is.
-std::string Tr(std::string_view english);
-
-/// Tr for one of several uses of the same English, which translators see
-/// apart: `context` says which (e.g. resolution or text size for Automatic,
-/// so each can agree with its own noun). The literals stay at the call, where
-/// cmake/Translations.cmake finds them.
-std::string TrC(std::string_view context, std::string_view english);
-
-/// Tr, then the placeholders filled in.
-template <class... Args>
-std::string Trf(std::string_view english, const Args&... args) {
-  return std::vformat(Tr(english), std::make_format_args(args...));
-}
-
-/// Use this language from now on ("" for English), e.g. in tests.
-void SetLanguage(std::string_view code);
-/// Use the best of the user's preferred languages (main() does, at start).
-void SetLanguages(const std::vector<std::string>& preferred);
 /// The catalog that best matches a list of preferred languages (BCP 47, e.g.
 /// "pt-BR", "zh-Hant-TW", "de_DE.UTF-8"), or none: English.
 const Catalog* BestCatalog(const std::vector<std::string>& preferred);
+
+/// The language Spanly's texts are in: App picks it once and hands it to
+/// whatever shows a text. A pointer in size, so each keeps its own copy.
+class Language {
+ public:
+  /// English, or `catalog`'s language.
+  explicit Language(const Catalog* catalog = nullptr) : catalog_(catalog) {}
+
+  /// `english` in this language, or as it is.
+  std::string Tr(std::string_view english) const { return TrC({}, english); }
+
+  /// Tr for one of several uses of the same English, which translators see
+  /// apart: `context` says which (e.g. resolution or text size for Automatic,
+  /// so each can agree with its own noun). The literals stay at the call, where
+  /// cmake/Translations.cmake finds them.
+  std::string TrC(std::string_view context, std::string_view english) const;
+
+  /// Tr, then the placeholders filled in.
+  template <class... Args>
+  std::string Trf(std::string_view english, const Args&... args) const {
+    return std::vformat(Tr(english), std::make_format_args(args...));
+  }
+
+ private:
+  const Catalog* catalog_;  // one of Catalogs(), which are always there
+};
 
 }  // namespace spanly
 

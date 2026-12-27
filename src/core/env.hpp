@@ -28,7 +28,7 @@ inline std::optional<std::string> Env(const char* name) {
   // Safe: see above.
   // NOLINTNEXTLINE(concurrency-mt-unsafe)
   const char* v = std::getenv(name);
-  if (!v || !*v) return std::nullopt;
+  if (!v || *v == '\0') return std::nullopt;
   return std::string(v);
 #endif
 }

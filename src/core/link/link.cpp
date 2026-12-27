@@ -9,11 +9,6 @@
 
 namespace spanly {
 
-std::shared_ptr<Link> Link::None() {
-  static auto n = std::make_shared<Link>();
-  return n;
-}
-
 const char* Link::KindName(Kind k) {
   switch (k) {
     case Kind::kUsb:
@@ -49,7 +44,8 @@ void Link::HandleMessage(const Message& m) {
   switch (m.type) {
     case Msg::kTouch: {
       auto action = in.Choice<TouchAction>();
-      float x = in.Input(), y = in.Input();
+      float x = in.Input();
+      float y = in.Input();
       if (on_touch && action) on_touch(*action, x, y);
       break;
     }
@@ -57,14 +53,18 @@ void Link::HandleMessage(const Message& m) {
       auto gesture = in.Choice<ScrollKind>();
       auto phase = in.Choice<ScrollPhase>();
       bool last = in.U8() != 0;
-      float x = in.Input(), y = in.Input(), dx = in.Input(), dy = in.Input();
+      float x = in.Input();
+      float y = in.Input();
+      float dx = in.Input();
+      float dy = in.Input();
       if (on_scroll && gesture && phase)
         on_scroll(*gesture, *phase, last, x, y, dx, dy);
       break;
     }
     case Msg::kZoom: {
       auto step = in.Choice<ZoomStep>();
-      float x = in.Input(), y = in.Input();
+      float x = in.Input();
+      float y = in.Input();
       if (on_zoom && step) on_zoom(*step, x, y);
       break;
     }
@@ -79,7 +79,10 @@ void Link::HandleMessage(const Message& m) {
       break;
     }
     case Msg::kWheel: {
-      float x = in.Input(), y = in.Input(), dx = in.Input(), dy = in.Input();
+      float x = in.Input();
+      float y = in.Input();
+      float dx = in.Input();
+      float dy = in.Input();
       if (on_wheel) on_wheel(x, y, dx, dy);
       break;
     }
@@ -95,7 +98,8 @@ void Link::HandleMessage(const Message& m) {
       if (on_viewing) on_viewing(p[0] != 0);
       break;
     case Msg::kShareSize: {
-      uint32_t w = in.U32(), h = in.U32();
+      uint32_t w = in.U32();
+      uint32_t h = in.U32();
       // A window of that shape: none for a size no screen has.
       if (on_share_size && w > 0 && h > 0 && w <= kMaxScreenSide &&
           h <= kMaxScreenSide) {

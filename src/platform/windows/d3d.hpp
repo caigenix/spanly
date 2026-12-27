@@ -57,22 +57,23 @@ class GpuConverter {
   static constexpr size_t kTextures = 6;
   std::array<ComPtr<ID3D11Texture2D>, kTextures> pool_;
   size_t next_ = 0;
-  int src_w_ = 0, src_h_ = 0, dst_w_ = 0, dst_h_ = 0;
+  int src_w_ = 0;
+  int src_h_ = 0;
+  int dst_w_ = 0;
+  int dst_h_ = 0;
 };
 
 /// Whether a hardware encoder for `codec` (Media Foundation) exists on this
 /// adapter.
 bool HardwareEncoderAvailable(IDXGIAdapter* adapter,
                               Codec codec = Codec::kH264);
-/// Whether the pictures of `display` will come on a GPU that encodes HEVC:
-/// its adapter has a hardware HEVC encoder (and H.264's, for the GPU path),
-/// and the menu hasn't chosen the CPU.
+/// Whether the pictures of `display` come on a GPU that encodes HEVC (unless
+/// the menu chose the CPU): its adapter has a hardware HEVC encoder, and
+/// H.264's, for the GPU path.
 bool HevcEncoderFor(DisplayId display);
 /// A hardware encoder for `codec` on `device`'s GPU, or null.
 std::unique_ptr<Encoder> MakeHardwareEncoder(ID3D11Device* device, int w, int h,
                                              int fps, int bitrate, Codec codec);
-/// The menu's "Encoder: Processor (CPU)" (capture.cpp).
-bool CpuEncodingChosen();
 
 }  // namespace spanly::platform::win
 

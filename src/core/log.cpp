@@ -3,6 +3,7 @@
 
 #include "core/log.hpp"
 
+#include <array>
 #include <chrono>
 #include <cstdio>
 #include <ctime>
@@ -18,6 +19,8 @@
 namespace spanly {
 namespace {
 
+/// One per process: the log is one file, which any function writes to on any
+/// thread; handing it to each would put it in every signature.
 /// Never destroyed: threads that outlive main (the links, the UDP receiver)
 /// may log while exit() runs the static destructors, and on macOS locking a
 /// destroyed mutex throws.
@@ -28,6 +31,7 @@ struct Sink {
 };
 
 Sink& Out() {
+  // One per process: see above.
   static auto& sink = *new Sink;
   return sink;
 }
@@ -65,14 +69,14 @@ void LogLine(const std::string& message) {
 #else
   localtime_r(&now, &t);
 #endif
-  char stamp[sizeof "HH:MM:SS"];
-  (void)std::strftime(stamp, sizeof stamp, "%H:%M:%S", &t);
+  std::array<char, sizeof "HH:MM:SS"> stamp{};
+  (void)std::strftime(stamp.data(), stamp.size(), "%H:%M:%S", &t);
   Sink& out = Out();
   std::scoped_lock l(out.lock);
   if (out.to_stderr)
-    (void)std::fprintf(stderr, "[%s] %s\n", stamp, message.c_str());
+    (void)std::fprintf(stderr, "[%s] %s\n", stamp.data(), message.c_str());
   if (out.file) {
-    (void)std::fprintf(out.file, "[%s] %s\n", stamp, message.c_str());
+    (void)std::fprintf(out.file, "[%s] %s\n", stamp.data(), message.c_str());
     (void)std::fflush(out.file);
   }
 }

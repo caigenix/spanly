@@ -16,7 +16,8 @@ namespace {
 constexpr size_t kMaxKey = 200;
 constexpr size_t kMaxName = 255;  // its length goes in one byte
 /// Each side's answer to the question on its screen.
-constexpr uint8_t kNo = 0, kYes = 1;
+constexpr uint8_t kNo = 0;
+constexpr uint8_t kYes = 1;
 
 using KeyBytes = InplaceVector<uint8_t, kMaxKey>;
 /// Room for any message of the exchange: a magic, a key with its length, a

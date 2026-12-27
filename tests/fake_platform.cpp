@@ -7,7 +7,6 @@
 #include <map>
 #include <memory>
 #include <mutex>
-#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -35,6 +34,7 @@ struct MainQueue {
 };
 
 MainQueue& Main() {
+  // One per process, as the system's own main thread is.
   // Never destroyed: a link's threads may still queue while the tests end.
   static auto& queue = *new MainQueue;
   return queue;
@@ -79,11 +79,6 @@ void ClearMain() {
 
 namespace platform {
 
-namespace {
-constexpr DisplayId kMain = 1;
-constexpr int kWidth = 2560, kHeight = 1440;
-}  // namespace
-
 void RunOnMain(std::function<void()> fn) {
   Main().Add(SteadyClock::now(), std::move(fn));
 }
@@ -95,22 +90,7 @@ void RunAfter(double seconds, std::function<void()> fn) {
 }
 
 bool Supports(Feature f) { return f == Feature::kExtend; }
-void SetCpuEncoding(bool /*on*/) {}
 
-DisplayId MainDisplay() { return kMain; }
-std::optional<std::pair<int, int>> DisplayPixels(DisplayId /*id*/) {
-  return std::pair{kWidth, kHeight};
-}
-Rect DisplayBounds(DisplayId /*id*/) {
-  return {.x = 0, .y = 0, .w = kWidth, .h = kHeight};
-}
-std::optional<DisplayId> DisplayNamed(const std::string& /*fragment*/) {
-  return std::nullopt;
-}
-Point CursorLocation() { return {}; }
-
-void MuteSpeakers() {}
-void RestoreSpeakers() {}
 std::vector<App> AppsOnDisplay(DisplayId /*display*/) { return {}; }
 bool MicrophoneInstalled() { return false; }
 

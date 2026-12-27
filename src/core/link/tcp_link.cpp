@@ -5,7 +5,6 @@
 
 #include <algorithm>
 #include <array>
-#include <map>
 #include <memory>
 #include <string>
 #include <thread>
@@ -34,41 +33,37 @@ constexpr std::chrono::milliseconds kUdpProbeTime{500};
 /// How long a device has to prove that it knows its secret.
 constexpr std::chrono::seconds kProofTime{5};
 
-/// A device with an old or wrong pairing retries every half second: say so once
-/// a minute.
-void LogUnpaired(const std::string& peer) {
+}  // namespace
+
+bool UnpairedLog::Due(const std::string& peer, Clock::time_point now) {
   // Plenty to remember, and to log, in a minute.
   constexpr size_t kMaxPeers = 64;
   static constexpr std::chrono::seconds kSayEvery{60};
-  // Never destroyed: connections are handled on threads that outlive main.
-  struct Said {
-    std::mutex lock;
-    std::map<std::string, Clock::time_point> last;
-  };
-  static auto& said = *new Said;
-  auto now = Clock::now();
-  std::scoped_lock l(said.lock);
-  std::erase_if(said.last,
+  std::scoped_lock l(m_);
+  std::erase_if(said_,
                 [now](const auto& e) { return now - e.second >= kSayEvery; });
-  if (said.last.size() >= kMaxPeers || !said.last.emplace(peer, now).second)
-    return;
+  return said_.size() < kMaxPeers && said_.emplace(peer, now).second;
+}
+
+void UnpairedLog::Say(const std::string& peer) {
+  if (!Due(peer, Clock::now())) return;
   Log("Wi-Fi: a device that isn't paired tried to connect ({}); pair it "
       "from the menu (Paired Devices) or plug it in with USB",
       peer);
 }
 
-}  // namespace
-
 TcpLink::TcpLink(net::Socket socket, SecretLookup secret, std::string peer,
                  Bytes host_id, UdpEndpoint& udp, Bytes preread,
-                 std::shared_ptr<void> place)
+                 std::shared_ptr<void> place,
+                 std::shared_ptr<UnpairedLog> unpaired)
     : socket_(std::move(socket)),
       secret_(std::move(secret)),
       peer_(std::move(peer)),
       host_id_(std::move(host_id)),
       udp_(udp),
       preread_(std::move(preread)),
-      place_(std::move(place)) {
+      place_(std::move(place)),
+      unpaired_(std::move(unpaired)) {
   net::SetNoDelay(socket_);
 }
 
@@ -315,7 +310,7 @@ void TcpLink::ReadLoop() {
     // A device sends its first record as soon as it has our nonce.
     if (!(opener_ && opener_->Proven()) &&
         Clock::now() - started > kProofTime) {
-      LogUnpaired(peer_);
+      if (unpaired_) unpaired_->Say(peer_);
       return Close("not proven in time");
     }
     if (n < 0) {
@@ -329,7 +324,7 @@ void TcpLink::ReadLoop() {
     if (!keys_ready) {
       if (raw.size() < kFirstBytes) continue;
       if (!Handshake(raw)) {
-        LogUnpaired(peer_);
+        if (unpaired_) unpaired_->Say(peer_);
         return Close("not paired");
       }
       keys_ready = true;
@@ -337,7 +332,7 @@ void TcpLink::ReadLoop() {
     bool too_long = opener_ && !opener_->Proven() && raw.size() >= 4 &&
                     U32At(raw, 0) > kMaxFirstRecord;
     if (!opener_ || too_long || !opener_->Open(raw, reader)) {
-      LogUnpaired(peer_);
+      if (unpaired_) unpaired_->Say(peer_);
       return Close("failed authentication");
     }
     if (opener_->Proven()) place.reset();
@@ -375,7 +370,8 @@ bool TcpLink::Handshake(Bytes& raw) {
 
 /// Everything queued goes out together, each message in its own record.
 void TcpLink::WriteLoop() {
-  Buffer batch, wire;
+  Buffer batch;
+  Buffer wire;
   while (true) {
     SendQueue::Taken taken = queue_.Take(batch, kHeartbeatEvery);
     if (taken == SendQueue::Taken::kClosed) return;

@@ -39,7 +39,9 @@ struct CaptureRoute;
 /// in none of these share one.
 struct StreamSettings {
   platform::DisplayId display = 0;
-  int width = 0, height = 0, fps = 0;
+  int width = 0;
+  int height = 0;
+  int fps = 0;
   /// The codec asked for (H.264 where the encoder can't do it).
   platform::Codec codec = platform::Codec::kH264;
   bool operator==(const StreamSettings&) const = default;

@@ -34,7 +34,9 @@ POINTER_INFO Info(POINTER_INPUT_TYPE type, uint32_t id, POINT at,
 }
 
 INPUT ScanCode(uint16_t code, bool up) {
-  constexpr unsigned kCode = 0x00FF, kPrefix = 0xFF00, kExtended = 0xE000;
+  constexpr unsigned kCode = 0x00FF;
+  constexpr unsigned kPrefix = 0xFF00;
+  constexpr unsigned kExtended = 0xE000;
   INPUT i{};
   i.type = INPUT_KEYBOARD;
   i.ki.wScan = static_cast<WORD>(code & kCode);
@@ -115,7 +117,8 @@ void SyntheticPen::Repeat(uint64_t generation) {
 }
 
 void SyntheticPen::Inject(uint32_t flags) {
-  constexpr float kFullPressure = 1024, kFlat = 90;  // degrees
+  constexpr float kFullPressure = 1024;
+  constexpr float kFlat = 90;  // degrees
   PointerTypeInfo info{};
   info.type = PT_PEN;
   POINTER_PEN_INFO& p = info.pen;
@@ -212,7 +215,8 @@ void SyntheticTouch::Inject() {
   // A fingertip: how far it reaches from its middle in pixels, upright, and
   // winuser.h's usual pressure.
   constexpr LONG kReach = 2;
-  constexpr UINT32 kUpright = 90, kPressure = 32000;
+  constexpr UINT32 kUpright = 90;
+  constexpr UINT32 kPressure = 32000;
   InplaceVector<PointerTypeInfo, kMaxTouches> frame;
   for (const Contact& c : contacts_) {
     PointerTypeInfo info{};

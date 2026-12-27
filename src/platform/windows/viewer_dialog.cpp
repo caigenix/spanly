@@ -17,26 +17,38 @@ namespace {
 
 constexpr WORD kEdit = 100;
 // Predefined window classes in a dialog template.
-constexpr WORD kButton = 0x0080, kEditClass = 0x0081, kStatic = 0x0082;
+constexpr WORD kButton = 0x0080;
+constexpr WORD kEditClass = 0x0081;
+constexpr WORD kStatic = 0x0082;
 
 // In a dialog template: what follows is a predefined class; an item nobody
 // asks for.
-constexpr WORD kPredefined = 0xFFFF, kNoId = 0xFFFF;
+constexpr WORD kPredefined = 0xFFFF;
+constexpr WORD kNoId = 0xFFFF;
 
 // The layout, in dialog units (a quarter of a character wide, an eighth high):
 // the message, the text box under it, the buttons under that on the right.
-constexpr int16_t kMargin = 7, kContentWidth = 266;
-constexpr int16_t kMessageHeight = 56, kEditTop = 68, kButtonTop = 90;
-constexpr int16_t kLineHeight = 14, kButtonWidth = 50, kButtonGap = 4;
-constexpr int16_t kDialogWidth = kContentWidth + 2 * kMargin,
-                  kDialogHeight = 112;
-constexpr int16_t kCancelLeft = kDialogWidth - kMargin - kButtonWidth,
-                  kOkLeft = kCancelLeft - kButtonGap - kButtonWidth;
+constexpr int16_t kMargin = 7;
+constexpr int16_t kContentWidth = 266;
+constexpr int16_t kMessageHeight = 56;
+constexpr int16_t kEditTop = 68;
+constexpr int16_t kButtonTop = 90;
+constexpr int16_t kLineHeight = 14;
+constexpr int16_t kButtonWidth = 50;
+constexpr int16_t kButtonGap = 4;
+constexpr int16_t kDialogWidth = kContentWidth + 2 * kMargin;
+constexpr int16_t kDialogHeight = 112;
+constexpr int16_t kCancelLeft = kDialogWidth - kMargin - kButtonWidth;
+constexpr int16_t kOkLeft = kCancelLeft - kButtonGap - kButtonWidth;
 constexpr WORD kFontPoints = 9;
 constexpr WORD kItems = 4;
 
 struct Question {
-  std::wstring title, message, text, ok, cancel;
+  std::wstring title;
+  std::wstring message;
+  std::wstring text;
+  std::wstring ok;
+  std::wstring cancel;
 };
 
 /// The template in a buffer: WORD-sized fields, DWORD-aligned items.

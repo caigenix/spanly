@@ -41,9 +41,11 @@ constexpr size_t kSpareKeys = 10;
 
 // X's buttons, in the order of screen::kMouseButtons; the wheel is buttons too,
 // a click a notch.
-constexpr unsigned kButtons[] = {1, 3, 2, 8, 9};
-constexpr unsigned kWheelUp = 4, kWheelDown = 5, kWheelLeft = 6,
-                   kWheelRight = 7;
+constexpr std::array kButtons = {1U, 3U, 2U, 8U, 9U};
+constexpr unsigned kWheelUp = 4;
+constexpr unsigned kWheelDown = 5;
+constexpr unsigned kWheelLeft = 6;
+constexpr unsigned kWheelRight = 7;
 
 /// X's button for one of evdev's; 0 for others.
 unsigned XButton(int evdev_code) {
@@ -68,7 +70,8 @@ struct Found {
 };
 
 std::optional<Found> FindKey(XkbDescPtr xkb, int group, KeySym keysym) {
-  const int first = xkb->min_key_code, last = xkb->max_key_code;
+  const int first = xkb->min_key_code;
+  const int last = xkb->max_key_code;
   for (int code = first; code <= last; ++code) {
     int groups = XkbKeyNumGroups(xkb, code);
     if (groups == 0) continue;
@@ -85,17 +88,24 @@ std::optional<Found> FindKey(XkbDescPtr xkb, int group, KeySym keysym) {
 }
 
 struct Area {
-  int x = 0, y = 0, w = 0, h = 0;
+  int x = 0;
+  int y = 0;
+  int w = 0;
+  int h = 0;
   bool operator==(const Area&) const = default;
 };
 
 class X11Session : public screen::Session {
  public:
   /// Takes `display`.
-  explicit X11Session(Display* display) : display_(display) {
+  X11Session(Display* display, std::shared_ptr<screen::Screens> screens)
+      : screens_(std::move(screens)), display_(display) {
     XDisplayKeycodes(display_, &min_key_, &max_key_);
     constexpr int kMonitorsSince = 5;  // RandR 1.5
-    int event = 0, error = 0, major = 0, minor = 0;
+    int event = 0;
+    int error = 0;
+    int major = 0;
+    int minor = 0;
     randr_monitors_ = XRRQueryExtension(display_, &event, &error) != 0 &&
                       XRRQueryVersion(display_, &major, &minor) != 0 &&
                       (major > 1 || (major == 1 && minor >= kMonitorsSince));
@@ -104,7 +114,8 @@ class X11Session : public screen::Session {
     if (XkbUseExtension(display_, &major, &minor) == 0) return;
     if (XkbDescPtr xkb =
             XkbGetMap(display_, XkbAllClientInfoMask, XkbUseCoreKbd)) {
-      const int first = xkb->min_key_code, last = xkb->max_key_code;
+      const int first = xkb->min_key_code;
+      const int last = xkb->max_key_code;
       for (int code = last; code >= first && spare_.size() < kSpareKeys;
            --code) {
         if (XkbKeyNumGroups(xkb, code) == 0)
@@ -115,7 +126,7 @@ class X11Session : public screen::Session {
   }
 
   ~X11Session() override {
-    screen::UnregisterSession(this);
+    screens_->Remove(*this);
     // The spare keys get no symbols again.
     KeySym none = NoSymbol;
     for (unsigned code : bound_)
@@ -135,8 +146,12 @@ class X11Session : public screen::Session {
   }
 
   std::optional<Point> CursorPosition() const override {
-    Window root = 0, child = 0;
-    int x = 0, y = 0, window_x = 0, window_y = 0;
+    Window root = 0;
+    Window child = 0;
+    int x = 0;
+    int y = 0;
+    int window_x = 0;
+    int window_y = 0;
     unsigned mask = 0;
     if (XQueryPointer(display_, XDefaultRootWindow(display_), &root, &child, &x,
                       &y, &window_x, &window_y, &mask) == 0) {
@@ -276,7 +291,8 @@ class X11Session : public screen::Session {
     if (auto found = FindKey(xkb, state.group, keysym)) {
       bool shift = found->level == 1;
       // Caps Lock turns a letter's levels around: Shift gives the small one.
-      KeySym lower = 0, upper = 0;
+      KeySym lower = 0;
+      KeySym upper = 0;
       XConvertCase(keysym, &lower, &upper);
       if (found->lock && (state.locked_mods & LockMask) != 0 && lower != upper)
         shift = !shift;
@@ -307,12 +323,17 @@ class X11Session : public screen::Session {
     return code;
   }
 
+  const std::shared_ptr<screen::Screens> screens_;
   Display* display_;
   Area area_;
-  bool randr_monitors_ = false;       // RandR 1.5, which lists monitors
-  int min_key_ = 0, max_key_ = 0;     // set by XDisplayKeycodes
-  double wheel_x_ = 0, wheel_y_ = 0;  // fractions of a click not yet sent
-  std::vector<unsigned> spare_;       // keys with no symbols, from the top
+  bool randr_monitors_ = false;  // RandR 1.5, which lists monitors
+  // set by XDisplayKeycodes
+  int min_key_ = 0;
+  int max_key_ = 0;
+  // fractions of a click not yet sent
+  double wheel_x_ = 0;
+  double wheel_y_ = 0;
+  std::vector<unsigned> spare_;  // keys with no symbols, from the top
   size_t next_spare_ = 0;
   std::set<unsigned> bound_;   // spare keys given a symbol
   std::map<int, Typed> held_;  // characters' keys down, by keysym
@@ -320,21 +341,25 @@ class X11Session : public screen::Session {
 
 }  // namespace
 
-std::unique_ptr<screen::Session> OpenMain() {
+std::unique_ptr<screen::Session> OpenMain(
+    const std::shared_ptr<screen::Screens>& screens) {
   Display* display = XOpenDisplay(nullptr);
   if (!display) {
     Log("X11: could not open the display {}", Env("DISPLAY").value_or("?"));
     return nullptr;
   }
-  int event = 0, error = 0, major = 0, minor = 0;
+  int event = 0;
+  int error = 0;
+  int major = 0;
+  int minor = 0;
   if (XTestQueryExtension(display, &event, &error, &major, &minor) == 0) {
     Log("X11: the X server has no XTEST extension, which input needs");
     XCloseDisplay(display);
     return nullptr;
   }
-  auto s = std::make_unique<X11Session>(display);
+  auto s = std::make_unique<X11Session>(display, screens);
   s->Update();
-  screen::RegisterSession(s.get());
+  screens->Add(*s);
   return s;
 }
 

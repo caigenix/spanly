@@ -3,7 +3,7 @@
 
 #ifndef PLATFORM_COMMON_FILE_STORE_HPP_
 #define PLATFORM_COMMON_FILE_STORE_HPP_
-// The settings file of Windows and Linux (Store::Shared() is the one in
+// The settings file of Windows and Linux (Store::Create() opens the one in
 // ConfigDirectory()), at any path.
 
 #include <memory>

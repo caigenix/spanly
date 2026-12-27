@@ -4,6 +4,7 @@
 #include "core/protocol/hid.hpp"
 
 #include <algorithm>
+#include <array>
 #include <iterator>
 
 namespace spanly::hid {
@@ -11,7 +12,7 @@ namespace spanly::hid {
 namespace {
 
 // usage, macOS kVK_*, Windows scan code, Linux KEY_*
-constexpr Key kKeys[] = {
+constexpr auto kKeys = std::to_array<Key>({
     {0x04, 0x00, 0x1E, 30},      // A
     {0x05, 0x0B, 0x30, 48},      // B
     {0x06, 0x08, 0x2E, 46},      // C
@@ -142,13 +143,14 @@ constexpr Key kKeys[] = {
     {kRightShift, 0x3C, 0x36, 54},
     {kRightAlt, 0x3D, 0xE038, 100},
     {kRightGui, 0x36, 0xE05C, 126},
-};
+});
 
 template <typename F>
 std::optional<Key> Find(F matches) {
-  const auto* it = std::find_if(std::begin(kKeys), std::end(kKeys), matches);
-  if (it == std::end(kKeys)) return std::nullopt;
-  return *it;
+  const auto at = static_cast<size_t>(std::ranges::distance(
+      kKeys.begin(), std::ranges::find_if(kKeys, matches)));
+  if (at == kKeys.size()) return std::nullopt;
+  return kKeys[at];
 }
 
 }  // namespace

@@ -40,7 +40,8 @@ std::optional<Heard> ParseBeacon(ByteView packet);
 std::string AddressText(const net::Address& a);
 
 struct NearbyHost {
-  std::string id, name;
+  std::string id;
+  std::string name;
   std::string address;    // where its beacon came from, to connect to
   bool pairable = false;  // open to pairing by code now
 };
@@ -63,8 +64,12 @@ class Discovery {
  private:
   struct Seen {
     std::string name;
-    std::string v4, v6;  // the last address of each kind
-    Clock::time_point v4_at, v6_at, pairable_at;
+    // the last address of each kind
+    std::string v4;
+    std::string v6;
+    Clock::time_point v4_at;
+    Clock::time_point v6_at;
+    Clock::time_point pairable_at;
   };
   void Loop();
 

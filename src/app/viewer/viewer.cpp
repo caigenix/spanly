@@ -24,7 +24,9 @@ namespace {
 constexpr uint16_t kPort = 27184;   // hosts' Wi-Fi port and beacon
 constexpr auto kGiveUpAfter = 30s;  // reconnecting a lost connection
 /// Connecting, connecting to pair, and each step of pairing.
-constexpr int kConnectMs = 4000, kPairConnectMs = 3000, kPairStepMs = 5000;
+constexpr int kConnectMs = 4000;
+constexpr int kPairConnectMs = 3000;
+constexpr int kPairStepMs = 5000;
 /// How long the users have to compare the codes.
 constexpr auto kAskFor = 130s;
 constexpr auto kAskForMs =
@@ -37,10 +39,6 @@ std::string AddressText(const HostAddress& a) {
   return (v6 ? "[" + a.host + "]" : a.host) + ":" + std::to_string(a.port);
 }
 
-void Tell(const std::string& title, const std::string& message) {
-  platform::Confirm(title, message, Tr("OK"), "");
-}
-
 }  // namespace
 
 Viewer::Viewer(Parts parts)
@@ -48,10 +46,15 @@ Viewer::Viewer(Parts parts)
       own_hex_(ToHex(own_id_)),
       own_name_(std::move(parts.name)),
       settings_(parts.settings),
+      text_(parts.text),
       hosts_(std::move(parts.hosts)),
       discovery_(std::move(parts.discovery)),
       backend_(std::move(parts.backend)),
       full_screen_(settings_.viewer_full_screen()) {}
+
+void Viewer::Tell(const std::string& title, const std::string& message) const {
+  platform::Confirm(title, message, text_.Tr("OK"), "");
+}
 
 Viewer::~Viewer() {
   *alive_ = false;
@@ -69,7 +72,7 @@ std::string Viewer::DisplayName(const std::string& host_id) const {
   if (auto h = hosts_->Find(host_id)) return h->name;
   auto nearby = discovery_->Nearby();
   auto n = std::ranges::find(nearby, host_id, &NearbyHost::id);
-  return n != nearby.end() ? n->name : Tr("Other computer");
+  return n != nearby.end() ? n->name : text_.Tr("Other computer");
 }
 
 std::optional<HostAddress> Viewer::AddressOf(const ViewerHost& h) const {
@@ -140,12 +143,13 @@ void Viewer::Connected(const Target& t, const std::shared_ptr<ViewerLink>& link,
       .full_screen = [this](bool on) { SetFullScreen(on); },
   };
   auto session = std::make_shared<ViewerSession>(
-      host_id, name, own_hex_, own_name_, std::move(events), backend_);
+      host_id, name, own_hex_, own_name_, text_, std::move(events), backend_);
   if (!session->Open(full_screen_)) {
     link->Close("no window");
-    Tell(Tr("Can't show another computer's screen here"),
-         Tr("This computer has no way to show video in a window (on Linux, "
-            "GStreamer and GTK are needed)."));
+    Tell(text_.Tr("Can't show another computer's screen here"),
+         text_.Tr(
+             "This computer has no way to show video in a window (on Linux, "
+             "GStreamer and GTK are needed)."));
     return;
   }
   Log("viewer: showing {}", name);
@@ -181,19 +185,21 @@ void Viewer::Failed(const Target& t, Failure why) {
   switch (why) {
     case Failure::kUnreachable:
       return Tell(
-          Trf("Couldn't reach {}", name),
-          Tr("Check that the other computer is on, that Spanly runs there "
-             "with “Allow Wi-Fi Connection” on, and that this computer can "
-             "reach it (TCP port 27184)."));
+          text_.Trf("Couldn't reach {}", name),
+          text_.Tr(
+              "Check that the other computer is on, that Spanly runs there "
+              "with “Allow Wi-Fi Connection” on, and that this computer can "
+              "reach it (TCP port 27184)."));
     case Failure::kOtherComputer:
-      return Tell(Trf("Couldn't reach {}", name),
-                  Tr("Another computer answered at that address."));
+      return Tell(text_.Trf("Couldn't reach {}", name),
+                  text_.Tr("Another computer answered at that address."));
     case Failure::kNotPaired:
       return Tell(
-          Trf("{} didn't accept this computer", name),
-          Tr("Pair this computer with it first: on the other computer, choose "
-             "Paired Devices › Pair a Device over Wi-Fi…, then choose “Pair "
-             "with …” here."));
+          text_.Trf("{} didn't accept this computer", name),
+          text_.Tr(
+              "Pair this computer with it first: on the other computer, choose "
+              "Paired Devices › Pair a Device over Wi-Fi…, then choose “Pair "
+              "with …” here."));
   }
 }
 
@@ -212,8 +218,8 @@ void Viewer::Retry() {
     std::string name = session_->HostName();
     Log("viewer: gave up reconnecting to {}", name);
     StopShowing();
-    Tell(Trf("Lost the connection to {}", name),
-         Tr("Its screen is no longer shown here."));
+    Tell(text_.Trf("Lost the connection to {}", name),
+         text_.Tr("Its screen is no longer shown here."));
     return;
   }
   Target t = *target_;
@@ -244,7 +250,7 @@ void Viewer::SetFullScreen(bool on) {
 
 void Viewer::Pair(const NearbyHost& host) {
   if (pairing_.exchange(true)) return;
-  std::thread([this, host, hosts = hosts_, alive = alive_,
+  std::thread([this, host, text = text_, hosts = hosts_, alive = alive_,
                self = pairing::Peer{own_id_, own_name_}] {
     net::Socket s = ConnectTcp(host.address, kPort, kPairConnectMs);
     std::optional<pairing::Agreement> agreement;
@@ -257,14 +263,16 @@ void Viewer::Pair(const NearbyHost& host) {
       if (agreement) {
         auto answer = std::make_shared<std::promise<bool>>();
         std::future<bool> said = answer->get_future();
-        std::string code = agreement->code, name = agreement->peer.name;
-        platform::RunOnMain([answer, code, name] {
+        std::string code = agreement->code;
+        std::string name = agreement->peer.name;
+        platform::RunOnMain([text, answer, code, name] {
           answer->set_value(platform::Confirm(
-              Trf("Pair with “{}”?", name),
-              Trf("Code: {} {}\n\nCheck that “{}” shows the same code, then "
+              text.Trf("Pair with “{}”?", name),
+              text.Trf(
+                  "Code: {} {}\n\nCheck that “{}” shows the same code, then "
                   "choose Pair here and on the other computer.",
                   code.substr(0, 3), code.substr(3), name),
-              Tr("Pair"), Tr("Cancel")));
+              text.Tr("Pair"), text.Tr("Cancel")));
         });
         yes = said.wait_for(kAskFor) == std::future_status::ready && said.get();
         net::SetReceiveTimeout(s, kAskForMs);  // the other user may still look
@@ -276,17 +284,17 @@ void Viewer::Pair(const NearbyHost& host) {
       pairing_ = false;
       if (!agreement) {
         Log("viewer: pairing with {} didn't start", host.name);
-        Tell(Trf("Couldn't pair with {}", host.name),
-             Tr("Keep “Pair a Device over Wi-Fi…” open on the other "
-                "computer, then try again."));
+        Tell(text_.Trf("Couldn't pair with {}", host.name),
+             text_.Tr("Keep “Pair a Device over Wi-Fi…” open on the other "
+                      "computer, then try again."));
         return;
       }
       std::string id = ToHex(agreement->peer.id);
       if (!secret || secret->size() != kSecretSize) {
         Log("viewer: {} wasn't paired", agreement->peer.name);
         if (yes) {
-          Tell(Trf("{} wasn't paired", agreement->peer.name),
-               Tr("Pairing needs both computers to agree."));
+          Tell(text_.Trf("{} wasn't paired", agreement->peer.name),
+               text_.Tr("Pairing needs both computers to agree."));
         }
         return;
       }
@@ -300,30 +308,31 @@ void Viewer::Pair(const NearbyHost& host) {
 void Viewer::ConnectByAddress() {
   auto hosts = hosts_->List();
   auto h = std::ranges::find_if(
-      hosts, [](const ViewerHost& h) { return !h.address.empty(); });
+      hosts, [](const ViewerHost& one) { return !one.address.empty(); });
   std::string last = h != hosts.end() ? h->address : "";
   auto text = platform::AskText(
-      Tr("Connect by Address"),
-      Tr("The other computer's name or IP address, as this computer can reach "
-         "it: through a VPN such as Tailscale, or a port forwarded to it. Add "
-         ":port if it isn't 27184.\n\nThis computer must be paired with it "
-         "already."),
-      last, Tr("Connect"), Tr("Cancel"));
+      text_.Tr("Connect by Address"),
+      text_.Tr(
+          "The other computer's name or IP address, as this computer can reach "
+          "it: through a VPN such as Tailscale, or a port forwarded to it. Add "
+          ":port if it isn't 27184.\n\nThis computer must be paired with it "
+          "already."),
+      last, text_.Tr("Connect"), text_.Tr("Cancel"));
   if (!text) return;
   auto address = ParseAddress(*text, kPort);
   if (!address) {
-    Tell(Tr("That isn't an address"),
-         Tr("Type a name or an IP address, with :port if needed."));
+    Tell(text_.Tr("That isn't an address"),
+         text_.Tr("Type a name or an IP address, with :port if needed."));
     return;
   }
   Connect({"", *address, true});
 }
 
 void Viewer::Forget(const ViewerHost& host) {
-  if (!platform::Confirm(Trf("Forget {}?", host.name),
-                         Tr("To show its screen here again, pair with it "
-                            "again."),
-                         Tr("Forget"), Tr("Cancel"))) {
+  if (!platform::Confirm(text_.Trf("Forget {}?", host.name),
+                         text_.Tr("To show its screen here again, pair with it "
+                                  "again."),
+                         text_.Tr("Forget"), text_.Tr("Cancel"))) {
     return;
   }
   if (session_ && session_->HostId() == host.id) StopShowing();

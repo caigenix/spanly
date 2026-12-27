@@ -22,10 +22,11 @@
 
 #include "core/log.hpp"
 #include "core/media/audio_codec.hpp"
+#include "platform/mac/mac_desktop.hpp"
 #include "platform/mac/objc.hpp"
 #include "platform/platform.hpp"
 
-// NSString key in ScreenCaptureKit (Apple's name).
+// One per process: ScreenCaptureKit's constant, an NSString key (Apple's name).
 // NOLINTNEXTLINE(readability-identifier-naming)
 extern "C" id SCStreamFrameInfoStatus;
 
@@ -45,7 +46,9 @@ using mac::ToString;
 
 namespace {
 
-constexpr int64_t kScreenOutput = 0, kAudioOutput = 1;  // SCStreamOutputType
+// SCStreamOutputType
+constexpr int64_t kScreenOutput = 0;
+constexpr int64_t kAudioOutput = 1;
 constexpr int64_t kQueueDepth = 5;  // pictures ScreenCaptureKit may hold
 constexpr int kFrameComplete = 0;   // SCFrameStatusComplete
 
@@ -59,7 +62,7 @@ bool InterleavedInt16(CMSampleBufferRef sb, std::vector<int16_t>& out) {
   CMFormatDescriptionRef fmt = CMSampleBufferGetFormatDescription(sb);
   const AudioStreamBasicDescription* asbd =
       fmt ? CMAudioFormatDescriptionGetStreamBasicDescription(fmt) : nullptr;
-  if (!asbd || !(asbd->mFormatFlags & kAudioFormatFlagIsFloat) ||
+  if (!asbd || (asbd->mFormatFlags & kAudioFormatFlagIsFloat) == 0 ||
       asbd->mBitsPerChannel != kFloatBits) {
     return false;
   }
@@ -81,7 +84,7 @@ bool InterleavedInt16(CMSampleBufferRef sb, std::vector<int16_t>& out) {
   }
   auto frames = static_cast<size_t>(CMSampleBufferGetNumSamples(sb));
   auto channels = static_cast<size_t>(asbd->mChannelsPerFrame);
-  bool planar = asbd->mFormatFlags & kAudioFormatFlagIsNonInterleaved;
+  bool planar = (asbd->mFormatFlags & kAudioFormatFlagIsNonInterleaved) != 0;
   constexpr size_t kStereo = 2;
   out.assign(frames * kStereo, 0);
   if (frames > 0 && channels > 0 && list->mNumberBuffers > 0) {
@@ -335,7 +338,7 @@ class MacCapture : public Capture {
 
 }  // namespace
 
-std::unique_ptr<Capture> Capture::Create() {
+std::unique_ptr<Capture> MacDesktop::MakeCapture() {
   return std::make_unique<MacCapture>();
 }
 

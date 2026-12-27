@@ -156,13 +156,15 @@ namespace {
 
 /// How often idle devices are asked whether the Spanly app is open, and how
 /// long until usbmuxd is looked for again.
-constexpr std::chrono::seconds kAskEvery{2}, kReopenEvery{5};
+constexpr std::chrono::seconds kAskEvery{2};
+constexpr std::chrono::seconds kReopenEvery{5};
 /// How soon a wait notices that Spanly is quitting.
 constexpr std::chrono::milliseconds kQuitCheck{100};
 constexpr int kReplyTimeoutMs = 3000;
 /// The longest wait for a device whose user hasn't agreed, in seconds, and how
 /// often the wait doubles to get there.
-constexpr int kMaxWait = 60, kDoublings = 5;
+constexpr int kMaxWait = 60;
+constexpr int kDoublings = 5;
 
 }  // namespace
 

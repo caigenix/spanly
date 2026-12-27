@@ -17,6 +17,7 @@
 #include "core/inplace_vector.hpp"
 #include "platform/platform.hpp"
 #include "platform/windows/input.hpp"
+#include "platform/windows/win_desktop.hpp"
 
 namespace spanly::platform {
 
@@ -98,7 +99,7 @@ class WinPointer : public Pointer {
         in.push_back(ButtonInput(m.button, true));
         break;
       case MouseEvent::Action::kUp:  // unless it was never pressed here
-        if (buttons_ & bit) in.push_back(ButtonInput(m.button, false));
+        if ((buttons_ & bit) != 0) in.push_back(ButtonInput(m.button, false));
         buttons_ &= ~bit;
         break;
     }
@@ -108,10 +109,10 @@ class WinPointer : public Pointer {
   /// WHEEL_DELTA units a notch; dy > 0 (away from the user) scrolls up, as
   /// Windows' own wheel does.
   void Wheel(float x, float y, float dx, float dy) override {
-    float fy = dy * WHEEL_DELTA + wheel_rest_y_,
-          fx = dx * WHEEL_DELTA + wheel_rest_x_;
-    auto v = static_cast<int>(std::trunc(fy)),
-         h = static_cast<int>(std::trunc(fx));
+    float fy = dy * WHEEL_DELTA + wheel_rest_y_;
+    float fx = dx * WHEEL_DELTA + wheel_rest_x_;
+    auto v = static_cast<int>(std::trunc(fy));
+    auto h = static_cast<int>(std::trunc(fx));
     wheel_rest_y_ = fy - static_cast<float>(v);
     wheel_rest_x_ = fx - static_cast<float>(h);
     Inputs in;
@@ -148,8 +149,8 @@ class WinPointer : public Pointer {
               float dy) override {
     last_touch_ = Clock::now();
     Rect b = DisplayBounds(display);
-    auto v = static_cast<int>(dy * static_cast<float>(b.h) * kWheelPerPixel),
-         h = -static_cast<int>(dx * static_cast<float>(b.w) * kWheelPerPixel);
+    auto v = static_cast<int>(dy * static_cast<float>(b.h) * kWheelPerPixel);
+    auto h = -static_cast<int>(dx * static_cast<float>(b.w) * kWheelPerPixel);
     Inputs in;
     in.push_back(MoveTo(x, y));
     if (v) in.push_back(Mouse(MOUSEEVENTF_WHEEL, v));
@@ -224,11 +225,12 @@ class WinPointer : public Pointer {
   /// point on the monitor.
   INPUT MoveTo(float x, float y) const {
     Rect b = DisplayBounds(display);
-    double px = b.x + x * b.w, py = b.y + y * b.h;
-    double vx = GetSystemMetrics(SM_XVIRTUALSCREEN),
-           vy = GetSystemMetrics(SM_YVIRTUALSCREEN);
-    double vw = std::max(1, GetSystemMetrics(SM_CXVIRTUALSCREEN)),
-           vh = std::max(1, GetSystemMetrics(SM_CYVIRTUALSCREEN));
+    double px = b.x + x * b.w;
+    double py = b.y + y * b.h;
+    double vx = GetSystemMetrics(SM_XVIRTUALSCREEN);
+    double vy = GetSystemMetrics(SM_YVIRTUALSCREEN);
+    double vw = std::max(1, GetSystemMetrics(SM_CXVIRTUALSCREEN));
+    double vh = std::max(1, GetSystemMetrics(SM_CYVIRTUALSCREEN));
     return Mouse(
         MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK, 0,
         static_cast<LONG>((px - vx) * kFarEdge / vw),
@@ -238,7 +240,8 @@ class WinPointer : public Pointer {
   bool down_ = false;
   DWORD pen_down_ = 0;    // the button-up flag a mouse-style pen must send
   unsigned buttons_ = 0;  // its own mouse's buttons held, by MouseEvent
-  float wheel_rest_x_ = 0, wheel_rest_y_ = 0;
+  float wheel_rest_x_ = 0;
+  float wheel_rest_y_ = 0;
   win::SyntheticPen pen_;
   win::SyntheticTouch touch_;
   win::Keyboard keyboard_;
@@ -247,7 +250,7 @@ class WinPointer : public Pointer {
 
 }  // namespace
 
-std::unique_ptr<Pointer> Pointer::Create() {
+std::unique_ptr<Pointer> WinDesktop::MakePointer() {
   return std::make_unique<WinPointer>();
 }
 

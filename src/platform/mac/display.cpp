@@ -8,12 +8,14 @@
 #include <dispatch/dispatch.h>
 
 #include <algorithm>
+#include <array>
 #include <memory>
 #include <string>
 #include <utility>
 #include <vector>
 
 #include "core/log.hpp"
+#include "platform/mac/mac_desktop.hpp"
 #include "platform/mac/objc.hpp"
 #include "platform/platform.hpp"
 
@@ -29,9 +31,13 @@ using mac::Ref;
 using mac::Send;
 using mac::ToString;
 
-DisplayId MainDisplay() { return CGMainDisplayID(); }
+std::unique_ptr<Desktop> Desktop::Create(Store&) {
+  return std::make_unique<MacDesktop>();
+}
 
-std::optional<std::pair<int, int>> DisplayPixels(DisplayId id) {
+DisplayId MacDesktop::Main() { return CGMainDisplayID(); }
+
+std::optional<std::pair<int, int>> MacDesktop::Pixels(DisplayId id) const {
   CGDisplayModeRef mode = CGDisplayCopyDisplayMode(id);
   if (!mode) return std::nullopt;
   std::pair<int, int> px{static_cast<int>(CGDisplayModeGetPixelWidth(mode)),
@@ -40,7 +46,7 @@ std::optional<std::pair<int, int>> DisplayPixels(DisplayId id) {
   return px;
 }
 
-Rect DisplayBounds(DisplayId id) {
+Rect MacDesktop::Bounds(DisplayId id) const {
   CGRect b = CGDisplayBounds(id);
   return {b.origin.x, b.origin.y, b.size.width, b.size.height};
 }
@@ -52,14 +58,17 @@ Point CursorLocation() {
   return {p.x, p.y};
 }
 
-std::optional<DisplayId> DisplayNamed(const std::string& fragment) {
+Point MacDesktop::Cursor() const { return CursorLocation(); }
+
+std::optional<DisplayId> MacDesktop::Named(const std::string& fragment) const {
   Pool pool;
   Obj screens = Send(Cls("NSScreen"), "screens");
   auto n = Send<uint64_t>(screens, "count");
   for (uint64_t i = 0; i < n; ++i) {
     Obj screen = Send(screens, "objectAtIndex:", i);
     std::string name = ToString(Send(screen, "localizedName"));
-    std::string a = name, b = fragment;
+    std::string a = name;
+    std::string b = fragment;
     std::ranges::transform(a, a.begin(), ::tolower);
     std::ranges::transform(b, b.begin(), ::tolower);
     if (!a.contains(b)) continue;
@@ -127,16 +136,18 @@ class MacVirtualDisplay : public VirtualDisplay {
 
   void SelectMode() override {
     // Points.
-    auto w = static_cast<size_t>(w_ / scale_),
-         h = static_cast<size_t>(h_ / scale_);
+    auto w = static_cast<size_t>(w_ / scale_);
+    auto h = static_cast<size_t>(h_ / scale_);
     bool retina = hi_dpi_ && scale_ == 2;
-    size_t pw = retina ? static_cast<size_t>(w_) : w,
-           ph = retina ? static_cast<size_t>(h_) : h;  // pixels
-    const void* keys[] = {kCGDisplayShowDuplicateLowResolutionModes};
-    const void* values[] = {kCFBooleanTrue};
-    CFDictionaryRef opts = CFDictionaryCreate(nullptr, keys, values, 1,
-                                              &kCFTypeDictionaryKeyCallBacks,
-                                              &kCFTypeDictionaryValueCallBacks);
+    // pixels
+    size_t pw = retina ? static_cast<size_t>(w_) : w;
+    size_t ph = retina ? static_cast<size_t>(h_) : h;
+    std::array<const void*, 1> keys = {
+        kCGDisplayShowDuplicateLowResolutionModes};
+    std::array<const void*, 1> values = {kCFBooleanTrue};
+    CFDictionaryRef opts = CFDictionaryCreate(
+        nullptr, keys.data(), values.data(), 1, &kCFTypeDictionaryKeyCallBacks,
+        &kCFTypeDictionaryValueCallBacks);
     CFArrayRef modes = CGDisplayCopyAllDisplayModes(Id(), opts);
     CFRelease(opts);
     bool found = false;
@@ -200,7 +211,8 @@ class MacVirtualDisplay : public VirtualDisplay {
 
  private:
   Ref display_;
-  int w_, h_;
+  int w_;
+  int h_;
   bool hi_dpi_;  // as asked for (a monitor gets 1x either way)
   int refresh_;  // Hz
   int scale_;
@@ -208,10 +220,10 @@ class MacVirtualDisplay : public VirtualDisplay {
 
 }  // namespace
 
-std::unique_ptr<VirtualDisplay> VirtualDisplay::Create(int w, int h, int dpi,
-                                                       bool hi_dpi,
-                                                       uint32_t serial,
-                                                       int refresh) {
+std::unique_ptr<VirtualDisplay> MacDesktop::MakeDisplay(int w, int h, int dpi,
+                                                        bool hi_dpi,
+                                                        uint32_t serial,
+                                                        int refresh) {
   Pool pool;
   Ref d(Make("CGVirtualDisplayDescriptor"));
   if (!d) return nullptr;
@@ -230,7 +242,9 @@ std::unique_ptr<VirtualDisplay> VirtualDisplay::Create(int w, int h, int dpi,
            kMillimetersPerInch;
   };
   Send<void>(d.get(), "setSizeInMillimeters:", CGSizeMake(mm(w), mm(h)));
-  constexpr unsigned kVendorId = 0x5344, kProductId = 1;  // "SD"
+  // "SD"
+  constexpr unsigned kVendorId = 0x5344;
+  constexpr unsigned kProductId = 1;
   Send<void>(d.get(), "setVendorID:", kVendorId);
   Send<void>(d.get(), "setProductID:", kProductId);
   Send<void>(d.get(), "setSerialNum:", serial);

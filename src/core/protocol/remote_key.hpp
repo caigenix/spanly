@@ -16,8 +16,14 @@
 namespace spanly::remote_key {
 
 // Android's KeyEvent.KEYCODE_*.
-constexpr uint16_t kUp = 19, kDown = 20, kLeft = 21, kRight = 22, kTab = 61,
-                   kEnter = 66, kBackspace = 67, kForwardDelete = 112;
+constexpr uint16_t kUp = 19;
+constexpr uint16_t kDown = 20;
+constexpr uint16_t kLeft = 21;
+constexpr uint16_t kRight = 22;
+constexpr uint16_t kTab = 61;
+constexpr uint16_t kEnter = 66;
+constexpr uint16_t kBackspace = 67;
+constexpr uint16_t kForwardDelete = 112;
 /// What Android does wherever it is (its global actions).
 enum class Action : uint8_t { kBack = 1, kHome = 2, kRecents = 3 };
 constexpr bool Known(Action a) {

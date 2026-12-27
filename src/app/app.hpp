@@ -13,6 +13,7 @@
 #include <string>
 
 #include "app/host/controller.hpp"
+#include "app/i18n.hpp"
 #include "app/menu.hpp"
 #include "app/options.hpp"
 #include "app/settings.hpp"
@@ -37,10 +38,13 @@ class App {
 
   // Each after what it is given: they go in the opposite order.
   const Options opts_;
+  platform::Store& store_;
+  const Language text_;  // the menu's and the messages'
   Settings settings_;
   const Bytes id_;          // this computer's, for devices and other computers
   const std::string name_;  // likewise
   PairedDevices paired_;
+  const std::unique_ptr<platform::Desktop> desktop_;
   Controller controller_;
   Viewer viewer_;  // this computer showing another one
   Updater updater_;

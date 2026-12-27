@@ -60,8 +60,8 @@ const char* Name(Codec codec) {
 
 ComPtr<IMFActivate> FindEncoder(const LUID& adapter, Codec codec) {
   MFStartup(MF_VERSION, MFSTARTUP_FULL);
-  MFT_REGISTER_TYPE_INFO in{MFMediaType_Video, MFVideoFormat_NV12},
-      out{MFMediaType_Video, Subtype(codec)};
+  MFT_REGISTER_TYPE_INFO in{MFMediaType_Video, MFVideoFormat_NV12};
+  MFT_REGISTER_TYPE_INFO out{MFMediaType_Video, Subtype(codec)};
   ComPtr<IMFAttributes> filter;
   MFCreateAttributes(&filter, 1);
   filter->SetBlob(MFT_ENUM_ADAPTER_LUID,
@@ -165,10 +165,11 @@ class HwEncoder : public Encoder {
             reinterpret_cast<ULONG_PTR>(manager_.Get())))) {
       return false;
     }
-    UINT64 size = Pack2UINT32AsUINT64(static_cast<UINT32>(w_),
-                                      static_cast<UINT32>(h_)),
-           rate = Pack2UINT32AsUINT64(static_cast<UINT32>(fps_), 1);
-    ComPtr<IMFMediaType> o, i;
+    UINT64 size =
+        Pack2UINT32AsUINT64(static_cast<UINT32>(w_), static_cast<UINT32>(h_));
+    UINT64 rate = Pack2UINT32AsUINT64(static_cast<UINT32>(fps_), 1);
+    ComPtr<IMFMediaType> o;
+    ComPtr<IMFMediaType> i;
     MFCreateMediaType(&o);
     o->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
     o->SetGUID(MF_MT_SUBTYPE, Subtype(codec_type_));
@@ -247,7 +248,9 @@ class HwEncoder : public Encoder {
     mb_width_ = (w_ + kMacroblock - 1) / kMacroblock;
     mb_rows_ = (h_ + kMacroblock - 1) / kMacroblock;
     rows_per_slice_ = (mb_rows_ + kSlices - 1) / kSlices;
-    constexpr UINT32 kByRows = 2, kSliceBySlice = 1;  // codecapi.h's modes
+    // codecapi.h's modes
+    constexpr UINT32 kByRows = 2;
+    constexpr UINT32 kSliceBySlice = 1;
     slices_ = SetCodec(codec_.Get(), CODECAPI_AVEncSliceControlMode, kByRows) &&
               SetCodec(codec_.Get(), CODECAPI_AVEncSliceControlSize,
                        static_cast<UINT32>(rows_per_slice_)) &&
@@ -422,7 +425,9 @@ class HwEncoder : public Encoder {
     CoTaskMemFree(blob);
   }
 
-  int w_, h_, fps_;
+  int w_;
+  int h_;
+  int fps_;
   const Codec codec_type_;
   std::atomic<int> bitrate_;
   int applied_bitrate_ = 0;
@@ -435,7 +440,9 @@ class HwEncoder : public Encoder {
   // Slices handed over one by one (UseSlices): the picture's size in
   // macroblocks, and the picture going out (the encoder's thread).
   bool slices_ = false;
-  int mb_width_ = 0, mb_rows_ = 0, rows_per_slice_ = 0;
+  int mb_width_ = 0;
+  int mb_rows_ = 0;
+  int rows_per_slice_ = 0;
   uint8_t part_ = 0;  // the next part's number; 0: none under way
   bool part_key_ = false;
   Clock::time_point part_captured_{};
@@ -465,7 +472,6 @@ bool HardwareEncoderAvailable(IDXGIAdapter* adapter, Codec codec) {
 }
 
 bool HevcEncoderFor(DisplayId display) {
-  if (CpuEncodingChosen()) return false;  // the software encoder: H.264 only
   auto adapter = AdapterFor(DisplayDevice(display));
   return adapter && HardwareEncoderAvailable(adapter.Get(), Codec::kH264) &&
          HardwareEncoderAvailable(adapter.Get(), Codec::kHevc);

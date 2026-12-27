@@ -12,6 +12,7 @@
 #include <cmath>
 #include <memory>
 #include <string>
+#include <utility>
 
 #include "core/log.hpp"
 #include "platform/platform.hpp"
@@ -114,7 +115,9 @@ GVariant* SendRequest(GDBusConnection* bus, const char* iface,
 
 }  // namespace
 
-std::unique_ptr<PortalSession> PortalSession::Open(bool virtual_monitor) {
+std::unique_ptr<PortalSession> PortalSession::Open(
+    bool virtual_monitor, std::shared_ptr<screen::Screens> screens,
+    Store& store) {
   GError* error = nullptr;
   GDBusConnection* bus = g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, &error);
   if (!bus) {
@@ -122,7 +125,7 @@ std::unique_ptr<PortalSession> PortalSession::Open(bool virtual_monitor) {
     if (error) g_error_free(error);
     return nullptr;
   }
-  std::unique_ptr<PortalSession> s(new PortalSession());
+  std::unique_ptr<PortalSession> s(new PortalSession(std::move(screens)));
   s->bus_ = bus;
 
   GVariant* created = SendRequest(
@@ -152,7 +155,7 @@ std::unique_ptr<PortalSession> PortalSession::Open(bool virtual_monitor) {
     PortalSession* s;
     std::string restore;
     uint32_t sources;
-  } ctx{s.get(), Store::Shared().String(token_key).value_or(""),
+  } ctx{s.get(), store.String(token_key).value_or(""),
         virtual_monitor ? 4U : 1U};
   GVariant* devices = SendRequest(
       bus, kRemoteDesktop, "SelectDevices",
@@ -224,14 +227,14 @@ std::unique_ptr<PortalSession> PortalSession::Open(bool virtual_monitor) {
     // of screen) is dropped, so the next try asks again.
     Log("desktop portal: the desktop didn't share a screen{}",
         ctx.restore.empty() ? "" : "; asking again next time");
-    Store::Shared().Remove(token_key);
+    store.Remove(token_key);
     if (streams) g_variant_unref(streams);
     g_variant_unref(started);
     return nullptr;
   }
   if (const char* restore = nullptr;
       g_variant_lookup(started, "restore_token", "&s", &restore)) {
-    Store::Shared().Set(token_key, std::string(restore));
+    store.Set(token_key, std::string(restore));
   }
   GVariant* props = nullptr;
   g_variant_get_child(streams, 0, "(u@a{sv})", &s->node_, &props);
@@ -261,12 +264,12 @@ std::unique_ptr<PortalSession> PortalSession::Open(bool virtual_monitor) {
   g_object_unref(fds);
   Log("desktop portal: sharing PipeWire node {}, {}x{}", s->node_, s->width_,
       s->height_);
-  screen::RegisterSession(s.get());
+  s->screens_->Add(*s);
   return s;
 }
 
 PortalSession::~PortalSession() {
-  screen::UnregisterSession(this);
+  screens_->Remove(*this);
   if (fd_ >= 0) close(fd_);
   if (bus_ && !session_.empty()) {
     g_dbus_connection_call(bus_, kPortal, session_.c_str(),

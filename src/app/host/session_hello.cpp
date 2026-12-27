@@ -16,18 +16,21 @@ namespace {
 /// Before starting the pipeline again, for a burst of changes to become one
 /// restart: in another codec, on another display, and once a turned one has
 /// its new mode.
-constexpr double kCodecSeconds = 0.2, kSettleSeconds = 0.1,
-                 kTurnedSeconds = 0.3;
+constexpr double kCodecSeconds = 0.2;
+constexpr double kSettleSeconds = 0.1;
+constexpr double kTurnedSeconds = 0.3;
 /// What the OS needs to publish a display's modes and geometry, or to remove
 /// one.
 constexpr double kDisplaySeconds = 0.5;
 
 /// MODE: the choices offered, and a flag.
-constexpr uint8_t kExtendChoice = 1U << 0U, kMirrorChoice = 1U << 1U;
+constexpr uint8_t kExtendChoice = 1U << 0U;
+constexpr uint8_t kMirrorChoice = 1U << 1U;
 constexpr uint8_t kWantsTouches = 1U << 1U;  // every finger as it is
 /// DISPLAY_OPTIONS: what can be chosen.
-constexpr uint8_t kResolutionChoice = 1U << 0U, kTextSizeChoice = 1U << 1U,
-                  kFrameRateChoice = 1U << 2U;
+constexpr uint8_t kResolutionChoice = 1U << 0U;
+constexpr uint8_t kTextSizeChoice = 1U << 1U;
+constexpr uint8_t kFrameRateChoice = 1U << 2U;
 
 }  // namespace
 
@@ -60,7 +63,9 @@ void DeviceSession::OnHello(const Hello& h) {
     }
     return;
   }
-  int tw = h.w, th = h.h;  // as the device is held: landscape or portrait
+  // as the device is held: landscape or portrait
+  int tw = h.w;
+  int th = h.h;
   if (virtual_ && virtual_->HiDpi() == WantHiDpi() &&
       virtual_->DeviceW() == th && virtual_->DeviceH() == tw) {
     // The device turned: reshape the same display so its windows stay on it.
@@ -197,9 +202,9 @@ void DeviceSession::ScheduleTeardown() {
     auto s = weak.lock();
     if (!s || gen != s->teardown_generation_ || s->link()->Connected()) return;
     s->Stop([weak] {
-      if (auto s = weak.lock()) {
-        Log("{} gone; stopped streaming", s->Name());
-        s->host_.Remove(s);
+      if (auto gone = weak.lock()) {
+        Log("{} gone; stopped streaming", gone->Name());
+        gone->host_.Remove(gone);
       }
     });
   });

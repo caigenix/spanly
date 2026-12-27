@@ -60,7 +60,8 @@ std::unique_ptr<GpuConverter> GpuConverter::Create(ID3D11Device* device,
   }
   // Screen content is full-range RGB; the encoder expects BT.709 limited-range
   // YUV.
-  D3D11_VIDEO_PROCESSOR_COLOR_SPACE in{}, out{};
+  D3D11_VIDEO_PROCESSOR_COLOR_SPACE in{};
+  D3D11_VIDEO_PROCESSOR_COLOR_SPACE out{};
   in.RGB_Range = 0;      // full
   out.YCbCr_Matrix = 1;  // BT.709
   out.Nominal_Range = D3D11_VIDEO_PROCESSOR_NOMINAL_RANGE_16_235;

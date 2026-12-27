@@ -13,6 +13,7 @@
 
 #include "core/protocol/hid.hpp"
 #include "core/utf8.hpp"
+#include "platform/linux/linux_desktop.hpp"
 #include "platform/linux/screen.hpp"
 #include "platform/platform.hpp"
 
@@ -20,13 +21,18 @@ namespace spanly::platform {
 
 namespace {
 
-constexpr int kKeyLeftCtrl = 29, kKeyEqual = 13, kKeyMinus = 12;
+constexpr int kKeyLeftCtrl = 29;
+constexpr int kKeyEqual = 13;
+constexpr int kKeyMinus = 12;
 
 /// The X keysym that types `c`: Latin-1 as itself, the rest as Unicode.
 int Keysym(uint32_t c) {
-  constexpr int kReturn = 0xFF0D, kTab = 0xFF09;
+  constexpr int kReturn = 0xFF0D;
+  constexpr int kTab = 0xFF09;
   constexpr uint32_t kUnicode = 0x01000000;
-  constexpr uint32_t kLastAscii = '~', kFirstLatin = 0xA0, kLastLatin = 0xFF;
+  constexpr uint32_t kLastAscii = '~';
+  constexpr uint32_t kFirstLatin = 0xA0;
+  constexpr uint32_t kLastLatin = 0xFF;
   if (c == '\n' || c == '\r') return kReturn;
   if (c == '\t') return kTab;
   if ((c >= ' ' && c <= kLastAscii) || (c >= kFirstLatin && c <= kLastLatin))
@@ -36,6 +42,8 @@ int Keysym(uint32_t c) {
 
 class ScreenPointer : public Pointer {
  public:
+  explicit ScreenPointer(std::shared_ptr<const screen::Screens> screens)
+      : screens_(std::move(screens)) {}
   void Touch(TouchAction action, float x, float y) override {
     auto* s = Session();
     if (!s) return;
@@ -177,12 +185,13 @@ class ScreenPointer : public Pointer {
   }
 
  private:
-  screen::Session* Session() const { return screen::SessionFor(display); }
+  screen::Session* Session() const { return screens_->Find(display); }
   static void MoveTo(screen::Session& s, float x, float y) {
     s.PointerTo(static_cast<double>(x) * s.Width(),
                 static_cast<double>(y) * s.Height());
   }
 
+  const std::shared_ptr<const screen::Screens> screens_;
   bool down_ = false;
   int pen_button_ = 0;    // the button a pen holds down, 0: none
   unsigned buttons_ = 0;  // its own mouse's held, a bit each
@@ -192,8 +201,8 @@ class ScreenPointer : public Pointer {
 
 }  // namespace
 
-std::unique_ptr<Pointer> Pointer::Create() {
-  return std::make_unique<ScreenPointer>();
+std::unique_ptr<Pointer> LinuxDesktop::MakePointer() {
+  return std::make_unique<ScreenPointer>(screens_);
 }
 
 }  // namespace spanly::platform

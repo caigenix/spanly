@@ -12,6 +12,7 @@
 namespace spanly {
 
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
+  // One per process: libFuzzer calls this again for every input.
   static auto link = std::make_shared<fuzz::FuzzLink>();
   if (size == 0) return 0;
   size_t step = static_cast<size_t>(data[0]) + 1;

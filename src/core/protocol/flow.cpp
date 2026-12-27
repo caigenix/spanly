@@ -63,7 +63,7 @@ bool FlowControl::TooManyInFlight() {
 FlowControl::Window FlowControl::TakeWindow() {
   std::scoped_lock l(m_);
   Window w = window_;
-  w.avg_latency_ms = w.acks ? latency_sum_ / w.acks : 0;
+  w.avg_latency_ms = w.acks > 0 ? latency_sum_ / w.acks : 0;
   window_ = {};
   latency_sum_ = 0;
   return w;
@@ -75,9 +75,12 @@ std::optional<double> AdaptBitrate(double current, double max,
   constexpr uint32_t kMinFrames = 10;
   // Too much: more than one frame in kSkippedShare skipped, or this slow.
   constexpr uint32_t kSkippedShare = 5;
-  constexpr double kSlowMs = 90, kFastMs = 60;
-  constexpr double kDown = 0.75, kUp = 1.1;
-  constexpr double kMinMbps = 3, kMinStep = 0.5;
+  constexpr double kSlowMs = 90;
+  constexpr double kFastMs = 60;
+  constexpr double kDown = 0.75;
+  constexpr double kUp = 1.1;
+  constexpr double kMinMbps = 3;
+  constexpr double kMinStep = 0.5;
 
   uint32_t frames = w.acks + w.skipped;
   if (frames < kMinFrames) return std::nullopt;

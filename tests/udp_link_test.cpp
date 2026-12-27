@@ -8,6 +8,7 @@
 // over both paths: each delivered once, in order, whichever brings it first.
 #include <gtest/gtest.h>
 
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cstring>
@@ -19,6 +20,7 @@
 #include <utility>
 #include <vector>
 
+#include "core/big_endian.hpp"
 #include "core/link/tcp_client.hpp"
 #include "core/link/tcp_link.hpp"
 #include "core/security/records.hpp"
@@ -113,10 +115,10 @@ class Device {
       while (auto m = reader_.Next()) {
         if (m->type == type) return Keep(*m);
       }
-      uint8_t buf[4096];
-      int64_t n = net::Receive(tcp_, buf, sizeof buf);
+      std::array<uint8_t, 4096> buf{};
+      int64_t n = net::Receive(tcp_, buf.data(), buf.size());
       if (n <= 0) return std::nullopt;
-      raw_.insert(raw_.end(), buf, buf + n);
+      raw_.insert(raw_.end(), buf.data(), buf.data() + n);
       size_t off = 0;
       while (raw_.size() - off >= 4 &&
              raw_.size() - off - 4 >= U32At(raw_, off)) {
@@ -143,14 +145,13 @@ class Device {
   /// The next datagram from the host, opened: its plaintext (empty for a
   /// ping), or none within 2 s.
   std::optional<Bytes> NextDatagram() const {
-    uint8_t buf[2048];
+    std::array<uint8_t, 2048> buf{};
     net::Address from;
-    int64_t n = net::ReceiveFrom(udp_, buf, sizeof buf, from, 2000);
+    int64_t n = net::ReceiveFrom(udp_, buf.data(), buf.size(), from, 2000);
     if (n < 8 + static_cast<int64_t>(crypto::kTagSize)) return std::nullopt;
-    uint64_t seq = 0;
-    for (int i = 0; i < 8; ++i) seq = (seq << 8U) | buf[i];
-    return crypto::Open(ByteView(buf + 8, static_cast<size_t>(n) - 8), udp_key_,
-                        seq);
+    auto seq = LoadBig<uint64_t>(buf.data());
+    return crypto::Open(ByteView(buf.data() + 8, static_cast<size_t>(n) - 8),
+                        udp_key_, seq);
   }
 
   /// Input number `first` and the ones after it, in one datagram.
@@ -196,7 +197,9 @@ class Device {
   net::Socket tcp_;
   net::Socket udp_ = net::BindUdp(0);
   std::optional<RecordSealer> sealer_;
-  crypto::Key receive_key_{}, udp_key_{}, input_key_{};
+  crypto::Key receive_key_{};
+  crypto::Key udp_key_{};
+  crypto::Key input_key_{};
   uint64_t counter_ = 0;
   uint64_t input_seq_ = 1;
   std::mutex touches_m_;

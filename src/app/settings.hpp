@@ -6,6 +6,7 @@
 // Settings chosen in the menu, persisted in the platform store. Command-line
 // options (Options) override them for one run without being saved.
 
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -17,10 +18,10 @@
 namespace spanly {
 
 /// The text sizes on offer, in percent (0: the system's own choice).
-inline constexpr int kTextSizes[] = {0, 100, 125, 150, 175, 200};
+inline constexpr std::array kTextSizes = {0, 100, 125, 150, 175, 200};
 /// The frame rates on offer (0: Automatic, 60 or 30 on battery); a device is
 /// offered those its screen can show.
-inline constexpr int kFrameRates[] = {0, 30, 60, 90, 120};
+inline constexpr std::array kFrameRates = {0, 30, 60, 90, 120};
 
 class Settings {
  public:

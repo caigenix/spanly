@@ -5,6 +5,7 @@
 // registered for this user (no administrator rights) and starts spanly.exe with
 // the link; that second copy hands it to the first one with WM_COPYDATA and
 // exits.
+#include <array>
 #include <functional>
 #include <memory>
 #include <string>
@@ -35,15 +36,15 @@ void SetValue(const wchar_t* key, const wchar_t* name,
 /// spanly:// opens this spanly.exe; rewritten only when it points at another
 /// copy (e.g. moved).
 void RegisterScheme() {
-  wchar_t exe[MAX_PATH] = {};
-  GetModuleFileNameW(nullptr, exe, MAX_PATH);
-  std::wstring command = L"\"" + std::wstring(exe) + L"\" \"%1\"";
+  std::array<wchar_t, MAX_PATH> exe{};
+  GetModuleFileNameW(nullptr, exe.data(), MAX_PATH);
+  std::wstring command = L"\"" + std::wstring(exe.data()) + L"\" \"%1\"";
   constexpr size_t kAround = 16;  // the quotes and "%1"
-  wchar_t current[MAX_PATH + kAround] = {};
+  std::array<wchar_t, MAX_PATH + kAround> current{};
   DWORD size = sizeof current;
   if (RegGetValueW(HKEY_CURRENT_USER, kCommandKey, nullptr, RRF_RT_REG_SZ,
-                   nullptr, current, &size) == ERROR_SUCCESS &&
-      command == current) {
+                   nullptr, current.data(), &size) == ERROR_SUCCESS &&
+      command == current.data()) {
     return;
   }
   SetValue(kSchemeKey, nullptr, L"URL:Spanly");

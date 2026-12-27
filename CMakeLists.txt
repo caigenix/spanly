@@ -122,6 +122,16 @@ else()
   target_compile_options(spanly_core PUBLIC -Wall -Wextra -Wpedantic
                                             $<$<CXX_COMPILER_ID:Clang,AppleClang>:-Wno-gnu-zero-variadic-macro-arguments>)
 endif()
+# The shared code and the tests also mix no signed and unsigned numbers, lose no digits, reuse no name
+# inside another's scope and cast nothing the C way (AGENTS.md, "Rules from safety-critical code").
+# The platform's code doesn't have these: there the C APIs' own types and macros decide.
+set(spanly_strict_warnings "")
+if(NOT MSVC)
+  set(spanly_strict_warnings -Wshadow -Wconversion -Wsign-conversion -Wdouble-promotion -Wold-style-cast
+                             -Wcast-qual -Wformat=2 -Wnon-virtual-dtor -Woverloaded-virtual -Wextra-semi)
+endif()
+target_compile_options(spanly_core PRIVATE ${spanly_strict_warnings})
+target_compile_options(spanly_i18n PRIVATE ${spanly_strict_warnings})
 include(cmake/Checks.cmake) # sanitizers and fuzzing
 
 # The app: the shared session logic (src/app) on top of a platform backend.
@@ -167,6 +177,7 @@ if(WIN32)
     src/platform/windows/instance.cpp
     src/platform/windows/pointer.cpp
     src/platform/windows/system.cpp
+    src/platform/windows/text_scale.cpp
     src/platform/windows/tray.cpp
     src/platform/windows/update.cpp
     src/platform/windows/video_window.cpp
@@ -237,6 +248,7 @@ if(TARGET spanly_platform)
     src/app/viewer/viewer_session.cpp
   )
   target_link_libraries(spanly PRIVATE spanly_platform spanly_i18n)
+  target_compile_options(spanly PRIVATE ${spanly_strict_warnings})
   if(WIN32)
     set_target_properties(spanly PROPERTIES WIN32_EXECUTABLE ON) # no console window
     configure_file(packaging/windows/spanly.rc.in generated/spanly.rc @ONLY)
@@ -317,6 +329,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   target_sources(spanly_tests PRIVATE tests/file_store_test.cpp src/platform/common/file_store.cpp)
 endif()
 target_link_libraries(spanly_tests PRIVATE spanly_core spanly_i18n GTest::gtest_main)
+target_compile_options(spanly_tests PRIVATE ${spanly_strict_warnings})
 if(MSVC AND SPANLY_MSVC_ANALYZE)
   # GoogleTest's EXPECT_EQ with a constant on each side reads as C6326 to the analyzer.
   target_compile_options(spanly_tests PRIVATE /wd6326)
@@ -327,6 +340,7 @@ gtest_discover_tests(spanly_tests DISCOVERY_MODE PRE_TEST)
 if(NOT SPANLY_SANITIZE AND NOT SPANLY_FUZZ)
   add_executable(spanly_alloc_tests tests/alloc_test.cpp)
   target_link_libraries(spanly_alloc_tests PRIVATE spanly_core GTest::gtest_main)
+  target_compile_options(spanly_alloc_tests PRIVATE ${spanly_strict_warnings})
   if(MSVC AND SPANLY_MSVC_ANALYZE)
     # A counting operator new has none of the CRT's SAL annotations (C28251); EXPECT_EQ with a
     # constant on each side reads as C6326, as in spanly_tests.
@@ -357,6 +371,7 @@ endif()
 if(SPANLY_BENCHMARKS)
   add_executable(spanly_benchmarks bench/core_bench.cpp)
   target_link_libraries(spanly_benchmarks PRIVATE spanly_core benchmark::benchmark_main)
+  target_compile_options(spanly_benchmarks PRIVATE ${spanly_strict_warnings})
   add_test(NAME spanly_benchmarks COMMAND spanly_benchmarks --benchmark_min_time=1x)
 endif()
 

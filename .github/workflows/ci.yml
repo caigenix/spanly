@@ -386,6 +386,15 @@ jobs:
                  -exec awk 'END { if (NR > 500) print FILENAME ": " NR " lines" }' {} \;)
           if [ -n "$long" ]; then echo "$long"; exit 1; fi
 
+  # What clang-tidy doesn't see of AGENTS.md's "No globals": statics inside functions, and the Windows
+  # and driver code.
+  globals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: No mutable globals, no using-directives
+        run: python3 scripts/check-globals.py
+
   # Only actions published by GitHub (actions/*, github/*) or by the company behind the tool
   # (mozilla-actions/* for sccache, azure/* for Microsoft's signing), and our own: this
   # repository's (.github/actions) and the shared ones (caigenix/actions). Anything else becomes a

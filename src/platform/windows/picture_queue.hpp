@@ -86,7 +86,8 @@ class PictureQueue {
   std::deque<Unit> waiting_;
   std::vector<Unit> spare_;
   Buffer config_;
-  bool reset_ = false, stopping_ = false;
+  bool reset_ = false;
+  bool stopping_ = false;
 };
 
 }  // namespace spanly::platform::win

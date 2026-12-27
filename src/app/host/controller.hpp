@@ -26,6 +26,7 @@
 #include "app/host/input_queue.hpp"
 #include "app/host/session.hpp"
 #include "app/host/stream.hpp"
+#include "app/i18n.hpp"
 #include "app/options.hpp"
 #include "app/settings.hpp"
 #include "core/discovery/beacon.hpp"
@@ -51,6 +52,11 @@ class Controller : public SessionHost {
     std::function<std::unique_ptr<platform::VideoWindow>(
         const std::string& title, platform::VideoWindow::Input input)>
         video_window;
+    /// platform::Desktop::SetCpuEncoding
+    std::function<void(bool on)> cpu_encoding;
+    /// The computer's own sound: off for "Device Only"
+    /// (platform::MuteSpeakers), and on again (platform::RestoreSpeakers).
+    std::function<void(bool on)> speakers;
   };
 
   /// What it works with, made by App. What is only referred to outlives it;
@@ -60,6 +66,8 @@ class Controller : public SessionHost {
     const Options& opts;
     Settings& settings;
     PairedDevices& paired;
+    platform::Displays& displays;
+    Language text;
     /// This computer as devices know it: its 16-byte ID and its name.
     Bytes id;
     std::string name;
@@ -127,6 +135,8 @@ class Controller : public SessionHost {
                          int text_size, int fps);
   /// Touch Input: Windows Touch (on) or mouse gestures.
   void SetNativeTouch(bool on);
+  /// Encoder: the processor (on) or the graphics card when it can.
+  void SetCpuEncoding(bool on);
   void RestartCapture();
 
   // The device's own screen in a window (controller_share.cpp).
@@ -136,9 +146,9 @@ class Controller : public SessionHost {
   void OpenUrl(const std::string& url);
 
  private:
-  void Wire(const std::shared_ptr<Link>& l);
+  void Wire(const std::shared_ptr<Link>& link);
   // The devices' input (controller_input.cpp).
-  void WireInput(const std::shared_ptr<Link>& l);
+  void WireInput(const std::shared_ptr<Link>& link);
   void PlayInput();
   void SendNamed(Link& l, Msg type, ByteView head) const;
   void OnHello(const Hello& h, const std::shared_ptr<Link>& l);
@@ -153,7 +163,7 @@ class Controller : public SessionHost {
   void ClosePairing();
   void Every(double seconds, std::function<void()> fn);
   void CheckPower();
-  void WireShare(const std::shared_ptr<Link>& l);
+  void WireShare(const std::shared_ptr<Link>& link);
   // iPads and iPhones on the cable (controller_mux.cpp).
   void StartMux();
   bool TrustCable(const Hello& h, const std::shared_ptr<PlainLink>& l);
@@ -161,9 +171,11 @@ class Controller : public SessionHost {
 
   const Options& opts_;
   Settings& settings_;
+  const Language text_;
   const Bytes computer_id_;
   const std::string name_;
   PairedDevices& paired_;
+  platform::Displays& displays_;
   std::unique_ptr<platform::Pointer> pointer_;
   InputQueue input_;
   InputQueue::Batch played_;  // main thread: the last batch's memory, empty
@@ -190,7 +202,8 @@ class Controller : public SessionHost {
   // Pairing by code. A device's code waits in code_question_ while the "Pair a
   // Device" message is being closed.
   struct CodeQuestion {
-    std::string name, code;
+    std::string name;
+    std::string code;
     std::shared_ptr<std::promise<bool>> answer;
   };
   std::atomic<bool> pairable_{false};

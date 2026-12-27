@@ -3,11 +3,10 @@
 
 // Properties of the plug-in, its device and the device's two streams (input =
 // what apps record, output = what Spanly plays in).
+#include <algorithm>
+#include <array>
+
 #include "driver/driver.hpp"
-
-static std::atomic<int> g_running{0};  // set by io.cpp through SS_SetRunning
-
-void SsSetRunning(int running) { g_running.store(running); }
 
 static AudioStreamBasicDescription Format(void) {
   AudioStreamBasicDescription f = {};
@@ -148,205 +147,175 @@ OSStatus SsGetPropertyDataSize(AudioServerPlugInDriverRef d, AudioObjectID id,
   return noErr;
 }
 
-#define PUT(type, value)                                                \
-  do {                                                                  \
-    if (size < sizeof(type)) return kAudioHardwareBadPropertySizeError; \
-    *static_cast<type*>(out) = (value);                                 \
-    *used = sizeof(type);                                               \
-  } while (0)
+namespace {
 
-static OSStatus PutIDs(const AudioObjectID* ids, UInt32 count, UInt32 size,
-                       UInt32* used, void* out) {
-  UInt32 n = size / sizeof(AudioObjectID);
-  if (n > count) n = count;
-  for (UInt32 i = 0; i < n; i++) static_cast<AudioObjectID*>(out)[i] = ids[i];
-  *used = n * sizeof(AudioObjectID);
-  return noErr;
-}
+/// Where a property's value goes: `size` bytes at `out`, of which `*used` were
+/// written.
+struct Reply {
+  UInt32 size;
+  UInt32* used;
+  void* out;
 
-static OSStatus Streams(AudioObjectPropertyScope scope, UInt32 size,
-                        UInt32* used, void* out) {
-  static const AudioObjectID kBoth[] = {kObjectStreamInput,
-                                        kObjectStreamOutput};
-  static const AudioObjectID kInput[] = {kObjectStreamInput};
-  static const AudioObjectID kOutput[] = {kObjectStreamOutput};
-  if (scope == kAudioObjectPropertyScopeInput)
-    return PutIDs(kInput, 1, size, used, out);
-  if (scope == kAudioObjectPropertyScopeOutput)
-    return PutIDs(kOutput, 1, size, used, out);
-  return PutIDs(kBoth, 2, size, used, out);
+  template <class T>
+  OSStatus Put(const T& value) const {
+    if (size < sizeof(T)) return kAudioHardwareBadPropertySizeError;
+    *static_cast<T*>(out) = value;
+    *used = sizeof(T);
+    return noErr;
+  }
+  OSStatus PutNothing() const {
+    *used = 0;
+    return noErr;
+  }
+  /// As many of them as fit.
+  template <size_t kCount>
+  OSStatus PutIds(const std::array<AudioObjectID, kCount>& ids) const {
+    const size_t n = std::min<size_t>(size / sizeof(AudioObjectID), kCount);
+    std::copy_n(ids.begin(), n, static_cast<AudioObjectID*>(out));
+    *used = static_cast<UInt32>(n * sizeof(AudioObjectID));
+    return noErr;
+  }
+};
+
+constexpr std::array<AudioObjectID, 1> kDevices = {kObjectDevice};
+
+}  // namespace
+
+static OSStatus Streams(AudioObjectPropertyScope scope, const Reply& reply) {
+  constexpr std::array<AudioObjectID, 2> kBoth = {kObjectStreamInput,
+                                                  kObjectStreamOutput};
+  constexpr std::array<AudioObjectID, 1> kInput = {kObjectStreamInput};
+  constexpr std::array<AudioObjectID, 1> kOutput = {kObjectStreamOutput};
+  if (scope == kAudioObjectPropertyScopeInput) return reply.PutIds(kInput);
+  if (scope == kAudioObjectPropertyScopeOutput) return reply.PutIds(kOutput);
+  return reply.PutIds(kBoth);
 }
 
 static OSStatus PlugInProperty(const AudioObjectPropertyAddress* a, UInt32 qs,
-                               const void* q, UInt32 size, UInt32* used,
-                               void* out) {
-  static const AudioObjectID kDevice[] = {kObjectDevice};
+                               const void* q, const Reply& reply) {
   switch (a->mSelector) {
     case kAudioObjectPropertyBaseClass:
-      PUT(AudioClassID, kAudioObjectClassID);
-      break;
+      return reply.Put<AudioClassID>(kAudioObjectClassID);
     case kAudioObjectPropertyClass:
-      PUT(AudioClassID, kAudioPlugInClassID);
-      break;
+      return reply.Put<AudioClassID>(kAudioPlugInClassID);
     case kAudioObjectPropertyOwner:
-      PUT(AudioObjectID, kAudioObjectUnknown);
-      break;
+      return reply.Put<AudioObjectID>(kAudioObjectUnknown);
     case kAudioObjectPropertyManufacturer:
-      PUT(CFStringRef, CFSTR(kManufacturer));
-      break;
+      return reply.Put<CFStringRef>(CFSTR(kManufacturer));
     case kAudioPlugInPropertyResourceBundle:
-      PUT(CFStringRef, CFSTR(""));
-      break;
+      return reply.Put<CFStringRef>(CFSTR(""));
     case kAudioObjectPropertyOwnedObjects:
     case kAudioPlugInPropertyDeviceList:
-      return PutIDs(kDevice, 1, size, used, out);
+      return reply.PutIds(kDevices);
     case kAudioPlugInPropertyTranslateUIDToDevice: {
       Boolean match =
           qs == sizeof(CFStringRef) &&
           CFStringCompare(*static_cast<const CFStringRef*>(q),
                           CFSTR(kDeviceUID), 0) == kCFCompareEqualTo;
-      PUT(AudioObjectID, match
-                             ? static_cast<AudioObjectID>(kObjectDevice)
-                             : static_cast<AudioObjectID>(kAudioObjectUnknown));
-      break;
+      return reply.Put<AudioObjectID>(
+          match ? static_cast<AudioObjectID>(kObjectDevice)
+                : static_cast<AudioObjectID>(kAudioObjectUnknown));
     }
     default:
       return kAudioHardwareUnknownPropertyError;
   }
-  return noErr;
 }
 
-static OSStatus DeviceProperty(const AudioObjectPropertyAddress* a, UInt32 size,
-                               UInt32* used, void* out) {
-  static const AudioObjectID kDevice[] = {kObjectDevice};
+static OSStatus DeviceProperty(const Driver& self,
+                               const AudioObjectPropertyAddress* a,
+                               const Reply& reply) {
   switch (a->mSelector) {
     case kAudioObjectPropertyBaseClass:
-      PUT(AudioClassID, kAudioObjectClassID);
-      break;
+      return reply.Put<AudioClassID>(kAudioObjectClassID);
     case kAudioObjectPropertyClass:
-      PUT(AudioClassID, kAudioDeviceClassID);
-      break;
+      return reply.Put<AudioClassID>(kAudioDeviceClassID);
     case kAudioObjectPropertyOwner:
-      PUT(AudioObjectID, kObjectPlugIn);
-      break;
+      return reply.Put<AudioObjectID>(kObjectPlugIn);
     case kAudioObjectPropertyName:
-      PUT(CFStringRef, CFSTR(kDeviceName));
-      break;
+      return reply.Put<CFStringRef>(CFSTR(kDeviceName));
     case kAudioObjectPropertyManufacturer:
-      PUT(CFStringRef, CFSTR(kManufacturer));
-      break;
+      return reply.Put<CFStringRef>(CFSTR(kManufacturer));
     case kAudioDevicePropertyDeviceUID:
-      PUT(CFStringRef, CFSTR(kDeviceUID));
-      break;
+      return reply.Put<CFStringRef>(CFSTR(kDeviceUID));
     case kAudioDevicePropertyModelUID:
-      PUT(CFStringRef, CFSTR(kModelUID));
-      break;
+      return reply.Put<CFStringRef>(CFSTR(kModelUID));
     case kAudioDevicePropertyTransportType:
-      PUT(UInt32, kAudioDeviceTransportTypeVirtual);
-      break;
+      return reply.Put<UInt32>(kAudioDeviceTransportTypeVirtual);
     case kAudioDevicePropertyRelatedDevices:
-      return PutIDs(kDevice, 1, size, used, out);
+      return reply.PutIds(kDevices);
     case kAudioDevicePropertyClockDomain:
-      PUT(UInt32, 0);
-      break;
+      return reply.Put<UInt32>(0);
     case kAudioDevicePropertyDeviceIsAlive:
-      PUT(UInt32, 1);
-      break;
+      return reply.Put<UInt32>(1);
     case kAudioDevicePropertyDeviceIsRunning:
-      PUT(UInt32, g_running.load() ? 1 : 0);
-      break;
+      return reply.Put<UInt32>(self.running.load() ? 1 : 0);
     // A microphone: it may be the default input, but never the default output.
     case kAudioDevicePropertyDeviceCanBeDefaultDevice:
-      PUT(UInt32, a->mScope == kAudioObjectPropertyScopeInput ? 1 : 0);
-      break;
+      return reply.Put<UInt32>(a->mScope == kAudioObjectPropertyScopeInput ? 1
+                                                                           : 0);
     case kAudioDevicePropertyDeviceCanBeDefaultSystemDevice:
-      PUT(UInt32, 0);
-      break;
+      return reply.Put<UInt32>(0);
     case kAudioDevicePropertyLatency:
-      PUT(UInt32, 0);
-      break;
+      return reply.Put<UInt32>(0);
     case kAudioDevicePropertySafetyOffset:
-      PUT(UInt32, 0);
-      break;
+      return reply.Put<UInt32>(0);
     case kAudioDevicePropertyIsHidden:
-      PUT(UInt32, 0);
-      break;
+      return reply.Put<UInt32>(0);
     case kAudioDevicePropertyZeroTimeStampPeriod:
-      PUT(UInt32, kRingFrames);
-      break;
+      return reply.Put<UInt32>(kRingFrames);
     case kAudioDevicePropertyNominalSampleRate:
-      PUT(Float64, kSampleRate);
-      break;
+      return reply.Put<Float64>(kSampleRate);
     case kAudioDevicePropertyAvailableNominalSampleRates: {
       AudioValueRange r = {kSampleRate, kSampleRate};
-      PUT(AudioValueRange, r);
-      break;
+      return reply.Put<AudioValueRange>(r);
     }
     case kAudioDevicePropertyPreferredChannelsForStereo:
-      if (size < 2 * sizeof(UInt32)) return kAudioHardwareBadPropertySizeError;
-      static_cast<UInt32*>(out)[0] = 1;
-      static_cast<UInt32*>(out)[1] = 1;
-      *used = 2 * sizeof(UInt32);
-      break;
+      return reply.Put(std::array<UInt32, 2>{1, 1});
     case kAudioObjectPropertyControlList:
-      *used = 0;
-      break;
+      return reply.PutNothing();
     case kAudioObjectPropertyOwnedObjects:
     case kAudioDevicePropertyStreams:
-      return Streams(a->mScope, size, used, out);
+      return Streams(a->mScope, reply);
     default:
       return kAudioHardwareUnknownPropertyError;
   }
-  return noErr;
 }
 
 static OSStatus StreamProperty(AudioObjectID id,
-                               const AudioObjectPropertyAddress* a, UInt32 size,
-                               UInt32* used, void* out) {
+                               const AudioObjectPropertyAddress* a,
+                               const Reply& reply) {
   Boolean input = id == kObjectStreamInput;
   switch (a->mSelector) {
     case kAudioObjectPropertyBaseClass:
-      PUT(AudioClassID, kAudioObjectClassID);
-      break;
+      return reply.Put<AudioClassID>(kAudioObjectClassID);
     case kAudioObjectPropertyClass:
-      PUT(AudioClassID, kAudioStreamClassID);
-      break;
+      return reply.Put<AudioClassID>(kAudioStreamClassID);
     case kAudioObjectPropertyOwner:
-      PUT(AudioObjectID, kObjectDevice);
-      break;
+      return reply.Put<AudioObjectID>(kObjectDevice);
     case kAudioObjectPropertyOwnedObjects:
-      *used = 0;
-      break;
+      return reply.PutNothing();
     case kAudioStreamPropertyIsActive:
-      PUT(UInt32, 1);
-      break;
+      return reply.Put<UInt32>(1);
     case kAudioStreamPropertyDirection:
-      PUT(UInt32, input ? 1 : 0);
-      break;
+      return reply.Put<UInt32>(input ? 1 : 0);
     case kAudioStreamPropertyTerminalType:
-      PUT(UInt32, input ? kAudioStreamTerminalTypeMicrophone
-                        : kAudioStreamTerminalTypeSpeaker);
-      break;
+      return reply.Put<UInt32>(input ? kAudioStreamTerminalTypeMicrophone
+                                     : kAudioStreamTerminalTypeSpeaker);
     case kAudioStreamPropertyStartingChannel:
-      PUT(UInt32, 1);
-      break;
+      return reply.Put<UInt32>(1);
     case kAudioStreamPropertyLatency:
-      PUT(UInt32, 0);
-      break;
+      return reply.Put<UInt32>(0);
     case kAudioStreamPropertyVirtualFormat:
     case kAudioStreamPropertyPhysicalFormat:
-      PUT(AudioStreamBasicDescription, Format());
-      break;
+      return reply.Put<AudioStreamBasicDescription>(Format());
     case kAudioStreamPropertyAvailableVirtualFormats:
     case kAudioStreamPropertyAvailablePhysicalFormats: {
       AudioStreamRangedDescription r = {Format(), {kSampleRate, kSampleRate}};
-      PUT(AudioStreamRangedDescription, r);
-      break;
+      return reply.Put<AudioStreamRangedDescription>(r);
     }
     default:
       return kAudioHardwareUnknownPropertyError;
   }
-  return noErr;
 }
 
 OSStatus SsGetPropertyData(AudioServerPlugInDriverRef d, AudioObjectID id,
@@ -354,9 +323,10 @@ OSStatus SsGetPropertyData(AudioServerPlugInDriverRef d, AudioObjectID id,
                            UInt32 qs, const void* q, UInt32 size, UInt32* used,
                            void* out) {
   if (!SsHasProperty(d, id, pid, a)) return kAudioHardwareUnknownPropertyError;
-  if (id == kObjectPlugIn) return PlugInProperty(a, qs, q, size, used, out);
-  if (id == kObjectDevice) return DeviceProperty(a, size, used, out);
-  if (IsStream(id)) return StreamProperty(id, a, size, used, out);
+  const Reply reply{.size = size, .used = used, .out = out};
+  if (id == kObjectPlugIn) return PlugInProperty(a, qs, q, reply);
+  if (id == kObjectDevice) return DeviceProperty(Self(d), a, reply);
+  if (IsStream(id)) return StreamProperty(id, a, reply);
   return kAudioHardwareBadObjectError;
 }
 

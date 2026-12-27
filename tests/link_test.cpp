@@ -7,6 +7,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <condition_variable>
 #include <initializer_list>
@@ -113,14 +114,14 @@ std::optional<uint32_t> NextAck(const net::Socket& device,
                                 RecordOpener& opener) {
   Reader reader;
   Bytes raw;
-  uint8_t buf[4096];
+  std::array<uint8_t, 4096> buf{};
   for (auto deadline = Clock::now() + 5s; Clock::now() < deadline;) {
     while (auto m = reader.Next()) {
       if (m->type == Msg::kAck) return U32At(m->payload, 0);
     }
-    int64_t n = net::Receive(device, buf, sizeof buf);
+    int64_t n = net::Receive(device, buf.data(), buf.size());
     if (n <= 0) return std::nullopt;
-    raw.insert(raw.end(), buf, buf + n);
+    raw.insert(raw.end(), buf.data(), buf.data() + n);
     if (!opener.Open(raw, reader)) return std::nullopt;
   }
   return std::nullopt;
@@ -131,16 +132,16 @@ std::vector<uint32_t> NextAcks(const net::Socket& device, RecordOpener& opener,
                                size_t n) {
   Reader reader;
   Bytes raw;
-  uint8_t buf[4096];
+  std::array<uint8_t, 4096> buf{};
   std::vector<uint32_t> ids;
   for (auto deadline = Clock::now() + 5s; Clock::now() < deadline;) {
     while (auto m = reader.Next()) {
       if (m->type == Msg::kAck) ids.push_back(U32At(m->payload, 0));
     }
     if (ids.size() >= n) break;
-    int64_t got = net::Receive(device, buf, sizeof buf);
+    int64_t got = net::Receive(device, buf.data(), buf.size());
     if (got <= 0) break;
-    raw.insert(raw.end(), buf, buf + got);
+    raw.insert(raw.end(), buf.data(), buf.data() + got);
     if (!opener.Open(raw, reader)) break;
   }
   return ids;
@@ -315,6 +316,17 @@ size_t ClosedByHost(const std::vector<net::Socket>& sockets) {
     if (net::Receive(s, &byte, 1) == 0) ++closed;
   }
   return closed;
+}
+
+TEST(UnpairedLogTest, SaysItOfEachDeviceOnceAMinute) {
+  UnpairedLog log;
+  const Clock::time_point start{};
+  EXPECT_TRUE(log.Due("a", start));
+  EXPECT_TRUE(log.Due("b", start));
+  EXPECT_FALSE(log.Due("a", start + std::chrono::seconds(59)));
+  EXPECT_TRUE(log.Due("a", start + std::chrono::seconds(60)));
+  // Another listener's says it for itself.
+  EXPECT_TRUE(UnpairedLog().Due("a", start));
 }
 
 TEST(TcpListenerTest, KeepsAtMost64ConnectionsBeforeTheirFirstRecord) {

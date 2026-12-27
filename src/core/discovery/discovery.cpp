@@ -45,13 +45,13 @@ std::optional<Heard> ParseBeacon(ByteView packet) {
 }
 
 std::string AddressText(const net::Address& a) {
-  char host[NI_MAXHOST] = {};
+  std::array<char, NI_MAXHOST> host{};
   if (getnameinfo(reinterpret_cast<const sockaddr*>(a.raw.data()),
-                  static_cast<socklen_t>(a.length), host, NI_MAXHOST, nullptr,
-                  0, NI_NUMERICHOST) != 0) {
+                  static_cast<socklen_t>(a.length), host.data(), NI_MAXHOST,
+                  nullptr, 0, NI_NUMERICHOST) != 0) {
     return {};
   }
-  return host;
+  return host.data();
 }
 
 namespace {
@@ -122,7 +122,8 @@ void Discovery::Stop() {
 }
 
 void Discovery::Loop() {
-  net::Socket v4 = Listen(false, port_), v6 = Listen(true, port_);
+  net::Socket v4 = Listen(false, port_);
+  net::Socket v6 = Listen(true, port_);
   if (!v4.Valid() && !v6.Valid()) {
     Log("viewer: can't listen for computers nearby on UDP port {}", port_);
     running_ = false;

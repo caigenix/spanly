@@ -19,11 +19,17 @@ namespace spanly {
 /// The type in a NAL unit's header, and those that Spanly looks for.
 unsigned NalType(ByteView nal, bool hevc);
 namespace h264 {
-constexpr unsigned kSlice = 1, kIdrSlice = 5, kSps = 7, kPps = 8,
-                   kDelimiter = 9;
+constexpr unsigned kSlice = 1;
+constexpr unsigned kIdrSlice = 5;
+constexpr unsigned kSps = 7;
+constexpr unsigned kPps = 8;
+constexpr unsigned kDelimiter = 9;
 }  // namespace h264
 namespace hevc {
-constexpr unsigned kVps = 32, kSps = 33, kPps = 34, kDelimiter = 35;
+constexpr unsigned kVps = 32;
+constexpr unsigned kSps = 33;
+constexpr unsigned kPps = 34;
+constexpr unsigned kDelimiter = 35;
 }  // namespace hevc
 constexpr bool IsParameterSet(unsigned type, bool hevc) {
   return hevc ? type >= hevc::kVps && type <= hevc::kPps
@@ -80,7 +86,8 @@ struct SplitAccessUnit {
 /// encoder hands a picture over slice by slice, it shows which part of the
 /// picture they are.
 struct SliceStarts {
-  uint32_t first = 0, last = 0;
+  uint32_t first = 0;
+  uint32_t last = 0;
 };
 std::optional<SliceStarts> H264SliceStarts(ByteView annex_b);
 

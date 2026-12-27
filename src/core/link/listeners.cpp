@@ -106,7 +106,7 @@ void TcpListener::Route(net::Socket s, const std::string& peer,
   if (first != crypto::kMagic) return;
   auto link = std::make_shared<TcpLink>(std::move(s), secret_, peer, host_id_,
                                         udp_, Bytes(magic.begin(), magic.end()),
-                                        std::move(place));
+                                        std::move(place), unpaired_);
   {
     std::scoped_lock l(m_);
     if (!running_) return;  // stopped meanwhile

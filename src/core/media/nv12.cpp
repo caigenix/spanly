@@ -12,6 +12,7 @@
 // rounding included, for the edges and other CPUs.
 #include "core/media/nv12.hpp"
 
+#include <array>
 #include <cstddef>
 #include <cstring>
 #include <vector>
@@ -43,9 +44,13 @@ constexpr size_t kPixel = 4;
 /// BT.601's weights for B, G and R, in 1/256ths, and what is added: half a
 /// step to round, black at 16, and grey (no colour) at 128.
 struct Weights {
-  int b, g, r;
+  int b;
+  int g;
+  int r;
 };
-constexpr Weights kY{25, 129, 66}, kU{112, -74, -38}, kV{-18, -94, 112};
+constexpr Weights kY{25, 129, 66};
+constexpr Weights kU{112, -74, -38};
+constexpr Weights kV{-18, -94, 112};
 constexpr int kWeightBits = 8;
 constexpr int kHalf = 1 << (kWeightBits - 1);
 constexpr int kBlack = 16;
@@ -61,11 +66,11 @@ inline uint8_t LumaOf(const uint8_t* p) {
 
 /// U and V of the block whose top pixels start at `a` and bottom at `b`.
 inline void ChromaOf(const uint8_t* a, const uint8_t* b, uint8_t* uv) {
-  uint8_t m[3];
-  for (int c = 0; c < 3; ++c)
+  std::array<uint8_t, 3> m{};
+  for (size_t c = 0; c < m.size(); ++c)
     m[c] = Avg(Avg(a[c], b[c]), Avg(a[kPixel + c], b[kPixel + c]));
-  uv[0] = static_cast<uint8_t>((Sum(kU, m) + kGrey) >> kWeightBits);
-  uv[1] = static_cast<uint8_t>((Sum(kV, m) + kGrey) >> kWeightBits);
+  uv[0] = static_cast<uint8_t>((Sum(kU, m.data()) + kGrey) >> kWeightBits);
+  uv[1] = static_cast<uint8_t>((Sum(kV, m.data()) + kGrey) >> kWeightBits);
 }
 
 /// Pixels [x0, w) of a pair of rows.
@@ -89,22 +94,24 @@ inline __m128i Load(const uint8_t* p) {
 }
 
 /// Pixels done at a time, each row's 4 registers.
-constexpr int kStep = 16, kHalfStep = kStep / 2;
+constexpr int kStep = 16;
+constexpr int kHalfStep = kStep / 2;
 /// Bytes in a register: 4 pixels.
 constexpr size_t kRegister = sizeof(__m128i);
 
 /// A row of weights for `pmaddubsw`, one register: B, G, R and nothing for A.
 SPANLY_TARGET_SSSE3 inline __m128i ByteWeights(const Weights& w) {
-  auto b = static_cast<char>(w.b), g = static_cast<char>(w.g),
-       r = static_cast<char>(w.r);
+  auto b = static_cast<char>(w.b);
+  auto g = static_cast<char>(w.g);
+  auto r = static_cast<char>(w.r);
   return _mm_setr_epi8(b, g, r, 0, b, g, r, 0, b, g, r, 0, b, g, r, 0);
 }
 
 /// 4 pixels -> their 4 sums (32 bits each, rounded and shifted).
 SPANLY_TARGET_SSSE3 inline __m128i Luma4(const uint8_t* p) {
-  constexpr auto kB = static_cast<int16_t>(kY.b),
-                 kG = static_cast<int16_t>(kY.g),
-                 kR = static_cast<int16_t>(kY.r);
+  constexpr auto kB = static_cast<int16_t>(kY.b);
+  constexpr auto kG = static_cast<int16_t>(kY.g);
+  constexpr auto kR = static_cast<int16_t>(kY.r);
   const __m128i weights = _mm_setr_epi16(kB, kG, kR, 0, kB, kG, kR, 0);
   const __m128i zero = _mm_setzero_si128();
   __m128i px = Load(p);
@@ -132,7 +139,8 @@ SPANLY_TARGET_SSSE3 inline void Chroma8(const uint8_t* a, const uint8_t* b,
   __m128i m0 = _mm_avg_epu8(Load(a), Load(b));  // pixels 0-3
   __m128i m1 = _mm_avg_epu8(Load(a + kRegister), Load(b + kRegister));  // 4-7
   // Even and odd pixels side by side, then averaged: one per block.
-  __m128 f0 = _mm_castsi128_ps(m0), f1 = _mm_castsi128_ps(m1);
+  __m128 f0 = _mm_castsi128_ps(m0);
+  __m128 f1 = _mm_castsi128_ps(m1);
   __m128i even =
       _mm_castps_si128(_mm_shuffle_ps(f0, f1, _MM_SHUFFLE(2, 0, 2, 0)));
   __m128i odd =
@@ -176,7 +184,7 @@ void RowsPlainAll(const uint8_t* r0, const uint8_t* r1, int w, uint8_t* y0,
 }
 
 void Convert(const uint8_t* src, int sw, int sh, int pitch, int w, int h,
-             Bytes& out, RowsFn rows) {
+             Nv12Rows& gathered, Bytes& out, RowsFn rows) {
   out.resize(static_cast<size_t>(w) * static_cast<size_t>(h) * 3 / 2);
   if (w <= 0 || h <= 0 || sw <= 0 || sh <= 0) return;
   uint8_t* y_plane = out.data();
@@ -185,8 +193,8 @@ void Convert(const uint8_t* src, int sw, int sh, int pitch, int w, int h,
   // Scaled: each output row is gathered first (nearest neighbour), then
   // converted like an unscaled one.
   bool scaled = sw != w;
-  // Kept by the thread that converts every picture, to use again.
-  thread_local std::vector<uint32_t> xmap, row0, row1;
+  std::vector<uint32_t>& xmap = gathered.columns;
+  auto& [row0, row1] = gathered.pixels;
   if (scaled) {
     xmap.resize(static_cast<size_t>(w));
     for (int x = 0; x < w; ++x) {
@@ -223,8 +231,8 @@ void Convert(const uint8_t* src, int sw, int sh, int pitch, int w, int h,
 /// Athlon II): they get the plain code.
 bool HasSsse3() {
 #ifdef _MSC_VER
-  int regs[4] = {};
-  __cpuid(regs, 1);
+  std::array<int, 4> regs{};
+  __cpuid(regs.data(), 1);
   return (regs[2] & (1 << 9)) != 0;  // ECX bit 9
 #else
   return __builtin_cpu_supports("ssse3");
@@ -245,19 +253,19 @@ bool BgraToNv12UsesSimd() {
 }
 
 void BgraToNv12(const uint8_t* src, int sw, int sh, int pitch, int w, int h,
-                Bytes& out) {
+                Nv12Rows& rows, Bytes& out) {
 #ifdef SPANLY_NV12_SSSE3
   if (BgraToNv12UsesSimd()) {
-    Convert(src, sw, sh, pitch, w, h, out, RowsSimd);
+    Convert(src, sw, sh, pitch, w, h, rows, out, RowsSimd);
     return;
   }
 #endif
-  Convert(src, sw, sh, pitch, w, h, out, RowsPlainAll);
+  Convert(src, sw, sh, pitch, w, h, rows, out, RowsPlainAll);
 }
 
 void BgraToNv12Plain(const uint8_t* src, int sw, int sh, int pitch, int w,
-                     int h, Bytes& out) {
-  Convert(src, sw, sh, pitch, w, h, out, RowsPlainAll);
+                     int h, Nv12Rows& rows, Bytes& out) {
+  Convert(src, sw, sh, pitch, w, h, rows, out, RowsPlainAll);
 }
 
 }  // namespace spanly

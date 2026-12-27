@@ -4,6 +4,7 @@
 #include "core/link/fec.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <utility>
 
@@ -34,8 +35,8 @@ namespace {
 
 /// GF(2^8): its elements, the powers of 2 that run through all but 0, and the
 /// polynomial it is reduced by.
-constexpr unsigned kElements = 256;
-constexpr unsigned kPowers = kElements - 1;
+constexpr size_t kElements = 256;
+constexpr size_t kPowers = kElements - 1;
 constexpr unsigned kPolynomial = 0x11D;
 /// The values of half a byte, and the bits that hold its low half.
 constexpr unsigned kHalves = 16;
@@ -48,7 +49,8 @@ struct Tables {
   /// mul[a][b] = a * b: one lookup per byte when making parity.
   std::array<std::array<uint8_t, kElements>, kElements> mul{};
   /// c * v for v's low and high half: low[c][v & 15] ^ high[c][v >> 4].
-  std::array<std::array<uint8_t, kHalves>, kElements> low{}, high{};
+  std::array<std::array<uint8_t, kHalves>, kElements> low{};
+  std::array<std::array<uint8_t, kHalves>, kElements> high{};
   Tables() {
     unsigned x = 1;
     for (unsigned i = 0; i < kPowers; ++i) {
@@ -138,8 +140,8 @@ size_t RegionAvx2(uint8_t* dst, const uint8_t* src, size_t n, uint8_t c,
 
 bool HasSsse3() {
 #ifdef _MSC_VER
-  int regs[4] = {};
-  __cpuid(regs, 1);
+  std::array<int, 4> regs{};
+  __cpuid(regs.data(), 1);
   return (regs[2] & (1 << 9)) != 0;  // ECX bit 9
 #else
   return __builtin_cpu_supports("ssse3");
@@ -149,13 +151,13 @@ bool HasSsse3() {
 /// AVX2, and an OS that saves the YMM registers.
 bool HasAvx2() {
 #ifdef _MSC_VER
-  int regs[4] = {};
-  __cpuid(regs, 1);
+  std::array<int, 4> regs{};
+  __cpuid(regs.data(), 1);
   const int os_saves = (1 << 27) | (1 << 28);  // OSXSAVE, AVX
   if ((regs[2] & os_saves) != os_saves || (_xgetbv(0) & 6U) != 6U) {
     return false;
   }
-  __cpuidex(regs, 7, 0);
+  __cpuidex(regs.data(), 7, 0);
   return (regs[1] & (1 << 5)) != 0;  // EBX bit 5
 #else
   return __builtin_cpu_supports("avx2");  // checks the OS as well
@@ -259,19 +261,21 @@ void MulTo(uint8_t* dst, const uint8_t* src, size_t n, uint8_t c) {
   MulRegion(BestSimd(), dst, src, n, c, false);
 }
 
-Layout::Layout(size_t length, size_t shard)
-    : length(length),
-      shard(shard),
+Layout::Layout(size_t frame_length, size_t shard_length)
+    : length(frame_length),
+      shard(shard_length),
       shards(std::max<size_t>(1, (length + shard - 1) / shard)),
       blocks((shards + kMaxBlockData - 1) / kMaxBlockData) {}
 
 size_t Layout::BlockStart(size_t b) const {
-  size_t base = shards / blocks, extra = shards % blocks;
+  size_t base = shards / blocks;
+  size_t extra = shards % blocks;
   return (b * base) + std::min(b, extra);
 }
 
 size_t Layout::BlockData(size_t b) const {
-  size_t base = shards / blocks, extra = shards % blocks;
+  size_t base = shards / blocks;
+  size_t extra = shards % blocks;
   return base + (b < extra ? 1 : 0);
 }
 
@@ -291,7 +295,8 @@ size_t ParityCount(size_t k, double overhead) {
 bool Recover(std::span<uint8_t* const> shards, std::span<const bool> present,
              size_t k, size_t length) {
   size_t m = shards.size() - k;
-  std::array<uint8_t, kMaxBlockData> lost{}, used{};
+  std::array<uint8_t, kMaxBlockData> lost{};
+  std::array<uint8_t, kMaxBlockData> used{};
   size_t e = 0;
   for (size_t i = 0; i < k; ++i) {
     if (!present[i]) lost[e++] = static_cast<uint8_t>(i);
@@ -312,7 +317,7 @@ bool Recover(std::span<uint8_t* const> shards, std::span<const bool> present,
   }
 
   // Invert the e x e part of the matrix that maps lost shards to those sums.
-  uint8_t a[kMaxBlockData][2 * kMaxBlockData];
+  std::array<std::array<uint8_t, 2 * kMaxBlockData>, kMaxBlockData> a{};
   for (size_t r = 0; r < e; ++r) {
     for (size_t c = 0; c < e; ++c) {
       a[r][c] = Coefficient(k, used[r], lost[c]);

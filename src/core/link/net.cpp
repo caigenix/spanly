@@ -3,6 +3,7 @@
 
 #include "core/link/net.hpp"
 
+#include <array>
 #include <cstring>
 #include <limits>
 #include <set>
@@ -31,8 +32,10 @@
 
 namespace spanly::net {
 
+// What the system's calls take an address's length as, and a buffer's.
 #ifdef _WIN32
 using Socklen = int;
+using IoSize = int;
 static int CloseHandle(Handle h) { return closesocket(static_cast<SOCKET>(h)); }
 static int PollOne(Handle h, int timeout_ms) {
   WSAPOLLFD p{static_cast<SOCKET>(h), POLLRDNORM, 0};
@@ -40,6 +43,7 @@ static int PollOne(Handle h, int timeout_ms) {
 }
 #else
 using Socklen = socklen_t;
+using IoSize = size_t;
 static int CloseHandle(Handle h) { return ::close(h); }
 static int PollOne(Handle h, int timeout_ms) {
   pollfd p{h, POLLIN, 0};
@@ -114,7 +118,8 @@ static Socket AcceptFrom(Handle listener, sockaddr* a, Socklen* len) {
 Socket ListenTcp(uint16_t port, bool loopback_only) {
   constexpr int kBacklog = 8;  // connections waiting to be accepted
   Init();
-  int one = 1, zero = 0;
+  int one = 1;
+  int zero = 0;
   if (loopback_only) {
     Socket s = OpenSocket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
     if (!s.Valid()) return {};
@@ -154,14 +159,14 @@ Socket Accept(const Socket& listener, int timeout_ms, std::string* peer) {
   Socket s =
       AcceptFrom(listener.handle(), reinterpret_cast<sockaddr*>(&a), &len);
   if (s.Valid() && peer) {
-    char text[INET6_ADDRSTRLEN] = {};
+    std::array<char, INET6_ADDRSTRLEN> text{};
     const void* ip = a.ss_family == AF_INET6
                          ? static_cast<const void*>(&(
                                reinterpret_cast<sockaddr_in6*>(&a)->sin6_addr))
                          : static_cast<const void*>(
                                &(reinterpret_cast<sockaddr_in*>(&a)->sin_addr));
-    inet_ntop(a.ss_family, ip, text, sizeof text);
-    *peer = text;
+    inet_ntop(a.ss_family, ip, text.data(), text.size());
+    *peer = text.data();
   }
   return s;
 }
@@ -225,7 +230,8 @@ void SetReceiveTimeout(const Socket& s, int ms) {
   setsockopt(s.handle(), SOL_SOCKET, SO_RCVTIMEO,
              reinterpret_cast<const char*>(&t), sizeof t);
 #else
-  constexpr int kMsPerSecond = 1000, kUsPerMs = 1000;
+  constexpr int kMsPerSecond = 1000;
+  constexpr suseconds_t kUsPerMs = 1000;
   timeval t{ms / kMsPerSecond, (ms % kMsPerSecond) * kUsPerMs};
   setsockopt(s.handle(), SOL_SOCKET, SO_RCVTIMEO, &t, sizeof t);
 #endif
@@ -241,7 +247,7 @@ bool SendAll(const Socket& s, ByteView data) {
   while (off < data.size()) {
     auto n =
         ::send(s.handle(), reinterpret_cast<const char*>(data.data() + off),
-               static_cast<int>(data.size() - off), kFlags);
+               static_cast<IoSize>(data.size() - off), kFlags);
     if (n <= 0) return false;
     off += static_cast<size_t>(n);
   }
@@ -250,7 +256,7 @@ bool SendAll(const Socket& s, ByteView data) {
 
 int64_t Receive(const Socket& s, uint8_t* buf, size_t size) {
   return static_cast<int64_t>(::recv(s.handle(), reinterpret_cast<char*>(buf),
-                                     static_cast<int>(size), 0));
+                                     static_cast<IoSize>(size), 0));
 }
 
 bool ReceiveAll(const Socket& s, std::span<uint8_t> out) {
@@ -310,17 +316,17 @@ std::vector<Interface> Interfaces() {
   if (getifaddrs(&list) != 0) return out;
   std::set<std::pair<std::string, bool>> seen;
   for (ifaddrs* a = list; a; a = a->ifa_next) {
-    if (!a->ifa_addr || !(a->ifa_flags & IFF_UP) ||
-        (a->ifa_flags & IFF_LOOPBACK)) {
+    if (!a->ifa_addr || (a->ifa_flags & IFF_UP) == 0 ||
+        (a->ifa_flags & IFF_LOOPBACK) != 0) {
       continue;
     }
     int family = a->ifa_addr->sa_family;
     if (family != AF_INET && family != AF_INET6) continue;
     bool v6 = family == AF_INET6;
-    if (v6 && !(a->ifa_flags & IFF_MULTICAST)) continue;
+    if (v6 && (a->ifa_flags & IFF_MULTICAST) == 0) continue;
     if (!seen.insert({a->ifa_name, v6}).second) continue;
     Interface i{a->ifa_name, if_nametoindex(a->ifa_name), v6};
-    if (!v6 && (a->ifa_flags & IFF_BROADCAST) && a->ifa_broadaddr) {
+    if (!v6 && (a->ifa_flags & IFF_BROADCAST) != 0 && a->ifa_broadaddr) {
       const auto* b = reinterpret_cast<const sockaddr_in*>(a->ifa_broadaddr);
       i.has_broadcast = true;
       std::memcpy(i.broadcast.data(), &b->sin_addr, 4);
@@ -348,7 +354,8 @@ Socket BindUdp(uint16_t port) {
   Socket s = OpenSocket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP);
   if (!s.Valid()) return {};
   constexpr int kSendBuffer = 1024 * 1024;  // a keyframe's datagrams
-  int zero = 0, size = kSendBuffer;
+  int zero = 0;
+  int size = kSendBuffer;
   setsockopt(s.handle(), IPPROTO_IPV6, IPV6_V6ONLY,
              reinterpret_cast<const char*>(&zero), sizeof zero);
   setsockopt(s.handle(), SOL_SOCKET, SO_SNDBUF,
@@ -357,8 +364,9 @@ Socket BindUdp(uint16_t port) {
   a.sin6_family = AF_INET6;
   a.sin6_port = htons(port);
   a.sin6_addr = in6addr_any;
-  if (::bind(s.handle(), reinterpret_cast<sockaddr*>(&a), sizeof a) != 0)
+  if (::bind(s.handle(), reinterpret_cast<sockaddr*>(&a), sizeof a) != 0) {
     return {};
+  }
   // Never waits to send: with the system's queue full, the datagram is
   // dropped (and the caller counts it) rather than holding up the encoder.
 #ifdef _WIN32
@@ -386,7 +394,7 @@ int64_t ReceiveFrom(const Socket& s, uint8_t* buf, size_t size, Address& from,
   if (PollOne(s.handle(), timeout_ms) <= 0) return 0;
   Socklen len = sizeof from.raw;
   auto n = ::recvfrom(s.handle(), reinterpret_cast<char*>(buf),
-                      static_cast<int>(size), 0,
+                      static_cast<IoSize>(size), 0,
                       reinterpret_cast<sockaddr*>(from.raw.data()), &len);
   from.length = static_cast<uint32_t>(len);
   return static_cast<int64_t>(n);
@@ -395,7 +403,7 @@ int64_t ReceiveFrom(const Socket& s, uint8_t* buf, size_t size, Address& from,
 bool SendTo(const Socket& s, const Address& to, ByteView data) {
   return std::cmp_equal(
       ::sendto(s.handle(), reinterpret_cast<const char*>(data.data()),
-               static_cast<int>(data.size()), 0,
+               static_cast<IoSize>(data.size()), 0,
                reinterpret_cast<const sockaddr*>(to.raw.data()),
                static_cast<Socklen>(to.length)),
       data.size());
@@ -408,7 +416,7 @@ void SendBroadcast(const Socket& s, const std::array<uint8_t, 4>& address,
   a.sin_port = htons(port);
   std::memcpy(&a.sin_addr, address.data(), 4);
   ::sendto(s.handle(), reinterpret_cast<const char*>(data.data()),
-           static_cast<int>(data.size()), 0, reinterpret_cast<sockaddr*>(&a),
+           static_cast<IoSize>(data.size()), 0, reinterpret_cast<sockaddr*>(&a),
            sizeof a);
 }
 
@@ -420,7 +428,7 @@ void SendAllNodes(const Socket& s, unsigned index, uint16_t port,
   inet_pton(AF_INET6, "ff02::1", &a.sin6_addr);
   a.sin6_scope_id = index;
   ::sendto(s.handle(), reinterpret_cast<const char*>(data.data()),
-           static_cast<int>(data.size()), 0, reinterpret_cast<sockaddr*>(&a),
+           static_cast<IoSize>(data.size()), 0, reinterpret_cast<sockaddr*>(&a),
            sizeof a);
 }
 

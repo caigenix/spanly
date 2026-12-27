@@ -18,6 +18,7 @@
 #include <optional>
 #include <string>
 
+#include "app/i18n.hpp"
 #include "core/link/tcp_client.hpp"
 #include "core/media/audio_codec.hpp"
 #include "platform/platform.hpp"
@@ -59,7 +60,8 @@ class ViewerSession : public std::enable_shared_from_this<ViewerSession> {
 
   /// `own_id` (hex) and `own_name` go in HELLO. `backend` outlives it.
   ViewerSession(std::string host_id, std::string host_name, std::string own_id,
-                std::string own_name, Events events, const Backend& backend);
+                std::string own_name, Language text, Events events,
+                const Backend& backend);
   ~ViewerSession();
   ViewerSession(const ViewerSession&) = delete;
   ViewerSession& operator=(const ViewerSession&) = delete;
@@ -90,6 +92,7 @@ class ViewerSession : public std::enable_shared_from_this<ViewerSession> {
   const std::string host_id_;
   std::string host_name_;
   const std::string own_id_, own_name_;
+  const Language text_;
   Events events_;
   const Backend& backend_;
   // The window; the connection's thread feeds its decoder, so it goes away

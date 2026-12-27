@@ -20,6 +20,7 @@
 
 #include <array>
 #include <atomic>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -35,6 +36,19 @@
 
 namespace spanly {
 
+/// Says that a device isn't paired: one with an old or wrong pairing retries
+/// every half second, so once a minute for each. Any thread.
+class UnpairedLog {
+ public:
+  void Say(const std::string& peer);
+  /// Whether it is time to say it of `peer` (and then it counts as said).
+  bool Due(const std::string& peer, Clock::time_point now);
+
+ private:
+  std::mutex m_;
+  std::map<std::string, Clock::time_point> said_;
+};
+
 class TcpLink : public Link, public UdpPeer {
  public:
   /// A paired device's secret by its ID (hex), or none: not paired. Called on
@@ -47,10 +61,12 @@ class TcpLink : public Link, public UdpPeer {
   /// handshake (it picks its pairing by it). `udp`: where video and sound go
   /// out, for a device that can take them over UDP. `place`: the listener's
   /// count of connections that have proven nothing yet, let go of once this
-  /// one has or ends.
+  /// one has or ends. `unpaired`: where it says that its device isn't paired
+  /// (null: nowhere), the listener's too.
   TcpLink(net::Socket socket, SecretLookup secret, std::string peer,
           Bytes host_id, UdpEndpoint& udp, Bytes preread = {},
-          std::shared_ptr<void> place = nullptr);
+          std::shared_ptr<void> place = nullptr,
+          std::shared_ptr<UnpairedLog> unpaired = nullptr);
   ~TcpLink() override;
 
   /// The paired device it proved to be (hex ID), once the handshake is done.
@@ -98,6 +114,7 @@ class TcpLink : public Link, public UdpPeer {
   UdpEndpoint& udp_;
   Bytes preread_;
   std::shared_ptr<void> place_;
+  const std::shared_ptr<UnpairedLog> unpaired_;
   // Set up by the handshake (reader thread). The writer thread seals with
   // sealer_ (set under m_); the reader thread opens with opener_.
   std::optional<RecordSealer> sealer_;

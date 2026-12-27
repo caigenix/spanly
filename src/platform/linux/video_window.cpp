@@ -11,6 +11,7 @@
 #include <gtk/gtk.h>
 
 #include <algorithm>
+#include <array>
 #include <iterator>
 #include <memory>
 #include <string>
@@ -27,7 +28,7 @@ namespace spanly::platform {
 namespace {
 
 // GDK keys, and what each is on Android.
-constexpr std::pair<guint, uint16_t> kKeys[] = {
+constexpr auto kKeys = std::to_array<std::pair<guint, uint16_t>>({
     {GDK_KEY_Return, remote_key::kEnter},
     {GDK_KEY_KP_Enter, remote_key::kEnter},
     {GDK_KEY_BackSpace, remote_key::kBackspace},
@@ -38,9 +39,11 @@ constexpr std::pair<guint, uint16_t> kKeys[] = {
     {GDK_KEY_Right, remote_key::kRight},
     {GDK_KEY_Down, remote_key::kDown},
     {GDK_KEY_Up, remote_key::kUp},
-};
+});
 
-constexpr int kFirstWidth = 900, kFirstHeight = 563;  // 16:10
+// 16:10
+constexpr int kFirstWidth = 900;
+constexpr int kFirstHeight = 563;
 // Window pixels one mouse-wheel notch scrolls.
 constexpr double kWheelStep = 40;
 constexpr double kTouchpadStep = 4;  // touchpads report finer steps
@@ -145,7 +148,8 @@ class GtkVideoWindow : public VideoWindow {
         [](GstPad* pad, GstPadProbeInfo*, gpointer) {
           GstCaps* caps = gst_pad_get_current_caps(pad);
           GstStructure* st = caps ? gst_caps_get_structure(caps, 0) : nullptr;
-          int w = 0, h = 0;
+          int w = 0;
+          int h = 0;
           if (st) {
             gst_structure_get_int(st, "width", &w);
             gst_structure_get_int(st, "height", &h);
@@ -183,10 +187,10 @@ class GtkVideoWindow : public VideoWindow {
       remote_key::Action action;
     };
     // Packed from the right.
-    constexpr Button kButtons[] = {
-        {"view-app-grid-symbolic", "Recents", remote_key::Action::kRecents},
-        {"go-home-symbolic", "Home", remote_key::Action::kHome},
-        {"go-previous-symbolic", "Back", remote_key::Action::kBack}};
+    constexpr auto kButtons = std::to_array<Button>(
+        {{"view-app-grid-symbolic", "Recents", remote_key::Action::kRecents},
+         {"go-home-symbolic", "Home", remote_key::Action::kHome},
+         {"go-previous-symbolic", "Back", remote_key::Action::kBack}});
     for (const Button& each : kButtons) {
       GtkWidget* b =
           gtk_button_new_from_icon_name(each.icon, GTK_ICON_SIZE_BUTTON);
@@ -229,12 +233,12 @@ class GtkVideoWindow : public VideoWindow {
 
   /// The letterboxed picture inside the widget.
   GdkRectangle VideoRect() const {
-    int w = gtk_widget_get_allocated_width(video_),
-        h = gtk_widget_get_allocated_height(video_);
+    int w = gtk_widget_get_allocated_width(video_);
+    int h = gtk_widget_get_allocated_height(video_);
     double scale = std::min(static_cast<double>(w) / video_w_,
                             static_cast<double>(h) / video_h_);
-    int vw = static_cast<int>(video_w_ * scale),
-        vh = static_cast<int>(video_h_ * scale);
+    int vw = static_cast<int>(video_w_ * scale);
+    int vh = static_cast<int>(video_h_ * scale);
     return {(w - vw) / 2, (h - vh) / 2, vw, vh};
   }
 
@@ -285,7 +289,8 @@ class GtkVideoWindow : public VideoWindow {
     auto* w = static_cast<GtkVideoWindow*>(self);
     GdkRectangle r = w->VideoRect();
     if (r.width <= 0 || r.height <= 0 || !w->input_.scroll) return TRUE;
-    double dx = 0, dy = 0;
+    double dx = 0;
+    double dy = 0;
     switch (e->direction) {
       case GDK_SCROLL_UP:
         dy = -1;
@@ -330,9 +335,9 @@ class GtkVideoWindow : public VideoWindow {
     gunichar c = gdk_keyval_to_unicode(e->keyval);
     if (remote_key::IsControl(c)) return FALSE;
     constexpr size_t kLongest = 6;  // bytes GLib may write
-    char utf8[kLongest] = {};
-    auto n = static_cast<size_t>(g_unichar_to_utf8(c, utf8));
-    w->input_.key(remote_key::Text({utf8, n}));
+    std::array<char, kLongest> utf8{};
+    auto n = static_cast<size_t>(g_unichar_to_utf8(c, utf8.data()));
+    w->input_.key(remote_key::Text({utf8.data(), n}));
     return TRUE;
   }
 
@@ -342,7 +347,9 @@ class GtkVideoWindow : public VideoWindow {
   GtkWidget* video_ = nullptr;
   GtkWidget* window_ = nullptr;
   GtkWidget* header_ = nullptr;
-  int video_w_ = 1, video_h_ = 1;  // until SetVideoSize
+  // until SetVideoSize
+  int video_w_ = 1;
+  int video_h_ = 1;
   gtk::AccessUnits units_;
 };
 

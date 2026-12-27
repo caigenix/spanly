@@ -42,7 +42,8 @@ void Beacon::Start() {
     // Once a second, looking in between whether to stop.
     constexpr int kSteps = 10;
     constexpr std::chrono::milliseconds kStep{100};
-    net::Socket v4 = net::Udp(false), v6 = net::Udp(true);
+    net::Socket v4 = net::Udp(false);
+    net::Socket v6 = net::Udp(true);
     auto send = [&](const net::Interface& i, ByteView packet) {
       if (!i.ipv6 && i.has_broadcast && v4.Valid())
         net::SendBroadcast(v4, i.broadcast, port_, packet);

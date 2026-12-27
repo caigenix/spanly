@@ -6,6 +6,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <array>
 #include <memory>
 #include <random>
 #include <vector>
@@ -51,7 +52,8 @@ TEST(FecTest, FieldInverts) {
 // constant, for lengths around the vector widths, adding and setting.
 TEST(FecTest, VectorsMatchThePlainCode) {
   std::mt19937 rng = Repeatable(5);
-  std::vector<uint8_t> src(1200), start(1200);
+  std::vector<uint8_t> src(1200);
+  std::vector<uint8_t> start(1200);
   std::ranges::generate(src, [&] { return static_cast<uint8_t>(rng()); });
   std::ranges::generate(start, [&] { return static_cast<uint8_t>(rng()); });
   for (Simd simd : {Simd::kSsse3, Simd::kAvx2, Simd::kNeon}) {
@@ -59,7 +61,8 @@ TEST(FecTest, VectorsMatchThePlainCode) {
     for (size_t n : {0U, 1U, 15U, 16U, 17U, 31U, 32U, 33U, 63U, 1150U}) {
       for (unsigned c = 0; c < 256; ++c) {
         for (bool add : {false, true}) {
-          std::vector<uint8_t> want = start, got = start;
+          std::vector<uint8_t> want = start;
+          std::vector<uint8_t> got = start;
           MulRegion(Simd::kNone, want.data(), src.data(), n,
                     static_cast<uint8_t>(c), add);
           MulRegion(simd, got.data(), src.data(), n, static_cast<uint8_t>(c),
@@ -73,7 +76,8 @@ TEST(FecTest, VectorsMatchThePlainCode) {
 }
 
 TEST(FecTest, PlainCodeMultiplies) {
-  std::vector<uint8_t> src(256), dst(256, 7);
+  std::vector<uint8_t> src(256);
+  std::vector<uint8_t> dst(256, 7);
   std::ranges::generate(
       src, [n = 0U]() mutable { return static_cast<uint8_t>(n++); });
   for (unsigned c = 0; c < 256; ++c) {
@@ -86,7 +90,9 @@ TEST(FecTest, PlainCodeMultiplies) {
 }
 
 TEST(FecTest, MulToSetsWhatMulAddAdds) {
-  std::vector<uint8_t> src(300), set(300, 0xAA), added(300, 0);
+  std::vector<uint8_t> src(300);
+  std::vector<uint8_t> set(300, 0xAA);
+  std::vector<uint8_t> added(300, 0);
   std::ranges::generate(
       src, [n = 0U]() mutable { return static_cast<uint8_t>(37U * n++); });
   MulTo(set.data(), src.data(), src.size(), 0x53);
@@ -110,8 +116,8 @@ TEST(FecTest, MatchesTheAppsParity) {
 
 TEST(FecTest, RebuildsAnyLostShardsUpToTheParity) {
   std::mt19937 rng = Repeatable(7);
-  for (size_t k : {1, 2, 5, 17, 64}) {
-    for (size_t m : {1, 3, 10}) {
+  for (size_t k : {1U, 2U, 5U, 17U, 64U}) {
+    for (size_t m : {1U, 3U, 10U}) {
       Shards data(k, std::vector<uint8_t>(33));
       for (auto& d : data) {
         std::ranges::generate(d, [&] { return static_cast<uint8_t>(rng()); });
@@ -129,6 +135,7 @@ TEST(FecTest, RebuildsAnyLostShardsUpToTheParity) {
           std::ranges::fill(got[order[x]], uint8_t{0xEE});
         }
         std::vector<uint8_t*> ptrs = Pointers(got);
+        // NOLINTNEXTLINE(modernize-avoid-c-arrays): vector<bool> has no bools
         std::unique_ptr<bool[]> flags(new bool[k + m]);
         std::ranges::transform(present, flags.get(),
                                [](char c) { return c != 0; });
@@ -149,7 +156,7 @@ TEST(FecTest, GivesUpWhenTooMuchIsLost) {
   Shards data(4, std::vector<uint8_t>(8, 1));
   Shards got = Encode(data, 2, 8);
   std::vector<uint8_t*> ptrs = Pointers(got);
-  bool present[6] = {false, false, false, true, true, true};
+  std::array present = {false, false, false, true, true, true};
   EXPECT_FALSE(Recover(ptrs, present, 4, 8));
 }
 
@@ -159,12 +166,12 @@ TEST(FecTest, LaysMessagesOutInEvenBlocks) {
   EXPECT_EQ(one.blocks, 1U);
   EXPECT_EQ(one.ShardLength(2), 700U);
 
-  Layout big(150 * 1150, 1150);  // 150 shards: blocks of 50
+  Layout big(size_t{150} * 1150, 1150);  // 150 shards: blocks of 50
   EXPECT_EQ(big.blocks, 3U);
   EXPECT_EQ(big.BlockData(0), 50U);
   EXPECT_EQ(big.BlockStart(2), 100U);
 
-  Layout odd(65 * 1150, 1150);  // 65 shards: 33 and 32
+  Layout odd(size_t{65} * 1150, 1150);  // 65 shards: 33 and 32
   EXPECT_EQ(odd.blocks, 2U);
   EXPECT_EQ(odd.BlockData(0), 33U);
   EXPECT_EQ(odd.BlockData(1), 32U);

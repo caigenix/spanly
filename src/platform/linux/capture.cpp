@@ -18,9 +18,11 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <utility>
 
 #include "core/env.hpp"
 #include "core/log.hpp"
+#include "platform/linux/linux_desktop.hpp"
 #include "platform/linux/screen.hpp"
 #include "platform/linux/va.hpp"
 #include "platform/platform.hpp"
@@ -31,7 +33,11 @@ namespace {
 
 class GstCapture : public Capture {
  public:
-  GstCapture() { gst_init(nullptr, nullptr); }
+  GstCapture(std::shared_ptr<const screen::Screens> screens,
+             std::shared_ptr<va::SharedDisplay> va)
+      : screens_(std::move(screens)), va_(std::move(va)) {
+    gst_init(nullptr, nullptr);
+  }
   GstCapture(const GstCapture&) = delete;
   GstCapture& operator=(const GstCapture&) = delete;
   ~GstCapture() override { Teardown(); }
@@ -74,7 +80,7 @@ class GstCapture : public Capture {
  private:
   /// The video pipeline; "" when it started.
   std::string Launch(DisplayId id, int width, int height, int fps) {
-    auto* s = screen::SessionFor(id);
+    auto* s = screens_->Find(id);
     if (!s) return "no screen to capture for this display";
     gpu_ = va::Available();
     resizes_ = s->VirtualMonitor();
@@ -182,7 +188,7 @@ class GstCapture : public Capture {
       if (GstContext* ctx =
               post ? gst_element_get_context(post, "gst.va.display.handle")
                    : nullptr) {
-        va::SetDisplayContext(ctx);
+        va_->Set(ctx);
         gst_context_unref(ctx);
         context_saved_ = true;
       }
@@ -190,7 +196,8 @@ class GstCapture : public Capture {
     }
     GstCaps* caps = gst_sample_get_caps(s);
     GstStructure* st = caps ? gst_caps_get_structure(caps, 0) : nullptr;
-    int w = 0, h = 0;
+    int w = 0;
+    int h = 0;
     if (st) {
       gst_structure_get_int(st, "width", &w);
       gst_structure_get_int(st, "height", &h);
@@ -270,6 +277,8 @@ class GstCapture : public Capture {
     last_.reset();
   }
 
+  const std::shared_ptr<const screen::Screens> screens_;
+  const std::shared_ptr<va::SharedDisplay> va_;
   GstElement* pipeline_ = nullptr;
   GstElement* audio_ = nullptr;
   // The source, where it draws the cursor itself (ximagesrc); main thread.
@@ -285,8 +294,8 @@ class GstCapture : public Capture {
 
 }  // namespace
 
-std::unique_ptr<Capture> Capture::Create() {
-  return std::make_unique<GstCapture>();
+std::unique_ptr<Capture> LinuxDesktop::MakeCapture() {
+  return std::make_unique<GstCapture>(screens_, va_);
 }
 
 }  // namespace spanly::platform

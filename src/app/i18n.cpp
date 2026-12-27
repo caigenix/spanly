@@ -4,7 +4,6 @@
 #include "app/i18n.hpp"
 
 #include <algorithm>
-#include <atomic>
 #include <cctype>
 #include <string>
 #include <vector>
@@ -12,10 +11,6 @@
 namespace spanly {
 
 namespace {
-
-// English until main() sets the user's language.
-// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
-std::atomic<const Catalog*> g_catalog{nullptr};
 
 /// "pt_BR.UTF-8" -> "pt-br": lower case, '-' between parts, no encoding or
 /// modifier.
@@ -33,7 +28,7 @@ std::string Normalize(std::string_view tag) {
 const Catalog* Find(std::string_view code) {
   const auto& all = Catalogs();
   auto c = std::ranges::find_if(
-      all, [&](const Catalog& c) { return Normalize(c.language) == code; });
+      all, [&](const Catalog& one) { return Normalize(one.language) == code; });
   return c != all.end() ? &*c : nullptr;
 }
 
@@ -67,22 +62,12 @@ const Catalog* BestCatalog(const std::vector<std::string>& preferred) {
   return nullptr;
 }
 
-void SetLanguage(std::string_view code) {
-  g_catalog = code.empty() ? nullptr : Match(std::string(code));
-}
-
-void SetLanguages(const std::vector<std::string>& preferred) {
-  g_catalog = BestCatalog(preferred);
-}
-
-std::string Tr(std::string_view english) { return TrC({}, english); }
-
-std::string TrC(std::string_view context, std::string_view english) {
-  const Catalog* c = g_catalog.load();
-  if (!c) return std::string(english);
-  const Translation* end = c->entries + c->count;
-  const Translation* it =
-      std::find_if(c->entries, end, [context, english](const Translation& t) {
+std::string Language::TrC(std::string_view context,
+                          std::string_view english) const {
+  if (!catalog_) return std::string(english);
+  const Translation* end = catalog_->entries + catalog_->count;
+  const Translation* it = std::find_if(
+      catalog_->entries, end, [context, english](const Translation& t) {
         return t.english == english && t.context == context;
       });
   return std::string(it == end || it->text.empty() ? english : it->text);

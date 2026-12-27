@@ -15,8 +15,12 @@ namespace spanly {
 /// must not be empty. A character that is cut short ends with the text.
 constexpr uint32_t NextCodePoint(std::string_view& text) {
   // The first byte says how many follow, each with 6 bits more.
-  constexpr unsigned kTwo = 0xC0, kThree = 0xE0, kFour = 0xF0, kAscii = 0x80;
-  constexpr unsigned kNextBits = 6, kNextMask = (1U << kNextBits) - 1;
+  constexpr unsigned kTwo = 0xC0;
+  constexpr unsigned kThree = 0xE0;
+  constexpr unsigned kFour = 0xF0;
+  constexpr unsigned kAscii = 0x80;
+  constexpr unsigned kNextBits = 6;
+  constexpr unsigned kNextMask = (1U << kNextBits) - 1;
   constexpr unsigned kByte = 0xFF;
   auto byte = [&text](size_t i) { return static_cast<uint8_t>(text[i]); };
   unsigned first = byte(0);

@@ -34,7 +34,9 @@ namespace spanly::update {
 /// pre-release 1.2.3-beta.1, or a build of later code: 1.2.3-4-gabc1234 (git
 /// describe: 4 commits after v1.2.3), maybe ending -dirty (changed files).
 struct Version {
-  int major = 0, minor = 0, patch = 0;
+  int major = 0;
+  int minor = 0;
+  int patch = 0;
   /// A pre-release's dot-separated parts ("beta", "1"); none for a release.
   std::vector<std::string> pre;
   /// Built from code after this version: newer than it, older than the next.

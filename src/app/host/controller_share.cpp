@@ -19,7 +19,7 @@ void Controller::ShowDeviceScreen() {
   if (window_) return window_->Show();
   std::weak_ptr<DeviceSession> weak = s;
   auto send = [weak](Msg type, ByteView payload) {
-    if (auto s = weak.lock()) s->link()->Send(type, payload);
+    if (auto shown = weak.lock()) shown->link()->Send(type, payload);
   };
   platform::VideoWindow::Input input{
       .pointer =
@@ -73,15 +73,15 @@ void Controller::OpenUrl(const std::string& url) {
 }
 
 /// Only the device being shown reaches the window. Link threads.
-void Controller::WireShare(const std::shared_ptr<Link>& l) {
-  std::weak_ptr<Link> weak = l;
+void Controller::WireShare(const std::shared_ptr<Link>& link) {
+  std::weak_ptr<Link> weak = link;
   auto shown = [this, weak] {
     auto l = weak.lock();
     auto s = l ? l->Session() : nullptr;
     std::scoped_lock lock(share_lock_);
     return s && s == share_session_.lock();
   };
-  l->on_share_size = [this, shown](int w, int h) {
+  link->on_share_size = [this, shown](int w, int h) {
     if (!shown()) return;
     platform::RunOnMain([this, w, h] {
       if (!window_) return;
@@ -92,27 +92,27 @@ void Controller::WireShare(const std::shared_ptr<Link>& l) {
   // The window decodes on its own queue; it outlives these calls (closed on the
   // main thread only after the device stops sending). Each picture goes by the
   // main thread, behind the size it belongs to, so it is copied for the trip.
-  l->on_share_config = [this, shown](ByteView view) {
+  link->on_share_config = [this, shown](ByteView view) {
     if (shown()) {
       platform::RunOnMain([this, d = Bytes(view.begin(), view.end())] {
         if (window_) window_->Config(d);
       });
     }
   };
-  l->on_share_frame = [this, shown](ByteView view) {
+  link->on_share_frame = [this, shown](ByteView view) {
     if (shown()) {
       platform::RunOnMain([this, d = Bytes(view.begin(), view.end())] {
         if (window_) window_->ShowFrame(d);
       });
     }
   };
-  l->on_share_audio = [this, shown](ByteView pcm) {
+  link->on_share_audio = [this, shown](ByteView pcm) {
     if (!shown()) return;
     std::scoped_lock lock(share_lock_);
     if (!share_sound_) share_sound_ = backend_.player(2, {});
     if (share_sound_) share_sound_->Play(pcm);
   };
-  l->on_share_status = [this, shown](ShareState state, bool control) {
+  link->on_share_status = [this, shown](ShareState state, bool control) {
     if (!shown()) return;
     platform::RunOnMain([this, state, control] {
       if (!window_) return;
@@ -123,10 +123,12 @@ void Controller::WireShare(const std::shared_ptr<Link>& l) {
           // settings), and again each time its screen is shown while control
           // is off.
           return window_->SetControlHint(
-              control ? std::string()
-                      : Tr("View only: to control it from here, tap Agree when "
-                           "the device asks, then turn on “Spanly: remote "
-                           "control”"));
+              control
+                  ? std::string()
+                  : text_.Tr(
+                        "View only: to control it from here, tap Agree when "
+                        "the device asks, then turn on “Spanly: remote "
+                        "control”"));
         case ShareState::kDeclined:
           Log("the device declined to share its screen");
           return HideDeviceScreen();

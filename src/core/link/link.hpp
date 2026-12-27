@@ -48,7 +48,6 @@ class Link : public std::enable_shared_from_this<Link> {
   /// prove it (Wi-Fi); "" otherwise.
   virtual std::string DeviceId() const { return {}; }
 
-  static std::shared_ptr<Link> None();
   static const char* KindName(Kind k);
 
   // Received messages. What a callback is given as a view lies in the link's

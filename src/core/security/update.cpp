@@ -4,6 +4,7 @@
 #include "core/security/update.hpp"
 
 #include <algorithm>
+#include <array>
 #include <charconv>
 #include <cstdint>
 #include <iterator>
@@ -71,7 +72,8 @@ int ComparePre(const std::vector<std::string>& a,
                const std::vector<std::string>& b) {
   if (a.empty() != b.empty()) return a.empty() ? 1 : -1;
   for (size_t i = 0; i < a.size() && i < b.size(); ++i) {
-    bool na = AllDigits(a[i]), nb = AllDigits(b[i]);
+    bool na = AllDigits(a[i]);
+    bool nb = AllDigits(b[i]);
     if (na != nb) return na ? -1 : 1;  // numbers before words
     if (na && a[i].size() != b[i].size())
       return a[i].size() < b[i].size() ? -1 : 1;
@@ -172,9 +174,9 @@ std::optional<Version> Version::Parse(std::string_view text) {
   std::vector<std::string_view> numbers = Split(text.substr(0, dash), '.');
   if (numbers.size() != 3) return std::nullopt;
   Version v;
-  int* fields[] = {&v.major, &v.minor, &v.patch};
+  std::array fields = {&v.major, &v.minor, &v.patch};
   constexpr size_t kMaxDigits = 9;  // fits an int
-  for (size_t i = 0; i < std::size(fields); ++i) {
+  for (size_t i = 0; i < fields.size(); ++i) {
     auto n = Number(numbers[i], kMaxDigits);
     if (!n) return std::nullopt;
     *fields[i] = static_cast<int>(*n);
@@ -259,7 +261,8 @@ std::optional<Bytes> FromPem(std::string_view pem) {
   size_t end = pem.find(kEnd, begin);
   if (end == std::string_view::npos) return std::nullopt;
   // Each character brings 6 bits; a byte goes out whenever 8 are there.
-  constexpr unsigned kCharBits = 6, kByteBits = 8;
+  constexpr unsigned kCharBits = 6;
+  constexpr unsigned kByteBits = 8;
   Bytes out;
   uint32_t bits = 0;
   unsigned count = 0;

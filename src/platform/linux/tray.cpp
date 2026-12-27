@@ -70,7 +70,8 @@ constexpr const char* kMenuXml =
 struct Entry {
   MenuItem::Kind kind = MenuItem::Kind::kSubmenu;
   std::string label;
-  bool enabled = true, checked = false;
+  bool enabled = true;
+  bool checked = false;
   std::vector<int> children;
 };
 
@@ -228,6 +229,8 @@ class SniTray : public Tray {
     std::vector<Entry> entries(1);
     std::vector<std::function<void()>> actions(1);
     std::string signature;
+    // A menu holds its submenus: as deep as Spanly makes them.
+    // NOLINTNEXTLINE(misc-no-recursion)
     auto add = [&](auto&& self, const std::vector<MenuItem>& items,
                    int parent) -> void {
       for (const auto& i : items) {
@@ -285,6 +288,7 @@ class SniTray : public Tray {
     return g_variant_builder_end(&b);
   }
 
+  // NOLINTNEXTLINE(misc-no-recursion): as deep as the menu
   GVariant* Layout(int id, int depth) const {
     GVariantBuilder children;
     g_variant_builder_init(&children, G_VARIANT_TYPE("av"));
@@ -328,7 +332,8 @@ class SniTray : public Tray {
     auto* t = static_cast<SniTray*>(self);
     std::string_view m = method;
     if (m == "GetLayout") {
-      gint32 parent = 0, depth = -1;
+      gint32 parent = 0;
+      gint32 depth = -1;
       g_variant_get(params, "(ii^a&s)", &parent, &depth, nullptr);
       if (!t->Valid(parent)) parent = 0;
       return g_dbus_method_invocation_return_value(
@@ -416,9 +421,13 @@ class SniTray : public Tray {
   GDBusConnection* bus_ = nullptr;  // a reference of its own
   GDBusNodeInfo* item_ = nullptr;
   GDBusNodeInfo* menu_ = nullptr;
-  guint item_id_ = 0, menu_id_ = 0, own_id_ = 0, watch_id_ = 0;
+  guint item_id_ = 0;
+  guint menu_id_ = 0;
+  guint own_id_ = 0;
+  guint watch_id_ = 0;
   std::string name_;
-  bool registered_ = false, warned_ = false;
+  bool registered_ = false;
+  bool warned_ = false;
   TrayState state_ = TrayState::kIdle;
   std::vector<Entry> entries_{1};
   std::vector<std::function<void()>> actions_{1};

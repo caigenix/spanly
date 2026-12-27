@@ -18,7 +18,7 @@
 #include "core/env.hpp"
 #include "platform/platform.hpp"
 
-// libc's own, not declared by every libc.
+// One per process: libc's own, not declared by every libc.
 // NOLINTNEXTLINE(readability-redundant-declaration,cppcoreguidelines-avoid-non-const-global-variables)
 extern char** environ;
 

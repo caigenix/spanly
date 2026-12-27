@@ -19,17 +19,21 @@ namespace {
 
 /// How often it looks where the cursor is, whether it runs on battery, and
 /// logs --stats; and how soon streams start again once the power changes.
-constexpr double kCursorSeconds = 0.1, kPowerSeconds = 5, kStatsSeconds = 5,
-                 kRestartSeconds = 0.2;
+constexpr double kCursorSeconds = 0.1;
+constexpr double kPowerSeconds = 5;
+constexpr double kStatsSeconds = 5;
+constexpr double kRestartSeconds = 0.2;
 
 }  // namespace
 
 Controller::Controller(Parts parts)
     : opts_(parts.opts),
       settings_(parts.settings),
+      text_(parts.text),
       computer_id_(std::move(parts.id)),
       name_(std::move(parts.name)),
       paired_(parts.paired),
+      displays_(parts.displays),
       pointer_(std::move(parts.pointer)),
       usb_(std::move(parts.usb)),
       mux_(std::move(parts.mux)),
@@ -59,10 +63,10 @@ void Controller::Start() {
     PairByCode(std::move(s), peer);
   };
   SetWifi(settings_.wifi());
-  platform::SetCpuEncoding(settings_.cpu_encoding());
+  backend_.cpu_encoding(settings_.cpu_encoding());
 
   Every(kCursorSeconds, [this] {
-    auto here = platform::CursorLocation();
+    auto here = displays_.Cursor();
     for (auto& s : sessions_)
       s->UpdateCursorVisibility(here, pointer_->TouchActive());
   });
@@ -89,7 +93,7 @@ void Controller::Start() {
               }
             }
           },
-      .will_quit = [] { platform::RestoreSpeakers(); },
+      .will_quit = [this] { backend_.speakers(true); },
   });
   on_battery_ = platform::OnBattery();
   Every(kPowerSeconds, [this] { CheckPower(); });
@@ -192,6 +196,13 @@ void Controller::SetNativeTouch(bool on) {
   for (const auto& s : sessions_) s->SendMode();
 }
 
+void Controller::SetCpuEncoding(bool on) {
+  if (on == settings_.cpu_encoding()) return;
+  settings_.set_cpu_encoding(on);
+  backend_.cpu_encoding(on);
+  RestartCapture();  // the display stays
+}
+
 void Controller::RestartCapture() {
   for (auto& s : sessions_) s->RestartCapture();
 }
@@ -219,42 +230,42 @@ void Controller::ChooseDevice(const UsbDevice& t) {
 
 /// Route a connection's messages to the device it belongs to. Callbacks arrive
 /// on the link's thread.
-void Controller::Wire(const std::shared_ptr<Link>& l) {
-  std::weak_ptr<Link> weak = l;
-  l->on_hello = [this, weak](const Hello& h) {
+void Controller::Wire(const std::shared_ptr<Link>& link) {
+  std::weak_ptr<Link> weak = link;
+  link->on_hello = [this, weak](const Hello& h) {
     platform::RunOnMain([this, weak, h] {
       if (auto l = weak.lock()) OnHello(h, l);
     });
   };
   // Kept until the main thread has seen it: only the link's own threads hold it
   // otherwise, and they may end first (the device's display then stayed).
-  l->on_disconnect = [this, weak] {
+  link->on_disconnect = [this, weak] {
     if (auto l = weak.lock()) platform::RunOnMain([this, l] { Closed(l); });
   };
-  l->on_keyframe_request = [weak] {
+  link->on_keyframe_request = [weak] {
     auto l = weak.lock();
     if (auto s = l ? l->Session() : nullptr) s->RequestKeyframe();
   };
-  l->on_ack = [weak](uint32_t frame_id) {
+  link->on_ack = [weak](uint32_t frame_id) {
     auto l = weak.lock();
     if (auto s = l ? l->Session() : nullptr) s->Acked(frame_id);
   };
-  WireInput(l);
-  l->on_mic_audio = [this, weak](ByteView pcm) {
+  WireInput(link);
+  link->on_mic_audio = [this, weak](ByteView pcm) {
     auto l = weak.lock();
     auto s = l ? l->Session() : nullptr;
     std::scoped_lock lock(mic_lock_);
     if (s && s == mic_session_.lock() && mic_player_) mic_player_->Play(pcm);
   };
-  WireShare(l);
-  l->on_set_mode = [this, weak](Mode mode) {
+  WireShare(link);
+  link->on_set_mode = [this, weak](Mode mode) {
     platform::RunOnMain([this, weak, mode] {
       auto l = weak.lock();
       if (auto s = l ? l->Session() : nullptr) SetMode(s, mode);
     });
   };
-  l->on_set_display_options = [this, weak](Quality resolution, int text,
-                                           int fps) {
+  link->on_set_display_options = [this, weak](Quality resolution, int text,
+                                              int fps) {
     platform::RunOnMain([this, weak, resolution, text, fps] {
       auto l = weak.lock();
       auto s = l ? l->Session() : nullptr;
@@ -267,7 +278,7 @@ void Controller::Wire(const std::shared_ptr<Link>& l) {
                         offered(kFrameRates, fps));
     });
   };
-  l->on_viewing = [weak](bool viewing) {
+  link->on_viewing = [weak](bool viewing) {
     platform::RunOnMain([weak, viewing] {
       auto l = weak.lock();
       if (!l) return;
@@ -301,6 +312,7 @@ void Controller::OnHello(const Hello& h, const std::shared_ptr<Link>& l) {
         device_id, DeviceSession::Parts{.opts = opts_,
                                         .settings = settings_,
                                         .streams = streams_,
+                                        .displays = displays_,
                                         .backend = backend_.session,
                                         .host = *this});
     sessions_.push_back(s);
@@ -413,11 +425,7 @@ void Controller::SetDisplayAwake(bool on) {
 void Controller::UpdateSpeakers() {
   bool streaming =
       std::ranges::any_of(sessions_, [](auto& s) { return s->Streaming(); });
-  if (settings_.sound() == Sound::kDevice && streaming) {
-    platform::MuteSpeakers();
-  } else {
-    platform::RestoreSpeakers();
-  }
+  backend_.speakers(settings_.sound() != Sound::kDevice || !streaming);
 }
 
 void Controller::RouteAppSound() {

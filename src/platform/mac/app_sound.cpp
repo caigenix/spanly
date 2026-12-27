@@ -50,7 +50,8 @@ using mac::Send;
 namespace {
 
 constexpr size_t kPcmFrameBytes = kAudioChannels * sizeof(int16_t);
-constexpr int kPermissionNotAsked = 2, kPermissionDenied = 1;
+constexpr int kPermissionNotAsked = 2;
+constexpr int kPermissionDenied = 1;
 // An app's helper process: this many parents up at most.
 constexpr int kMaxGenerations = 4;
 constexpr int64_t kMutedWhenTapped = 2;  // CATapMutedWhenTapped

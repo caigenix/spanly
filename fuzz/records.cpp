@@ -16,6 +16,7 @@
 namespace spanly {
 
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
+  // One per process: libFuzzer calls this again for every input.
   static auto link = std::make_shared<fuzz::FuzzLink>();
   if (size < 2) return 0;
   const crypto::Key key{1, 2, 3};

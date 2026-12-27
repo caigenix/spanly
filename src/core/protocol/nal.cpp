@@ -40,7 +40,8 @@ size_t FindStartCode(ByteView s) {
 std::optional<uint32_t> FirstMacroblock(ByteView slice) {
   // Four bytes hold any value a picture this size has (no emulation bytes
   // there: those follow two zero bytes, 16 leading zeros).
-  constexpr int kMaxZeros = 16, kByteBits = 8;
+  constexpr int kMaxZeros = 16;
+  constexpr int kByteBits = 8;
   std::array<uint8_t, sizeof(uint32_t)> start{};
   size_t have = std::min(slice.size() - 1, start.size());
   std::copy_n(slice.begin() + 1, have, start.begin());
@@ -56,7 +57,8 @@ std::optional<uint32_t> FirstMacroblock(ByteView slice) {
 
 /// The low 5 bits in H.264, bits 1-6 in HEVC.
 unsigned NalType(ByteView nal, bool hevc) {
-  constexpr unsigned kH264Mask = 0x1F, kHevcMask = 0x3F;
+  constexpr unsigned kH264Mask = 0x1F;
+  constexpr unsigned kHevcMask = 0x3F;
   if (nal.empty()) return 0;
   return hevc ? (nal[0] >> 1U) & kHevcMask : nal[0] & kH264Mask;
 }

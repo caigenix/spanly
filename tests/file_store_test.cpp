@@ -10,6 +10,7 @@
 #include <sys/stat.h>
 
 #include <algorithm>
+#include <array>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -48,20 +49,21 @@ unsigned Mode(const std::string& path) {
 }
 
 TEST(FileStoreTest, OnlyThisUserReadsTheSettings) {
-  std::string folder = ConfigDirectory(), file = folder + "/settings";
+  std::string folder = ConfigDirectory();
+  std::string file = folder + "/settings";
   ASSERT_EQ(Mode(folder), 0755U);
   ASSERT_EQ(Mode(file), 0644U);
   mode_t before = ::umask(0);  // the least private there is
 
   // Opening the settings closes a file that others could read.
-  Store& store = Store::Shared();
+  const auto store = Store::Create();
   EXPECT_EQ(Mode(folder), 0700U);
   EXPECT_EQ(Mode(file), 0600U);
-  EXPECT_TRUE(store.Boolean("wifi").value_or(false));
+  EXPECT_TRUE(store->Boolean("wifi").value_or(false));
 
   // So does making them anew.
   std::filesystem::remove_all(folder);
-  store.Set("name", std::string("Studio"));
+  store->Set("name", std::string("Studio"));
   EXPECT_EQ(Mode(folder), 0700U);
   EXPECT_EQ(Mode(file), 0600U);
   std::ifstream in(file);
@@ -96,8 +98,9 @@ class SettingsFileTest : public ::testing::Test {
 TEST_F(SettingsFileTest, EveryValueComesBackAsItWasAndTouchesNoOther) {
   std::string all;  // every byte there is
   for (int c = 0; c < 256; ++c) all += static_cast<char>(c);
-  const std::string values[] = {all,           "",   "Tab\nwifi=0", "a\r\nb\n",
-                                "C:\\new\\0a", "\\", "a=b=c",       "แท็บเล็ต"};
+  const auto values =
+      std::to_array<std::string>({all, "", "Tab\nwifi=0", "a\r\nb\n",
+                                  "C:\\new\\0a", "\\", "a=b=c", "แท็บเล็ต"});
   for (const auto& value : values) {
     {
       auto store = OpenFileStore(File());
@@ -113,9 +116,9 @@ TEST_F(SettingsFileTest, EveryValueComesBackAsItWasAndTouchesNoOther) {
 }
 
 TEST_F(SettingsFileTest, EveryPairedDeviceIsThereAfterARestart) {
-  constexpr const char* kIds[] = {"0101010101010101010101010101010a",
-                                  "0202020202020202020202020202020b",
-                                  "0303030303030303030303030303030c"};
+  constexpr std::array kIds = {"0101010101010101010101010101010a",
+                               "0202020202020202020202020202020b",
+                               "0303030303030303030303030303030c"};
   std::vector<Bytes> secrets;
   {
     auto store = OpenFileStore(File());

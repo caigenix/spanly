@@ -6,6 +6,7 @@
 // the list of paired devices.
 #include <gtest/gtest.h>
 
+#include <array>
 #include <future>
 #include <string>
 #include <thread>
@@ -53,14 +54,16 @@ TEST(EcKeyTest, EncodesAndAgreesAsOpenSslDoes) {
   ASSERT_TRUE(k1 && k2);
   EXPECT_EQ(ToHex(k1->PublicKey()), kKey1);
   EXPECT_EQ(ToHex(k2->PublicKey()), kKey2);
-  auto s1 = k1->Agree(Unhex(kKey2)), s2 = k2->Agree(Unhex(kKey1));
+  auto s1 = k1->Agree(Unhex(kKey2));
+  auto s2 = k2->Agree(Unhex(kKey1));
   ASSERT_TRUE(s1 && s2);
   EXPECT_EQ(ToHex(*s1), kShared);
   EXPECT_EQ(ToHex(*s2), kShared);
 }
 
 TEST(EcKeyTest, NewKeysAgreeAndBadKeysAreRefused) {
-  crypto::EcKey a, b;
+  crypto::EcKey a;
+  crypto::EcKey b;
   EXPECT_EQ(a.PublicKey().size(), 91U);
   EXPECT_NE(a.PublicKey(), b.PublicKey());
   EXPECT_EQ(a.Agree(b.PublicKey()), b.Agree(a.PublicKey()));
@@ -74,7 +77,8 @@ TEST(EcKeyTest, NewKeysAgreeAndBadKeysAreRefused) {
 TEST(CodePairingTest, CodeAndCommitmentMatchTheAndroidApp) {
   pairing::Peer viewer{Bytes(16, 1), "Tab"};
   pairing::Peer host{Bytes(16, 2), "Studio"};
-  Bytes vn = Counting(0x50, 0x60), hn = Counting(0x60, 0x70);
+  Bytes vn = Counting(0x50, 0x60);
+  Bytes hn = Counting(0x60, 0x70);
   EXPECT_EQ(pairing::Code(Unhex(kKey1), Unhex(kKey2), vn, hn, viewer, host),
             "414365");
   EXPECT_EQ(ToHex(pairing::Commitment(Unhex(kKey2), hn)),
@@ -123,8 +127,8 @@ std::optional<ViewerSaw> PlayViewer(const net::Socket& s, bool accept) {
       !net::SendAll(s, nonce)) {
     return std::nullopt;
   }
-  uint8_t len[2];
-  if (!ReadExactly(s, len, 2)) return std::nullopt;
+  std::array<uint8_t, 2> len{};
+  if (!ReadExactly(s, len.data(), 2)) return std::nullopt;
   Bytes host_key((static_cast<size_t>(len[0]) << 8U) | len[1]);
   crypto::SessionNonce host_nonce{};
   Bytes host_id(16);

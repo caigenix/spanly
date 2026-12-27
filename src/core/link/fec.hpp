@@ -64,8 +64,9 @@ void MulRegion(Simd simd, uint8_t* dst, const uint8_t* src, size_t n, uint8_t c,
 /// How a message of `length` bytes is cut into `shard`-byte data shards, and
 /// those into blocks of at most kMaxBlockData, as even as they come.
 struct Layout {
-  Layout(size_t length, size_t shard);
-  size_t length = 0, shard = 0;
+  Layout(size_t frame_length, size_t shard_length);
+  size_t length = 0;
+  size_t shard = 0;
   size_t shards = 0;  // data shards in all
   size_t blocks = 0;
   /// The first data shard of block `b`, and how many it has.

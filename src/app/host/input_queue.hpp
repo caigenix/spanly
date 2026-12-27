@@ -24,20 +24,28 @@ class DeviceSession;
 /// The messages without a type of their own (docs/PROTOCOL.md, "Input").
 struct TouchEvent {
   TouchAction action = TouchAction::kDown;
-  float x = 0, y = 0;
+  float x = 0;
+  float y = 0;
 };
 struct ScrollEvent {
   ScrollKind kind = ScrollKind::kFingers;
   ScrollPhase phase = ScrollPhase::kBegan;
   bool last = false;
-  float x = 0, y = 0, dx = 0, dy = 0;
+  float x = 0;
+  float y = 0;
+  float dx = 0;
+  float dy = 0;
 };
 struct ZoomEvent {
   ZoomStep step = ZoomStep::kIn;
-  float x = 0, y = 0;
+  float x = 0;
+  float y = 0;
 };
 struct WheelEvent {
-  float x = 0, y = 0, dx = 0, dy = 0;
+  float x = 0;
+  float y = 0;
+  float dx = 0;
+  float dy = 0;
 };
 using TouchesEvent = InplaceVector<Finger, kMaxTouches>;
 

@@ -120,7 +120,11 @@ std::vector<ViewerHost> ViewerHosts::Decode(const std::string& text) {
   std::string line;
   while (std::getline(lines, line)) {
     std::istringstream fields(line);
-    std::string id, secret, used, name, address;
+    std::string id;
+    std::string secret;
+    std::string used;
+    std::string name;
+    std::string address;
     if (!(fields >> id >> secret >> used >> name >> address)) continue;
     auto key = FromHex(secret);
     auto name_bytes = Unhex(name);
