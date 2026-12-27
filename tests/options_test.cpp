@@ -65,6 +65,28 @@ TEST(OptionsTest, SaysSoWhenAWordIsNoneOfThem)
   EXPECT_EQ(codec.exit_code, 2);
 }
 
+TEST(OptionsTest, SaysWhichOptionLacksItsValue)
+{
+  testing::internal::CaptureStderr();
+  auto fps = Parse({"--fps"});
+  std::string said = testing::internal::GetCapturedStderr();
+  EXPECT_FALSE(fps.options.has_value());
+  EXPECT_EQ(fps.exit_code, 2);
+  EXPECT_NE(said.find("--fps needs a value"), std::string::npos) << said;
+  EXPECT_EQ(said.find("unknown option"), std::string::npos) << said;
+}
+
+TEST(OptionsTest, PointsToHelpForAnUnknownOption)
+{
+  testing::internal::CaptureStderr();
+  auto typo = Parse({"--sttas"});
+  std::string said = testing::internal::GetCapturedStderr();
+  EXPECT_FALSE(typo.options.has_value());
+  EXPECT_EQ(typo.exit_code, 2);
+  EXPECT_NE(said.find("unknown option --sttas"), std::string::npos) << said;
+  EXPECT_NE(said.find("--help"), std::string::npos) << said;
+}
+
 template <class E>
 void ExpectEveryWordReadsBack()
 {
