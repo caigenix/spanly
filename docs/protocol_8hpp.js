@@ -69,6 +69,7 @@ var protocol_8hpp =
     [ "spanly::Known", "namespacespanly.html#a98dd15e5ef0ea82cb5b96cfae7bc3024", null ],
     [ "spanly::Known", "namespacespanly.html#a339eed458622435bb4c6839444016a22", null ],
     [ "spanly::Known", "namespacespanly.html#a963b6e65360bca38cb12229a56aa79b7", null ],
+    [ "spanly::OneLine", "namespacespanly.html#a04174dfc6551bd16f83af9661746a293", null ],
     [ "spanly::ParseTouches", "namespacespanly.html#af6cc241df4aa9cfb3edd6a36586f68cc", null ],
     [ "spanly::Plausible", "namespacespanly.html#a036f55e8e38a04eddbdfdbd87f52a0d7", null ],
     [ "spanly::PlausibleToViewer", "namespacespanly.html#ab98b58aeda2b460129c287c7f4eec4f6", null ],

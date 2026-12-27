@@ -454,6 +454,7 @@ Functions</h2></td></tr>
 <tr class="memdesc:ab98b58aeda2b460129c287c7f4eec4f6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Header sanity for messages a viewer receives (a computer viewing another).  <br /></td></tr>
 <tr class="memitem:af6cc241df4aa9cfb3edd6a36586f68cc" id="r_af6cc241df4aa9cfb3edd6a36586f68cc"><td class="memItemLeft"><a class="el" href="classspanly_1_1InplaceVector.html">InplaceVector</a>&lt; <a class="el" href="structspanly_1_1Finger.html">Finger</a>, <a class="el" href="#ab20c8aaee750db16a1aa7aa35a139aae">kMaxTouches</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#af6cc241df4aa9cfb3edd6a36586f68cc">ParseTouches</a> (<a class="el" href="#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> p)</td></tr>
 <tr class="memitem:a4b67dddfd93a4896d3c4b67460da7bf7" id="r_a4b67dddfd93a4896d3c4b67460da7bf7"><td class="memItemLeft"><a class="el" href="classspanly_1_1FixedBytes.html">FixedBytes</a>&lt; 1+<a class="el" href="#ac1c2b961301f07d7368664aeac0c96be">kFingerLength</a> *<a class="el" href="#ab20c8aaee750db16a1aa7aa35a139aae">kMaxTouches</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a4b67dddfd93a4896d3c4b67460da7bf7">EncodeTouches</a> (std::span&lt; const <a class="el" href="structspanly_1_1Finger.html">Finger</a> &gt; fingers)</td></tr>
+<tr class="memitem:a04174dfc6551bd16f83af9661746a293" id="r_a04174dfc6551bd16f83af9661746a293"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a04174dfc6551bd16f83af9661746a293">OneLine</a> (std::string &amp;text)</td></tr>
 <tr class="memitem:a6316ac0f89a5b39576f44da98554c806" id="r_a6316ac0f89a5b39576f44da98554c806"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a6316ac0f89a5b39576f44da98554c806">ToHex</a> (<a class="el" href="#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a> b)</td></tr>
 <tr class="memdesc:a6316ac0f89a5b39576f44da98554c806"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lowercase hex, two digits a byte (IDs).  <br /></td></tr>
 <tr class="memitem:af9adb7f6d722651dec176755ad118d63" id="r_af9adb7f6d722651dec176755ad118d63"><td class="memItemLeft">std::optional&lt; <a class="el" href="#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#af9adb7f6d722651dec176755ad118d63">FromHex</a> (std::string_view s)</td></tr>
@@ -1165,7 +1166,7 @@ template&lt;class T&gt; </div>
 </div><div class="memdoc">
 <p>The numeric address a datagram came from ("192.168.1.4", "fe80::1%en0"), as ConnectTcp takes it. </p>
 
-<p class="definition">Definition at line <a class="el" href="discovery_8cpp_source.html#l00054">54</a> of file <a class="el" href="discovery_8cpp_source.html">discovery.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="discovery_8cpp_source.html#l00051">51</a> of file <a class="el" href="discovery_8cpp_source.html">discovery.cpp</a>.</p>
 
 </div>
 </div>
@@ -1406,7 +1407,7 @@ template&lt;std::unsigned_integral T&gt; </div>
 
 <p>Its bit in a set of buttons (those held down). </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00348">348</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00349">349</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -1601,7 +1602,7 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00377">377</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00378">378</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -1651,7 +1652,7 @@ template&lt;class T&gt; </div>
 
 <p>The bytes of a hex text, none if it isn't one. </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00450">450</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00458">458</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -1755,7 +1756,7 @@ template&lt;class E&gt; </div>
 
 <p>Whether <span class="tt">s</span> is an ID as ToHex writes it. </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00470">470</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00478">478</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -1833,7 +1834,7 @@ template&lt;class E&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00368">368</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00369">369</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -1860,7 +1861,7 @@ template&lt;class E&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00407">407</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00408">408</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -1914,7 +1915,7 @@ template&lt;class E&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00318">318</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00319">319</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -1941,7 +1942,7 @@ template&lt;class E&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00329">329</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00330">330</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -1968,7 +1969,7 @@ template&lt;class E&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00277">277</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00278">278</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>
@@ -2257,6 +2258,26 @@ template&lt;class... Args&gt; </div>
 
 </div>
 </div>
+<a id="a04174dfc6551bd16f83af9661746a293" name="a04174dfc6551bd16f83af9661746a293"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a04174dfc6551bd16f83af9661746a293">&#9670;&#160;</a></span>OneLine()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void spanly::OneLine </td>
+          <td>(</td>
+          <td class="paramtype">std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>text</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Control characters in a name another device sent (line breaks, tabs, escapes) as spaces: such names go in the log, the menu and the questions Spanly asks, each on one line. </p>
+
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00437">437</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a2176e41b68d7f79235f5f072069d588a" name="a2176e41b68d7f79235f5f072069d588a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2176e41b68d7f79235f5f072069d588a">&#9670;&#160;</a></span>ParseAddress()</h2>
 
@@ -2317,7 +2338,7 @@ template&lt;class... Args&gt; </div>
 </div><div class="memdoc">
 <p><span class="tt">p</span> is 1 + kFingerLength * count bytes (<a class="el" href="#a036f55e8e38a04eddbdfdbd87f52a0d7">Plausible()</a> checked it). A finger whose action isn't one of them is left out. </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00357">357</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00358">358</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -2503,7 +2524,7 @@ template&lt;std::unsigned_integral T&gt; </div>
 
 <p>Lowercase hex, two digits a byte (IDs). </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00436">436</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8cpp_source.html#l00444">444</a> of file <a class="el" href="protocol_8cpp_source.html">protocol.cpp</a>.</p>
 
 </div>
 </div>
@@ -3220,15 +3241,15 @@ template&lt;&gt; </div>
 <div class="line"><a class="code hl_enumvalue" href="structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389eea2d5fde1d924910a2a01ecd8e70a87c28">MouseEvent::Button::kLeft</a>, <a class="code hl_enumvalue" href="structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389eea2dd2b017192f8a09367d48c7648213c9">MouseEvent::Button::kRight</a>,</div>
 <div class="line"><a class="code hl_enumvalue" href="structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389eeab3199775e825c139b44e3e9ccf3cbc7e">MouseEvent::Button::kMiddle</a>, <a class="code hl_enumvalue" href="structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389eea1aa843cfb007a05d484edf751fdc905d">MouseEvent::Button::kBack</a>,</div>
 <div class="line"><a class="code hl_enumvalue" href="structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389eeae7c3602dce09c755e09250077a601a51">MouseEvent::Button::kForward</a>}</div>
-<div class="ttc" id="astructspanly_1_1MouseEvent_html_ad4093ec113e1e3a7e15b078b1da389eea1aa843cfb007a05d484edf751fdc905d"><div class="ttname"><a href="structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389eea1aa843cfb007a05d484edf751fdc905d">spanly::MouseEvent::Button::kBack</a></div><div class="ttdeci">@ kBack</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00305">protocol.hpp:305</a></div></div>
-<div class="ttc" id="astructspanly_1_1MouseEvent_html_ad4093ec113e1e3a7e15b078b1da389eea2d5fde1d924910a2a01ecd8e70a87c28"><div class="ttname"><a href="structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389eea2d5fde1d924910a2a01ecd8e70a87c28">spanly::MouseEvent::Button::kLeft</a></div><div class="ttdeci">@ kLeft</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00302">protocol.hpp:302</a></div></div>
-<div class="ttc" id="astructspanly_1_1MouseEvent_html_ad4093ec113e1e3a7e15b078b1da389eea2dd2b017192f8a09367d48c7648213c9"><div class="ttname"><a href="structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389eea2dd2b017192f8a09367d48c7648213c9">spanly::MouseEvent::Button::kRight</a></div><div class="ttdeci">@ kRight</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00303">protocol.hpp:303</a></div></div>
-<div class="ttc" id="astructspanly_1_1MouseEvent_html_ad4093ec113e1e3a7e15b078b1da389eeab3199775e825c139b44e3e9ccf3cbc7e"><div class="ttname"><a href="structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389eeab3199775e825c139b44e3e9ccf3cbc7e">spanly::MouseEvent::Button::kMiddle</a></div><div class="ttdeci">@ kMiddle</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00304">protocol.hpp:304</a></div></div>
-<div class="ttc" id="astructspanly_1_1MouseEvent_html_ad4093ec113e1e3a7e15b078b1da389eeae7c3602dce09c755e09250077a601a51"><div class="ttname"><a href="structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389eeae7c3602dce09c755e09250077a601a51">spanly::MouseEvent::Button::kForward</a></div><div class="ttdeci">@ kForward</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00306">protocol.hpp:306</a></div></div>
+<div class="ttc" id="astructspanly_1_1MouseEvent_html_ad4093ec113e1e3a7e15b078b1da389eea1aa843cfb007a05d484edf751fdc905d"><div class="ttname"><a href="structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389eea1aa843cfb007a05d484edf751fdc905d">spanly::MouseEvent::Button::kBack</a></div><div class="ttdeci">@ kBack</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00306">protocol.hpp:306</a></div></div>
+<div class="ttc" id="astructspanly_1_1MouseEvent_html_ad4093ec113e1e3a7e15b078b1da389eea2d5fde1d924910a2a01ecd8e70a87c28"><div class="ttname"><a href="structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389eea2d5fde1d924910a2a01ecd8e70a87c28">spanly::MouseEvent::Button::kLeft</a></div><div class="ttdeci">@ kLeft</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00303">protocol.hpp:303</a></div></div>
+<div class="ttc" id="astructspanly_1_1MouseEvent_html_ad4093ec113e1e3a7e15b078b1da389eea2dd2b017192f8a09367d48c7648213c9"><div class="ttname"><a href="structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389eea2dd2b017192f8a09367d48c7648213c9">spanly::MouseEvent::Button::kRight</a></div><div class="ttdeci">@ kRight</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00304">protocol.hpp:304</a></div></div>
+<div class="ttc" id="astructspanly_1_1MouseEvent_html_ad4093ec113e1e3a7e15b078b1da389eeab3199775e825c139b44e3e9ccf3cbc7e"><div class="ttname"><a href="structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389eeab3199775e825c139b44e3e9ccf3cbc7e">spanly::MouseEvent::Button::kMiddle</a></div><div class="ttdeci">@ kMiddle</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00305">protocol.hpp:305</a></div></div>
+<div class="ttc" id="astructspanly_1_1MouseEvent_html_ad4093ec113e1e3a7e15b078b1da389eeae7c3602dce09c755e09250077a601a51"><div class="ttname"><a href="structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389eeae7c3602dce09c755e09250077a601a51">spanly::MouseEvent::Button::kForward</a></div><div class="ttdeci">@ kForward</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00307">protocol.hpp:307</a></div></div>
 </div><!-- fragment -->
 <p>In their order. </p>
 
-<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00343">343</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="protocol_8hpp_source.html#l00344">344</a> of file <a class="el" href="protocol_8hpp_source.html">protocol.hpp</a>.</p>
 
 </div>
 </div>

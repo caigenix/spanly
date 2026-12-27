@@ -1,5 +1,6 @@
 var NAVTREEINDEX15 =
 {
+"namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a6558cda7c7eaab0585a9f89d1bb2cf20":[10,0,1,38,5,15],
 "namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a6fc8f7206d704efa73618928817ad901":[10,0,1,38,5,16],
 "namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a6fd001f8e1ed18431590b5a016f27eaf":[10,0,1,38,5,6],
 "namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#ae00c68c87147aa32e9dbe40936e6a18f":[10,0,1,38,5,9],
@@ -248,6 +249,5 @@ var NAVTREEINDEX15 =
 "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02h264__decoder_8cpp_03.html#a44fcc46b2f27b18e220350a77749f5ff":[10,0,1,38,22,1,12],
 "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02h264__decoder_8cpp_03.html#a489c24ce34883ffc65307f230d6d8065":[10,0,1,38,22,1,5],
 "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02h264__decoder_8cpp_03.html#a4d1355bd9eff7dfd91eae7d3003b276a":[10,0,1,38,22,1,1],
-"namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02h264__decoder_8cpp_03.html#a4d73a8350d52a3ed16d86c30289d30e3":[10,0,1,38,22,1,7],
-"namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02h264__decoder_8cpp_03.html#a595042fb22ab92cc1a78e03ffc9ce44d":[10,0,1,38,22,1,9]
+"namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02h264__decoder_8cpp_03.html#a4d73a8350d52a3ed16d86c30289d30e3":[10,0,1,38,22,1,7]
 };

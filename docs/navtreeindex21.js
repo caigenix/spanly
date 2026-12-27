@@ -1,5 +1,6 @@
 var NAVTREEINDEX21 =
 {
+"structspanly_1_1update_1_1Version.html#a213c7a757bfee9c7cae0ce0df27f2beb":[12,0,1,9,1,0],
 "structspanly_1_1update_1_1Version.html#a2e64d67911a0582432d9abe7e957cce4":[10,0,1,40,1,4],
 "structspanly_1_1update_1_1Version.html#a2e64d67911a0582432d9abe7e957cce4":[12,0,1,9,1,4],
 "structspanly_1_1update_1_1Version.html#a2f94cc8e2c9e53bec3d6eb7169c0fd00":[10,0,1,40,1,2],

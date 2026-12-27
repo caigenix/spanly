@@ -1,5 +1,6 @@
 var NAVTREEINDEX20 =
 {
+"structspanly_1_1platform_1_1SystemEvents.html#ab2e7b2f109457d6ca37399c7c706de13":[12,0,1,8,39,0],
 "structspanly_1_1platform_1_1SystemEvents.html#ac69c00bc1d449a521e4606e81848161a":[10,0,1,38,44,1],
 "structspanly_1_1platform_1_1SystemEvents.html#ac69c00bc1d449a521e4606e81848161a":[12,0,1,8,39,1],
 "structspanly_1_1platform_1_1VideoWindow_1_1Input.html":[10,0,1,38,46,0],
@@ -248,6 +249,5 @@ var NAVTREEINDEX20 =
 "structspanly_1_1update_1_1Release.html#ad08dbe887b9a1f0873692987422d12f7":[12,0,1,9,3,0],
 "structspanly_1_1update_1_1Version.html":[10,0,1,40,1],
 "structspanly_1_1update_1_1Version.html":[12,0,1,9,1],
-"structspanly_1_1update_1_1Version.html#a213c7a757bfee9c7cae0ce0df27f2beb":[10,0,1,40,1,0],
-"structspanly_1_1update_1_1Version.html#a213c7a757bfee9c7cae0ce0df27f2beb":[12,0,1,9,1,0]
+"structspanly_1_1update_1_1Version.html#a213c7a757bfee9c7cae0ce0df27f2beb":[10,0,1,40,1,0]
 };

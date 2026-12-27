@@ -446,6 +446,7 @@ var namespacespanly =
     [ "LogLine", "namespacespanly.html#a65ec78a78adf0d3c3e019411615fb096", null ],
     [ "NalType", "namespacespanly.html#a366f94ebb907f6e1a8f3eb6e9baa2bc3", null ],
     [ "NextCodePoint", "namespacespanly.html#a1965bd08f59b6319db5d322fcc99905d", null ],
+    [ "OneLine", "namespacespanly.html#a04174dfc6551bd16f83af9661746a293", null ],
     [ "ParseAddress", "namespacespanly.html#a2176e41b68d7f79235f5f072069d588a", null ],
     [ "ParseBeacon", "namespacespanly.html#a9733d7621a1622a780418ae85b8aafb4", null ],
     [ "ParseTouches", "namespacespanly.html#af6cc241df4aa9cfb3edd6a36586f68cc", null ],
