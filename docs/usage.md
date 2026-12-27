@@ -79,6 +79,7 @@ with two), else the one chosen last.
 
 | Menu | |
 |---|---|
+| (its first lines) | what is streaming, or which device it waits for; *Resume Sharing* when sharing to a device was stopped from outside Spanly (by the system's own control); *Allow Screen Recording…* and *Allow Accessibility (for touch)…* while a permission is missing. The icon's tooltip says the same |
 | Show *device*'s Screen on Computer | the device's own screen in a window (Esc = Back); to control it from here, tap **Agree** when the device asks and turn on **Spanly: remote control** in its Accessibility settings (it asks each time its screen is shown while that's off) |
 | Device | which connected Android device to use (only that device is ever touched) |
 | Mode | extend or mirror, for each connected device (a device can also choose on its own screen); with none connected, the mode new devices start in |
@@ -89,14 +90,14 @@ with two), else the one chosen last.
 | Touch Input (Windows) | Windows Touch (touches as Windows' own) or Mouse Gestures (scrolling with momentum, as on the Mac) |
 | Allow Wi-Fi Connection | on by default |
 | Paired Devices | the devices paired with this computer, each with *Forget This Device…*; *Pair a Device over Wi-Fi…* (with no cable: both screens show a code to compare); *Forget All Devices…* |
-| Show Another Computer's Screen | this computer as the screen of another one running Spanly: the computers around, *Pair with …*, *Connect by Address…*, *Full Screen* |
+| Show Another Computer's Screen | this computer as the screen of another one running Spanly: the computers around, *Pair with …*, *Connect by Address…*, *Full Screen*, *Forget* (a paired computer); while one is shown, *Stop Showing …*, *Full Screen*, and the other computer's extend or mirror and Resolution when it offers them |
 | Sound | Computer Only, Computer and *device*, *device* Only (mutes the computer while connected), or Automatic: each app's sound plays where its frontmost window is, on the Mac or on the device (by app, not by tab: a browser's sound follows its front window; when mirroring, both play everything) |
 | Use *device* as Microphone | the device's mic as **Spanly Microphone** (*Install Spanly Microphone…* adds a small audio driver the first time) |
 | Encoder (Windows) | Automatic (the graphics card when it can) or Processor (CPU), which is always H.264 |
 | Return Pointer After Touch (Mac) | the pointer goes back where it was after a touch on the device |
 | Open at Login | |
 | Check for Updates…, Check for Updates Automatically | see [Updates](#updates); *Install Spanly …* (or *Download Spanly …*) when a new version is out |
-| Show Log, Quit Spanly | |
+| Show Log, Version, Quit Spanly | |
 
 ## Always running
 

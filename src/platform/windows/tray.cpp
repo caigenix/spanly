@@ -10,6 +10,7 @@
 // clang-format on
 
 #include <memory>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -46,13 +47,12 @@ class WinTray : public Tray
 
   ~WinTray() override { Shell_NotifyIconW(NIM_DELETE, &icon_); }
 
-  void SetState(TrayState state) override
+  void SetState(TrayState state, const std::string& tip) override
   {
     icon_.hIcon = state == TrayState::kWarning ? LoadIconW(nullptr, IDI_WARNING)
                                                : win::AppIcon(true);
-    const wchar_t* tip =
-        state == TrayState::kStreaming ? L"Spanly: streaming" : L"Spanly";
-    wcscpy_s(icon_.szTip, tip);
+    // Cut to what szTip holds, rather than failing on a long one.
+    wcsncpy_s(icon_.szTip, win::Wide("Spanly\n" + tip).c_str(), _TRUNCATE);
     Shell_NotifyIconW(NIM_MODIFY, &icon_);
   }
 
@@ -78,11 +78,23 @@ class WinTray : public Tray
     }
   }
 
+  /// A menu's text: '&' marks the next letter as the item's key, so a name's
+  /// own (“Tom & Ann's tablet”) is doubled to show as itself.
+  static std::wstring MenuText(const std::string& title)
+  {
+    std::wstring text;
+    for (wchar_t c : win::Wide(title))
+    {
+      text += c == L'&' ? std::wstring(L"&&") : std::wstring(1, c);
+    }
+    return text;
+  }
+
   void Fill(HMENU menu, const std::vector<MenuItem>& items)
   {
     for (const auto& it : items)
     {
-      std::wstring title = win::Wide(it.title);
+      std::wstring title = MenuText(it.title);
       switch (it.kind)
       {
         case MenuItem::Kind::kSeparator:
