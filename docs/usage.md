@@ -82,7 +82,8 @@ with two), else the one chosen last.
 | Show *device*'s Screen on Computer | the device's own screen in a window (Esc = Back); to control it from here, tap **Agree** when the device asks and turn on **Spanly: remote control** in its Accessibility settings (it asks each time its screen is shown while that's off) |
 | Device | which connected Android device to use (only that device is ever touched) |
 | Mode | extend or mirror, for each connected device (a device can also choose on its own screen); with none connected, the mode new devices start in |
-| Resolution, Position | Automatic, Retina or Standard (on Windows: Full or Half), for each device; where the display sits (a computer showing this one gets its own screen's size) |
+| Resolution | Automatic, Retina or Standard (on Windows: Full or Half; on Linux: Automatic or Full, which isn't scaled down over Wi-Fi), for each device (a computer showing this one gets its own screen's size) |
+| Position (Mac, Windows) | where the display sits beside the main one; on Linux, arrange it in the desktop's display settings |
 | Text Size (Windows) | Automatic, or 100% to 200%, for each device that extends the desktop |
 | Frame Rate | Automatic (60, 30 on battery), 30, 60, 90 or 120, for each device, up to its screen's rate |
 | Touch Input (Windows) | Windows Touch (touches as Windows' own) or Mouse Gestures (scrolling with momentum, as on the Mac) |
@@ -92,7 +93,8 @@ with two), else the one chosen last.
 | Sound | Computer Only, Computer and *device*, *device* Only (mutes the computer while connected), or Automatic: each app's sound plays where its frontmost window is, on the Mac or on the device (by app, not by tab: a browser's sound follows its front window; when mirroring, both play everything) |
 | Use *device* as Microphone | the device's mic as **Spanly Microphone** (*Install Spanly Microphone…* adds a small audio driver the first time) |
 | Encoder (Windows) | Automatic (the graphics card when it can) or Processor (CPU), which is always H.264 |
-| Return Pointer After Touch, Open at Login | |
+| Return Pointer After Touch (Mac) | the pointer goes back where it was after a touch on the device |
+| Open at Login | |
 | Check for Updates…, Check for Updates Automatically | see [Updates](#updates); *Install Spanly …* (or *Download Spanly …*) when a new version is out |
 | Show Log, Quit Spanly | |
 
@@ -129,7 +131,8 @@ Wi-Fi. The device remembers the address and tries it whenever the computer isn't
 Options override the settings for one run (`spanly --help`), for example `--stats` to log frame
 rate, latency, bitrate and what sending each frame took the encoder (over Wi-Fi's UDP, also the
 time in the system's `sendto` and the datagrams it refused), `--standard` / `--hidpi`,
-`--position left`, `--bitrate 20`, `--fps 120` (every device), `--no-usb`. `spanly --version`
+`--position left` (these three do nothing on Linux), `--bitrate 20`, `--fps 120` (every device),
+`--no-usb`. `spanly --version`
 prints the version. `spanly spanly://show-device` (or `hide-device`) passes the link to the
 running copy.
 

@@ -46,8 +46,10 @@ bool Supports(Feature f)
   {
     return win::SyntheticPointerAvailable();
   }
-  // The Virtual Display Driver's monitor runs at 60 Hz.
-  return f != Feature::kAppSound && f != Feature::kHighFrameRate;
+  // The Virtual Display Driver's monitor runs at 60 Hz. The cursor stays where
+  // a touch left it.
+  return f != Feature::kAppSound && f != Feature::kHighFrameRate &&
+         f != Feature::kReturnPointer;
 }
 
 namespace win

@@ -75,7 +75,7 @@ screens.
 - **X11** (Cinnamon, Xfce, MATE, i3 and the like, and GNOME or KDE Plasma on X11): Spanly mirrors the
   main monitor (the primary one, as set in the display settings), capturing it with GStreamer's
   `ximagesrc` and sending input through XTEST. X11 has no virtual monitors, so there is no Extend
-  mode, and the menu leaves out Mode and Position. Nothing asks first: on X11 any app may read the
+  mode, and the menu leaves out Mode. Nothing asks first: on X11 any app may read the
   screen and send input.
 
 **Ubuntu 24.04 or later**: download `spanly-linux-x86_64.deb` from the releases page and install it
