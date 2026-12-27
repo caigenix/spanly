@@ -54,9 +54,9 @@ bool Pipe(std::array<int, 2>& fds)
   return pipe2(fds.data(), O_CLOEXEC) == 0;
 #else
   // macOS has no pipe2: close-on-exec is set right after.
-  if (pipe(fds.data()) != 0)
+  if (pipe(fds.data()) != 0)  // NOLINT(android-cloexec-pipe)
   {
-    return false;  // NOLINT(android-cloexec-pipe)
+    return false;
   }
   for (int fd : fds)
   {

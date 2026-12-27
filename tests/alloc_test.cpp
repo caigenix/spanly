@@ -52,9 +52,9 @@ void* Allocate(std::size_t n)
   throw std::bad_alloc();
 }
 
-// NOLINTNEXTLINE(cppcoreguidelines-no-malloc): what operator delete is made of
 void Free(void* p) noexcept
 {
+  // NOLINTNEXTLINE(cppcoreguidelines-no-malloc): what delete is made of
   std::free(p);
 }
 
