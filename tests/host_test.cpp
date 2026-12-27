@@ -375,9 +375,10 @@ class HostTest : public ::testing::Test
   FakeDisplays displays_;
   FakePointer* pointer_ = nullptr;  // the controller's
   std::unique_ptr<Controller> controller_;
-  std::shared_ptr<ViewerLink> device_;
   std::mutex got_m_;
   std::vector<KeptMessage> got_;  // guarded by got_m_
+  // Last, so it goes first: its reader thread fills got_ until it ends.
+  std::shared_ptr<ViewerLink> device_;
 };
 
 TEST_F(HostTest, APairedDeviceGetsADisplayOfItsOwnAndItsPicture)
