@@ -211,7 +211,10 @@ bool Confirm(const std::string& title, const std::string& message,
   Send(alert.get(), "addButtonWithTitle:", NsString(ok));
   if (!cancel.empty())
   {
-    Send(alert.get(), "addButtonWithTitle:", NsString(cancel));
+    // AppKit gives Esc only to a button titled “Cancel” in its own language;
+    // “Not Now”, “Later” and every translation answer it too.
+    Obj no = Send(alert.get(), "addButtonWithTitle:", NsString(cancel));
+    Send<void>(no, "setKeyEquivalent:", NsString("\033"));
   }
   // Blocks queued for the main thread still run while the alert is up, so one
   // of them can end it.
