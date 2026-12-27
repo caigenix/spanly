@@ -11,7 +11,8 @@
 #include <chrono>
 #include <functional>
 
-namespace spanly::fake {
+namespace spanly::fake
+{
 
 /// Plays the main thread: runs what was queued for it (platform::RunOnMain,
 /// and RunAfter as it comes due) until `done` holds. False if it didn't within

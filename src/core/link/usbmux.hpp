@@ -24,9 +24,11 @@
 #include "core/link/net.hpp"
 #include "core/link/plain_link.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-namespace usbmux {
+namespace usbmux
+{
 
 /// The port the Spanly app listens on, on the device.
 constexpr uint16_t kAppPort = 27186;
@@ -47,7 +49,8 @@ net::Socket Open();
 
 }  // namespace usbmux
 
-class UsbMux {
+class UsbMux
+{
  public:
   /// `open` connects to usbmuxd (the tests give their own). Called on both of
   /// this class's threads.
@@ -66,7 +69,8 @@ class UsbMux {
   void Leave(const std::string& serial);
 
  private:
-  struct Device {
+  struct Device
+  {
     std::string serial;
     std::weak_ptr<PlainLink> link;
     // Links that ended before the app said HELLO (its user said "Not now",

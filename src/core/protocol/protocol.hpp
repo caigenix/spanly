@@ -23,12 +23,14 @@
 #include "core/protocol/choices.hpp"
 #include "core/protocol/payload.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 using Bytes = std::vector<uint8_t>;
 using ByteView = std::span<const uint8_t>;
 
-enum class Msg : uint8_t {
+enum class Msg : uint8_t
+{
   kNop = 0,  // heartbeat / padding, both directions
   // Host -> device
   kSize = 1,
@@ -189,7 +191,8 @@ constexpr uint8_t kLastPartFlag = 1U << 1U;
 
 /// One message received. Its payload lies in the reader's memory, until that
 /// reader's next Push: whoever keeps it for longer copies it.
-struct Message {
+struct Message
+{
   Msg type = Msg::kNop;
   ByteView payload;
 };
@@ -198,7 +201,8 @@ struct Message {
 /// that doesn't start a plausible one: Plausible for what a host receives,
 /// PlausibleToViewer for a computer showing another's screen. Once its buffer
 /// has held the largest burst, reading allocates nothing.
-class Reader {
+class Reader
+{
  public:
   using Check = bool (*)(uint8_t type, size_t length);
   explicit Reader(Check plausible = Plausible) : plausible_(plausible) {}
@@ -215,7 +219,8 @@ class Reader {
 
 /// A device's HELLO: its screen, decoder, and (newer apps) a stable ID telling
 /// devices apart.
-struct Hello {
+struct Hello
+{
   /// What an unknown refresh rate counts as, Hz.
   static constexpr int kUsualRefresh = 60;
 
@@ -243,8 +248,10 @@ struct Hello {
 
 /// PEN: a stylus. Tilt in degrees (W3C Pointer Events: x positive leaning
 /// right, y positive leaning down).
-struct PenEvent {
-  enum class Action : uint8_t {
+struct PenEvent
+{
+  enum class Action : uint8_t
+  {
     kHover = 0,
     kDown = 1,
     kMove = 2,
@@ -267,8 +274,10 @@ struct PenEvent {
   static std::optional<PenEvent> Parse(ByteView p);
   FixedBytes<kPenLength> Encode() const;
 };
-constexpr bool Known(PenEvent::Action a) {
-  switch (a) {
+constexpr bool Known(PenEvent::Action a)
+{
+  switch (a)
+  {
     case PenEvent::Action::kHover:
     case PenEvent::Action::kDown:
     case PenEvent::Action::kMove:
@@ -280,9 +289,16 @@ constexpr bool Known(PenEvent::Action a) {
 }
 
 /// MOUSE: a mouse or touchpad on the device (or the viewing computer's own).
-struct MouseEvent {
-  enum class Action : uint8_t { kMove = 0, kDown = 1, kUp = 2 };
-  enum class Button : uint8_t {
+struct MouseEvent
+{
+  enum class Action : uint8_t
+  {
+    kMove = 0,
+    kDown = 1,
+    kUp = 2
+  };
+  enum class Button : uint8_t
+  {
     kLeft = 0,
     kRight = 1,
     kMiddle = 2,
@@ -299,8 +315,10 @@ struct MouseEvent {
   static std::optional<MouseEvent> Parse(ByteView p);
   FixedBytes<kMouseLength> Encode() const;
 };
-constexpr bool Known(MouseEvent::Action a) {
-  switch (a) {
+constexpr bool Known(MouseEvent::Action a)
+{
+  switch (a)
+  {
     case MouseEvent::Action::kMove:
     case MouseEvent::Action::kDown:
     case MouseEvent::Action::kUp:
@@ -308,8 +326,10 @@ constexpr bool Known(MouseEvent::Action a) {
   }
   return false;
 }
-constexpr bool Known(MouseEvent::Button b) {
-  switch (b) {
+constexpr bool Known(MouseEvent::Button b)
+{
+  switch (b)
+  {
     case MouseEvent::Button::kLeft:
     case MouseEvent::Button::kRight:
     case MouseEvent::Button::kMiddle:
@@ -325,20 +345,30 @@ inline constexpr std::array kEveryMouseButton = {
     MouseEvent::Button::kMiddle, MouseEvent::Button::kBack,
     MouseEvent::Button::kForward};
 /// Its bit in a set of buttons (those held down).
-constexpr unsigned ButtonBit(MouseEvent::Button b) {
+constexpr unsigned ButtonBit(MouseEvent::Button b)
+{
   return 1U << std::to_underlying(b);
 }
 
 /// One finger of TOUCHES.
-struct Finger {
-  enum class Action : uint8_t { kDown = 0, kMove = 1, kUp = 2, kCancel = 3 };
+struct Finger
+{
+  enum class Action : uint8_t
+  {
+    kDown = 0,
+    kMove = 1,
+    kUp = 2,
+    kCancel = 3
+  };
   uint8_t id = 0;
   Action action = Action::kDown;
   float x = 0;
   float y = 0;
 };
-constexpr bool Known(Finger::Action a) {
-  switch (a) {
+constexpr bool Known(Finger::Action a)
+{
+  switch (a)
+  {
     case Finger::Action::kDown:
     case Finger::Action::kMove:
     case Finger::Action::kUp:
@@ -355,8 +385,10 @@ FixedBytes<1 + kFingerLength * kMaxTouches> EncodeTouches(
 
 /// KEY: text to type (kind 0), or a keyboard key (kind 3) as its HID usage.
 /// Kinds 1 and 2 are for hosts that are touch screens.
-struct KeyEvent {
-  enum class Kind : uint8_t {
+struct KeyEvent
+{
+  enum class Kind : uint8_t
+  {
     kText = 0,
     kAndroidKey = 1,
     kGlobal = 2,
@@ -372,8 +404,10 @@ struct KeyEvent {
   static std::optional<KeyEvent> Parse(ByteView p);
   FixedBytes<kMaxInputLength> Encode() const;
 };
-constexpr bool Known(KeyEvent::Kind k) {
-  switch (k) {
+constexpr bool Known(KeyEvent::Kind k)
+{
+  switch (k)
+  {
     case KeyEvent::Kind::kText:
     case KeyEvent::Kind::kAndroidKey:
     case KeyEvent::Kind::kGlobal:

@@ -9,10 +9,12 @@
 
 #include "core/security/crypto.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 /// Seals messages into records, one direction.
-class RecordSealer {
+class RecordSealer
+{
  public:
   explicit RecordSealer(const crypto::Key& key) : aead_(key) {}
   /// Appends `plain` to `out` as one record (`plain` must not be in `out`).
@@ -29,7 +31,8 @@ class RecordSealer {
 };
 
 /// Opens records from a byte stream, one direction.
-class RecordOpener {
+class RecordOpener
+{
  public:
   explicit RecordOpener(const crypto::Key& key) : key_(key) {}
   /// Opens every complete record at the front of `raw` (and removes it),

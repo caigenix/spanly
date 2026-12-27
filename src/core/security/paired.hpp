@@ -19,9 +19,11 @@
 
 #include "core/protocol/protocol.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-struct PairedDevice {
+struct PairedDevice
+{
   std::string id;  // hex of the device's 16-byte ID (as in its HELLO)
   std::string name;
   Bytes secret;            // 32 bytes: the key of its Wi-Fi sessions
@@ -29,7 +31,8 @@ struct PairedDevice {
   std::string usb_serial;  // when paired on the cable: its USB serial number
 };
 
-class PairedDevices {
+class PairedDevices
+{
  public:
   /// `encoded`: as saved before (Encode). `save` keeps every change.
   PairedDevices(const std::string& encoded,

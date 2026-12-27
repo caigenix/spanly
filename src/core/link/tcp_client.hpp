@@ -25,10 +25,12 @@
 #include "core/security/crypto.hpp"
 #include "core/security/records.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 /// Where to connect: a host name or address, and a port.
-struct HostAddress {
+struct HostAddress
+{
   std::string host;
   uint16_t port = 0;
 };
@@ -43,12 +45,14 @@ std::optional<HostAddress> ParseAddress(std::string_view text,
 net::Socket ConnectTcp(const std::string& host, uint16_t port, int timeout_ms);
 
 /// Reader with the checks for what a host sends.
-class ViewerReader : public Reader {
+class ViewerReader : public Reader
+{
  public:
   ViewerReader() : Reader(PlausibleToViewer) {}
 };
 
-class ViewerLink : public std::enable_shared_from_this<ViewerLink> {
+class ViewerLink : public std::enable_shared_from_this<ViewerLink>
+{
  public:
   /// The secret this computer was given by the paired host with this ID (hex),
   /// or none: not paired with it. Called on the handshake's thread.

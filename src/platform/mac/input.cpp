@@ -13,9 +13,11 @@
 #include "core/protocol/hid.hpp"
 #include "core/utf8.hpp"
 
-namespace spanly::mac {
+namespace spanly::mac
+{
 
-namespace {
+namespace
+{
 
 // One graphics tablet, one pen: the IDs only have to agree between the
 // proximity events and the points.
@@ -27,8 +29,12 @@ constexpr int64_t kPenCapabilities =
     NX_TABLET_CAPABILITY_TILTXMASK | NX_TABLET_CAPABILITY_TILTYMASK |
     NX_TABLET_CAPABILITY_PRESSUREMASK;
 
-void PostEvent(CGEventRef e) {
-  if (!e) return;
+void PostEvent(CGEventRef e)
+{
+  if (!e)
+  {
+    return;
+  }
   CGEventPost(kCGHIDEventTap, e);
   CFRelease(e);
 }
@@ -38,16 +44,19 @@ constexpr size_t kMaxTyped = 20;
 using TypedText = InplaceVector<UniChar, kMaxTyped>;
 
 /// Up to an event's worth off the front of UTF-8 `text`.
-TypedText NextTyped(std::string_view& text) {
+TypedText NextTyped(std::string_view& text)
+{
   // UTF-16 writes characters past the first 65536 as two units.
   constexpr uint32_t kFirstPair = 0x10000;
   constexpr uint32_t kHigh = 0xD800;
   constexpr uint32_t kLow = 0xDC00;
   constexpr unsigned kHalfBits = 10;
   TypedText out;
-  while (!text.empty() && out.size() + 2 <= kMaxTyped) {
+  while (!text.empty() && out.size() + 2 <= kMaxTyped)
+  {
     uint32_t c = NextCodePoint(text);
-    if (c < kFirstPair) {
+    if (c < kFirstPair)
+    {
       out.push_back(static_cast<UniChar>(c));
       continue;
     }
@@ -62,40 +71,71 @@ TypedText NextTyped(std::string_view& text) {
 
 // MARK: Keyboard
 
-void Keyboard::Key(uint16_t usage, bool pressed) {
+void Keyboard::Key(uint16_t usage, bool pressed)
+{
   auto key = hid::ByUsage(usage);
-  if (!key || key->mac == hid::kNoMac) return;
-  if (pressed) {
+  if (!key || key->mac == hid::kNoMac)
+  {
+    return;
+  }
+  if (pressed)
+  {
     down_.Add(usage);
-  } else if (!down_.Remove(usage)) {
+  }
+  else if (!down_.Remove(usage))
+  {
     return;  // never pressed here (e.g. held before the device connected)
   }
   UpdateFlags();
   CGEventRef e = CGEventCreateKeyboardEvent(nullptr, key->mac, pressed);
-  if (!e) return;
-  if (hid::IsModifier(usage)) CGEventSetType(e, kCGEventFlagsChanged);
+  if (!e)
+  {
+    return;
+  }
+  if (hid::IsModifier(usage))
+  {
+    CGEventSetType(e, kCGEventFlagsChanged);
+  }
   CGEventSetFlags(e, flags_);
   PostEvent(e);
 }
 
-void Keyboard::UpdateFlags() {
+void Keyboard::UpdateFlags()
+{
   auto held = [this](uint16_t a, uint16_t b) {
     return down_.Contains(a) || down_.Contains(b);
   };
   flags_ = 0;
   if (held(hid::kLeftControl, hid::kRightControl))
+  {
     flags_ |= kCGEventFlagMaskControl;
-  if (held(hid::kLeftShift, hid::kRightShift)) flags_ |= kCGEventFlagMaskShift;
-  if (held(hid::kLeftAlt, hid::kRightAlt)) flags_ |= kCGEventFlagMaskAlternate;
-  if (held(hid::kLeftGui, hid::kRightGui)) flags_ |= kCGEventFlagMaskCommand;
+  }
+  if (held(hid::kLeftShift, hid::kRightShift))
+  {
+    flags_ |= kCGEventFlagMaskShift;
+  }
+  if (held(hid::kLeftAlt, hid::kRightAlt))
+  {
+    flags_ |= kCGEventFlagMaskAlternate;
+  }
+  if (held(hid::kLeftGui, hid::kRightGui))
+  {
+    flags_ |= kCGEventFlagMaskCommand;
+  }
 }
 
-void Keyboard::Text(const std::string& utf8) {
-  for (std::string_view left = utf8; !left.empty();) {
+void Keyboard::Text(const std::string& utf8)
+{
+  for (std::string_view left = utf8; !left.empty();)
+  {
     TypedText text = NextTyped(left);
-    for (bool down : {true, false}) {
+    for (bool down : {true, false})
+    {
       CGEventRef e = CGEventCreateKeyboardEvent(nullptr, 0, down);
-      if (!e) continue;
+      if (!e)
+      {
+        continue;
+      }
       CGEventKeyboardSetUnicodeString(e, text.size(), text.data());
       CGEventSetFlags(e, 0);
       PostEvent(e);
@@ -103,15 +143,20 @@ void Keyboard::Text(const std::string& utf8) {
   }
 }
 
-void Keyboard::ReleaseAll() {
+void Keyboard::ReleaseAll()
+{
   down_.ForEach([this](uint16_t usage) { Key(usage, false); });
 }
 
 // MARK: Pen
 
-void Pen::Proximity(bool enter, bool eraser) {
+void Pen::Proximity(bool enter, bool eraser)
+{
   CGEventRef e = CGEventCreate(nullptr);
-  if (!e) return;
+  if (!e)
+  {
+    return;
+  }
   CGEventSetType(e, kCGEventTabletProximity);
   CGEventSetIntegerValueField(e, kCGTabletProximityEventDeviceID, kDeviceId);
   CGEventSetIntegerValueField(e, kCGTabletProximityEventSystemTabletID, 1);
@@ -131,13 +176,24 @@ void Pen::Proximity(bool enter, bool eraser) {
   eraser_ = eraser;
 }
 
-void Pen::Post(const PenEvent& pe, CGPoint p, int clicks, CGEventFlags flags) {
-  if (pe.action == PenEvent::Action::kOut) return Leave(p);
+void Pen::Post(const PenEvent& pe, CGPoint p, int clicks, CGEventFlags flags)
+{
+  if (pe.action == PenEvent::Action::kOut)
+  {
+    return Leave(p);
+  }
   bool eraser = (pe.buttons & PenEvent::kEraser) != 0;
-  if (in_range_ && eraser != eraser_) Proximity(false, eraser_);
-  if (!in_range_) Proximity(true, eraser);
+  if (in_range_ && eraser != eraser_)
+  {
+    Proximity(false, eraser_);
+  }
+  if (!in_range_)
+  {
+    Proximity(true, eraser);
+  }
   CGEventType type = kCGEventNull;
-  switch (pe.action) {
+  switch (pe.action)
+  {
     case PenEvent::Action::kDown:
       down_ = true;
       right_ = (pe.buttons & PenEvent::kBarrel) != 0;
@@ -149,7 +205,10 @@ void Pen::Post(const PenEvent& pe, CGPoint p, int clicks, CGEventFlags flags) {
                       : kCGEventLeftMouseDragged;
       break;
     case PenEvent::Action::kUp:
-      if (!down_) return;
+      if (!down_)
+      {
+        return;
+      }
       down_ = false;
       type = right_ ? kCGEventRightMouseUp : kCGEventLeftMouseUp;
       break;
@@ -161,7 +220,10 @@ void Pen::Post(const PenEvent& pe, CGPoint p, int clicks, CGEventFlags flags) {
   }
   CGEventRef e = CGEventCreateMouseEvent(
       nullptr, type, p, right_ ? kCGMouseButtonRight : kCGMouseButtonLeft);
-  if (!e) return;
+  if (!e)
+  {
+    return;
+  }
   CGEventSetIntegerValueField(e, kCGMouseEventClickState, std::max(clicks, 1));
   CGEventSetIntegerValueField(e, kCGMouseEventSubtype,
                               kCGEventMouseSubtypeTabletPoint);
@@ -180,14 +242,19 @@ void Pen::Post(const PenEvent& pe, CGPoint p, int clicks, CGEventFlags flags) {
   PostEvent(e);
 }
 
-void Pen::Leave(CGPoint p) {
-  if (down_) {
+void Pen::Leave(CGPoint p)
+{
+  if (down_)
+  {
     down_ = false;
     PostEvent(CGEventCreateMouseEvent(
         nullptr, right_ ? kCGEventRightMouseUp : kCGEventLeftMouseUp, p,
         right_ ? kCGMouseButtonRight : kCGMouseButtonLeft));
   }
-  if (in_range_) Proximity(false, eraser_);
+  if (in_range_)
+  {
+    Proximity(false, eraser_);
+  }
 }
 
 }  // namespace spanly::mac

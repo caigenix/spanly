@@ -5,9 +5,8 @@
 #   are other checks under a second name;
 # - style the Google C++ Style Guide decides otherwise (https://google.github.io/styleguide/
 #   cppguide.html): trailing return types, designated initializers, [[nodiscard]] everywhere,
-#   std::print, short names, braces (google-readability-braces-around-statements has the guide's
-#   rule), unnamed unused parameters, `return f();` in a void function, nested ?:, extra
-#   parentheses, anonymous namespaces over static, reference members;
+#   std::print, short names, unnamed unused parameters, `return f();` in a void function, nested
+#   ?:, extra parentheses, anonymous namespaces over static, reference members;
 # - what the C APIs Spanly calls need (Win32, Objective-C, GLib, CoreAudio, POSIX): reinterpret
 #   casts, varargs, unions, pointer arithmetic and raw indexing; and SIMD intrinsics, where they
 #   pay (with plain code beside them);
@@ -42,7 +41,6 @@ Checks: >
   -modernize-avoid-c-style-cast,
   -readability-identifier-length,
   -cppcoreguidelines-avoid-magic-numbers,
-  -readability-braces-around-statements,
   -readability-named-parameter,
   -readability-avoid-return-with-void-value,
   -readability-avoid-nested-conditional-operator,
@@ -88,9 +86,6 @@ CheckOptions:
   # string or vector could otherwise "escape" from a lambda.
   bugprone-exception-escape.IgnoredExceptions: 'bad_alloc,bad_array_new_length,length_error'
   bugprone-signed-bitwise.IgnorePositiveIntegerLiterals: true
-  # The guide lets a statement skip braces when it fits on one line, or on two with the break
-  # after the condition.
-  google-readability-braces-around-statements.ShortStatementLines: 2
   # Google C++ Style Guide naming: https://google.github.io/styleguide/cppguide.html#Naming
   readability-identifier-naming.NamespaceCase: lower_case
   readability-identifier-naming.ClassCase: CamelCase

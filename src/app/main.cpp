@@ -10,17 +10,29 @@
 #include "core/log.hpp"
 #include "platform/platform.hpp"
 
-namespace spanly {
-namespace {
+namespace spanly
+{
+namespace
+{
 
-int Main(int argc, char** argv) {
+int Main(int argc, char** argv)
+{
   int exit_code = 0;
   std::optional<Options> opts = Options::Parse(argc, argv, exit_code);
-  if (!opts) return exit_code;
+  if (!opts)
+  {
+    return exit_code;
+  }
   // Started again after a crash, where the system doesn't do that.
-  if (auto code = platform::KeepRunning()) return *code;
+  if (auto code = platform::KeepRunning())
+  {
+    return *code;
+  }
   // One Spanly per user.
-  if (platform::HandOffToRunningApp(opts->url.value_or(""))) return 0;
+  if (platform::HandOffToRunningApp(opts->url.value_or("")))
+  {
+    return 0;
+  }
   SetLogFile(platform::LogFilePath());
   const auto store = platform::Store::Create();
   // In case an earlier run stopped while muting them.
@@ -32,4 +44,7 @@ int Main(int argc, char** argv) {
 }  // namespace
 }  // namespace spanly
 
-int main(int argc, char** argv) { return spanly::Main(argc, argv); }
+int main(int argc, char** argv)
+{
+  return spanly::Main(argc, argv);
+}

@@ -27,9 +27,11 @@
 #include "platform/platform.hpp"
 #include "platform/viewer.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
-namespace {
+namespace
+{
 
 constexpr int kEvdevF = 33;  // KEY_F, for the full-screen chord
 // GDK's hardware key codes are X11's: evdev + 8.
@@ -40,10 +42,12 @@ constexpr int kFirstHeight = 800;
 constexpr double kMillimetersPerInch = 25.4;
 constexpr int kSlowestRefresh = 30;
 
-class GtkViewerWindow : public ViewerWindow {
+class GtkViewerWindow : public ViewerWindow
+{
  public:
   static std::unique_ptr<ViewerWindow> Make(const std::string& title,
-                                            Input input) {
+                                            Input input)
+  {
     gst_init(nullptr, nullptr);
     GError* error = nullptr;
     // Shown as soon as decoded (sync=false); each buffer's time is its place
@@ -53,17 +57,25 @@ class GtkViewerWindow : public ViewerWindow {
         "caps=video/x-h264,stream-format=byte-stream,alignment=au ! h264parse "
         "! decodebin ! videoconvert ! gtksink name=sink sync=false",
         &error);
-    if (!pipeline) {
+    if (!pipeline)
+    {
       Log("viewer: {}", error ? error->message : "pipeline failed");
-      if (error) g_error_free(error);
+      if (error)
+      {
+        g_error_free(error);
+      }
       return nullptr;
     }
-    if (error) g_error_free(error);
+    if (error)
+    {
+      g_error_free(error);
+    }
     return std::unique_ptr<ViewerWindow>(
         new GtkViewerWindow(title, std::move(input), pipeline));
   }
 
-  ~GtkViewerWindow() override {
+  ~GtkViewerWindow() override
+  {
     *alive_ = false;
     gst_element_set_state(pipeline_, GST_STATE_NULL);  // the sink lets go
     gst_object_unref(src_);
@@ -75,16 +87,21 @@ class GtkViewerWindow : public ViewerWindow {
   GtkViewerWindow(const GtkViewerWindow&) = delete;
   GtkViewerWindow& operator=(const GtkViewerWindow&) = delete;
 
-  void Show(bool full_screen) override {
+  void Show(bool full_screen) override
+  {
     gtk_widget_show_all(window_);
     SetFullScreen(full_screen);
     gtk_window_present(GTK_WINDOW(window_));
   }
 
-  void SetFullScreen(bool on) override {
-    if (on) {
+  void SetFullScreen(bool on) override
+  {
+    if (on)
+    {
       gtk_window_fullscreen(GTK_WINDOW(window_));
-    } else {
+    }
+    else
+    {
       gtk_window_unfullscreen(GTK_WINDOW(window_));
     }
     full_ = on;  // the window-state event confirms it
@@ -92,14 +109,19 @@ class GtkViewerWindow : public ViewerWindow {
 
   bool FullScreen() const override { return full_; }
 
-  void SetTitle(const std::string& title) override {
+  void SetTitle(const std::string& title) override
+  {
     gtk_window_set_title(GTK_WINDOW(window_), title.c_str());
   }
 
-  ScreenInfo Screen() const override {
+  ScreenInfo Screen() const override
+  {
     ScreenInfo info;
     GdkMonitor* m = Monitor();
-    if (!m) return info;
+    if (!m)
+    {
+      return info;
+    }
     GdkRectangle g{};
     gdk_monitor_get_geometry(m, &g);
     int scale = std::max(1, gdk_monitor_get_scale_factor(m));
@@ -110,7 +132,8 @@ class GtkViewerWindow : public ViewerWindow {
                    ? static_cast<int>(info.width / (mm / kMillimetersPerInch))
                    : ScreenInfo::kUsualDpi * scale;
     constexpr double kMillihertz = 1000;
-    if (int refresh = gdk_monitor_get_refresh_rate(m); refresh > 0) {
+    if (int refresh = gdk_monitor_get_refresh_rate(m); refresh > 0)
+    {
       info.refresh =
           std::max(kSlowestRefresh,
                    static_cast<int>(std::lround(refresh / kMillihertz)));
@@ -118,16 +141,26 @@ class GtkViewerWindow : public ViewerWindow {
     return info;
   }
 
-  void SetVideo(int width, int height, bool) override {
-    if (width <= 0 || height <= 0) return;
+  void SetVideo(int width, int height, bool) override
+  {
+    if (width <= 0 || height <= 0)
+    {
+      return;
+    }
     video_w_ = width;
     video_h_ = height;
     auto alive = alive_;
     RunOnMain([this, alive, width, height] {
-      if (!*alive || full_) return;
+      if (!*alive || full_)
+      {
+        return;
+      }
       // Shaped like the other computer's display.
       GdkRectangle area = gtk::kUnknownArea;
-      if (GdkMonitor* m = Monitor()) gdk_monitor_get_workarea(m, &area);
+      if (GdkMonitor* m = Monitor())
+      {
+        gdk_monitor_get_workarea(m, &area);
+      }
       double s = gtk::kScreenShare *
                  std::min(static_cast<double>(area.width) / width,
                           static_cast<double>(area.height) / height);
@@ -138,9 +171,13 @@ class GtkViewerWindow : public ViewerWindow {
 
   void Config(ByteView annex_b) override { units_.Config(annex_b); }
 
-  void ShowFrame(ByteView annex_b, uint32_t frame_id) override {
+  void ShowFrame(ByteView annex_b, uint32_t frame_id) override
+  {
     GstBuffer* b = units_.Next(annex_b);
-    if (!b) return;
+    if (!b)
+    {
+      return;
+    }
     uint64_t place = 0;
     {
       std::scoped_lock l(m_);
@@ -157,7 +194,8 @@ class GtkViewerWindow : public ViewerWindow {
   GtkViewerWindow(const std::string& title, Input input, GstElement* pipeline)
       : input_(std::move(input)),
         pipeline_(pipeline),
-        src_(gst_bin_get_by_name(GST_BIN(pipeline), "src")) {
+        src_(gst_bin_get_by_name(GST_BIN(pipeline), "src"))
+  {
     GstElement* sink = gst_bin_get_by_name(GST_BIN(pipeline_), "sink");
     g_object_get(sink, "widget", &video_, nullptr);  // a reference of our own
     GstPad* pad = gst_element_get_static_pad(sink, "sink");
@@ -179,8 +217,14 @@ class GtkViewerWindow : public ViewerWindow {
                        GdkWindow* gdk = gtk_widget_get_window(w);
                        GdkCursor* none = gdk_cursor_new_from_name(
                            gtk_widget_get_display(w), "none");
-                       if (gdk && none) gdk_window_set_cursor(gdk, none);
-                       if (none) g_object_unref(none);
+                       if (gdk && none)
+                       {
+                         gdk_window_set_cursor(gdk, none);
+                       }
+                       if (none)
+                       {
+                         g_object_unref(none);
+                       }
                      }),
                      nullptr);
     g_signal_connect(video_, "motion-notify-event", G_CALLBACK(OnMotion), this);
@@ -199,45 +243,64 @@ class GtkViewerWindow : public ViewerWindow {
           auto* v = static_cast<GtkViewerWindow*>(self);
           v->ReleaseAll();
           gtk_widget_hide(w);
-          if (v->input_.closed) v->input_.closed();
+          if (v->input_.closed)
+          {
+            v->input_.closed();
+          }
           return TRUE;  // destroyed with this object
         }),
         this);
     gst_element_set_state(pipeline_, GST_STATE_PLAYING);
   }
 
-  GdkMonitor* Monitor() const {
+  GdkMonitor* Monitor() const
+  {
     GdkDisplay* display = gtk_widget_get_display(window_);
     GdkWindow* gdk = gtk_widget_get_window(window_);
     GdkMonitor* m =
         gdk ? gdk_display_get_monitor_at_window(display, gdk) : nullptr;
-    if (!m) m = gdk_display_get_primary_monitor(display);
-    if (!m) m = gdk_display_get_monitor(display, 0);
+    if (!m)
+    {
+      m = gdk_display_get_primary_monitor(display);
+    }
+    if (!m)
+    {
+      m = gdk_display_get_monitor(display, 0);
+    }
     return m;
   }
 
   /// The sink's thread: a picture reached the screen; ACK it, and any before
   /// it the decoder dropped.
   static GstPadProbeReturn OnShown(GstPad*, GstPadProbeInfo* info,
-                                   gpointer self) {
+                                   gpointer self)
+  {
     auto* w = static_cast<GtkViewerWindow*>(self);
     GstBuffer* b = GST_PAD_PROBE_INFO_BUFFER(info);
-    if (!b || !GST_BUFFER_PTS_IS_VALID(b)) return GST_PAD_PROBE_OK;
+    if (!b || !GST_BUFFER_PTS_IS_VALID(b))
+    {
+      return GST_PAD_PROBE_OK;
+    }
     uint64_t place = GST_BUFFER_PTS(b) / GST_MSECOND;
     std::optional<uint32_t> id;
     {
       std::scoped_lock l(w->m_);
-      while (!w->pending_.empty() && w->pending_.Front().place <= place) {
+      while (!w->pending_.empty() && w->pending_.Front().place <= place)
+      {
         id = w->pending_.Front().frame_id;
         w->pending_.Pop();
       }
     }
-    if (id && w->input_.shown) w->input_.shown(*id);
+    if (id && w->input_.shown)
+    {
+      w->input_.shown(*id);
+    }
     return GST_PAD_PROBE_OK;
   }
 
   /// A position in the widget as fractions of the letterboxed picture.
-  std::pair<float, float> Position(double x, double y) const {
+  std::pair<float, float> Position(double x, double y) const
+  {
     double w = gtk_widget_get_allocated_width(video_);
     double h = gtk_widget_get_allocated_height(video_);
     double vw = video_w_;
@@ -245,34 +308,50 @@ class GtkViewerWindow : public ViewerWindow {
     double scale = std::min(w / vw, h / vh);
     double pw = vw * scale;
     double ph = vh * scale;
-    if (pw <= 0 || ph <= 0) return {0, 0};
+    if (pw <= 0 || ph <= 0)
+    {
+      return {0, 0};
+    }
     return {
         std::clamp(static_cast<float>((x - (w - pw) / 2) / pw), 0.0F, 1.0F),
         std::clamp(static_cast<float>((y - (h - ph) / 2) / ph), 0.0F, 1.0F)};
   }
 
   void Mouse(MouseEvent::Action action, MouseEvent::Button button, double x,
-             double y) const {
-    if (!input_.mouse) return;
+             double y) const
+  {
+    if (!input_.mouse)
+    {
+      return;
+    }
     auto [fx, fy] = Position(x, y);
     input_.mouse(action, button, fx, fy);
   }
 
-  void Key(bool pressed, uint16_t usage) {
-    if (pressed) {
+  void Key(bool pressed, uint16_t usage)
+  {
+    if (pressed)
+    {
       held_.Add(usage);
-    } else if (!held_.Remove(usage)) {
+    }
+    else if (!held_.Remove(usage))
+    {
       return;
     }
-    if (input_.key) input_.key(pressed, usage);
+    if (input_.key)
+    {
+      input_.key(pressed, usage);
+    }
   }
 
-  void ReleaseAll() {
+  void ReleaseAll()
+  {
     held_.ForEach([this](uint16_t usage) { Key(false, usage); });
   }
 
   // cppcheck-suppress constParameterCallback ; GTK's signal signature
-  static gboolean OnMotion(GtkWidget*, GdkEventMotion* e, gpointer self) {
+  static gboolean OnMotion(GtkWidget*, GdkEventMotion* e, gpointer self)
+  {
     static_cast<GtkViewerWindow*>(self)->Mouse(
         MouseEvent::Action::kMove, MouseEvent::Button::kLeft, e->x, e->y);
     return TRUE;
@@ -280,13 +359,14 @@ class GtkViewerWindow : public ViewerWindow {
 
   // GTK's signal signature.
   // cppcheck-suppress-begin constParameterCallback
-  static gboolean OnButton(GtkWidget* widget, GdkEventButton* e,
-                           gpointer self) {
+  static gboolean OnButton(GtkWidget* widget, GdkEventButton* e, gpointer self)
+  {
     // cppcheck-suppress-end constParameterCallback
     const auto* w = static_cast<const GtkViewerWindow*>(self);
     gtk_widget_grab_focus(widget);
     auto button = MouseEvent::Button::kLeft;
-    switch (e->button) {
+    switch (e->button)
+    {
       case GDK_BUTTON_PRIMARY:
         break;
       case GDK_BUTTON_MIDDLE:
@@ -305,20 +385,29 @@ class GtkViewerWindow : public ViewerWindow {
         return TRUE;
     }
     if (e->type == GDK_BUTTON_PRESS)
+    {
       w->Mouse(MouseEvent::Action::kDown, button, e->x, e->y);
+    }
     if (e->type == GDK_BUTTON_RELEASE)
+    {
       w->Mouse(MouseEvent::Action::kUp, button, e->x, e->y);
+    }
     return TRUE;
   }
 
   /// Up and right are positive on the wire; GDK's smooth deltas grow down and
   /// right (a touchpad's in about a notch per unit).
-  static gboolean OnScroll(GtkWidget*, GdkEventScroll* e, gpointer self) {
+  static gboolean OnScroll(GtkWidget*, GdkEventScroll* e, gpointer self)
+  {
     auto* w = static_cast<GtkViewerWindow*>(self);
-    if (!w->input_.wheel) return TRUE;
+    if (!w->input_.wheel)
+    {
+      return TRUE;
+    }
     double dx = 0;
     double dy = 0;
-    switch (e->direction) {
+    switch (e->direction)
+    {
       case GDK_SCROLL_UP:
         dy = 1;
         break;
@@ -343,40 +432,55 @@ class GtkViewerWindow : public ViewerWindow {
 
   /// Every key goes to the other computer (F10, Alt and all), but the
   /// full-screen chord.
-  static gboolean OnKey(GtkWidget*, GdkEventKey* e, gpointer self) {
+  static gboolean OnKey(GtkWidget*, GdkEventKey* e, gpointer self)
+  {
     auto* w = static_cast<GtkViewerWindow*>(self);
     bool pressed = e->type == GDK_KEY_PRESS;
     int evdev = static_cast<int>(e->hardware_keycode) - kX11Offset;
     constexpr guint kChord = GDK_CONTROL_MASK | GDK_MOD1_MASK | GDK_SHIFT_MASK;
-    if (pressed && evdev == kEvdevF && (e->state & kChord) == kChord) {
-      if (w->input_.toggle_full_screen) w->input_.toggle_full_screen();
+    if (pressed && evdev == kEvdevF && (e->state & kChord) == kChord)
+    {
+      if (w->input_.toggle_full_screen)
+      {
+        w->input_.toggle_full_screen();
+      }
       return TRUE;
     }
-    if (evdev > 0) {
+    if (evdev > 0)
+    {
       if (auto key = hid::ByEvdev(static_cast<uint16_t>(evdev)))
+      {
         w->Key(pressed, key->usage);
+      }
     }
     return TRUE;
   }
 
-  static gboolean OnFocusOut(GtkWidget*, GdkEvent*, gpointer self) {
+  static gboolean OnFocusOut(GtkWidget*, GdkEvent*, gpointer self)
+  {
     static_cast<GtkViewerWindow*>(self)->ReleaseAll();
     return FALSE;
   }
 
   /// Moved or resized: on another monitor now?
-  static gboolean OnConfigure(GtkWidget*, GdkEvent*, gpointer self) {
+  static gboolean OnConfigure(GtkWidget*, GdkEvent*, gpointer self)
+  {
     auto* w = static_cast<GtkViewerWindow*>(self);
     GdkMonitor* now = w->Monitor();
-    if (now != w->monitor_) {
+    if (now != w->monitor_)
+    {
       bool first = w->monitor_ == nullptr;
       w->monitor_ = now;
-      if (!first && w->input_.screen_changed) w->input_.screen_changed();
+      if (!first && w->input_.screen_changed)
+      {
+        w->input_.screen_changed();
+      }
     }
     return FALSE;
   }
 
-  static gboolean OnState(GtkWidget*, GdkEventWindowState* e, gpointer self) {
+  static gboolean OnState(GtkWidget*, GdkEventWindowState* e, gpointer self)
+  {
     static_cast<GtkViewerWindow*>(self)->full_ =
         (e->new_window_state & GDK_WINDOW_STATE_FULLSCREEN) != 0;
     return FALSE;
@@ -400,7 +504,8 @@ class GtkViewerWindow : public ViewerWindow {
   std::mutex m_;  // the connection's thread and the sink's
   uint64_t sent_ = 0;
   // Pictures not on the screen yet: far fewer are ever on their way.
-  struct Pending {
+  struct Pending
+  {
     uint64_t place = 0;  // in the stream
     uint32_t frame_id = 0;
   };
@@ -411,19 +516,27 @@ class GtkViewerWindow : public ViewerWindow {
 }  // namespace
 
 std::unique_ptr<ViewerWindow> ViewerWindow::Create(const std::string& title,
-                                                   Input input) {
-  if (!Supports(Feature::kDeviceWindow)) return nullptr;
+                                                   Input input)
+{
+  if (!Supports(Feature::kDeviceWindow))
+  {
+    return nullptr;
+  }
   return GtkViewerWindow::Make(title, std::move(input));
 }
 
 /// Only H.264 is asked for: hardware HEVC decoding varies too much here.
-bool DecodesHevc() { return false; }
+bool DecodesHevc()
+{
+  return false;
+}
 
 std::optional<std::string> AskText(const std::string& title,
                                    const std::string& message,
                                    const std::string& initial,
                                    const std::string& ok,
-                                   const std::string& cancel) {
+                                   const std::string& cancel)
+{
   GtkWidget* dialog = gtk_dialog_new_with_buttons(
       title.c_str(), nullptr, GTK_DIALOG_MODAL, cancel.c_str(),
       GTK_RESPONSE_CANCEL, ok.c_str(), GTK_RESPONSE_OK, nullptr);
@@ -449,7 +562,9 @@ std::optional<std::string> AskText(const std::string& title,
   gtk_widget_show_all(dialog);
   std::optional<std::string> out;
   if (gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_OK)
+  {
     out = gtk_entry_get_text(GTK_ENTRY(entry));
+  }
   gtk_widget_destroy(dialog);
   return out;
 }

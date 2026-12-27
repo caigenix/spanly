@@ -23,9 +23,11 @@
 #include "platform/linux/gtk_window.hpp"
 #include "platform/platform.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
-namespace {
+namespace
+{
 
 // GDK keys, and what each is on Android.
 constexpr auto kKeys = std::to_array<std::pair<guint, uint16_t>>({
@@ -48,10 +50,12 @@ constexpr int kFirstHeight = 563;
 constexpr double kWheelStep = 40;
 constexpr double kTouchpadStep = 4;  // touchpads report finer steps
 
-class GtkVideoWindow : public VideoWindow {
+class GtkVideoWindow : public VideoWindow
+{
  public:
   static std::unique_ptr<VideoWindow> Make(const std::string& title,
-                                           Input input) {
+                                           Input input)
+  {
     gst_init(nullptr, nullptr);
     GError* error = nullptr;
     // Shown as soon as decoded (sync=false): there is no playback clock to
@@ -62,17 +66,25 @@ class GtkVideoWindow : public VideoWindow {
         "! decodebin ! videoconvert ! "
         "gtksink name=sink sync=false",
         &error);
-    if (!pipeline) {
+    if (!pipeline)
+    {
       Log("device window: {}", error ? error->message : "pipeline failed");
-      if (error) g_error_free(error);
+      if (error)
+      {
+        g_error_free(error);
+      }
       return nullptr;
     }
-    if (error) g_error_free(error);
+    if (error)
+    {
+      g_error_free(error);
+    }
     return std::unique_ptr<VideoWindow>(
         new GtkVideoWindow(title, std::move(input), pipeline));
   }
 
-  ~GtkVideoWindow() override {
+  ~GtkVideoWindow() override
+  {
     // The sink lets go of the widget first.
     gst_element_set_state(pipeline_, GST_STATE_NULL);
     gst_object_unref(src_);
@@ -84,34 +96,53 @@ class GtkVideoWindow : public VideoWindow {
   GtkVideoWindow(const GtkVideoWindow&) = delete;
   GtkVideoWindow& operator=(const GtkVideoWindow&) = delete;
 
-  void Show() override {
+  void Show() override
+  {
     gtk_widget_show_all(window_);
     gtk_window_present(GTK_WINDOW(window_));
   }
 
-  void Close() override {
+  void Close() override
+  {
     gtk_widget_hide(window_);
-    if (input_.closed) input_.closed();
+    if (input_.closed)
+    {
+      input_.closed();
+    }
   }
 
-  void SetControlHint(const std::string& hint) override {
+  void SetControlHint(const std::string& hint) override
+  {
     gtk_header_bar_set_subtitle(GTK_HEADER_BAR(header_),
                                 hint.empty() ? nullptr : hint.c_str());
   }
 
   /// New stream geometry: shape the window like the device's screen.
-  void SetVideoSize(int w, int h) override {
-    if (w <= 0 || h <= 0) return;
+  void SetVideoSize(int w, int h) override
+  {
+    if (w <= 0 || h <= 0)
+    {
+      return;
+    }
     video_w_ = w;
     video_h_ = h;
     GdkDisplay* display = gtk_widget_get_display(window_);
     GdkWindow* gdk = gtk_widget_get_window(window_);
     GdkMonitor* monitor =
         gdk ? gdk_display_get_monitor_at_window(display, gdk) : nullptr;
-    if (!monitor) monitor = gdk_display_get_primary_monitor(display);
-    if (!monitor) monitor = gdk_display_get_monitor(display, 0);
+    if (!monitor)
+    {
+      monitor = gdk_display_get_primary_monitor(display);
+    }
+    if (!monitor)
+    {
+      monitor = gdk_display_get_monitor(display, 0);
+    }
     GdkRectangle area = gtk::kUnknownArea;
-    if (monitor) gdk_monitor_get_workarea(monitor, &area);
+    if (monitor)
+    {
+      gdk_monitor_get_workarea(monitor, &area);
+    }
     double height =
         std::min(area.height * gtk::kScreenShare, static_cast<double>(h));
     gtk_window_resize(GTK_WINDOW(window_), static_cast<int>(height * w / h),
@@ -120,16 +151,20 @@ class GtkVideoWindow : public VideoWindow {
 
   void Config(ByteView annex_b) override { units_.Config(annex_b); }
 
-  void ShowFrame(ByteView annex_b) override {
+  void ShowFrame(ByteView annex_b) override
+  {
     if (GstBuffer* b = units_.Next(annex_b))
+    {
       gst_app_src_push_buffer(GST_APP_SRC(src_), b);
+    }
   }
 
  private:
   GtkVideoWindow(const std::string& title, Input input, GstElement* pipeline)
       : input_(std::move(input)),
         pipeline_(pipeline),
-        src_(gst_bin_get_by_name(GST_BIN(pipeline), "src")) {
+        src_(gst_bin_get_by_name(GST_BIN(pipeline), "src"))
+  {
     // Software decoding in slices, not frames: frame threads hold pictures
     // back.
     g_signal_connect(
@@ -137,7 +172,9 @@ class GtkVideoWindow : public VideoWindow {
         G_CALLBACK(+[](GstBin*, GstBin*, GstElement* e, gpointer) {
           GstElementFactory* f = gst_element_get_factory(e);
           if (f && std::string_view(GST_OBJECT_NAME(f)) == "avdec_h264")
+          {
             gst_util_set_object_arg(G_OBJECT(e), "thread-type", "slice");
+          }
         }),
         nullptr);
     GstElement* sink = gst_bin_get_by_name(GST_BIN(pipeline_), "sink");
@@ -150,11 +187,15 @@ class GtkVideoWindow : public VideoWindow {
           GstStructure* st = caps ? gst_caps_get_structure(caps, 0) : nullptr;
           int w = 0;
           int h = 0;
-          if (st) {
+          if (st)
+          {
             gst_structure_get_int(st, "width", &w);
             gst_structure_get_int(st, "height", &h);
           }
-          if (caps) gst_caps_unref(caps);
+          if (caps)
+          {
+            gst_caps_unref(caps);
+          }
           Log("device window: showing the device's screen, {}x{}", w, h);
           return GST_PAD_PROBE_REMOVE;  // only the first picture
         },
@@ -165,11 +206,15 @@ class GtkVideoWindow : public VideoWindow {
     gst_bus_add_watch(
         bus,
         [](GstBus*, GstMessage* m, gpointer) -> gboolean {
-          if (GST_MESSAGE_TYPE(m) == GST_MESSAGE_ERROR) {
+          if (GST_MESSAGE_TYPE(m) == GST_MESSAGE_ERROR)
+          {
             GError* e = nullptr;
             gst_message_parse_error(m, &e, nullptr);
             Log("device window: {}", e ? e->message : "decoding failed");
-            if (e) g_error_free(e);
+            if (e)
+            {
+              g_error_free(e);
+            }
           }
           return TRUE;
         },
@@ -181,7 +226,8 @@ class GtkVideoWindow : public VideoWindow {
     header_ = gtk_header_bar_new();
     gtk_header_bar_set_title(GTK_HEADER_BAR(header_), title.c_str());
     gtk_header_bar_set_show_close_button(GTK_HEADER_BAR(header_), TRUE);
-    struct Button {
+    struct Button
+    {
       const char* icon;
       const char* label;
       remote_key::Action action;
@@ -191,7 +237,8 @@ class GtkVideoWindow : public VideoWindow {
         {{"view-app-grid-symbolic", "Recents", remote_key::Action::kRecents},
          {"go-home-symbolic", "Home", remote_key::Action::kHome},
          {"go-previous-symbolic", "Back", remote_key::Action::kBack}});
-    for (const Button& each : kButtons) {
+    for (const Button& each : kButtons)
+    {
       GtkWidget* b =
           gtk_button_new_from_icon_name(each.icon, GTK_ICON_SIZE_BUTTON);
       gtk_widget_set_tooltip_text(b, each.label);
@@ -232,7 +279,8 @@ class GtkVideoWindow : public VideoWindow {
   }
 
   /// The letterboxed picture inside the widget.
-  GdkRectangle VideoRect() const {
+  GdkRectangle VideoRect() const
+  {
     int w = gtk_widget_get_allocated_width(video_);
     int h = gtk_widget_get_allocated_height(video_);
     double scale = std::min(static_cast<double>(w) / video_w_,
@@ -243,41 +291,65 @@ class GtkVideoWindow : public VideoWindow {
   }
 
   /// A position in the widget as fractions of the device's screen.
-  std::pair<float, float> Position(double x, double y) const {
+  std::pair<float, float> Position(double x, double y) const
+  {
     GdkRectangle r = VideoRect();
-    if (r.width <= 0 || r.height <= 0) return {0, 0};
+    if (r.width <= 0 || r.height <= 0)
+    {
+      return {0, 0};
+    }
     return {std::clamp(static_cast<float>((x - r.x) / r.width), 0.0F, 1.0F),
             std::clamp(static_cast<float>((y - r.y) / r.height), 0.0F, 1.0F)};
   }
 
-  void SendPointer(TouchAction action, double x, double y) const {
+  void SendPointer(TouchAction action, double x, double y) const
+  {
     auto [fx, fy] = Position(x, y);
-    if (input_.pointer) input_.pointer(action, fx, fy);
+    if (input_.pointer)
+    {
+      input_.pointer(action, fx, fy);
+    }
   }
 
-  void Action(remote_key::Action a) const {
-    if (input_.key) input_.key(remote_key::Global(a));
+  void Action(remote_key::Action a) const
+  {
+    if (input_.key)
+    {
+      input_.key(remote_key::Global(a));
+    }
   }
 
   // cppcheck-suppress constParameterCallback ; GTK's signal signature
-  static gboolean OnButton(GtkWidget*, GdkEventButton* e, gpointer self) {
+  static gboolean OnButton(GtkWidget*, GdkEventButton* e, gpointer self)
+  {
     auto* w = static_cast<GtkVideoWindow*>(self);
     gtk_widget_grab_focus(w->window_);
-    if (e->type == GDK_BUTTON_PRESS) {
+    if (e->type == GDK_BUTTON_PRESS)
+    {
       if (e->button == GDK_BUTTON_PRIMARY)
+      {
         w->SendPointer(TouchAction::kDown, e->x, e->y);
+      }
       if (e->button == GDK_BUTTON_SECONDARY)
+      {
         w->SendPointer(TouchAction::kLongPress, e->x, e->y);
-      if (e->button == gtk::kButtonBack) w->Action(remote_key::Action::kBack);
-    } else if (e->type == GDK_BUTTON_RELEASE &&
-               e->button == GDK_BUTTON_PRIMARY) {
+      }
+      if (e->button == gtk::kButtonBack)
+      {
+        w->Action(remote_key::Action::kBack);
+      }
+    }
+    else if (e->type == GDK_BUTTON_RELEASE && e->button == GDK_BUTTON_PRIMARY)
+    {
       w->SendPointer(TouchAction::kUp, e->x, e->y);
     }
     return TRUE;
   }
 
-  static gboolean OnMotion(GtkWidget*, GdkEventMotion* e, gpointer self) {
-    if (e->state & GDK_BUTTON1_MASK) {
+  static gboolean OnMotion(GtkWidget*, GdkEventMotion* e, gpointer self)
+  {
+    if (e->state & GDK_BUTTON1_MASK)
+    {
       static_cast<GtkVideoWindow*>(self)->SendPointer(TouchAction::kMove, e->x,
                                                       e->y);
     }
@@ -285,13 +357,18 @@ class GtkVideoWindow : public VideoWindow {
   }
 
   /// Scrolling down moves the content up, like a swipe up on the device.
-  static gboolean OnScroll(GtkWidget*, GdkEventScroll* e, gpointer self) {
+  static gboolean OnScroll(GtkWidget*, GdkEventScroll* e, gpointer self)
+  {
     auto* w = static_cast<GtkVideoWindow*>(self);
     GdkRectangle r = w->VideoRect();
-    if (r.width <= 0 || r.height <= 0 || !w->input_.scroll) return TRUE;
+    if (r.width <= 0 || r.height <= 0 || !w->input_.scroll)
+    {
+      return TRUE;
+    }
     double dx = 0;
     double dy = 0;
-    switch (e->direction) {
+    switch (e->direction)
+    {
       case GDK_SCROLL_UP:
         dy = -1;
         break;
@@ -319,21 +396,33 @@ class GtkVideoWindow : public VideoWindow {
     return TRUE;
   }
 
-  static gboolean OnKey(GtkWidget*, GdkEventKey* e, gpointer self) {
+  static gboolean OnKey(GtkWidget*, GdkEventKey* e, gpointer self)
+  {
     auto* w = static_cast<GtkVideoWindow*>(self);
-    if (!w->input_.key) return FALSE;
+    if (!w->input_.key)
+    {
+      return FALSE;
+    }
     if (e->state & (GDK_CONTROL_MASK | GDK_MOD1_MASK | GDK_SUPER_MASK))
+    {
       return FALSE;  // shortcuts stay here
+    }
     if (e->keyval == GDK_KEY_Escape)
+    {
       return w->Action(remote_key::Action::kBack), TRUE;
+    }
     if (const auto* it = std::ranges::find(kKeys, e->keyval,
                                            &std::pair<guint, uint16_t>::first);
-        it != std::end(kKeys)) {
+        it != std::end(kKeys))
+    {
       w->input_.key(remote_key::AndroidKey(it->second));
       return TRUE;
     }
     gunichar c = gdk_keyval_to_unicode(e->keyval);
-    if (remote_key::IsControl(c)) return FALSE;
+    if (remote_key::IsControl(c))
+    {
+      return FALSE;
+    }
     constexpr size_t kLongest = 6;  // bytes GLib may write
     std::array<char, kLongest> utf8{};
     auto n = static_cast<size_t>(g_unichar_to_utf8(c, utf8.data()));
@@ -356,8 +445,12 @@ class GtkVideoWindow : public VideoWindow {
 }  // namespace
 
 std::unique_ptr<VideoWindow> VideoWindow::Create(const std::string& title,
-                                                 Input input) {
-  if (!Supports(Feature::kDeviceWindow)) return nullptr;
+                                                 Input input)
+{
+  if (!Supports(Feature::kDeviceWindow))
+  {
+    return nullptr;
+  }
   return GtkVideoWindow::Make(title, std::move(input));
 }
 

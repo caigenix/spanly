@@ -8,7 +8,8 @@
 
 #include <cstdint>
 
-namespace spanly::mac {
+namespace spanly::mac
+{
 
 // NSWindowStyleMask, NSBackingStoreType.
 constexpr uint64_t kTitled = 1U << 0U;

@@ -24,13 +24,16 @@
 #include "core/security/records.hpp"
 #include "tests/udp_endpoint.hpp"
 
-namespace spanly {
+namespace spanly
+{
 using std::chrono_literals::operator""s;
 
-namespace {
+namespace
+{
 
 /// What the link reported, from its own threads.
-struct Events {
+struct Events
+{
   std::mutex m;
   std::condition_variable changed;
   std::optional<Hello> hello;
@@ -38,39 +41,48 @@ struct Events {
   bool closed = false;
 
   template <class Done>
-  bool Wait(Done done) {
+  bool Wait(Done done)
+  {
     std::unique_lock l(m);
     return changed.wait_for(l, 5s, done);
   }
   template <class Update>
-  void Apply(Update u) {
+  void Apply(Update u)
+  {
     std::scoped_lock l(m);
     u();
     changed.notify_all();
   }
 };
 
-struct Connection {
+struct Connection
+{
   std::shared_ptr<TcpLink> link;
   net::Socket device;
 };
 
 // The paired device the tests play, and the host it connects to.
-Bytes DeviceIdBytes() {
+Bytes DeviceIdBytes()
+{
   Bytes id(16, 0x5A);  // not {16, 0x5A}: that would be two bytes
   return id;
 }
-Bytes HostId() {
+Bytes HostId()
+{
   Bytes id(16, 0xC0);
   return id;
 }
 
-Connection Connect(const Bytes& secret, Events& ev) {
+Connection Connect(const Bytes& secret, Events& ev)
+{
   net::Socket listener = net::ListenTcp(0, true);
   net::Socket device = net::ConnectLoopback(net::LocalPort(listener));
   net::Socket host = net::Accept(listener, 2000);
   auto lookup = [secret](const std::string& id) -> std::optional<Bytes> {
-    if (id == ToHex(DeviceIdBytes())) return secret;
+    if (id == ToHex(DeviceIdBytes()))
+    {
+      return secret;
+    }
     return std::nullopt;
   };
   auto link = std::make_shared<TcpLink>(std::move(host), lookup, "test",
@@ -85,7 +97,8 @@ Connection Connect(const Bytes& secret, Events& ev) {
   return {link, std::move(device)};
 }
 
-Bytes HelloPayload() {
+Bytes HelloPayload()
+{
   Hello h;
   h.w = 2560;
   h.h = 1600;
@@ -93,16 +106,22 @@ Bytes HelloPayload() {
   return Encode(Msg::kHello, h.Encode());
 }
 
-Bytes Ack(uint32_t id) {
+Bytes Ack(uint32_t id)
+{
   Bytes p;
   PutU32(p, id);
   return Encode(Msg::kAck, p);
 }
 
-bool ReceiveExactly(const net::Socket& s, uint8_t* out, size_t n) {
-  for (size_t got = 0; got < n;) {
+bool ReceiveExactly(const net::Socket& s, uint8_t* out, size_t n)
+{
+  for (size_t got = 0; got < n;)
+  {
     int64_t r = net::Receive(s, out + got, n - got);
-    if (r <= 0) return false;
+    if (r <= 0)
+    {
+      return false;
+    }
     got += static_cast<size_t>(r);
   }
   return true;
@@ -110,44 +129,71 @@ bool ReceiveExactly(const net::Socket& s, uint8_t* out, size_t n) {
 
 /// The next ACK the host sends (skipping heartbeats). ACK is a type the Reader
 /// accepts, so the test uses it for host -> device messages.
-std::optional<uint32_t> NextAck(const net::Socket& device,
-                                RecordOpener& opener) {
+std::optional<uint32_t> NextAck(const net::Socket& device, RecordOpener& opener)
+{
   Reader reader;
   Bytes raw;
   std::array<uint8_t, 4096> buf{};
-  for (auto deadline = Clock::now() + 5s; Clock::now() < deadline;) {
-    while (auto m = reader.Next()) {
-      if (m->type == Msg::kAck) return U32At(m->payload, 0);
+  for (auto deadline = Clock::now() + 5s; Clock::now() < deadline;)
+  {
+    while (auto m = reader.Next())
+    {
+      if (m->type == Msg::kAck)
+      {
+        return U32At(m->payload, 0);
+      }
     }
     int64_t n = net::Receive(device, buf.data(), buf.size());
-    if (n <= 0) return std::nullopt;
+    if (n <= 0)
+    {
+      return std::nullopt;
+    }
     raw.insert(raw.end(), buf.data(), buf.data() + n);
-    if (!opener.Open(raw, reader)) return std::nullopt;
+    if (!opener.Open(raw, reader))
+    {
+      return std::nullopt;
+    }
   }
   return std::nullopt;
 }
 
 /// The next `n` ACKs the host sends, in order (fewer if they stop coming).
 std::vector<uint32_t> NextAcks(const net::Socket& device, RecordOpener& opener,
-                               size_t n) {
+                               size_t n)
+{
   Reader reader;
   Bytes raw;
   std::array<uint8_t, 4096> buf{};
   std::vector<uint32_t> ids;
-  for (auto deadline = Clock::now() + 5s; Clock::now() < deadline;) {
-    while (auto m = reader.Next()) {
-      if (m->type == Msg::kAck) ids.push_back(U32At(m->payload, 0));
+  for (auto deadline = Clock::now() + 5s; Clock::now() < deadline;)
+  {
+    while (auto m = reader.Next())
+    {
+      if (m->type == Msg::kAck)
+      {
+        ids.push_back(U32At(m->payload, 0));
+      }
     }
-    if (ids.size() >= n) break;
+    if (ids.size() >= n)
+    {
+      break;
+    }
     int64_t got = net::Receive(device, buf.data(), buf.size());
-    if (got <= 0) break;
+    if (got <= 0)
+    {
+      break;
+    }
     raw.insert(raw.end(), buf.data(), buf.data() + got);
-    if (!opener.Open(raw, reader)) break;
+    if (!opener.Open(raw, reader))
+    {
+      break;
+    }
   }
   return ids;
 }
 
-Bytes Secret(uint8_t fill) {
+Bytes Secret(uint8_t fill)
+{
   Bytes key(32, fill);  // not {32, fill}: that would be two bytes
   return key;
 }
@@ -156,7 +202,8 @@ Bytes Secret(uint8_t fill) {
 /// up. The host says its ID before its nonce.
 std::optional<crypto::Keys> Handshake(const net::Socket& device,
                                       const Bytes& key,
-                                      const Bytes& id = DeviceIdBytes()) {
+                                      const Bytes& id = DeviceIdBytes())
+{
   auto client_nonce = crypto::Random<crypto::kNonceSize>();
   // Sized once: growing a 4-byte vector here, GCC 15 at -O3 wrongly warns
   // that the copy writes past it (-Warray-bounds).
@@ -164,9 +211,15 @@ std::optional<crypto::Keys> Handshake(const net::Socket& device,
   auto out = std::ranges::copy(crypto::kMagic, first.begin()).out;
   out = std::ranges::copy(id, out).out;
   std::ranges::copy(client_nonce, out);
-  if (!net::SendAll(device, first)) return std::nullopt;
+  if (!net::SendAll(device, first))
+  {
+    return std::nullopt;
+  }
   Bytes reply(crypto::kIdSize + crypto::kNonceSize);
-  if (!ReceiveExactly(device, reply.data(), reply.size())) return std::nullopt;
+  if (!ReceiveExactly(device, reply.data(), reply.size()))
+  {
+    return std::nullopt;
+  }
   EXPECT_EQ(Bytes(reply.begin(), reply.begin() + crypto::kIdSize), HostId());
   auto server_nonce =
       ByteView(reply).subspan(crypto::kIdSize).first<crypto::kNonceSize>();
@@ -174,7 +227,8 @@ std::optional<crypto::Keys> Handshake(const net::Socket& device,
   return crypto::ClientKeys(key, client_nonce, server_nonce);
 }
 
-TEST(TcpLinkTest, WifiLinkReassemblesSplitRecordsAndNoticesClosing) {
+TEST(TcpLinkTest, WifiLinkReassemblesSplitRecordsAndNoticesClosing)
+{
   Events ev;
   Bytes key = Secret(7);
   auto [link, device] = Connect(key, ev);
@@ -202,7 +256,8 @@ TEST(TcpLinkTest, WifiLinkReassemblesSplitRecordsAndNoticesClosing) {
   EXPECT_FALSE(link->Connected());
 }
 
-TEST(TcpLinkTest, WifiLinkEncryptsBothWays) {
+TEST(TcpLinkTest, WifiLinkEncryptsBothWays)
+{
   Events ev;
   Bytes key = Secret(7);
   auto [link, device] = Connect(key, ev);
@@ -225,7 +280,8 @@ TEST(TcpLinkTest, WifiLinkEncryptsBothWays) {
   EXPECT_EQ(ev.acks.size(), 1U);
 }
 
-TEST(TcpLinkTest, WifiLinkSendsABurstInOrder) {
+TEST(TcpLinkTest, WifiLinkSendsABurstInOrder)
+{
   Events ev;
   auto [link, device] = Connect(Secret(7), ev);
   auto keys = Handshake(device, Secret(7));
@@ -237,7 +293,8 @@ TEST(TcpLinkTest, WifiLinkSendsABurstInOrder) {
   // Queued faster than the writer sends: they go out together, each in a
   // record of its own.
   std::vector<uint32_t> sent;
-  for (uint32_t id = 0; id < 200; ++id) {
+  for (uint32_t id = 0; id < 200; ++id)
+  {
     link->Send(Msg::kAck, ByteView(Ack(id)).subspan(kHeader));
     sent.push_back(id);
   }
@@ -247,7 +304,8 @@ TEST(TcpLinkTest, WifiLinkSendsABurstInOrder) {
   ASSERT_TRUE(ev.Wait([&] { return ev.closed; }));
 }
 
-TEST(TcpLinkTest, WifiLinkRejectsAnotherPairing) {
+TEST(TcpLinkTest, WifiLinkRejectsAnotherPairing)
+{
   Events ev;
   auto [link, device] = Connect(Secret(7), ev);
   // The host still answers with its nonce.
@@ -259,7 +317,8 @@ TEST(TcpLinkTest, WifiLinkRejectsAnotherPairing) {
   EXPECT_FALSE(ev.hello.has_value());
 }
 
-TEST(TcpLinkTest, WifiLinkTakesOnlyAShortFirstRecord) {
+TEST(TcpLinkTest, WifiLinkTakesOnlyAShortFirstRecord)
+{
   Events ev;
   auto [link, device] = Connect(Secret(7), ev);
   ASSERT_TRUE(Handshake(device, Secret(8)).has_value());
@@ -273,7 +332,8 @@ TEST(TcpLinkTest, WifiLinkTakesOnlyAShortFirstRecord) {
   EXPECT_FALSE(ev.hello.has_value());
 }
 
-TEST(TcpLinkTest, WifiLinkTakesLongRecordsAfterTheFirst) {
+TEST(TcpLinkTest, WifiLinkTakesLongRecordsAfterTheFirst)
+{
   Events ev;
   auto [link, device] = Connect(Secret(7), ev);
   auto keys = Handshake(device, Secret(7));
@@ -288,7 +348,8 @@ TEST(TcpLinkTest, WifiLinkTakesLongRecordsAfterTheFirst) {
   ASSERT_TRUE(ev.Wait([&] { return ev.closed; }));
 }
 
-TEST(TcpLinkTest, WifiLinkWaits5SecondsForTheFirstRecord) {
+TEST(TcpLinkTest, WifiLinkWaits5SecondsForTheFirstRecord)
+{
   Events ev;
   auto [link, device] = Connect(Secret(7), ev);
   ASSERT_TRUE(Handshake(device, Secret(8)).has_value());
@@ -300,7 +361,8 @@ TEST(TcpLinkTest, WifiLinkWaits5SecondsForTheFirstRecord) {
     return ev.closed;
   };
   auto start = Clock::now();
-  while (!closed() && Clock::now() - start < 9s) {
+  while (!closed() && Clock::now() - start < 9s)
+  {
     (void)net::SendAll(device, Bytes{0});
     std::this_thread::sleep_for(1s);
   }
@@ -308,17 +370,23 @@ TEST(TcpLinkTest, WifiLinkWaits5SecondsForTheFirstRecord) {
 }
 
 /// How many of `sockets` the host has closed.
-size_t ClosedByHost(const std::vector<net::Socket>& sockets) {
+size_t ClosedByHost(const std::vector<net::Socket>& sockets)
+{
   size_t closed = 0;
-  for (const auto& s : sockets) {
+  for (const auto& s : sockets)
+  {
     net::SetReceiveTimeout(s, 1);
     uint8_t byte = 0;
-    if (net::Receive(s, &byte, 1) == 0) ++closed;
+    if (net::Receive(s, &byte, 1) == 0)
+    {
+      ++closed;
+    }
   }
   return closed;
 }
 
-TEST(UnpairedLogTest, SaysItOfEachDeviceOnceAMinute) {
+TEST(UnpairedLogTest, SaysItOfEachDeviceOnceAMinute)
+{
   UnpairedLog log;
   const Clock::time_point start{};
   EXPECT_TRUE(log.Due("a", start));
@@ -329,7 +397,8 @@ TEST(UnpairedLogTest, SaysItOfEachDeviceOnceAMinute) {
   EXPECT_TRUE(UnpairedLog().Due("a", start));
 }
 
-TEST(TcpListenerTest, KeepsAtMost64ConnectionsBeforeTheirFirstRecord) {
+TEST(TcpListenerTest, KeepsAtMost64ConnectionsBeforeTheirFirstRecord)
+{
   // Any free port: taken by a listener of our own, then given to TcpListener.
   uint16_t port = net::LocalPort(net::ListenTcp(0, true));
   auto lookup = [](const std::string&) -> std::optional<Bytes> {
@@ -343,7 +412,10 @@ TEST(TcpListenerTest, KeepsAtMost64ConnectionsBeforeTheirFirstRecord) {
     std::scoped_lock lock(m);
     links.push_back(l);
   };
-  if (!listener->SetEnabled(true)) GTEST_SKIP() << "no port to listen on";
+  if (!listener->SetEnabled(true))
+  {
+    GTEST_SKIP() << "no port to listen on";
+  }
 
   // A paired device is connected, and proven.
   net::Socket paired = net::ConnectLoopback(port);
@@ -358,16 +430,22 @@ TEST(TcpListenerTest, KeepsAtMost64ConnectionsBeforeTheirFirstRecord) {
     return !links.empty() && links.front()->Connected();
   };
   for (int i = 0; i < 100 && !connected(); ++i)
+  {
     std::this_thread::sleep_for(std::chrono::milliseconds(20));
+  }
   ASSERT_TRUE(connected());
 
   // Connections that say nothing: 64 are kept, the rest closed at once.
   constexpr size_t kMore = 10;
   std::vector<net::Socket> silent;
-  for (size_t i = 0; i < TcpListener::kMaxUnproven + kMore; ++i) {
+  for (size_t i = 0; i < TcpListener::kMaxUnproven + kMore; ++i)
+  {
     silent.push_back(net::ConnectLoopback(port));
     // The system queues only a few until the listener takes them.
-    if (i % 4 == 3) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    if (i % 4 == 3)
+    {
+      std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
   }
   std::this_thread::sleep_for(std::chrono::milliseconds(200));
   EXPECT_EQ(ClosedByHost(silent), kMore);
@@ -381,7 +459,8 @@ TEST(TcpListenerTest, KeepsAtMost64ConnectionsBeforeTheirFirstRecord) {
   listener->SetEnabled(false);
 }
 
-TEST(TcpLinkTest, WifiLinkRejectsADeviceThatIsNotPaired) {
+TEST(TcpLinkTest, WifiLinkRejectsADeviceThatIsNotPaired)
+{
   Events ev;
   auto [link, device] = Connect(Secret(7), ev);
   // Another device that knows the secret still isn't the paired one: no nonce
@@ -391,7 +470,8 @@ TEST(TcpLinkTest, WifiLinkRejectsADeviceThatIsNotPaired) {
   EXPECT_EQ(link->DeviceId(), "");
 }
 
-TEST(TcpLinkTest, WifiLinkRejectsAPlainConnection) {
+TEST(TcpLinkTest, WifiLinkRejectsAPlainConnection)
+{
   Events ev;
   auto [link, device] = Connect(Secret(7), ev);
   Bytes plain = HelloPayload();
@@ -400,32 +480,40 @@ TEST(TcpLinkTest, WifiLinkRejectsAPlainConnection) {
   EXPECT_TRUE(ev.Wait([&] { return ev.closed; }));
 }
 
-TEST(RecordsTest, SealedRecordsSurviveAnySplit) {
+TEST(RecordsTest, SealedRecordsSurviveAnySplit)
+{
   crypto::Key key{};
   key[0] = 1;
   RecordSealer sealer(key);
   Bytes stream;
-  for (uint32_t id = 0; id < 3; ++id) {
+  for (uint32_t id = 0; id < 3; ++id)
+  {
     Bytes r = sealer.Seal(Ack(id));
     stream.insert(stream.end(), r.begin(), r.end());
   }
-  for (size_t step = 1; step <= stream.size(); step += 7) {
+  for (size_t step = 1; step <= stream.size(); step += 7)
+  {
     RecordOpener opener(key);
     Reader reader;
     Bytes raw;
     std::vector<uint32_t> ids;
-    for (size_t off = 0; off < stream.size(); off += step) {
+    for (size_t off = 0; off < stream.size(); off += step)
+    {
       size_t n = std::min(step, stream.size() - off);
       raw.insert(raw.end(), stream.begin() + static_cast<ptrdiff_t>(off),
                  stream.begin() + static_cast<ptrdiff_t>(off + n));
       ASSERT_TRUE(opener.Open(raw, reader));
-      while (auto m = reader.Next()) ids.push_back(U32At(m->payload, 0));
+      while (auto m = reader.Next())
+      {
+        ids.push_back(U32At(m->payload, 0));
+      }
     }
     EXPECT_EQ(ids, (std::vector<uint32_t>{0, 1, 2})) << "split every " << step;
   }
 }
 
-TEST(RecordSealerTest, SealsEachMessageOfABatchAsARecordOfItsOwn) {
+TEST(RecordSealerTest, SealsEachMessageOfABatchAsARecordOfItsOwn)
+{
   crypto::Key key{};
   key[0] = 2;
   Buffer batch;
@@ -437,7 +525,8 @@ TEST(RecordSealerTest, SealsEachMessageOfABatchAsARecordOfItsOwn) {
 
   RecordSealer one_by_one(key);
   Bytes expected;
-  for (const Bytes& m : {Ack(1), Encode(Msg::kNop), Ack(2)}) {
+  for (const Bytes& m : {Ack(1), Encode(Msg::kNop), Ack(2)})
+  {
     Bytes r = one_by_one.Seal(m);
     expected.insert(expected.end(), r.begin(), r.end());
   }
@@ -445,15 +534,23 @@ TEST(RecordSealerTest, SealsEachMessageOfABatchAsARecordOfItsOwn) {
   EXPECT_EQ(Bytes(sealed.begin(), sealed.end()), expected);
 }
 
-Bytes Joined(std::initializer_list<Bytes> parts) {
+Bytes Joined(std::initializer_list<Bytes> parts)
+{
   Bytes out;
-  for (const Bytes& p : parts) out.insert(out.end(), p.begin(), p.end());
+  for (const Bytes& p : parts)
+  {
+    out.insert(out.end(), p.begin(), p.end());
+  }
   return out;
 }
 
-Bytes Copy(ByteView v) { return {v.begin(), v.end()}; }
+Bytes Copy(ByteView v)
+{
+  return {v.begin(), v.end()};
+}
 
-TEST(SendQueueTest, HandsTheWriterEverythingQueuedInOrder) {
+TEST(SendQueueTest, HandsTheWriterEverythingQueuedInOrder)
+{
   using Taken = SendQueue::Taken;
   using std::chrono_literals::operator""ms;
   SendQueue q;
@@ -481,11 +578,13 @@ TEST(SendQueueTest, HandsTheWriterEverythingQueuedInOrder) {
   EXPECT_EQ(Copy(batch), Ack(5));
 }
 
-TEST(SendQueueTest, WakesTheWriter) {
+TEST(SendQueueTest, WakesTheWriter)
+{
   SendQueue q;
   Buffer batch;
   std::thread writer([&] {
-    while (q.Take(batch) == SendQueue::Taken::kBatch) {
+    while (q.Take(batch) == SendQueue::Taken::kBatch)
+    {
     }
   });
   q.Push(Msg::kNop);

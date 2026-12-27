@@ -7,9 +7,11 @@
 #include <array>
 #include <iterator>
 
-namespace spanly::hid {
+namespace spanly::hid
+{
 
-namespace {
+namespace
+{
 
 // usage, macOS kVK_*, Windows scan code, Linux KEY_*
 constexpr auto kKeys = std::to_array<Key>({
@@ -146,31 +148,48 @@ constexpr auto kKeys = std::to_array<Key>({
 });
 
 template <typename F>
-std::optional<Key> Find(F matches) {
+std::optional<Key> Find(F matches)
+{
   const auto at = static_cast<size_t>(std::ranges::distance(
       kKeys.begin(), std::ranges::find_if(kKeys, matches)));
-  if (at == kKeys.size()) return std::nullopt;
+  if (at == kKeys.size())
+  {
+    return std::nullopt;
+  }
   return kKeys[at];
 }
 
 }  // namespace
 
-std::optional<Key> ByUsage(uint16_t usage) {
+std::optional<Key> ByUsage(uint16_t usage)
+{
   return Find([usage](const Key& k) { return k.usage == usage; });
 }
 
-std::optional<Key> ByMac(uint16_t mac_key_code) {
-  if (mac_key_code == kNoMac) return std::nullopt;
+std::optional<Key> ByMac(uint16_t mac_key_code)
+{
+  if (mac_key_code == kNoMac)
+  {
+    return std::nullopt;
+  }
   return Find([mac_key_code](const Key& k) { return k.mac == mac_key_code; });
 }
 
-std::optional<Key> ByWindows(uint16_t scan_code) {
-  if (scan_code == 0) return std::nullopt;
+std::optional<Key> ByWindows(uint16_t scan_code)
+{
+  if (scan_code == 0)
+  {
+    return std::nullopt;
+  }
   return Find([scan_code](const Key& k) { return k.windows == scan_code; });
 }
 
-std::optional<Key> ByEvdev(uint16_t code) {
-  if (code == 0) return std::nullopt;
+std::optional<Key> ByEvdev(uint16_t code)
+{
+  if (code == 0)
+  {
+    return std::nullopt;
+  }
   return Find([code](const Key& k) { return k.evdev == code; });
 }
 

@@ -16,8 +16,10 @@
 
 #include "tests/stream_fakes.hpp"
 
-namespace spanly {
-namespace {
+namespace spanly
+{
+namespace
+{
 
 using platform::Codec;
 
@@ -25,7 +27,8 @@ constexpr int kUsb = 40'000'000;
 constexpr int kWifi = 12'000'000;
 
 /// The main screen, as two devices on the cable mirror it.
-StreamSettings Mirror(int width = 1920, int height = 1080) {
+StreamSettings Mirror(int width = 1920, int height = 1080)
+{
   return {.display = 1,
           .width = width,
           .height = height,
@@ -33,12 +36,14 @@ StreamSettings Mirror(int width = 1920, int height = 1080) {
           .codec = Codec::kH264};
 }
 
-class StreamTest : public testing::Test {
+class StreamTest : public testing::Test
+{
  protected:
   std::shared_ptr<Stream> Join(const std::shared_ptr<FakeMember>& m,
                                const StreamSettings& settings = Mirror(),
                                int bitrate = kUsb, bool sound = false,
-                               uint64_t since = 0) {
+                               uint64_t since = 0)
+  {
     auto stream = streams_.Join(settings, m, bitrate, sound, since);
     held_.push_back(stream);  // as each device keeps the one it is in
     return stream;
@@ -53,7 +58,8 @@ class StreamTest : public testing::Test {
   std::vector<std::shared_ptr<Stream>> held_;
 };
 
-TEST_F(StreamTest, DevicesShowingTheSameAlikeShareOneCaptureAndEncoder) {
+TEST_F(StreamTest, DevicesShowingTheSameAlikeShareOneCaptureAndEncoder)
+{
   auto first = Join(a_);
   auto second = Join(b_);
   ASSERT_TRUE(first);
@@ -72,7 +78,8 @@ TEST_F(StreamTest, DevicesShowingTheSameAlikeShareOneCaptureAndEncoder) {
   EXPECT_EQ(b_->pictures, 1);
 }
 
-TEST_F(StreamTest, AnythingDifferentGetsAStreamOfItsOwn) {
+TEST_F(StreamTest, AnythingDifferentGetsAStreamOfItsOwn)
+{
   auto stream = Join(a_);
   StreamSettings other_size = Mirror(1280, 720);
   StreamSettings other_rate = Mirror();
@@ -82,7 +89,8 @@ TEST_F(StreamTest, AnythingDifferentGetsAStreamOfItsOwn) {
   StreamSettings own_display = Mirror();
   own_display.display = 2;
   for (const auto& settings :
-       {other_size, other_rate, other_codec, own_display}) {
+       {other_size, other_rate, other_codec, own_display})
+  {
     auto m = std::make_shared<FakeMember>();
     EXPECT_NE(Join(m, settings), stream);
   }
@@ -90,7 +98,8 @@ TEST_F(StreamTest, AnythingDifferentGetsAStreamOfItsOwn) {
   EXPECT_EQ(system_.encoders.size(), 5U);
 }
 
-TEST_F(StreamTest, TheSlowestDeviceSetsThePaceForAll) {
+TEST_F(StreamTest, TheSlowestDeviceSetsThePaceForAll)
+{
   Join(a_);
   Join(b_);
   b_->behind = true;
@@ -109,7 +118,8 @@ TEST_F(StreamTest, TheSlowestDeviceSetsThePaceForAll) {
   EXPECT_EQ(b_->pictures, 1);
 }
 
-TEST_F(StreamTest, ADeviceNotWatchingHoldsNoOneBack) {
+TEST_F(StreamTest, ADeviceNotWatchingHoldsNoOneBack)
+{
   Join(a_);
   Join(b_);
   b_->watching = false;
@@ -124,7 +134,8 @@ TEST_F(StreamTest, ADeviceNotWatchingHoldsNoOneBack) {
   EXPECT_EQ(Encoder().encoded, 1);  // nobody watching: nothing to encode
 }
 
-TEST_F(StreamTest, TheEncoderRunsAtTheLowestBitrateAskedFor) {
+TEST_F(StreamTest, TheEncoderRunsAtTheLowestBitrateAskedFor)
+{
   auto stream = Join(a_, Mirror(), kUsb);
   EXPECT_EQ(Encoder().bitrate, kUsb);
   Join(b_, Mirror(), kWifi);
@@ -137,7 +148,8 @@ TEST_F(StreamTest, TheEncoderRunsAtTheLowestBitrateAskedFor) {
   EXPECT_EQ(Encoder().bitrate, 20'000'000);  // the slow one left
 }
 
-TEST_F(StreamTest, AKeyframeOneAsksForGoesToAll) {
+TEST_F(StreamTest, AKeyframeOneAsksForGoesToAll)
+{
   auto stream = Join(a_);
   Join(b_);
   Capture().ScreenChanged();  // the first picture is a keyframe
@@ -150,7 +162,8 @@ TEST_F(StreamTest, AKeyframeOneAsksForGoesToAll) {
   EXPECT_EQ(b_->keyframes, 2);
 }
 
-TEST_F(StreamTest, SoundGoesToTheDeviceThatAskedForIt) {
+TEST_F(StreamTest, SoundGoesToTheDeviceThatAskedForIt)
+{
   Join(a_, Mirror(), kUsb, /*sound=*/true);
   Join(b_);
   EXPECT_TRUE(Capture().with_sound);
@@ -160,7 +173,8 @@ TEST_F(StreamTest, SoundGoesToTheDeviceThatAskedForIt) {
   EXPECT_EQ(b_->sounds, 0);
 }
 
-TEST_F(StreamTest, ACaptureWithoutSoundStartsAgainWithItForWhoAsks) {
+TEST_F(StreamTest, ACaptureWithoutSoundStartsAgainWithItForWhoAsks)
+{
   Join(a_);
   EXPECT_FALSE(Capture().with_sound);
   Join(b_, Mirror(), kUsb, /*sound=*/true);
@@ -171,7 +185,8 @@ TEST_F(StreamTest, ACaptureWithoutSoundStartsAgainWithItForWhoAsks) {
   EXPECT_EQ(b_->started, std::vector<std::string>{""});
 }
 
-TEST_F(StreamTest, ARestartTakesTheSoundOnlyIfOneStillWantsIt) {
+TEST_F(StreamTest, ARestartTakesTheSoundOnlyIfOneStillWantsIt)
+{
   auto stream = Join(a_, Mirror(), kUsb, /*sound=*/true);
   Join(b_);
   // The computer's sound no longer goes to a device: both start again.
@@ -182,7 +197,8 @@ TEST_F(StreamTest, ARestartTakesTheSoundOnlyIfOneStillWantsIt) {
   EXPECT_FALSE(Capture().with_sound);
 }
 
-TEST_F(StreamTest, ARestartAskedForByAllStartsTheCaptureAgainOnce) {
+TEST_F(StreamTest, ARestartAskedForByAllStartsTheCaptureAgainOnce)
+{
   auto stream = Join(a_);
   Join(b_);
   // The display woke: each device asks for a capture newer than that.
@@ -199,7 +215,8 @@ TEST_F(StreamTest, ARestartAskedForByAllStartsTheCaptureAgainOnce) {
   EXPECT_EQ(system_.captures.size(), 1U);
 }
 
-TEST_F(StreamTest, JoiningForAnyOtherReasonLeavesTheCaptureRunning) {
+TEST_F(StreamTest, JoiningForAnyOtherReasonLeavesTheCaptureRunning)
+{
   auto stream = Join(a_);
   Join(b_);
   stream->Leave(b_.get(), nullptr);
@@ -208,7 +225,8 @@ TEST_F(StreamTest, JoiningForAnyOtherReasonLeavesTheCaptureRunning) {
   EXPECT_EQ(Capture().stops, 0);
 }
 
-TEST_F(StreamTest, OneLeavingLeavesTheOthersStreaming) {
+TEST_F(StreamTest, OneLeavingLeavesTheOthersStreaming)
+{
   auto stream = Join(a_);
   Join(b_);
   bool done = false;
@@ -220,7 +238,8 @@ TEST_F(StreamTest, OneLeavingLeavesTheOthersStreaming) {
   EXPECT_EQ(b_->pictures, 1);
 }
 
-TEST_F(StreamTest, TheLastToLeaveStopsTheCaptureForTheNextStream) {
+TEST_F(StreamTest, TheLastToLeaveStopsTheCaptureForTheNextStream)
+{
   auto stream = Join(a_);
   bool done = false;
   stream->Leave(a_.get(), [&done] { done = true; });
@@ -239,7 +258,8 @@ TEST_F(StreamTest, TheLastToLeaveStopsTheCaptureForTheNextStream) {
   EXPECT_EQ(Encoder(1).encoded, 1);
 }
 
-TEST_F(StreamTest, ADeviceAloneChangesSizeInPlace) {
+TEST_F(StreamTest, ADeviceAloneChangesSizeInPlace)
+{
   auto stream = Join(a_);
   EXPECT_TRUE(streams_.Resize(stream, a_.get(), 1280, 720));
   EXPECT_EQ(stream->settings(), Mirror(1280, 720));
@@ -253,7 +273,8 @@ TEST_F(StreamTest, ADeviceAloneChangesSizeInPlace) {
   EXPECT_EQ(Encoder(1).encoded, 1);
 }
 
-TEST_F(StreamTest, ADeviceSharingOrMeetingAnotherChangesStream) {
+TEST_F(StreamTest, ADeviceSharingOrMeetingAnotherChangesStream)
+{
   auto shared = Join(a_);
   Join(b_);
   EXPECT_FALSE(streams_.Resize(shared, a_.get(), 1280, 720));
@@ -268,7 +289,8 @@ TEST_F(StreamTest, ADeviceSharingOrMeetingAnotherChangesStream) {
   EXPECT_EQ(Capture().resizes, 0);
 }
 
-TEST_F(StreamTest, DevicesJoiningWhileTheCaptureStartsHearOnceItHas) {
+TEST_F(StreamTest, DevicesJoiningWhileTheCaptureStartsHearOnceItHas)
+{
   system_.hold = true;
   Join(a_);
   Join(b_);
@@ -279,7 +301,8 @@ TEST_F(StreamTest, DevicesJoiningWhileTheCaptureStartsHearOnceItHas) {
   EXPECT_EQ(b_->started, std::vector<std::string>{""});
 }
 
-TEST_F(StreamTest, ACaptureThatFailedIsNotJoined) {
+TEST_F(StreamTest, ACaptureThatFailedIsNotJoined)
+{
   system_.fail = "no screen to capture for this display";
   auto failed = Join(a_);
   ASSERT_TRUE(failed);
@@ -290,7 +313,8 @@ TEST_F(StreamTest, ACaptureThatFailedIsNotJoined) {
   EXPECT_EQ(system_.captures.size(), 2U);
 }
 
-TEST_F(StreamTest, ACaptureTheSystemStoppedIsNotJoined) {
+TEST_F(StreamTest, ACaptureTheSystemStoppedIsNotJoined)
+{
   auto stopped = Join(a_);
   Join(b_);
   Capture().on_stop(/*by_user=*/true);
@@ -300,7 +324,8 @@ TEST_F(StreamTest, ACaptureTheSystemStoppedIsNotJoined) {
   EXPECT_NE(Join(c), stopped);
 }
 
-TEST_F(StreamTest, AnEncoderFailingTellsAll) {
+TEST_F(StreamTest, AnEncoderFailingTellsAll)
+{
   Join(a_);
   Join(b_);
   ASSERT_TRUE(Encoder().encoder);
@@ -309,7 +334,8 @@ TEST_F(StreamTest, AnEncoderFailingTellsAll) {
   EXPECT_EQ(b_->failures, 1);
 }
 
-TEST_F(StreamTest, HevcFallsBackToH264WhereTheEncoderCantDoIt) {
+TEST_F(StreamTest, HevcFallsBackToH264WhereTheEncoderCantDoIt)
+{
   system_.hevc = false;
   StreamSettings hevc = Mirror();
   hevc.codec = Codec::kHevc;
@@ -319,13 +345,15 @@ TEST_F(StreamTest, HevcFallsBackToH264WhereTheEncoderCantDoIt) {
   EXPECT_EQ(Join(b_, hevc), stream);  // asked the same, got the same
 }
 
-TEST_F(StreamTest, NoEncoderNoStream) {
+TEST_F(StreamTest, NoEncoderNoStream)
+{
   system_.encodes = false;
   EXPECT_FALSE(Join(a_));
   EXPECT_TRUE(system_.captures.empty());
 }
 
-TEST_F(StreamTest, AStreamNobodyKeepsGivesItsCaptureBack) {
+TEST_F(StreamTest, AStreamNobodyKeepsGivesItsCaptureBack)
+{
   ASSERT_TRUE(streams_.Join(Mirror(), a_, kUsb, false, 0));
   EXPECT_EQ(Capture().stops, 1);
   EXPECT_FALSE(Encoder().encoder);  // gone too
@@ -334,7 +362,8 @@ TEST_F(StreamTest, AStreamNobodyKeepsGivesItsCaptureBack) {
   EXPECT_EQ(Capture().starts, 2);
 }
 
-TEST_F(StreamTest, TheCursorAndTheLastPictureGoToTheCapture) {
+TEST_F(StreamTest, TheCursorAndTheLastPictureGoToTheCapture)
+{
   auto stream = Join(a_);
   stream->SetShowsCursor(false);
   EXPECT_FALSE(Capture().cursor);

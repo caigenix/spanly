@@ -18,7 +18,8 @@
 
 #include "core/protocol/protocol.hpp"
 
-namespace spanly::crypto {
+namespace spanly::crypto
+{
 
 constexpr size_t kKeySize = 32;
 using Key = std::array<uint8_t, kKeySize>;
@@ -41,7 +42,8 @@ using PublicKeyBytes = std::array<uint8_t, kPublicKeySize>;
 constexpr size_t kSharedSecretSize = 32;
 using SharedSecret = std::array<uint8_t, kSharedSecretSize>;
 
-struct Keys {
+struct Keys
+{
   Key send;
   Key receive;
 };
@@ -49,7 +51,8 @@ struct Keys {
 void RandomBytes(uint8_t* out, size_t n);
 /// `kSize` random bytes, on the stack: a nonce, a token.
 template <size_t kSize>
-std::array<uint8_t, kSize> Random() {
+std::array<uint8_t, kSize> Random()
+{
   std::array<uint8_t, kSize> bytes{};
   RandomBytes(bytes.data(), bytes.size());
   return bytes;
@@ -79,7 +82,8 @@ Key PairingKey(ByteView shared, SessionNonceView viewer_nonce,
 /// paths use, since Seal and Open below set the key up again (mbedtls
 /// allocates for it) and return new memory on every call. One thread at a
 /// time.
-class Aead {
+class Aead
+{
  public:
   explicit Aead(const Key& key);
   Aead(const Aead&) = delete;
@@ -118,7 +122,8 @@ Digest Sha256(ByteView data);
 bool VerifySignature(ByteView public_key, ByteView message, ByteView signature);
 
 /// A P-256 key pair, for agreeing on a key with a device being paired by code.
-class EcKey {
+class EcKey
+{
  public:
   /// A new random key pair.
   EcKey();

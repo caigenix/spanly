@@ -21,7 +21,8 @@
 #include <cstdint>
 #include <span>
 
-namespace spanly::fec {
+namespace spanly::fec
+{
 
 /// Most data shards in one block: a block's parity is reckoned against every
 /// one of its data shards, so smaller blocks cost less to encode.
@@ -51,7 +52,13 @@ void MulTo(uint8_t* dst, const uint8_t* src, size_t n, uint8_t c);
 
 /// The vector instructions MulAdd and MulTo use: 16 or 32 bytes at a time,
 /// each byte's two halves looked up in 16-entry tables (PSHUFB, TBL).
-enum class Simd : uint8_t { kNone, kSsse3, kAvx2, kNeon };
+enum class Simd : uint8_t
+{
+  kNone,
+  kSsse3,
+  kAvx2,
+  kNeon
+};
 /// The best this CPU has, found once.
 Simd BestSimd();
 /// Whether this CPU can run `simd` (kNone: always).
@@ -63,7 +70,8 @@ void MulRegion(Simd simd, uint8_t* dst, const uint8_t* src, size_t n, uint8_t c,
 
 /// How a message of `length` bytes is cut into `shard`-byte data shards, and
 /// those into blocks of at most kMaxBlockData, as even as they come.
-struct Layout {
+struct Layout
+{
   Layout(size_t frame_length, size_t shard_length);
   size_t length = 0;
   size_t shard = 0;
@@ -93,7 +101,8 @@ bool Recover(std::span<uint8_t* const> shards, std::span<const bool> present,
 /// How much parity to send: kBaseOverhead, raised each time the device says a
 /// frame was lost anyway (KEYFRAME_REQUEST), and back down a step every 2
 /// seconds without one. One thread at a time.
-class FecOverhead {
+class FecOverhead
+{
  public:
   using Clock = std::chrono::steady_clock;
   void OnLoss(Clock::time_point now);

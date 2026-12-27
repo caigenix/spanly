@@ -17,22 +17,31 @@
 #include "core/media/audio_codec.hpp"
 #include "core/protocol/protocol.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-class PcmQueue {
+class PcmQueue
+{
  public:
   explicit PcmQueue(size_t channels) : channels_(channels) {}
 
   /// `pcm`: whole 16-bit samples, interleaved.
-  void Push(ByteView pcm) {
+  void Push(ByteView pcm)
+  {
     size_t n = pcm.size() / sizeof(int16_t);
     std::scoped_lock l(m_);
-    if (size_ > kMaxBehind * channels_ || n > kCapacity - size_) return;
+    if (size_ > kMaxBehind * channels_ || n > kCapacity - size_)
+    {
+      return;
+    }
     size_t at = (first_ + size_) % kCapacity;
     size_t head = std::min(n, kCapacity - at);
     if (head > 0)
+    {
       std::memcpy(&samples_[at], pcm.data(), head * sizeof(int16_t));
-    if (n > head) {
+    }
+    if (n > head)
+    {
       std::memcpy(samples_.data(), pcm.data() + head * sizeof(int16_t),
                   (n - head) * sizeof(int16_t));
     }
@@ -40,7 +49,8 @@ class PcmQueue {
   }
 
   /// The next samples, whole frames, `n` at most; how many there were.
-  size_t Pop(int16_t* out, size_t n) {
+  size_t Pop(int16_t* out, size_t n)
+  {
     std::scoped_lock l(m_);
     n = std::min(n, size_);
     n -= n % channels_;
@@ -53,7 +63,8 @@ class PcmQueue {
   }
 
   /// Whole frames waiting.
-  size_t Frames() {
+  size_t Frames()
+  {
     std::scoped_lock l(m_);
     return size_ / channels_;
   }

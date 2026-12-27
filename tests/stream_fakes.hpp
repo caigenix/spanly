@@ -14,39 +14,49 @@
 
 #include "app/host/stream.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-class FakeCapture : public platform::Capture {
+class FakeCapture : public platform::Capture
+{
  public:
   void Start(platform::DisplayId /*id*/, int width, int height, int /*fps*/,
-             bool audio,
-             std::function<void(const std::string&)> done) override {
+             bool audio, std::function<void(const std::string&)> done) override
+  {
     ++starts;
     width_ = width;
     height_ = height;
     with_sound = audio;
-    if (!fail.empty()) {
+    if (!fail.empty())
+    {
       done(fail);
-    } else if (hold) {
+    }
+    else if (hold)
+    {
       pending = std::move(done);
-    } else {
+    }
+    else
+    {
       done("");
     }
   }
-  void Resize(int width, int height) override {
+  void Resize(int width, int height) override
+  {
     ++resizes;
     width_ = width;
     height_ = height;
   }
   void SetShowsCursor(bool show) override { cursor = show; }
-  void Stop(std::function<void()> done) override {
+  void Stop(std::function<void()> done) override
+  {
     ++stops;
     done();
   }
   void ResendLast() override { ++resends; }
 
   /// The screen changed.
-  void ScreenChanged() const {
+  void ScreenChanged() const
+  {
     on_frame(platform::Frame{.image = nullptr,
                              .width = width_,
                              .height = height_,
@@ -70,7 +80,8 @@ class FakeCapture : public platform::Capture {
 
 class FakeEncoder;
 /// What an encoder was made with and did, kept after it is gone.
-struct EncoderLog {
+struct EncoderLog
+{
   int width = 0;
   int height = 0;
   int bitrate = 0;
@@ -80,9 +91,11 @@ struct EncoderLog {
   FakeEncoder* encoder = nullptr;  // while it exists
 };
 
-class FakeEncoder : public platform::Encoder {
+class FakeEncoder : public platform::Encoder
+{
  public:
-  explicit FakeEncoder(std::shared_ptr<EncoderLog> log) : log_(std::move(log)) {
+  explicit FakeEncoder(std::shared_ptr<EncoderLog> log) : log_(std::move(log))
+  {
     log_->encoder = this;
   }
   FakeEncoder(const FakeEncoder&) = delete;
@@ -92,17 +105,20 @@ class FakeEncoder : public platform::Encoder {
   platform::Codec codec() const override { return log_->codec; }
   int Width() const override { return log_->width; }
   int Height() const override { return log_->height; }
-  void Encode(const platform::Frame& frame) override {
+  void Encode(const platform::Frame& frame) override
+  {
     ++log_->encoded;
     bool key = std::exchange(key_, false);
     on_frame(Bytes{static_cast<uint8_t>(log_->encoded)}, key, {},
              frame.captured);
   }
-  void RequestKeyframe() override {
+  void RequestKeyframe() override
+  {
     ++log_->keyframes;
     key_ = true;
   }
-  void SetBitrate(int bits_per_second) override {
+  void SetBitrate(int bits_per_second) override
+  {
     log_->bitrate = bits_per_second;
   }
 
@@ -112,8 +128,10 @@ class FakeEncoder : public platform::Encoder {
 };
 
 /// The system, as far as streams see it: what they made of it.
-struct FakeSystem {
-  Streams::Backend Backend() {
+struct FakeSystem
+{
+  Streams::Backend Backend()
+  {
     return {
         .capture = [this]() -> std::unique_ptr<platform::Capture> {
           auto c = std::make_unique<FakeCapture>();
@@ -127,7 +145,9 @@ struct FakeSystem {
                           platform::DisplayId /*display*/)
             -> std::unique_ptr<platform::Encoder> {
           if (!encodes || (codec == platform::Codec::kHevc && !hevc))
+          {
             return nullptr;
+          }
           auto log = std::make_shared<EncoderLog>();
           log->width = width;
           log->height = height;
@@ -148,30 +168,38 @@ struct FakeSystem {
   bool hold = false;  // new captures wait to be told they started
 };
 
-class FakeMember : public StreamMember {
+class FakeMember : public StreamMember
+{
  public:
   bool Watching() override { return watching; }
-  bool Behind() override {
+  bool Behind() override
+  {
     ++asked;
     return behind;
   }
   void Skipped() override { ++skipped; }
   void Picture(ByteView /*au*/, bool key, ByteView /*config*/,
                Clock::time_point /*captured*/, uint8_t /*part*/,
-               bool /*last*/) override {
+               bool /*last*/) override
+  {
     ++pictures;
-    if (key) ++keyframes;
+    if (key)
+    {
+      ++keyframes;
+    }
   }
   void Sound(ByteView /*pcm*/) override { ++sounds; }
   void Started(const std::shared_ptr<Stream>& /*stream*/,
-               const std::string& error) override {
+               const std::string& error) override
+  {
     started.push_back(error);
   }
-  void Stopped(const std::shared_ptr<Stream>& /*stream*/,
-               bool by_user) override {
+  void Stopped(const std::shared_ptr<Stream>& /*stream*/, bool by_user) override
+  {
     stopped.push_back(by_user);
   }
-  void EncoderFailed(const std::shared_ptr<Stream>& /*stream*/) override {
+  void EncoderFailed(const std::shared_ptr<Stream>& /*stream*/) override
+  {
     ++failures;
   }
 

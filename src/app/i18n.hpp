@@ -18,11 +18,13 @@
 #include <string_view>
 #include <vector>
 
-namespace spanly {
+namespace spanly
+{
 
 /// One translated text: the English, its translation, and the context it is
 /// for (empty but for TrC's texts).
-struct Translation {
+struct Translation
+{
   std::string_view english;
   std::string_view text;
   // Not redundant: with it, the tables' two-field entries leave it out without
@@ -32,7 +34,8 @@ struct Translation {
 };
 
 /// A language's translations, by its code ("de", "pt-BR", "zh-Hans", ...).
-struct Catalog {
+struct Catalog
+{
   const char* language;  // not string_view: made before main(), can't throw
   const Translation* entries;
   size_t count;
@@ -47,7 +50,8 @@ const Catalog* BestCatalog(const std::vector<std::string>& preferred);
 
 /// The language Spanly's texts are in: App picks it once and hands it to
 /// whatever shows a text. A pointer in size, so each keeps its own copy.
-class Language {
+class Language
+{
  public:
   /// English, or `catalog`'s language.
   explicit Language(const Catalog* catalog = nullptr) : catalog_(catalog) {}
@@ -63,7 +67,8 @@ class Language {
 
   /// Tr, then the placeholders filled in.
   template <class... Args>
-  std::string Trf(std::string_view english, const Args&... args) const {
+  std::string Trf(std::string_view english, const Args&... args) const
+  {
     return std::vformat(Tr(english), std::make_format_args(args...));
   }
 

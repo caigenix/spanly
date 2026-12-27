@@ -15,7 +15,8 @@
 #include "core/protocol/protocol.hpp"
 #include "platform/platform.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 /// The text sizes on offer, in percent (0: the system's own choice).
 inline constexpr std::array kTextSizes = {0, 100, 125, 150, 175, 200};
@@ -23,7 +24,8 @@ inline constexpr std::array kTextSizes = {0, 100, 125, 150, 175, 200};
 /// offered those its screen can show.
 inline constexpr std::array kFrameRates = {0, 30, 60, 90, 120};
 
-class Settings {
+class Settings
+{
  public:
   /// Kept in `store`, which outlives this.
   explicit Settings(platform::Store& store) : store_(&store) {}

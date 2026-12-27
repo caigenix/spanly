@@ -35,11 +35,13 @@
 #include "platform/platform.hpp"
 #include "platform/windows/win.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
 using Microsoft::WRL::ComPtr;
 
-namespace {
+namespace
+{
 
 constexpr REFERENCE_TIME kBufferTime = 1'000'000;  // 100 ms, in 100 ns units
 // VB-Audio Virtual Cable's playback side.
@@ -55,7 +57,8 @@ constexpr PROPERTYKEY kFriendlyName{
      {0x80, 0x20, 0x67, 0xd1, 0x46, 0xa8, 0x50, 0xe0}},
     14};
 
-WAVEFORMATEX PcmFormat(int channels) {
+WAVEFORMATEX PcmFormat(int channels)
+{
   WAVEFORMATEX f{};
   f.wFormatTag = WAVE_FORMAT_PCM;
   f.nChannels = static_cast<WORD>(channels);
@@ -66,32 +69,41 @@ WAVEFORMATEX PcmFormat(int channels) {
   return f;
 }
 
-ComPtr<IMMDevice> DefaultOutput() {
+ComPtr<IMMDevice> DefaultOutput()
+{
   ComPtr<IMMDeviceEnumerator> devices;
   ComPtr<IMMDevice> device;
   if (SUCCEEDED(CoCreateInstance(__uuidof(MMDeviceEnumerator), nullptr,
-                                 CLSCTX_ALL, IID_PPV_ARGS(&devices)))) {
+                                 CLSCTX_ALL, IID_PPV_ARGS(&devices))))
+  {
     (void)devices->GetDefaultAudioEndpoint(eRender, eConsole, &device);
   }
   return device;
 }
 
 /// The active output whose name contains `fragment`, e.g. the virtual cable.
-ComPtr<IMMDevice> OutputNamed(const std::wstring& fragment) {
+ComPtr<IMMDevice> OutputNamed(const std::wstring& fragment)
+{
   ComPtr<IMMDeviceEnumerator> devices;
   ComPtr<IMMDeviceCollection> all;
   if (FAILED(CoCreateInstance(__uuidof(MMDeviceEnumerator), nullptr, CLSCTX_ALL,
                               IID_PPV_ARGS(&devices))) ||
-      FAILED(devices->EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE, &all))) {
+      FAILED(devices->EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE, &all)))
+  {
     return nullptr;
   }
   UINT count = 0;
-  if (FAILED(all->GetCount(&count))) return nullptr;
-  for (UINT i = 0; i < count; ++i) {
+  if (FAILED(all->GetCount(&count)))
+  {
+    return nullptr;
+  }
+  for (UINT i = 0; i < count; ++i)
+  {
     ComPtr<IMMDevice> device;
     ComPtr<IPropertyStore> props;
     if (FAILED(all->Item(i, &device)) ||
-        FAILED(device->OpenPropertyStore(STGM_READ, &props))) {
+        FAILED(device->OpenPropertyStore(STGM_READ, &props)))
+    {
       continue;
     }
     PROPVARIANT name;
@@ -101,14 +113,19 @@ ComPtr<IMMDevice> OutputNamed(const std::wstring& fragment) {
         name.vt == VT_LPWSTR &&
         std::wstring(name.pwszVal).find(fragment) != std::wstring::npos;
     PropVariantClear(&name);
-    if (match) return device;
+    if (match)
+    {
+      return device;
+    }
   }
   return nullptr;
 }
 
-ComPtr<IAudioEndpointVolume> OutputVolume() {
+ComPtr<IAudioEndpointVolume> OutputVolume()
+{
   ComPtr<IAudioEndpointVolume> volume;
-  if (auto device = DefaultOutput()) {
+  if (auto device = DefaultOutput())
+  {
     (void)device->Activate(__uuidof(IAudioEndpointVolume), CLSCTX_ALL, nullptr,
                            &volume);
   }
@@ -121,30 +138,41 @@ constexpr DWORD kConvert = AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM |
 
 // MARK: Loopback capture
 
-class WasapiSoundCapture : public win::SoundCapture {
+class WasapiSoundCapture : public win::SoundCapture
+{
  public:
   explicit WasapiSoundCapture(std::function<void(ByteView)> on_audio)
-      : on_audio_(std::move(on_audio)) {}
+      : on_audio_(std::move(on_audio))
+  {}
 
-  bool start() {
+  bool start()
+  {
     std::promise<bool> ready;
     auto started = ready.get_future();
     thread_ = std::thread([this, &ready] { Run(ready); });
-    if (started.get()) return true;
+    if (started.get())
+    {
+      return true;
+    }
     thread_.join();
     return false;
   }
 
-  ~WasapiSoundCapture() override {
+  ~WasapiSoundCapture() override
+  {
     running_ = false;
-    if (thread_.joinable()) thread_.join();
+    if (thread_.joinable())
+    {
+      thread_.join();
+    }
   }
 
   WasapiSoundCapture(const WasapiSoundCapture&) = delete;
   WasapiSoundCapture& operator=(const WasapiSoundCapture&) = delete;
 
  private:
-  void Run(std::promise<bool>& ready) {
+  void Run(std::promise<bool>& ready)
+  {
     win::ComScope com;
     ComPtr<IAudioClient> client;
     ComPtr<IAudioCaptureClient> capture;
@@ -153,14 +181,22 @@ class WasapiSoundCapture : public win::SoundCapture {
     HRESULT hr = device ? device->Activate(__uuidof(IAudioClient), CLSCTX_ALL,
                                            nullptr, &client)
                         : E_FAIL;
-    if (SUCCEEDED(hr)) {
+    if (SUCCEEDED(hr))
+    {
       hr = client->Initialize(AUDCLNT_SHAREMODE_SHARED,
                               AUDCLNT_STREAMFLAGS_LOOPBACK | kConvert,
                               kBufferTime, 0, &format, nullptr);
     }
-    if (SUCCEEDED(hr)) hr = client->GetService(IID_PPV_ARGS(&capture));
-    if (SUCCEEDED(hr)) hr = client->Start();
-    if (FAILED(hr)) {
+    if (SUCCEEDED(hr))
+    {
+      hr = client->GetService(IID_PPV_ARGS(&capture));
+    }
+    if (SUCCEEDED(hr))
+    {
+      hr = client->Start();
+    }
+    if (FAILED(hr))
+    {
       Log("sound capture (WASAPI loopback) could not start: 0x{:08x}",
           static_cast<uint32_t>(hr));
       ready.set_value(false);
@@ -170,32 +206,45 @@ class WasapiSoundCapture : public win::SoundCapture {
     constexpr DWORD kBetweenLooks = 5;              // ms
     std::array<uint8_t, kAudioFrameBytes> chunk{};  // 10 ms
     size_t have = 0;
-    while (running_) {
+    while (running_)
+    {
       Sleep(kBetweenLooks);
       UINT32 packet = 0;
       while (running_ && SUCCEEDED(capture->GetNextPacketSize(&packet)) &&
-             packet > 0) {
+             packet > 0)
+      {
         BYTE* data = nullptr;
         UINT32 frames = 0;
         DWORD flags = 0;
         if (FAILED(
-                capture->GetBuffer(&data, &frames, &flags, nullptr, nullptr))) {
+                capture->GetBuffer(&data, &frames, &flags, nullptr, nullptr)))
+        {
           break;
         }
         bool silent = (flags & AUDCLNT_BUFFERFLAGS_SILENT) != 0;
         size_t bytes = size_t{frames} * format.nBlockAlign;
-        for (size_t at = 0; at < bytes;) {
+        for (size_t at = 0; at < bytes;)
+        {
           size_t n = std::min(bytes - at, chunk.size() - have);
-          if (silent) {
+          if (silent)
+          {
             std::memset(chunk.data() + have, 0, n);
-          } else {
+          }
+          else
+          {
             std::memcpy(chunk.data() + have, data + at, n);
           }
           at += n;
           have += n;
-          if (have < chunk.size()) break;
+          if (have < chunk.size())
+          {
+            break;
+          }
           have = 0;
-          if (on_audio_) on_audio_(chunk);
+          if (on_audio_)
+          {
+            on_audio_(chunk);
+          }
         }
         (void)capture->ReleaseBuffer(frames);
       }
@@ -212,24 +261,34 @@ class WasapiSoundCapture : public win::SoundCapture {
 
 /// Plays what play() queues, 10 ms at a time; never more than ~150 ms behind
 /// (drops instead).
-class WasapiPcmPlayer : public PcmPlayer {
+class WasapiPcmPlayer : public PcmPlayer
+{
  public:
   explicit WasapiPcmPlayer(int channels)
-      : channels_(static_cast<size_t>(channels)), waiting_(channels_) {}
+      : channels_(static_cast<size_t>(channels)), waiting_(channels_)
+  {}
 
-  bool Start(ComPtr<IMMDevice> device) {
+  bool Start(ComPtr<IMMDevice> device)
+  {
     std::promise<bool> ready;
     auto started = ready.get_future();
     thread_ = std::thread(
         [this, device = std::move(device), &ready] { Run(device, ready); });
-    if (started.get()) return true;
+    if (started.get())
+    {
+      return true;
+    }
     thread_.join();
     return false;
   }
 
-  ~WasapiPcmPlayer() override {
+  ~WasapiPcmPlayer() override
+  {
     running_ = false;
-    if (thread_.joinable()) thread_.join();
+    if (thread_.joinable())
+    {
+      thread_.join();
+    }
   }
 
   WasapiPcmPlayer(const WasapiPcmPlayer&) = delete;
@@ -240,22 +299,34 @@ class WasapiPcmPlayer : public PcmPlayer {
  private:
   // The thread keeps its own reference.
   // NOLINTNEXTLINE(performance-unnecessary-value-param)
-  void Run(ComPtr<IMMDevice> device, std::promise<bool>& ready) {
+  void Run(ComPtr<IMMDevice> device, std::promise<bool>& ready)
+  {
     win::ComScope com;
     ComPtr<IAudioClient> client;
     ComPtr<IAudioRenderClient> render;
     WAVEFORMATEX format = PcmFormat(static_cast<int>(channels_));
     HRESULT hr =
         device->Activate(__uuidof(IAudioClient), CLSCTX_ALL, nullptr, &client);
-    if (SUCCEEDED(hr)) {
+    if (SUCCEEDED(hr))
+    {
       hr = client->Initialize(AUDCLNT_SHAREMODE_SHARED, kConvert, kBufferTime,
                               0, &format, nullptr);
     }
     UINT32 buffer_frames = 0;
-    if (SUCCEEDED(hr)) hr = client->GetBufferSize(&buffer_frames);
-    if (SUCCEEDED(hr)) hr = client->GetService(IID_PPV_ARGS(&render));
-    if (SUCCEEDED(hr)) hr = client->Start();
-    if (FAILED(hr)) {
+    if (SUCCEEDED(hr))
+    {
+      hr = client->GetBufferSize(&buffer_frames);
+    }
+    if (SUCCEEDED(hr))
+    {
+      hr = client->GetService(IID_PPV_ARGS(&render));
+    }
+    if (SUCCEEDED(hr))
+    {
+      hr = client->Start();
+    }
+    if (FAILED(hr))
+    {
       Log("audio playback (WASAPI) could not start: 0x{:08x}",
           static_cast<uint32_t>(hr));
       ready.set_value(false);
@@ -267,16 +338,25 @@ class WasapiPcmPlayer : public PcmPlayer {
     constexpr UINT32 kInDevice = 40 * (kAudioRate / 1000);
     constexpr DWORD kBetweenFills = 10;  // ms
     const UINT32 target = std::min(buffer_frames, kInDevice);
-    while (running_) {
+    while (running_)
+    {
       Sleep(kBetweenFills);
       UINT32 padding = 0;
       if (FAILED(client->GetCurrentPadding(&padding)) || padding >= target)
+      {
         continue;
+      }
       auto frames = static_cast<UINT32>(
           std::min<size_t>(target - padding, waiting_.Frames()));
-      if (frames == 0) continue;
+      if (frames == 0)
+      {
+        continue;
+      }
       BYTE* data = nullptr;
-      if (FAILED(render->GetBuffer(frames, &data))) continue;
+      if (FAILED(render->GetBuffer(frames, &data)))
+      {
+        continue;
+      }
       waiting_.Pop(reinterpret_cast<int16_t*>(data), frames * channels_);
       (void)render->ReleaseBuffer(frames, 0);
     }
@@ -292,64 +372,98 @@ class WasapiPcmPlayer : public PcmPlayer {
 }  // namespace
 
 std::unique_ptr<win::SoundCapture> win::SoundCapture::Start(
-    std::function<void(ByteView)> on_audio) {
+    std::function<void(ByteView)> on_audio)
+{
   auto c = std::make_unique<WasapiSoundCapture>(std::move(on_audio));
-  if (!c->start()) return nullptr;
+  if (!c->start())
+  {
+    return nullptr;
+  }
   return c;
 }
 
-void MuteSpeakers(Store& store) {
-  if (store.Boolean(kMutedKey).value_or(false)) return;
+void MuteSpeakers(Store& store)
+{
+  if (store.Boolean(kMutedKey).value_or(false))
+  {
+    return;
+  }
   win::ComScope com;
   auto volume = OutputVolume();
   BOOL muted = FALSE;
   // Already muted by the user: leave it.
-  if (!volume || FAILED(volume->GetMute(&muted)) || muted) return;
+  if (!volume || FAILED(volume->GetMute(&muted)) || muted)
+  {
+    return;
+  }
   store.Set(kMutedKey, true);
   (void)volume->SetMute(TRUE, nullptr);
   Log("speakers muted: sound plays on the device only");
 }
 
-void RestoreSpeakers(Store& store) {
-  if (!store.Boolean(kMutedKey).value_or(false)) return;
+void RestoreSpeakers(Store& store)
+{
+  if (!store.Boolean(kMutedKey).value_or(false))
+  {
+    return;
+  }
   store.Set(kMutedKey, false);
   win::ComScope com;
-  if (auto volume = OutputVolume()) (void)volume->SetMute(FALSE, nullptr);
+  if (auto volume = OutputVolume())
+  {
+    (void)volume->SetMute(FALSE, nullptr);
+  }
   Log("speakers restored");
 }
 
 std::unique_ptr<PcmPlayer> PcmPlayer::Create(int channels,
-                                             const std::string& device_uid) {
+                                             const std::string& device_uid)
+{
   win::ComScope com;
   ComPtr<IMMDevice> device =
       device_uid == kMicrophoneUid ? OutputNamed(kCableName) : DefaultOutput();
-  if (!device) return nullptr;
+  if (!device)
+  {
+    return nullptr;
+  }
   auto p = std::make_unique<WasapiPcmPlayer>(channels);
-  if (!p->Start(std::move(device))) return nullptr;
+  if (!p->Start(std::move(device)))
+  {
+    return nullptr;
+  }
   return p;
 }
 
 /// The device's microphone plays into VB-Audio Virtual Cable; apps record from
 /// "CABLE Output".
-bool MicrophoneInstalled() {
+bool MicrophoneInstalled()
+{
   win::ComScope com;
   return OutputNamed(kCableName) != nullptr;
 }
 
-void InstallMicrophone() {
+void InstallMicrophone()
+{
   if (Ask("Install a virtual microphone",
           "Windows needs a virtual audio cable to use your device as a "
           "microphone. Install the free VB-Audio "
           "Virtual Cable, then choose “CABLE Output” as the microphone in your "
           "apps.",
-          "Open Download Page", "Cancel")) {
+          "Open Download Page", "Cancel"))
+  {
     ShellExecuteW(nullptr, L"open", win::Wide(kCableUrl).c_str(), nullptr,
                   nullptr, SW_SHOWNORMAL);
   }
 }
 
 // "Automatic" sound isn't available here yet (Supports(Feature::kAppSound)).
-std::vector<App> AppsOnDisplay(DisplayId) { return {}; }
-std::unique_ptr<AppSound> AppSound::Create() { return nullptr; }
+std::vector<App> AppsOnDisplay(DisplayId)
+{
+  return {};
+}
+std::unique_ptr<AppSound> AppSound::Create()
+{
+  return nullptr;
+}
 
 }  // namespace spanly::platform

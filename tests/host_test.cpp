@@ -24,40 +24,57 @@
 #include "tests/fake_platform.hpp"
 #include "tests/udp_endpoint.hpp"
 
-namespace spanly {
-namespace {
+namespace spanly
+{
+namespace
+{
 
 using std::chrono_literals::operator""s;
 
-Bytes Filled(size_t n, uint8_t value) {
+Bytes Filled(size_t n, uint8_t value)
+{
   Bytes b(n, value);  // not {n, value}: that would be two bytes
   return b;
 }
-Bytes HostId() { return Filled(16, 0x22); }
-Bytes DeviceId() { return Filled(16, 0x11); }
+Bytes HostId()
+{
+  return Filled(16, 0x22);
+}
+Bytes DeviceId()
+{
+  return Filled(16, 0x11);
+}
 
 /// Settings kept in memory.
-class MemoryStore : public platform::Store {
+class MemoryStore : public platform::Store
+{
  public:
-  std::optional<std::string> String(const std::string& key) override {
+  std::optional<std::string> String(const std::string& key) override
+  {
     return Find(strings_, key);
   }
-  std::optional<Bytes> Data(const std::string& key) override {
+  std::optional<Bytes> Data(const std::string& key) override
+  {
     return Find(data_, key);
   }
-  std::optional<bool> Boolean(const std::string& key) override {
+  std::optional<bool> Boolean(const std::string& key) override
+  {
     return Find(booleans_, key);
   }
-  void Set(const std::string& key, const std::string& value) override {
+  void Set(const std::string& key, const std::string& value) override
+  {
     strings_[key] = value;
   }
-  void Set(const std::string& key, const Bytes& value) override {
+  void Set(const std::string& key, const Bytes& value) override
+  {
     data_[key] = value;
   }
-  void Set(const std::string& key, bool value) override {
+  void Set(const std::string& key, bool value) override
+  {
     booleans_[key] = value;
   }
-  void Remove(const std::string& key) override {
+  void Remove(const std::string& key) override
+  {
     strings_.erase(key);
     data_.erase(key);
     booleans_.erase(key);
@@ -66,7 +83,8 @@ class MemoryStore : public platform::Store {
  private:
   template <class T>
   static std::optional<T> Find(const std::map<std::string, T>& in,
-                               const std::string& key) {
+                               const std::string& key)
+  {
     auto it = in.find(key);
     return it == in.end() ? std::nullopt : std::optional(it->second);
   }
@@ -77,7 +95,8 @@ class MemoryStore : public platform::Store {
 };
 
 /// What the host made of the system it was given. Main thread.
-struct Made {
+struct Made
+{
   int displays = 0;  // there now
   int display_w = 0;
   int display_h = 0;
@@ -90,26 +109,32 @@ struct Made {
 constexpr platform::DisplayId kVirtual = 7;
 
 /// One 2560x1440 display.
-class FakeDisplays : public platform::Displays {
+class FakeDisplays : public platform::Displays
+{
  public:
   platform::DisplayId Main() override { return 1; }
   std::optional<std::pair<int, int>> Pixels(
-      platform::DisplayId /*id*/) const override {
+      platform::DisplayId /*id*/) const override
+  {
     return std::pair{2560, 1440};
   }
-  platform::Rect Bounds(platform::DisplayId /*id*/) const override {
+  platform::Rect Bounds(platform::DisplayId /*id*/) const override
+  {
     return {.x = 0, .y = 0, .w = 2560, .h = 1440};
   }
   std::optional<platform::DisplayId> Named(
-      const std::string& /*fragment*/) const override {
+      const std::string& /*fragment*/) const override
+  {
     return std::nullopt;
   }
   platform::Point Cursor() const override { return {}; }
 };
 
-class FakeDisplay : public platform::VirtualDisplay {
+class FakeDisplay : public platform::VirtualDisplay
+{
  public:
-  FakeDisplay(Made& made, int w, int h) : made_(made), w_(w), h_(h) {
+  FakeDisplay(Made& made, int w, int h) : made_(made), w_(w), h_(h)
+  {
     ++made_.displays;
     made_.display_w = w;
     made_.display_h = h;
@@ -124,7 +149,8 @@ class FakeDisplay : public platform::VirtualDisplay {
   bool Resize(int /*device_w*/, int /*device_h*/) override { return false; }
   void SelectMode() override {}
   void Place(platform::Placement /*position*/,
-             const std::vector<platform::DisplayId>& /*others*/) override {}
+             const std::vector<platform::DisplayId>& /*others*/) override
+  {}
 
  private:
   Made& made_;
@@ -133,26 +159,31 @@ class FakeDisplay : public platform::VirtualDisplay {
 };
 
 /// A still screen: a picture only when asked for the last one.
-class FakeCapture : public platform::Capture {
+class FakeCapture : public platform::Capture
+{
  public:
   explicit FakeCapture(Made& made) : made_(made) {}
   void Start(platform::DisplayId id, int width, int height, int /*fps*/,
              bool /*audio*/,
-             std::function<void(const std::string&)> done) override {
+             std::function<void(const std::string&)> done) override
+  {
     made_.captured = id;
     Resize(width, height);
     done("");
   }
-  void Resize(int width, int height) override {
+  void Resize(int width, int height) override
+  {
     width_ = width;
     height_ = height;
   }
   void SetShowsCursor(bool /*show*/) override {}
-  void Stop(std::function<void()> done) override {
+  void Stop(std::function<void()> done) override
+  {
     made_.captured = 0;
     done();
   }
-  void ResendLast() override {
+  void ResendLast() override
+  {
     on_frame(platform::Frame{.image = nullptr,
                              .width = width_,
                              .height = height_,
@@ -166,13 +197,15 @@ class FakeCapture : public platform::Capture {
 };
 
 /// Every picture a keyframe.
-class FakeEncoder : public platform::Encoder {
+class FakeEncoder : public platform::Encoder
+{
  public:
   FakeEncoder(int width, int height) : width_(width), height_(height) {}
   platform::Codec codec() const override { return platform::Codec::kH264; }
   int Width() const override { return width_; }
   int Height() const override { return height_; }
-  void Encode(const platform::Frame& frame) override {
+  void Encode(const platform::Frame& frame) override
+  {
     on_frame(Bytes{0, 0, 1, 0x65}, true, Bytes{0, 0, 1, 0x67}, frame.captured);
   }
   void RequestKeyframe() override {}
@@ -183,14 +216,17 @@ class FakeEncoder : public platform::Encoder {
   int height_;
 };
 
-class FakePointer : public platform::Pointer {
+class FakePointer : public platform::Pointer
+{
  public:
   explicit FakePointer(Made& made) : made_(made) {}
-  void Touch(TouchAction /*action*/, float x, float /*y*/) override {
+  void Touch(TouchAction /*action*/, float x, float /*y*/) override
+  {
     made_.touches.emplace_back(display, x);
   }
   void Scroll(ScrollKind /*kind*/, ScrollPhase /*phase*/, bool /*last*/,
-              float /*x*/, float /*y*/, float /*dx*/, float /*dy*/) override {}
+              float /*x*/, float /*y*/, float /*dx*/, float /*dy*/) override
+  {}
   void Zoom(ZoomStep /*step*/, float /*x*/, float /*y*/) override {}
   void Pen(const PenEvent& /*e*/) override {}
   void Mouse(const MouseEvent& /*e*/) override {}
@@ -205,9 +241,11 @@ class FakePointer : public platform::Pointer {
 };
 
 /// The host on a free port, with everything it works with the test's.
-class HostTest : public ::testing::Test {
+class HostTest : public ::testing::Test
+{
  protected:
-  HostTest() {
+  HostTest()
+  {
     opts_.linger_seconds = 0;
     secret_ = paired_.Pair(ToHex(DeviceId()), "Tablet", "", true);
     auto pointer = std::make_unique<FakePointer>(made_);
@@ -257,8 +295,12 @@ class HostTest : public ::testing::Test {
     });
   }
 
-  void TearDown() override {
-    if (device_) device_->Close("test over");
+  void TearDown() override
+  {
+    if (device_)
+    {
+      device_->Close("test over");
+    }
     // The host lets go of a device that left; then nothing waits for it.
     EXPECT_TRUE(fake::RunMainUntil(
         [this] { return controller_->Sessions().empty(); }, 10s));
@@ -267,9 +309,13 @@ class HostTest : public ::testing::Test {
   }
 
   /// The paired device connects and says HELLO.
-  void Join() {
+  void Join()
+  {
     net::Socket s = net::ConnectLoopback(port_);
-    if (!s.Valid()) GTEST_SKIP() << "no port to listen on";
+    if (!s.Valid())
+    {
+      GTEST_SKIP() << "no port to listen on";
+    }
     device_ = std::make_shared<ViewerLink>(
         std::move(s), DeviceId(), [this](const std::string& id) {
           return id == ToHex(HostId()) ? std::optional(secret_) : std::nullopt;
@@ -291,7 +337,8 @@ class HostTest : public ::testing::Test {
   }
 
   /// The first message of this type the device got; waits for it.
-  std::optional<KeptMessage> Next(Msg type) {
+  std::optional<KeptMessage> Next(Msg type)
+  {
     auto find = [&]() -> std::optional<KeptMessage> {
       std::scoped_lock l(got_m_);
       auto it = std::ranges::find(got_, type, &KeptMessage::type);
@@ -318,10 +365,14 @@ class HostTest : public ::testing::Test {
   std::vector<KeptMessage> got_;  // guarded by got_m_
 };
 
-TEST_F(HostTest, APairedDeviceGetsADisplayOfItsOwnAndItsPicture) {
+TEST_F(HostTest, APairedDeviceGetsADisplayOfItsOwnAndItsPicture)
+{
   controller_->Start();
   Join();
-  if (IsSkipped()) return;
+  if (IsSkipped())
+  {
+    return;
+  }
   auto identity = Next(Msg::kIdentity);
   ASSERT_TRUE(identity.has_value());
   Bytes expected = HostId();
@@ -347,13 +398,18 @@ TEST_F(HostTest, APairedDeviceGetsADisplayOfItsOwnAndItsPicture) {
   EXPECT_EQ(controller_->Sessions().front()->Name(), "Tablet");
 }
 
-TEST_F(HostTest, ATouchGoesToTheDisplayOfTheDeviceItCameFrom) {
+TEST_F(HostTest, ATouchGoesToTheDisplayOfTheDeviceItCameFrom)
+{
   controller_->Start();
   Join();
-  if (IsSkipped()) return;
+  if (IsSkipped())
+  {
+    return;
+  }
   ASSERT_TRUE(Next(Msg::kSize).has_value());
   Bytes touch{0};
-  for (float f : {0.25F, 0.5F}) {
+  for (float f : {0.25F, 0.5F})
+  {
     uint32_t bits = 0;
     std::memcpy(&bits, &f, sizeof bits);
     PutU32(touch, bits);
@@ -364,10 +420,14 @@ TEST_F(HostTest, ATouchGoesToTheDisplayOfTheDeviceItCameFrom) {
   EXPECT_EQ(made_.touches.front(), (std::pair{kVirtual, 0.25F}));
 }
 
-TEST_F(HostTest, TheDeviceChoosesItsMode) {
+TEST_F(HostTest, TheDeviceChoosesItsMode)
+{
   controller_->Start();
   Join();
-  if (IsSkipped()) return;
+  if (IsSkipped())
+  {
+    return;
+  }
   ASSERT_TRUE(Next(Msg::kSize).has_value());
   const std::string id = ToHex(DeviceId());
   ASSERT_EQ(settings_.ModeFor(id), Mode::kExtend);
@@ -377,10 +437,14 @@ TEST_F(HostTest, TheDeviceChoosesItsMode) {
       [&] { return settings_.ModeFor(id) == Mode::kMirror; }, 10s));
 }
 
-TEST_F(HostTest, ADeviceThatLeavesTakesItsDisplayWithIt) {
+TEST_F(HostTest, ADeviceThatLeavesTakesItsDisplayWithIt)
+{
   controller_->Start();
   Join();
-  if (IsSkipped()) return;
+  if (IsSkipped())
+  {
+    return;
+  }
   ASSERT_TRUE(Next(Msg::kSize).has_value());
   device_->Close("left");
   EXPECT_TRUE(fake::RunMainUntil(
@@ -389,7 +453,8 @@ TEST_F(HostTest, ADeviceThatLeavesTakesItsDisplayWithIt) {
   EXPECT_EQ(made_.captured, 0U);
 }
 
-TEST_F(HostTest, UsesTheSettingsItIsGiven) {
+TEST_F(HostTest, UsesTheSettingsItIsGiven)
+{
   settings_.set_restore_cursor(false);
   controller_->Start();
   EXPECT_FALSE(pointer_->restore_cursor);
@@ -398,7 +463,8 @@ TEST_F(HostTest, UsesTheSettingsItIsGiven) {
   EXPECT_TRUE(pointer_->restore_cursor);
 }
 
-TEST_F(HostTest, HandsOverTheChoiceOfEncoder) {
+TEST_F(HostTest, HandsOverTheChoiceOfEncoder)
+{
   settings_.set_cpu_encoding(true);
   controller_->Start();
   EXPECT_TRUE(made_.on_cpu);  // as chosen before
@@ -407,13 +473,17 @@ TEST_F(HostTest, HandsOverTheChoiceOfEncoder) {
   EXPECT_FALSE(settings_.cpu_encoding());
 }
 
-TEST_F(HostTest, TheComputerIsSilentOnlyWhileADevicePlaysItsSound) {
+TEST_F(HostTest, TheComputerIsSilentOnlyWhileADevicePlaysItsSound)
+{
   settings_.set_sound(Sound::kDevice);
   controller_->Start();
   controller_->UpdateSpeakers();
   EXPECT_TRUE(made_.speakers);  // no device streams yet
   Join();
-  if (IsSkipped()) return;
+  if (IsSkipped())
+  {
+    return;
+  }
   ASSERT_TRUE(Next(Msg::kFrame).has_value());
   EXPECT_FALSE(made_.speakers);
   device_->Close("left");
@@ -422,7 +492,8 @@ TEST_F(HostTest, TheComputerIsSilentOnlyWhileADevicePlaysItsSound) {
   EXPECT_TRUE(made_.speakers);
 }
 
-TEST(SettingsTest, KeepsWhatIsSetInItsStore) {
+TEST(SettingsTest, KeepsWhatIsSetInItsStore)
+{
   MemoryStore store;
   Settings settings(store);
   EXPECT_FALSE(settings.onboarded());
@@ -438,7 +509,8 @@ TEST(SettingsTest, KeepsWhatIsSetInItsStore) {
   EXPECT_EQ(again.computer_id(), settings.computer_id());  // made once
 }
 
-TEST(SettingsTest, KeepsChoicesAsTheirWords) {
+TEST(SettingsTest, KeepsChoicesAsTheirWords)
+{
   MemoryStore store;
   Settings settings(store);
   EXPECT_EQ(settings.position(), platform::Placement::kRight);
@@ -460,7 +532,8 @@ TEST(SettingsTest, KeepsChoicesAsTheirWords) {
   EXPECT_EQ(again.QualityFor("phone"), Quality::kAuto);
 }
 
-TEST(SettingsTest, AWordItDoesntKnowCountsAsNoChoice) {
+TEST(SettingsTest, AWordItDoesntKnowCountsAsNoChoice)
+{
   MemoryStore store;
   store.Set("position", std::string("rihgt"));
   store.Set("mode.tablet", std::string("cube"));

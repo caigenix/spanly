@@ -16,9 +16,11 @@
 #include "core/protocol/protocol.hpp"
 #include "platform/mac/objc.hpp"
 
-namespace spanly::mac {
+namespace spanly::mac
+{
 
-class VideoLayer {
+class VideoLayer
+{
  public:
   /// `shown` (optional) hears of each picture once it is on its way to the
   /// screen, on a thread of this layer's own.

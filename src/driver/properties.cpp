@@ -8,7 +8,8 @@
 
 #include "driver/driver.hpp"
 
-static AudioStreamBasicDescription Format(void) {
+static AudioStreamBasicDescription Format(void)
+{
   AudioStreamBasicDescription f = {};
   f.mSampleRate = kSampleRate;
   f.mFormatID = kAudioFormatLinearPCM;
@@ -23,13 +24,16 @@ static AudioStreamBasicDescription Format(void) {
   return f;
 }
 
-static Boolean IsStream(AudioObjectID id) {
+static Boolean IsStream(AudioObjectID id)
+{
   return id == kObjectStreamInput || id == kObjectStreamOutput;
 }
 
 Boolean SsHasProperty(AudioServerPlugInDriverRef d, AudioObjectID id, pid_t pid,
-                      const AudioObjectPropertyAddress* a) {
-  switch (a->mSelector) {
+                      const AudioObjectPropertyAddress* a)
+{
+  switch (a->mSelector)
+  {
     case kAudioObjectPropertyBaseClass:
     case kAudioObjectPropertyClass:
     case kAudioObjectPropertyOwner:
@@ -79,8 +83,12 @@ Boolean SsHasProperty(AudioServerPlugInDriverRef d, AudioObjectID id, pid_t pid,
 
 OSStatus SsIsPropertySettable(AudioServerPlugInDriverRef d, AudioObjectID id,
                               pid_t pid, const AudioObjectPropertyAddress* a,
-                              Boolean* out) {
-  if (!SsHasProperty(d, id, pid, a)) return kAudioHardwareUnknownPropertyError;
+                              Boolean* out)
+{
+  if (!SsHasProperty(d, id, pid, a))
+  {
+    return kAudioHardwareUnknownPropertyError;
+  }
   // The format and rate are fixed; accept "setting" them to the only value
   // (some apps insist).
   *out = a->mSelector == kAudioDevicePropertyNominalSampleRate ||
@@ -90,15 +98,21 @@ OSStatus SsIsPropertySettable(AudioServerPlugInDriverRef d, AudioObjectID id,
 }
 
 // Number of streams visible in the given scope.
-static UInt32 StreamCount(AudioObjectPropertyScope scope) {
+static UInt32 StreamCount(AudioObjectPropertyScope scope)
+{
   return scope == kAudioObjectPropertyScopeGlobal ? 2 : 1;
 }
 
 OSStatus SsGetPropertyDataSize(AudioServerPlugInDriverRef d, AudioObjectID id,
                                pid_t pid, const AudioObjectPropertyAddress* a,
-                               UInt32 qs, const void* q, UInt32* out) {
-  if (!SsHasProperty(d, id, pid, a)) return kAudioHardwareUnknownPropertyError;
-  switch (a->mSelector) {
+                               UInt32 qs, const void* q, UInt32* out)
+{
+  if (!SsHasProperty(d, id, pid, a))
+  {
+    return kAudioHardwareUnknownPropertyError;
+  }
+  switch (a->mSelector)
+  {
     case kAudioObjectPropertyName:
     case kAudioObjectPropertyManufacturer:
     case kAudioDevicePropertyDeviceUID:
@@ -147,29 +161,37 @@ OSStatus SsGetPropertyDataSize(AudioServerPlugInDriverRef d, AudioObjectID id,
   return noErr;
 }
 
-namespace {
+namespace
+{
 
 /// Where a property's value goes: `size` bytes at `out`, of which `*used` were
 /// written.
-struct Reply {
+struct Reply
+{
   UInt32 size;
   UInt32* used;
   void* out;
 
   template <class T>
-  OSStatus Put(const T& value) const {
-    if (size < sizeof(T)) return kAudioHardwareBadPropertySizeError;
+  OSStatus Put(const T& value) const
+  {
+    if (size < sizeof(T))
+    {
+      return kAudioHardwareBadPropertySizeError;
+    }
     *static_cast<T*>(out) = value;
     *used = sizeof(T);
     return noErr;
   }
-  OSStatus PutNothing() const {
+  OSStatus PutNothing() const
+  {
     *used = 0;
     return noErr;
   }
   /// As many of them as fit.
   template <size_t kCount>
-  OSStatus PutIds(const std::array<AudioObjectID, kCount>& ids) const {
+  OSStatus PutIds(const std::array<AudioObjectID, kCount>& ids) const
+  {
     const size_t n = std::min<size_t>(size / sizeof(AudioObjectID), kCount);
     std::copy_n(ids.begin(), n, static_cast<AudioObjectID*>(out));
     *used = static_cast<UInt32>(n * sizeof(AudioObjectID));
@@ -181,19 +203,28 @@ constexpr std::array<AudioObjectID, 1> kDevices = {kObjectDevice};
 
 }  // namespace
 
-static OSStatus Streams(AudioObjectPropertyScope scope, const Reply& reply) {
+static OSStatus Streams(AudioObjectPropertyScope scope, const Reply& reply)
+{
   constexpr std::array<AudioObjectID, 2> kBoth = {kObjectStreamInput,
                                                   kObjectStreamOutput};
   constexpr std::array<AudioObjectID, 1> kInput = {kObjectStreamInput};
   constexpr std::array<AudioObjectID, 1> kOutput = {kObjectStreamOutput};
-  if (scope == kAudioObjectPropertyScopeInput) return reply.PutIds(kInput);
-  if (scope == kAudioObjectPropertyScopeOutput) return reply.PutIds(kOutput);
+  if (scope == kAudioObjectPropertyScopeInput)
+  {
+    return reply.PutIds(kInput);
+  }
+  if (scope == kAudioObjectPropertyScopeOutput)
+  {
+    return reply.PutIds(kOutput);
+  }
   return reply.PutIds(kBoth);
 }
 
 static OSStatus PlugInProperty(const AudioObjectPropertyAddress* a, UInt32 qs,
-                               const void* q, const Reply& reply) {
-  switch (a->mSelector) {
+                               const void* q, const Reply& reply)
+{
+  switch (a->mSelector)
+  {
     case kAudioObjectPropertyBaseClass:
       return reply.Put<AudioClassID>(kAudioObjectClassID);
     case kAudioObjectPropertyClass:
@@ -207,7 +238,8 @@ static OSStatus PlugInProperty(const AudioObjectPropertyAddress* a, UInt32 qs,
     case kAudioObjectPropertyOwnedObjects:
     case kAudioPlugInPropertyDeviceList:
       return reply.PutIds(kDevices);
-    case kAudioPlugInPropertyTranslateUIDToDevice: {
+    case kAudioPlugInPropertyTranslateUIDToDevice:
+    {
       Boolean match =
           qs == sizeof(CFStringRef) &&
           CFStringCompare(*static_cast<const CFStringRef*>(q),
@@ -223,8 +255,10 @@ static OSStatus PlugInProperty(const AudioObjectPropertyAddress* a, UInt32 qs,
 
 static OSStatus DeviceProperty(const Driver& self,
                                const AudioObjectPropertyAddress* a,
-                               const Reply& reply) {
-  switch (a->mSelector) {
+                               const Reply& reply)
+{
+  switch (a->mSelector)
+  {
     case kAudioObjectPropertyBaseClass:
       return reply.Put<AudioClassID>(kAudioObjectClassID);
     case kAudioObjectPropertyClass:
@@ -265,7 +299,8 @@ static OSStatus DeviceProperty(const Driver& self,
       return reply.Put<UInt32>(kRingFrames);
     case kAudioDevicePropertyNominalSampleRate:
       return reply.Put<Float64>(kSampleRate);
-    case kAudioDevicePropertyAvailableNominalSampleRates: {
+    case kAudioDevicePropertyAvailableNominalSampleRates:
+    {
       AudioValueRange r = {kSampleRate, kSampleRate};
       return reply.Put<AudioValueRange>(r);
     }
@@ -283,9 +318,11 @@ static OSStatus DeviceProperty(const Driver& self,
 
 static OSStatus StreamProperty(AudioObjectID id,
                                const AudioObjectPropertyAddress* a,
-                               const Reply& reply) {
+                               const Reply& reply)
+{
   Boolean input = id == kObjectStreamInput;
-  switch (a->mSelector) {
+  switch (a->mSelector)
+  {
     case kAudioObjectPropertyBaseClass:
       return reply.Put<AudioClassID>(kAudioObjectClassID);
     case kAudioObjectPropertyClass:
@@ -309,7 +346,8 @@ static OSStatus StreamProperty(AudioObjectID id,
     case kAudioStreamPropertyPhysicalFormat:
       return reply.Put<AudioStreamBasicDescription>(Format());
     case kAudioStreamPropertyAvailableVirtualFormats:
-    case kAudioStreamPropertyAvailablePhysicalFormats: {
+    case kAudioStreamPropertyAvailablePhysicalFormats:
+    {
       AudioStreamRangedDescription r = {Format(), {kSampleRate, kSampleRate}};
       return reply.Put<AudioStreamRangedDescription>(r);
     }
@@ -321,21 +359,39 @@ static OSStatus StreamProperty(AudioObjectID id,
 OSStatus SsGetPropertyData(AudioServerPlugInDriverRef d, AudioObjectID id,
                            pid_t pid, const AudioObjectPropertyAddress* a,
                            UInt32 qs, const void* q, UInt32 size, UInt32* used,
-                           void* out) {
-  if (!SsHasProperty(d, id, pid, a)) return kAudioHardwareUnknownPropertyError;
+                           void* out)
+{
+  if (!SsHasProperty(d, id, pid, a))
+  {
+    return kAudioHardwareUnknownPropertyError;
+  }
   const Reply reply{.size = size, .used = used, .out = out};
-  if (id == kObjectPlugIn) return PlugInProperty(a, qs, q, reply);
-  if (id == kObjectDevice) return DeviceProperty(Self(d), a, reply);
-  if (IsStream(id)) return StreamProperty(id, a, reply);
+  if (id == kObjectPlugIn)
+  {
+    return PlugInProperty(a, qs, q, reply);
+  }
+  if (id == kObjectDevice)
+  {
+    return DeviceProperty(Self(d), a, reply);
+  }
+  if (IsStream(id))
+  {
+    return StreamProperty(id, a, reply);
+  }
   return kAudioHardwareBadObjectError;
 }
 
 OSStatus SsSetPropertyData(AudioServerPlugInDriverRef d, AudioObjectID id,
                            pid_t pid, const AudioObjectPropertyAddress* a,
                            UInt32 qs, const void* q, UInt32 size,
-                           const void* data) {
-  if (!SsHasProperty(d, id, pid, a)) return kAudioHardwareUnknownPropertyError;
-  switch (a->mSelector) {
+                           const void* data)
+{
+  if (!SsHasProperty(d, id, pid, a))
+  {
+    return kAudioHardwareUnknownPropertyError;
+  }
+  switch (a->mSelector)
+  {
     case kAudioDevicePropertyNominalSampleRate:
       return size == sizeof(Float64) &&
                      *static_cast<const Float64*>(data) == kSampleRate

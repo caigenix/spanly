@@ -21,16 +21,21 @@
 #include "core/security/paired.hpp"
 #include "platform/platform.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
 /// In place of the system's: a folder of the test's own, as it would be with
 /// the settings in it readable by everyone.
-std::string ConfigDirectory() {
+std::string ConfigDirectory()
+{
   static const std::string kDirectory = [] {
     std::string base =
         (std::filesystem::temp_directory_path() / "spanly-test-XXXXXX")
             .string();
-    if (!mkdtemp(base.data())) return base;
+    if (!mkdtemp(base.data()))
+    {
+      return base;
+    }
     std::string config = base + "/spanly";
     std::filesystem::create_directory(config);
     std::ofstream(config + "/settings") << "wifi=1\n";
@@ -41,14 +46,17 @@ std::string ConfigDirectory() {
   return kDirectory;
 }
 
-namespace {
+namespace
+{
 
-unsigned Mode(const std::string& path) {
+unsigned Mode(const std::string& path)
+{
   return static_cast<unsigned>(std::filesystem::status(path).permissions()) &
          0777U;
 }
 
-TEST(FileStoreTest, OnlyThisUserReadsTheSettings) {
+TEST(FileStoreTest, OnlyThisUserReadsTheSettings)
+{
   std::string folder = ConfigDirectory();
   std::string file = folder + "/settings";
   ASSERT_EQ(Mode(folder), 0755U);
@@ -75,9 +83,11 @@ TEST(FileStoreTest, OnlyThisUserReadsTheSettings) {
 }
 
 /// A settings file of a test's own, gone with it.
-class SettingsFileTest : public ::testing::Test {
+class SettingsFileTest : public ::testing::Test
+{
  protected:
-  void SetUp() override {
+  void SetUp() override
+  {
     std::string base =
         (std::filesystem::temp_directory_path() / "spanly-file-XXXXXX")
             .string();
@@ -87,7 +97,8 @@ class SettingsFileTest : public ::testing::Test {
   void TearDown() override { std::filesystem::remove_all(folder_); }
 
   std::string File() const { return folder_ + "/settings"; }
-  void Write(const std::string& text) const {
+  void Write(const std::string& text) const
+  {
     std::ofstream(File(), std::ios::binary) << text;
   }
 
@@ -95,13 +106,18 @@ class SettingsFileTest : public ::testing::Test {
   std::string folder_;
 };
 
-TEST_F(SettingsFileTest, EveryValueComesBackAsItWasAndTouchesNoOther) {
+TEST_F(SettingsFileTest, EveryValueComesBackAsItWasAndTouchesNoOther)
+{
   std::string all;  // every byte there is
-  for (int c = 0; c < 256; ++c) all += static_cast<char>(c);
+  for (int c = 0; c < 256; ++c)
+  {
+    all += static_cast<char>(c);
+  }
   const auto values =
       std::to_array<std::string>({all, "", "Tab\nwifi=0", "a\r\nb\n",
                                   "C:\\new\\0a", "\\", "a=b=c", "แท็บเล็ต"});
-  for (const auto& value : values) {
+  for (const auto& value : values)
+  {
     {
       auto store = OpenFileStore(File());
       store->Set("computerId", Bytes(16, 7));
@@ -115,7 +131,8 @@ TEST_F(SettingsFileTest, EveryValueComesBackAsItWasAndTouchesNoOther) {
   }
 }
 
-TEST_F(SettingsFileTest, EveryPairedDeviceIsThereAfterARestart) {
+TEST_F(SettingsFileTest, EveryPairedDeviceIsThereAfterARestart)
+{
   constexpr std::array kIds = {"0101010101010101010101010101010a",
                                "0202020202020202020202020202020b",
                                "0303030303030303030303030303030c"};
@@ -128,26 +145,33 @@ TEST_F(SettingsFileTest, EveryPairedDeviceIsThereAfterARestart) {
         kIds, std::back_inserter(secrets),
         [&](const char* id) { return list.Pair(id, "Tab", "SERIAL", false); });
   }
-  for (int restart = 0; restart < 2; ++restart) {
+  for (int restart = 0; restart < 2; ++restart)
+  {
     auto store = OpenFileStore(File());
     PairedDevices list(store->String("pairedDevices").value_or(""), {});
     ASSERT_EQ(list.List().size(), 3U);
     for (size_t i = 0; i < secrets.size(); ++i)
+    {
       EXPECT_EQ(list.SecretFor(kIds[i]), secrets[i]);
+    }
     store->Set("wifi", false);  // written again
   }
 }
 
-TEST_F(SettingsFileTest, DataThatIsNotHexIsAsIfUnset) {
+TEST_F(SettingsFileTest, DataThatIsNotHexIsAsIfUnset)
+{
   Write("a=zz\nb=0g\nc=012\nd=+1\ne= 1\nf=0aFF\ng=\n");
   auto store = OpenFileStore(File());
   for (const char* key : {"a", "b", "c", "d", "e", "none"})
+  {
     EXPECT_FALSE(store->Data(key).has_value()) << key;
+  }
   EXPECT_EQ(store->Data("f"), (Bytes{0x0a, 0xff}));
   EXPECT_EQ(store->Data("g"), Bytes{});
 }
 
-TEST_F(SettingsFileTest, ReadsWhatEarlierVersionsWrote) {
+TEST_F(SettingsFileTest, ReadsWhatEarlierVersionsWrote)
+{
   Write("deviceName=Pixel Tablet\nposition=left\npath=C:\\x\\\nwifi=1\n");
   auto store = OpenFileStore(File());
   EXPECT_EQ(store->String("deviceName"), "Pixel Tablet");

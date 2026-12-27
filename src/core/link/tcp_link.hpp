@@ -34,11 +34,13 @@
 #include "core/security/crypto.hpp"
 #include "core/security/records.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 /// Says that a device isn't paired: one with an old or wrong pairing retries
 /// every half second, so once a minute for each. Any thread.
-class UnpairedLog {
+class UnpairedLog
+{
  public:
   void Say(const std::string& peer);
   /// Whether it is time to say it of `peer` (and then it counts as said).
@@ -49,7 +51,8 @@ class UnpairedLog {
   std::map<std::string, Clock::time_point> said_;
 };
 
-class TcpLink : public Link, public UdpPeer {
+class TcpLink : public Link, public UdpPeer
+{
  public:
   /// A paired device's secret by its ID (hex), or none: not paired. Called on
   /// the link's reader thread.
@@ -162,7 +165,8 @@ class TcpLink : public Link, public UdpPeer {
   /// Inputs that came before the ones ahead of them, each at its number
   /// modulo kMaxEarly; input_m_.
   static constexpr uint32_t kMaxEarly = 64;
-  struct EarlyInput {
+  struct EarlyInput
+  {
     bool waiting = false;
     Msg type = Msg::kNop;
     InplaceVector<uint8_t, kMaxInputLength> payload;

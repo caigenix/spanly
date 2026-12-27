@@ -22,15 +22,18 @@
 // NOLINTNEXTLINE(readability-redundant-declaration,cppcoreguidelines-avoid-non-const-global-variables)
 extern char** environ;
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
-namespace {
+namespace
+{
 
 /// argv for posix_spawn: `path`, then `args`, then null. The pointers are into
 /// the strings, which outlive the call; posix_spawn takes char*, but doesn't
 /// write through them.
 std::vector<char*> Argv(const std::string& path,
-                        const std::vector<std::string>& args) {
+                        const std::vector<std::string>& args)
+{
   std::vector<char*> argv;
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
   argv.push_back(const_cast<char*>(path.c_str()));
@@ -45,13 +48,20 @@ std::vector<char*> Argv(const std::string& path,
 
 /// A pipe the programs Spanly starts don't inherit (RunProcess hands its
 /// output end to one as its stdout and stderr).
-bool Pipe(std::array<int, 2>& fds) {
+bool Pipe(std::array<int, 2>& fds)
+{
 #ifdef __linux__
   return pipe2(fds.data(), O_CLOEXEC) == 0;
 #else
   // macOS has no pipe2: close-on-exec is set right after.
-  if (pipe(fds.data()) != 0) return false;  // NOLINT(android-cloexec-pipe)
-  for (int fd : fds) fcntl(fd, F_SETFD, FD_CLOEXEC);
+  if (pipe(fds.data()) != 0)
+  {
+    return false;  // NOLINT(android-cloexec-pipe)
+  }
+  for (int fd : fds)
+  {
+    fcntl(fd, F_SETFD, FD_CLOEXEC);
+  }
   return true;
 #endif
 }
@@ -59,10 +69,17 @@ bool Pipe(std::array<int, 2>& fds) {
 }  // namespace
 
 std::string RunProcess(const std::string& path,
-                       const std::vector<std::string>& args, int* status) {
-  if (status) *status = -1;
+                       const std::vector<std::string>& args, int* status)
+{
+  if (status)
+  {
+    *status = -1;
+  }
   std::array<int, 2> out{};
-  if (!Pipe(out)) return {};
+  if (!Pipe(out))
+  {
+    return {};
+  }
   posix_spawn_file_actions_t actions{};
   posix_spawn_file_actions_init(&actions);
   posix_spawn_file_actions_adddup2(&actions, out[1], 1);
@@ -75,22 +92,28 @@ std::string RunProcess(const std::string& path,
   posix_spawn_file_actions_destroy(&actions);
   close(out[1]);
   std::string output;
-  if (err == 0) {
+  if (err == 0)
+  {
     constexpr size_t kChunk = 4096;
     std::array<char, kChunk> buf{};
     ssize_t n = 0;
     while ((n = read(out[0], buf.data(), buf.size())) > 0)
+    {
       output.append(buf.data(), static_cast<size_t>(n));
+    }
     int code = 0;
     if (waitpid(pid, &code, 0) == pid && WIFEXITED(code) && status)
+    {
       *status = WEXITSTATUS(code);
+    }
   }
   close(out[0]);
   return output;
 }
 
 bool SpawnDetached(const std::string& path,
-                   const std::vector<std::string>& args) {
+                   const std::vector<std::string>& args)
+{
   posix_spawnattr_t attr{};
   posix_spawnattr_init(&attr);
   // Its own session: launchd ends an agent's whole process group with it.
@@ -103,6 +126,9 @@ bool SpawnDetached(const std::string& path,
   return err == 0;
 }
 
-std::string HomeDirectory() { return Env("HOME").value_or("/"); }
+std::string HomeDirectory()
+{
+  return Env("HOME").value_or("/");
+}
 
 }  // namespace spanly::platform

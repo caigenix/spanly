@@ -11,13 +11,16 @@
 
 #include "platform/platform.hpp"
 
-namespace spanly::platform::win {
+namespace spanly::platform::win
+{
 
 /// The top left corner of a display of `w` by `h` pixels put beside `taken`,
 /// what the other displays cover; none when it stays where it is.
 inline std::optional<POINT> Beside(const RECT& taken, Placement position,
-                                   LONG w, LONG h) {
-  switch (position) {
+                                   LONG w, LONG h)
+{
+  switch (position)
+  {
     case Placement::kRight:
       return POINT{taken.right, 0};
     case Placement::kLeft:

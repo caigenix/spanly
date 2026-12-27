@@ -11,21 +11,27 @@
 #include <cstdint>
 #include <cstring>
 
-namespace spanly {
+namespace spanly
+{
 
 /// `v` with its bytes in network order; the same call turns it back.
 template <std::unsigned_integral T>
-constexpr T BigEndian(T v) {
-  if constexpr (std::endian::native == std::endian::little) {
+constexpr T BigEndian(T v)
+{
+  if constexpr (std::endian::native == std::endian::little)
+  {
     return std::byteswap(v);
-  } else {
+  }
+  else
+  {
     return v;
   }
 }
 
 /// The number in p[0, sizeof(T)).
 template <std::unsigned_integral T>
-T LoadBig(const uint8_t* p) {
+T LoadBig(const uint8_t* p)
+{
   T v = 0;
   std::memcpy(&v, p, sizeof v);
   return BigEndian(v);
@@ -33,14 +39,16 @@ T LoadBig(const uint8_t* p) {
 
 /// Writes `v` to p[0, sizeof(T)).
 template <std::unsigned_integral T>
-void StoreBig(uint8_t* p, T v) {
+void StoreBig(uint8_t* p, T v)
+{
   v = BigEndian(v);
   std::memcpy(p, &v, sizeof v);
 }
 
 /// The bytes of `v`, to put between others.
 template <std::unsigned_integral T>
-constexpr std::array<uint8_t, sizeof(T)> BigBytes(T v) {
+constexpr std::array<uint8_t, sizeof(T)> BigBytes(T v)
+{
   return std::bit_cast<std::array<uint8_t, sizeof(T)>>(BigEndian(v));
 }
 

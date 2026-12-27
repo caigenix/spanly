@@ -27,13 +27,15 @@
 #include "core/protocol/flow.hpp"
 #include "platform/platform.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 class DeviceSession;
 
 /// What a session needs of the one that keeps them all (Controller). Main
 /// thread.
-class SessionHost {
+class SessionHost
+{
  public:
   virtual ~SessionHost() = default;
   virtual bool OnBattery() const = 0;
@@ -56,13 +58,15 @@ class SessionHost {
 };
 
 class DeviceSession : public std::enable_shared_from_this<DeviceSession>,
-                      public StreamMember {
+                      public StreamMember
+{
  public:
   /// Devices whose app sends no ID (older versions) share this one.
   static constexpr const char* kAnonymousDevice = "anonymous";
 
   /// What a session makes while it runs: the system's, or a test's.
-  struct Backend {
+  struct Backend
+  {
     /// platform::Desktop::MakeDisplay
     std::function<std::unique_ptr<platform::VirtualDisplay>(
         int device_w, int device_h, int dpi, bool hi_dpi, uint32_t serial,
@@ -73,7 +77,8 @@ class DeviceSession : public std::enable_shared_from_this<DeviceSession>,
   };
 
   /// What every session is given; all of it outlives them.
-  struct Parts {
+  struct Parts
+  {
     const Options& opts;
     const Settings& settings;
     Streams& streams;
@@ -135,7 +140,8 @@ class DeviceSession : public std::enable_shared_from_this<DeviceSession>,
   /// Stop streaming and remove the display; `done` runs on the main thread.
   void Stop(std::function<void()> done);
 
-  static constexpr int BitsPerSecond(double mbps) {
+  static constexpr int BitsPerSecond(double mbps)
+  {
     constexpr double kMega = 1e6;
     return static_cast<int>(mbps * kMega);
   }

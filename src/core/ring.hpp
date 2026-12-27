@@ -9,19 +9,26 @@
 #include <array>
 #include <cstddef>
 
-namespace spanly {
+namespace spanly
+{
 
 template <class T, size_t kCapacity>
-class Ring {
+class Ring
+{
  public:
-  void Push(const T& item) {
-    if (size_ == kCapacity) Pop();
+  void Push(const T& item)
+  {
+    if (size_ == kCapacity)
+    {
+      Pop();
+    }
     items_[(first_ + size_) % kCapacity] = item;
     ++size_;
   }
   /// The oldest; there must be one.
   const T& Front() const { return items_[first_]; }
-  void Pop() {
+  void Pop()
+  {
     first_ = (first_ + 1) % kCapacity;
     --size_;
   }

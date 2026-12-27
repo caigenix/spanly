@@ -24,10 +24,12 @@
 #include "platform/platform.hpp"
 #include "platform/viewer.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 /// What the host said it offers (MODE and DISPLAY_OPTIONS).
-struct HostChoices {
+struct HostChoices
+{
   Mode mode = Mode::kExtend;
   uint8_t modes = 0;  // bit 0 extend, bit 1 mirror
   Quality resolution = Quality::kAuto;
@@ -37,9 +39,11 @@ struct HostChoices {
   bool known = false;      // DISPLAY_OPTIONS came
 };
 
-class ViewerSession : public std::enable_shared_from_this<ViewerSession> {
+class ViewerSession : public std::enable_shared_from_this<ViewerSession>
+{
  public:
-  struct Events {
+  struct Events
+  {
     /// The connection ended (any reason but Stop()): try to reconnect.
     std::function<void(const std::string& reason)> lost;
     /// The user closed the window: the session is over.
@@ -49,7 +53,8 @@ class ViewerSession : public std::enable_shared_from_this<ViewerSession> {
   };
 
   /// What a session shows the other computer with: the system's, or a test's.
-  struct Backend {
+  struct Backend
+  {
     /// platform::ViewerWindow::Create
     std::function<std::unique_ptr<platform::ViewerWindow>(
         const std::string& title, platform::ViewerWindow::Input input)>

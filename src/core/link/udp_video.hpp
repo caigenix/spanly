@@ -31,7 +31,8 @@
 #include "core/link/net.hpp"
 #include "core/security/crypto.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 constexpr uint16_t kUdpVideoPort = 27185;
 // Keeps datagrams under ~1200 bytes: no IP fragmentation.
@@ -46,7 +47,8 @@ constexpr size_t kMaxUdpReceive = 2048;
 
 /// The link of a device that takes its video over UDP (TcpLink). Called on
 /// the endpoint's receive thread.
-class UdpPeer {
+class UdpPeer
+{
  public:
   virtual ~UdpPeer() = default;
   /// The device registered, from `from`; `heard`: it hears the host's pings.
@@ -58,7 +60,8 @@ class UdpPeer {
 
 /// The host end: one socket for every device, opened once and given to the
 /// listener whose links send with it.
-class UdpEndpoint {
+class UdpEndpoint
+{
  public:
   /// `enabled` false: Wi-Fi video stays on TCP (--no-udp). Never destroyed: its
   /// receiving thread, and the threads of links that send with it, run until
@@ -69,7 +72,8 @@ class UdpEndpoint {
   /// sends.
   void Expect(const UdpToken& token, std::weak_ptr<UdpPeer> peer);
   void Forget(const UdpToken& token);
-  bool Send(const net::Address& to, ByteView datagram) const {
+  bool Send(const net::Address& to, ByteView datagram) const
+  {
     return net::SendTo(socket_, to, datagram);
   }
 
@@ -82,7 +86,8 @@ class UdpEndpoint {
   net::Socket socket_;
   const bool enabled_;
   std::mutex m_;
-  struct Expected {
+  struct Expected
+  {
     std::weak_ptr<UdpPeer> peer;
     std::optional<net::Address> from;  // its last registration's
   };
@@ -94,7 +99,8 @@ class UdpEndpoint {
 /// the same memory, with each block's parity datagrams after its data
 /// (core/link/fec.hpp). One thread at a time. All its memory is in the object
 /// (some 40 KB, most of it parity): a member of its link, not a local.
-class UdpPacketizer {
+class UdpPacketizer
+{
  public:
   /// The plaintext header: type, id, length, block, index and parity count.
   static constexpr size_t kHeader = sizeof(uint8_t) + 2 * sizeof(uint32_t) +
@@ -106,7 +112,8 @@ class UdpPacketizer {
   /// `first_seq`: where its sequence numbers (the nonces) start; two
   /// packetizers with one key must never reach each other's.
   explicit UdpPacketizer(const crypto::Key& key, uint64_t first_seq = 1)
-      : aead_(key), seq_(first_seq) {}
+      : aead_(key), seq_(first_seq)
+  {}
   /// Parity shards per data shard (fec::ParityCount), from the next Start().
   void SetOverhead(double overhead) { overhead_ = overhead; }
   /// Starts on a message whose payload is `head` followed by `body` (both kept

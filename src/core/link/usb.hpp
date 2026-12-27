@@ -31,10 +31,12 @@ struct libusb_context;
 struct libusb_device;
 struct libusb_device_handle;
 
-namespace spanly {
+namespace spanly
+{
 
 /// An Android device on USB that could be used as the device.
-struct UsbDevice {
+struct UsbDevice
+{
   std::string serial;
   std::string name;
   bool accessory_mode = false;
@@ -42,9 +44,11 @@ struct UsbDevice {
 
 /// What has been said already: of each thing, by number, the first time only.
 /// Any thread.
-class SaidOnce {
+class SaidOnce
+{
  public:
-  bool First(uint32_t what) {
+  bool First(uint32_t what)
+  {
     std::scoped_lock l(m_);
     return said_.insert(what).second;
   }
@@ -54,7 +58,8 @@ class SaidOnce {
   std::set<uint32_t> said_;
 };
 
-class UsbLink : public Link {
+class UsbLink : public Link
+{
  public:
   static constexpr const char* kManufacturer = "caigenix";
   static constexpr const char* kModel = "Spanly";
@@ -94,7 +99,8 @@ class UsbLink : public Link {
           std::string computer_id)
       : serial_(std::move(serial)),
         computer_name_(std::move(computer_name)),
-        computer_id_(std::move(computer_id)) {}
+        computer_id_(std::move(computer_id))
+  {}
   void ScanLoop();
   void Scan();
   void SwitchToAccessory(libusb_device* dev, const std::string& serial);

@@ -28,12 +28,14 @@
 
 #include "core/protocol/protocol.hpp"
 
-namespace spanly::update {
+namespace spanly::update
+{
 
 /// A version as Spanly writes them (cmake/Version.cmake): a release 1.2.3, a
 /// pre-release 1.2.3-beta.1, or a build of later code: 1.2.3-4-gabc1234 (git
 /// describe: 4 commits after v1.2.3), maybe ending -dirty (changed files).
-struct Version {
+struct Version
+{
   int major = 0;
   int minor = 0;
   int patch = 0;
@@ -51,7 +53,8 @@ struct Version {
 };
 
 /// One download of a release.
-struct Download {
+struct Download
+{
   std::string name;  // e.g. Spanly-mac.dmg: letters, digits, '.', '-', '_'
   uint64_t size = 0;
   Bytes sha256;
@@ -59,7 +62,8 @@ struct Download {
 };
 
 /// What an update file says about a release.
-struct Release {
+struct Release
+{
   Version version;
   std::string version_text;  // as written, e.g. 1.3.0
   std::string page;          // its release notes and downloads

@@ -14,16 +14,22 @@
 #include "app/menu_choices.hpp"
 #include "app/viewer/viewer.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 using platform::MenuItem;
 
-std::vector<MenuItem> Viewer::MenuItems() {
-  if (session_) return SessionItems();
+std::vector<MenuItem> Viewer::MenuItems()
+{
+  if (session_)
+  {
+    return SessionItems();
+  }
   std::vector<MenuItem> m;
   std::vector<NearbyHost> nearby = discovery_->Nearby();
   std::vector<ViewerHost> paired = hosts_->List();
-  for (const auto& h : paired) {
+  for (const auto& h : paired)
+  {
     auto at = AddressOf(h);
     bool here = std::ranges::any_of(
         nearby, [&](const NearbyHost& n) { return n.id == h.id; });
@@ -34,18 +40,26 @@ std::vector<MenuItem> Viewer::MenuItems() {
     m.push_back(MenuItem::Item(
         title,
         [this, h] {
-          if (auto a = AddressOf(h)) Connect({h.id, *a, false});
+          if (auto a = AddressOf(h))
+          {
+            Connect({h.id, *a, false});
+          }
         },
         false, at.has_value() && !connecting_));
   }
-  for (const auto& n : nearby) {
-    if (!n.pairable || hosts_->Find(n.id)) continue;
+  for (const auto& n : nearby)
+  {
+    if (!n.pairable || hosts_->Find(n.id))
+    {
+      continue;
+    }
     // NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDeleteLeaks)
     m.push_back(MenuItem::Item(
         text_.Trf("Pair with {}…", n.name), [this, n] { Pair(n); }, false,
         !pairing_));
   }
-  if (m.empty()) {
+  if (m.empty())
+  {
     m.push_back(MenuItem::Label(text_.Tr("No computers nearby")));
     m.push_back(MenuItem::Label(text_.Tr(
         "To pair, choose Paired Devices › Pair a Device over Wi-Fi… on "
@@ -58,7 +72,8 @@ std::vector<MenuItem> Viewer::MenuItems() {
   m.push_back(MenuItem::Item(
       text_.Tr("Full Screen"), [this] { SetFullScreen(!full_screen_); },
       full_screen_));
-  if (!paired.empty()) {
+  if (!paired.empty())
+  {
     auto item = [this](const ViewerHost& h) {
       // NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDeleteLeaks)
       return MenuItem::Item(text_.Trf("{}…", h.name), [this, h] { Forget(h); });
@@ -71,7 +86,8 @@ std::vector<MenuItem> Viewer::MenuItems() {
   return m;
 }
 
-std::vector<MenuItem> Viewer::SessionItems() {
+std::vector<MenuItem> Viewer::SessionItems()
+{
   std::vector<MenuItem> m;
   std::string name = session_->HostName();
   m.push_back(MenuItem::Label(session_->Connected()
@@ -84,22 +100,30 @@ std::vector<MenuItem> Viewer::SessionItems() {
       text_.Tr("Full Screen"), [this] { SetFullScreen(!full_screen_); },
       full_screen_));
   HostChoices c = session_->Choices();
-  if ((c.modes & 3U) == 3U) {
+  if ((c.modes & 3U) == 3U)
+  {
     m.push_back(MenuItem::Separator());
     m.push_back(MenuItem::Item(
         text_.Tr("Extend (separate second screen)"),
         [this] {
-          if (session_) session_->SetMode(Mode::kExtend);
+          if (session_)
+          {
+            session_->SetMode(Mode::kExtend);
+          }
         },
         c.mode == Mode::kExtend));
     m.push_back(MenuItem::Item(
         text_.Tr("Mirror (same as the main screen)"),
         [this] {
-          if (session_) session_->SetMode(Mode::kMirror);
+          if (session_)
+          {
+            session_->SetMode(Mode::kMirror);
+          }
         },
         c.mode == Mode::kMirror));
   }
-  if (c.known && (c.can_choose & 1U) != 0) {
+  if (c.known && (c.can_choose & 1U) != 0)
+  {
     // The other computer's choices, as its own Resolution menu words them.
     const ChoiceList<Quality> resolutions = {
         {Quality::kAuto, text_.TrC("resolution", "Automatic")},
@@ -108,7 +132,10 @@ std::vector<MenuItem> Viewer::SessionItems() {
     m.push_back(
         MenuItem::Submenu(text_.Tr("Resolution"),
                           Choices(resolutions, c.resolution, [this](Quality q) {
-                            if (session_) session_->SetResolution(q);
+                            if (session_)
+                            {
+                              session_->SetResolution(q);
+                            }
                           })));
   }
   return m;

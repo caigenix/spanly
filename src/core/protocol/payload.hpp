@@ -20,7 +20,8 @@
 #include "core/big_endian.hpp"
 #include "core/inplace_vector.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 /// Largest magnitude of a float in a device's input. Positions are fractions
 /// of its screen, deltas a few screens or wheel notches, tilt in degrees:
@@ -41,28 +42,33 @@ concept WireChoice = ByteEnum<E> && requires(E e) {
 /// At most `kCapacity` bytes, in the object itself. Each call adds one field,
 /// big-endian.
 template <size_t kCapacity>
-class FixedBytes : public InplaceVector<uint8_t, kCapacity> {
+class FixedBytes : public InplaceVector<uint8_t, kCapacity>
+{
  public:
-  FixedBytes& U8(uint8_t v) {
+  FixedBytes& U8(uint8_t v)
+  {
     this->push_back(v);
     return *this;
   }
   template <ByteEnum E>
-  FixedBytes& U8(E v) {
+  FixedBytes& U8(E v)
+  {
     return U8(static_cast<uint8_t>(v));
   }
   FixedBytes& U16(uint16_t v) { return Number(v); }
   FixedBytes& U32(uint32_t v) { return Number(v); }
   FixedBytes& F32(float v) { return Number(std::bit_cast<uint32_t>(v)); }
   /// Bytes as they are: an ID, a name, a nonce.
-  FixedBytes& Raw(std::span<const uint8_t> bytes) {
+  FixedBytes& Raw(std::span<const uint8_t> bytes)
+  {
     this->Append(bytes);
     return *this;
   }
 
  private:
   template <class T>
-  FixedBytes& Number(T v) {
+  FixedBytes& Number(T v)
+  {
     StoreBig(this->Extend(sizeof v), v);
     return *this;
   }
@@ -70,16 +76,19 @@ class FixedBytes : public InplaceVector<uint8_t, kCapacity> {
 
 /// Reads a payload's fields in order. The caller has checked that it is long
 /// enough for them (Plausible, or Left).
-class FieldReader {
+class FieldReader
+{
  public:
   explicit FieldReader(std::span<const uint8_t> payload)
-      : at_(payload.data()), end_(payload.data() + payload.size()) {}
+      : at_(payload.data()), end_(payload.data() + payload.size())
+  {}
 
   uint8_t U8() { return *at_++; }
   /// The choice that the next byte stands for; none if it is none of E's: what
   /// comes over the network is looked at before it becomes an enum.
   template <WireChoice E>
-  std::optional<E> Choice() {
+  std::optional<E> Choice()
+  {
     auto value = static_cast<E>(U8());
     return Known(value) ? std::optional(value) : std::nullopt;
   }
@@ -88,12 +97,17 @@ class FieldReader {
   /// A float in a device's input: NaN as 0 and the rest within
   /// ±kMaxInputValue, so that each system can turn it into pixels and wheel
   /// steps without overflowing an integer.
-  float Input() {
+  float Input()
+  {
     auto f = std::bit_cast<float>(U32());
-    if (std::isnan(f)) return 0;
+    if (std::isnan(f))
+    {
+      return 0;
+    }
     return std::clamp(f, -kMaxInputValue, kMaxInputValue);
   }
-  std::span<const uint8_t> Raw(size_t n) {
+  std::span<const uint8_t> Raw(size_t n)
+  {
     std::span<const uint8_t> bytes(at_, n);
     at_ += n;
     return bytes;
@@ -104,7 +118,8 @@ class FieldReader {
 
  private:
   template <class T>
-  T Number() {
+  T Number()
+  {
     T v = LoadBig<T>(at_);
     at_ += sizeof v;
     return v;

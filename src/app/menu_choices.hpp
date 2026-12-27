@@ -14,7 +14,8 @@
 
 #include "platform/platform.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 /// (value, title) pairs, the titles in the user's language.
 template <class T>
@@ -25,10 +26,12 @@ using ChoiceList = std::vector<std::pair<T, std::string>>;
 template <class T>
 std::vector<platform::MenuItem> Choices(
     const ChoiceList<T>& options, std::type_identity_t<T> current,
-    const std::type_identity_t<std::function<void(T)>>& choose) {
+    const std::type_identity_t<std::function<void(T)>>& choose)
+{
   std::vector<platform::MenuItem> items;
   items.reserve(options.size());
-  for (const auto& [value, title] : options) {
+  for (const auto& [value, title] : options)
+  {
     // Std::function owns it (analyzer false positive)
     // NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDeleteLeaks)
     std::function<void()> pick = [choose, value] { choose(value); };

@@ -14,37 +14,44 @@
 #include "core/buffer.hpp"
 #include "core/protocol/protocol.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 /// The type in a NAL unit's header, and those that Spanly looks for.
 unsigned NalType(ByteView nal, bool hevc);
-namespace h264 {
+namespace h264
+{
 constexpr unsigned kSlice = 1;
 constexpr unsigned kIdrSlice = 5;
 constexpr unsigned kSps = 7;
 constexpr unsigned kPps = 8;
 constexpr unsigned kDelimiter = 9;
 }  // namespace h264
-namespace hevc {
+namespace hevc
+{
 constexpr unsigned kVps = 32;
 constexpr unsigned kSps = 33;
 constexpr unsigned kPps = 34;
 constexpr unsigned kDelimiter = 35;
 }  // namespace hevc
-constexpr bool IsParameterSet(unsigned type, bool hevc) {
+constexpr bool IsParameterSet(unsigned type, bool hevc)
+{
   return hevc ? type >= hevc::kVps && type <= hevc::kPps
               : type == h264::kSps || type == h264::kPps;
 }
 /// What marks where an access unit starts: no part of the picture.
-constexpr bool IsDelimiter(unsigned type, bool hevc) {
+constexpr bool IsDelimiter(unsigned type, bool hevc)
+{
   return type == (hevc ? hevc::kDelimiter : h264::kDelimiter);
 }
 
 /// The NAL units of an Annex-B stream (without start codes), found one at a
 /// time as a range-for asks for them, so it needs no list of them.
-class NalUnits {
+class NalUnits
+{
  public:
-  class Iterator {
+  class Iterator
+  {
    public:
     using value_type = ByteView;
     using difference_type = std::ptrdiff_t;
@@ -74,7 +81,8 @@ class NalUnits {
 /// VPS) moved out, for encoders that put them inline: CONFIG carries them,
 /// FRAME only the picture. Both stay Annex-B. An encoder keeps one and splits
 /// every picture into it: its memory is used again.
-struct SplitAccessUnit {
+struct SplitAccessUnit
+{
   Buffer picture;
   Buffer config;  // empty but on keyframes
 
@@ -85,7 +93,8 @@ struct SplitAccessUnit {
 /// start (first_mb_in_slice, a macroblock); none without a slice. Where an
 /// encoder hands a picture over slice by slice, it shows which part of the
 /// picture they are.
-struct SliceStarts {
+struct SliceStarts
+{
   uint32_t first = 0;
   uint32_t last = 0;
 };

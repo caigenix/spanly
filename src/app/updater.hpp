@@ -26,9 +26,11 @@
 #include "core/security/update.hpp"
 #include "platform/platform.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-class Updater {
+class Updater
+{
  public:
   /// `busy`: a device is connected, or its screen shown: a new version found
   /// by the daily check waits until it isn't before it is offered.
@@ -48,7 +50,13 @@ class Updater {
   std::vector<platform::MenuItem> MenuItems();
 
  private:
-  enum class State { kIdle, kChecking, kDownloading, kInstalling };
+  enum class State
+  {
+    kIdle,
+    kChecking,
+    kDownloading,
+    kInstalling
+  };
 
   void Tick();
   /// Read the update file. `asked` (from the menu): say what was found, also

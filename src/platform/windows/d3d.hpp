@@ -15,7 +15,8 @@
 #include "core/protocol/protocol.hpp"
 #include "platform/platform.hpp"
 
-namespace spanly::platform::win {
+namespace spanly::platform::win
+{
 
 using Microsoft::WRL::ComPtr;
 
@@ -24,14 +25,16 @@ constexpr LONGLONG kMediaSecond = 10'000'000;
 
 /// What Frame::image holds on Windows: an NV12 texture (GPU path) or NV12 bytes
 /// (CPU path).
-struct WinFrame {
+struct WinFrame
+{
   ComPtr<ID3D11Texture2D> texture;
   Bytes nv12;
 };
 
 /// BGRA -> NV12 with scaling, on the GPU (the D3D11 video processor). Capture
 /// thread only.
-class GpuConverter {
+class GpuConverter
+{
  public:
   /// Null if the GPU has no video processor for this conversion.
   static std::unique_ptr<GpuConverter> Create(ID3D11Device* device, int src_w,

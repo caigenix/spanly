@@ -1,13 +1,15 @@
 # Code style and checks
 
 The C++ follows the [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html)
-(one exception: `std::filesystem` is used, see `CPPLINT.cfg`). CI checks it, and everything
-below runs the same locally with the pinned versions:
+with two exceptions: braces are Allman's, each on a line of its own, with one around every body
+([AGENTS.md](https://github.com/caigenix/spanly/blob/main/AGENTS.md), "Braces"), and
+`std::filesystem` is used (see `CPPLINT.cfg`). CI checks it, and everything below runs the same
+locally with the pinned versions:
 
 ```sh
 pip install clang-format==23.1.1 clang-tidy==22.1.8 cpplint==2.0.2
 FILES=$(git ls-files 'src/*.[ch]pp' 'tests/*.[ch]pp' 'fuzz/*.[ch]pp' 'bench/*.[ch]pp')
-clang-format -i $FILES                 # layout (.clang-format: Google)
+clang-format -i $FILES                 # layout (.clang-format: Google, Allman braces)
 cpplint --quiet $FILES                 # the guide's other rules (CPPLINT.cfg)
 cmake --preset linux-tidy && cmake --build --preset linux-tidy
 clang-tidy -p out/build/linux-tidy $(git ls-files 'src/core/*.cpp' 'src/app/*.cpp' 'tests/*.cpp' 'bench/*.cpp')
@@ -61,6 +63,7 @@ free, hold the code to them:
 | No C casts, none that takes `const` away | `-Wold-style-cast`, `-Wcast-qual`; `cppcoreguidelines-pro-type-const-cast` |
 | No recursion | `misc-no-recursion` |
 | Every choice of an enum in its `switch` | `-Wswitch`, C4062 |
+| Braces around every body | clang-format (`InsertBraces`), `readability-braces-around-statements` |
 | Numbers have names | `readability-magic-numbers` |
 | No unused, unreachable or repeated code | `-Wall -Wextra`, `misc-unused-*`, `bugprone-*`, Cppcheck |
 

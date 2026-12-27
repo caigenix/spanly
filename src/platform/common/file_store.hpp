@@ -11,7 +11,8 @@
 
 #include "platform/platform.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
 /// Reads what `path` holds now; every change is written back to it.
 std::unique_ptr<Store> OpenFileStore(const std::string& path);

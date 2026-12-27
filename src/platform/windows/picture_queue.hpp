@@ -17,27 +17,33 @@
 #include "core/buffer.hpp"
 #include "core/protocol/protocol.hpp"
 
-namespace spanly::platform::win {
+namespace spanly::platform::win
+{
 
-class PictureQueue {
+class PictureQueue
+{
  public:
-  struct Unit {
+  struct Unit
+  {
     Buffer au;  // one access unit, Annex B
     uint32_t id = 0;
   };
 
   /// Parameter sets: they go in front of the next picture.
-  void Config(ByteView annex_b) {
+  void Config(ByteView annex_b)
+  {
     std::scoped_lock l(m_);
     config_.Clear();
     config_.Append(annex_b);
   }
 
-  void Push(ByteView annex_b, uint32_t id = 0) {
+  void Push(ByteView annex_b, uint32_t id = 0)
+  {
     {
       std::scoped_lock l(m_);
       Unit unit;
-      if (!spare_.empty()) {
+      if (!spare_.empty())
+      {
         unit = std::move(spare_.back());
         spare_.pop_back();
       }
@@ -52,14 +58,16 @@ class PictureQueue {
   }
 
   /// A new stream: what waits belongs to the old one.
-  void Reset() {
+  void Reset()
+  {
     std::scoped_lock l(m_);
     reset_ = true;
     config_.Clear();
     waiting_.clear();
   }
 
-  void Stop() {
+  void Stop()
+  {
     {
       std::scoped_lock l(m_);
       stopping_ = true;
@@ -69,11 +77,18 @@ class PictureQueue {
 
   /// The decoder's thread: waits for the next picture and swaps it for the
   /// last one; false once stopped. `reset`: it starts a new stream.
-  bool Pop(Unit& unit, bool& reset) {
+  bool Pop(Unit& unit, bool& reset)
+  {
     std::unique_lock l(m_);
-    if (unit.au.capacity() > 0) spare_.push_back(std::move(unit));
+    if (unit.au.capacity() > 0)
+    {
+      spare_.push_back(std::move(unit));
+    }
     wake_.wait(l, [this] { return stopping_ || !waiting_.empty(); });
-    if (stopping_) return false;
+    if (stopping_)
+    {
+      return false;
+    }
     unit = std::move(waiting_.front());
     waiting_.pop_front();
     reset = std::exchange(reset_, false);

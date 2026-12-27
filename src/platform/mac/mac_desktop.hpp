@@ -14,9 +14,11 @@
 
 #include "platform/platform.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
-class MacDesktop : public Desktop {
+class MacDesktop : public Desktop
+{
  public:
   DisplayId Main() override;
   std::optional<std::pair<int, int>> Pixels(DisplayId id) const override;

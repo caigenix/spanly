@@ -12,7 +12,8 @@
 #include <mutex>
 #include <optional>
 
-namespace spanly {
+namespace spanly
+{
 
 using Clock = std::chrono::steady_clock;
 
@@ -21,9 +22,11 @@ using Clock = std::chrono::steady_clock;
 constexpr uint32_t kUsbInFlight = 3;
 constexpr uint32_t kWifiInFlight = 6;
 
-class FlowControl {
+class FlowControl
+{
  public:
-  struct Window {
+  struct Window
+  {
     uint32_t acks = 0;
     double avg_latency_ms = 0;
     uint32_t skipped = 0;
@@ -51,7 +54,8 @@ class FlowControl {
   /// One that falls out of here only leaves its latency unmeasured.
   static constexpr uint32_t kRemembered = 16;
   static_assert(kRemembered > kWifiInFlight);
-  struct Sent {
+  struct Sent
+  {
     uint32_t id = 0;  // 0: none
     Clock::time_point captured;
   };

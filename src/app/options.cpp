@@ -13,9 +13,11 @@
 #include "core/log.hpp"
 #include "spanly/version.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-namespace {
+namespace
+{
 
 constexpr const char* kUsage =
     R"(usage: spanly [--hidpi | --standard] [--codec hevc|h264] [--position right|left|above|below|keep]
@@ -38,12 +40,16 @@ goes to Spanly if it is already running.
   --no-restore-cursor  leave the cursor on the device after a touch
 )";
 
-double Number(const char* s) { return s ? std::strtod(s, nullptr) : 0; }
+double Number(const char* s)
+{
+  return s ? std::strtod(s, nullptr) : 0;
+}
 
 /// `value` is none of the words `option` takes: a mistake to tell, not to guess
 /// at.
 std::nullopt_t Refuse(std::string_view option, std::string_view value,
-                      int& exit_code) {
+                      int& exit_code)
+{
   Log("{} can't be {}", option, value);
   exit_code = 2;
   return std::nullopt;
@@ -51,59 +57,102 @@ std::nullopt_t Refuse(std::string_view option, std::string_view value,
 
 }  // namespace
 
-std::optional<Options> Options::Parse(int argc, char** argv, int& exit_code) {
+std::optional<Options> Options::Parse(int argc, char** argv, int& exit_code)
+{
   Options o;
-  for (int i = 1; i < argc; ++i) {
+  for (int i = 1; i < argc; ++i)
+  {
     std::string_view a = argv[i];
     const char* next = i + 1 < argc ? argv[i + 1] : nullptr;
     auto take = [&] {
       ++i;
       return next;
     };
-    if (a == "--display" && next) {
+    if (a == "--display" && next)
+    {
       o.display_name = take();
-    } else if (a == "--hidpi") {
+    }
+    else if (a == "--hidpi")
+    {
       o.hi_dpi = true;
-    } else if (a == "--standard") {
+    }
+    else if (a == "--standard")
+    {
       o.hi_dpi = false;
-    } else if (a == "--codec" && next) {
+    }
+    else if (a == "--codec" && next)
+    {
       auto codec = FromWord<platform::Codec>(take());
-      if (!codec) return Refuse(a, next, exit_code);
+      if (!codec)
+      {
+        return Refuse(a, next, exit_code);
+      }
       o.codec = *codec;
-    } else if (a == "--battery-fps" && next) {
+    }
+    else if (a == "--battery-fps" && next)
+    {
       o.battery_fps = static_cast<int>(Number(take()));
-    } else if (a == "--stats") {
+    }
+    else if (a == "--stats")
+    {
       o.stats = true;
-    } else if (a == "--position" && next) {
+    }
+    else if (a == "--position" && next)
+    {
       o.position = FromWord<platform::Placement>(take());
-      if (!o.position) return Refuse(a, next, exit_code);
-    } else if (a == "--fps" && next) {
+      if (!o.position)
+      {
+        return Refuse(a, next, exit_code);
+      }
+    }
+    else if (a == "--fps" && next)
+    {
       o.fps = static_cast<int>(Number(take()));
-    } else if (a == "--bitrate" && next) {
+    }
+    else if (a == "--bitrate" && next)
+    {
       o.bitrate_mbps = Number(take());
-    } else if (a == "--max-width" && next) {
+    }
+    else if (a == "--max-width" && next)
+    {
       o.max_width = static_cast<int>(Number(take()));
-    } else if (a == "--no-restore-cursor") {
+    }
+    else if (a == "--no-restore-cursor")
+    {
       o.restore_cursor = false;
-    } else if (a == "--no-usb") {
+    }
+    else if (a == "--no-usb")
+    {
       o.usb = false;
-    } else if (a == "--no-udp") {
+    }
+    else if (a == "--no-udp")
+    {
       o.udp = false;
-    } else if (a == "--version") {
+    }
+    else if (a == "--version")
+    {
       (void)std::printf("spanly %.*s\n", static_cast<int>(kVersion.size()),
                         kVersion.data());
       exit_code = 0;
       return std::nullopt;
-    } else if (a == "-h" || a == "--help") {
+    }
+    else if (a == "-h" || a == "--help")
+    {
       (void)std::fputs(kUsage, stdout);
       exit_code = 0;
       return std::nullopt;
-    } else if (a.starts_with("spanly:")) {
+    }
+    else if (a.starts_with("spanly:"))
+    {
       o.url = std::string(a);
-    } else if (a.starts_with("-psn_")) {
+    }
+    else if (a.starts_with("-psn_"))
+    {
       // macOS may pass a process serial number.
       continue;
-    } else {
+    }
+    else
+    {
       Log("unknown option {}", a);
       exit_code = 2;
       return std::nullopt;

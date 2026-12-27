@@ -17,13 +17,16 @@
 #include "app/menu.hpp"
 #include "app/menu_choices.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 using platform::MenuItem;
 
-namespace {
+namespace
+{
 
-ChoiceList<Quality> Resolutions(const Language& text) {
+ChoiceList<Quality> Resolutions(const Language& text)
+{
   // TRANSLATORS: a choice under Resolution (Text Size has its own Automatic).
   std::string automatic = text.TrC("resolution", "Automatic");
 #ifdef _WIN32
@@ -39,7 +42,8 @@ ChoiceList<Quality> Resolutions(const Language& text) {
 }
 
 std::vector<std::shared_ptr<DeviceSession>> Connected(const Controller& c,
-                                                      bool extending = false) {
+                                                      bool extending = false)
+{
   std::vector<std::shared_ptr<DeviceSession>> devices;
   std::ranges::copy_if(
       c.Sessions(), std::back_inserter(devices), [extending](const auto& s) {
@@ -53,10 +57,15 @@ std::vector<std::shared_ptr<DeviceSession>> Connected(const Controller& c,
 std::vector<MenuItem> PerDevice(
     const std::vector<std::shared_ptr<DeviceSession>>& devices,
     const std::function<
-        std::vector<MenuItem>(const std::shared_ptr<DeviceSession>&)>& make) {
+        std::vector<MenuItem>(const std::shared_ptr<DeviceSession>&)>& make)
+{
   std::vector<MenuItem> items;
-  for (const auto& s : devices) {
-    if (devices.size() > 1) items.push_back(MenuItem::Label(s->Name(), true));
+  for (const auto& s : devices)
+  {
+    if (devices.size() > 1)
+    {
+      items.push_back(MenuItem::Label(s->Name(), true));
+    }
     auto choices = make(s);
     items.insert(items.end(), choices.begin(), choices.end());
   }
@@ -67,9 +76,11 @@ std::vector<MenuItem> PerDevice(
 
 /// Resolution, for each connected device (and for the next new one), or with
 /// none connected, for new devices.
-std::vector<MenuItem> Menu::ResolutionItems() {
+std::vector<MenuItem> Menu::ResolutionItems()
+{
   auto devices = Connected(c_);
-  if (devices.empty()) {
+  if (devices.empty())
+  {
     return Choices(Resolutions(text_), settings_.quality(),
                    [this](Quality q) { settings_.set_quality(q); });
   }
@@ -78,7 +89,10 @@ std::vector<MenuItem> Menu::ResolutionItems() {
     return Choices(Resolutions(text_), settings_.QualityFor(s->Id()),
                    [this, weak](Quality q) {
                      auto device = weak.lock();
-                     if (!device) return;
+                     if (!device)
+                     {
+                       return;
+                     }
                      settings_.set_quality(q);  // and the next
                      c_.SetDisplayOptions(device, q,
                                           settings_.TextSizeFor(device->Id()),
@@ -88,9 +102,11 @@ std::vector<MenuItem> Menu::ResolutionItems() {
 }
 
 /// Text size of each connected device's screen (they keep it for next time).
-std::vector<MenuItem> Menu::TextSizeItems() {
+std::vector<MenuItem> Menu::TextSizeItems()
+{
   auto devices = Connected(c_, true);
-  if (devices.empty()) {
+  if (devices.empty())
+  {
     return {
         MenuItem::Label(text_.Tr("Connect a device in Extend mode to choose"))};
   }
@@ -107,7 +123,10 @@ std::vector<MenuItem> Menu::TextSizeItems() {
     return Choices(
         sizes, settings_.TextSizeFor(s->Id()), [this, weak](int percent) {
           auto device = weak.lock();
-          if (!device) return;
+          if (!device)
+          {
+            return;
+          }
           c_.SetDisplayOptions(device, settings_.QualityFor(device->Id()),
                                percent, settings_.FrameRateFor(device->Id()));
         });
@@ -116,19 +135,27 @@ std::vector<MenuItem> Menu::TextSizeItems() {
 
 /// Frames per second for each connected device: Automatic (60, 30 on battery),
 /// or a fixed rate up to what its screen shows.
-std::vector<MenuItem> Menu::FrameRateItems() {
+std::vector<MenuItem> Menu::FrameRateItems()
+{
   auto devices = Connected(c_);
   if (devices.empty())
+  {
     return {MenuItem::Label(text_.Tr("Connect a device to choose"))};
-  if (opts_.fps) {
+  }
+  if (opts_.fps)
+  {
     return {MenuItem::Label(
         text_.Trf("{} fps (set on the command line)", *opts_.fps))};
   }
   return PerDevice(devices, [this](const auto& s) {
     constexpr int kLighterFps = 30;
     ChoiceList<int> rates;
-    for (int fps : kFrameRates) {
-      if (fps > s->MaxFps()) continue;
+    for (int fps : kFrameRates)
+    {
+      if (fps > s->MaxFps())
+      {
+        continue;
+      }
       rates.emplace_back(fps,
                          fps == 0 ? text_.Tr("Automatic (60, or 30 on battery)")
                          : fps == kLighterFps ? text_.Tr("30 fps (lighter)")
@@ -138,7 +165,10 @@ std::vector<MenuItem> Menu::FrameRateItems() {
     return Choices(
         rates, settings_.FrameRateFor(s->Id()), [this, weak](int fps) {
           auto device = weak.lock();
-          if (!device) return;
+          if (!device)
+          {
+            return;
+          }
           c_.SetDisplayOptions(device, settings_.QualityFor(device->Id()),
                                settings_.TextSizeFor(device->Id()), fps);
         });
@@ -147,7 +177,8 @@ std::vector<MenuItem> Menu::FrameRateItems() {
 
 /// Windows: touches as Windows' own (its pinch, edge swipes and touch
 /// keyboard), or as mouse gestures (scrolling with momentum, as on a Mac).
-std::vector<MenuItem> Menu::TouchItems() {
+std::vector<MenuItem> Menu::TouchItems()
+{
   return Choices<bool>(
       {{true, text_.Tr("Windows Touch (pinch, swipe from edges)")},
        {false, text_.Tr("Mouse Gestures (scroll with momentum)")}},

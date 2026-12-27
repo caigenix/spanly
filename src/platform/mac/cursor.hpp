@@ -8,7 +8,8 @@
 
 #include "platform/mac/objc.hpp"
 
-namespace spanly::mac {
+namespace spanly::mac
+{
 
 /// A new NSCursor with a transparent image (+1), for its owner to keep as long
 /// as the views that use it.

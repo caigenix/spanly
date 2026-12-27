@@ -16,15 +16,24 @@
 #include "core/protocol/protocol.hpp"
 #include "platform/platform.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 /// Where the computer's sound plays. kAuto: each app's sound where its
 /// frontmost window is (on the computer, or on the device whose display it is
 /// on).
-enum class Sound : uint8_t { kMac, kBoth, kDevice, kAuto };
+enum class Sound : uint8_t
+{
+  kMac,
+  kBoth,
+  kDevice,
+  kAuto
+};
 
-constexpr std::string_view Word(Mode m) {
-  switch (m) {
+constexpr std::string_view Word(Mode m)
+{
+  switch (m)
+  {
     case Mode::kExtend:
       return "extend";
     case Mode::kMirror:
@@ -33,8 +42,10 @@ constexpr std::string_view Word(Mode m) {
   return {};
 }
 
-constexpr std::string_view Word(Quality q) {
-  switch (q) {
+constexpr std::string_view Word(Quality q)
+{
+  switch (q)
+  {
     case Quality::kAuto:
       return "auto";
     case Quality::kRetina:
@@ -45,8 +56,10 @@ constexpr std::string_view Word(Quality q) {
   return {};
 }
 
-constexpr std::string_view Word(Sound s) {
-  switch (s) {
+constexpr std::string_view Word(Sound s)
+{
+  switch (s)
+  {
     case Sound::kMac:
       return "mac";
     case Sound::kBoth:
@@ -59,8 +72,10 @@ constexpr std::string_view Word(Sound s) {
   return {};
 }
 
-constexpr std::string_view Word(platform::Placement p) {
-  switch (p) {
+constexpr std::string_view Word(platform::Placement p)
+{
+  switch (p)
+  {
     case platform::Placement::kRight:
       return "right";
     case platform::Placement::kLeft:
@@ -75,8 +90,10 @@ constexpr std::string_view Word(platform::Placement p) {
   return {};
 }
 
-constexpr std::string_view Word(platform::Codec c) {
-  switch (c) {
+constexpr std::string_view Word(platform::Codec c)
+{
+  switch (c)
+  {
     case platform::Codec::kH264:
       return "h264";
     case platform::Codec::kHevc:
@@ -107,7 +124,8 @@ inline constexpr std::array kEvery<platform::Codec>{platform::Codec::kH264,
 
 /// The choice with this word; none if there isn't one.
 template <class E>
-constexpr std::optional<E> FromWord(std::string_view word) {
+constexpr std::optional<E> FromWord(std::string_view word)
+{
   static_assert(Word(static_cast<E>(kEvery<E>.size())).empty(),
                 "kEvery leaves out a choice");
   auto it = std::ranges::find(kEvery<E>, word, [](E e) { return Word(e); });

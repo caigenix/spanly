@@ -12,9 +12,11 @@
 #include "app/i18n.hpp"
 #include "core/log.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-void Controller::StartMux() {
+void Controller::StartMux()
+{
   mux_->on_link = [this](const std::shared_ptr<PlainLink>& l) {
     Wire(l);
     // Who is on the cable, before the device decides whether to say HELLO.
@@ -28,19 +30,27 @@ void Controller::StartMux() {
 /// cable, or the user here just agreed (then it is paired now, with a new
 /// secret if it was paired another way before). It gets PAIR, its Wi-Fi secret,
 /// at each HELLO on the cable.
-bool Controller::TrustCable(const Hello& h,
-                            const std::shared_ptr<PlainLink>& l) {
-  if (h.id.empty()) return false;
+bool Controller::TrustCable(const Hello& h, const std::shared_ptr<PlainLink>& l)
+{
+  if (h.id.empty())
+  {
+    return false;
+  }
   std::string name = h.name.empty() ? text_.Tr("iPad or iPhone") : h.name;
-  if (!paired_.PairedOnCable(h.id, l->Serial())) {
-    if (!asking_.insert(l->Serial()).second) return false;  // asking already
+  if (!paired_.PairedOnCable(h.id, l->Serial()))
+  {
+    if (!asking_.insert(l->Serial()).second)
+    {
+      return false;  // asking already
+    }
     bool yes = platform::Confirm(
         text_.Trf("Use “{}” as a second screen?", name),
         text_.Tr("It is plugged into this computer with Spanly open. Both then "
                  "remember each other, and it can also connect over Wi-Fi."),
         text_.Tr("Use as Second Screen"), text_.Tr("Don't Allow"));
     asking_.erase(l->Serial());
-    if (!yes) {
+    if (!yes)
+    {
       Log("not using {} (on USB)", name);
       l->Send(Msg::kDenied);
       mux_->Leave(l->Serial());  // until it is unplugged
@@ -53,11 +63,18 @@ bool Controller::TrustCable(const Hello& h,
 }
 
 /// A forgotten device lets go of the cable too (it asks again next time).
-void Controller::CloseCable(const std::string& id) {
-  for (const auto& s : sessions_) {
-    if (s->Id() != id) continue;
+void Controller::CloseCable(const std::string& id)
+{
+  for (const auto& s : sessions_)
+  {
+    if (s->Id() != id)
+    {
+      continue;
+    }
     if (auto l = std::dynamic_pointer_cast<PlainLink>(s->link()))
+    {
       l->Close("forgotten");
+    }
   }
 }
 

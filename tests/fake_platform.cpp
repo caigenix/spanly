@@ -13,27 +13,32 @@
 
 #include "platform/platform.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-namespace {
+namespace
+{
 
 using SteadyClock = std::chrono::steady_clock;
 
 /// What waits for the main thread, by when it is due; in order, when due at
 /// once.
-struct MainQueue {
+struct MainQueue
+{
   std::mutex m;
   std::condition_variable changed;
   std::multimap<SteadyClock::time_point, std::function<void()>> waiting;
 
-  void Add(SteadyClock::time_point due, std::function<void()> fn) {
+  void Add(SteadyClock::time_point due, std::function<void()> fn)
+  {
     std::scoped_lock l(m);
     waiting.emplace(due, std::move(fn));
     changed.notify_all();
   }
 };
 
-MainQueue& Main() {
+MainQueue& Main()
+{
   // One per process, as the system's own main thread is.
   // Never destroyed: a link's threads may still queue while the tests end.
   static auto& queue = *new MainQueue;
@@ -42,20 +47,26 @@ MainQueue& Main() {
 
 }  // namespace
 
-namespace fake {
+namespace fake
+{
 
-bool RunMainUntil(const std::function<bool()>& done,
-                  std::chrono::seconds wait) {
+bool RunMainUntil(const std::function<bool()>& done, std::chrono::seconds wait)
+{
   MainQueue& main = Main();
   const auto end = SteadyClock::now() + wait;
-  while (!done()) {
+  while (!done())
+  {
     const auto now = SteadyClock::now();
-    if (now >= end) return false;
+    if (now >= end)
+    {
+      return false;
+    }
     std::function<void()> next;
     {
       std::unique_lock l(main.m);
       auto first = main.waiting.begin();
-      if (first == main.waiting.end() || first->first > now) {
+      if (first == main.waiting.end() || first->first > now)
+      {
         // `done` may also be about what other threads do.
         main.changed.wait_for(l, std::chrono::milliseconds(5));
         continue;
@@ -68,7 +79,8 @@ bool RunMainUntil(const std::function<bool()>& done,
   return true;
 }
 
-void ClearMain() {
+void ClearMain()
+{
   MainQueue& main = Main();
   std::multimap<SteadyClock::time_point, std::function<void()>> dropped;
   std::scoped_lock l(main.m);
@@ -77,34 +89,56 @@ void ClearMain() {
 
 }  // namespace fake
 
-namespace platform {
+namespace platform
+{
 
-void RunOnMain(std::function<void()> fn) {
+void RunOnMain(std::function<void()> fn)
+{
   Main().Add(SteadyClock::now(), std::move(fn));
 }
-void RunAfter(double seconds, std::function<void()> fn) {
+void RunAfter(double seconds, std::function<void()> fn)
+{
   Main().Add(
       SteadyClock::now() + std::chrono::duration_cast<SteadyClock::duration>(
                                std::chrono::duration<double>(seconds)),
       std::move(fn));
 }
 
-bool Supports(Feature f) { return f == Feature::kExtend; }
+bool Supports(Feature f)
+{
+  return f == Feature::kExtend;
+}
 
-std::vector<App> AppsOnDisplay(DisplayId /*display*/) { return {}; }
-bool MicrophoneInstalled() { return false; }
+std::vector<App> AppsOnDisplay(DisplayId /*display*/)
+{
+  return {};
+}
+bool MicrophoneInstalled()
+{
+  return false;
+}
 
 bool Confirm(const std::string& /*title*/, const std::string& /*message*/,
              const std::string& /*ok*/, const std::string& /*cancel*/,
-             const std::shared_ptr<std::function<void()>>& /*close*/) {
+             const std::shared_ptr<std::function<void()>>& /*close*/)
+{
   return false;
 }
 
 // NOLINTNEXTLINE(performance-unnecessary-value-param): as platform.hpp has it
 void WatchSystem(SystemEvents /*events*/) {}
-bool OnBattery() { return false; }
-bool ScreenRecordingAllowed() { return true; }
-bool AccessibilityAllowed() { return true; }
+bool OnBattery()
+{
+  return false;
+}
+bool ScreenRecordingAllowed()
+{
+  return true;
+}
+bool AccessibilityAllowed()
+{
+  return true;
+}
 
 }  // namespace platform
 

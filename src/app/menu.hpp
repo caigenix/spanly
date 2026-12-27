@@ -17,13 +17,15 @@
 #include "app/settings.hpp"
 #include "platform/platform.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 class Controller;
 class Updater;
 class Viewer;
 
-class Menu {
+class Menu
+{
  public:
   /// Makes the tray icon that shows the menu: platform::Tray::Create.
   using MakeTray = std::function<std::unique_ptr<platform::Tray>(

@@ -18,9 +18,11 @@
 
 #include "platform/linux/screen.hpp"
 
-namespace spanly::platform::portal {
+namespace spanly::platform::portal
+{
 
-class PortalSession : public screen::Session {
+class PortalSession : public screen::Session
+{
  public:
   /// Blocks until the desktop has answered (the first time, the user approves
   /// in a dialog). Null if the desktop refused or has no portal. It is added to
@@ -52,7 +54,8 @@ class PortalSession : public screen::Session {
 
  private:
   explicit PortalSession(std::shared_ptr<screen::Screens> screens)
-      : screens_(std::move(screens)) {}
+      : screens_(std::move(screens))
+  {}
   void Axis(double dx, double dy) const;
   /// Whole wheel notches; axis 0 vertical (positive: down), 1 horizontal.
   void AxisDiscrete(unsigned axis, int steps) const;

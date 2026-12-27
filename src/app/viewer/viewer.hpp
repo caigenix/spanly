@@ -26,12 +26,15 @@
 #include "core/discovery/viewer_hosts.hpp"
 #include "platform/platform.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-class Viewer {
+class Viewer
+{
  public:
   /// What it works with, made by App; `settings` outlives it.
-  struct Parts {
+  struct Parts
+  {
     /// This computer's 16-byte ID (the one it is paired by), and its name as
     /// other computers will see it.
     Bytes id;
@@ -57,7 +60,8 @@ class Viewer {
  private:
   /// Where to connect, and which host is expected there ("" when the user
   /// typed an address: any paired host may answer).
-  struct Target {
+  struct Target
+  {
     std::string host_id;
     HostAddress address;
     bool typed = false;  // remember the address for the host that answers
@@ -68,7 +72,12 @@ class Viewer {
   void Connected(const Target& t, const std::shared_ptr<ViewerLink>& link,
                  const std::string& host_id);
   /// Why connecting didn't work.
-  enum class Failure : uint8_t { kUnreachable, kNotPaired, kOtherComputer };
+  enum class Failure : uint8_t
+  {
+    kUnreachable,
+    kNotPaired,
+    kOtherComputer
+  };
   static const char* Reason(Failure why);  // for the log
   void Failed(const Target& t, Failure why);
   void Lost(const std::string& reason);

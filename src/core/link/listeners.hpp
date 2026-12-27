@@ -16,9 +16,11 @@
 
 #include "core/link/tcp_link.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-class TcpListener {
+class TcpListener
+{
  public:
   static constexpr uint16_t kWifiPort = 27184;
   /// Connections at once whose device hasn't yet shown it is paired; more are

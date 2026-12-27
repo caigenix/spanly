@@ -20,7 +20,8 @@
 #include "platform/mac/objc.hpp"
 #include "platform/platform.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
 using mac::BlockObject;
 using mac::ClassBuilder;
@@ -32,19 +33,22 @@ using mac::Sel;
 using mac::Send;
 using mac::ToString;
 
-namespace {
+namespace
+{
 
 /// A second copy passes its spanly:// link to the first one with this
 /// distributed notification, the link as its object.
 constexpr const char* kOpenUrlNotification = "com.caigenix.spanly.open-url";
 
-Obj DistributedCenter() {
+Obj DistributedCenter()
+{
   return Send(Cls("NSDistributedNotificationCenter"), "defaultCenter");
 }
 
 // The block keeps a copy (a reference would dangle)
 // NOLINTNEXTLINE(performance-unnecessary-value-param)
-void Observe(Obj center, const char* name, std::function<void()> fn) {
+void Observe(Obj center, const char* name, std::function<void()> fn)
+{
   Obj queue = Send(Cls("NSOperationQueue"), "mainQueue");
   void (^block)(Obj) = ^(Obj) {
     fn();
@@ -56,29 +60,44 @@ void Observe(Obj center, const char* name, std::function<void()> fn) {
 }  // namespace
 
 /// The observers keep the events, for as long as the app runs.
-void WatchSystem(SystemEvents events) {
+void WatchSystem(SystemEvents events)
+{
   Pool pool;
   auto e = std::make_shared<const SystemEvents>(std::move(events));
   Obj workspace =
       Send(Send(Cls("NSWorkspace"), "sharedWorkspace"), "notificationCenter");
   for (const char* n : {"NSWorkspaceScreensDidSleepNotification",
-                        "NSWorkspaceWillSleepNotification"}) {
+                        "NSWorkspaceWillSleepNotification"})
+  {
     Observe(workspace, n, [e] {
-      if (e->display_power) e->display_power(false);
+      if (e->display_power)
+      {
+        e->display_power(false);
+      }
     });
   }
   for (const char* n : {"NSWorkspaceScreensDidWakeNotification",
-                        "NSWorkspaceDidWakeNotification"}) {
+                        "NSWorkspaceDidWakeNotification"})
+  {
     Observe(workspace, n, [e] {
-      if (e->display_power) e->display_power(true);
+      if (e->display_power)
+      {
+        e->display_power(true);
+      }
     });
   }
   Obj center = Send(Cls("NSNotificationCenter"), "defaultCenter");
   Observe(center, "NSApplicationDidChangeScreenParametersNotification", [e] {
-    if (e->screens_changed) e->screens_changed();
+    if (e->screens_changed)
+    {
+      e->screens_changed();
+    }
   });
   Observe(center, "NSApplicationWillTerminateNotification", [e] {
-    if (e->will_quit) e->will_quit();
+    if (e->will_quit)
+    {
+      e->will_quit();
+    }
   });
 }
 
@@ -87,7 +106,8 @@ void WatchSystem(SystemEvents events) {
 /// Finder, and spanly:// links, to the running copy itself, but not a copy
 /// that launchd starts for the login item (registering it starts one at once)
 /// or one run from a terminal: that copy passes its link on and exits.
-bool HandOffToRunningApp(const std::string& url) {
+bool HandOffToRunningApp(const std::string& url)
+{
   std::string dir =
       Env("HOME").value_or("/tmp") + "/Library/Application Support/Spanly";
   mkdir(dir.c_str(), S_IRWXU);  // there already after the first run
@@ -95,10 +115,12 @@ bool HandOffToRunningApp(const std::string& url) {
   // inherited by the programs it starts.
   int lock = open((dir + "/running.lock").c_str(), O_RDWR | O_CREAT | O_CLOEXEC,
                   S_IRUSR | S_IWUSR);
-  if (lock < 0 || flock(lock, LOCK_EX | LOCK_NB) == 0 || errno != EWOULDBLOCK) {
+  if (lock < 0 || flock(lock, LOCK_EX | LOCK_NB) == 0 || errno != EWOULDBLOCK)
+  {
     return false;  // ours (or no lock to be had: run anyway)
   }
-  if (!url.empty()) {
+  if (!url.empty())
+  {
     Pool pool;
     Send<void>(DistributedCenter(),
                "postNotificationName:object:userInfo:deliverImmediately:",
@@ -112,7 +134,8 @@ bool HandOffToRunningApp(const std::string& url) {
 /// (see HandOffToRunningApp). The Apple event manager doesn't keep its
 /// handler, so the one made here is kept until the process ends, and
 /// `handler` with it.
-void OnOpenUrl(std::function<void(const std::string&)> handler) {
+void OnOpenUrl(std::function<void(const std::string&)> handler)
+{
   using UrlHandler = std::function<void(const std::string&)>;
   auto* open = new UrlHandler(std::move(handler));
   Class c = ClassBuilder("SpanlyUrlHandler")
@@ -123,7 +146,9 @@ void OnOpenUrl(std::function<void(const std::string&)> handler) {
                                        static_cast<uint32_t>('----'));
                       const UrlHandler* h = mac::Owner<UrlHandler>(self);
                       if (h && *h && param)
+                      {
                         (*h)(ToString(Send(param, "stringValue")));
+                      }
                     },
                     "v@:@@")
                 .Build();
@@ -135,16 +160,23 @@ void OnOpenUrl(std::function<void(const std::string&)> handler) {
              Sel("handleURL:withReplyEvent:"), static_cast<uint32_t>('GURL'),
              static_cast<uint32_t>('GURL'));
   void (^from_copy)(Obj) = ^(Obj note) {
-    if (*open) (*open)(ToString(Send(note, "object")));
+    if (*open)
+    {
+      (*open)(ToString(Send(note, "object")));
+    }
   };  // NOLINT(readability/braces): ends a block literal
   Send(DistributedCenter(), "addObserverForName:object:queue:usingBlock:",
        NsString(kOpenUrlNotification), nullptr,
        Send(Cls("NSOperationQueue"), "mainQueue"), BlockObject(from_copy));
 }
 
-bool OnBattery() {
+bool OnBattery()
+{
   CFTypeRef info = IOPSCopyPowerSourcesInfo();
-  if (!info) return false;
+  if (!info)
+  {
+    return false;
+  }
   CFStringRef type = IOPSGetProvidingPowerSourceType(info);
   bool battery = type && CFStringCompare(type, CFSTR(kIOPSBatteryPowerValue),
                                          0) == kCFCompareEqualTo;
@@ -159,37 +191,52 @@ bool OnBattery() {
 // at once: that copy finds this one running and exits successfully, so
 // launchd leaves it until the next login. Status 1 = enabled, 2 = waiting for
 // approval.
-namespace {
+namespace
+{
 
-Obj AgentService() {
+Obj AgentService()
+{
   return Send(Cls("SMAppService"), "agentServiceWithPlistName:",
               NsString("com.caigenix.spanly.agent.plist"));
 }
 
-Obj AppService() { return Send(Cls("SMAppService"), "mainAppService"); }
+Obj AppService()
+{
+  return Send(Cls("SMAppService"), "mainAppService");
+}
 
-bool On(Obj service) {
+bool On(Obj service)
+{
   auto status = Send<int64_t>(service, "status");
   return status == 1 || status == 2;
 }
 
 }  // namespace
 
-bool LoginItemEnabled() {
+bool LoginItemEnabled()
+{
   Pool pool;
   return On(AgentService()) || On(AppService());
 }
 
-std::optional<int> KeepRunning() { return std::nullopt; }  // launchd does
+std::optional<int> KeepRunning()
+{
+  return std::nullopt;
+}  // launchd does
 
-void SetLoginItem(bool enabled) {
+void SetLoginItem(bool enabled)
+{
   Pool pool;
   Obj error = nullptr;
-  if (On(AppService())) {
+  if (On(AppService()))
+  {
     Send<BOOL>(AppService(), "unregisterAndReturnError:", &error);
   }
   Obj agent = AgentService();
-  if (enabled == On(agent)) return;  // registering again would start a copy
+  if (enabled == On(agent))
+  {
+    return;  // registering again would start a copy
+  }
   Send<BOOL>(agent,
              enabled ? "registerAndReturnError:" : "unregisterAndReturnError:",
              &error);

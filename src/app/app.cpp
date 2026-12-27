@@ -16,9 +16,11 @@
 #include "core/link/usb.hpp"
 #include "core/link/usbmux.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-namespace {
+namespace
+{
 
 constexpr uint16_t kPort = TcpListener::kWifiPort;
 
@@ -27,7 +29,8 @@ constexpr size_t kMaxName = 200;
 
 /// This computer's name as devices know it: in PAIR, as the USB accessory's
 /// description, and in the beacon.
-std::string PairingName() {
+std::string PairingName()
+{
   // SPANLY_COMPUTER_NAME pretends to be another computer, e.g. to try a device
   // paired with two.
   return Env("SPANLY_COMPUTER_NAME")
@@ -53,13 +56,16 @@ App::App(Options opts, platform::Store& store)
       // A new version waits while a device is connected or shown.
       updater_(settings_, text_, [this] {
         return !controller_.Sessions().empty() || controller_.Sharing();
-      }) {}
+      })
+{}
 
 /// The host: devices showing this computer.
-Controller::Parts App::HostParts() {
+Controller::Parts App::HostParts()
+{
   std::shared_ptr<UsbLink> usb;
   std::unique_ptr<UsbMux> mux;
-  if (opts_.usb) {
+  if (opts_.usb)
+  {
     usb = UsbLink::Create(
         [this] { return settings_.device_serial().value_or(""); }, name_,
         ToHex(id_));
@@ -104,9 +110,12 @@ Controller::Parts App::HostParts() {
           .cpu_encoding = [this](bool on) { desktop_->SetCpuEncoding(on); },
           .speakers =
               [this](bool on) {
-                if (on) {
+                if (on)
+                {
                   platform::RestoreSpeakers(store_);
-                } else {
+                }
+                else
+                {
                   platform::MuteSpeakers(store_);
                 }
               }},
@@ -114,7 +123,8 @@ Controller::Parts App::HostParts() {
 }
 
 /// The viewer: this computer showing another one.
-Viewer::Parts App::ViewerParts() {
+Viewer::Parts App::ViewerParts()
+{
   auto hosts = std::make_shared<ViewerHosts>(
       settings_.viewer_hosts(),
       [this](const std::string& s) { settings_.set_viewer_hosts(s); });
@@ -134,11 +144,15 @@ Viewer::Parts App::ViewerParts() {
   };
 }
 
-void App::Start() {
+void App::Start()
+{
   controller_.Start();
   platform::OnOpenUrl(
       [this](const std::string& url) { controller_.OpenUrl(url); });
-  if (opts_.url) controller_.OpenUrl(*opts_.url);
+  if (opts_.url)
+  {
+    controller_.OpenUrl(*opts_.url);
+  }
   viewer_.Start();
   updater_.Start();
   menu_ = std::make_unique<Menu>(opts_, settings_, controller_, updater_,

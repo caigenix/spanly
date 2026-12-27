@@ -17,10 +17,12 @@
 
 #include "core/protocol/protocol.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
 /// The screen a window is on, as the other computer should make its display.
-struct ScreenInfo {
+struct ScreenInfo
+{
   // Where the system can't say: a usual monitor.
   static constexpr int kUsualWidth = 1920;
   static constexpr int kUsualHeight = 1080;
@@ -33,10 +35,12 @@ struct ScreenInfo {
   int refresh = Hello::kUsualRefresh;  // Hz
 };
 
-class ViewerWindow {
+class ViewerWindow
+{
  public:
   /// What the window hears from the user. Main thread, except `shown`.
-  struct Input {
+  struct Input
+  {
     /// MOUSE: x, y: fractions of the picture.
     std::function<void(MouseEvent::Action action, MouseEvent::Button button,
                        float x, float y)>

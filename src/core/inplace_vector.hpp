@@ -14,11 +14,13 @@
 #include <span>
 #include <type_traits>
 
-namespace spanly {
+namespace spanly
+{
 
 template <class T, size_t kCapacity>
   requires std::is_trivially_copyable_v<T>
-class InplaceVector {
+class InplaceVector
+{
  public:
   using value_type = T;
 
@@ -26,13 +28,21 @@ class InplaceVector {
 
   /// More than kCapacity ends the program: what fills one checks its limit.
   void push_back(const T& item) { *Extend(1) = item; }
-  void Append(std::span<const T> items) {
+  void Append(std::span<const T> items)
+  {
     T* out = Extend(items.size());
-    for (const T& item : items) *out++ = item;
+    for (const T& item : items)
+    {
+      *out++ = item;
+    }
   }
   /// `n` more items at the end, for the caller to fill.
-  T* Extend(size_t n) {
-    if (n > kCapacity - size_) std::abort();
+  T* Extend(size_t n)
+  {
+    if (n > kCapacity - size_)
+    {
+      std::abort();
+    }
     T* p = items_.data() + size_;
     size_ += n;
     return p;
