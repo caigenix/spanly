@@ -10,7 +10,8 @@
 
 #include <string>
 
-namespace spanly::platform::desktop {
+namespace spanly::platform::desktop
+{
 
 /// GTK is up (there is a graphical session): dialogs and the device's window
 /// can be shown.

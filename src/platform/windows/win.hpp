@@ -12,7 +12,8 @@
 #include <functional>
 #include <string>
 
-namespace spanly::platform::win {
+namespace spanly::platform::win
+{
 
 /// The app's hidden top-level window (it receives power and display-change
 /// broadcasts). Made by the first call, which RunApp makes on the main thread.
@@ -38,11 +39,16 @@ void DetachVirtualMonitor();
 
 /// COM on this thread for as long as it lives (multithreaded apartment).
 /// Declare it before any COM object in the scope, so those are released first.
-class ComScope {
+class ComScope
+{
  public:
   ComScope() : ok_(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED))) {}
-  ~ComScope() {
-    if (ok_) CoUninitialize();
+  ~ComScope()
+  {
+    if (ok_)
+    {
+      CoUninitialize();
+    }
   }
   ComScope(const ComScope&) = delete;
   ComScope& operator=(const ComScope&) = delete;
@@ -60,7 +66,8 @@ bool SyntheticPointerAvailable();
 
 }  // namespace spanly::platform::win
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 /// The monitor's device name (`\\.\DISPLAY2`) for a display id, or empty.
 std::wstring DisplayDevice(uint32_t id);
 }  // namespace spanly::platform

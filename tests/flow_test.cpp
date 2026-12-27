@@ -5,13 +5,17 @@
 
 #include <gtest/gtest.h>
 
-namespace spanly {
-namespace {
+namespace spanly
+{
+namespace
+{
 
-TEST(FlowControlTest, LimitsFramesInFlightUntilAcked) {
+TEST(FlowControlTest, LimitsFramesInFlightUntilAcked)
+{
   FlowControl f;
   f.Reset(3);
-  for (int i = 0; i < 3; ++i) {
+  for (int i = 0; i < 3; ++i)
+  {
     EXPECT_FALSE(f.TooManyInFlight());
     f.RegisterFrame(Clock::now());
   }
@@ -21,7 +25,8 @@ TEST(FlowControlTest, LimitsFramesInFlightUntilAcked) {
   EXPECT_FALSE(f.Acked(1).has_value());  // older than the last ACK
 }
 
-TEST(FlowControlTest, AdaptsTheBitrate) {
+TEST(FlowControlTest, AdaptsTheBitrate)
+{
   FlowControl::Window bad{20, 120, 10};
   EXPECT_EQ(AdaptBitrate(20, 20, bad), 15.0);
   FlowControl::Window good{60, 30, 0};

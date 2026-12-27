@@ -24,9 +24,11 @@
 #include "core/link/net.hpp"
 #include "core/link/plain_link.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-namespace usbmux {
+namespace usbmux
+{
 
 /// The port the Spanly app listens on, on the device.
 constexpr uint16_t kAppPort = 27186;
@@ -42,12 +44,17 @@ std::optional<std::string> String(const std::string& plist,
                                   const std::string& key);
 std::optional<int64_t> Integer(const std::string& plist,
                                const std::string& key);
+/// A connection to this computer's usbmuxd, or invalid: it isn't running.
+net::Socket Open();
 
 }  // namespace usbmux
 
-class UsbMux {
+class UsbMux
+{
  public:
-  UsbMux();
+  /// `open` connects to usbmuxd (the tests give their own). Called on both of
+  /// this class's threads.
+  explicit UsbMux(std::function<net::Socket()> open = usbmux::Open);
   ~UsbMux();
   UsbMux(const UsbMux&) = delete;
   UsbMux& operator=(const UsbMux&) = delete;
@@ -62,7 +69,8 @@ class UsbMux {
   void Leave(const std::string& serial);
 
  private:
-  struct Device {
+  struct Device
+  {
     std::string serial;
     std::weak_ptr<PlainLink> link;
     // Links that ended before the app said HELLO (its user said "Not now",
@@ -70,13 +78,16 @@ class UsbMux {
     int silent = 0;
     std::chrono::steady_clock::time_point next_try;
   };
+  /// Sleeps for `time`, or until this is being destroyed.
+  void Wait(std::chrono::milliseconds time) const;
   void Watch();
   static bool Listen(const net::Socket& s);
   void Event(const std::string& plist);
   void TryDevices();
   /// A connection to `port` on device `id`, or invalid: nothing listens there.
-  static net::Socket Connect(int64_t id, uint16_t port);
+  net::Socket Connect(int64_t id, uint16_t port) const;
 
+  const std::function<net::Socket()> open_;
   std::atomic<bool> running_{false};
   std::thread watcher_;
   std::thread connector_;

@@ -13,14 +13,14 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
-#include <vector>
 
 #include "core/protocol/protocol.hpp"
 
 struct OpusEncoder;
 struct OpusDecoder;
 
-namespace spanly {
+namespace spanly
+{
 
 constexpr int kAudioRate = 48000;
 constexpr int kAudioChannels = 2;
@@ -30,12 +30,13 @@ constexpr int kAudioFrameSamples = kAudioRate / 100;
 constexpr size_t kAudioFrameBytes =
     static_cast<size_t>(kAudioFrameSamples) * kAudioChannels * 2;
 /// The largest packet Opus makes for one frame.
-constexpr size_t kMaxAudioPacket = 1275;
+constexpr size_t kMaxAudioPacket = kMaxOpusPacket;
 constexpr int kAudioBitrate = 128000;
 
 /// Turns 48 kHz 16-bit little-endian interleaved stereo PCM, in chunks of any
 /// size, into one Opus packet per 10 ms. One thread at a time.
-class AudioEncoder {
+class AudioEncoder
+{
  public:
   AudioEncoder();
   ~AudioEncoder();
@@ -47,7 +48,8 @@ class AudioEncoder {
   void Push(ByteView pcm, const std::function<void(ByteView)>& packet);
 
  private:
-  struct Free {
+  struct Free
+  {
     void operator()(OpusEncoder* e) const;
   };
   std::unique_ptr<OpusEncoder, Free> encoder_;
@@ -57,7 +59,8 @@ class AudioEncoder {
 };
 
 /// Turns Opus packets back into 48 kHz 16-bit interleaved stereo PCM.
-class AudioDecoder {
+class AudioDecoder
+{
  public:
   AudioDecoder();
   ~AudioDecoder();
@@ -71,13 +74,15 @@ class AudioDecoder {
   ByteView Conceal();
 
  private:
-  struct Free {
+  struct Free
+  {
     void operator()(OpusDecoder* d) const;
   };
   std::unique_ptr<OpusDecoder, Free> decoder_;
-  // Opus may put up to 120 ms in one packet (on the heap: too big for a
-  // stack).
-  std::vector<int16_t> pcm_;
+  // Opus may put up to 120 ms in one packet: 12 frames of ours.
+  static constexpr size_t kMaxPacketFrames = 12;
+  std::array<int16_t, kMaxPacketFrames * kAudioFrameBytes / sizeof(int16_t)>
+      pcm_{};
 };
 
 }  // namespace spanly

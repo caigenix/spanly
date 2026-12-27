@@ -9,8 +9,10 @@
 
 #include "core/security/crypto.hpp"
 
-namespace spanly::update {
-namespace {
+namespace spanly::update
+{
+namespace
+{
 
 // A key made for these tests only (openssl ecparam -name prime256v1), and an
 // update file signed with it the way scripts/make-update-file.sh signs one.
@@ -33,11 +35,18 @@ constexpr const char* kSignature =
     "30440220022714b464840f6d455cef508108ad1a69145de1fbcd09adaafcfbe8fd79adf2"
     "022077645903ef25aa8c432a04adb01ebba23312f51578e3bed896eceb591a445d5d\n";
 
-Bytes TestKey() { return FromPem(kTestKey).value_or(Bytes{}); }
+Bytes TestKey()
+{
+  return FromPem(kTestKey).value_or(Bytes{});
+}
 
-Version V(const char* text) { return Version::Parse(text).value(); }
+Version V(const char* text)
+{
+  return Version::Parse(text).value();
+}
 
-TEST(UpdateTest, ReadsVersions) {
+TEST(UpdateTest, ReadsVersions)
+{
   Version release = V("1.2.3");
   EXPECT_EQ(release.major, 1);
   EXPECT_EQ(release.minor, 2);
@@ -62,12 +71,14 @@ TEST(UpdateTest, ReadsVersions) {
   EXPECT_FALSE(V("0.0.0-dev").Published());  // a build without git
 
   for (const char* bad : {"", "1.2", "1.2.3.4", "v1.2.3", "1.2.x", "1.2.3-",
-                          "1.2.3-beta..1", "1.2.3-be ta", "1..3"}) {
+                          "1.2.3-beta..1", "1.2.3-be ta", "1..3"})
+  {
     EXPECT_FALSE(Version::Parse(bad)) << bad;
   }
 }
 
-TEST(UpdateTest, OrdersVersions) {
+TEST(UpdateTest, OrdersVersions)
+{
   EXPECT_TRUE(V("1.2.4").NewerThan(V("1.2.3")));
   EXPECT_TRUE(V("1.10.0").NewerThan(V("1.9.9")));
   EXPECT_TRUE(V("2.0.0").NewerThan(V("1.99.99")));
@@ -86,7 +97,8 @@ TEST(UpdateTest, OrdersVersions) {
   EXPECT_TRUE(V("1.2.3").NewerThan(V("0.0.0-dev")));
 }
 
-TEST(UpdateTest, ReadsASignedUpdateFile) {
+TEST(UpdateTest, ReadsASignedUpdateFile)
+{
   std::string text = std::string(kBody) + kSignature;
   auto r = ReadUpdateFile(text, TestKey());
   ASSERT_TRUE(r);
@@ -100,7 +112,8 @@ TEST(UpdateTest, ReadsASignedUpdateFile) {
   EXPECT_EQ(d->url, "https://example.com/Spanly-mac.dmg");
   EXPECT_EQ(r->Find("spanly-windows-x86_64-setup.exe"), nullptr);
 
-  std::string hello = "hello", other = "hellO";
+  std::string hello = "hello";
+  std::string other = "hellO";
   EXPECT_TRUE(Matches(
       ByteView(reinterpret_cast<const uint8_t*>(hello.data()), hello.size()),
       *d));
@@ -112,7 +125,8 @@ TEST(UpdateTest, ReadsASignedUpdateFile) {
                        *d));
 }
 
-TEST(UpdateTest, RefusesAnUpdateFileNotSignedByTheKey) {
+TEST(UpdateTest, RefusesAnUpdateFileNotSignedByTheKey)
+{
   std::string text = std::string(kBody) + kSignature;
   // Changed after signing: the version, then one character of a hash.
   std::string newer = text;
@@ -133,11 +147,13 @@ TEST(UpdateTest, RefusesAnUpdateFileNotSignedByTheKey) {
   EXPECT_FALSE(ReadUpdateFile(text, Bytes{1, 2, 3}));
 }
 
-std::optional<Release> Parse(const std::string& body) {
+std::optional<Release> Parse(const std::string& body)
+{
   return ParseUpdateFile(body + "signature 00\n");
 }
 
-TEST(UpdateTest, ParsesOnlyWellFormedUpdateFiles) {
+TEST(UpdateTest, ParsesOnlyWellFormedUpdateFiles)
+{
   const std::string head = "Spanly update 1\nversion 1.3.0\npage https://p\n";
   const std::string file =
       "file a.dmg 5 "
@@ -175,7 +191,8 @@ TEST(UpdateTest, ParsesOnlyWellFormedUpdateFiles) {
   EXPECT_FALSE(ParseUpdateFile("signature 00\n"));
 }
 
-TEST(UpdateTest, ReadsPemKeys) {
+TEST(UpdateTest, ReadsPemKeys)
+{
   Bytes key = TestKey();
   ASSERT_EQ(key.size(), 91U);  // P-256 SubjectPublicKeyInfo
   EXPECT_EQ(key[0], 0x30);

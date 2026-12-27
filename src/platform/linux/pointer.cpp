@@ -6,185 +6,281 @@
 // (neither has a pen), the device's own mouse and keyboard as a mouse and
 // keyboard.
 #include <chrono>
-#include <iterator>
 #include <memory>
-#include <set>
 #include <string>
-#include <vector>
+#include <string_view>
+#include <utility>
 
 #include "core/protocol/hid.hpp"
+#include "core/utf8.hpp"
+#include "platform/linux/linux_desktop.hpp"
 #include "platform/linux/screen.hpp"
 #include "platform/platform.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
-namespace {
+namespace
+{
 
-constexpr int kButtonLeft = 0x110, kButtonRight = 0x111;
-constexpr int kKeyLeftCtrl = 29, kKeyEqual = 13, kKeyMinus = 12;
-// BTN_LEFT, BTN_RIGHT, BTN_MIDDLE, BTN_SIDE (back), BTN_EXTRA (forward), in
-// MouseEvent's order.
-constexpr int kMouseButtons[] = {0x110, 0x111, 0x112, 0x113, 0x114};
+constexpr int kKeyLeftCtrl = 29;
+constexpr int kKeyEqual = 13;
+constexpr int kKeyMinus = 12;
 
-/// The X keysym that types `cp`: Latin-1 as itself, the rest as Unicode.
-int Keysym(uint32_t cp) {
-  if (cp == '\n' || cp == '\r') return 0xFF0D;  // Return
-  if (cp == '\t') return 0xFF09;                // Tab
-  if ((cp >= 0x20 && cp <= 0x7E) || (cp >= 0xA0 && cp <= 0xFF))
-    return static_cast<int>(cp);
-  return static_cast<int>(0x01000000U | cp);
-}
-
-std::vector<uint32_t> CodePoints(const std::string& s) {
-  std::vector<uint32_t> out;
-  for (size_t i = 0; i < s.size();) {
-    auto c = static_cast<unsigned char>(s[i]);
-    size_t n = c < 0x80 ? 1 : c < 0xE0 ? 2 : c < 0xF0 ? 3 : 4;
-    uint32_t cp = n == 1 ? c : c & (0xFFU >> (n + 1));
-    for (size_t k = 1; k < n && i + k < s.size(); ++k)
-      cp = cp << 6U | (static_cast<unsigned char>(s[i + k]) & 0x3FU);
-    out.push_back(cp);
-    i += n;
+/// The X keysym that types `c`: Latin-1 as itself, the rest as Unicode.
+int Keysym(uint32_t c)
+{
+  constexpr int kReturn = 0xFF0D;
+  constexpr int kTab = 0xFF09;
+  constexpr uint32_t kUnicode = 0x01000000;
+  constexpr uint32_t kLastAscii = '~';
+  constexpr uint32_t kFirstLatin = 0xA0;
+  constexpr uint32_t kLastLatin = 0xFF;
+  if (c == '\n' || c == '\r')
+  {
+    return kReturn;
   }
-  return out;
+  if (c == '\t')
+  {
+    return kTab;
+  }
+  if ((c >= ' ' && c <= kLastAscii) || (c >= kFirstLatin && c <= kLastLatin))
+  {
+    return static_cast<int>(c);
+  }
+  return static_cast<int>(kUnicode | c);
 }
 
-class ScreenPointer : public Pointer {
+class ScreenPointer : public Pointer
+{
  public:
-  void Touch(uint8_t action, float x, float y) override {
+  explicit ScreenPointer(std::shared_ptr<const screen::Screens> screens)
+      : screens_(std::move(screens))
+  {}
+  void Touch(TouchAction action, float x, float y) override
+  {
     auto* s = Session();
-    if (!s) return;
+    if (!s)
+    {
+      return;
+    }
     last_touch_ = Clock::now();
     MoveTo(*s, x, y);
-    if (action == 0) {
-      down_ = true;
-      s->Button(kButtonLeft, true);
-    } else if (action == 2 && down_) {
-      down_ = false;
-      s->Button(kButtonLeft, false);
-    } else if (action == 3) {
-      s->Button(kButtonRight, true);
-      s->Button(kButtonRight, false);
+    switch (action)
+    {
+      case TouchAction::kDown:
+        down_ = true;
+        s->Button(screen::kButtonLeft, true);
+        break;
+      case TouchAction::kMove:
+        break;
+      case TouchAction::kUp:
+        if (down_)
+        {
+          s->Button(screen::kButtonLeft, false);
+        }
+        down_ = false;
+        break;
+      case TouchAction::kLongPress:
+        s->Button(screen::kButtonRight, true);
+        s->Button(screen::kButtonRight, false);
+        break;
     }
   }
 
-  void Pen(const PenEvent& e) override {
+  void Pen(const PenEvent& e) override
+  {
     // A precise mouse: hover moves, touching presses (the barrel button: the
     // right one).
     auto* s = Session();
-    if (!s) return;
+    if (!s)
+    {
+      return;
+    }
     MoveTo(*s, e.x, e.y);
-    if (e.action == PenEvent::kDown) {
-      pen_button_ =
-          (e.buttons & PenEvent::kBarrel) != 0 ? kButtonRight : kButtonLeft;
-      s->Button(pen_button_, true);
-    } else if ((e.action == PenEvent::kUp || e.action == PenEvent::kOut) &&
-               pen_button_ != 0) {
-      s->Button(pen_button_, false);
-      pen_button_ = 0;
+    switch (e.action)
+    {
+      case PenEvent::Action::kDown:
+        pen_button_ = (e.buttons & PenEvent::kBarrel) != 0
+                          ? screen::kButtonRight
+                          : screen::kButtonLeft;
+        s->Button(pen_button_, true);
+        break;
+      case PenEvent::Action::kUp:
+      case PenEvent::Action::kOut:
+        if (pen_button_ != 0)
+        {
+          s->Button(pen_button_, false);
+        }
+        pen_button_ = 0;
+        break;
+      case PenEvent::Action::kHover:
+      case PenEvent::Action::kMove:
+        break;
     }
   }
 
-  void Mouse(const MouseEvent& m) override {
+  void Mouse(const MouseEvent& m) override
+  {
     auto* s = Session();
-    if (!s || m.button >= std::size(kMouseButtons)) return;
-    MoveTo(*s, m.x, m.y);
-    if (m.action == MouseEvent::kMove) return;
-    int button = kMouseButtons[m.button];
-    if (m.action == MouseEvent::kDown) {
-      buttons_.insert(button);
-    } else if (buttons_.erase(button) == 0) {
+    if (!s)
+    {
       return;
     }
-    s->Button(button, m.action == MouseEvent::kDown);
+    MoveTo(*s, m.x, m.y);
+    int button = screen::kMouseButtons[std::to_underlying(m.button)];
+    unsigned bit = ButtonBit(m.button);
+    switch (m.action)
+    {
+      case MouseEvent::Action::kMove:
+        break;
+      case MouseEvent::Action::kDown:
+        buttons_ |= bit;
+        s->Button(button, true);
+        break;
+      case MouseEvent::Action::kUp:
+        if ((buttons_ & bit) != 0)
+        {
+          s->Button(button, false);
+        }
+        buttons_ &= ~bit;
+        break;
+    }
   }
 
   /// A wheel turned away from the user scrolls up.
-  void Wheel(float x, float y, float dx, float dy) override {
+  void Wheel(float x, float y, float dx, float dy) override
+  {
     auto* s = Session();
-    if (!s) return;
+    if (!s)
+    {
+      return;
+    }
     MoveTo(*s, x, y);
     s->Wheel(dx, -static_cast<double>(dy));
   }
 
-  void Key(uint16_t usage, bool pressed) override {
+  void Key(uint16_t usage, bool pressed) override
+  {
     auto* s = Session();
     auto key = hid::ByUsage(usage);
-    if (!s || !key || key->evdev == 0) return;
-    if (pressed) {
-      keys_.insert(key->evdev);
-    } else if (keys_.erase(key->evdev) == 0) {
+    if (!s || !key || key->evdev == 0)
+    {
+      return;
+    }
+    if (pressed)
+    {
+      keys_.Add(usage);
+    }
+    else if (!keys_.Remove(usage))
+    {
       return;
     }
     s->SendKey(key->evdev, pressed);
   }
 
-  void Text(const std::string& utf8) override {
+  void Text(const std::string& utf8) override
+  {
     auto* s = Session();
-    if (!s) return;
-    for (uint32_t cp : CodePoints(utf8)) {
-      s->SendKeysym(Keysym(cp), true);
-      s->SendKeysym(Keysym(cp), false);
+    if (!s)
+    {
+      return;
+    }
+    for (std::string_view left = utf8; !left.empty();)
+    {
+      int keysym = Keysym(NextCodePoint(left));
+      s->SendKeysym(keysym, true);
+      s->SendKeysym(keysym, false);
     }
   }
 
-  void ReleaseAll() override {
-    auto* s = Session();
-    if (s) {
-      for (int key : keys_) s->SendKey(key, false);
-      for (int button : buttons_) s->Button(button, false);
-      if (pen_button_ != 0) s->Button(pen_button_, false);
-      if (down_) s->Button(kButtonLeft, false);
+  void ReleaseAll() override
+  {
+    if (auto* s = Session())
+    {
+      keys_.ForEach([s](uint16_t usage) {
+        if (auto key = hid::ByUsage(usage))
+        {
+          s->SendKey(key->evdev, false);
+        }
+      });
+      for (MouseEvent::Button b : kEveryMouseButton)
+      {
+        if ((buttons_ & ButtonBit(b)) != 0)
+        {
+          s->Button(screen::kMouseButtons[std::to_underlying(b)], false);
+        }
+      }
+      if (pen_button_ != 0)
+      {
+        s->Button(pen_button_, false);
+      }
+      if (down_)
+      {
+        s->Button(screen::kButtonLeft, false);
+      }
     }
-    keys_.clear();
-    buttons_.clear();
+    keys_ = {};
+    buttons_ = 0;
     pen_button_ = 0;
     down_ = false;
   }
 
   /// Content follows the fingers: dragged down, it scrolls up.
-  void Scroll(uint8_t, uint8_t, bool, float x, float y, float dx,
-              float dy) override {
+  void Scroll(ScrollKind, ScrollPhase, bool, float x, float y, float dx,
+              float dy) override
+  {
     auto* s = Session();
-    if (!s) return;
+    if (!s)
+    {
+      return;
+    }
     last_touch_ = Clock::now();
     MoveTo(*s, x, y);
     s->Swipe(-static_cast<double>(dx) * s->Width(),
              -static_cast<double>(dy) * s->Height());
   }
 
-  void Zoom(int8_t direction, float, float) override {
+  void Zoom(ZoomStep step, float, float) override
+  {
     auto* s = Session();
-    if (!s) return;
-    int key = direction > 0 ? kKeyEqual : kKeyMinus;
+    if (!s)
+    {
+      return;
+    }
+    int key = step == ZoomStep::kIn ? kKeyEqual : kKeyMinus;
     s->SendKey(kKeyLeftCtrl, true);
     s->SendKey(key, true);
     s->SendKey(key, false);
     s->SendKey(kKeyLeftCtrl, false);
   }
 
-  bool TouchActive() const override {
-    return Clock::now() - last_touch_ < std::chrono::milliseconds(600);
+  bool TouchActive() const override
+  {
+    return Clock::now() - last_touch_ < kTouchLinger;
   }
 
  private:
-  screen::Session* Session() const { return screen::SessionFor(display); }
-  static void MoveTo(screen::Session& s, float x, float y) {
+  screen::Session* Session() const { return screens_->Find(display); }
+  static void MoveTo(screen::Session& s, float x, float y)
+  {
     s.PointerTo(static_cast<double>(x) * s.Width(),
                 static_cast<double>(y) * s.Height());
   }
 
+  const std::shared_ptr<const screen::Screens> screens_;
   bool down_ = false;
-  int pen_button_ = 0;     // the button a pen holds down, 0: none
-  std::set<int> buttons_;  // its own mouse's, evdev
-  std::set<int> keys_;     // held keys, evdev
+  int pen_button_ = 0;    // the button a pen holds down, 0: none
+  unsigned buttons_ = 0;  // its own mouse's held, a bit each
+  hid::KeySet keys_;
   Clock::time_point last_touch_;
 };
 
 }  // namespace
 
-std::unique_ptr<Pointer> Pointer::Create() {
-  return std::make_unique<ScreenPointer>();
+std::unique_ptr<Pointer> LinuxDesktop::MakePointer()
+{
+  return std::make_unique<ScreenPointer>(screens_);
 }
 
 }  // namespace spanly::platform

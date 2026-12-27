@@ -12,8 +12,8 @@
 #include <gst/video/video.h>
 
 #include <algorithm>
+#include <array>
 #include <atomic>
-#include <deque>
 #include <format>
 #include <memory>
 #include <mutex>
@@ -23,47 +23,61 @@
 #include <utility>
 
 #include "core/log.hpp"
+#include "core/protocol/nal.hpp"
+#include "core/ring.hpp"
+#include "platform/linux/linux_desktop.hpp"
 #include "platform/linux/va.hpp"
 #include "platform/platform.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
-namespace {
+namespace
+{
 
 // Element, and whether its bitrate is in kbit/s.
 using EncoderChoice = std::pair<const char*, bool>;
 
+constexpr int kKilo = 1000;  // bits: some encoders count in kbit/s
+
 /// In order of preference.
-constexpr EncoderChoice kH264[] = {
+constexpr auto kH264 = std::to_array<EncoderChoice>({
     {"vah264lpenc", true},   // VA-API low-power (Intel, AMD)
     {"vah264enc", true},     // VA-API
     {"vaapih264enc", true},  // older VA-API plugin
     {"nvh264enc", true},     // NVIDIA NVENC
     {"x264enc", true},       // software
     {"openh264enc", false},  // software, bit/s
-};
+});
 /// Software HEVC is too slow for a live screen.
-constexpr EncoderChoice kHevc[] = {{"vah265lpenc", true},
-                                   {"vah265enc", true},
-                                   {"vaapih265enc", true},
-                                   {"nvh265enc", true}};
+constexpr auto kHevc = std::to_array<EncoderChoice>({{"vah265lpenc", true},
+                                                     {"vah265enc", true},
+                                                     {"vaapih265enc", true},
+                                                     {"nvh265enc", true}});
 
 /// Whether this element can really be made here. The plugin registry can list
 /// one whose plugin no longer loads (a GPU driver update, or NVENC in a process
 /// its CUDA driver won't run in).
-bool Usable(const char* element) {
+bool Usable(const char* element)
+{
   GstElement* e = gst_element_factory_make(element, nullptr);
-  if (e) gst_object_unref(e);
+  if (e)
+  {
+    gst_object_unref(e);
+  }
   return e != nullptr;
 }
 
-void SetIfPresent(GstElement* e, const char* property,
-                  const std::string& value) {
+void SetIfPresent(GstElement* e, const char* property, const std::string& value)
+{
   if (g_object_class_find_property(G_OBJECT_GET_CLASS(e), property))
+  {
     gst_util_set_object_arg(G_OBJECT(e), property, value.c_str());
+  }
 }
 
-class GstEncoder : public Encoder {
+class GstEncoder : public Encoder
+{
  public:
   GstEncoder(GstElement* pipeline, GstElement* src, GstElement* enc, bool kbps,
              Codec codec, int w, int h)
@@ -73,7 +87,8 @@ class GstEncoder : public Encoder {
         kbps_(kbps),
         codec_(codec),
         w_(w),
-        h_(h) {
+        h_(h)
+  {
     GstElement* sink = gst_bin_get_by_name(GST_BIN(pipeline_), "sink");
     GstAppSinkCallbacks callbacks{};
     callbacks.new_sample = [](GstAppSink* sink, gpointer self) {
@@ -87,7 +102,8 @@ class GstEncoder : public Encoder {
 
   GstEncoder(const GstEncoder&) = delete;
   GstEncoder& operator=(const GstEncoder&) = delete;
-  ~GstEncoder() override {
+  ~GstEncoder() override
+  {
     gst_element_set_state(pipeline_, GST_STATE_NULL);
     gst_object_unref(src_);
     gst_object_unref(enc_);
@@ -98,19 +114,23 @@ class GstEncoder : public Encoder {
   int Width() const override { return w_; }
   int Height() const override { return h_; }
 
-  void Encode(const Frame& frame) override {
+  void Encode(const Frame& frame) override
+  {
     // A resize is settling.
-    if (frame.width != w_ || frame.height != h_) return;
+    if (frame.width != w_ || frame.height != h_)
+    {
+      return;
+    }
     auto* sample = static_cast<GstSample*>(frame.image.get());
     // Shares the memory.
     GstBuffer* buffer = gst_buffer_copy(gst_sample_get_buffer(sample));
     GST_BUFFER_PTS(buffer) = GST_BUFFER_DTS(buffer) = GST_CLOCK_TIME_NONE;
     {
       std::scoped_lock l(m_);
-      captured_.push_back(frame.captured);
-      if (captured_.size() > 16) captured_.pop_front();
+      captured_.Push(frame.captured);
     }
-    if (force_key_.exchange(false)) {
+    if (force_key_.exchange(false))
+    {
       gst_element_send_event(src_,
                              gst_video_event_new_downstream_force_key_unit(
                                  GST_CLOCK_TIME_NONE, GST_CLOCK_TIME_NONE,
@@ -121,31 +141,41 @@ class GstEncoder : public Encoder {
 
   void RequestKeyframe() override { force_key_ = true; }
 
-  void SetBitrate(int bps) override {
-    SetIfPresent(enc_, "bitrate", std::to_string(kbps_ ? bps / 1000 : bps));
+  void SetBitrate(int bps) override
+  {
+    SetIfPresent(enc_, "bitrate", std::to_string(kbps_ ? bps / kKilo : bps));
   }
 
  private:
-  void Output(GstSample* s) {
-    if (!s) return;
+  void Output(GstSample* s)
+  {
+    if (!s)
+    {
+      return;
+    }
     GstBuffer* b = gst_sample_get_buffer(s);
     GstMapInfo map;
-    if (b && gst_buffer_map(b, &map, GST_MAP_READ)) {
+    if (b && gst_buffer_map(b, &map, GST_MAP_READ))
+    {
       bool key = !GST_BUFFER_FLAG_IS_SET(b, GST_BUFFER_FLAG_DELTA_UNIT);
-      auto split = SplitParameterSets(ByteView(map.data, map.size),
-                                      codec_ == Codec::kHevc);
+      split_.Split({map.data, map.size}, codec_ == Codec::kHevc);
       gst_buffer_unmap(b, &map);
       Clock::time_point captured = Clock::now();
       {
         std::scoped_lock l(m_);
-        if (!captured_.empty()) {
-          captured = captured_.front();
-          captured_.pop_front();
+        if (!captured_.empty())
+        {
+          captured = captured_.Front();
+          captured_.Pop();
         }
       }
-      if (on_frame && !split.picture.empty()) {
-        on_frame(std::move(split.picture), key,
-                 key ? std::move(split.config) : std::nullopt, captured);
+      if (!key)
+      {
+        split_.config.Clear();
+      }
+      if (on_frame && !split_.picture.empty())
+      {
+        on_frame(split_.picture, key, split_.config, captured);
       }
     }
     gst_sample_unref(s);
@@ -156,42 +186,60 @@ class GstEncoder : public Encoder {
   GstElement* enc_;
   bool kbps_;
   Codec codec_;
-  int w_, h_;
+  int w_;
+  int h_;
   std::atomic<bool> force_key_{true};
   std::mutex m_;
-  std::deque<Clock::time_point> captured_;
+  // When the pictures in the encoder were captured; it holds far fewer.
+  static constexpr size_t kMaxInside = 16;
+  Ring<Clock::time_point, kMaxInside> captured_;
+  SplitAccessUnit split_;  // used again for every picture (its thread)
 };
 
 }  // namespace
 
-namespace {
+namespace
+{
 
 /// Whether this computer can encode HEVC in hardware for the capture's frames
 /// (see capture.cpp).
-bool HevcAvailable() {
-  if (va::Available()) return va::EncoderName(true) != nullptr;
+bool HevcAvailable()
+{
+  if (va::Available())
+  {
+    return va::EncoderName(true) != nullptr;
+  }
   return std::ranges::any_of(
       kHevc, [](const EncoderChoice& e) { return Usable(e.first); });
 }
 
 /// The encoder pipeline for frames with these caps: VA-API for GPU frames (same
-/// VA display as the capture), else the best encoder installed.
+/// VA display as the capture, `va_display`), else the best encoder installed.
 std::unique_ptr<Encoder> Build(GstCaps* frame_caps, int width, int height,
-                               int fps, int bitrate, Codec codec) {
+                               int fps, int bitrate, Codec codec,
+                               const va::SharedDisplay& va_display)
+{
   bool hevc = codec == Codec::kHevc;
   bool va = gst_caps_features_contains(gst_caps_get_features(frame_caps, 0),
                                        "memory:VAMemory");
   EncoderChoice choice{nullptr, true};
-  if (va) {
+  if (va)
+  {
     choice = {va::EncoderName(hevc), true};
-  } else {
+  }
+  else
+  {
     auto list = hevc ? std::span<const EncoderChoice>(kHevc)
                      : std::span<const EncoderChoice>(kH264);
     auto it = std::ranges::find_if(
         list, [](const EncoderChoice& e) { return Usable(e.first); });
-    if (it != list.end()) choice = *it;
+    if (it != list.end())
+    {
+      choice = *it;
+    }
   }
-  if (!choice.first) {
+  if (!choice.first)
+  {
     Log("no {} encoder found: install gstreamer1.0-plugins-bad (VA-API) or "
         "-ugly (x264)",
         hevc ? "HEVC" : "H.264");
@@ -225,28 +273,43 @@ std::unique_ptr<Encoder> Build(GstCaps* frame_caps, int width, int height,
       pipeline ? gst_bin_get_by_name(GST_BIN(pipeline), "enc") : nullptr;
   // Also when an element is missing: gst_parse_launch then still returns a
   // pipeline.
-  if (!enc) {
+  if (!enc)
+  {
     Log("{} encoder {}: {}", hevc ? "HEVC" : "H.264", choice.first,
         error ? error->message : "pipeline failed");
-    if (error) g_error_free(error);
-    if (pipeline) gst_object_unref(pipeline);
+    if (error)
+    {
+      g_error_free(error);
+    }
+    if (pipeline)
+    {
+      gst_object_unref(pipeline);
+    }
     return nullptr;
   }
-  if (error) g_error_free(error);
-  if (GstContext* ctx = va ? va::DisplayContext() : nullptr) {
+  if (error)
+  {
+    g_error_free(error);
+  }
+  if (GstContext* ctx = va ? va_display.Get() : nullptr)
+  {
     // The capture's VA display: no copy between them.
     gst_element_set_context(pipeline, ctx);
     gst_context_unref(ctx);
   }
-  // Low latency: no B-frames, constant bitrate, a keyframe only every 10 s
-  // (plus on request).
+  // Low latency: no B-frames, constant bitrate, a keyframe only every
+  // kKeyframeSeconds (plus on request).
   SetIfPresent(enc, "bitrate",
-               std::to_string(choice.second ? bitrate / 1000 : bitrate));
+               std::to_string(choice.second ? bitrate / kKilo : bitrate));
   SetIfPresent(enc, "rate-control", "cbr");
   for (const char* p : {"b-frames", "bframes", "max-bframes"})
+  {
     SetIfPresent(enc, p, "0");
+  }
   for (const char* p : {"key-int-max", "gop-size"})
-    SetIfPresent(enc, p, std::to_string(fps * 10));
+  {
+    SetIfPresent(enc, p, std::to_string(fps * Encoder::kKeyframeSeconds));
+  }
   SetIfPresent(enc, "tune", "zerolatency");
   SetIfPresent(enc, "speed-preset", "ultrafast");
   SetIfPresent(enc, "preset", "low-latency-hp");
@@ -259,52 +322,86 @@ std::unique_ptr<Encoder> Build(GstCaps* frame_caps, int width, int height,
 }
 
 /// Built with the first frame, whose caps say whether it is in GPU memory.
-class LazyEncoder : public Encoder {
+class LazyEncoder : public Encoder
+{
  public:
-  LazyEncoder(int w, int h, int fps, int bitrate, Codec codec)
-      : w_(w), h_(h), fps_(fps), bitrate_(bitrate), codec_(codec) {}
+  LazyEncoder(int w, int h, int fps, int bitrate, Codec codec,
+              std::shared_ptr<const va::SharedDisplay> va)
+      : w_(w),
+        h_(h),
+        fps_(fps),
+        bitrate_(bitrate),
+        codec_(codec),
+        va_(std::move(va))
+  {}
   Codec codec() const override { return codec_; }
   int Width() const override { return w_; }
   int Height() const override { return h_; }
-  void RequestKeyframe() override {
-    if (inner_) inner_->RequestKeyframe();
+  void RequestKeyframe() override
+  {
+    if (inner_)
+    {
+      inner_->RequestKeyframe();
+    }
   }
-  void SetBitrate(int bps) override {
+  void SetBitrate(int bps) override
+  {
     bitrate_ = bps;
-    if (inner_) inner_->SetBitrate(bps);
+    if (inner_)
+    {
+      inner_->SetBitrate(bps);
+    }
   }
-  void Encode(const Frame& frame) override {
-    if (!inner_ && !failed_) {
+  void Encode(const Frame& frame) override
+  {
+    if (!inner_ && !failed_)
+    {
       GstCaps* caps =
           gst_sample_get_caps(static_cast<GstSample*>(frame.image.get()));
-      inner_ = caps ? Build(caps, w_, h_, fps_, bitrate_, codec_) : nullptr;
+      inner_ =
+          caps ? Build(caps, w_, h_, fps_, bitrate_, codec_, *va_) : nullptr;
       failed_ = !inner_;
-      if (inner_) {
-        inner_->on_frame = [this](Bytes au, bool key,
-                                  std::optional<Bytes> config,
+      if (inner_)
+      {
+        inner_->on_frame = [this](ByteView au, bool key, ByteView config,
                                   Clock::time_point t) {
-          if (on_frame) on_frame(std::move(au), key, std::move(config), t);
+          if (on_frame)
+          {
+            on_frame(au, key, config, t);
+          }
         };
       }
     }
-    if (inner_) inner_->Encode(frame);
+    if (inner_)
+    {
+      inner_->Encode(frame);
+    }
   }
 
  private:
-  int w_, h_, fps_, bitrate_;
+  int w_;
+  int h_;
+  int fps_;
+  int bitrate_;
   Codec codec_;
+  const std::shared_ptr<const va::SharedDisplay> va_;
   bool failed_ = false;
   std::unique_ptr<Encoder> inner_;  // capture thread
 };
 
 }  // namespace
 
-std::unique_ptr<Encoder> Encoder::Create(int width, int height, int fps,
-                                         int bitrate, Codec codec, DisplayId) {
+std::unique_ptr<Encoder> LinuxDesktop::MakeEncoder(int width, int height,
+                                                   int fps, int bitrate,
+                                                   Codec codec, DisplayId)
+{
   gst_init(nullptr, nullptr);
   // The session falls back to H.264.
-  if (codec == Codec::kHevc && !HevcAvailable()) return nullptr;
-  return std::make_unique<LazyEncoder>(width, height, fps, bitrate, codec);
+  if (codec == Codec::kHevc && !HevcAvailable())
+  {
+    return nullptr;
+  }
+  return std::make_unique<LazyEncoder>(width, height, fps, bitrate, codec, va_);
 }
 
 }  // namespace spanly::platform

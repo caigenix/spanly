@@ -14,16 +14,22 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <utility>
 
 #include "platform/linux/screen.hpp"
 
-namespace spanly::platform::portal {
+namespace spanly::platform::portal
+{
 
-class PortalSession : public screen::Session {
+class PortalSession : public screen::Session
+{
  public:
   /// Blocks until the desktop has answered (the first time, the user approves
-  /// in a dialog). Null if the desktop refused or has no portal.
-  static std::unique_ptr<PortalSession> Open(bool virtual_monitor);
+  /// in a dialog). Null if the desktop refused or has no portal. It is added to
+  /// `screens`; `store` keeps the user's answer.
+  static std::unique_ptr<PortalSession> Open(
+      bool virtual_monitor, std::shared_ptr<screen::Screens> screens,
+      Store& store);
   ~PortalSession() override;
   // Owns its D-Bus session and PipeWire fd.
   PortalSession(const PortalSession&) = delete;
@@ -47,16 +53,23 @@ class PortalSession : public screen::Session {
   void SendKeysym(int keysym, bool pressed) override;
 
  private:
-  PortalSession() = default;
+  explicit PortalSession(std::shared_ptr<screen::Screens> screens)
+      : screens_(std::move(screens))
+  {}
   void Axis(double dx, double dy) const;
   /// Whole wheel notches; axis 0 vertical (positive: down), 1 horizontal.
   void AxisDiscrete(unsigned axis, int steps) const;
 
+  const std::shared_ptr<screen::Screens> screens_;
   GDBusConnection* bus_ = nullptr;
   std::string session_;
   int fd_ = -1;  // the PipeWire remote
   uint32_t node_ = 0;
-  int width_ = 1920, height_ = 1080;
+  // Until the portal says.
+  static constexpr int kUsualWidth = 1920;
+  static constexpr int kUsualHeight = 1080;
+  int width_ = kUsualWidth;
+  int height_ = kUsualHeight;
   bool virtual_monitor_ = false;
 };
 

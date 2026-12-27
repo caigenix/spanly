@@ -4,18 +4,15 @@
 #   objc, openmp, zircon; android's, apart from its close-on-exec checks), and hicpp, whose checks
 #   are other checks under a second name;
 # - style the Google C++ Style Guide decides otherwise (https://google.github.io/styleguide/
-#   cppguide.html): trailing return types, C arrays, designated initializers, [[nodiscard]]
-#   everywhere, std::print, short names, magic numbers (a protocol's numbers are its constants),
-#   braces (google-readability-braces-around-statements has the guide's rule), implicit
-#   pointer-to-bool, unnamed unused parameters, literal suffixes, `return f();` in a void
-#   function, nested ?:, extra parentheses, one declaration per line, anonymous namespaces over
-#   static, reference members;
+#   cppguide.html): trailing return types, designated initializers, [[nodiscard]] everywhere,
+#   std::print, short names, unnamed unused parameters, `return f();` in a void function, nested
+#   ?:, extra parentheses, anonymous namespaces over static, reference members;
 # - what the C APIs Spanly calls need (Win32, Objective-C, GLib, CoreAudio, POSIX): reinterpret
 #   casts, varargs, unions, pointer arithmetic and raw indexing; and SIMD intrinsics, where they
 #   pay (with plain code beside them);
 # - checks that only an annotation can satisfy, or that are measures rather than bugs: const on
-#   every local, public data in structs, unused includes, recursion, swappable parameters,
-#   narrowing, implicit widening, enum size, gsl::owner, do-while loops, cognitive complexity,
+#   every local, public data in structs, unused includes, swappable parameters, narrowing
+#   (the compiler's -Wconversion has it), enum size, gsl::owner, do-while loops, cognitive complexity,
 #   member initializers (a constructor sets members in the order its steps need).
 # google-* and the naming rules are the style guide's; clang-format and cpplint check the rest.
 # src/driver (C, for CoreAudio's plug-in interface) isn't checked.
@@ -37,23 +34,17 @@ Checks: >
   -openmp-*,
   -zircon-*,
   -modernize-use-trailing-return-type,
-  -modernize-avoid-c-arrays,
   -cppcoreguidelines-avoid-c-arrays,
   -modernize-use-designated-initializers,
   -modernize-use-nodiscard,
   -modernize-use-std-print,
   -modernize-avoid-c-style-cast,
   -readability-identifier-length,
-  -readability-magic-numbers,
   -cppcoreguidelines-avoid-magic-numbers,
-  -readability-braces-around-statements,
-  -readability-implicit-bool-conversion,
   -readability-named-parameter,
-  -readability-uppercase-literal-suffix,
   -readability-avoid-return-with-void-value,
   -readability-avoid-nested-conditional-operator,
   -readability-math-missing-parentheses,
-  -readability-isolate-declaration,
   -misc-use-anonymous-namespace,
   -cppcoreguidelines-avoid-const-or-ref-data-members,
   -cppcoreguidelines-pro-type-reinterpret-cast,
@@ -68,17 +59,25 @@ Checks: >
   -misc-non-private-member-variables-in-classes,
   -cppcoreguidelines-non-private-member-variables-in-classes,
   -misc-include-cleaner,
-  -misc-no-recursion,
   -bugprone-easily-swappable-parameters,
   -bugprone-narrowing-conversions,
   -cppcoreguidelines-narrowing-conversions,
-  -bugprone-implicit-widening-of-multiplication-result,
   -performance-enum-size,
   -cppcoreguidelines-owning-memory,
   -cppcoreguidelines-avoid-do-while,
   -readability-function-cognitive-complexity,
   -cppcoreguidelines-prefer-member-initializer
 CheckOptions:
+  # A condition is a bool, or asks whether a pointer, optional or callback is there; a number is
+  # compared (n > 0, (flags & kFlag) != 0). Off in src/platform (see its .clang-tidy).
+  readability-implicit-bool-conversion.AllowPointerConditions: true
+  # A number has a name (AGENTS.md), but for the few that say what they mean where they stand: 0 to
+  # 4, twice, half. Off in tests/ and bench/, whose numbers are the examples themselves; the
+  # cppcoreguidelines check of the same name is this one again.
+  readability-magic-numbers.IgnoredIntegerValues: '1;2;3;4'
+  readability-magic-numbers.IgnoredFloatingPointValues: '1.0;2.0;0.5'
+  readability-magic-numbers.IgnorePowersOf2IntegerValues: false
+  readability-magic-numbers.IgnoreBitFieldsWidths: true
   # Copying and moving: an interface's `virtual ~X() = default;` alone needs neither, and a class
   # whose copying is deleted has no moves either.
   cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor: true
@@ -87,9 +86,6 @@ CheckOptions:
   # string or vector could otherwise "escape" from a lambda.
   bugprone-exception-escape.IgnoredExceptions: 'bad_alloc,bad_array_new_length,length_error'
   bugprone-signed-bitwise.IgnorePositiveIntegerLiterals: true
-  # The guide lets a statement skip braces when it fits on one line, or on two with the break
-  # after the condition.
-  google-readability-braces-around-statements.ShortStatementLines: 2
   # Google C++ Style Guide naming: https://google.github.io/styleguide/cppguide.html#Naming
   readability-identifier-naming.NamespaceCase: lower_case
   readability-identifier-naming.ClassCase: CamelCase
@@ -97,8 +93,13 @@ CheckOptions:
   readability-identifier-naming.UnionCase: CamelCase
   readability-identifier-naming.EnumCase: CamelCase
   readability-identifier-naming.TypeAliasCase: CamelCase
+  # Names the standard library looks up in a container or an iterator.
+  readability-identifier-naming.TypeAliasIgnoredRegexp: '^(value|difference)_type$'
   readability-identifier-naming.TypedefCase: CamelCase
   readability-identifier-naming.TemplateParameterCase: CamelCase
+  # A size or another value is a constant: template <size_t kCapacity>.
+  readability-identifier-naming.ValueTemplateParameterCase: CamelCase
+  readability-identifier-naming.ValueTemplateParameterPrefix: k
   readability-identifier-naming.ConceptCase: CamelCase
   readability-identifier-naming.FunctionCase: CamelCase
   readability-identifier-naming.MethodCase: CamelCase

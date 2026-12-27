@@ -7,15 +7,13 @@
 
 #include "core/log.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-std::shared_ptr<Link> Link::None() {
-  static auto n = std::make_shared<Link>();
-  return n;
-}
-
-const char* Link::KindName(Kind k) {
-  switch (k) {
+const char* Link::KindName(Kind k)
+{
+  switch (k)
+  {
     case Kind::kUsb:
       return "USB";
     case Kind::kWifi:
@@ -25,103 +23,209 @@ const char* Link::KindName(Kind k) {
   }
 }
 
-std::shared_ptr<DeviceSession> Link::Session() const {
+std::shared_ptr<DeviceSession> Link::Session() const
+{
   std::scoped_lock l(session_lock_);
   return session_.lock();
 }
 
-void Link::SetSession(const std::shared_ptr<DeviceSession>& s) {
+void Link::SetSession(const std::shared_ptr<DeviceSession>& s)
+{
   std::scoped_lock l(session_lock_);
   session_ = s;
 }
 
-void Link::Drain(Reader& reader) {
-  while (auto m = reader.Next()) HandleMessage(*m);
-  if (reader.skipped > 0) {
+void Link::Drain(Reader& reader)
+{
+  while (auto m = reader.Next())
+  {
+    HandleMessage(*m);
+  }
+  if (reader.skipped > 0)
+  {
     Log("resynchronised the stream (skipped {} bytes)", reader.skipped);
     reader.skipped = 0;
   }
 }
 
-void Link::HandleMessage(const Message& m) {
-  const Bytes& p = m.payload;
-  switch (static_cast<Msg>(m.type)) {
+void Link::HandleMessage(const Message& m)
+{
+  ByteView p = m.payload;
+  FieldReader in(p);  // its fields in order (Plausible checked the length)
+  switch (m.type)
+  {
     case Msg::kTouch:
-      if (on_touch) on_touch(p[0], InputF32At(p, 1), InputF32At(p, 5));
+    {
+      auto action = in.Choice<TouchAction>();
+      float x = in.Input();
+      float y = in.Input();
+      if (on_touch && action)
+      {
+        on_touch(*action, x, y);
+      }
       break;
+    }
     case Msg::kScroll:
-      if (on_scroll) {
-        on_scroll(p[0], p[1], p[2] != 0, InputF32At(p, 3), InputF32At(p, 7),
-                  InputF32At(p, 11), InputF32At(p, 15));
+    {
+      auto gesture = in.Choice<ScrollKind>();
+      auto phase = in.Choice<ScrollPhase>();
+      bool last = in.U8() != 0;
+      float x = in.Input();
+      float y = in.Input();
+      float dx = in.Input();
+      float dy = in.Input();
+      if (on_scroll && gesture && phase)
+      {
+        on_scroll(*gesture, *phase, last, x, y, dx, dy);
       }
       break;
+    }
     case Msg::kZoom:
-      if (on_zoom)
-        on_zoom(static_cast<int8_t>(p[0]), InputF32At(p, 1), InputF32At(p, 5));
-      break;
-    case Msg::kPen:
-      if (on_pen) on_pen(PenEvent::Parse(p));
-      break;
-    case Msg::kMouse:
-      if (on_mouse) on_mouse(MouseEvent::Parse(p));
-      break;
-    case Msg::kWheel:
-      if (on_wheel) {
-        on_wheel(InputF32At(p, 0), InputF32At(p, 4), InputF32At(p, 8),
-                 InputF32At(p, 12));
+    {
+      auto step = in.Choice<ZoomStep>();
+      float x = in.Input();
+      float y = in.Input();
+      if (on_zoom && step)
+      {
+        on_zoom(*step, x, y);
       }
       break;
-    case Msg::kKey: {
+    }
+    case Msg::kPen:
+    {
+      auto e = PenEvent::Parse(p);
+      if (on_pen && e)
+      {
+        on_pen(*e);
+      }
+      break;
+    }
+    case Msg::kMouse:
+    {
+      auto e = MouseEvent::Parse(p);
+      if (on_mouse && e)
+      {
+        on_mouse(*e);
+      }
+      break;
+    }
+    case Msg::kWheel:
+    {
+      float x = in.Input();
+      float y = in.Input();
+      float dx = in.Input();
+      float dy = in.Input();
+      if (on_wheel)
+      {
+        on_wheel(x, y, dx, dy);
+      }
+      break;
+    }
+    case Msg::kKey:
+    {
       auto k = KeyEvent::Parse(p);
-      if (k && on_key) on_key(*k);
+      if (k && on_key)
+      {
+        on_key(*k);
+      }
       break;
     }
     case Msg::kTouches:
-      if (on_touches) on_touches(ParseTouches(p));
+      if (on_touches)
+      {
+        on_touches(ParseTouches(p));
+      }
       break;
     case Msg::kViewing:
-      if (on_viewing) on_viewing(p[0] != 0);
+      if (on_viewing)
+      {
+        on_viewing(p[0] != 0);
+      }
       break;
-    case Msg::kShareSize: {
-      uint32_t w = U32At(p, 0), h = U32At(p, 4);
+    case Msg::kShareSize:
+    {
+      uint32_t w = in.U32();
+      uint32_t h = in.U32();
       // A window of that shape: none for a size no screen has.
       if (on_share_size && w > 0 && h > 0 && w <= kMaxScreenSide &&
-          h <= kMaxScreenSide) {
+          h <= kMaxScreenSide)
+      {
         on_share_size(static_cast<int>(w), static_cast<int>(h));
       }
       break;
     }
     case Msg::kShareConfig:
-      if (on_share_config) on_share_config(p);
+      if (on_share_config)
+      {
+        on_share_config(p);
+      }
       break;
     case Msg::kShareFrame:
-      if (on_share_frame) on_share_frame(Bytes(p.begin() + 1, p.end()));
+      if (on_share_frame)
+      {
+        on_share_frame(p.subspan(1));
+      }
       break;
     case Msg::kShareAudio:
-      if (on_share_audio) on_share_audio(p);
+      if (on_share_audio)
+      {
+        on_share_audio(p);
+      }
       break;
     case Msg::kMicAudio:
-      if (on_mic_audio) on_mic_audio(p);
+      if (on_mic_audio)
+      {
+        on_mic_audio(p);
+      }
       break;
     case Msg::kShareStatus:
-      if (on_share_status) on_share_status(p[0], p[1] != 0);
+    {
+      auto state = in.Choice<ShareState>();
+      bool control = in.U8() != 0;
+      if (on_share_status && state)
+      {
+        on_share_status(*state, control);
+      }
       break;
+    }
     case Msg::kKeyframeRequest:
-      if (on_keyframe_request) on_keyframe_request();
+      if (on_keyframe_request)
+      {
+        on_keyframe_request();
+      }
       break;
     case Msg::kAck:
-      if (on_ack) on_ack(U32At(p, 0));
+      if (on_ack)
+      {
+        on_ack(in.U32());
+      }
       break;
     case Msg::kSetMode:
-      if (on_set_mode) on_set_mode(p[0]);
+    {
+      auto mode = in.Choice<Mode>();
+      if (on_set_mode && mode)
+      {
+        on_set_mode(*mode);
+      }
       break;
+    }
     case Msg::kSetDisplayOptions:
-      if (on_set_display_options)
-        on_set_display_options(p[0], (p[1] << 8) | p[2], p[3]);
+    {
+      auto resolution = in.Choice<Quality>();
+      uint16_t text_size = in.U16();
+      uint8_t fps = in.U8();
+      if (on_set_display_options && resolution)
+      {
+        on_set_display_options(*resolution, text_size, fps);
+      }
       break;
+    }
     case Msg::kHello:
       // Its size shapes a display of its own: none for a size no screen has.
-      if (on_hello && Hello::PlausibleScreen(p)) on_hello(Hello::Parse(p));
+      if (on_hello && Hello::PlausibleScreen(p))
+      {
+        on_hello(Hello::Parse(p));
+      }
       break;
     default:  // NOP, STANDBY (handled by the Wi-Fi link)
       break;

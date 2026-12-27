@@ -6,37 +6,29 @@
 // Settings chosen in the menu, persisted in the platform store. Command-line
 // options (Options) override them for one run without being saved.
 
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <string>
 
+#include "app/words.hpp"
 #include "core/protocol/protocol.hpp"
+#include "platform/platform.hpp"
 
-namespace spanly {
-
-namespace platform {
-class Store;
-}  // namespace platform
-
-enum class Mode { kExtend, kMirror };
-enum class Quality { kAuto, kRetina, kStandard };
-/// kAuto: each app's sound where its frontmost window is (on the computer, or
-/// on the device whose display it is on).
-enum class Sound { kMac, kBoth, kDevice, kAuto };
+namespace spanly
+{
 
 /// The text sizes on offer, in percent (0: the system's own choice).
-inline constexpr int kTextSizes[] = {0, 100, 125, 150, 175, 200};
+inline constexpr std::array kTextSizes = {0, 100, 125, 150, 175, 200};
 /// The frame rates on offer (0: Automatic, 60 or 30 on battery); a device is
 /// offered those its screen can show.
-inline constexpr int kFrameRates[] = {0, 30, 60, 90, 120};
+inline constexpr std::array kFrameRates = {0, 30, 60, 90, 120};
 
-/// "auto", "retina", "standard" (as stored, and in the menu).
-const char* QualityValue(Quality q);
-Quality QualityOf(const std::string& value);
-
-class Settings {
+class Settings
+{
  public:
-  Settings();
+  /// Kept in `store`, which outlives this.
+  explicit Settings(platform::Store& store) : store_(&store) {}
   /// The mode for devices that have none of their own yet: the one last chosen
   /// in the menu.
   Mode mode() const;
@@ -61,9 +53,8 @@ class Settings {
   /// otherwise as mouse gestures. On unless turned off.
   bool native_touch() const;
   void set_native_touch(bool on);
-  /// right, left, above, below or keep
-  std::string position() const;
-  void set_position(const std::string& p);
+  platform::Placement position() const;
+  void set_position(platform::Placement p);
   /// Accept paired devices over Wi-Fi (on unless turned off).
   bool wifi() const;
   void set_wifi(bool on);
@@ -102,6 +93,16 @@ class Settings {
   /// (the menu still offers it).
   std::string declined_update() const;
   void set_declined_update(const std::string& version);
+
+  /// The computers this one may show the screen of (ViewerHosts::Encode).
+  std::string viewer_hosts() const;
+  void set_viewer_hosts(const std::string& encoded);
+  /// Another computer's screen opens full screen (on unless turned off).
+  bool viewer_full_screen() const;
+  void set_viewer_full_screen(bool on);
+  /// Spanly has run here before (Menu::OnboardIfNeeded).
+  bool onboarded() const;
+  void set_onboarded(bool on);
 
  private:
   platform::Store* store_;  // where they are kept

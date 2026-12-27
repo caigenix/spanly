@@ -16,9 +16,11 @@
 
 #include "core/link/tcp_link.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-class TcpListener {
+class TcpListener
+{
  public:
   static constexpr uint16_t kWifiPort = 27184;
   /// Connections at once whose device hasn't yet shown it is paired; more are
@@ -26,8 +28,10 @@ class TcpListener {
   static constexpr int kMaxUnproven = 64;
 
   /// `secret` gives each paired device's secret by its ID; `host_id` is this
-  /// computer's ID, which the handshake tells each device.
-  TcpListener(uint16_t port, TcpLink::SecretLookup secret, Bytes host_id);
+  /// computer's ID, which the handshake tells each device; `udp` takes the
+  /// links' video and sound (TcpLink).
+  TcpListener(uint16_t port, TcpLink::SecretLookup secret, Bytes host_id,
+              UdpEndpoint& udp);
   TcpListener(const TcpListener&) = delete;
   TcpListener& operator=(const TcpListener&) = delete;
   ~TcpListener();
@@ -54,6 +58,7 @@ class TcpListener {
   const uint16_t port_;
   const TcpLink::SecretLookup secret_;
   const Bytes host_id_;
+  UdpEndpoint& udp_;
   std::mutex m_;
   net::Socket socket_;
   std::thread thread_;
@@ -62,6 +67,9 @@ class TcpListener {
   // Shared: a connection may end after the listener.
   std::shared_ptr<std::atomic<int>> unproven_ =
       std::make_shared<std::atomic<int>>(0);
+  // Likewise, for the connections to say it with.
+  const std::shared_ptr<UnpairedLog> unpaired_ =
+      std::make_shared<UnpairedLog>();
 };
 
 }  // namespace spanly

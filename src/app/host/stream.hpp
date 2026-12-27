@@ -19,7 +19,6 @@
 #include <functional>
 #include <memory>
 #include <mutex>
-#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -28,7 +27,8 @@
 #include "core/protocol/protocol.hpp"
 #include "platform/platform.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 class Stream;
 // In stream.cpp: what Streams and its streams share (the backend, the captures
@@ -38,9 +38,12 @@ struct CaptureRoute;
 
 /// What a stream captures and how it encodes it: two devices that would differ
 /// in none of these share one.
-struct StreamSettings {
+struct StreamSettings
+{
   platform::DisplayId display = 0;
-  int width = 0, height = 0, fps = 0;
+  int width = 0;
+  int height = 0;
+  int fps = 0;
   /// The codec asked for (H.264 where the encoder can't do it).
   platform::Codec codec = platform::Codec::kH264;
   bool operator==(const StreamSettings&) const = default;
@@ -48,7 +51,8 @@ struct StreamSettings {
 
 /// A device a stream streams to (DeviceSession), called on the thread each
 /// says.
-class StreamMember {
+class StreamMember
+{
  public:
   virtual ~StreamMember() = default;
   /// Capture thread: it wants pictures now (watching, on a connected link).
@@ -57,12 +61,12 @@ class StreamMember {
   virtual bool Behind() = 0;
   /// Capture thread: this capture was skipped (it or another was behind).
   virtual void Skipped() = 0;
-  /// Encoder thread: a picture, or part `part` of one (Encoder::on_part).
-  virtual void Picture(ByteView au, bool key,
-                       const std::optional<Bytes>& config,
+  /// Encoder thread: a picture, or part `part` of one (Encoder::on_part), and
+  /// the parameter sets to send in front of it (empty: none).
+  virtual void Picture(ByteView au, bool key, ByteView config,
                        Clock::time_point captured, uint8_t part, bool last) = 0;
   /// Capture thread: the computer's sound, for the ones that asked for it.
-  virtual void Sound(const Bytes& pcm) = 0;
+  virtual void Sound(ByteView pcm) = 0;
   /// Any thread: the capture started (""), or why it didn't.
   virtual void Started(const std::shared_ptr<Stream>& stream,
                        const std::string& error) = 0;
@@ -75,10 +79,12 @@ class StreamMember {
 
 /// The streams running now (Controller): finds the one a device can share, or
 /// makes it one. Main thread.
-class Streams {
+class Streams
+{
  public:
   /// What streams are made of: the system's, or a test's.
-  struct Backend {
+  struct Backend
+  {
     std::function<std::unique_ptr<platform::Capture>()> capture;
     std::function<std::unique_ptr<platform::Encoder>(
         int width, int height, int fps, int bitrate, platform::Codec codec,
@@ -119,7 +125,8 @@ class Streams {
   std::vector<std::weak_ptr<Stream>> streams_;
 };
 
-class Stream : public std::enable_shared_from_this<Stream> {
+class Stream : public std::enable_shared_from_this<Stream>
+{
  public:
   Stream(const Stream&) = delete;
   Stream& operator=(const Stream&) = delete;
@@ -146,7 +153,8 @@ class Stream : public std::enable_shared_from_this<Stream> {
 
  private:
   friend class Streams;
-  struct Entry {
+  struct Entry
+  {
     std::weak_ptr<StreamMember> member;
     const StreamMember* id = nullptr;
     bool sound = false;
@@ -173,9 +181,9 @@ class Stream : public std::enable_shared_from_this<Stream> {
 
   // The capture's and the encoder's callbacks.
   void OnFrame(const platform::Frame& frame);
-  void OnSound(const Bytes& pcm);
+  void OnSound(ByteView pcm);
   void OnStopped(bool by_user);
-  void Deliver(ByteView au, bool key, const std::optional<Bytes>& config,
+  void Deliver(ByteView au, bool key, ByteView config,
                Clock::time_point captured, uint8_t part, bool last);
   void OnEncoderFailed();
   /// Who it streams to now, for the threads that call them back. Kept until

@@ -19,9 +19,11 @@
 
 #include "core/protocol/protocol.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-struct PairedDevice {
+struct PairedDevice
+{
   std::string id;  // hex of the device's 16-byte ID (as in its HELLO)
   std::string name;
   Bytes secret;            // 32 bytes: the key of its Wi-Fi sessions
@@ -29,7 +31,8 @@ struct PairedDevice {
   std::string usb_serial;  // when paired on the cable: its USB serial number
 };
 
-class PairedDevices {
+class PairedDevices
+{
  public:
   /// `encoded`: as saved before (Encode). `save` keeps every change.
   PairedDevices(const std::string& encoded,
@@ -40,9 +43,15 @@ class PairedDevices {
   std::optional<PairedDevice> Find(const std::string& id) const;
   std::optional<Bytes> SecretFor(const std::string& id) const;
 
+  /// The device `id` was paired on the cable, as the USB device `usb_serial`:
+  /// only then is it known there, and not asked about again.
+  bool PairedOnCable(const std::string& id,
+                     const std::string& usb_serial) const;
+
   /// Pair the device `id`, or update its name and USB serial if it is paired.
-  /// `renew` gives it a new secret even then (pairing by code: its old one may
-  /// be known elsewhere). Returns its secret.
+  /// It keeps its secret only on the cable it was paired on (PairedOnCable);
+  /// anywhere else, or with `renew` (pairing by code: its old one may be known
+  /// elsewhere), it gets a new one. Returns its secret.
   Bytes Pair(const std::string& id, const std::string& name,
              const std::string& usb_serial, bool renew);
   /// It connected: now its last use (saved at most once a minute).

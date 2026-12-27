@@ -8,16 +8,18 @@
 
 #include <algorithm>
 #include <cstring>
-#include <deque>
+#include <limits>
 #include <memory>
-#include <mutex>
 #include <string>
 
 #include "core/log.hpp"
+#include "core/media/audio_codec.hpp"
+#include "core/media/pcm_queue.hpp"
 #include "platform/mac/objc.hpp"
 #include "platform/platform.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
 using mac::Cls;
 using mac::NsString;
@@ -27,9 +29,11 @@ using mac::Ref;
 using mac::Send;
 using mac::ToString;
 
-namespace {
+namespace
+{
 
-AudioObjectID DefaultOutput() {
+AudioObjectID DefaultOutput()
+{
   AudioObjectID id = kAudioObjectUnknown;
   UInt32 size = sizeof id;
   AudioObjectPropertyAddress a{kAudioHardwarePropertyDefaultOutputDevice,
@@ -44,8 +48,10 @@ constexpr AudioObjectPropertyAddress kMute{kAudioDevicePropertyMute,
                                            kAudioDevicePropertyScopeOutput,
                                            kAudioObjectPropertyElementMain};
 
-bool Muted() {
-  UInt32 v = 0, size = sizeof v;
+bool Muted()
+{
+  UInt32 v = 0;
+  UInt32 size = sizeof v;
   AudioObjectID d = DefaultOutput();
   return d != kAudioObjectUnknown &&
          AudioObjectGetPropertyData(d, &kMute, 0, nullptr, &size, &v) ==
@@ -53,13 +59,17 @@ bool Muted() {
          v != 0;
 }
 
-void SetMuted(bool on) {
+void SetMuted(bool on)
+{
   UInt32 v = on ? 1 : 0;
   if (AudioObjectID d = DefaultOutput(); d != kAudioObjectUnknown)
+  {
     AudioObjectSetPropertyData(d, &kMute, 0, nullptr, sizeof v, &v);
+  }
 }
 
-AudioObjectID DeviceForUid(const std::string& uid) {
+AudioObjectID DeviceForUid(const std::string& uid)
+{
   CFStringRef cf =
       CFStringCreateWithCString(nullptr, uid.c_str(), kCFStringEncodingUTF8);
   AudioObjectID device = kAudioObjectUnknown;
@@ -77,60 +87,75 @@ constexpr const char* kMutedKey = "mutedMacSpeakers";
 
 }  // namespace
 
-void MuteSpeakers() {
-  auto& store = Store::Shared();
-  if (store.Boolean(kMutedKey).value_or(false) || Muted()) return;
+void MuteSpeakers(Store& store)
+{
+  if (store.Boolean(kMutedKey).value_or(false) || Muted())
+  {
+    return;
+  }
   store.Set(kMutedKey, true);
   SetMuted(true);
   Log("speakers muted: sound plays on the device only");
 }
 
-void RestoreSpeakers() {
-  auto& store = Store::Shared();
-  if (!store.Boolean(kMutedKey).value_or(false)) return;
+void RestoreSpeakers(Store& store)
+{
+  if (!store.Boolean(kMutedKey).value_or(false))
+  {
+    return;
+  }
   store.Set(kMutedKey, false);
   SetMuted(false);
   Log("speakers restored");
 }
 
-namespace {
+namespace
+{
 
-class MacPcmPlayer : public PcmPlayer {
+class MacPcmPlayer : public PcmPlayer
+{
  public:
-  static constexpr int kRate = 48000;
-  static constexpr size_t kBufferFrames = 480;  // 10 ms per queue buffer
-  static constexpr size_t kMaxQueued = kRate * 150 / 1000;
-
   explicit MacPcmPlayer(int channels)
-      : channels_(static_cast<size_t>(channels)) {}
+      : channels_(static_cast<size_t>(channels)), waiting_(channels_)
+  {}
 
-  bool Start(const std::string& uid) {
+  bool Start(const std::string& uid)
+  {
     AudioStreamBasicDescription f{};
-    f.mSampleRate = kRate;
+    f.mSampleRate = kAudioRate;
     f.mFormatID = kAudioFormatLinearPCM;
     f.mFormatFlags =
         kLinearPCMFormatFlagIsSignedInteger | kLinearPCMFormatFlagIsPacked;
     f.mChannelsPerFrame = static_cast<UInt32>(channels_);
-    f.mBitsPerChannel = 16;
-    f.mBytesPerFrame = f.mBytesPerPacket = static_cast<UInt32>(2 * channels_);
+    f.mBitsPerChannel = std::numeric_limits<uint16_t>::digits;
+    f.mBytesPerFrame = f.mBytesPerPacket =
+        static_cast<UInt32>(sizeof(int16_t) * channels_);
     f.mFramesPerPacket = 1;
     if (AudioQueueNewOutput(&f, Callback, this, nullptr, nullptr, 0, &queue_) !=
-        noErr) {
+        noErr)
+    {
       return false;
     }
-    if (!uid.empty()) {
+    if (!uid.empty())
+    {
       CFStringRef cf = CFStringCreateWithCString(nullptr, uid.c_str(),
                                                  kCFStringEncodingUTF8);
       OSStatus s = AudioQueueSetProperty(
           queue_, kAudioQueueProperty_CurrentDevice,
           static_cast<const void*>(&cf), sizeof(CFStringRef));
       CFRelease(cf);
-      if (s != noErr) return false;
+      if (s != noErr)
+      {
+        return false;
+      }
     }
-    for (int i = 0; i < 3; ++i) {
+    for (int i = 0; i < kBuffers; ++i)
+    {
       AudioQueueBufferRef b = nullptr;
       AudioQueueAllocateBuffer(
-          queue_, static_cast<UInt32>(kBufferFrames * 2 * channels_), &b);
+          queue_,
+          static_cast<UInt32>(kAudioFrameSamples * sizeof(int16_t) * channels_),
+          &b);
       Fill(b);
     }
     return AudioQueueStart(queue_, nullptr) == noErr;
@@ -138,67 +163,67 @@ class MacPcmPlayer : public PcmPlayer {
 
   MacPcmPlayer(const MacPcmPlayer&) = delete;
   MacPcmPlayer& operator=(const MacPcmPlayer&) = delete;
-  ~MacPcmPlayer() override {
-    if (queue_) AudioQueueDispose(queue_, true);
+  ~MacPcmPlayer() override
+  {
+    if (queue_)
+    {
+      AudioQueueDispose(queue_, true);
+    }
   }
 
-  void Play(const Bytes& pcm) override {
-    size_t n = pcm.size() / 2;
-    std::scoped_lock l(m_);
-    // Behind: drop rather than drift.
-    if (samples_.size() / channels_ > kMaxQueued) return;
-    const auto* s = reinterpret_cast<const int16_t*>(pcm.data());
-    samples_.insert(samples_.end(), s, s + n);
-  }
+  void Play(ByteView pcm) override { waiting_.Push(pcm); }
 
  private:
-  static void Callback(void* self, AudioQueueRef, AudioQueueBufferRef b) {
+  static constexpr int kBuffers = 3;  // of 10 ms, going round
+
+  static void Callback(void* self, AudioQueueRef, AudioQueueBufferRef b)
+  {
     static_cast<MacPcmPlayer*>(self)->Fill(b);
   }
 
   /// Next 10 ms: queued sound, then silence if the device is behind.
-  void Fill(AudioQueueBufferRef b) {
+  void Fill(AudioQueueBufferRef b)
+  {
     auto* out = static_cast<int16_t*>(b->mAudioData);
-    size_t want = kBufferFrames * channels_;
-    {
-      std::scoped_lock l(m_);
-      size_t n = std::min(want, samples_.size());
-      std::copy_n(samples_.begin(), n, out);
-      samples_.erase(samples_.begin(),
-                     samples_.begin() + static_cast<ptrdiff_t>(n));
-      std::fill(out + n, out + want, static_cast<int16_t>(0));
-    }
-    b->mAudioDataByteSize = static_cast<UInt32>(want * 2);
+    size_t want = kAudioFrameSamples * channels_;
+    size_t n = waiting_.Pop(out, want);
+    std::fill(out + n, out + want, static_cast<int16_t>(0));
+    b->mAudioDataByteSize = static_cast<UInt32>(want * sizeof(int16_t));
     AudioQueueEnqueueBuffer(queue_, b, 0, nullptr);
   }
 
   size_t channels_;
   AudioQueueRef queue_ = nullptr;
-  std::mutex m_;
-  std::deque<int16_t> samples_;
+  PcmQueue waiting_;
 };
 
 }  // namespace
 
 std::unique_ptr<PcmPlayer> PcmPlayer::Create(int channels,
-                                             const std::string& device_uid) {
+                                             const std::string& device_uid)
+{
   if (!device_uid.empty() && DeviceForUid(device_uid) == kAudioObjectUnknown)
+  {
     return nullptr;
+  }
   auto p = std::make_unique<MacPcmPlayer>(channels);
-  if (!p->Start(device_uid)) {
+  if (!p->Start(device_uid))
+  {
     Log("audio playback could not start");
     return nullptr;
   }
   return p;
 }
 
-bool MicrophoneInstalled() {
+bool MicrophoneInstalled()
+{
   return DeviceForUid(kMicrophoneUid) != kAudioObjectUnknown;
 }
 
 /// Copy the driver from the app into place and restart the audio service (admin
 /// password).
-void InstallMicrophone() {
+void InstallMicrophone()
+{
   Pool pool;
   Obj bundle = Send(Cls("NSBundle"), "mainBundle");
   std::string driver =
@@ -206,7 +231,10 @@ void InstallMicrophone() {
   const std::string dir = "/Library/Audio/Plug-Ins/HAL";
   auto quote = [](const std::string& s) {
     std::string q = "'";
-    for (char c : s) q += c == '\'' ? std::string("'\\''") : std::string(1, c);
+    for (char c : s)
+    {
+      q += c == '\'' ? std::string("'\\''") : std::string(1, c);
+    }
     return q + "'";
   };
   // Also removes the driver of the app's earlier name.
@@ -215,8 +243,12 @@ void InstallMicrophone() {
                         "/SideScreenMicrophone.driver && cp -R " +
                         quote(driver) + " " + dir + "/ && killall coreaudiod";
   std::string escaped;
-  for (char c : command) {
-    if (c == '\\' || c == '"') escaped += '\\';
+  for (char c : command)
+  {
+    if (c == '\\' || c == '"')
+    {
+      escaped += '\\';
+    }
     escaped += c;
   }
   std::string script =

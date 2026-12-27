@@ -9,12 +9,14 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <span>
 #include <string>
 #include <vector>
 
 #include "core/protocol/protocol.hpp"
 
-namespace spanly::net {
+namespace spanly::net
+{
 
 #ifdef _WIN32
 using Handle = uintptr_t;
@@ -25,7 +27,8 @@ constexpr Handle kInvalid = -1;
 #endif
 
 /// An owned socket (closed when destroyed).
-class Socket {
+class Socket
+{
  public:
   Socket() = default;
   explicit Socket(Handle h) : h_(h) {}
@@ -71,8 +74,15 @@ void SetReceiveTimeout(const Socket& s, int ms);
 bool SendAll(const Socket& s, ByteView data);
 /// > 0: bytes read; 0: connection closed; < 0: error or timeout.
 int64_t Receive(const Socket& s, uint8_t* buf, size_t size);
+/// Fills `out`. False if the connection ended, or timed out, first.
+bool ReceiveAll(const Socket& s, std::span<uint8_t> out);
+/// Where a link's reader thread receives into, on its stack: well within the
+/// 512 KB a thread has on a Mac.
+constexpr size_t kReadChunkSize = size_t{32} << 10;
+using ReadChunk = std::array<uint8_t, kReadChunkSize>;
 
-struct Interface {
+struct Interface
+{
   std::string name;
   unsigned index = 0;
   bool ipv6 = false;
@@ -87,10 +97,13 @@ std::vector<Interface> Interfaces();
 Socket Udp(bool ipv6);
 
 /// A peer's address (IPv4 or IPv6), as a received datagram came from.
-struct Address {
-  std::array<uint8_t, 128> raw{};
+struct Address
+{
+  static constexpr size_t kMaxSize = 128;  // of a sockaddr_storage
+  std::array<uint8_t, kMaxSize> raw{};
   uint32_t length = 0;
-  bool operator==(const Address& o) const {
+  bool operator==(const Address& o) const
+  {
     return length == o.length &&
            std::equal(raw.begin(), raw.begin() + length, o.raw.begin());
   }

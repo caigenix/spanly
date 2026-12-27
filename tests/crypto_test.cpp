@@ -9,20 +9,30 @@
 
 #include "core/link/udp_video.hpp"
 
-namespace spanly {
-namespace {
+namespace spanly
+{
+namespace
+{
 
 // The same vectors are checked by the Android app (SecureChannelTest).
-void Vectors(Bytes& secret, Bytes& cn, Bytes& sn) {
-  for (uint8_t i = 1; i <= 32; ++i) secret.push_back(i);
-  for (uint8_t i = 0; i < 16; ++i) {
-    cn.push_back(0xA0 + i);
-    sn.push_back(0xB0 + i);
+void Vectors(Bytes& secret, crypto::SessionNonce& cn, crypto::SessionNonce& sn)
+{
+  for (uint8_t i = 1; i <= 32; ++i)
+  {
+    secret.push_back(i);
+  }
+  for (uint8_t i = 0; i < 16; ++i)
+  {
+    cn[i] = 0xA0 + i;
+    sn[i] = 0xB0 + i;
   }
 }
 
-TEST(CryptoTest, DerivesTheSameKeysAsTheDevice) {
-  Bytes secret, cn, sn;
+TEST(CryptoTest, DerivesTheSameKeysAsTheDevice)
+{
+  Bytes secret;
+  crypto::SessionNonce cn{};
+  crypto::SessionNonce sn{};
   Vectors(secret, cn, sn);
   auto keys = crypto::ServerKeys(secret, cn, sn);
   EXPECT_EQ(ToHex(keys.receive),
@@ -31,8 +41,11 @@ TEST(CryptoTest, DerivesTheSameKeysAsTheDevice) {
             "870ed19deb24707f0404ce34e8bb337eaeca4c7422884fe35faa23d1b05cbb57");
 }
 
-TEST(CryptoTest, SealsLikeTheDevice) {
-  Bytes secret, cn, sn;
+TEST(CryptoTest, SealsLikeTheDevice)
+{
+  Bytes secret;
+  crypto::SessionNonce cn{};
+  crypto::SessionNonce sn{};
   Vectors(secret, cn, sn);
   auto keys = crypto::ServerKeys(secret, cn, sn);
   std::string text = "hello tablet";
@@ -41,7 +54,8 @@ TEST(CryptoTest, SealsLikeTheDevice) {
             "0abf9ce6e9fcb34d91cbf7019062ffe0b45bd93794ff6d3b1b1b9eb8");
 }
 
-TEST(CryptoTest, RoundTripsAndRejectsTampering) {
+TEST(CryptoTest, RoundTripsAndRejectsTampering)
+{
   crypto::Key key{};
   crypto::RandomBytes(key.data(), key.size());
   Bytes plain{1, 2, 3, 4, 5};
@@ -52,13 +66,18 @@ TEST(CryptoTest, RoundTripsAndRejectsTampering) {
   EXPECT_FALSE(crypto::Open(sealed, key, 7).has_value());
 }
 
-TEST(CryptoTest, AeadSealsAsSealDoesAlsoInPlace) {
+TEST(CryptoTest, AeadSealsAsSealDoesAlsoInPlace)
+{
   crypto::Key key{};
   crypto::RandomBytes(key.data(), key.size());
   Bytes plain(100);
-  for (size_t i = 0; i < plain.size(); ++i) plain[i] = static_cast<uint8_t>(i);
+  for (size_t i = 0; i < plain.size(); ++i)
+  {
+    plain[i] = static_cast<uint8_t>(i);
+  }
   crypto::Aead aead(key);
-  for (uint64_t counter : {0U, 1U, 7U}) {
+  for (uint64_t counter : {0U, 1U, 7U})
+  {
     Bytes expected = crypto::Seal(plain, key, counter);
     Bytes out(plain.size() + crypto::kTagSize);
     aead.Seal(plain.data(), plain.size(), out.data(), counter);
@@ -70,31 +89,39 @@ TEST(CryptoTest, AeadSealsAsSealDoesAlsoInPlace) {
   }
 }
 
-TEST(UdpPacketizerTest, PacketizesVideoIntoSealedDatagrams) {
+TEST(UdpPacketizerTest, PacketizesVideoIntoSealedDatagrams)
+{
   crypto::Key key{};
   crypto::RandomBytes(key.data(), key.size());
   UdpPacketizer p(key);
   Bytes payload(3000);
-  for (size_t i = 0; i < payload.size(); ++i) {
+  for (size_t i = 0; i < payload.size(); ++i)
+  {
     payload[i] = static_cast<uint8_t>(i);
   }
   // The payload comes in two pieces (a frame's header, then its picture),
   // split anywhere: at a datagram's edge, inside one, or not at all.
   uint64_t expected_seq = 1;
-  for (size_t split : {0U, 5U, 1150U, 1500U, 3000U}) {
-    p.Start(static_cast<uint8_t>(Msg::kFrame), 42,
-            ByteView(payload).first(split), ByteView(payload).subspan(split));
+  for (size_t split : {0U, 5U, 1150U, 1500U, 3000U})
+  {
+    p.Start(Msg::kFrame, 42, ByteView(payload).first(split),
+            ByteView(payload).subspan(split));
     Bytes joined;
     size_t i = 0;
     // As pointers: gtest would print a uint8_t* as a string.
     const void* memory = nullptr;
-    for (ByteView d = p.Next(); !d.empty(); d = p.Next(), ++i) {
-      if (!memory) memory = d.data();
+    for (ByteView d = p.Next(); !d.empty(); d = p.Next(), ++i)
+    {
+      if (!memory)
+      {
+        memory = d.data();
+      }
       // Every datagram in the same memory.
       EXPECT_EQ(static_cast<const void*>(d.data()), memory);
       EXPECT_LE(d.size(), 1200U);
       uint64_t seq = 0;
-      for (int b = 0; b < 8; ++b) {
+      for (int b = 0; b < 8; ++b)
+      {
         seq = (seq << 8U) | d[static_cast<size_t>(b)];
       }
       EXPECT_EQ(seq, expected_seq++);
@@ -108,7 +135,8 @@ TEST(UdpPacketizerTest, PacketizesVideoIntoSealedDatagrams) {
       EXPECT_EQ((*plain)[11], i);
       EXPECT_EQ((*plain)[12], 1U);  // parity count
       // Three data shards, then one parity shard.
-      if (i < 3) {
+      if (i < 3)
+      {
         joined.insert(joined.end(), plain->begin() + UdpPacketizer::kHeader,
                       plain->end());
       }

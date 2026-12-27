@@ -1,5 +1,31 @@
-# C++ style for src/, tests/ and fuzz/: the Google C++ Style Guide
-# (https://google.github.io/styleguide/cppguide.html), checked in CI with clang-format 23.
+# C++ layout for src/, tests/, fuzz/ and bench/, checked in CI with clang-format 23: the Google C++
+# Style Guide's (https://google.github.io/styleguide/cppguide.html), but for the braces. They are
+# Allman's, each on a line of its own, and every body has them, also one of a single statement
+# (AGENTS.md, "Braces").
 BasedOnStyle: Google
 Language: Cpp
 Standard: Latest
+InsertBraces: true
+AllowShortBlocksOnASingleLine: Never
+AllowShortFunctionsOnASingleLine: Inline  # { return size_; } inside its class
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterCaseLabel: true
+  AfterClass: true
+  AfterControlStatement: Always
+  AfterEnum: true
+  AfterExternBlock: true
+  AfterFunction: true
+  AfterNamespace: true
+  AfterStruct: true
+  AfterUnion: true
+  BeforeCatch: true
+  BeforeElse: true
+  BeforeWhile: true
+  # A lambda is part of an expression: its brace stays with it.
+  BeforeLambdaBody: false
+  SplitEmptyFunction: false
+  SplitEmptyRecord: false
+  SplitEmptyNamespace: false

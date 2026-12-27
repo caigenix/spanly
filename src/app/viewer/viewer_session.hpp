@@ -18,27 +18,32 @@
 #include <optional>
 #include <string>
 
+#include "app/i18n.hpp"
 #include "core/link/tcp_client.hpp"
 #include "core/media/audio_codec.hpp"
 #include "platform/platform.hpp"
 #include "platform/viewer.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 /// What the host said it offers (MODE and DISPLAY_OPTIONS).
-struct HostChoices {
-  uint8_t mode = 0;        // 0 extend, 1 mirror
-  uint8_t modes = 0;       // bit 0 extend, bit 1 mirror
-  uint8_t resolution = 0;  // 0 automatic, 1 sharpest, 2 lightest
+struct HostChoices
+{
+  Mode mode = Mode::kExtend;
+  uint8_t modes = 0;  // bit 0 extend, bit 1 mirror
+  Quality resolution = Quality::kAuto;
   uint16_t text_size = 0;  // percent, 0 = the host's own choice
   uint8_t frame_rate = 0;  // 0 automatic
   uint8_t can_choose = 0;  // bit 0 resolution, bit 1 text size, bit 2 rate
   bool known = false;      // DISPLAY_OPTIONS came
 };
 
-class ViewerSession : public std::enable_shared_from_this<ViewerSession> {
+class ViewerSession : public std::enable_shared_from_this<ViewerSession>
+{
  public:
-  struct Events {
+  struct Events
+  {
     /// The connection ended (any reason but Stop()): try to reconnect.
     std::function<void(const std::string& reason)> lost;
     /// The user closed the window: the session is over.
@@ -47,9 +52,21 @@ class ViewerSession : public std::enable_shared_from_this<ViewerSession> {
     std::function<void(bool full_screen)> full_screen;
   };
 
-  /// `own_id` (hex) and `own_name` go in HELLO.
+  /// What a session shows the other computer with: the system's, or a test's.
+  struct Backend
+  {
+    /// platform::ViewerWindow::Create
+    std::function<std::unique_ptr<platform::ViewerWindow>(
+        const std::string& title, platform::ViewerWindow::Input input)>
+        window;
+    /// platform::PcmPlayer::Create
+    std::function<std::unique_ptr<platform::PcmPlayer>(int channels)> player;
+  };
+
+  /// `own_id` (hex) and `own_name` go in HELLO. `backend` outlives it.
   ViewerSession(std::string host_id, std::string host_name, std::string own_id,
-                std::string own_name, Events events);
+                std::string own_name, Language text, Events events,
+                const Backend& backend);
   ~ViewerSession();
   ViewerSession(const ViewerSession&) = delete;
   ViewerSession& operator=(const ViewerSession&) = delete;
@@ -65,8 +82,8 @@ class ViewerSession : public std::enable_shared_from_this<ViewerSession> {
   const std::string& HostName() const { return host_name_; }
   bool Connected() const;
   HostChoices Choices() const;
-  void SetMode(uint8_t mode);
-  void SetResolution(uint8_t resolution);
+  void SetMode(Mode mode);
+  void SetResolution(Quality resolution);
   void SetFullScreen(bool on);
 
  private:
@@ -80,7 +97,9 @@ class ViewerSession : public std::enable_shared_from_this<ViewerSession> {
   const std::string host_id_;
   std::string host_name_;
   const std::string own_id_, own_name_;
+  const Language text_;
   Events events_;
+  const Backend& backend_;
   // The window; the connection's thread feeds its decoder, so it goes away
   // only under video_m_.
   std::mutex video_m_;
@@ -89,7 +108,7 @@ class ViewerSession : public std::enable_shared_from_this<ViewerSession> {
   // part it needs, and the parts so far.
   uint32_t part_frame_ = 0;
   int next_part_ = -1;  // -1: none under way
-  Bytes parts_;
+  Buffer parts_;
   std::unique_ptr<platform::PcmPlayer> sound_;  // connection's thread
   AudioDecoder sound_decoder_;                  // the host's Opus, ditto
   platform::ScreenInfo hello_screen_;           // as the last HELLO said

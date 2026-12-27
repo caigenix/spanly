@@ -7,70 +7,104 @@
 // next. Whichever brings an input first delivers it; TCP still brings
 // everything, in order, when UDP loses more than that.
 
+#include <array>
 #include <cstdint>
-#include <numeric>
-#include <optional>
 #include <utility>
 
 #include "core/link/tcp_link.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-namespace {
+namespace
+{
 
-constexpr size_t kInputHead = 5;    // first input u32, count u8
-constexpr size_t kMessageHead = 3;  // type u8, length u16
-constexpr size_t kMaxEarly = 64;
+constexpr size_t kInputHead = sizeof(uint32_t) + 1;    // first input, count
+constexpr size_t kMessageHead = 1 + sizeof(uint16_t);  // type, length
 
 }  // namespace
 
 /// UDP receive thread.
-void TcpLink::InputDatagram(ByteView datagram) {
-  if (datagram.size() < 8 + crypto::kTagSize + kInputHead) return;
-  uint64_t seq =
-      std::accumulate(datagram.begin(), datagram.begin() + 8, uint64_t{0},
-                      [](uint64_t v, uint8_t b) { return (v << 8U) | b; });
-  std::optional<Bytes> plain =
-      crypto::Open(datagram.subspan(8), input_key_, seq);
-  if (!plain || plain->size() < kInputHead) return;
-  const Bytes& p = *plain;
+void TcpLink::OnDatagram(ByteView datagram)
+{
+  constexpr size_t kAround = kUdpSeqSize + crypto::kTagSize;
+  if (datagram.size() < kAround + kInputHead ||
+      datagram.size() > kMaxUdpReceive)
+  {
+    return;
+  }
+  auto seq = LoadBig<uint64_t>(datagram.data());
+  std::array<uint8_t, kMaxUdpReceive> plain{};
+  size_t length = datagram.size() - kAround;
+  if (!input_aead_ || !input_aead_->Open(datagram.data() + kUdpSeqSize, length,
+                                         plain.data(), seq))
+  {
+    return;
+  }
   std::scoped_lock l(input_m_);
-  if (seq <= input_seq_) return;  // a late one: its input came again since
+  if (seq <= input_seq_)
+  {
+    return;  // a late one: its input came again since
+  }
   input_seq_ = seq;
-  uint32_t first = U32At(p, 0);
-  size_t count = p[4];
-  size_t off = kInputHead;
-  for (size_t i = 0; i < count; ++i) {
-    if (off + kMessageHead > p.size()) return;
-    uint8_t type = p[off];
-    size_t length = (static_cast<size_t>(p[off + 1]) << 8U) | p[off + 2];
-    off += kMessageHead;
-    if (off + length > p.size() || !IsInput(type) || !Plausible(type, length)) {
+  FieldReader in(ByteView(plain.data(), length));
+  uint32_t first = in.U32();
+  uint32_t count = in.U8();
+  for (uint32_t i = 0; i < count; ++i)
+  {
+    if (in.Left() < kMessageHead)
+    {
       return;
     }
-    Message m{type, Bytes(p.begin() + static_cast<ptrdiff_t>(off),
-                          p.begin() + static_cast<ptrdiff_t>(off + length))};
-    off += length;
-    Input(first + static_cast<uint32_t>(i), m);
+    uint8_t said = in.U8();
+    size_t size = in.U16();
+    auto type = static_cast<Msg>(said);
+    if (size > in.Left() || !IsInput(type) || !Plausible(said, size))
+    {
+      return;
+    }
+    Input(first + i, {type, in.Raw(size)});
   }
 }
 
 /// Delivers input `index` if it is the next one, then any that came early
 /// and now follow it; drops what was already delivered.
-void TcpLink::Input(uint32_t index, const Message& m) {
+void TcpLink::Input(uint32_t index, const Message& m)
+{
   auto ahead = static_cast<int32_t>(index - next_input_);
-  if (ahead < 0) return;
-  if (ahead > 0) {
-    if (early_.size() < kMaxEarly) early_.emplace(index, m);
+  if (ahead < 0)
+  {
+    return;
+  }
+  if (ahead > 0)
+  {
+    if (std::cmp_greater_equal(ahead, kMaxEarly))
+    {
+      return;  // TCP brings it
+    }
+    EarlyInput& early = early_[index % kMaxEarly];
+    if (early.waiting)
+    {
+      return;
+    }
+    early.waiting = true;
+    early.type = m.type;
+    early.payload.clear();
+    early.payload.Append(m.payload);
     return;
   }
   Link::HandleMessage(m);
-  early_.erase(index);  // if it also came early by the other path
+  early_[index % kMaxEarly].waiting = false;  // if it also came early
   ++next_input_;
-  for (auto it = early_.find(next_input_); it != early_.end();
-       it = early_.find(next_input_)) {
-    Link::HandleMessage(it->second);
-    early_.erase(it);
+  for (;;)
+  {
+    EarlyInput& next = early_[next_input_ % kMaxEarly];
+    if (!next.waiting)
+    {
+      return;
+    }
+    Link::HandleMessage({next.type, next.payload});
+    next.waiting = false;
     ++next_input_;
   }
 }

@@ -25,10 +25,12 @@
 #include "core/security/crypto.hpp"
 #include "core/security/records.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 /// Where to connect: a host name or address, and a port.
-struct HostAddress {
+struct HostAddress
+{
   std::string host;
   uint16_t port = 0;
 };
@@ -42,21 +44,15 @@ std::optional<HostAddress> ParseAddress(std::string_view text,
 /// `timeout_ms`, trying each address the name resolves to. Invalid on failure.
 net::Socket ConnectTcp(const std::string& host, uint16_t port, int timeout_ms);
 
-/// Collects bytes from a host and yields complete messages, skipping anything
-/// that doesn't start a plausible one: Reader, with the checks for what a host
-/// sends.
-class ViewerReader {
+/// Reader with the checks for what a host sends.
+class ViewerReader : public Reader
+{
  public:
-  void Push(ByteView data);
-  std::optional<Message> Next();
-  size_t skipped = 0;  // bytes skipped to get back in sync
-
- private:
-  Bytes buf_;
-  size_t start_ = 0;
+  ViewerReader() : Reader(PlausibleToViewer) {}
 };
 
-class ViewerLink : public std::enable_shared_from_this<ViewerLink> {
+class ViewerLink : public std::enable_shared_from_this<ViewerLink>
+{
  public:
   /// The secret this computer was given by the paired host with this ID (hex),
   /// or none: not paired with it. Called on the handshake's thread.
@@ -80,7 +76,7 @@ class ViewerLink : public std::enable_shared_from_this<ViewerLink> {
   void Close(const std::string& reason);
   bool Closed() const;
 
-  /// Each message from the host, on the reader thread.
+  /// Each message from the host, on the reader thread; valid during the call.
   std::function<void(const Message&)> on_message;
   /// Once, when the connection ends (any thread).
   std::function<void(const std::string& reason)> on_closed;
