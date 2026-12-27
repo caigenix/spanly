@@ -183,7 +183,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Opens every complete record at the front of <span class="tt">raw</span> (and removes it), passing the plaintext to <span class="tt">out</span>. False if a record is too long or fails authentication: the connection is bad. </p>
+<p>Opens every complete record at the front of <span class="tt">raw</span> (and removes it), passing the plaintext to <span class="tt">out</span>. Each record is decrypted where it lies, with the key set up once, so this allocates nothing beyond what <span class="tt">out</span> takes. False if a record is too long or fails authentication: the connection is bad. </p>
 
 <p class="definition">Definition at line <a class="el" href="records_8cpp_source.html#l00038">38</a> of file <a class="el" href="records_8cpp_source.html">records.cpp</a>.</p>
 
@@ -214,7 +214,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Whether a record has opened: the other end knows the secret. </p>
 
-<p class="definition">Definition at line <a class="el" href="records_8hpp_source.html#l00043">43</a> of file <a class="el" href="records_8hpp_source.html">records.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="records_8hpp_source.html#l00045">45</a> of file <a class="el" href="records_8hpp_source.html">records.hpp</a>.</p>
 
 </div>
 </div>
