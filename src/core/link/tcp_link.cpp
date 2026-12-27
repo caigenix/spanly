@@ -171,10 +171,11 @@ void TcpLink::OnRegistered(const net::Address& from, bool heard) {
     udp_peer_ = from;  // also follows the device if its address changes
   }
   if (!first) return;
-  queue_.Push(Msg::kUdpReady);
   bool held = hold_until_.exchange(0) != 0;
   // At the start nothing went over TCP: a keyframe only if one was dropped.
   if (!held || need_key_.load()) NeedKeyframe();
+  // Said last, when it is true: nothing is held, the keyframe is asked for.
+  queue_.Push(Msg::kUdpReady);
   Log("Wi-Fi video and sound over UDP");
 }
 
