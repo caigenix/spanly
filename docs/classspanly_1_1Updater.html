@@ -124,10 +124,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classspanly_1_
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:ad53cb83f1b4dc986a00a3f3663eae2d3" id="r_ad53cb83f1b4dc986a00a3f3663eae2d3"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad53cb83f1b4dc986a00a3f3663eae2d3">Updater</a> (<a class="el" href="classspanly_1_1Settings.html">Settings</a> &amp;settings, std::function&lt; bool()&gt; busy)</td></tr>
+<tr class="memitem:a9b320da063271da5295dd74672b877f8" id="r_a9b320da063271da5295dd74672b877f8"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a9b320da063271da5295dd74672b877f8">Updater</a> (<a class="el" href="classspanly_1_1Settings.html">Settings</a> &amp;settings, <a class="el" href="classspanly_1_1Language.html">Language</a> text, std::function&lt; bool()&gt; busy)</td></tr>
 <tr class="memitem:a063718d62aa4e79c545df06a4c8f5023" id="r_a063718d62aa4e79c545df06a4c8f5023"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a063718d62aa4e79c545df06a4c8f5023">~Updater</a> ()</td></tr>
 <tr class="memitem:a2d387ad06a1a74091249e7966e7e3516" id="r_a2d387ad06a1a74091249e7966e7e3516"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a2d387ad06a1a74091249e7966e7e3516">Updater</a> (const Updater &amp;)=delete</td></tr>
-<tr class="memitem:a7ecb0b7683acbed55548b140d4f618b0" id="r_a7ecb0b7683acbed55548b140d4f618b0"><td class="memItemLeft"><a class="el" href="#ad53cb83f1b4dc986a00a3f3663eae2d3">Updater</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a7ecb0b7683acbed55548b140d4f618b0">operator=</a> (const <a class="el" href="#ad53cb83f1b4dc986a00a3f3663eae2d3">Updater</a> &amp;)=delete</td></tr>
+<tr class="memitem:a7ecb0b7683acbed55548b140d4f618b0" id="r_a7ecb0b7683acbed55548b140d4f618b0"><td class="memItemLeft"><a class="el" href="#a9b320da063271da5295dd74672b877f8">Updater</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a7ecb0b7683acbed55548b140d4f618b0">operator=</a> (const <a class="el" href="#a9b320da063271da5295dd74672b877f8">Updater</a> &amp;)=delete</td></tr>
 <tr class="memitem:a156fe2aa09c84aba1779b625dd508ade" id="r_a156fe2aa09c84aba1779b625dd508ade"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a156fe2aa09c84aba1779b625dd508ade">Enabled</a> () const</td></tr>
 <tr class="memitem:a9679136afad6aa81121ab6dba6209388" id="r_a9679136afad6aa81121ab6dba6209388"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a9679136afad6aa81121ab6dba6209388">Start</a> ()</td></tr>
 <tr class="memdesc:a9679136afad6aa81121ab6dba6209388"><td class="mdescLeft">&#160;</td><td class="mdescRight">The daily check, from a little after now.  <br /></td></tr>
@@ -135,10 +135,10 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="updater_8hpp_source.html#l00030">30</a> of file <a class="el" href="updater_8hpp_source.html">updater.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="updater_8hpp_source.html#l00031">31</a> of file <a class="el" href="updater_8hpp_source.html">updater.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="ad53cb83f1b4dc986a00a3f3663eae2d3" name="ad53cb83f1b4dc986a00a3f3663eae2d3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad53cb83f1b4dc986a00a3f3663eae2d3">&#9670;&#160;</a></span>Updater() <span class="overload">[1/2]</span></h2>
+<a id="a9b320da063271da5295dd74672b877f8" name="a9b320da063271da5295dd74672b877f8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9b320da063271da5295dd74672b877f8">&#9670;&#160;</a></span>Updater() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -151,13 +151,18 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype"><a class="el" href="classspanly_1_1Language.html">Language</a></td>          <td class="paramname"><span class="paramname"><em>text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
           <td class="paramtype">std::function&lt; bool()&gt;</td>          <td class="paramname"><span class="paramname"><em>busy</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 <p><span class="tt">busy</span>: a device is connected, or its screen shown: a new version found by the daily check waits until it isn't before it is offered. </p>
 
-<p class="definition">Definition at line <a class="el" href="updater_8cpp_source.html#l00083">83</a> of file <a class="el" href="updater_8cpp_source.html">updater.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="updater_8cpp_source.html#l00085">85</a> of file <a class="el" href="updater_8cpp_source.html">updater.cpp</a>.</p>
 
 </div>
 </div>
@@ -176,7 +181,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="updater_8cpp_source.html#l00090">90</a> of file <a class="el" href="updater_8cpp_source.html">updater.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="updater_8cpp_source.html#l00093">93</a> of file <a class="el" href="updater_8cpp_source.html">updater.cpp</a>.</p>
 
 </div>
 </div>
@@ -222,7 +227,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>Whether this copy offers updates: a published version of Spanly built with the key to check them (CMakeLists.txt, SPANLY_UPDATE_KEY), or any version when SPANLY_UPDATE_URL names an update file to try. </p>
 
-<p class="definition">Definition at line <a class="el" href="updater_8cpp_source.html#l00092">92</a> of file <a class="el" href="updater_8cpp_source.html">updater.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="updater_8cpp_source.html#l00095">95</a> of file <a class="el" href="updater_8cpp_source.html">updater.cpp</a>.</p>
 
 </div>
 </div>
@@ -242,7 +247,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>For the menu: the new version to install, "Check for Updates…" and checking automatically; nothing where updates are off. </p>
 
-<p class="definition">Definition at line <a class="el" href="updater_8cpp_source.html#l00272">272</a> of file <a class="el" href="updater_8cpp_source.html">updater.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="updater_8cpp_source.html#l00280">280</a> of file <a class="el" href="updater_8cpp_source.html">updater.cpp</a>.</p>
 
 </div>
 </div>
@@ -256,9 +261,9 @@ Public Member Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#ad53cb83f1b4dc986a00a3f3663eae2d3">Updater</a> &amp; spanly::Updater::operator= </td>
+          <td class="memname"><a class="el" href="#a9b320da063271da5295dd74672b877f8">Updater</a> &amp; spanly::Updater::operator= </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="#ad53cb83f1b4dc986a00a3f3663eae2d3">Updater</a> &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="#a9b320da063271da5295dd74672b877f8">Updater</a> &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -288,7 +293,7 @@ Public Member Functions</h2></td></tr>
 
 <p>The daily check, from a little after now. </p>
 
-<p class="definition">Definition at line <a class="el" href="updater_8cpp_source.html#l00097">97</a> of file <a class="el" href="updater_8cpp_source.html">updater.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="updater_8cpp_source.html#l00100">100</a> of file <a class="el" href="updater_8cpp_source.html">updater.cpp</a>.</p>
 
 </div>
 </div>

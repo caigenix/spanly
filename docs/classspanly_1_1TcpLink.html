@@ -143,7 +143,7 @@ Public Types</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a83c9346cadb66937ab6b2d03e2e63c30" id="r_a83c9346cadb66937ab6b2d03e2e63c30"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a83c9346cadb66937ab6b2d03e2e63c30">TcpLink</a> (<a class="el" href="classspanly_1_1net_1_1Socket.html">net::Socket</a> socket, <a class="el" href="#a395a2bb4e7d6719e5af9c31d25366a90">SecretLookup</a> secret, std::string peer, <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> host_id, <a class="el" href="classspanly_1_1UdpEndpoint.html">UdpEndpoint</a> &amp;udp, <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> preread={}, std::shared_ptr&lt; void &gt; place=nullptr)</td></tr>
+<tr class="memitem:a7b2bb9272341a60756ad990223371dd4" id="r_a7b2bb9272341a60756ad990223371dd4"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7b2bb9272341a60756ad990223371dd4">TcpLink</a> (<a class="el" href="classspanly_1_1net_1_1Socket.html">net::Socket</a> socket, <a class="el" href="#a395a2bb4e7d6719e5af9c31d25366a90">SecretLookup</a> secret, std::string peer, <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> host_id, <a class="el" href="classspanly_1_1UdpEndpoint.html">UdpEndpoint</a> &amp;udp, <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> preread={}, std::shared_ptr&lt; void &gt; place=nullptr, std::shared_ptr&lt; <a class="el" href="classspanly_1_1UnpairedLog.html">UnpairedLog</a> &gt; unpaired=nullptr)</td></tr>
 <tr class="memitem:ac8ab275a80b2928d692005b25c4aa3d6" id="r_ac8ab275a80b2928d692005b25c4aa3d6"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ac8ab275a80b2928d692005b25c4aa3d6">~TcpLink</a> () override</td></tr>
 <tr class="memitem:adf36fe14f61940f4b6182bbd47f0f890" id="r_adf36fe14f61940f4b6182bbd47f0f890"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#adf36fe14f61940f4b6182bbd47f0f890">DeviceId</a> () const override</td></tr>
 <tr class="memdesc:adf36fe14f61940f4b6182bbd47f0f890"><td class="mdescLeft">&#160;</td><td class="mdescRight">The paired device it proved to be (hex ID), once the handshake is done.  <br /></td></tr>
@@ -208,12 +208,11 @@ Protected Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
 Additional Inherited Members</h2></td></tr>
 <tr class="inherit_header pub_static_methods_classspanly_1_1Link"><td colspan="2">Static Public Member Functions inherited from <a class="el" href="classspanly_1_1Link.html">spanly::Link</a></td></tr>
-<tr class="memitem:a189cdf67bc50542c55d86d0b987f6945 pub_static_methods_classspanly_1_1Link" id="r_a189cdf67bc50542c55d86d0b987f6945"><td class="memItemLeft">static std::shared_ptr&lt; <a class="el" href="classspanly_1_1Link.html">Link</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a189cdf67bc50542c55d86d0b987f6945">None</a> ()</td></tr>
 <tr class="memitem:ac49dbdc5ac997de675a405edfd01dc9d pub_static_methods_classspanly_1_1Link" id="r_ac49dbdc5ac997de675a405edfd01dc9d"><td class="memItemLeft">static const char *&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#ac49dbdc5ac997de675a405edfd01dc9d">KindName</a> (<a class="el" href="classspanly_1_1Link.html#a0221b84a9f8817b355354881763a8db5">Kind</a> k)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="tcp__link_8hpp_source.html#l00038">38</a> of file <a class="el" href="tcp__link_8hpp_source.html">tcp_link.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8hpp_source.html#l00052">52</a> of file <a class="el" href="tcp__link_8hpp_source.html">tcp_link.hpp</a>.</p>
 </div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
 <a id="a395a2bb4e7d6719e5af9c31d25366a90" name="a395a2bb4e7d6719e5af9c31d25366a90"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a395a2bb4e7d6719e5af9c31d25366a90">&#9670;&#160;</a></span>SecretLookup</h2>
@@ -230,13 +229,13 @@ Additional Inherited Members</h2></td></tr>
 <div class="line">std::function&lt;std::optional&lt;Bytes&gt;(<span class="keyword">const</span> std::string&amp; <span class="keywordtype">id</span>)&gt;</div>
 </div><!-- fragment --><p>A paired device's secret by its ID (hex), or none: not paired. Called on the link's reader thread. </p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8hpp_source.html#l00042">42</a> of file <a class="el" href="tcp__link_8hpp_source.html">tcp_link.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8hpp_source.html#l00056">56</a> of file <a class="el" href="tcp__link_8hpp_source.html">tcp_link.hpp</a>.</p>
 
 </div>
 </div>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a83c9346cadb66937ab6b2d03e2e63c30" name="a83c9346cadb66937ab6b2d03e2e63c30"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a83c9346cadb66937ab6b2d03e2e63c30">&#9670;&#160;</a></span>TcpLink()</h2>
+<a id="a7b2bb9272341a60756ad990223371dd4" name="a7b2bb9272341a60756ad990223371dd4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7b2bb9272341a60756ad990223371dd4">&#9670;&#160;</a></span>TcpLink()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -274,13 +273,18 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">std::shared_ptr&lt; void &gt;</td>          <td class="paramname"><span class="paramname"><em>place</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>&#160;)</td>
+          <td class="paramtype">std::shared_ptr&lt; void &gt;</td>          <td class="paramname"><span class="paramname"><em>place</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::shared_ptr&lt; <a class="el" href="classspanly_1_1UnpairedLog.html">UnpairedLog</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>unpaired</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p><span class="tt">preread</span>: the connection's first bytes, already read by the listener. <span class="tt">host_id</span>: this computer's 16-byte ID, told to the device in the handshake (it picks its pairing by it). <span class="tt">udp</span>: where video and sound go out, for a device that can take them over UDP. <span class="tt">place</span>: the listener's count of connections that have proven nothing yet, let go of once this one has or ends. </p>
+<p><span class="tt">preread</span>: the connection's first bytes, already read by the listener. <span class="tt">host_id</span>: this computer's 16-byte ID, told to the device in the handshake (it picks its pairing by it). <span class="tt">udp</span>: where video and sound go out, for a device that can take them over UDP. <span class="tt">place</span>: the listener's count of connections that have proven nothing yet, let go of once this one has or ends. <span class="tt">unpaired</span>: where it says that its device isn't paired (null: nowhere), the listener's too. </p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00062">62</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00055">55</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 
 </div>
 </div>
@@ -325,7 +329,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00239">239</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00234">234</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 
 </div>
 </div>
@@ -356,7 +360,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classspanly_1_1Link.html#ab9562b24c633c234ccdca8ce4821b67f">spanly::Link</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00088">88</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00083">83</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 
 </div>
 </div>
@@ -387,7 +391,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classspanly_1_1Link.html#abc22c3d13d1475a77a2306ff692c4f8f">spanly::Link</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00075">75</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00070">70</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 
 </div>
 </div>
@@ -416,7 +420,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classspanly_1_1Link.html#a40b274a17b2a234b9b51d559d16a67a1">spanly::Link</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00256">256</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00251">251</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 
 </div>
 </div>
@@ -445,7 +449,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classspanly_1_1Link.html#ad3b4bbfe5bee90a3fe6c437f64671e19">spanly::Link</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8hpp_source.html#l00063">63</a> of file <a class="el" href="tcp__link_8hpp_source.html">tcp_link.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8hpp_source.html#l00079">79</a> of file <a class="el" href="tcp__link_8hpp_source.html">tcp_link.hpp</a>.</p>
 
 </div>
 </div>
@@ -513,7 +517,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1UdpPeer.html#a89a7bad410f891d407397d41810d4cdb">spanly::UdpPeer</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00159">159</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00154">154</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 
 </div>
 </div>
@@ -534,7 +538,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Start the reader and writer threads (after the callbacks are set). </p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00082">82</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00077">77</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 
 </div>
 </div>
@@ -574,7 +578,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classspanly_1_1Link.html#a9fb027282820735bfe7fb0ade56aab2b">spanly::Link</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00093">93</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00088">88</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
 
 </div>
 </div>
@@ -592,7 +596,7 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 <p>Called once when the connection ends, whether or not the device said HELLO. </p>
 
-<p class="definition">Definition at line <a class="el" href="tcp__link_8hpp_source.html#l00073">73</a> of file <a class="el" href="tcp__link_8hpp_source.html">tcp_link.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tcp__link_8hpp_source.html#l00089">89</a> of file <a class="el" href="tcp__link_8hpp_source.html">tcp_link.hpp</a>.</p>
 
 </div>
 </div>

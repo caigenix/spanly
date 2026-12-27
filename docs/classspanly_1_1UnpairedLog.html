@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Spanly: Member List</title>
+<title>Spanly: spanly::UnpairedLog Class Reference</title>
 <link rel="icon" href="linux-icon-256.png" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
   </div>
 </div>
 <script type="text/javascript">
-document.addEventListener('DOMContentLoaded',() => { initNavTree('structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry.html','',''); });
+document.addEventListener('DOMContentLoaded',() => { initNavTree('classspanly_1_1UnpairedLog.html','','classspanly_1_1UnpairedLog-members'); });
 </script>
 <div id="container">
 <div id="doc-content">
@@ -116,20 +116,85 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structspanly_1
 </div>
 
 <div class="header">
-  <div class="headertitle"><div class="title">spanly::platform::screen::anonymous_namespace{screen.cpp}::Registry Member List</div></div>
+  <div class="headertitle"><div class="title">spanly::UnpairedLog Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
 
-<p>This is the complete list of members for <a class="el" href="structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry.html">spanly::platform::screen::anonymous_namespace{screen.cpp}::Registry</a>, including all inherited members.</p>
-<table class="directory">
-  <tr class="even"><td class="entry"><a class="el" href="structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry.html#a22d7b068f474798a9c77e3d244e19352">lock</a></td><td class="entry"><a class="el" href="structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry.html">spanly::platform::screen::anonymous_namespace{screen.cpp}::Registry</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry.html#a56390599ab6f43b1f375d57caf433ae1">sessions</a></td><td class="entry"><a class="el" href="structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry.html">spanly::platform::screen::anonymous_namespace{screen.cpp}::Registry</a></td><td class="entry"></td></tr>
-</table></div><!-- contents -->
+<p><code>#include &lt;<a class="el" href="tcp__link_8hpp_source.html">core/link/tcp_link.hpp</a>&gt;</code></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:a7bc617e9f4580c037b416fd8173c0409" id="r_a7bc617e9f4580c037b416fd8173c0409"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7bc617e9f4580c037b416fd8173c0409">Say</a> (const std::string &amp;peer)</td></tr>
+<tr class="memitem:a183bc4043272aa5c6e8abc942c1f0db8" id="r_a183bc4043272aa5c6e8abc942c1f0db8"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a183bc4043272aa5c6e8abc942c1f0db8">Due</a> (const std::string &amp;peer, Clock::time_point now)</td></tr>
+<tr class="memdesc:a183bc4043272aa5c6e8abc942c1f0db8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether it is time to say it of <span class="tt">peer</span> (and then it counts as said).  <br /></td></tr>
+</table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Says that a device isn't paired: one with an old or wrong pairing retries every half second, so once a minute for each. Any thread. </p>
+
+<p class="definition">Definition at line <a class="el" href="tcp__link_8hpp_source.html#l00041">41</a> of file <a class="el" href="tcp__link_8hpp_source.html">tcp_link.hpp</a>.</p>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a183bc4043272aa5c6e8abc942c1f0db8" name="a183bc4043272aa5c6e8abc942c1f0db8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a183bc4043272aa5c6e8abc942c1f0db8">&#9670;&#160;</a></span>Due()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool spanly::UnpairedLog::Due </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>peer</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Clock::time_point</td>          <td class="paramname"><span class="paramname"><em>now</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Whether it is time to say it of <span class="tt">peer</span> (and then it counts as said). </p>
+
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00038">38</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a7bc617e9f4580c037b416fd8173c0409" name="a7bc617e9f4580c037b416fd8173c0409"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7bc617e9f4580c037b416fd8173c0409">&#9670;&#160;</a></span>Say()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void spanly::UnpairedLog::Say </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>peer</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="tcp__link_8cpp_source.html#l00048">48</a> of file <a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a>.</p>
+
+</div>
+</div>
+<hr/>The documentation for this class was generated from the following files:<ul>
+<li>src/core/link/<a class="el" href="tcp__link_8hpp_source.html">tcp_link.hpp</a></li>
+<li>src/core/link/<a class="el" href="tcp__link_8cpp_source.html">tcp_link.cpp</a></li>
+</ul>
+</div><!-- contents -->
 </div><!-- doc-content -->
+<div id="page-nav" class="page-nav-panel">
+<div id="page-nav-resize-handle"></div>
+<div id="page-nav-tree">
+<div id="page-nav-contents">
+</div><!-- page-nav-contents -->
+</div><!-- page-nav-tree -->
+</div><!-- page-nav -->
 </div><!-- container -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
+    <li class="navelem"><a href="namespacespanly.html">spanly</a></li><li class="navelem"><a href="classspanly_1_1UnpairedLog.html">UnpairedLog</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

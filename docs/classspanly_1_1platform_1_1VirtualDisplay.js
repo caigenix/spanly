@@ -1,7 +1,6 @@
 var classspanly_1_1platform_1_1VirtualDisplay =
 [
     [ "~VirtualDisplay", "classspanly_1_1platform_1_1VirtualDisplay.html#a33e3ea154653d3227212909b471d86d3", null ],
-    [ "Create", "classspanly_1_1platform_1_1VirtualDisplay.html#a81d48e7f65d1d52e5cbbc8ec091cf61e", null ],
     [ "DeviceH", "classspanly_1_1platform_1_1VirtualDisplay.html#a603b9c9480d78412ad8e0def32326414", null ],
     [ "DeviceW", "classspanly_1_1platform_1_1VirtualDisplay.html#af8a5a55c88b3af627a165cc64857d8a9", null ],
     [ "HiDpi", "classspanly_1_1platform_1_1VirtualDisplay.html#aa11c52f044a4da455a9efe1237a173e5", null ],

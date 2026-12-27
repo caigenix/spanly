@@ -2,7 +2,6 @@ var classspanly_1_1platform_1_1Encoder =
 [
     [ "~Encoder", "classspanly_1_1platform_1_1Encoder.html#a75fbdabbdc7b623d117e003018479f6f", null ],
     [ "codec", "classspanly_1_1platform_1_1Encoder.html#a8800bf23cd769583553dbcfe0fb5f4bf", null ],
-    [ "Create", "classspanly_1_1platform_1_1Encoder.html#ace381f28c8adb5dc84482998e803e900", null ],
     [ "Encode", "classspanly_1_1platform_1_1Encoder.html#afe1c8a32c6385d6aa8b18ba8d541bd55", null ],
     [ "Height", "classspanly_1_1platform_1_1Encoder.html#a8e4bf810ac62ef267959798dbfda02cd", null ],
     [ "RequestKeyframe", "classspanly_1_1platform_1_1Encoder.html#a2bfe49b4a25c141b26acb3fa3efa0e50", null ],

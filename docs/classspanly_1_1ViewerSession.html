@@ -136,11 +136,11 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:ab0634bdfadb286cb579f451a13f5bb07" id="r_ab0634bdfadb286cb579f451a13f5bb07"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab0634bdfadb286cb579f451a13f5bb07">ViewerSession</a> (std::string host_id, std::string host_name, std::string own_id, std::string own_name, <a class="el" href="structspanly_1_1ViewerSession_1_1Events.html">Events</a> events, const <a class="el" href="structspanly_1_1ViewerSession_1_1Backend.html">Backend</a> &amp;backend)</td></tr>
-<tr class="memdesc:ab0634bdfadb286cb579f451a13f5bb07"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">own_id</span> (hex) and <span class="tt">own_name</span> go in HELLO. <span class="tt">backend</span> outlives it.  <br /></td></tr>
+<tr class="memitem:a85b3203566dc32bfc62b3f1a50f8db24" id="r_a85b3203566dc32bfc62b3f1a50f8db24"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a85b3203566dc32bfc62b3f1a50f8db24">ViewerSession</a> (std::string host_id, std::string host_name, std::string own_id, std::string own_name, <a class="el" href="classspanly_1_1Language.html">Language</a> text, <a class="el" href="structspanly_1_1ViewerSession_1_1Events.html">Events</a> events, const <a class="el" href="structspanly_1_1ViewerSession_1_1Backend.html">Backend</a> &amp;backend)</td></tr>
+<tr class="memdesc:a85b3203566dc32bfc62b3f1a50f8db24"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">own_id</span> (hex) and <span class="tt">own_name</span> go in HELLO. <span class="tt">backend</span> outlives it.  <br /></td></tr>
 <tr class="memitem:a1381eae2365bd06c410607342ebdfcaa" id="r_a1381eae2365bd06c410607342ebdfcaa"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a1381eae2365bd06c410607342ebdfcaa">~ViewerSession</a> ()</td></tr>
 <tr class="memitem:a5c34b5355a5eb3395dd8012ca7832395" id="r_a5c34b5355a5eb3395dd8012ca7832395"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a5c34b5355a5eb3395dd8012ca7832395">ViewerSession</a> (const ViewerSession &amp;)=delete</td></tr>
-<tr class="memitem:a1004a8ba91cc2c50f430ef812b5bf06d" id="r_a1004a8ba91cc2c50f430ef812b5bf06d"><td class="memItemLeft"><a class="el" href="#ab0634bdfadb286cb579f451a13f5bb07">ViewerSession</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a1004a8ba91cc2c50f430ef812b5bf06d">operator=</a> (const <a class="el" href="#ab0634bdfadb286cb579f451a13f5bb07">ViewerSession</a> &amp;)=delete</td></tr>
+<tr class="memitem:a1004a8ba91cc2c50f430ef812b5bf06d" id="r_a1004a8ba91cc2c50f430ef812b5bf06d"><td class="memItemLeft"><a class="el" href="#a85b3203566dc32bfc62b3f1a50f8db24">ViewerSession</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a1004a8ba91cc2c50f430ef812b5bf06d">operator=</a> (const <a class="el" href="#a85b3203566dc32bfc62b3f1a50f8db24">ViewerSession</a> &amp;)=delete</td></tr>
 <tr class="memitem:afbf257c780440f77c71eeade9ad3b54f" id="r_afbf257c780440f77c71eeade9ad3b54f"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#afbf257c780440f77c71eeade9ad3b54f">Open</a> (bool full_screen)</td></tr>
 <tr class="memdesc:afbf257c780440f77c71eeade9ad3b54f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Open the window (false if this computer can't show video).  <br /></td></tr>
 <tr class="memitem:a619a7e1b4269fa770271218b70e40dd6" id="r_a619a7e1b4269fa770271218b70e40dd6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a619a7e1b4269fa770271218b70e40dd6">Attach</a> (const std::shared_ptr&lt; <a class="el" href="classspanly_1_1ViewerLink.html">ViewerLink</a> &gt; &amp;link)</td></tr>
@@ -157,10 +157,10 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="viewer__session_8hpp_source.html#l00039">39</a> of file <a class="el" href="viewer__session_8hpp_source.html">viewer_session.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="viewer__session_8hpp_source.html#l00040">40</a> of file <a class="el" href="viewer__session_8hpp_source.html">viewer_session.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="ab0634bdfadb286cb579f451a13f5bb07" name="ab0634bdfadb286cb579f451a13f5bb07"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab0634bdfadb286cb579f451a13f5bb07">&#9670;&#160;</a></span>ViewerSession() <span class="overload">[1/2]</span></h2>
+<a id="a85b3203566dc32bfc62b3f1a50f8db24" name="a85b3203566dc32bfc62b3f1a50f8db24"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a85b3203566dc32bfc62b3f1a50f8db24">&#9670;&#160;</a></span>ViewerSession() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -188,6 +188,11 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype"><a class="el" href="classspanly_1_1Language.html">Language</a></td>          <td class="paramname"><span class="paramname"><em>text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
           <td class="paramtype"><a class="el" href="structspanly_1_1ViewerSession_1_1Events.html">Events</a></td>          <td class="paramname"><span class="paramname"><em>events</em></span>, </td>
         </tr>
         <tr>
@@ -200,7 +205,7 @@ Public Member Functions</h2></td></tr>
 
 <p><span class="tt">own_id</span> (hex) and <span class="tt">own_name</span> go in HELLO. <span class="tt">backend</span> outlives it. </p>
 
-<p class="definition">Definition at line <a class="el" href="viewer__session_8cpp_source.html#l00032">32</a> of file <a class="el" href="viewer__session_8cpp_source.html">viewer_session.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="viewer__session_8cpp_source.html#l00033">33</a> of file <a class="el" href="viewer__session_8cpp_source.html">viewer_session.cpp</a>.</p>
 
 </div>
 </div>
@@ -219,7 +224,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="viewer__session_8cpp_source.html#l00042">42</a> of file <a class="el" href="viewer__session_8cpp_source.html">viewer_session.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="viewer__session_8cpp_source.html#l00045">45</a> of file <a class="el" href="viewer__session_8cpp_source.html">viewer_session.cpp</a>.</p>
 
 </div>
 </div>
@@ -266,7 +271,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Use <span class="tt">link</span> (its handshake done) from now on: say HELLO and stream. </p>
 
-<p class="definition">Definition at line <a class="el" href="viewer__session_8cpp_source.html#l00064">64</a> of file <a class="el" href="viewer__session_8cpp_source.html">viewer_session.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="viewer__session_8cpp_source.html#l00067">67</a> of file <a class="el" href="viewer__session_8cpp_source.html">viewer_session.cpp</a>.</p>
 
 </div>
 </div>
@@ -285,7 +290,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="viewer__session_8cpp_source.html#l00116">116</a> of file <a class="el" href="viewer__session_8cpp_source.html">viewer_session.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="viewer__session_8cpp_source.html#l00119">119</a> of file <a class="el" href="viewer__session_8cpp_source.html">viewer_session.cpp</a>.</p>
 
 </div>
 </div>
@@ -304,7 +309,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="viewer__session_8cpp_source.html#l00111">111</a> of file <a class="el" href="viewer__session_8cpp_source.html">viewer_session.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="viewer__session_8cpp_source.html#l00114">114</a> of file <a class="el" href="viewer__session_8cpp_source.html">viewer_session.cpp</a>.</p>
 
 </div>
 </div>
@@ -331,7 +336,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="viewer__session_8hpp_source.html#l00074">74</a> of file <a class="el" href="viewer__session_8hpp_source.html">viewer_session.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="viewer__session_8hpp_source.html#l00076">76</a> of file <a class="el" href="viewer__session_8hpp_source.html">viewer_session.hpp</a>.</p>
 
 </div>
 </div>
@@ -358,7 +363,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="viewer__session_8hpp_source.html#l00075">75</a> of file <a class="el" href="viewer__session_8hpp_source.html">viewer_session.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="viewer__session_8hpp_source.html#l00077">77</a> of file <a class="el" href="viewer__session_8hpp_source.html">viewer_session.hpp</a>.</p>
 
 </div>
 </div>
@@ -379,7 +384,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Open the window (false if this computer can't show video). </p>
 
-<p class="definition">Definition at line <a class="el" href="viewer__session_8cpp_source.html#l00051">51</a> of file <a class="el" href="viewer__session_8cpp_source.html">viewer_session.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="viewer__session_8cpp_source.html#l00054">54</a> of file <a class="el" href="viewer__session_8cpp_source.html">viewer_session.cpp</a>.</p>
 
 </div>
 </div>
@@ -393,9 +398,9 @@ Public Member Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#ab0634bdfadb286cb579f451a13f5bb07">ViewerSession</a> &amp; spanly::ViewerSession::operator= </td>
+          <td class="memname"><a class="el" href="#a85b3203566dc32bfc62b3f1a50f8db24">ViewerSession</a> &amp; spanly::ViewerSession::operator= </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="#ab0634bdfadb286cb579f451a13f5bb07">ViewerSession</a> &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="#a85b3203566dc32bfc62b3f1a50f8db24">ViewerSession</a> &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -423,7 +428,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="viewer__session_8cpp_source.html#l00141">141</a> of file <a class="el" href="viewer__session_8cpp_source.html">viewer_session.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="viewer__session_8cpp_source.html#l00144">144</a> of file <a class="el" href="viewer__session_8cpp_source.html">viewer_session.cpp</a>.</p>
 
 </div>
 </div>
@@ -442,7 +447,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="viewer__session_8cpp_source.html#l00130">130</a> of file <a class="el" href="viewer__session_8cpp_source.html">viewer_session.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="viewer__session_8cpp_source.html#l00133">133</a> of file <a class="el" href="viewer__session_8cpp_source.html">viewer_session.cpp</a>.</p>
 
 </div>
 </div>
@@ -461,7 +466,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="viewer__session_8cpp_source.html#l00134">134</a> of file <a class="el" href="viewer__session_8cpp_source.html">viewer_session.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="viewer__session_8cpp_source.html#l00137">137</a> of file <a class="el" href="viewer__session_8cpp_source.html">viewer_session.cpp</a>.</p>
 
 </div>
 </div>
@@ -482,7 +487,7 @@ Public Member Functions</h2></td></tr>
 
 <p>End it: the connection closes and the window goes. </p>
 
-<p class="definition">Definition at line <a class="el" href="viewer__session_8cpp_source.html#l00093">93</a> of file <a class="el" href="viewer__session_8cpp_source.html">viewer_session.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="viewer__session_8cpp_source.html#l00096">96</a> of file <a class="el" href="viewer__session_8cpp_source.html">viewer_session.cpp</a>.</p>
 
 </div>
 </div>

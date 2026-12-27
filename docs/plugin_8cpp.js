@@ -10,10 +10,5 @@ var plugin_8cpp =
     [ "SsPerformConfigChange", "plugin_8cpp.html#a3bc682c4b0b25f5f9b9e50b999ba4d25", null ],
     [ "SsQueryInterface", "plugin_8cpp.html#a34f3d44a74327205210ae722b73cace4", null ],
     [ "SsRelease", "plugin_8cpp.html#abef822727066575036886661db051c3c", null ],
-    [ "SsRemoveDeviceClient", "plugin_8cpp.html#ad01135b8e4490ac919401c22e4a445af", null ],
-    [ "g_driver_ref", "plugin_8cpp.html#a4b9e1618c5551a1a5633ed09fc596b00", null ],
-    [ "g_host", "plugin_8cpp.html#aed334112eb24a4faaed8e9e7cb9d271c", null ],
-    [ "g_interface", "plugin_8cpp.html#a4c628584d075da4916fc004c04afab9b", null ],
-    [ "g_interface_ptr", "plugin_8cpp.html#a76bb3b3aaac297fd736b46398de63acc", null ],
-    [ "g_ref_count", "plugin_8cpp.html#af8a91ee4de4d2ffd81b3b891fc58ce6e", null ]
+    [ "SsRemoveDeviceClient", "plugin_8cpp.html#ad01135b8e4490ac919401c22e4a445af", null ]
 ];

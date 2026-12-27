@@ -5,7 +5,7 @@ var classspanly_1_1platform_1_1portal_1_1PortalSession =
     [ "Button", "classspanly_1_1platform_1_1portal_1_1PortalSession.html#a0e6478ba6677d27e25b4cbbf7e1dcfbd", null ],
     [ "Height", "classspanly_1_1platform_1_1portal_1_1PortalSession.html#a7e0332697ae3583826a6a33c2b5afc6e", null ],
     [ "Id", "classspanly_1_1platform_1_1portal_1_1PortalSession.html#ae5eb90b2449320f8cfc12b582c1f9e51", null ],
-    [ "Open", "classspanly_1_1platform_1_1portal_1_1PortalSession.html#adb2a0d67d7a2a4ba15ea5c82b8439a5d", null ],
+    [ "Open", "classspanly_1_1platform_1_1portal_1_1PortalSession.html#a1be515e4e188fe8818231950d9075e93", null ],
     [ "operator=", "classspanly_1_1platform_1_1portal_1_1PortalSession.html#ab515d894abd98de0f67a1c639d542401", null ],
     [ "PointerTo", "classspanly_1_1platform_1_1portal_1_1PortalSession.html#ac37b58ca9a699d81f62d9a103eeb790b", null ],
     [ "SendKey", "classspanly_1_1platform_1_1portal_1_1PortalSession.html#a33489227587349ccdf5bcfb61bd270e8", null ],

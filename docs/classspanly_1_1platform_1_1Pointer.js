@@ -1,7 +1,6 @@
 var classspanly_1_1platform_1_1Pointer =
 [
     [ "~Pointer", "classspanly_1_1platform_1_1Pointer.html#a3a3b0bc23c74457522d9b9a813ad9ecc", null ],
-    [ "Create", "classspanly_1_1platform_1_1Pointer.html#a894faac458a0f2d6281b1dfc421581c2", null ],
     [ "Key", "classspanly_1_1platform_1_1Pointer.html#aaffa91be21e95b3c6f044b97673e792a", null ],
     [ "Mouse", "classspanly_1_1platform_1_1Pointer.html#aeee4e96e8641dacacc29e653b7de399d", null ],
     [ "Pen", "classspanly_1_1platform_1_1Pointer.html#a1416bee5413d1efda571e3c53480aff2", null ],

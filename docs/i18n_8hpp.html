@@ -131,6 +131,7 @@ Classes</h2></td></tr>
 <tr class="memitem:spanly_3A_3ATranslation" id="r_spanly_3A_3ATranslation"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structspanly_1_1Translation.html">spanly::Translation</a></td></tr>
 <tr class="memitem:spanly_3A_3ACatalog" id="r_spanly_3A_3ACatalog"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structspanly_1_1Catalog.html">spanly::Catalog</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A language's translations, by its code ("de", "pt-BR", "zh-Hans", ...).  <a href="structspanly_1_1Catalog.html#details">More...</a><br /></td></tr>
+<tr class="memitem:spanly_3A_3ALanguage" id="r_spanly_3A_3ALanguage"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Language.html">spanly::Language</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
@@ -140,16 +141,6 @@ Namespaces</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:ad51a3827d5e632b89b88094c1613ff89" id="r_ad51a3827d5e632b89b88094c1613ff89"><td class="memItemLeft">const std::vector&lt; <a class="el" href="structspanly_1_1Catalog.html">Catalog</a> &gt; &amp;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#ad51a3827d5e632b89b88094c1613ff89">spanly::Catalogs</a> ()</td></tr>
 <tr class="memdesc:ad51a3827d5e632b89b88094c1613ff89"><td class="mdescLeft">&#160;</td><td class="mdescRight">Every language Spanly has: one per po/*.po (made by the build).  <br /></td></tr>
-<tr class="memitem:a60335b458a917308a3b9cc9c6d312225" id="r_a60335b458a917308a3b9cc9c6d312225"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a60335b458a917308a3b9cc9c6d312225">spanly::Tr</a> (std::string_view english)</td></tr>
-<tr class="memdesc:a60335b458a917308a3b9cc9c6d312225"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">english</span> in the user's language, or as it is.  <br /></td></tr>
-<tr class="memitem:a67ab2898e6e8e3cb10324615d903960f" id="r_a67ab2898e6e8e3cb10324615d903960f"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a67ab2898e6e8e3cb10324615d903960f">spanly::TrC</a> (std::string_view context, std::string_view english)</td></tr>
-<tr class="memitem:a01d80e722f11b9c85dfacf4345367357" id="r_a01d80e722f11b9c85dfacf4345367357"><td class="memTemplParams" colspan="2">template&lt;class... Args&gt; </td></tr>
-<tr class="memitem:a01d80e722f11b9c85dfacf4345367357 template"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a01d80e722f11b9c85dfacf4345367357">spanly::Trf</a> (std::string_view english, const Args &amp;... args)</td></tr>
-<tr class="memdesc:a01d80e722f11b9c85dfacf4345367357"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tr, then the placeholders filled in.  <br /></td></tr>
-<tr class="memitem:a4ab165ce1d83b5f7e0eb63917771717b" id="r_a4ab165ce1d83b5f7e0eb63917771717b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a4ab165ce1d83b5f7e0eb63917771717b">spanly::SetLanguage</a> (std::string_view code)</td></tr>
-<tr class="memdesc:a4ab165ce1d83b5f7e0eb63917771717b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Use this language from now on ("" for English), e.g. in tests.  <br /></td></tr>
-<tr class="memitem:a316c62f18349b11b73dfcc21712d8f71" id="r_a316c62f18349b11b73dfcc21712d8f71"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a316c62f18349b11b73dfcc21712d8f71">spanly::SetLanguages</a> (const std::vector&lt; std::string &gt; &amp;preferred)</td></tr>
-<tr class="memdesc:a316c62f18349b11b73dfcc21712d8f71"><td class="mdescLeft">&#160;</td><td class="mdescRight">Use the best of the user's preferred languages (<a class="el" href="main_8cpp.html#a3c04138a5bfe5d72780bb7e82a18e627">main()</a> does, at start).  <br /></td></tr>
 <tr class="memitem:a15248360762d030446aa9e791e9ac02c" id="r_a15248360762d030446aa9e791e9ac02c"><td class="memItemLeft">const <a class="el" href="structspanly_1_1Catalog.html">Catalog</a> *&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a15248360762d030446aa9e791e9ac02c">spanly::BestCatalog</a> (const std::vector&lt; std::string &gt; &amp;preferred)</td></tr>
 </table>
 </div><!-- contents -->

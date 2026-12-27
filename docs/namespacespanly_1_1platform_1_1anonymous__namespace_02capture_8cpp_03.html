@@ -139,7 +139,6 @@ Variables</h2></td></tr>
 <tr class="memitem:a4f95460d118fbc040fb5f0b4f2cd4bca" id="r_a4f95460d118fbc040fb5f0b4f2cd4bca"><td class="memItemLeft">constexpr int64_t&#160;</td><td class="memItemRight"><a class="el" href="#a4f95460d118fbc040fb5f0b4f2cd4bca">kAudioOutput</a> = 1</td></tr>
 <tr class="memitem:afef28ba36f507f9a338f5c9c7a4c6698" id="r_afef28ba36f507f9a338f5c9c7a4c6698"><td class="memItemLeft">constexpr int64_t&#160;</td><td class="memItemRight"><a class="el" href="#afef28ba36f507f9a338f5c9c7a4c6698">kQueueDepth</a> = 5</td></tr>
 <tr class="memitem:a2502b4535acd4e8f6f6ac15ae176681e" id="r_a2502b4535acd4e8f6f6ac15ae176681e"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#a2502b4535acd4e8f6f6ac15ae176681e">kFrameComplete</a> = 0</td></tr>
-<tr class="memitem:aac8f3690eb2b6706cfcf13315786fbb6" id="r_aac8f3690eb2b6706cfcf13315786fbb6"><td class="memItemLeft">std::atomic&lt; bool &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aac8f3690eb2b6706cfcf13315786fbb6">g_cpu_encoding</a> {false}</td></tr>
 <tr class="memitem:a8ffa1b8018e0cf74f1d98f6245043996" id="r_a8ffa1b8018e0cf74f1d98f6245043996"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#a8ffa1b8018e0cf74f1d98f6245043996">kPixel</a> = 4</td></tr>
 <tr class="memitem:ac0bec7f49c4b1bb7af1058da68ddfaeb" id="r_ac0bec7f49c4b1bb7af1058da68ddfaeb"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#ac0bec7f49c4b1bb7af1058da68ddfaeb">kAlphaAt</a> = 3</td></tr>
 <tr class="memitem:af269df94356709a24725b919ae63fc18" id="r_af269df94356709a24725b919ae63fc18"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#af269df94356709a24725b919ae63fc18">kOpaque</a> = 255</td></tr>
@@ -169,28 +168,11 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>ScreenCaptureKit audio (32-bit float, usually one buffer per channel) as 48 kHz 16-bit interleaved stereo in <span class="tt">out</span>, whose memory is used again; false if it can't be read. Raw PCM is ~1.5 Mbit/s and adds no encoding delay. </p>
 
-<p class="definition">Definition at line <a class="el" href="mac_2capture_8cpp_source.html#l00055">55</a> of file <a class="el" href="mac_2capture_8cpp_source.html">capture.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mac_2capture_8cpp_source.html#l00058">58</a> of file <a class="el" href="mac_2capture_8cpp_source.html">capture.cpp</a>.</p>
 
 </div>
 </div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
-<a id="aac8f3690eb2b6706cfcf13315786fbb6" name="aac8f3690eb2b6706cfcf13315786fbb6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aac8f3690eb2b6706cfcf13315786fbb6">&#9670;&#160;</a></span>g_cpu_encoding</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::atomic&lt;bool&gt; spanly::platform::anonymous_namespace{capture.cpp}::g_cpu_encoding {false}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>The menu's "Encoder: CPU" (SetCpuEncoding): pictures stay on the CPU, so the software encoder takes them (WinEncoder goes by where they are). </p>
-
-<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00042">42</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
-
-</div>
-</div>
 <a id="ac0bec7f49c4b1bb7af1058da68ddfaeb" name="ac0bec7f49c4b1bb7af1058da68ddfaeb"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac0bec7f49c4b1bb7af1058da68ddfaeb">&#9670;&#160;</a></span>kAlphaAt</h2>
 
@@ -211,7 +193,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00045">45</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00042">42</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
 
 </div>
 </div>
@@ -220,14 +202,22 @@ Variables</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">int64_t spanly::platform::anonymous_namespace{capture.cpp}::kAudioOutput = 1</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="mac_2capture_8cpp_source.html#l00048">48</a> of file <a class="el" href="mac_2capture_8cpp_source.html">capture.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mac_2capture_8cpp_source.html#l00051">51</a> of file <a class="el" href="mac_2capture_8cpp_source.html">capture.cpp</a>.</p>
 
 </div>
 </div>
@@ -251,7 +241,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00052">52</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00049">49</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
 
 </div>
 </div>
@@ -275,7 +265,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00051">51</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00048">48</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
 
 </div>
 </div>
@@ -299,7 +289,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00047">47</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00044">44</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
 
 </div>
 </div>
@@ -323,7 +313,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="mac_2capture_8cpp_source.html#l00050">50</a> of file <a class="el" href="mac_2capture_8cpp_source.html">capture.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mac_2capture_8cpp_source.html#l00053">53</a> of file <a class="el" href="mac_2capture_8cpp_source.html">capture.cpp</a>.</p>
 
 </div>
 </div>
@@ -347,7 +337,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00050">50</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00047">47</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
 
 </div>
 </div>
@@ -371,7 +361,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00046">46</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00043">43</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
 
 </div>
 </div>
@@ -395,7 +385,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00044">44</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00041">41</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
 
 </div>
 </div>
@@ -419,7 +409,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="mac_2capture_8cpp_source.html#l00049">49</a> of file <a class="el" href="mac_2capture_8cpp_source.html">capture.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mac_2capture_8cpp_source.html#l00052">52</a> of file <a class="el" href="mac_2capture_8cpp_source.html">capture.cpp</a>.</p>
 
 </div>
 </div>
@@ -443,7 +433,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="mac_2capture_8cpp_source.html#l00048">48</a> of file <a class="el" href="mac_2capture_8cpp_source.html">capture.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mac_2capture_8cpp_source.html#l00050">50</a> of file <a class="el" href="mac_2capture_8cpp_source.html">capture.cpp</a>.</p>
 
 </div>
 </div>

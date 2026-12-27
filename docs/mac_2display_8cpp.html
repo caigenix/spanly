@@ -122,11 +122,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('mac_2display_8
 <div class="textblock"><code>#include &lt;CoreGraphics/CoreGraphics.h&gt;</code><br />
 <code>#include &lt;dispatch/dispatch.h&gt;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;array&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 <code>#include &quot;<a class="el" href="log_8hpp_source.html">core/log.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="mac__desktop_8hpp_source.html">platform/mac/mac_desktop.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="objc_8hpp_source.html">platform/mac/objc.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="platform_8hpp_source.html">platform/platform.hpp</a>&quot;</code><br />
 </div>
@@ -148,14 +150,8 @@ Typedefs</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:abd268aea5bcf17488769e396312e216a" id="r_abd268aea5bcf17488769e396312e216a"><td class="memItemLeft"><a class="el" href="namespacespanly_1_1platform.html#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform.html#abd268aea5bcf17488769e396312e216a">spanly::platform::MainDisplay</a> ()</td></tr>
-<tr class="memdesc:abd268aea5bcf17488769e396312e216a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Each capture starts here, so on X11 it follows the main monitor's changes.  <br /></td></tr>
-<tr class="memitem:ae966f141f6243911d5ec73c5c0705a1d" id="r_ae966f141f6243911d5ec73c5c0705a1d"><td class="memItemLeft">std::optional&lt; std::pair&lt; int, int &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform.html#ae966f141f6243911d5ec73c5c0705a1d">spanly::platform::DisplayPixels</a> (<a class="el" href="namespacespanly_1_1platform.html#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a> id)</td></tr>
-<tr class="memdesc:ae966f141f6243911d5ec73c5c0705a1d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The display's current mode in pixels.  <br /></td></tr>
-<tr class="memitem:a4f1cff69f68b8c6a0268c09e09df4e32" id="r_a4f1cff69f68b8c6a0268c09e09df4e32"><td class="memItemLeft"><a class="el" href="structspanly_1_1platform_1_1Rect.html">Rect</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform.html#a4f1cff69f68b8c6a0268c09e09df4e32">spanly::platform::DisplayBounds</a> (<a class="el" href="namespacespanly_1_1platform.html#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a> id)</td></tr>
 <tr class="memitem:aec547d32b69ce0891716f4c733fbf747" id="r_aec547d32b69ce0891716f4c733fbf747"><td class="memItemLeft"><a class="el" href="structspanly_1_1platform_1_1Point.html">Point</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform.html#aec547d32b69ce0891716f4c733fbf747">spanly::platform::CursorLocation</a> ()</td></tr>
-<tr class="memdesc:aec547d32b69ce0891716f4c733fbf747"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unknown under Wayland, where the portal draws the cursor into the stream.  <br /></td></tr>
-<tr class="memitem:afaaddb3ab4abf9cc01e19ae8313b9abf" id="r_afaaddb3ab4abf9cc01e19ae8313b9abf"><td class="memItemLeft">std::optional&lt; <a class="el" href="namespacespanly_1_1platform.html#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform.html#afaaddb3ab4abf9cc01e19ae8313b9abf">spanly::platform::DisplayNamed</a> (const std::string &amp;)</td></tr>
+<tr class="memdesc:aec547d32b69ce0891716f4c733fbf747"><td class="mdescLeft">&#160;</td><td class="mdescRight">Where the cursor is, in global coordinates.  <br /></td></tr>
 <tr class="memitem:a2c051d1d037e8247d8183c5613134d59" id="r_a2c051d1d037e8247d8183c5613134d59"><td class="memTemplParams" colspan="2">template&lt;class Block&gt; </td></tr>
 <tr class="memitem:a2c051d1d037e8247d8183c5613134d59 template"><td class="memItemLeft"><a class="el" href="namespacespanly_1_1mac.html#ab9b4fccab00a61a1d4995f60ec2342c2">Obj</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform.html#a2c051d1d037e8247d8183c5613134d59">spanly::platform::BlockObject</a> (Block block)</td></tr>
 <tr class="memdesc:a2c051d1d037e8247d8183c5613134d59"><td class="mdescLeft">&#160;</td><td class="mdescRight">A block (^{...}) passed where an Objective-C object is expected.  <br /></td></tr>

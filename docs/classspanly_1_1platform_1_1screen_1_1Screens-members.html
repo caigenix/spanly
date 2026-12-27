@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Spanly: spanly::platform::screen::anonymous_namespace{screen.cpp}::Registry Struct Reference</title>
+<title>Spanly: Member List</title>
 <link rel="icon" href="linux-icon-256.png" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
   </div>
 </div>
 <script type="text/javascript">
-document.addEventListener('DOMContentLoaded',() => { initNavTree('structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry.html','','structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry-members'); });
+document.addEventListener('DOMContentLoaded',() => { initNavTree('classspanly_1_1platform_1_1screen_1_1Screens.html','',''); });
 </script>
 <div id="container">
 <div id="doc-content">
@@ -116,69 +116,21 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structspanly_1
 </div>
 
 <div class="header">
-  <div class="headertitle"><div class="title">spanly::platform::screen::anonymous_namespace{screen.cpp}::Registry Struct Reference</div></div>
+  <div class="headertitle"><div class="title">spanly::platform::screen::Screens Member List</div></div>
 </div><!--header-->
 <div class="contents">
-<table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
-Public Attributes</h2></td></tr>
-<tr class="memitem:a22d7b068f474798a9c77e3d244e19352" id="r_a22d7b068f474798a9c77e3d244e19352"><td class="memItemLeft">std::mutex&#160;</td><td class="memItemRight"><a class="el" href="#a22d7b068f474798a9c77e3d244e19352">lock</a></td></tr>
-<tr class="memitem:a56390599ab6f43b1f375d57caf433ae1" id="r_a56390599ab6f43b1f375d57caf433ae1"><td class="memItemLeft">std::map&lt; uint32_t, <a class="el" href="classspanly_1_1platform_1_1screen_1_1Session.html">Session</a> * &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a56390599ab6f43b1f375d57caf433ae1">sessions</a></td></tr>
-</table>
-<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The sessions open now, by display id. Never destroyed: the main screen's session (display.cpp) unregisters itself while exit() runs the static destructors, in an order C++ leaves open, and this would otherwise be gone by then. </p>
 
-<p class="definition">Definition at line <a class="el" href="screen_8cpp_source.html#l00019">19</a> of file <a class="el" href="screen_8cpp_source.html">screen.cpp</a>.</p>
-</div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="a22d7b068f474798a9c77e3d244e19352" name="a22d7b068f474798a9c77e3d244e19352"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a22d7b068f474798a9c77e3d244e19352">&#9670;&#160;</a></span>lock</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::mutex spanly::platform::screen::anonymous_namespace{screen.cpp}::Registry::lock</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="screen_8cpp_source.html#l00020">20</a> of file <a class="el" href="screen_8cpp_source.html">screen.cpp</a>.</p>
-
-</div>
-</div>
-<a id="a56390599ab6f43b1f375d57caf433ae1" name="a56390599ab6f43b1f375d57caf433ae1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a56390599ab6f43b1f375d57caf433ae1">&#9670;&#160;</a></span>sessions</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::map&lt;uint32_t, <a class="el" href="classspanly_1_1platform_1_1screen_1_1Session.html">Session</a>*&gt; spanly::platform::screen::anonymous_namespace{screen.cpp}::Registry::sessions</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="screen_8cpp_source.html#l00021">21</a> of file <a class="el" href="screen_8cpp_source.html">screen.cpp</a>.</p>
-
-</div>
-</div>
-<hr/>The documentation for this struct was generated from the following file:<ul>
-<li>src/platform/linux/<a class="el" href="screen_8cpp_source.html">screen.cpp</a></li>
-</ul>
-</div><!-- contents -->
+<p>This is the complete list of members for <a class="el" href="classspanly_1_1platform_1_1screen_1_1Screens.html">spanly::platform::screen::Screens</a>, including all inherited members.</p>
+<table class="directory">
+  <tr class="even"><td class="entry"><a class="el" href="classspanly_1_1platform_1_1screen_1_1Screens.html#ac7adcb6307173f6de5449442af12c675">Add</a>(Session &amp;s)</td><td class="entry"><a class="el" href="classspanly_1_1platform_1_1screen_1_1Screens.html">spanly::platform::screen::Screens</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classspanly_1_1platform_1_1screen_1_1Screens.html#aa348a31b22fb66f5eb8a6e58d57b83ae">Find</a>(uint32_t display_id) const</td><td class="entry"><a class="el" href="classspanly_1_1platform_1_1screen_1_1Screens.html">spanly::platform::screen::Screens</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classspanly_1_1platform_1_1screen_1_1Screens.html#a1aae67af07949e1eea1c0cf7cafc92ac">Remove</a>(const Session &amp;s)</td><td class="entry"><a class="el" href="classspanly_1_1platform_1_1screen_1_1Screens.html">spanly::platform::screen::Screens</a></td><td class="entry"></td></tr>
+</table></div><!-- contents -->
 </div><!-- doc-content -->
-<div id="page-nav" class="page-nav-panel">
-<div id="page-nav-resize-handle"></div>
-<div id="page-nav-tree">
-<div id="page-nav-contents">
-</div><!-- page-nav-contents -->
-</div><!-- page-nav-tree -->
-</div><!-- page-nav -->
 </div><!-- container -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="namespacespanly.html">spanly</a></li><li class="navelem"><a href="namespacespanly_1_1platform.html">platform</a></li><li class="navelem"><a href="namespacespanly_1_1platform_1_1screen.html">screen</a></li><li class="navelem"><a href="namespacespanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03.html">anonymous_namespace{screen.cpp}</a></li><li class="navelem"><a href="structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry.html">Registry</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

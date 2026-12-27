@@ -1,6 +1,6 @@
 var classspanly_1_1Updater =
 [
-    [ "Updater", "classspanly_1_1Updater.html#ad53cb83f1b4dc986a00a3f3663eae2d3", null ],
+    [ "Updater", "classspanly_1_1Updater.html#a9b320da063271da5295dd74672b877f8", null ],
     [ "~Updater", "classspanly_1_1Updater.html#a063718d62aa4e79c545df06a4c8f5023", null ],
     [ "Updater", "classspanly_1_1Updater.html#a2d387ad06a1a74091249e7966e7e3516", null ],
     [ "Enabled", "classspanly_1_1Updater.html#a156fe2aa09c84aba1779b625dd508ade", null ],

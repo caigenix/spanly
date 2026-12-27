@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Spanly: spanly::platform::anonymous_namespace{display.cpp}::DpiScaleGet Struct Reference</title>
+<title>Spanly: spanly::Nv12Rows Struct Reference</title>
 <link rel="icon" href="linux-icon-256.png" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
   </div>
 </div>
 <script type="text/javascript">
-document.addEventListener('DOMContentLoaded',() => { initNavTree('structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1DpiScaleGet.html','','structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1DpiScaleGet-members'); });
+document.addEventListener('DOMContentLoaded',() => { initNavTree('structspanly_1_1Nv12Rows.html','','structspanly_1_1Nv12Rows-members'); });
 </script>
 <div id="container">
 <div id="doc-content">
@@ -116,87 +116,56 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structspanly_1
 </div>
 
 <div class="header">
-  <div class="headertitle"><div class="title">spanly::platform::anonymous_namespace{display.cpp}::DpiScaleGet Struct Reference</div></div>
+  <div class="headertitle"><div class="title">spanly::Nv12Rows Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p><code>#include &lt;<a class="el" href="nv12_8hpp_source.html">core/media/nv12.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:a4ca37f668e5cc124c957a8a9c10bf601" id="r_a4ca37f668e5cc124c957a8a9c10bf601"><td class="memItemLeft">DISPLAYCONFIG_DEVICE_INFO_HEADER&#160;</td><td class="memItemRight"><a class="el" href="#a4ca37f668e5cc124c957a8a9c10bf601">header</a></td></tr>
-<tr class="memitem:a4a40bf30c3f6bff99f5725590a36766f" id="r_a4a40bf30c3f6bff99f5725590a36766f"><td class="memItemLeft">int32_t&#160;</td><td class="memItemRight"><a class="el" href="#a4a40bf30c3f6bff99f5725590a36766f">min_rel</a></td></tr>
-<tr class="memitem:ad8bc58adb3d3df2578025a94e4b20d13" id="r_ad8bc58adb3d3df2578025a94e4b20d13"><td class="memItemLeft">int32_t&#160;</td><td class="memItemRight"><a class="el" href="#ad8bc58adb3d3df2578025a94e4b20d13">cur_rel</a></td></tr>
-<tr class="memitem:a965939d65a4d2f61ce288b79609c780e" id="r_a965939d65a4d2f61ce288b79609c780e"><td class="memItemLeft">int32_t&#160;</td><td class="memItemRight"><a class="el" href="#a965939d65a4d2f61ce288b79609c780e">max_rel</a></td></tr>
+<tr class="memitem:ae48a5a157db5d58e7890a1665453a44f" id="r_ae48a5a157db5d58e7890a1665453a44f"><td class="memItemLeft">std::vector&lt; uint32_t &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ae48a5a157db5d58e7890a1665453a44f">columns</a></td></tr>
+<tr class="memitem:a28e40f32e1098ed38e43a6b657951bd7" id="r_a28e40f32e1098ed38e43a6b657951bd7"><td class="memItemLeft">std::array&lt; std::vector&lt; uint32_t &gt;, 2 &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a28e40f32e1098ed38e43a6b657951bd7">pixels</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock">
-<p class="definition">Definition at line <a class="el" href="windows_2display_8cpp_source.html#l00246">246</a> of file <a class="el" href="windows_2display_8cpp_source.html">display.cpp</a>.</p>
+<div class="textblock"><p>The rows a conversion that scales gathers its pixels in: its caller keeps them for the next picture, whose conversion then allocates nothing. </p>
+
+<p class="definition">Definition at line <a class="el" href="nv12_8hpp_source.html#l00019">19</a> of file <a class="el" href="nv12_8hpp_source.html">nv12.hpp</a>.</p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="ad8bc58adb3d3df2578025a94e4b20d13" name="ad8bc58adb3d3df2578025a94e4b20d13"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad8bc58adb3d3df2578025a94e4b20d13">&#9670;&#160;</a></span>cur_rel</h2>
+<a id="ae48a5a157db5d58e7890a1665453a44f" name="ae48a5a157db5d58e7890a1665453a44f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae48a5a157db5d58e7890a1665453a44f">&#9670;&#160;</a></span>columns</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">int32_t spanly::platform::anonymous_namespace{display.cpp}::DpiScaleGet::cur_rel</td>
+          <td class="memname">std::vector&lt;uint32_t&gt; spanly::Nv12Rows::columns</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="windows_2display_8cpp_source.html#l00248">248</a> of file <a class="el" href="windows_2display_8cpp_source.html">display.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8hpp_source.html#l00020">20</a> of file <a class="el" href="nv12_8hpp_source.html">nv12.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a4ca37f668e5cc124c957a8a9c10bf601" name="a4ca37f668e5cc124c957a8a9c10bf601"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4ca37f668e5cc124c957a8a9c10bf601">&#9670;&#160;</a></span>header</h2>
+<a id="a28e40f32e1098ed38e43a6b657951bd7" name="a28e40f32e1098ed38e43a6b657951bd7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a28e40f32e1098ed38e43a6b657951bd7">&#9670;&#160;</a></span>pixels</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">DISPLAYCONFIG_DEVICE_INFO_HEADER spanly::platform::anonymous_namespace{display.cpp}::DpiScaleGet::header</td>
+          <td class="memname">std::array&lt;std::vector&lt;uint32_t&gt;, 2&gt; spanly::Nv12Rows::pixels</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="windows_2display_8cpp_source.html#l00247">247</a> of file <a class="el" href="windows_2display_8cpp_source.html">display.cpp</a>.</p>
-
-</div>
-</div>
-<a id="a965939d65a4d2f61ce288b79609c780e" name="a965939d65a4d2f61ce288b79609c780e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a965939d65a4d2f61ce288b79609c780e">&#9670;&#160;</a></span>max_rel</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">int32_t spanly::platform::anonymous_namespace{display.cpp}::DpiScaleGet::max_rel</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="windows_2display_8cpp_source.html#l00248">248</a> of file <a class="el" href="windows_2display_8cpp_source.html">display.cpp</a>.</p>
-
-</div>
-</div>
-<a id="a4a40bf30c3f6bff99f5725590a36766f" name="a4a40bf30c3f6bff99f5725590a36766f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4a40bf30c3f6bff99f5725590a36766f">&#9670;&#160;</a></span>min_rel</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">int32_t spanly::platform::anonymous_namespace{display.cpp}::DpiScaleGet::min_rel</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="windows_2display_8cpp_source.html#l00248">248</a> of file <a class="el" href="windows_2display_8cpp_source.html">display.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8hpp_source.html#l00021">21</a> of file <a class="el" href="nv12_8hpp_source.html">nv12.hpp</a>.</p>
 
 </div>
 </div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
-<li>src/platform/windows/<a class="el" href="windows_2display_8cpp_source.html">display.cpp</a></li>
+<li>src/core/media/<a class="el" href="nv12_8hpp_source.html">nv12.hpp</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->
@@ -211,7 +180,7 @@ Public Attributes</h2></td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="namespacespanly.html">spanly</a></li><li class="navelem"><a href="namespacespanly_1_1platform.html">platform</a></li><li class="navelem"><a href="namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html">anonymous_namespace{display.cpp}</a></li><li class="navelem"><a href="structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1DpiScaleGet.html">DpiScaleGet</a></li>
+    <li class="navelem"><a href="namespacespanly.html">spanly</a></li><li class="navelem"><a href="structspanly_1_1Nv12Rows.html">Nv12Rows</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

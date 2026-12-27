@@ -120,8 +120,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('screen_8hpp.ht
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &lt;gst/gst.h&gt;</code><br />
+<code>#include &lt;array&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;iterator&gt;</code><br />
+<code>#include &lt;map&gt;</code><br />
+<code>#include &lt;mutex&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &quot;<a class="el" href="platform_8hpp_source.html">platform/platform.hpp</a>&quot;</code><br />
@@ -131,6 +134,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('screen_8hpp.ht
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:spanly_3A_3Aplatform_3A_3Ascreen_3A_3ASession" id="r_spanly_3A_3Aplatform_3A_3Ascreen_3A_3ASession"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1screen_1_1Session.html">spanly::platform::screen::Session</a></td></tr>
+<tr class="memitem:spanly_3A_3Aplatform_3A_3Ascreen_3A_3AScreens" id="r_spanly_3A_3Aplatform_3A_3Ascreen_3A_3AScreens"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1screen_1_1Screens.html">spanly::platform::screen::Screens</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
@@ -141,16 +145,12 @@ Namespaces</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:aa4508943b85cdc47c89d2f0a1184eb8a" id="r_aa4508943b85cdc47c89d2f0a1184eb8a"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1screen.html#aa4508943b85cdc47c89d2f0a1184eb8a">spanly::platform::screen::OnX11</a> ()</td></tr>
-<tr class="memitem:a02a755450fd03b5b35f7f39ffb2b6fe2" id="r_a02a755450fd03b5b35f7f39ffb2b6fe2"><td class="memItemLeft"><a class="el" href="classspanly_1_1platform_1_1screen_1_1Session.html">Session</a> *&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1screen.html#a02a755450fd03b5b35f7f39ffb2b6fe2">spanly::platform::screen::SessionFor</a> (uint32_t display_id)</td></tr>
-<tr class="memdesc:a02a755450fd03b5b35f7f39ffb2b6fe2"><td class="mdescLeft">&#160;</td><td class="mdescRight">The session that made display <span class="tt">id</span>, if any.  <br /></td></tr>
-<tr class="memitem:ab56dae60a45411bf5a3cc11158529836" id="r_ab56dae60a45411bf5a3cc11158529836"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1screen.html#ab56dae60a45411bf5a3cc11158529836">spanly::platform::screen::RegisterSession</a> (<a class="el" href="classspanly_1_1platform_1_1screen_1_1Session.html">Session</a> *s)</td></tr>
-<tr class="memitem:a25f6674df49b35369a7942752ea0a83d" id="r_a25f6674df49b35369a7942752ea0a83d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1screen.html#a25f6674df49b35369a7942752ea0a83d">spanly::platform::screen::UnregisterSession</a> (<a class="el" href="classspanly_1_1platform_1_1screen_1_1Session.html">Session</a> *s)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:a017a49bc25019d384721f7e0bcbf854d" id="r_a017a49bc25019d384721f7e0bcbf854d"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1screen.html#a017a49bc25019d384721f7e0bcbf854d">spanly::platform::screen::kButtonLeft</a> = 0x110</td></tr>
 <tr class="memitem:a45c6fe406b599caa741025b96e5bc78a" id="r_a45c6fe406b599caa741025b96e5bc78a"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1screen.html#a45c6fe406b599caa741025b96e5bc78a">spanly::platform::screen::kButtonRight</a> = 0x111</td></tr>
-<tr class="memitem:a18c1ea99f298a6cf063ad9138d6e44c8" id="r_a18c1ea99f298a6cf063ad9138d6e44c8"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1screen.html#a18c1ea99f298a6cf063ad9138d6e44c8">spanly::platform::screen::kMouseButtons</a> []</td></tr>
+<tr class="memitem:a84a7dadfc4bc164660fbc1119be901a3" id="r_a84a7dadfc4bc164660fbc1119be901a3"><td class="memItemLeft">constexpr std::array&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1platform_1_1screen.html#a84a7dadfc4bc164660fbc1119be901a3">spanly::platform::screen::kMouseButtons</a></td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

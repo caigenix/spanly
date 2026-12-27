@@ -33,9 +33,17 @@ var hierarchy =
     [ "spanly::platform::win::ComScope", "classspanly_1_1platform_1_1win_1_1ComScope.html", null ],
     [ "spanly::platform::anonymous_namespace{update.cpp}::Curl", "classspanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03_1_1Curl.html", null ],
     [ "spanly::Discovery", "classspanly_1_1Discovery.html", null ],
+    [ "spanly::platform::Displays", "classspanly_1_1platform_1_1Displays.html", [
+      [ "spanly::platform::Desktop", "classspanly_1_1platform_1_1Desktop.html", [
+        [ "spanly::platform::LinuxDesktop", "classspanly_1_1platform_1_1LinuxDesktop.html", null ],
+        [ "spanly::platform::MacDesktop", "classspanly_1_1platform_1_1MacDesktop.html", null ],
+        [ "spanly::platform::WinDesktop", "classspanly_1_1platform_1_1WinDesktop.html", null ]
+      ] ]
+    ] ],
     [ "spanly::update::Download", "structspanly_1_1update_1_1Download.html", null ],
-    [ "spanly::platform::anonymous_namespace{display.cpp}::DpiScaleGet", "structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1DpiScaleGet.html", null ],
-    [ "spanly::platform::anonymous_namespace{display.cpp}::DpiScaleSet", "structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1DpiScaleSet.html", null ],
+    [ "spanly::platform::win::anonymous_namespace{text_scale.cpp}::DpiScaleGet", "structspanly_1_1platform_1_1win_1_1anonymous__namespace_02text__scale_8cpp_03_1_1DpiScaleGet.html", null ],
+    [ "spanly::platform::win::anonymous_namespace{text_scale.cpp}::DpiScaleSet", "structspanly_1_1platform_1_1win_1_1anonymous__namespace_02text__scale_8cpp_03_1_1DpiScaleSet.html", null ],
+    [ "Driver", "structDriver.html", null ],
     [ "spanly::platform::anonymous_namespace{capture.cpp}::Duplicator", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html", null ],
     [ "spanly::crypto::EcKey", "classspanly_1_1crypto_1_1EcKey.html", null ],
     [ "std::enable_shared_from_this", null, [
@@ -93,6 +101,7 @@ var hierarchy =
     [ "spanly::KeyEvent", "structspanly_1_1KeyEvent.html", null ],
     [ "spanly::crypto::Keys", "structspanly_1_1crypto_1_1Keys.html", null ],
     [ "spanly::hid::KeySet", "classspanly_1_1hid_1_1KeySet.html", null ],
+    [ "spanly::Language", "classspanly_1_1Language.html", null ],
     [ "spanly::fec::Layout", "structspanly_1_1fec_1_1Layout.html", null ],
     [ "spanly::platform::anonymous_namespace{audio.cpp}::Loopback", "classspanly_1_1platform_1_1anonymous__namespace_02audio_8cpp_03_1_1Loopback.html", null ],
     [ "spanly::platform::win::anonymous_namespace{system.cpp}::MainState", "structspanly_1_1platform_1_1win_1_1anonymous__namespace_02system_8cpp_03_1_1MainState.html", null ],
@@ -104,6 +113,7 @@ var hierarchy =
     [ "spanly::MouseEvent", "structspanly_1_1MouseEvent.html", null ],
     [ "spanly::NalUnits", "classspanly_1_1NalUnits.html", null ],
     [ "spanly::NearbyHost", "structspanly_1_1NearbyHost.html", null ],
+    [ "spanly::Nv12Rows", "structspanly_1_1Nv12Rows.html", null ],
     [ "spanly::Options", "structspanly_1_1Options.html", null ],
     [ "spanly::PairedDevice", "structspanly_1_1PairedDevice.html", null ],
     [ "spanly::PairedDevices", "classspanly_1_1PairedDevices.html", null ],
@@ -138,12 +148,14 @@ var hierarchy =
     [ "spanly::platform::Rect", "structspanly_1_1platform_1_1Rect.html", null ],
     [ "spanly::mac::Ref", "classspanly_1_1mac_1_1Ref.html", null ],
     [ "spanly::platform::Ref", "classspanly_1_1platform_1_1Ref.html", null ],
-    [ "spanly::platform::screen::anonymous_namespace{screen.cpp}::Registry", "structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry.html", null ],
     [ "spanly::update::Release", "structspanly_1_1update_1_1Release.html", null ],
+    [ "anonymous_namespace{properties.cpp}::Reply", "structanonymous__namespace_02properties_8cpp_03_1_1Reply.html", null ],
     [ "spanly::platform::portal::anonymous_namespace{portal.cpp}::Request", "classspanly_1_1platform_1_1portal_1_1anonymous__namespace_02portal_8cpp_03_1_1Request.html", null ],
     [ "spanly::Ring&lt; T, kCapacity &gt;", "classspanly_1_1Ring.html", null ],
+    [ "spanly::SaidOnce", "classspanly_1_1SaidOnce.html", null ],
     [ "spanly::platform::anonymous_namespace{encoder.cpp}::Scaler", "classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1Scaler.html", null ],
     [ "spanly::platform::ScreenInfo", "structspanly_1_1platform_1_1ScreenInfo.html", null ],
+    [ "spanly::platform::screen::Screens", "classspanly_1_1platform_1_1screen_1_1Screens.html", null ],
     [ "spanly::ScrollEvent", "structspanly_1_1ScrollEvent.html", null ],
     [ "spanly::SendCost", "structspanly_1_1SendCost.html", null ],
     [ "spanly::SendQueue", "classspanly_1_1SendQueue.html", null ],
@@ -155,6 +167,7 @@ var hierarchy =
       [ "spanly::Controller", "classspanly_1_1Controller.html", null ]
     ] ],
     [ "spanly::Settings", "classspanly_1_1Settings.html", null ],
+    [ "spanly::platform::va::SharedDisplay", "classspanly_1_1platform_1_1va_1_1SharedDisplay.html", null ],
     [ "spanly::update::anonymous_namespace{update.cpp}::Signed", "structspanly_1_1update_1_1anonymous__namespace_02update_8cpp_03_1_1Signed.html", null ],
     [ "spanly::anonymous_namespace{log.cpp}::Sink", "structspanly_1_1anonymous__namespace_02log_8cpp_03_1_1Sink.html", null ],
     [ "spanly::platform::anonymous_namespace{update.cpp}::Sink", "structspanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03_1_1Sink.html", null ],
@@ -198,6 +211,7 @@ var hierarchy =
       [ "spanly::TcpLink", "classspanly_1_1TcpLink.html", null ]
     ] ],
     [ "spanly::platform::win::PictureQueue::Unit", "structspanly_1_1platform_1_1win_1_1PictureQueue_1_1Unit.html", null ],
+    [ "spanly::UnpairedLog", "classspanly_1_1UnpairedLog.html", null ],
     [ "spanly::Updater", "classspanly_1_1Updater.html", null ],
     [ "spanly::UsbDevice", "structspanly_1_1UsbDevice.html", null ],
     [ "spanly::UsbMux", "classspanly_1_1UsbMux.html", null ],

@@ -1,5 +1,6 @@
 var net_8cpp =
 [
+    [ "spanly::net::IoSize", "namespacespanly_1_1net.html#a0a31429d11b990f80fa729b61b4373f6", null ],
     [ "spanly::net::Socklen", "namespacespanly_1_1net.html#a25db4645c156a563be71eed6867c8917", null ],
     [ "spanly::net::Accept", "namespacespanly_1_1net.html#abd3bba0405e972c89539eadcc2c4b36f", null ],
     [ "spanly::net::AcceptFrom", "namespacespanly_1_1net.html#a6ded89dd9444e5ea5ea1667d0c37adbe", null ],

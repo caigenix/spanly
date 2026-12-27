@@ -187,43 +187,44 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('stats_8cpp_sou
 <div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>        <span class="stringliteral">&quot;{:.0f} fps, glass-to-decoded avg {:.1f} ms / max {:.1f} ms, {:.1f} &quot;</span></div>
 <div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>        <span class="stringliteral">&quot;Mbit/s, {} skipped&quot;</span>,</div>
 <div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>        <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(frames_) / seconds,</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>        acks_ ? latency_ms_ / <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(acks_) : 0.0, max_latency_ms_,</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>        <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(bytes_) * CHAR_BIT / seconds / kMega, dropped_);</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    <span class="comment">// What sending took the encoder&#39;s thread (over UDP, the datagrams go out</span></div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    <span class="comment">// right there: so much of it was in the system&#39;s send calls).</span></div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    <span class="keyword">auto</span> us = [](std::chrono::nanoseconds t) {</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>      <span class="keywordflow">return</span> std::chrono::duration&lt;double, std::micro&gt;(t).count();</div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>    };</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    <span class="keyword">auto</span> per_frame = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(frames_);</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    *line += std::format(<span class="stringliteral">&quot;, sending avg {:.0f} µs / max {:.0f} µs&quot;</span>,</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>                         us(send_) / per_frame, us(max_send_));</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>    <span class="keywordflow">if</span> (datagrams_ &gt; 0) {</div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>      *line += std::format(</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>          <span class="stringliteral">&quot; ({:.0f} µs in sendto for {:.0f} datagrams a frame, {} refused)&quot;</span>,</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>          us(in_system_) / per_frame,</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>          <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(datagrams_) / per_frame, refused_);</div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>    }</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    <span class="keywordflow">if</span> (audio_peak_ &gt; 0) *line += std::format(<span class="stringliteral">&quot;, audio peak {}&quot;</span>, audio_peak_);</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (audio_peak_ &gt; 0) {</div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>    line = std::format(<span class="stringliteral">&quot;audio peak {}&quot;</span>, audio_peak_);</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>  }</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>  frames_ = bytes_ = dropped_ = acks_ = 0;</div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>  latency_ms_ = max_latency_ms_ = 0;</div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>  send_ = max_send_ = in_system_ = {};</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>  datagrams_ = refused_ = 0;</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>  audio_peak_ = 0;</div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>  <span class="keywordflow">return</span> line;</div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>}</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>        acks_ &gt; 0 ? latency_ms_ / <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(acks_) : 0.0,</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>        max_latency_ms_,</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>        <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(bytes_) * CHAR_BIT / seconds / kMega, dropped_);</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    <span class="comment">// What sending took the encoder&#39;s thread (over UDP, the datagrams go out</span></div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    <span class="comment">// right there: so much of it was in the system&#39;s send calls).</span></div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    <span class="keyword">auto</span> us = [](std::chrono::nanoseconds t) {</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>      <span class="keywordflow">return</span> std::chrono::duration&lt;double, std::micro&gt;(t).count();</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    };</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    <span class="keyword">auto</span> per_frame = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(frames_);</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    *line += std::format(<span class="stringliteral">&quot;, sending avg {:.0f} µs / max {:.0f} µs&quot;</span>,</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>                         us(send_) / per_frame, us(max_send_));</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    <span class="keywordflow">if</span> (datagrams_ &gt; 0) {</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>      *line += std::format(</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>          <span class="stringliteral">&quot; ({:.0f} µs in sendto for {:.0f} datagrams a frame, {} refused)&quot;</span>,</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>          us(in_system_) / per_frame,</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>          <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(datagrams_) / per_frame, refused_);</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    }</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>    <span class="keywordflow">if</span> (audio_peak_ &gt; 0) *line += std::format(<span class="stringliteral">&quot;, audio peak {}&quot;</span>, audio_peak_);</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (audio_peak_ &gt; 0) {</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    line = std::format(<span class="stringliteral">&quot;audio peak {}&quot;</span>, audio_peak_);</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>  }</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>  frames_ = bytes_ = dropped_ = acks_ = 0;</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>  latency_ms_ = max_latency_ms_ = 0;</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>  send_ = max_send_ = in_system_ = {};</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>  datagrams_ = refused_ = 0;</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>  audio_peak_ = 0;</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>  <span class="keywordflow">return</span> line;</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>}</div>
 </div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span> </div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>}  <span class="comment">// namespace spanly</span></div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span> </div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>}  <span class="comment">// namespace spanly</span></div>
 <div class="ttc" id="aclassspanly_1_1Stats_html_a451270a19dd98665e8a3b8f3f1a2ec6d"><div class="ttname"><a href="classspanly_1_1Stats.html#a451270a19dd98665e8a3b8f3f1a2ec6d">spanly::Stats::Drop</a></div><div class="ttdeci">void Drop()</div><div class="ttdef"><b>Definition</b> <a href="#l00028">stats.cpp:28</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Stats_html_a7bdb521e3cee3cec07dfa13ca029a246"><div class="ttname"><a href="classspanly_1_1Stats.html#a7bdb521e3cee3cec07dfa13ca029a246">spanly::Stats::Report</a></div><div class="ttdeci">std::optional&lt; std::string &gt; Report(double seconds)</div><div class="ttdoc">One line for the last seconds, or nothing if idle; resets the counters.</div><div class="ttdef"><b>Definition</b> <a href="#l00051">stats.cpp:51</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Stats_html_a88b91d75919b56331dfb1e1a83adbaa6"><div class="ttname"><a href="classspanly_1_1Stats.html#a88b91d75919b56331dfb1e1a83adbaa6">spanly::Stats::CountFrame</a></div><div class="ttdeci">void CountFrame(size_t bytes, std::chrono::nanoseconds send, const SendCost &amp;cost)</div><div class="ttdef"><b>Definition</b> <a href="#l00016">stats.cpp:16</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Stats_html_a92e16f36a9f3d0c22fe1a5b886db76c0"><div class="ttname"><a href="classspanly_1_1Stats.html#a92e16f36a9f3d0c22fe1a5b886db76c0">spanly::Stats::Latency</a></div><div class="ttdeci">void Latency(double ms)</div><div class="ttdef"><b>Definition</b> <a href="#l00033">stats.cpp:33</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Stats_html_acdd2def56f4db36a88d6cb9cd0524d38"><div class="ttname"><a href="classspanly_1_1Stats.html#acdd2def56f4db36a88d6cb9cd0524d38">spanly::Stats::Audio</a></div><div class="ttdeci">void Audio(ByteView pcm)</div><div class="ttdef"><b>Definition</b> <a href="#l00040">stats.cpp:40</a></div></div>
 <div class="ttc" id="anamespacespanly_html"><div class="ttname"><a href="namespacespanly.html">spanly</a></div><div class="ttdef"><b>Definition</b> <a href="app_8cpp_source.html#l00019">app.cpp:19</a></div></div>
-<div class="ttc" id="anamespacespanly_html_a33c3a537bdb492d98a6b8c649b098c9b"><div class="ttname"><a href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">spanly::ByteView</a></div><div class="ttdeci">std::span&lt; const uint8_t &gt; ByteView</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00028">protocol.hpp:28</a></div></div>
+<div class="ttc" id="anamespacespanly_html_a33c3a537bdb492d98a6b8c649b098c9b"><div class="ttname"><a href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">spanly::ByteView</a></div><div class="ttdeci">std::span&lt; const uint8_t &gt; ByteView</div><div class="ttdef"><b>Definition</b> <a href="protocol_8hpp_source.html#l00029">protocol.hpp:29</a></div></div>
 <div class="ttc" id="astats_8hpp_html"><div class="ttname"><a href="stats_8hpp.html">stats.hpp</a></div></div>
 <div class="ttc" id="astructspanly_1_1SendCost_html"><div class="ttname"><a href="structspanly_1_1SendCost.html">spanly::SendCost</a></div><div class="ttdef"><b>Definition</b> <a href="link_8hpp_source.html#l00027">link.hpp:27</a></div></div>
 <div class="ttc" id="astructspanly_1_1SendCost_html_a555d65255de386ee86f0aad7f97cba36"><div class="ttname"><a href="structspanly_1_1SendCost.html#a555d65255de386ee86f0aad7f97cba36">spanly::SendCost::refused</a></div><div class="ttdeci">uint32_t refused</div><div class="ttdef"><b>Definition</b> <a href="link_8hpp_source.html#l00029">link.hpp:29</a></div></div>

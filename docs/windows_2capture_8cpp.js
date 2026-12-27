@@ -3,8 +3,6 @@ var windows_2capture_8cpp =
     [ "spanly::platform::anonymous_namespace{capture.cpp}::FramePool", "classspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1FramePool.html", "classspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1FramePool" ],
     [ "spanly::platform::anonymous_namespace{capture.cpp}::Duplicator", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator.html", "structspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1Duplicator" ],
     [ "spanly::platform::anonymous_namespace{capture.cpp}::DxgiCapture", "classspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1DxgiCapture.html", "classspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1DxgiCapture" ],
-    [ "spanly::platform::SetCpuEncoding", "namespacespanly_1_1platform.html#aae25de6a2007cf9b3536eba48190224b", null ],
-    [ "spanly::platform::anonymous_namespace{capture.cpp}::g_cpu_encoding", "namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#aac8f3690eb2b6706cfcf13315786fbb6", null ],
     [ "spanly::platform::anonymous_namespace{capture.cpp}::kAlphaAt", "namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#ac0bec7f49c4b1bb7af1058da68ddfaeb", null ],
     [ "spanly::platform::anonymous_namespace{capture.cpp}::kBeforeRetry", "namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#a664d498cca84244a2f94b11c63d0722b", null ],
     [ "spanly::platform::anonymous_namespace{capture.cpp}::kBetweenLooks", "namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#a46f8111372e21e29d7f9896bec1455c3", null ],

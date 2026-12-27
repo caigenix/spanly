@@ -130,7 +130,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2check
 <div class="line">cmake --build --preset linux-tidy --target cppcheck   # Cppcheck (2.19, as on Ubuntu 26.04) on the same build</div>
 </div><!-- fragment --><ul>
 <li><b>clang-tidy</b> (<span class="tt">.clang-tidy</span>): every check, on the Linux and Mac code, except other projects' rule sets and the few that <span class="tt">.clang-tidy</span> lists with its reasons (style the Google guide decides otherwise, what the C APIs need, and measures that aren't bugs). A number without a name fails it (<a href="https://github.com/caigenix/spanly/blob/main/AGENTS.md">AGENTS.md</a>, "Numbers have names"), but in <span class="tt">tests/</span> and <span class="tt">bench/</span>. The audio driver (<span class="tt">src/driver</span>) isn't checked. MSVC's <span class="tt">/analyze</span> covers the Windows code (<span class="tt">windows-analyze</span> preset), and CodeQL scans for security issues.</li>
-<li><b>Compiler warnings</b>: every one is an error in CI (<span class="tt">SPANLY_WERROR</span>). A <span class="tt">switch</span> that misses one of an enum's choices is among them (<span class="tt">-Wswitch</span>; C4062 with MSVC, which <span class="tt">/W4</span> leaves out).</li>
+<li><b>Compiler warnings</b>: every one is an error in CI (<span class="tt">SPANLY_WERROR</span>). A <span class="tt">switch</span> that misses one of an enum's choices is among them (<span class="tt">-Wswitch</span>; C4062 with MSVC, which <span class="tt">/W4</span> leaves out). The shared code, the tests and the benchmarks have more of GCC's and Clang's (<span class="tt">spanly_strict_warnings</span> in <span class="tt">CMakeLists.txt</span>).</li>
+<li><b>No globals</b> (<span class="tt">python3 scripts/check-globals.py</span>): no mutable global and no <span class="tt">using namespace</span> (<a href="https://github.com/caigenix/spanly/blob/main/AGENTS.md">AGENTS.md</a>, "No globals"). It reads all of the code, also what clang-tidy doesn't.</li>
 <li><b>Cppcheck</b>: a second static analyzer, with every check on (<span class="tt">--enable=all</span>, inconclusive ones, exhaustive depth). Suppressions, each with its reason, are in <span class="tt">tools/cppcheck-suppressions.txt</span>.</li>
 <li><b>Memory errors and leaks</b>: the <span class="tt">&lt;os&gt;-asan</span> presets build with AddressSanitizer, UBSan and LeakSanitizer, and their tests fail on any leak. <span class="tt">cmake --workflow linux-valgrind</span> runs the tests under Valgrind memcheck (suppressions in <span class="tt">tests/valgrind.supp</span>).</li>
 <li><p class="startli"><b>Test coverage</b>: CI's coverage job builds the tests with GCC's coverage instrumentation and shows, in its summary, how many lines, functions and branches of each file in <span class="tt">src/</span> they run (the line-by-line report is its <span class="tt">coverage</span> artifact). It reports only; no minimum fails it. Locally (<span class="tt">pip install gcovr</span>):</p>
@@ -138,6 +139,46 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2check
 <div class="line">gcovr --root . --object-directory out/build/linux-coverage --filter &#39;src/&#39; \</div>
 <div class="line">  --exclude-throw-branches --exclude-unreachable-branches --html-details coverage/index.html</div>
 </div><!-- fragment --></li>
+</ul>
+<h1 class="doxsection"><a class="anchor" id="rules-from-safety-critical-code"></a>
+Rules from safety-critical code</h1>
+<p>Spanly takes some of its rules from the kind that standards for safety-critical C++, such as MISRA C++, have. It isn't checked against any of those standards and doesn't claim to follow one. The rules are in <a href="https://github.com/caigenix/spanly/blob/main/AGENTS.md">AGENTS.md</a> in our own words; these checks, all free, hold the code to them:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Rule  </th><th class="markdownTableHeadNone">Checked by  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">No mutable globals, no <span class="tt">using namespace</span>  </td><td class="markdownTableBodyNone"><span class="tt">scripts/check-globals.py</span>; clang-tidy's <span class="tt">cppcoreguidelines-avoid-non-const-global-variables</span>, <span class="tt">google-build-using-namespace</span>  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">One variable per declaration, and it has a value  </td><td class="markdownTableBodyNone"><span class="tt">readability-isolate-declaration</span>, <span class="tt">cppcoreguidelines-init-variables</span>, <span class="tt">cppcoreguidelines-pro-type-member-init</span>  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Conditions are yes or no  </td><td class="markdownTableBodyNone"><span class="tt">readability-implicit-bool-conversion</span>  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">No conversion that loses something by itself  </td><td class="markdownTableBodyNone"><span class="tt">-Wconversion</span>, <span class="tt">-Wsign-conversion</span>, <span class="tt">-Wdouble-promotion</span>; <span class="tt">bugprone-implicit-widening-of-multiplication-result</span>  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">std::array</span> instead of C arrays  </td><td class="markdownTableBodyNone"><span class="tt">modernize-avoid-c-arrays</span>  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">No name hides another  </td><td class="markdownTableBodyNone"><span class="tt">-Wshadow</span>  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">No C casts, none that takes <span class="tt">const</span> away  </td><td class="markdownTableBodyNone"><span class="tt">-Wold-style-cast</span>, <span class="tt">-Wcast-qual</span>; <span class="tt">cppcoreguidelines-pro-type-const-cast</span>  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">No recursion  </td><td class="markdownTableBodyNone"><span class="tt">misc-no-recursion</span>  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Every choice of an enum in its <span class="tt">switch</span>  </td><td class="markdownTableBodyNone"><span class="tt">-Wswitch</span>, C4062  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Numbers have names  </td><td class="markdownTableBodyNone"><span class="tt">readability-magic-numbers</span>  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">No unused, unreachable or repeated code  </td><td class="markdownTableBodyNone"><span class="tt">-Wall -Wextra</span>, <span class="tt">misc-unused-*</span>, <span class="tt">bugprone-*</span>, Cppcheck  </td></tr>
+</table>
+<p>And these are left out on purpose:</p>
+<ul>
+<li><b>No heap after the start.</b> The paths each picture, sound and touch takes allocate nothing once warm (<span class="tt">tests/alloc_test.cpp</span>); the rest of the app may.</li>
+<li><b>No pointer arithmetic, <span class="tt">reinterpret_cast</span>, unions or variable arguments.</b> The systems' C APIs, sockets and SIMD need them. They stay where those are called.</li>
+<li><b>The checks for conversions and for yes or no conditions in <span class="tt">src/platform</span>.</b> The C APIs' types and macros decide there, and many give yes or no as a number. clang-tidy's other checks are on.</li>
+<li><b>A <span class="tt">default</span> in every <span class="tt">switch</span>.</b> Without one, the compiler names each place that a new choice misses.</li>
+<li><b>One <span class="tt">return</span> per function.</b> Leaving early keeps the usual case unindented, as the Google guide has it.</li>
+<li><b>Parentheses around every part of a sum or a condition.</b> <span class="tt">a + b * c</span> and <span class="tt">a &amp;&amp; !b</span> are clear as they are.</li>
+<li><b><span class="tt">const</span> on every local variable.</b> Constants have it; on the rest it would be there only for the rule.</li>
+<li><b>Limits on templates, lambdas and exceptions.</b> Spanly throws none itself; the standard library may.</li>
 </ul>
 <h1 class="doxsection"><a class="anchor" id="leak-checks-while-using-the-app"></a>
 Leak checks while using the app</h1>

@@ -12,7 +12,6 @@ var classspanly_1_1Link =
     [ "HandleMessage", "classspanly_1_1Link.html#a40b274a17b2a234b9b51d559d16a67a1", null ],
     [ "kind", "classspanly_1_1Link.html#ad3b4bbfe5bee90a3fe6c437f64671e19", null ],
     [ "KindName", "classspanly_1_1Link.html#ac49dbdc5ac997de675a405edfd01dc9d", null ],
-    [ "None", "classspanly_1_1Link.html#a189cdf67bc50542c55d86d0b987f6945", null ],
     [ "Send", "classspanly_1_1Link.html#a7150d0cf1f7ca5ed94a194f3058bee41", null ],
     [ "Session", "classspanly_1_1Link.html#a37b8dac3885541b77bb7e2ea9f86be37", null ],
     [ "SetSession", "classspanly_1_1Link.html#a5b499baa07afaf438f6fb1bfe4f87b9b", null ],

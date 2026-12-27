@@ -83,7 +83,7 @@ var protocol_8hpp =
     [ "spanly::kCanMode", "namespacespanly.html#a016ed26d8488f093b001447c7cca08d2", null ],
     [ "spanly::kCanUdp", "namespacespanly.html#a4494d3ab945db0ea777a539f41098202", null ],
     [ "spanly::kDisplayOptionsLength", "namespacespanly.html#a4b2a6568f0d5048627f7d837cdec5649", null ],
-    [ "spanly::kEveryMouseButton", "namespacespanly.html#a65f937cec18888c6a5c0909ef07186a4", null ],
+    [ "spanly::kEveryMouseButton", "namespacespanly.html#a4698d563533eeb6d3fe05598aa2aa844", null ],
     [ "spanly::kFingerLength", "namespacespanly.html#ac1c2b961301f07d7368664aeac0c96be", null ],
     [ "spanly::kFrameHead", "namespacespanly.html#a5b78698b756c19dcd6800242cd463fc1", null ],
     [ "spanly::kFramePartHead", "namespacespanly.html#a8cc93409803850bfd53a1dc8459aced7", null ],

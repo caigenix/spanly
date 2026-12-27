@@ -126,11 +126,11 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a4e61e72ebf7e30f4bc8a40443253e7bd" id="r_a4e61e72ebf7e30f4bc8a40443253e7bd"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="classspanly_1_1platform_1_1screen_1_1Session.html">screen::Session</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a4e61e72ebf7e30f4bc8a40443253e7bd">OpenMain</a> ()</td></tr>
+<tr class="memitem:af50605ea58a27c6b7a42cf80f23b4f16" id="r_af50605ea58a27c6b7a42cf80f23b4f16"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="classspanly_1_1platform_1_1screen_1_1Session.html">screen::Session</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#af50605ea58a27c6b7a42cf80f23b4f16">OpenMain</a> (const std::shared_ptr&lt; <a class="el" href="classspanly_1_1platform_1_1screen_1_1Screens.html">screen::Screens</a> &gt; &amp;screens)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="a4e61e72ebf7e30f4bc8a40443253e7bd" name="a4e61e72ebf7e30f4bc8a40443253e7bd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4e61e72ebf7e30f4bc8a40443253e7bd">&#9670;&#160;</a></span>OpenMain()</h2>
+<a id="af50605ea58a27c6b7a42cf80f23b4f16" name="af50605ea58a27c6b7a42cf80f23b4f16"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af50605ea58a27c6b7a42cf80f23b4f16">&#9670;&#160;</a></span>OpenMain()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -138,14 +138,14 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">std::unique_ptr&lt; <a class="el" href="classspanly_1_1platform_1_1screen_1_1Session.html">screen::Session</a> &gt; spanly::platform::x11::OpenMain </td>
           <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="classspanly_1_1platform_1_1screen_1_1Screens.html">screen::Screens</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>screens</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>The primary monitor (else the first), registered as a screen session; null if the X server can't be reached or has no XTEST. Main thread, as are all its calls. </p>
+<p>The primary monitor (else the first), added to <span class="tt">screens</span>; null if the X server can't be reached or has no XTEST. Main thread, as are all its calls. </p>
 
-<p class="definition">Definition at line <a class="el" href="x11_8cpp_source.html#l00323">323</a> of file <a class="el" href="x11_8cpp_source.html">x11.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="x11_8cpp_source.html#l00344">344</a> of file <a class="el" href="x11_8cpp_source.html">x11.cpp</a>.</p>
 
 </div>
 </div>

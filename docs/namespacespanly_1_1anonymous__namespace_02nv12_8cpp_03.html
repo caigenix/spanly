@@ -138,7 +138,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a2a8d0f6c11fee308dbb7c2dcd6a7e151" id="r_a2a8d0f6c11fee308dbb7c2dcd6a7e151"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2a8d0f6c11fee308dbb7c2dcd6a7e151">RowsPlain</a> (const uint8_t *r0, const uint8_t *r1, int x0, int w, uint8_t *y0, uint8_t *y1, uint8_t *uv)</td></tr>
 <tr class="memdesc:a2a8d0f6c11fee308dbb7c2dcd6a7e151"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pixels [x0, w) of a pair of rows.  <br /></td></tr>
 <tr class="memitem:a08e5f9cb279bae7b0c39a088bdfd158e" id="r_a08e5f9cb279bae7b0c39a088bdfd158e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a08e5f9cb279bae7b0c39a088bdfd158e">RowsPlainAll</a> (const uint8_t *r0, const uint8_t *r1, int w, uint8_t *y0, uint8_t *y1, uint8_t *uv)</td></tr>
-<tr class="memitem:a898caedc3c476e86d4a153a62e00f21a" id="r_a898caedc3c476e86d4a153a62e00f21a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a898caedc3c476e86d4a153a62e00f21a">Convert</a> (const uint8_t *src, int sw, int sh, int pitch, int w, int h, <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;out, <a class="el" href="#a5c9b86718b0f971e236e72e550a0487e">RowsFn</a> rows)</td></tr>
+<tr class="memitem:a1dbdcb997bf3b647885b99de7cbf33a0" id="r_a1dbdcb997bf3b647885b99de7cbf33a0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a1dbdcb997bf3b647885b99de7cbf33a0">Convert</a> (const uint8_t *src, int sw, int sh, int pitch, int w, int h, <a class="el" href="structspanly_1_1Nv12Rows.html">Nv12Rows</a> &amp;gathered, <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;out, <a class="el" href="#a5c9b86718b0f971e236e72e550a0487e">RowsFn</a> rows)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -167,7 +167,7 @@ Variables</h2></td></tr>
 <b>Initial value:</b><div class="fragment"><div class="line">void (*)(<span class="keyword">const</span> uint8_t*, <span class="keyword">const</span> uint8_t*, int, uint8_t*, uint8_t*,</div>
 <div class="line">                       uint8_t*)</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00170">170</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00178">178</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
 
 </div>
 </div>
@@ -199,7 +199,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00036">36</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00037">37</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
 
 </div>
 </div>
@@ -237,12 +237,12 @@ Variables</h2></td></tr>
 
 <p>U and V of the block whose top pixels start at <span class="tt">a</span> and bottom at <span class="tt">b</span>. </p>
 
-<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00063">63</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00068">68</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a898caedc3c476e86d4a153a62e00f21a" name="a898caedc3c476e86d4a153a62e00f21a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a898caedc3c476e86d4a153a62e00f21a">&#9670;&#160;</a></span>Convert()</h2>
+<a id="a1dbdcb997bf3b647885b99de7cbf33a0" name="a1dbdcb997bf3b647885b99de7cbf33a0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1dbdcb997bf3b647885b99de7cbf33a0">&#9670;&#160;</a></span>Convert()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -280,6 +280,11 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype"><a class="el" href="structspanly_1_1Nv12Rows.html">Nv12Rows</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>gathered</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
           <td class="paramtype"><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>out</em></span>, </td>
         </tr>
         <tr>
@@ -290,7 +295,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00178">178</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00186">186</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
 
 </div>
 </div>
@@ -317,7 +322,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00058">58</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00063">63</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
 
 </div>
 </div>
@@ -367,7 +372,7 @@ Variables</h2></td></tr>
 
 <p>Pixels [x0, w) of a pair of rows. </p>
 
-<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00072">72</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00077">77</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
 
 </div>
 </div>
@@ -410,7 +415,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00173">173</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00181">181</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
 
 </div>
 </div>
@@ -441,7 +446,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00054">54</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00059">59</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
 
 </div>
 </div>
@@ -466,7 +471,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00051">51</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00056">56</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
 
 </div>
 </div>
@@ -490,7 +495,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00052">52</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00057">57</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
 
 </div>
 </div>
@@ -514,7 +519,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00050">50</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00055">55</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
 
 </div>
 </div>
@@ -540,7 +545,7 @@ Variables</h2></td></tr>
 
 <p><a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> in a BGRA pixel. </p>
 
-<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00041">41</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00042">42</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
 
 </div>
 </div>
@@ -549,14 +554,22 @@ Variables</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="structspanly_1_1anonymous__namespace_02nv12_8cpp_03_1_1Weights.html">Weights</a> spanly::anonymous_namespace{nv12.cpp}::kU {112, -74, -38}</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00048">48</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00052">52</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
 
 </div>
 </div>
@@ -565,14 +578,22 @@ Variables</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="structspanly_1_1anonymous__namespace_02nv12_8cpp_03_1_1Weights.html">Weights</a> spanly::anonymous_namespace{nv12.cpp}::kV {-18, -94, 112}</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00048">48</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00053">53</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
 
 </div>
 </div>
@@ -596,7 +617,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00049">49</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00054">54</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
 
 </div>
 </div>
@@ -620,7 +641,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00048">48</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nv12_8cpp_source.html#l00051">51</a> of file <a class="el" href="nv12_8cpp_source.html">nv12.cpp</a>.</p>
 
 </div>
 </div>

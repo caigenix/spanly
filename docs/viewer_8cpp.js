@@ -1,7 +1,6 @@
 var viewer_8cpp =
 [
     [ "spanly::anonymous_namespace{viewer.cpp}::AddressText", "namespacespanly_1_1anonymous__namespace_02viewer_8cpp_03.html#a67911eb65c6b5131a92b930e0bfdd661", null ],
-    [ "spanly::anonymous_namespace{viewer.cpp}::Tell", "namespacespanly_1_1anonymous__namespace_02viewer_8cpp_03.html#a84edf175f3c7f56d7dd39fd5f42ad521", null ],
     [ "spanly::anonymous_namespace{viewer.cpp}::kAskFor", "namespacespanly_1_1anonymous__namespace_02viewer_8cpp_03.html#a90dfe1c81da13291190408d2bcc6a8ee", null ],
     [ "spanly::anonymous_namespace{viewer.cpp}::kAskForMs", "namespacespanly_1_1anonymous__namespace_02viewer_8cpp_03.html#af4d535ccb97d4ddf74e26f6d53981916", null ],
     [ "spanly::anonymous_namespace{viewer.cpp}::kConnectMs", "namespacespanly_1_1anonymous__namespace_02viewer_8cpp_03.html#a2c04e12de8b85347abe9ce4986a36c77", null ],

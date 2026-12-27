@@ -32,7 +32,7 @@ var searchData=
   ['exp_29',['exp',['../structspanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03_1_1Tables.html#a6ef770111803b59d063a27d342e3cc02',1,'spanly::fec::anonymous_namespace{fec.cpp}::Tables']]],
   ['expect_30',['Expect',['../classspanly_1_1UdpEndpoint.html#a40b5c3c254f485ea2bf8708c651ba193',1,'spanly::UdpEndpoint']]],
   ['experimental_31',['ARM PCs (experimental)',['../md_docs_2install.html#arm-pcs-experimental',1,'']]],
-  ['explainunreachable_32',['ExplainUnreachable',['../namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#a2af20099f81f4b045fc8a6a0408b95f8',1,'spanly::anonymous_namespace{usb.cpp}']]],
+  ['explainunreachable_32',['ExplainUnreachable',['../namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#ab37a1282a8f428253375ef2818253149',1,'spanly::anonymous_namespace{usb.cpp}']]],
   ['extend_33',['Extend',['../classspanly_1_1Buffer.html#a8a83b74934f84c7f2e5aaa71a8a09614',1,'spanly::Buffer::Extend()'],['../classspanly_1_1InplaceVector.html#a7e2b9192c429a5cb7d86084b30ef5aa0',1,'spanly::InplaceVector::Extend()']]],
   ['extend_20or_20mirror_34',['Extend or mirror',['../md_docs_2PROTOCOL.html#extend-or-mirror',1,'']]]
 ];

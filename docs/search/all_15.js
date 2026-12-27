@@ -19,7 +19,7 @@ var searchData=
   ['unescape_16',['Unescape',['../namespacespanly_1_1platform_1_1anonymous__namespace_02file__store_8cpp_03.html#a2a03dfe5a1478bb19e5d8be0f603c33d',1,'spanly::platform::anonymous_namespace{file_store.cpp}']]],
   ['unhex_17',['Unhex',['../namespacespanly_1_1anonymous__namespace_02viewer__hosts_8cpp_03.html#a9def59a7a8c5779825977c31c72edd3a',1,'spanly::anonymous_namespace{viewer_hosts.cpp}']]],
   ['unit_18',['Unit',['../structspanly_1_1platform_1_1win_1_1PictureQueue_1_1Unit.html',1,'spanly::platform::win::PictureQueue']]],
-  ['unregistersession_19',['UnregisterSession',['../namespacespanly_1_1platform_1_1screen.html#a25f6674df49b35369a7942752ea0a83d',1,'spanly::platform::screen']]],
+  ['unpairedlog_19',['UnpairedLog',['../classspanly_1_1UnpairedLog.html',1,'spanly']]],
   ['update_20',['Update',['../classspanly_1_1platform_1_1screen_1_1Session.html#a9d5a4e3b1266e5874a16d2bfd3c904e1',1,'spanly::platform::screen::Session::Update()'],['../classspanly_1_1platform_1_1x11_1_1anonymous__namespace_02x11_8cpp_03_1_1X11Session.html#a034ff1a26e36c74fa3db1ae817e3568c',1,'spanly::platform::x11::anonymous_namespace{x11.cpp}::X11Session::Update()']]],
   ['update_20signing_21',['Update signing',['../md_docs_2releasing.html#update-signing',1,'']]],
   ['update_2ecpp_22',['update.cpp',['../core_2security_2update_8cpp.html',1,'(Global Namespace)'],['../platform_2linux_2update_8cpp.html',1,'(Global Namespace)'],['../platform_2mac_2update_8cpp.html',1,'(Global Namespace)'],['../platform_2windows_2update_8cpp.html',1,'(Global Namespace)']]],
@@ -30,7 +30,7 @@ var searchData=
   ['updatedirectory_27',['UpdateDirectory',['../namespacespanly_1_1platform.html#a0061c7b23a60df7449bc9ad1d3611e41',1,'spanly::platform']]],
   ['updatedownload_28',['UpdateDownload',['../namespacespanly_1_1platform.html#a3123cc90c6d4ab85b3210185ddf5c534',1,'spanly::platform']]],
   ['updatemicrophone_29',['UpdateMicrophone',['../classspanly_1_1Controller.html#a82f3097d22be4078b0fae2002fe5b522',1,'spanly::Controller::UpdateMicrophone()'],['../classspanly_1_1SessionHost.html#a27e757da94afff1133dc4f411c9f7926',1,'spanly::SessionHost::UpdateMicrophone()']]],
-  ['updater_30',['Updater',['../classspanly_1_1Updater.html',1,'spanly::Updater'],['../classspanly_1_1Updater.html#ad53cb83f1b4dc986a00a3f3663eae2d3',1,'spanly::Updater::Updater(Settings &amp;settings, std::function&lt; bool()&gt; busy)'],['../classspanly_1_1Updater.html#a2d387ad06a1a74091249e7966e7e3516',1,'spanly::Updater::Updater(const Updater &amp;)=delete']]],
+  ['updater_30',['Updater',['../classspanly_1_1Updater.html',1,'spanly::Updater'],['../classspanly_1_1Updater.html#a9b320da063271da5295dd74672b877f8',1,'spanly::Updater::Updater(Settings &amp;settings, Language text, std::function&lt; bool()&gt; busy)'],['../classspanly_1_1Updater.html#a2d387ad06a1a74091249e7966e7e3516',1,'spanly::Updater::Updater(const Updater &amp;)=delete']]],
   ['updater_2ecpp_31',['updater.cpp',['../updater_8cpp.html',1,'']]],
   ['updater_2ehpp_32',['updater.hpp',['../updater_8hpp.html',1,'']]],
   ['updates_33',['Updates',['../md_docs_2authentication.html#updates',1,'Updates'],['../md_docs_2usage.html#updates-1',1,'Updates']]],
@@ -55,9 +55,10 @@ var searchData=
   ['usbmux_2ecpp_52',['usbmux.cpp',['../usbmux_8cpp.html',1,'']]],
   ['usbmux_2ehpp_53',['usbmux.hpp',['../usbmux_8hpp.html',1,'']]],
   ['used_54',['Used',['../classspanly_1_1ViewerHosts.html#a6168e1714b892b04ae490adecbbdee53',1,'spanly::ViewerHosts::Used()'],['../classspanly_1_1PairedDevices.html#aaf15799529993e7185bd56a70f9206e7',1,'spanly::PairedDevices::Used()']]],
-  ['uses_55',['Which link a device uses',['../md_docs_2architecture.html#which-link-a-device-uses',1,'']]],
-  ['using_20spanly_56',['Using Spanly',['../md_docs_2usage.html',1,'']]],
-  ['using_20the_20app_57',['Leak checks while using the app',['../md_docs_2checks.html#leak-checks-while-using-the-app',1,'']]],
-  ['utf8_58',['Utf8',['../namespacespanly_1_1anonymous__namespace_02updater_8cpp_03.html#ac884c6461acdfa55574775d0fcd69d5f',1,'spanly::anonymous_namespace{updater.cpp}::Utf8()'],['../namespacespanly_1_1platform_1_1win.html#a8304f6308e0c3b767448ab85e6cfd4b9',1,'spanly::platform::win::Utf8()']]],
-  ['utf8_2ehpp_59',['utf8.hpp',['../utf8_8hpp.html',1,'']]]
+  ['used_55',['used',['../structanonymous__namespace_02properties_8cpp_03_1_1Reply.html#a7b0883be13279d011edb4c80b21943d6',1,'anonymous_namespace{properties.cpp}::Reply']]],
+  ['uses_56',['Which link a device uses',['../md_docs_2architecture.html#which-link-a-device-uses',1,'']]],
+  ['using_20spanly_57',['Using Spanly',['../md_docs_2usage.html',1,'']]],
+  ['using_20the_20app_58',['Leak checks while using the app',['../md_docs_2checks.html#leak-checks-while-using-the-app',1,'']]],
+  ['utf8_59',['Utf8',['../namespacespanly_1_1anonymous__namespace_02updater_8cpp_03.html#ac884c6461acdfa55574775d0fcd69d5f',1,'spanly::anonymous_namespace{updater.cpp}::Utf8()'],['../namespacespanly_1_1platform_1_1win.html#a8304f6308e0c3b767448ab85e6cfd4b9',1,'spanly::platform::win::Utf8()']]],
+  ['utf8_2ehpp_60',['utf8.hpp',['../utf8_8hpp.html',1,'']]]
 ];

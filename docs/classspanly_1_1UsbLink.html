@@ -158,7 +158,6 @@ Public Member Functions</h2></td></tr>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:ac029314e2416403db857f9306980d71e" id="r_ac029314e2416403db857f9306980d71e"><td class="memItemLeft">static std::shared_ptr&lt; <a class="el" href="#abc4c43c37f2d02009462f787bd9996ce">UsbLink</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ac029314e2416403db857f9306980d71e">Create</a> (std::function&lt; std::string()&gt; serial, std::string computer_name, std::string computer_id)</td></tr>
 <tr class="inherit_header pub_static_methods_classspanly_1_1Link"><td colspan="2">Static Public Member Functions inherited from <a class="el" href="classspanly_1_1Link.html">spanly::Link</a></td></tr>
-<tr class="memitem:a189cdf67bc50542c55d86d0b987f6945 pub_static_methods_classspanly_1_1Link" id="r_a189cdf67bc50542c55d86d0b987f6945"><td class="memItemLeft">static std::shared_ptr&lt; <a class="el" href="classspanly_1_1Link.html">Link</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#a189cdf67bc50542c55d86d0b987f6945">None</a> ()</td></tr>
 <tr class="memitem:ac49dbdc5ac997de675a405edfd01dc9d pub_static_methods_classspanly_1_1Link" id="r_ac49dbdc5ac997de675a405edfd01dc9d"><td class="memItemLeft">static const char *&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1Link.html#ac49dbdc5ac997de675a405edfd01dc9d">KindName</a> (<a class="el" href="classspanly_1_1Link.html#a0221b84a9f8817b355354881763a8db5">Kind</a> k)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
@@ -211,7 +210,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="usb_8hpp_source.html#l00042">42</a> of file <a class="el" href="usb_8hpp_source.html">usb.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8hpp_source.html#l00057">57</a> of file <a class="el" href="usb_8hpp_source.html">usb.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="abc4c43c37f2d02009462f787bd9996ce" name="abc4c43c37f2d02009462f787bd9996ce"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abc4c43c37f2d02009462f787bd9996ce">&#9670;&#160;</a></span>UsbLink()</h2>
@@ -261,7 +260,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00150">150</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00155">155</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -293,7 +292,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classspanly_1_1Link.html#ab9562b24c633c234ccdca8ce4821b67f">spanly::Link</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00165">165</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00170">170</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -330,7 +329,7 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 <p><span class="tt">serial</span> names the device to use (the chosen one); empty: none. <span class="tt">computerName</span> and <span class="tt">computerId</span> (hex) go to the device as the accessory's description and serial, so it knows which computer is on the cable before it connects (and can ask before leaving another one). Nothing is opened until start(): set the callbacks first, or a device that answers at once loses its HELLO. </p>
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00134">134</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00139">139</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -351,7 +350,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>The device the accessory link is open to (once its app has said HELLO). </p>
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00170">170</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00175">175</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -372,7 +371,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Android devices currently plugged in, for the device menu. </p>
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00236">236</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00241">241</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -450,7 +449,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classspanly_1_1Link.html#ad3b4bbfe5bee90a3fe6c437f64671e19">spanly::Link</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="usb_8hpp_source.html#l00062">62</a> of file <a class="el" href="usb_8hpp_source.html">usb.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8hpp_source.html#l00077">77</a> of file <a class="el" href="usb_8hpp_source.html">usb.hpp</a>.</p>
 
 </div>
 </div>
@@ -496,7 +495,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Start looking for the device (once). </p>
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00146">146</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00151">151</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -561,7 +560,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="usb_8hpp_source.html#l00044">44</a> of file <a class="el" href="usb_8hpp_source.html">usb.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8hpp_source.html#l00059">59</a> of file <a class="el" href="usb_8hpp_source.html">usb.hpp</a>.</p>
 
 </div>
 </div>
@@ -585,7 +584,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="usb_8hpp_source.html#l00045">45</a> of file <a class="el" href="usb_8hpp_source.html">usb.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8hpp_source.html#l00060">60</a> of file <a class="el" href="usb_8hpp_source.html">usb.hpp</a>.</p>
 
 </div>
 </div>

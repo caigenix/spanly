@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['handle_0',['Handle',['../namespacespanly_1_1net.html#a3d7cef53b1e532053c26472eee7bae87',1,'spanly::net']]]
+  ['gcmnonce_0',['GcmNonce',['../namespacespanly_1_1crypto_1_1anonymous__namespace_02crypto_8cpp_03.html#aea29d781131d32e8a9eb395b2eda3fb3',1,'spanly::crypto::anonymous_namespace{crypto.cpp}']]]
 ];

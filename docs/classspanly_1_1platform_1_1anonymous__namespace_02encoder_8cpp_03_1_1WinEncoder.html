@@ -143,8 +143,6 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
 Additional Inherited Members</h2></td></tr>
-<tr class="inherit_header pub_static_methods_classspanly_1_1platform_1_1Encoder"><td colspan="2">Static Public Member Functions inherited from <a class="el" href="classspanly_1_1platform_1_1Encoder.html">spanly::platform::Encoder</a></td></tr>
-<tr class="memitem:ace381f28c8adb5dc84482998e803e900 pub_static_methods_classspanly_1_1platform_1_1Encoder" id="r_ace381f28c8adb5dc84482998e803e900"><td class="memItemLeft">static std::unique_ptr&lt; <a class="el" href="classspanly_1_1platform_1_1Encoder.html">Encoder</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1Encoder.html#ace381f28c8adb5dc84482998e803e900">Create</a> (int width, int height, int fps, int bitrate, <a class="el" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">Codec</a> codec, <a class="el" href="namespacespanly_1_1platform.html#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a> display)</td></tr>
 <tr class="inherit_header pub_attribs_classspanly_1_1platform_1_1Encoder"><td colspan="2">Public Attributes inherited from <a class="el" href="classspanly_1_1platform_1_1Encoder.html">spanly::platform::Encoder</a></td></tr>
 <tr class="memitem:a34c5b1299a0786977ca214c87f1d3a7d pub_attribs_classspanly_1_1platform_1_1Encoder" id="r_a34c5b1299a0786977ca214c87f1d3a7d"><td class="memItemLeft">std::function&lt; void(<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>, bool, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>, Clock::time_point)&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1Encoder.html#a34c5b1299a0786977ca214c87f1d3a7d">on_frame</a></td></tr>
 <tr class="memitem:afb7a9ce96a99d94143068661f1207d7a pub_attribs_classspanly_1_1platform_1_1Encoder" id="r_afb7a9ce96a99d94143068661f1207d7a"><td class="memItemLeft">std::function&lt; void(<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>, bool, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>, Clock::time_point, uint8_t, bool)&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1Encoder.html#afb7a9ce96a99d94143068661f1207d7a">on_part</a></td></tr>
@@ -156,7 +154,7 @@ Additional Inherited Members</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Chooses with the first frame: the hardware encoder for GPU frames, else the software one. HEVC has only the hardware one: without it, it fails, and the session asks for H.264 instead. </p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2encoder_8cpp_source.html#l00190">190</a> of file <a class="el" href="windows_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2encoder_8cpp_source.html#l00194">194</a> of file <a class="el" href="windows_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a65fa89df33891533668d316fb5d8b683" name="a65fa89df33891533668d316fb5d8b683"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a65fa89df33891533668d316fb5d8b683">&#9670;&#160;</a></span>WinEncoder()</h2>
@@ -200,7 +198,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="windows_2encoder_8cpp_source.html#l00192">192</a> of file <a class="el" href="windows_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2encoder_8cpp_source.html#l00196">196</a> of file <a class="el" href="windows_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
 
 </div>
 </div>
@@ -230,7 +228,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Encoder.html#a8800bf23cd769583553dbcfe0fb5f4bf">spanly::platform::Encoder</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2encoder_8cpp_source.html#l00194">194</a> of file <a class="el" href="windows_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2encoder_8cpp_source.html#l00198">198</a> of file <a class="el" href="windows_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
 
 </div>
 </div>
@@ -260,7 +258,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Encoder.html#afe1c8a32c6385d6aa8b18ba8d541bd55">spanly::platform::Encoder</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2encoder_8cpp_source.html#l00204">204</a> of file <a class="el" href="windows_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2encoder_8cpp_source.html#l00208">208</a> of file <a class="el" href="windows_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
 
 </div>
 </div>
@@ -289,7 +287,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Encoder.html#a8e4bf810ac62ef267959798dbfda02cd">spanly::platform::Encoder</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2encoder_8cpp_source.html#l00196">196</a> of file <a class="el" href="windows_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2encoder_8cpp_source.html#l00200">200</a> of file <a class="el" href="windows_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
 
 </div>
 </div>
@@ -318,7 +316,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Encoder.html#a2bfe49b4a25c141b26acb3fa3efa0e50">spanly::platform::Encoder</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2encoder_8cpp_source.html#l00197">197</a> of file <a class="el" href="windows_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2encoder_8cpp_source.html#l00201">201</a> of file <a class="el" href="windows_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
 
 </div>
 </div>
@@ -347,7 +345,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Encoder.html#a81c3e24a211a0350d8e58cb707a160a1">spanly::platform::Encoder</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2encoder_8cpp_source.html#l00200">200</a> of file <a class="el" href="windows_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2encoder_8cpp_source.html#l00204">204</a> of file <a class="el" href="windows_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
 
 </div>
 </div>
@@ -376,7 +374,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Encoder.html#a80eadf61ed8c711bb0bcfd1fec908a52">spanly::platform::Encoder</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2encoder_8cpp_source.html#l00195">195</a> of file <a class="el" href="windows_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2encoder_8cpp_source.html#l00199">199</a> of file <a class="el" href="windows_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
 
 </div>
 </div>

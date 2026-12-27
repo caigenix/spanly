@@ -38,21 +38,20 @@ var namespacespanly =
     [ "anonymous_namespace{i18n.cpp}", "namespacespanly_1_1anonymous__namespace_02i18n_8cpp_03.html", [
       [ "Find", "namespacespanly_1_1anonymous__namespace_02i18n_8cpp_03.html#a42e5775b6e1429c994f2fef9e12acbae", null ],
       [ "Match", "namespacespanly_1_1anonymous__namespace_02i18n_8cpp_03.html#aa0bda294f383e92f9c5b6d7099fb44cb", null ],
-      [ "Normalize", "namespacespanly_1_1anonymous__namespace_02i18n_8cpp_03.html#acc5565c6f5796f19f664d2d4a2dd8c9e", null ],
-      [ "g_catalog", "namespacespanly_1_1anonymous__namespace_02i18n_8cpp_03.html#a0ffaab90b3611527ac0ae05155f0e80d", null ]
+      [ "Normalize", "namespacespanly_1_1anonymous__namespace_02i18n_8cpp_03.html#acc5565c6f5796f19f664d2d4a2dd8c9e", null ]
     ] ],
     [ "anonymous_namespace{log.cpp}", "namespacespanly_1_1anonymous__namespace_02log_8cpp_03.html", "namespacespanly_1_1anonymous__namespace_02log_8cpp_03" ],
     [ "anonymous_namespace{main.cpp}", "namespacespanly_1_1anonymous__namespace_02main_8cpp_03.html", [
       [ "Main", "namespacespanly_1_1anonymous__namespace_02main_8cpp_03.html#a3731e1492c437ec9bdb2a35efa6db810", null ]
     ] ],
     [ "anonymous_namespace{menu.cpp}", "namespacespanly_1_1anonymous__namespace_02menu_8cpp_03.html", [
-      [ "DeviceName", "namespacespanly_1_1anonymous__namespace_02menu_8cpp_03.html#a4e1dad716061e3f76a401e9afa6d00c5", null ],
-      [ "Modes", "namespacespanly_1_1anonymous__namespace_02menu_8cpp_03.html#ab6500fa4953692902aa40e7a67aef3d3", null ]
+      [ "DeviceName", "namespacespanly_1_1anonymous__namespace_02menu_8cpp_03.html#a81cc272e0fe0b5a5a9674cc5634c8ecb", null ],
+      [ "Modes", "namespacespanly_1_1anonymous__namespace_02menu_8cpp_03.html#ab381daaa9484281a55101e7a5637bb9b", null ]
     ] ],
     [ "anonymous_namespace{menu_display.cpp}", "namespacespanly_1_1anonymous__namespace_02menu__display_8cpp_03.html", [
       [ "Connected", "namespacespanly_1_1anonymous__namespace_02menu__display_8cpp_03.html#a69d80dc2979752a1ac04d61a45dab5d2", null ],
       [ "PerDevice", "namespacespanly_1_1anonymous__namespace_02menu__display_8cpp_03.html#a70ff3245e979b61b3253bd75195ee497", null ],
-      [ "Resolutions", "namespacespanly_1_1anonymous__namespace_02menu__display_8cpp_03.html#a0099cff4eccb5e023e6022857333f90a", null ]
+      [ "Resolutions", "namespacespanly_1_1anonymous__namespace_02menu__display_8cpp_03.html#acc78f53d4725d7914ee6886594937dc8", null ]
     ] ],
     [ "anonymous_namespace{nal.cpp}", "namespacespanly_1_1anonymous__namespace_02nal_8cpp_03.html", [
       [ "FindStartCode", "namespacespanly_1_1anonymous__namespace_02nal_8cpp_03.html#ad26eaa4a51fdc5f41f3521557744887f", null ],
@@ -107,13 +106,13 @@ var namespacespanly =
       [ "GiveBack", "namespacespanly_1_1anonymous__namespace_02stream_8cpp_03.html#a5a0672d272ab687278c95547a2a11bf5", null ]
     ] ],
     [ "anonymous_namespace{tcp_client.cpp}", "namespacespanly_1_1anonymous__namespace_02tcp__client_8cpp_03.html", [
+      [ "AddressLength", "namespacespanly_1_1anonymous__namespace_02tcp__client_8cpp_03.html#ad2854422ab423547f583f6b19a7bdb2d", null ],
       [ "ConnectPending", "namespacespanly_1_1anonymous__namespace_02tcp__client_8cpp_03.html#a86de13a3e406ffb392c938e7d6b4d517", null ],
       [ "PollWrite", "namespacespanly_1_1anonymous__namespace_02tcp__client_8cpp_03.html#a186e435603f8517f7a09d1c63a88bbef", null ],
       [ "SetBlocking", "namespacespanly_1_1anonymous__namespace_02tcp__client_8cpp_03.html#a4a0016a69752fb3f98721ee0c5487bab", null ],
       [ "TryConnect", "namespacespanly_1_1anonymous__namespace_02tcp__client_8cpp_03.html#abb531684f5d30934ddd1f8ea429ad687", null ]
     ] ],
     [ "anonymous_namespace{tcp_link.cpp}", "namespacespanly_1_1anonymous__namespace_02tcp__link_8cpp_03.html", [
-      [ "LogUnpaired", "namespacespanly_1_1anonymous__namespace_02tcp__link_8cpp_03.html#a955d0d92d66106b7f1f0a7f624c4282f", null ],
       [ "kFirstAudioSeq", "namespacespanly_1_1anonymous__namespace_02tcp__link_8cpp_03.html#a2a36bdaca1e24eb3de59c4f99d64fba7", null ],
       [ "kFirstBytes", "namespacespanly_1_1anonymous__namespace_02tcp__link_8cpp_03.html#a83883d3e5aee1689c9e1018ab6c7c2b3", null ],
       [ "kMaxFirstRecord", "namespacespanly_1_1anonymous__namespace_02tcp__link_8cpp_03.html#aecc7dab89f83d2250e1d3f55803c4c81", null ],
@@ -128,7 +127,7 @@ var namespacespanly =
       [ "Now", "namespacespanly_1_1anonymous__namespace_02updater_8cpp_03.html#ad3b2d7053c894c9904aeb5a267e5a714", null ],
       [ "Path", "namespacespanly_1_1anonymous__namespace_02updater_8cpp_03.html#ac9620edd03ffb9dea8190cff7ba166a0", null ],
       [ "Save", "namespacespanly_1_1anonymous__namespace_02updater_8cpp_03.html#afa333d0de8f217fc8411a20029f22fd4", null ],
-      [ "ShowFailure", "namespacespanly_1_1anonymous__namespace_02updater_8cpp_03.html#aa2433d01509cf13b69668dda7bd76816", null ],
+      [ "ShowFailure", "namespacespanly_1_1anonymous__namespace_02updater_8cpp_03.html#ab7dc03007dda2f01ebfb79ae2e1c6d61", null ],
       [ "Utf8", "namespacespanly_1_1anonymous__namespace_02updater_8cpp_03.html#ac884c6461acdfa55574775d0fcd69d5f", null ],
       [ "kCheckEvery", "namespacespanly_1_1anonymous__namespace_02updater_8cpp_03.html#a446b2180ce66b104a48bdbd191f15421", null ],
       [ "kFirstCheck", "namespacespanly_1_1anonymous__namespace_02updater_8cpp_03.html#a5dbd794fefef58dabc6c8b711e17646f", null ],
@@ -138,7 +137,7 @@ var namespacespanly =
     ] ],
     [ "anonymous_namespace{usb.cpp}", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html", [
       [ "DisplayName", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#a82ec416085403bd7d6960104efb4db6f", null ],
-      [ "ExplainUnreachable", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#a2af20099f81f4b045fc8a6a0408b95f8", null ],
+      [ "ExplainUnreachable", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#ab37a1282a8f428253375ef2818253149", null ],
       [ "IsAccessory", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#acc4444af949a9fcf208276e3f3fbafd5", null ],
       [ "LooksLikeAndroid", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#adb0b5e4e43624a222d6e83245e3ab402", null ],
       [ "Lower", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#add56243e3209ac66a42d331bb69e1089", null ],
@@ -172,7 +171,6 @@ var namespacespanly =
     ] ],
     [ "anonymous_namespace{viewer.cpp}", "namespacespanly_1_1anonymous__namespace_02viewer_8cpp_03.html", [
       [ "AddressText", "namespacespanly_1_1anonymous__namespace_02viewer_8cpp_03.html#a67911eb65c6b5131a92b930e0bfdd661", null ],
-      [ "Tell", "namespacespanly_1_1anonymous__namespace_02viewer_8cpp_03.html#a84edf175f3c7f56d7dd39fd5f42ad521", null ],
       [ "kAskFor", "namespacespanly_1_1anonymous__namespace_02viewer_8cpp_03.html#a90dfe1c81da13291190408d2bcc6a8ee", null ],
       [ "kAskForMs", "namespacespanly_1_1anonymous__namespace_02viewer_8cpp_03.html#af4d535ccb97d4ddf74e26f6d53981916", null ],
       [ "kConnectMs", "namespacespanly_1_1anonymous__namespace_02viewer_8cpp_03.html#a2c04e12de8b85347abe9ce4986a36c77", null ],
@@ -254,6 +252,7 @@ var namespacespanly =
     [ "InputEvent", "structspanly_1_1InputEvent.html", "structspanly_1_1InputEvent" ],
     [ "InputQueue", "classspanly_1_1InputQueue.html", "classspanly_1_1InputQueue" ],
     [ "KeyEvent", "structspanly_1_1KeyEvent.html", "structspanly_1_1KeyEvent" ],
+    [ "Language", "classspanly_1_1Language.html", "classspanly_1_1Language" ],
     [ "Link", "classspanly_1_1Link.html", "classspanly_1_1Link" ],
     [ "Menu", "classspanly_1_1Menu.html", "classspanly_1_1Menu" ],
     [ "MenuItem", "structspanly_1_1MenuItem.html", "structspanly_1_1MenuItem" ],
@@ -261,6 +260,7 @@ var namespacespanly =
     [ "MouseEvent", "structspanly_1_1MouseEvent.html", "structspanly_1_1MouseEvent" ],
     [ "NalUnits", "classspanly_1_1NalUnits.html", "classspanly_1_1NalUnits" ],
     [ "NearbyHost", "structspanly_1_1NearbyHost.html", "structspanly_1_1NearbyHost" ],
+    [ "Nv12Rows", "structspanly_1_1Nv12Rows.html", "structspanly_1_1Nv12Rows" ],
     [ "Options", "structspanly_1_1Options.html", "structspanly_1_1Options" ],
     [ "PairedDevice", "structspanly_1_1PairedDevice.html", "structspanly_1_1PairedDevice" ],
     [ "PairedDevices", "classspanly_1_1PairedDevices.html", "classspanly_1_1PairedDevices" ],
@@ -271,6 +271,7 @@ var namespacespanly =
     [ "RecordOpener", "classspanly_1_1RecordOpener.html", "classspanly_1_1RecordOpener" ],
     [ "RecordSealer", "classspanly_1_1RecordSealer.html", "classspanly_1_1RecordSealer" ],
     [ "Ring", "classspanly_1_1Ring.html", "classspanly_1_1Ring" ],
+    [ "SaidOnce", "classspanly_1_1SaidOnce.html", "classspanly_1_1SaidOnce" ],
     [ "ScrollEvent", "structspanly_1_1ScrollEvent.html", "structspanly_1_1ScrollEvent" ],
     [ "SendCost", "structspanly_1_1SendCost.html", "structspanly_1_1SendCost" ],
     [ "SendQueue", "classspanly_1_1SendQueue.html", "classspanly_1_1SendQueue" ],
@@ -291,6 +292,7 @@ var namespacespanly =
     [ "UdpEndpoint", "classspanly_1_1UdpEndpoint.html", "classspanly_1_1UdpEndpoint" ],
     [ "UdpPacketizer", "classspanly_1_1UdpPacketizer.html", "classspanly_1_1UdpPacketizer" ],
     [ "UdpPeer", "classspanly_1_1UdpPeer.html", "classspanly_1_1UdpPeer" ],
+    [ "UnpairedLog", "classspanly_1_1UnpairedLog.html", "classspanly_1_1UnpairedLog" ],
     [ "Updater", "classspanly_1_1Updater.html", "classspanly_1_1Updater" ],
     [ "UsbDevice", "structspanly_1_1UsbDevice.html", "structspanly_1_1UsbDevice" ],
     [ "UsbLink", "classspanly_1_1UsbLink.html", "classspanly_1_1UsbLink" ],
@@ -405,8 +407,8 @@ var namespacespanly =
     [ "AdaptBitrate", "namespacespanly.html#a8ba0a99217f04b3f875448f7a3ed850f", null ],
     [ "AddressText", "namespacespanly.html#a0f93c714b16c4fce3cc87e046880ad62", null ],
     [ "BestCatalog", "namespacespanly.html#a15248360762d030446aa9e791e9ac02c", null ],
-    [ "BgraToNv12", "namespacespanly.html#a6c0c2f26b8587a6dd11b323f634f6cd0", null ],
-    [ "BgraToNv12Plain", "namespacespanly.html#aa11096c15983fd2bdb450ecf71b232d6", null ],
+    [ "BgraToNv12", "namespacespanly.html#a73c3c86c4ca66276bce934a5c6b178a9", null ],
+    [ "BgraToNv12Plain", "namespacespanly.html#a232cbf4206e4ca20b060c16595613cf9", null ],
     [ "BgraToNv12UsesSimd", "namespacespanly.html#ab6c58d73ed9fdcc43845c8ce8a2afca2", null ],
     [ "BigBytes", "namespacespanly.html#aac1fe397f8276c23d628d69a8af5438a", null ],
     [ "BigEndian", "namespacespanly.html#abf1956eb5f17400af5ffce6ee5b5f507", null ],
@@ -450,15 +452,10 @@ var namespacespanly =
     [ "PlausibleToViewer", "namespacespanly.html#ab98b58aeda2b460129c287c7f4eec4f6", null ],
     [ "PutU32", "namespacespanly.html#a8217b1c40c45486aa7ee70f7f854461d", null ],
     [ "PutU32", "namespacespanly.html#a1d00128aa8053ec42a1a0121db36ee7a", null ],
-    [ "SetLanguage", "namespacespanly.html#a4ab165ce1d83b5f7e0eb63917771717b", null ],
-    [ "SetLanguages", "namespacespanly.html#a316c62f18349b11b73dfcc21712d8f71", null ],
     [ "SetLogFile", "namespacespanly.html#a834fe2335000d652eb414d34062e541c", null ],
     [ "SetLogToStderr", "namespacespanly.html#a9c48e5b7f3e427069f74442ceb17950f", null ],
     [ "StoreBig", "namespacespanly.html#a8162e4acf2b886ea398b1554566abaf9", null ],
     [ "ToHex", "namespacespanly.html#a6316ac0f89a5b39576f44da98554c806", null ],
-    [ "Tr", "namespacespanly.html#a60335b458a917308a3b9cc9c6d312225", null ],
-    [ "TrC", "namespacespanly.html#a67ab2898e6e8e3cb10324615d903960f", null ],
-    [ "Trf", "namespacespanly.html#a01d80e722f11b9c85dfacf4345367357", null ],
     [ "U32At", "namespacespanly.html#a93f64031aeb32ee6404c48c87f395a3b", null ],
     [ "Word", "namespacespanly.html#a64b91dba072465f94e19e972d0fccfb9", null ],
     [ "Word", "namespacespanly.html#a3b38bf82f2cbe2a49ab798f61028211e", null ],
@@ -485,11 +482,11 @@ var namespacespanly =
     [ "kEvery< platform::Placement >", "namespacespanly.html#a28685db906bd082488471256b3ef1a57", null ],
     [ "kEvery< Quality >", "namespacespanly.html#aa8346f74e11f39ab137802c00286697e", null ],
     [ "kEvery< Sound >", "namespacespanly.html#a0301ce1e258a7f4141ee8fb79bf16f09", null ],
-    [ "kEveryMouseButton", "namespacespanly.html#a65f937cec18888c6a5c0909ef07186a4", null ],
+    [ "kEveryMouseButton", "namespacespanly.html#a4698d563533eeb6d3fe05598aa2aa844", null ],
     [ "kFingerLength", "namespacespanly.html#ac1c2b961301f07d7368664aeac0c96be", null ],
     [ "kFrameHead", "namespacespanly.html#a5b78698b756c19dcd6800242cd463fc1", null ],
     [ "kFramePartHead", "namespacespanly.html#a8cc93409803850bfd53a1dc8459aced7", null ],
-    [ "kFrameRates", "namespacespanly.html#afb3834f8eaa6a1374e6b9175cbef7aa8", null ],
+    [ "kFrameRates", "namespacespanly.html#a8e5bb3c36b75bc38230907b1948bd917", null ],
     [ "kHeader", "namespacespanly.html#afa297428370e332ab5e10e09beea92e5", null ],
     [ "kHeartbeatEvery", "namespacespanly.html#a399e496a660b6037da33a6163ec1ce0d", null ],
     [ "kHelloFixed", "namespacespanly.html#ab84877227cb756c8a34da023f21b4f60", null ],
@@ -528,7 +525,7 @@ var namespacespanly =
     [ "kShareStatusLength", "namespacespanly.html#a09f1ac83c8b4f108f30c77544c163fc2", null ],
     [ "kSilence", "namespacespanly.html#a73f811e8ff5336837ea1d675073e0455", null ],
     [ "kSizeLength", "namespacespanly.html#a64211705922c6bd1d67a2f5ebca957c9", null ],
-    [ "kTextSizes", "namespacespanly.html#a4a751e680ddf7bfff6db8e4f102816c1", null ],
+    [ "kTextSizes", "namespacespanly.html#a6620086dfc3969f38454fc8e9fee866c", null ],
     [ "kTouchLength", "namespacespanly.html#a588a5a337de03dd4aa0e5a2b952a8838", null ],
     [ "kUdpChunk", "namespacespanly.html#a0dd8c0b56d43a380fb28783c2ecd694c", null ],
     [ "kUdpOfferLength", "namespacespanly.html#afd719c58645eea15b4872fd40787feaa", null ],

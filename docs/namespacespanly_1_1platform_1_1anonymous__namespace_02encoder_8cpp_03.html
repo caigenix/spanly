@@ -139,17 +139,17 @@ Functions</h2></td></tr>
 <tr class="memitem:a5e6a0e2e72b87e98822970d0b09aac3c" id="r_a5e6a0e2e72b87e98822970d0b09aac3c"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a5e6a0e2e72b87e98822970d0b09aac3c">Usable</a> (const char *element)</td></tr>
 <tr class="memitem:ae9e0eb2a1e017a2daf607bb921afd315" id="r_ae9e0eb2a1e017a2daf607bb921afd315"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae9e0eb2a1e017a2daf607bb921afd315">SetIfPresent</a> (GstElement *e, const char *property, const std::string &amp;value)</td></tr>
 <tr class="memitem:a26bdd0edd27c97a6b68984e68dcc2754" id="r_a26bdd0edd27c97a6b68984e68dcc2754"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a26bdd0edd27c97a6b68984e68dcc2754">HevcAvailable</a> ()</td></tr>
-<tr class="memitem:ae20cf73a4344bb7a126086efccc5dba2" id="r_ae20cf73a4344bb7a126086efccc5dba2"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="classspanly_1_1platform_1_1Encoder.html">Encoder</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ae20cf73a4344bb7a126086efccc5dba2">Build</a> (GstCaps *frame_caps, int width, int height, int fps, int bitrate, <a class="el" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">Codec</a> codec)</td></tr>
+<tr class="memitem:a0c0f0a80476ce8a6725e84fad8a40b10" id="r_a0c0f0a80476ce8a6725e84fad8a40b10"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="classspanly_1_1platform_1_1Encoder.html">Encoder</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0c0f0a80476ce8a6725e84fad8a40b10">Build</a> (GstCaps *frame_caps, int width, int height, int fps, int bitrate, <a class="el" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">Codec</a> codec, const <a class="el" href="classspanly_1_1platform_1_1va_1_1SharedDisplay.html">va::SharedDisplay</a> &amp;va_display)</td></tr>
 <tr class="memitem:af18aa1b7950a95ffa4af21e3d4cc219e" id="r_af18aa1b7950a95ffa4af21e3d4cc219e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af18aa1b7950a95ffa4af21e3d4cc219e">SetNumber</a> (VTCompressionSessionRef s, CFStringRef key, int value)</td></tr>
 <tr class="memitem:ae00c68c87147aa32e9dbe40936e6a18f" id="r_ae00c68c87147aa32e9dbe40936e6a18f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae00c68c87147aa32e9dbe40936e6a18f">SetCodec</a> (ICodecAPI *codec, const GUID &amp;api, UINT32 value)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:a6558cda7c7eaab0585a9f89d1bb2cf20" id="r_a6558cda7c7eaab0585a9f89d1bb2cf20"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#a6558cda7c7eaab0585a9f89d1bb2cf20">kKilo</a> = 1000</td></tr>
-<tr class="memitem:a423bb2f4044bb1a81e6ef6c25f03d7cb" id="r_a423bb2f4044bb1a81e6ef6c25f03d7cb"><td class="memItemLeft">constexpr <a class="el" href="#a6fd001f8e1ed18431590b5a016f27eaf">EncoderChoice</a>&#160;</td><td class="memItemRight"><a class="el" href="#a423bb2f4044bb1a81e6ef6c25f03d7cb">kH264</a> []</td></tr>
-<tr class="memdesc:a423bb2f4044bb1a81e6ef6c25f03d7cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">In order of preference.  <br /></td></tr>
-<tr class="memitem:a79cf583955e5b9eadda4ebfdbd6a8de2" id="r_a79cf583955e5b9eadda4ebfdbd6a8de2"><td class="memItemLeft">constexpr <a class="el" href="#a6fd001f8e1ed18431590b5a016f27eaf">EncoderChoice</a>&#160;</td><td class="memItemRight"><a class="el" href="#a79cf583955e5b9eadda4ebfdbd6a8de2">kHevc</a> []</td></tr>
-<tr class="memdesc:a79cf583955e5b9eadda4ebfdbd6a8de2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Software HEVC is too slow for a live screen.  <br /></td></tr>
+<tr class="memitem:afddf3cd6d7bf7da7b74b906a1575520c" id="r_afddf3cd6d7bf7da7b74b906a1575520c"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#afddf3cd6d7bf7da7b74b906a1575520c">kH264</a></td></tr>
+<tr class="memdesc:afddf3cd6d7bf7da7b74b906a1575520c"><td class="mdescLeft">&#160;</td><td class="mdescRight">In order of preference.  <br /></td></tr>
+<tr class="memitem:a161660b06144527980159199a4d36833" id="r_a161660b06144527980159199a4d36833"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#a161660b06144527980159199a4d36833">kHevc</a></td></tr>
+<tr class="memdesc:a161660b06144527980159199a4d36833"><td class="mdescLeft">&#160;</td><td class="mdescRight">Software HEVC is too slow for a live screen.  <br /></td></tr>
 <tr class="memitem:a07410ca27689886c10c8916987f51ed7" id="r_a07410ca27689886c10c8916987f51ed7"><td class="memItemLeft">constexpr std::array&lt; uint8_t, 4 &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a07410ca27689886c10c8916987f51ed7">kStartCode</a> {0, 0, 0, 1}</td></tr>
 <tr class="memitem:a6fc8f7206d704efa73618928817ad901" id="r_a6fc8f7206d704efa73618928817ad901"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#a6fc8f7206d704efa73618928817ad901">kLengthSize</a> = sizeof(uint32_t)</td></tr>
 </table>
@@ -166,13 +166,13 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2encoder_8cpp_source.html#l00035">35</a> of file <a class="el" href="linux_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2encoder_8cpp_source.html#l00037">37</a> of file <a class="el" href="linux_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
 
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="ae20cf73a4344bb7a126086efccc5dba2" name="ae20cf73a4344bb7a126086efccc5dba2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae20cf73a4344bb7a126086efccc5dba2">&#9670;&#160;</a></span>Build()</h2>
+<a id="a0c0f0a80476ce8a6725e84fad8a40b10" name="a0c0f0a80476ce8a6725e84fad8a40b10"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0c0f0a80476ce8a6725e84fad8a40b10">&#9670;&#160;</a></span>Build()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -205,13 +205,18 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">Codec</a></td>          <td class="paramname"><span class="paramname"><em>codec</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">Codec</a></td>          <td class="paramname"><span class="paramname"><em>codec</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classspanly_1_1platform_1_1va_1_1SharedDisplay.html">va::SharedDisplay</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>va_display</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>The encoder pipeline for frames with these caps: VA-API for GPU frames (same VA display as the capture), else the best encoder installed. </p>
+<p>The encoder pipeline for frames with these caps: VA-API for GPU frames (same VA display as the capture, <span class="tt">va_display</span>), else the best encoder installed. </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2encoder_8cpp_source.html#l00182">182</a> of file <a class="el" href="linux_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2encoder_8cpp_source.html#l00185">185</a> of file <a class="el" href="linux_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
 
 </div>
 </div>
@@ -231,7 +236,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>Whether this computer can encode HEVC in hardware for the capture's frames (see capture.cpp). </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2encoder_8cpp_source.html#l00174">174</a> of file <a class="el" href="linux_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2encoder_8cpp_source.html#l00177">177</a> of file <a class="el" href="linux_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
 
 </div>
 </div>
@@ -259,7 +264,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="windows_2encoder_8cpp_source.html#l00033">33</a> of file <a class="el" href="windows_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2encoder_8cpp_source.html#l00034">34</a> of file <a class="el" href="windows_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
 
 </div>
 </div>
@@ -287,7 +292,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2encoder_8cpp_source.html#l00063">63</a> of file <a class="el" href="linux_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2encoder_8cpp_source.html#l00065">65</a> of file <a class="el" href="linux_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
 
 </div>
 </div>
@@ -315,7 +320,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="mac_2encoder_8cpp_source.html#l00196">196</a> of file <a class="el" href="mac_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mac_2encoder_8cpp_source.html#l00200">200</a> of file <a class="el" href="mac_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
 
 </div>
 </div>
@@ -335,13 +340,13 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>Whether this element can really be made here. The plugin registry can list one whose plugin no longer loads (a GPU driver update, or NVENC in a process its CUDA driver won't run in). </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2encoder_8cpp_source.html#l00057">57</a> of file <a class="el" href="linux_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2encoder_8cpp_source.html#l00059">59</a> of file <a class="el" href="linux_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
 
 </div>
 </div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
-<a id="a423bb2f4044bb1a81e6ef6c25f03d7cb" name="a423bb2f4044bb1a81e6ef6c25f03d7cb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a423bb2f4044bb1a81e6ef6c25f03d7cb">&#9670;&#160;</a></span>kH264</h2>
+<a id="afddf3cd6d7bf7da7b74b906a1575520c" name="afddf3cd6d7bf7da7b74b906a1575520c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afddf3cd6d7bf7da7b74b906a1575520c">&#9670;&#160;</a></span>kH264</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -350,7 +355,7 @@ Variables</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#a6fd001f8e1ed18431590b5a016f27eaf">EncoderChoice</a> spanly::platform::anonymous_namespace{encoder.cpp}::kH264[]</td>
+          <td class="memname">auto spanly::platform::anonymous_namespace{encoder.cpp}::kH264</td>
         </tr>
       </table>
   </td>
@@ -359,23 +364,23 @@ Variables</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<b>Initial value:</b><div class="fragment"><div class="line">                              = {</div>
+<b>Initial value:</b><div class="fragment"><div class="line">                     = std::to_array&lt;EncoderChoice&gt;({</div>
 <div class="line">    {<span class="stringliteral">&quot;vah264lpenc&quot;</span>, <span class="keyword">true</span>},   </div>
 <div class="line">    {<span class="stringliteral">&quot;vah264enc&quot;</span>, <span class="keyword">true</span>},     </div>
 <div class="line">    {<span class="stringliteral">&quot;vaapih264enc&quot;</span>, <span class="keyword">true</span>},  </div>
 <div class="line">    {<span class="stringliteral">&quot;nvh264enc&quot;</span>, <span class="keyword">true</span>},     </div>
 <div class="line">    {<span class="stringliteral">&quot;x264enc&quot;</span>, <span class="keyword">true</span>},       </div>
 <div class="line">    {<span class="stringliteral">&quot;openh264enc&quot;</span>, <span class="keyword">false</span>},  </div>
-<div class="line">}</div>
+<div class="line">})</div>
 </div><!-- fragment -->
 <p>In order of preference. </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2encoder_8cpp_source.html#l00040">40</a> of file <a class="el" href="linux_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2encoder_8cpp_source.html#l00042">42</a> of file <a class="el" href="linux_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a79cf583955e5b9eadda4ebfdbd6a8de2" name="a79cf583955e5b9eadda4ebfdbd6a8de2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a79cf583955e5b9eadda4ebfdbd6a8de2">&#9670;&#160;</a></span>kHevc</h2>
+<a id="a161660b06144527980159199a4d36833" name="a161660b06144527980159199a4d36833"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a161660b06144527980159199a4d36833">&#9670;&#160;</a></span>kHevc</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -384,7 +389,7 @@ Variables</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#a6fd001f8e1ed18431590b5a016f27eaf">EncoderChoice</a> spanly::platform::anonymous_namespace{encoder.cpp}::kHevc[]</td>
+          <td class="memname">auto spanly::platform::anonymous_namespace{encoder.cpp}::kHevc</td>
         </tr>
       </table>
   </td>
@@ -393,14 +398,14 @@ Variables</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<b>Initial value:</b><div class="fragment"><div class="line">= {{<span class="stringliteral">&quot;vah265lpenc&quot;</span>, <span class="keyword">true</span>},</div>
-<div class="line">     {<span class="stringliteral">&quot;vah265enc&quot;</span>, <span class="keyword">true</span>},</div>
-<div class="line">     {<span class="stringliteral">&quot;vaapih265enc&quot;</span>, <span class="keyword">true</span>},</div>
-<div class="line">     {<span class="stringliteral">&quot;nvh265enc&quot;</span>, <span class="keyword">true</span>}}</div>
+<b>Initial value:</b><div class="fragment"><div class="line">= std::to_array&lt;EncoderChoice&gt;({{<span class="stringliteral">&quot;vah265lpenc&quot;</span>, <span class="keyword">true</span>},</div>
+<div class="line">                                {<span class="stringliteral">&quot;vah265enc&quot;</span>, <span class="keyword">true</span>},</div>
+<div class="line">                                {<span class="stringliteral">&quot;vaapih265enc&quot;</span>, <span class="keyword">true</span>},</div>
+<div class="line">                                {<span class="stringliteral">&quot;nvh265enc&quot;</span>, <span class="keyword">true</span>}})</div>
 </div><!-- fragment -->
 <p>Software HEVC is too slow for a live screen. </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2encoder_8cpp_source.html#l00049">49</a> of file <a class="el" href="linux_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2encoder_8cpp_source.html#l00051">51</a> of file <a class="el" href="linux_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
 
 </div>
 </div>
@@ -424,7 +429,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2encoder_8cpp_source.html#l00037">37</a> of file <a class="el" href="linux_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2encoder_8cpp_source.html#l00039">39</a> of file <a class="el" href="linux_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
 
 </div>
 </div>
@@ -448,7 +453,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="mac_2encoder_8cpp_source.html#l00029">29</a> of file <a class="el" href="mac_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mac_2encoder_8cpp_source.html#l00030">30</a> of file <a class="el" href="mac_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
 
 </div>
 </div>
@@ -472,7 +477,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="mac_2encoder_8cpp_source.html#l00027">27</a> of file <a class="el" href="mac_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mac_2encoder_8cpp_source.html#l00028">28</a> of file <a class="el" href="mac_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
 
 </div>
 </div>

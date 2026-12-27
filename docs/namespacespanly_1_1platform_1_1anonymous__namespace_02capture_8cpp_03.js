@@ -7,7 +7,6 @@ var namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03 =
     [ "GstCapture", "classspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1GstCapture.html", "classspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1GstCapture" ],
     [ "MacCapture", "classspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1MacCapture.html", "classspanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03_1_1MacCapture" ],
     [ "InterleavedInt16", "namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#ab60041f20d74e5f3a7191bc5e59b9348", null ],
-    [ "g_cpu_encoding", "namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#aac8f3690eb2b6706cfcf13315786fbb6", null ],
     [ "kAlphaAt", "namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#ac0bec7f49c4b1bb7af1058da68ddfaeb", null ],
     [ "kAudioOutput", "namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#a4f95460d118fbc040fb5f0b4f2cd4bca", null ],
     [ "kBeforeRetry", "namespacespanly_1_1platform_1_1anonymous__namespace_02capture_8cpp_03.html#a664d498cca84244a2f94b11c63d0722b", null ],

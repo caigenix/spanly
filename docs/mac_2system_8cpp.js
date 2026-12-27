@@ -17,6 +17,5 @@ var mac_2system_8cpp =
     [ "spanly::platform::RunOnMain", "namespacespanly_1_1platform.html#ab9b9d66baf91a0cef1e9cbb939dc04a3", null ],
     [ "spanly::platform::ScreenRecordingAllowed", "namespacespanly_1_1platform.html#acb6d205e7e67cc76f6f8aad0f5bf3fc7", null ],
     [ "spanly::platform::Send", "namespacespanly_1_1platform.html#af199819285aac273887f26c0f5d42577", null ],
-    [ "spanly::platform::SetCpuEncoding", "namespacespanly_1_1platform.html#aae25de6a2007cf9b3536eba48190224b", null ],
     [ "spanly::platform::Supports", "namespacespanly_1_1platform.html#a5f1497750bc6e27f61a117badda27029", null ]
 ];

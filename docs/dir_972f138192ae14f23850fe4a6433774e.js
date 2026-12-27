@@ -17,10 +17,13 @@ var dir_972f138192ae14f23850fe4a6433774e =
     [ "placement.hpp", "placement_8hpp.html", "placement_8hpp" ],
     [ "pointer.cpp", "windows_2pointer_8cpp.html", "windows_2pointer_8cpp" ],
     [ "system.cpp", "windows_2system_8cpp.html", "windows_2system_8cpp" ],
+    [ "text_scale.cpp", "text__scale_8cpp.html", "text__scale_8cpp" ],
+    [ "text_scale.hpp", "text__scale_8hpp.html", "text__scale_8hpp" ],
     [ "tray.cpp", "windows_2tray_8cpp.html", "windows_2tray_8cpp" ],
     [ "update.cpp", "platform_2windows_2update_8cpp.html", "platform_2windows_2update_8cpp" ],
     [ "video_window.cpp", "windows_2video__window_8cpp.html", "windows_2video__window_8cpp" ],
     [ "viewer_dialog.cpp", "windows_2viewer__dialog_8cpp.html", "windows_2viewer__dialog_8cpp" ],
     [ "viewer_window.cpp", "windows_2viewer__window_8cpp.html", "windows_2viewer__window_8cpp" ],
-    [ "win.hpp", "win_8hpp.html", "win_8hpp" ]
+    [ "win.hpp", "win_8hpp.html", "win_8hpp" ],
+    [ "win_desktop.hpp", "win__desktop_8hpp.html", "win__desktop_8hpp" ]
 ];

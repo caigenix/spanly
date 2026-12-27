@@ -121,7 +121,6 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('i18n_8cpp.html
 <div class="contents">
 <div class="textblock"><code>#include &quot;<a class="el" href="i18n_8hpp_source.html">app/i18n.hpp</a>&quot;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
-<code>#include &lt;atomic&gt;</code><br />
 <code>#include &lt;cctype&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
@@ -139,17 +138,6 @@ Functions</h2></td></tr>
 <tr class="memitem:a42e5775b6e1429c994f2fef9e12acbae" id="r_a42e5775b6e1429c994f2fef9e12acbae"><td class="memItemLeft">const <a class="el" href="structspanly_1_1Catalog.html">Catalog</a> *&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02i18n_8cpp_03.html#a42e5775b6e1429c994f2fef9e12acbae">spanly::anonymous_namespace{i18n.cpp}::Find</a> (std::string_view code)</td></tr>
 <tr class="memitem:aa0bda294f383e92f9c5b6d7099fb44cb" id="r_aa0bda294f383e92f9c5b6d7099fb44cb"><td class="memItemLeft">const <a class="el" href="structspanly_1_1Catalog.html">Catalog</a> *&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02i18n_8cpp_03.html#aa0bda294f383e92f9c5b6d7099fb44cb">spanly::anonymous_namespace{i18n.cpp}::Match</a> (const std::string &amp;tag)</td></tr>
 <tr class="memitem:a15248360762d030446aa9e791e9ac02c" id="r_a15248360762d030446aa9e791e9ac02c"><td class="memItemLeft">const <a class="el" href="structspanly_1_1Catalog.html">Catalog</a> *&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a15248360762d030446aa9e791e9ac02c">spanly::BestCatalog</a> (const std::vector&lt; std::string &gt; &amp;preferred)</td></tr>
-<tr class="memitem:a4ab165ce1d83b5f7e0eb63917771717b" id="r_a4ab165ce1d83b5f7e0eb63917771717b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a4ab165ce1d83b5f7e0eb63917771717b">spanly::SetLanguage</a> (std::string_view code)</td></tr>
-<tr class="memdesc:a4ab165ce1d83b5f7e0eb63917771717b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Use this language from now on ("" for English), e.g. in tests.  <br /></td></tr>
-<tr class="memitem:a316c62f18349b11b73dfcc21712d8f71" id="r_a316c62f18349b11b73dfcc21712d8f71"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a316c62f18349b11b73dfcc21712d8f71">spanly::SetLanguages</a> (const std::vector&lt; std::string &gt; &amp;preferred)</td></tr>
-<tr class="memdesc:a316c62f18349b11b73dfcc21712d8f71"><td class="mdescLeft">&#160;</td><td class="mdescRight">Use the best of the user's preferred languages (<a class="el" href="main_8cpp.html#a3c04138a5bfe5d72780bb7e82a18e627">main()</a> does, at start).  <br /></td></tr>
-<tr class="memitem:a60335b458a917308a3b9cc9c6d312225" id="r_a60335b458a917308a3b9cc9c6d312225"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a60335b458a917308a3b9cc9c6d312225">spanly::Tr</a> (std::string_view english)</td></tr>
-<tr class="memdesc:a60335b458a917308a3b9cc9c6d312225"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">english</span> in the user's language, or as it is.  <br /></td></tr>
-<tr class="memitem:a67ab2898e6e8e3cb10324615d903960f" id="r_a67ab2898e6e8e3cb10324615d903960f"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a67ab2898e6e8e3cb10324615d903960f">spanly::TrC</a> (std::string_view context, std::string_view english)</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
-Variables</h2></td></tr>
-<tr class="memitem:a0ffaab90b3611527ac0ae05155f0e80d" id="r_a0ffaab90b3611527ac0ae05155f0e80d"><td class="memItemLeft">std::atomic&lt; const <a class="el" href="structspanly_1_1Catalog.html">Catalog</a> * &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1anonymous__namespace_02i18n_8cpp_03.html#a0ffaab90b3611527ac0ae05155f0e80d">spanly::anonymous_namespace{i18n.cpp}::g_catalog</a> {nullptr}</td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

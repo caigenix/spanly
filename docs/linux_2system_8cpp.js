@@ -38,7 +38,6 @@ var linux_2system_8cpp =
     [ "spanly::platform::ScreenRecordingAllowed", "namespacespanly_1_1platform.html#acb6d205e7e67cc76f6f8aad0f5bf3fc7", null ],
     [ "spanly::platform::anonymous_namespace{system.cpp}::ServiceFile", "namespacespanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03.html#a4d3f089a19b70f10275c90effaf7c814", null ],
     [ "spanly::platform::desktop::SessionBus", "namespacespanly_1_1platform_1_1desktop.html#a0b7f58956599943f5cc7522be0926af6", null ],
-    [ "spanly::platform::SetCpuEncoding", "namespacespanly_1_1platform.html#aae25de6a2007cf9b3536eba48190224b", null ],
     [ "spanly::platform::SetLoginItem", "namespacespanly_1_1platform.html#acfe71affe8442beb0f471d587b1f53d8", null ],
     [ "spanly::platform::Supports", "namespacespanly_1_1platform.html#a5f1497750bc6e27f61a117badda27029", null ],
     [ "spanly::platform::WatchSystem", "namespacespanly_1_1platform.html#af117681c7511b17e72bcc0b9cb3dfc92", null ],

@@ -58,6 +58,7 @@ var NAVTREE =
       ] ]
     ] ],
     [ "Code style and checks", "md_docs_2checks.html", [
+      [ "Rules from safety-critical code", "md_docs_2checks.html#rules-from-safety-critical-code", null ],
       [ "Leak checks while using the app", "md_docs_2checks.html#leak-checks-while-using-the-app", null ]
     ] ],
     [ "Installing Spanly", "md_docs_2install.html", [
@@ -152,26 +153,27 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"classspanly_1_1DeviceSession.html#ab94d0ac3240037458724b8f2376dad70",
-"classspanly_1_1NalUnits_1_1Iterator.html#a44047dff1e56d26b0dfa1bfa916a9963",
-"classspanly_1_1Stats.html#a451270a19dd98665e8a3b8f3f1a2ec6d",
-"classspanly_1_1ViewerHosts.html#af42617e6312b34524ebbc9db875e8727",
-"classspanly_1_1platform_1_1Capture.html#a1d2ca0669caecf0493f17add878c313c",
-"classspanly_1_1platform_1_1VirtualDisplay.html#ae68f31f1410b7cbc4a5cb264e227e883",
-"classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1LazyEncoder.html#ac6b970222a880660aecba5fed315a8d1",
-"classspanly_1_1platform_1_1anonymous__namespace_02video__window_8cpp_03_1_1MacVideoWindow.html#a0ea77f9a0437acd9f9ac434ee45db76d",
-"classspanly_1_1platform_1_1win_1_1GpuConverter.html#ad35a98f2bd115c5702477c7d61023ebf",
-"functions_func_l.html",
-"namespacemembers.html",
-"namespacespanly.html#aef832ed14b9f4ad6be314e49d931577fa8529e20f0a7bbe546d11cfe57f37fa0a",
-"namespacespanly_1_1fec.html#a41ef176407085a7f854f3d86f795fd88",
-"namespacespanly_1_1platform.html#ab858a73a814a03a1fc4cd9940918ef10",
-"namespacespanly_1_1platform_1_1anonymous__namespace_02update_8cpp_03.html#acb220698c09c64ac94b9e4db04a6703a",
-"options_8hpp.html",
-"structspanly_1_1HostAddress.html#a010e087aa71ba439f85ea860c519e276",
-"structspanly_1_1SplitAccessUnit.html",
-"structspanly_1_1net_1_1Interface.html#a9e371421fdf7fc77e70c1d83bb220ab9",
-"structspanly_1_1platform_1_1anonymous__namespace_02viewer__dialog_8cpp_03_1_1Question.html"
+"classspanly_1_1DeviceSession.html#ab083114a9fc410803e9855a2820b8b9d",
+"classspanly_1_1NalUnits_1_1Iterator.html",
+"classspanly_1_1Settings.html#ae34acb60259238ab3a87058a3263dfb1",
+"classspanly_1_1ViewerHosts.html#a01f5117057e172b58f6359effa333765",
+"classspanly_1_1pairing_1_1Viewer.html#a254d9329915905badd9f06a95610c321",
+"classspanly_1_1platform_1_1Store.html#a479da837d0ebe77e8db0f48d4b4e8990",
+"classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1MacVirtualDisplay.html#a7d4d33c93101aeb710ffe32a878b6c37",
+"classspanly_1_1platform_1_1anonymous__namespace_02system_8cpp_03_1_1MacStore.html#a0ea7b3ca70437e3aa58dd08d1906757d",
+"classspanly_1_1platform_1_1gtk_1_1AccessUnits.html#ad34a540a860c9cbae94d39914566de70",
+"classspanly_1_1platform_1_1x11_1_1anonymous__namespace_02x11_8cpp_03_1_1X11Session.html#ab7112a695c8b3c915dd203f55e924136",
+"linux_2system_8cpp_source.html",
+"namespacespanly.html#a598547ad2ea83f004ab8726966658d07",
+"namespacespanly_1_1anonymous__namespace_02session__tuning_8cpp_03.html#a354494c11ae750a28e60b06db01a17e6",
+"namespacespanly_1_1net.html#acb8dc070ebef198480d06d40c877741c",
+"namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a6fd001f8e1ed18431590b5a016f27eaf",
+"namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02h264__decoder_8cpp_03.html#a7589857d94e5c1a9788d3a8504339780",
+"structspanly_1_1Catalog.html#a2a3d22668e80a21303d0da536125e1a3",
+"structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389eea1aa843cfb007a05d484edf751fdc905d",
+"structspanly_1_1Viewer_1_1Parts.html#ac2b4dfc1916f30a6baef0608cba0354c",
+"structspanly_1_1platform_1_1SystemEvents.html#ac69c00bc1d449a521e4606e81848161a",
+"structspanly_1_1update_1_1Version.html#a2e64d67911a0582432d9abe7e957cce4"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

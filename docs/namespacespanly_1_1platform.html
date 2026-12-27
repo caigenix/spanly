@@ -154,8 +154,12 @@ Classes</h2></td></tr>
 <tr class="memitem:AppSound" id="r_AppSound"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1AppSound.html">AppSound</a></td></tr>
 <tr class="memitem:Capture" id="r_Capture"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1Capture.html">Capture</a></td></tr>
 <tr class="memitem:ClassBuilder" id="r_ClassBuilder"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1ClassBuilder.html">ClassBuilder</a></td></tr>
+<tr class="memitem:Desktop" id="r_Desktop"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1Desktop.html">Desktop</a></td></tr>
+<tr class="memitem:Displays" id="r_Displays"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1Displays.html">Displays</a></td></tr>
 <tr class="memitem:Encoder" id="r_Encoder"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1Encoder.html">Encoder</a></td></tr>
 <tr class="memitem:Frame" id="r_Frame"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structspanly_1_1platform_1_1Frame.html">Frame</a></td></tr>
+<tr class="memitem:LinuxDesktop" id="r_LinuxDesktop"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1LinuxDesktop.html">LinuxDesktop</a></td></tr>
+<tr class="memitem:MacDesktop" id="r_MacDesktop"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1MacDesktop.html">MacDesktop</a></td></tr>
 <tr class="memitem:MenuItem" id="r_MenuItem"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structspanly_1_1platform_1_1MenuItem.html">MenuItem</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One entry in the menu, rebuilt each time it opens (the platform draws it).  <a href="structspanly_1_1platform_1_1MenuItem.html#details">More...</a><br /></td></tr>
 <tr class="memitem:PcmPlayer" id="r_PcmPlayer"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1PcmPlayer.html">PcmPlayer</a></td></tr>
@@ -173,6 +177,7 @@ Classes</h2></td></tr>
 <tr class="memitem:VideoWindow" id="r_VideoWindow"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1VideoWindow.html">VideoWindow</a></td></tr>
 <tr class="memitem:ViewerWindow" id="r_ViewerWindow"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1ViewerWindow.html">ViewerWindow</a></td></tr>
 <tr class="memitem:VirtualDisplay" id="r_VirtualDisplay"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html">VirtualDisplay</a></td></tr>
+<tr class="memitem:WinDesktop" id="r_WinDesktop"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1WinDesktop.html">WinDesktop</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
@@ -230,23 +235,14 @@ Enumerations</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:ac10a7adda8b15d5b6f081df9314a8aad" id="r_ac10a7adda8b15d5b6f081df9314a8aad"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="classspanly_1_1platform_1_1Store.html">Store</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ac10a7adda8b15d5b6f081df9314a8aad">OpenFileStore</a> (const std::string &amp;path)</td></tr>
 <tr class="memdesc:ac10a7adda8b15d5b6f081df9314a8aad"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads what <span class="tt">path</span> holds now; every change is written back to it.  <br /></td></tr>
-<tr class="memitem:a003b5452cfc4264fe2bde8d6fed3957c" id="r_a003b5452cfc4264fe2bde8d6fed3957c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a003b5452cfc4264fe2bde8d6fed3957c">MuteSpeakers</a> ()</td></tr>
-<tr class="memitem:abfc55275ffd2f5c3e426e875d7ed5007" id="r_abfc55275ffd2f5c3e426e875d7ed5007"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#abfc55275ffd2f5c3e426e875d7ed5007">RestoreSpeakers</a> ()</td></tr>
+<tr class="memitem:aa58ff863c5bc620db66b276bd8b1580d" id="r_aa58ff863c5bc620db66b276bd8b1580d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa58ff863c5bc620db66b276bd8b1580d">MuteSpeakers</a> (<a class="el" href="classspanly_1_1platform_1_1Store.html">Store</a> &amp;store)</td></tr>
+<tr class="memitem:a646e530ffa6099c52230436cbbf298eb" id="r_a646e530ffa6099c52230436cbbf298eb"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a646e530ffa6099c52230436cbbf298eb">RestoreSpeakers</a> (<a class="el" href="classspanly_1_1platform_1_1Store.html">Store</a> &amp;store)</td></tr>
 <tr class="memitem:a382ccccb87c21c9003e7b2e2828a52f9" id="r_a382ccccb87c21c9003e7b2e2828a52f9"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a382ccccb87c21c9003e7b2e2828a52f9">MicrophoneInstalled</a> ()</td></tr>
 <tr class="memdesc:a382ccccb87c21c9003e7b2e2828a52f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Nothing to install: the loopback needs only PipeWire's own tools.  <br /></td></tr>
 <tr class="memitem:a88d5f4746277c4bb6e93a1d207ac08b3" id="r_a88d5f4746277c4bb6e93a1d207ac08b3"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a88d5f4746277c4bb6e93a1d207ac08b3">InstallMicrophone</a> ()</td></tr>
 <tr class="memitem:a2932bb39b0409875f31c4979ba8c71d0" id="r_a2932bb39b0409875f31c4979ba8c71d0"><td class="memItemLeft">std::vector&lt; <a class="el" href="structspanly_1_1platform_1_1App.html">App</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a2932bb39b0409875f31c4979ba8c71d0">AppsOnDisplay</a> (<a class="el" href="#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a> display)</td></tr>
 <tr class="memdesc:a2932bb39b0409875f31c4979ba8c71d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">"Automatic" sound: the apps whose frontmost window is on <span class="tt">display</span>.  <br /></td></tr>
-<tr class="memitem:abd268aea5bcf17488769e396312e216a" id="r_abd268aea5bcf17488769e396312e216a"><td class="memItemLeft"><a class="el" href="#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a>&#160;</td><td class="memItemRight"><a class="el" href="#abd268aea5bcf17488769e396312e216a">MainDisplay</a> ()</td></tr>
-<tr class="memdesc:abd268aea5bcf17488769e396312e216a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Each capture starts here, so on X11 it follows the main monitor's changes.  <br /></td></tr>
-<tr class="memitem:ae966f141f6243911d5ec73c5c0705a1d" id="r_ae966f141f6243911d5ec73c5c0705a1d"><td class="memItemLeft">std::optional&lt; std::pair&lt; int, int &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ae966f141f6243911d5ec73c5c0705a1d">DisplayPixels</a> (<a class="el" href="#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a> id)</td></tr>
-<tr class="memdesc:ae966f141f6243911d5ec73c5c0705a1d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The display's current mode in pixels.  <br /></td></tr>
-<tr class="memitem:a4f1cff69f68b8c6a0268c09e09df4e32" id="r_a4f1cff69f68b8c6a0268c09e09df4e32"><td class="memItemLeft"><a class="el" href="structspanly_1_1platform_1_1Rect.html">Rect</a>&#160;</td><td class="memItemRight"><a class="el" href="#a4f1cff69f68b8c6a0268c09e09df4e32">DisplayBounds</a> (<a class="el" href="#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a> id)</td></tr>
-<tr class="memitem:afaaddb3ab4abf9cc01e19ae8313b9abf" id="r_afaaddb3ab4abf9cc01e19ae8313b9abf"><td class="memItemLeft">std::optional&lt; <a class="el" href="#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#afaaddb3ab4abf9cc01e19ae8313b9abf">DisplayNamed</a> (const std::string &amp;)</td></tr>
-<tr class="memitem:aec547d32b69ce0891716f4c733fbf747" id="r_aec547d32b69ce0891716f4c733fbf747"><td class="memItemLeft"><a class="el" href="structspanly_1_1platform_1_1Point.html">Point</a>&#160;</td><td class="memItemRight"><a class="el" href="#aec547d32b69ce0891716f4c733fbf747">CursorLocation</a> ()</td></tr>
-<tr class="memdesc:aec547d32b69ce0891716f4c733fbf747"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unknown under Wayland, where the portal draws the cursor into the stream.  <br /></td></tr>
 <tr class="memitem:a5f1497750bc6e27f61a117badda27029" id="r_a5f1497750bc6e27f61a117badda27029"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a5f1497750bc6e27f61a117badda27029">Supports</a> (<a class="el" href="#a35ce309a1d1941b86060692a8494d29a">Feature</a> f)</td></tr>
-<tr class="memitem:aae25de6a2007cf9b3536eba48190224b" id="r_aae25de6a2007cf9b3536eba48190224b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aae25de6a2007cf9b3536eba48190224b">SetCpuEncoding</a> (bool)</td></tr>
 <tr class="memitem:a510ba77a7abe5b024c8030ab163f59e6" id="r_a510ba77a7abe5b024c8030ab163f59e6"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a510ba77a7abe5b024c8030ab163f59e6">RunApp</a> (const std::function&lt; void()&gt; &amp;start)</td></tr>
 <tr class="memitem:a5c2f32ff2efa95c6dd548caf940d1362" id="r_a5c2f32ff2efa95c6dd548caf940d1362"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5c2f32ff2efa95c6dd548caf940d1362">Quit</a> ()</td></tr>
 <tr class="memitem:ab9b9d66baf91a0cef1e9cbb939dc04a3" id="r_ab9b9d66baf91a0cef1e9cbb939dc04a3"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab9b9d66baf91a0cef1e9cbb939dc04a3">RunOnMain</a> (std::function&lt; void()&gt; fn)</td></tr>
@@ -285,9 +281,13 @@ Functions</h2></td></tr>
 <tr class="memitem:adeb790280e6aa8994a6cc84564bdc374" id="r_adeb790280e6aa8994a6cc84564bdc374"><td class="memItemLeft">std::optional&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#adeb790280e6aa8994a6cc84564bdc374">AskText</a> (const std::string &amp;title, const std::string &amp;message, const std::string &amp;initial, const std::string &amp;ok, const std::string &amp;cancel)</td></tr>
 <tr class="memitem:a04b370a9a7d12b46437285f673e661fe" id="r_a04b370a9a7d12b46437285f673e661fe"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a04b370a9a7d12b46437285f673e661fe">AppSoundAvailable</a> ()</td></tr>
 <tr class="memdesc:a04b370a9a7d12b46437285f673e661fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether this macOS can take apps' sound off the speakers (14.2+).  <br /></td></tr>
+<tr class="memitem:aec547d32b69ce0891716f4c733fbf747" id="r_aec547d32b69ce0891716f4c733fbf747"><td class="memItemLeft"><a class="el" href="structspanly_1_1platform_1_1Point.html">Point</a>&#160;</td><td class="memItemRight"><a class="el" href="#aec547d32b69ce0891716f4c733fbf747">CursorLocation</a> ()</td></tr>
+<tr class="memdesc:aec547d32b69ce0891716f4c733fbf747"><td class="mdescLeft">&#160;</td><td class="mdescRight">Where the cursor is, in global coordinates.  <br /></td></tr>
 <tr class="memitem:ab55e79bf51fc1f1f95b0f26ebbf1fdc4" id="r_ab55e79bf51fc1f1f95b0f26ebbf1fdc4"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#ab55e79bf51fc1f1f95b0f26ebbf1fdc4">RunProcess</a> (const std::string &amp;path, const std::vector&lt; std::string &gt; &amp;args, int *status=nullptr)</td></tr>
 <tr class="memitem:a57d4c00c2bb737d6f36bad61546f30d8" id="r_a57d4c00c2bb737d6f36bad61546f30d8"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a57d4c00c2bb737d6f36bad61546f30d8">SpawnDetached</a> (const std::string &amp;path, const std::vector&lt; std::string &gt; &amp;args)</td></tr>
 <tr class="memitem:a8bb47f2ae3ca362257fcf2f5de9206f2" id="r_a8bb47f2ae3ca362257fcf2f5de9206f2"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a8bb47f2ae3ca362257fcf2f5de9206f2">HomeDirectory</a> ()</td></tr>
+<tr class="memitem:a4f1cff69f68b8c6a0268c09e09df4e32" id="r_a4f1cff69f68b8c6a0268c09e09df4e32"><td class="memItemLeft"><a class="el" href="structspanly_1_1platform_1_1Rect.html">Rect</a>&#160;</td><td class="memItemRight"><a class="el" href="#a4f1cff69f68b8c6a0268c09e09df4e32">DisplayBounds</a> (<a class="el" href="#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a> id)</td></tr>
+<tr class="memdesc:a4f1cff69f68b8c6a0268c09e09df4e32"><td class="mdescLeft">&#160;</td><td class="mdescRight">Where a display is on the desktop, in pixels.  <br /></td></tr>
 <tr class="memitem:afaf3a6e5649d9846a18eb684bea9dc48" id="r_afaf3a6e5649d9846a18eb684bea9dc48"><td class="memItemLeft">std::wstring&#160;</td><td class="memItemRight"><a class="el" href="#afaf3a6e5649d9846a18eb684bea9dc48">DisplayDevice</a> (<a class="el" href="#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a> id)</td></tr>
 <tr class="memdesc:afaf3a6e5649d9846a18eb684bea9dc48"><td class="mdescLeft">&#160;</td><td class="mdescRight">The monitor's device name for capture (<span class="tt">\\.\DISPLAY2</span>), or empty.  <br /></td></tr>
 <tr class="memitem:a8362e585e4845d7d47f8216eeac07faa" id="r_a8362e585e4845d7d47f8216eeac07faa"><td class="memItemLeft"><a class="el" href="namespacespanly_1_1mac.html#ab9b4fccab00a61a1d4995f60ec2342c2">Obj</a>&#160;</td><td class="memItemRight"><a class="el" href="#a8362e585e4845d7d47f8216eeac07faa">Cls</a> (const char *name)</td></tr>
@@ -438,7 +438,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00025">25</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00026">26</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
@@ -673,7 +673,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="ad485422a2cebd2b3b47d27e8913465b2adb4decead9d2363cb4d2ee806d3539d3" name="ad485422a2cebd2b3b47d27e8913465b2adb4decead9d2363cb4d2ee806d3539d3"></a>kHevc&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00159">159</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00165">165</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
@@ -696,7 +696,7 @@ Variables</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>What this platform can do beyond streaming (the menu leaves out the rest). kAppSound: "Automatic" sound, each app's sound where its window is. kTextSize: a text size (scale) of Spanly's choosing for its displays (<a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html#a6c905862cd4d2b229787eca6a34ad8ed">VirtualDisplay::SetTextSize</a>). kEncoderChoice: encoding on the CPU instead of the GPU (SetCpuEncoding). kNativeTouch: touches played as the system's own (<a class="el" href="classspanly_1_1platform_1_1Pointer.html#a02f4fe583211ba375b7041ae89b52aad" title="Every finger as it is, where Supports(Feature::kNativeTouch).">Pointer::Touches</a>), not as mouse gestures (Windows). kPenPressure: pen pressure and tilt reach apps (not on Linux: the desktop portal has no pen). kHighFrameRate: virtual displays refresh faster than 60 Hz (the Mac). kExtend: a virtual display for each device (extend mode); without it every device mirrors the main screen (Linux on X11). </p>
+<p>What this platform can do beyond streaming (the menu leaves out the rest). kAppSound: "Automatic" sound, each app's sound where its window is. kTextSize: a text size (scale) of Spanly's choosing for its displays (<a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html#a6c905862cd4d2b229787eca6a34ad8ed">VirtualDisplay::SetTextSize</a>). kEncoderChoice: encoding on the CPU instead of the GPU (<a class="el" href="classspanly_1_1platform_1_1Desktop.html#a293c96e72f77c069e6a3500afd5c331a">Desktop::SetCpuEncoding</a>). kNativeTouch: touches played as the system's own (<a class="el" href="classspanly_1_1platform_1_1Pointer.html#a02f4fe583211ba375b7041ae89b52aad" title="Every finger as it is, where Supports(Feature::kNativeTouch).">Pointer::Touches</a>), not as mouse gestures (Windows). kPenPressure: pen pressure and tilt reach apps (not on Linux: the desktop portal has no pen). kHighFrameRate: virtual displays refresh faster than 60 Hz (the Mac). kExtend: a virtual display for each device (extend mode); without it every device mirrors the main screen (Linux on X11). </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a35ce309a1d1941b86060692a8494d29aa0a619e07b7c49897c940677681f0b1fb" name="a35ce309a1d1941b86060692a8494d29aa0a619e07b7c49897c940677681f0b1fb"></a>kSound&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a35ce309a1d1941b86060692a8494d29aa2b9b896bb0e19355f6b6f543d24724be" name="a35ce309a1d1941b86060692a8494d29aa2b9b896bb0e19355f6b6f543d24724be"></a>kMicrophone&#160;</td><td class="fielddoc"></td></tr>
@@ -711,7 +711,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a35ce309a1d1941b86060692a8494d29aaf695a9d8bad6541829c7898b5d18deb9" name="a35ce309a1d1941b86060692a8494d29aaf695a9d8bad6541829c7898b5d18deb9"></a>kExtend&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00050">50</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00056">56</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
@@ -743,7 +743,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a4df6c5cabc9c848776c77032d92c0051afae526507e17bfc6f0d14e125189063a" name="a4df6c5cabc9c848776c77032d92c0051afae526507e17bfc6f0d14e125189063a"></a>kKeep&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00088">88</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00098">98</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
@@ -772,7 +772,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="ac43bb1676fd671eeb599f2df12889c68aec0da41f4e48b52c362303eb27ed5dee" name="ac43bb1676fd671eeb599f2df12889c68aec0da41f4e48b52c362303eb27ed5dee"></a>kWarning&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00363">363</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tray_8hpp_source.html#l00053">53</a> of file <a class="el" href="tray_8hpp_source.html">tray.hpp</a>.</p>
 
 </div>
 </div>
@@ -792,7 +792,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00144">144</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00143">143</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -813,7 +813,7 @@ Variables</h2></td></tr>
 
 <p>"Automatic" sound: the apps whose frontmost window is on <span class="tt">display</span>. </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2audio_8cpp_source.html#l00230">230</a> of file <a class="el" href="linux_2audio_8cpp_source.html">audio.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2audio_8cpp_source.html#l00223">223</a> of file <a class="el" href="linux_2audio_8cpp_source.html">audio.cpp</a>.</p>
 
 </div>
 </div>
@@ -834,7 +834,7 @@ Variables</h2></td></tr>
 
 <p>Whether this macOS can take apps' sound off the speakers (14.2+). </p>
 
-<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00465">465</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app__sound_8cpp_source.html#l00466">466</a> of file <a class="el" href="app__sound_8cpp_source.html">app_sound.cpp</a>.</p>
 
 </div>
 </div>
@@ -869,7 +869,7 @@ Variables</h2></td></tr>
 
 <p>A modal question; true for the first button. </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2tray_8cpp_source.html#l00465">465</a> of file <a class="el" href="linux_2tray_8cpp_source.html">tray.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2tray_8cpp_source.html#l00474">474</a> of file <a class="el" href="linux_2tray_8cpp_source.html">tray.cpp</a>.</p>
 
 </div>
 </div>
@@ -908,7 +908,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p>A question with a line of text to answer (main thread, modal): the text, or none if the user cancelled. The caller gives every label (translated). </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2viewer__window_8cpp_source.html#l00416">416</a> of file <a class="el" href="linux_2viewer__window_8cpp_source.html">viewer_window.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2viewer__window_8cpp_source.html#l00422">422</a> of file <a class="el" href="linux_2viewer__window_8cpp_source.html">viewer_window.cpp</a>.</p>
 
 </div>
 </div>
@@ -1345,7 +1345,7 @@ template&lt;class Block&gt; </div>
 
 <p>The computer's name as the user sees it (also the Wi-Fi service name). </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00147">147</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00146">146</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -1365,7 +1365,7 @@ template&lt;class Block&gt; </div>
 </div><div class="memdoc">
 <p>Where settings live on Windows and Linux (macOS keeps them in the app's preferences). </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00153">153</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00152">152</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -1404,7 +1404,7 @@ template&lt;class Block&gt; </div>
 </div><div class="memdoc">
 <p>A question before trusting a device (pairing): like Ask, but never yes where there is no screen to ask on. Main thread. While it is open, <span class="tt">*close</span> (if given) takes it back as if cancelled, from the main thread; it is empty again once the question is gone. An empty <span class="tt">cancel</span> leaves one button. </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2tray_8cpp_source.html#l00474">474</a> of file <a class="el" href="linux_2tray_8cpp_source.html">tray.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2tray_8cpp_source.html#l00483">483</a> of file <a class="el" href="linux_2tray_8cpp_source.html">tray.cpp</a>.</p>
 
 </div>
 </div>
@@ -1423,9 +1423,9 @@ template&lt;class Block&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p>Unknown under Wayland, where the portal draws the cursor into the stream. </p>
+<p>Where the cursor is, in global coordinates. </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2display_8cpp_source.html#l00097">97</a> of file <a class="el" href="linux_2display_8cpp_source.html">display.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mac_2display_8cpp_source.html#l00054">54</a> of file <a class="el" href="mac_2display_8cpp_source.html">display.cpp</a>.</p>
 
 </div>
 </div>
@@ -1448,7 +1448,7 @@ template&lt;class Block&gt; </div>
 <p>The Media Foundation decoder used here is H.264 only.</p>
 <p>Whether this computer decodes HEVC in hardware (HELLO capability bit 0). </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2viewer__window_8cpp_source.html#l00414">414</a> of file <a class="el" href="linux_2viewer__window_8cpp_source.html">viewer_window.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2viewer__window_8cpp_source.html#l00420">420</a> of file <a class="el" href="linux_2viewer__window_8cpp_source.html">viewer_window.cpp</a>.</p>
 
 </div>
 </div>
@@ -1466,9 +1466,10 @@ template&lt;class Block&gt; </div>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>On Wayland pointer positions go to the stream itself, so each display is its own coordinate space; on X11 it is the monitor's place on the screen. </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2display_8cpp_source.html#l00087">87</a> of file <a class="el" href="linux_2display_8cpp_source.html">display.cpp</a>.</p>
+<p>Where a display is on the desktop, in pixels. </p>
+
+<p class="definition">Definition at line <a class="el" href="windows_2display_8cpp_source.html#l00389">389</a> of file <a class="el" href="windows_2display_8cpp_source.html">display.cpp</a>.</p>
 
 </div>
 </div>
@@ -1490,47 +1491,7 @@ template&lt;class Block&gt; </div>
 <p>The monitor's device name for capture (<span class="tt">\\.\DISPLAY2</span>), or empty. </p>
 <p>The monitor's device name (<span class="tt">\\.\DISPLAY2</span>) for a display id, or empty. </p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2display_8cpp_source.html#l00492">492</a> of file <a class="el" href="windows_2display_8cpp_source.html">display.cpp</a>.</p>
-
-</div>
-</div>
-<a id="afaaddb3ab4abf9cc01e19ae8313b9abf" name="afaaddb3ab4abf9cc01e19ae8313b9abf"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afaaddb3ab4abf9cc01e19ae8313b9abf">&#9670;&#160;</a></span>DisplayNamed()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::optional&lt; <a class="el" href="#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a> &gt; spanly::platform::DisplayNamed </td>
-          <td>(</td>
-          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>fragment</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="linux_2display_8cpp_source.html#l00092">92</a> of file <a class="el" href="linux_2display_8cpp_source.html">display.cpp</a>.</p>
-
-</div>
-</div>
-<a id="ae966f141f6243911d5ec73c5c0705a1d" name="ae966f141f6243911d5ec73c5c0705a1d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae966f141f6243911d5ec73c5c0705a1d">&#9670;&#160;</a></span>DisplayPixels()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::optional&lt; std::pair&lt; int, int &gt; &gt; spanly::platform::DisplayPixels </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a></td>          <td class="paramname"><span class="paramname"><em>id</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>The display's current mode in pixels. </p>
-
-<p class="definition">Definition at line <a class="el" href="linux_2display_8cpp_source.html#l00079">79</a> of file <a class="el" href="linux_2display_8cpp_source.html">display.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2display_8cpp_source.html#l00416">416</a> of file <a class="el" href="windows_2display_8cpp_source.html">display.cpp</a>.</p>
 
 </div>
 </div>
@@ -1615,7 +1576,7 @@ template&lt;class Block&gt; </div>
 </div><div class="memdoc">
 <p>Copy the driver from the app into place and restart the audio service (admin password). </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2audio_8cpp_source.html#l00224">224</a> of file <a class="el" href="linux_2audio_8cpp_source.html">audio.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2audio_8cpp_source.html#l00217">217</a> of file <a class="el" href="linux_2audio_8cpp_source.html">audio.cpp</a>.</p>
 
 </div>
 </div>
@@ -1639,7 +1600,7 @@ template&lt;class Block&gt; </div>
 </div><div class="memdoc">
 <p>Install a downloaded, checked update (<a class="el" href="#a3123cc90c6d4ab85b3210185ddf5c534">UpdateDownload()</a>'s file) and open the new version: Spanly quits for it. Main thread; it may ask for the administrator password. If it can't, <span class="tt">failed</span> runs on the main thread (<span class="tt">cancelled</span>: the user didn't give the password) and Spanly goes on; the log says why. </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_2linux_2update_8cpp_source.html#l00374">374</a> of file <a class="el" href="platform_2linux_2update_8cpp_source.html">update.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_2linux_2update_8cpp_source.html#l00375">375</a> of file <a class="el" href="platform_2linux_2update_8cpp_source.html">update.cpp</a>.</p>
 
 </div>
 </div>
@@ -1803,7 +1764,7 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00178">178</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00177">177</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -1824,27 +1785,6 @@ template&lt;class T&gt; </div>
 <p>Opening at login, for this user, and started again if it crashes (Windows: the Run key, and KeepRunning; macOS: a launchd agent with KeepAlive; Linux: a systemd user service with Restart=on-failure, or XDG autostart without systemd). Quitting from the menu stays quit. </p>
 
 <p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00318">318</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
-
-</div>
-</div>
-<a id="abd268aea5bcf17488769e396312e216a" name="abd268aea5bcf17488769e396312e216a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abd268aea5bcf17488769e396312e216a">&#9670;&#160;</a></span>MainDisplay()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a> spanly::platform::MainDisplay </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Each capture starts here, so on X11 it follows the main monitor's changes. </p>
-
-<p class="definition">Definition at line <a class="el" href="linux_2display_8cpp_source.html#l00066">66</a> of file <a class="el" href="linux_2display_8cpp_source.html">display.cpp</a>.</p>
 
 </div>
 </div>
@@ -2011,12 +1951,12 @@ template&lt;class T&gt; </div>
 <p>Nothing to install: the loopback needs only PipeWire's own tools. </p>
 <p>The device's microphone plays into VB-Audio Virtual Cable; apps record from "CABLE Output". </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2audio_8cpp_source.html#l00220">220</a> of file <a class="el" href="linux_2audio_8cpp_source.html">audio.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2audio_8cpp_source.html#l00213">213</a> of file <a class="el" href="linux_2audio_8cpp_source.html">audio.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a003b5452cfc4264fe2bde8d6fed3957c" name="a003b5452cfc4264fe2bde8d6fed3957c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a003b5452cfc4264fe2bde8d6fed3957c">&#9670;&#160;</a></span>MuteSpeakers()</h2>
+<a id="aa58ff863c5bc620db66b276bd8b1580d" name="aa58ff863c5bc620db66b276bd8b1580d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa58ff863c5bc620db66b276bd8b1580d">&#9670;&#160;</a></span>MuteSpeakers()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2024,14 +1964,14 @@ template&lt;class T&gt; </div>
         <tr>
           <td class="memname">void spanly::platform::MuteSpeakers </td>
           <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="classspanly_1_1platform_1_1Store.html">Store</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>store</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>"Device Only" sound: mute the computer's own output (the captured sound still reaches the device), remembering that we did; restore undoes it (also after a crash, on next launch). </p>
+<p>"Device Only" sound: mute the computer's own output (the captured sound still reaches the device), remembering in <span class="tt">store</span> that we did; restore undoes it (also after a crash, on next launch). </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2audio_8cpp_source.html#l00064">64</a> of file <a class="el" href="linux_2audio_8cpp_source.html">audio.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2audio_8cpp_source.html#l00065">65</a> of file <a class="el" href="linux_2audio_8cpp_source.html">audio.cpp</a>.</p>
 
 </div>
 </div>
@@ -2340,7 +2280,7 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00289">289</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00288">288</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -2383,7 +2323,7 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00185">185</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00184">184</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -2404,7 +2344,7 @@ template&lt;class T&gt; </div>
 
 <p>Reads what <span class="tt">path</span> holds now; every change is written back to it. </p>
 
-<p class="definition">Definition at line <a class="el" href="file__store_8cpp_source.html#l00184">184</a> of file <a class="el" href="file__store_8cpp_source.html">file_store.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="file__store_8cpp_source.html#l00185">185</a> of file <a class="el" href="file__store_8cpp_source.html">file_store.cpp</a>.</p>
 
 </div>
 </div>
@@ -2425,7 +2365,7 @@ template&lt;class T&gt; </div>
 
 <p>Open a web page in the user's browser. </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_2linux_2update_8cpp_source.html#l00339">339</a> of file <a class="el" href="platform_2linux_2update_8cpp_source.html">update.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_2linux_2update_8cpp_source.html#l00340">340</a> of file <a class="el" href="platform_2linux_2update_8cpp_source.html">update.cpp</a>.</p>
 
 </div>
 </div>
@@ -2538,7 +2478,7 @@ template&lt;class T&gt; </div>
 <p>As gettext reads them: LANGUAGE (a list), else the first of LC_ALL, LC_MESSAGES and LANG that is set.</p>
 <p>The user's languages for apps, most preferred first (BCP 47 tags, or the locale names Linux uses). </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00159">159</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00158">158</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -2557,7 +2497,7 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00126">126</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00125">125</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -2576,7 +2516,7 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00145">145</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00144">144</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -2595,12 +2535,12 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00143">143</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00142">142</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
-<a id="abfc55275ffd2f5c3e426e875d7ed5007" name="abfc55275ffd2f5c3e426e875d7ed5007"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abfc55275ffd2f5c3e426e875d7ed5007">&#9670;&#160;</a></span>RestoreSpeakers()</h2>
+<a id="a646e530ffa6099c52230436cbbf298eb" name="a646e530ffa6099c52230436cbbf298eb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a646e530ffa6099c52230436cbbf298eb">&#9670;&#160;</a></span>RestoreSpeakers()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2608,7 +2548,7 @@ template&lt;class T&gt; </div>
         <tr>
           <td class="memname">void spanly::platform::RestoreSpeakers </td>
           <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="classspanly_1_1platform_1_1Store.html">Store</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>store</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -2664,7 +2604,7 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00134">134</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00133">133</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -2684,7 +2624,7 @@ template&lt;class T&gt; </div>
 </div><div class="memdoc">
 <p>Run the event loop; <span class="tt">start</span> runs on the main thread once it is up. Returns when quit() is called. </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00111">111</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00110">110</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -2703,7 +2643,7 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00130">130</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00129">129</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -2751,7 +2691,7 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00140">140</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00139">139</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -3284,26 +3224,6 @@ template&lt;class R = void, class... Args&gt; </div>
 
 </div>
 </div>
-<a id="aae25de6a2007cf9b3536eba48190224b" name="aae25de6a2007cf9b3536eba48190224b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aae25de6a2007cf9b3536eba48190224b">&#9670;&#160;</a></span>SetCpuEncoding()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void spanly::platform::SetCpuEncoding </td>
-          <td>(</td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>on</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>Encode on the CPU (software encoder) even where the GPU could: from the next capture started. Where Supports(Feature::kEncoderChoice); else ignored. </p>
-
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00087">87</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
-
-</div>
-</div>
 <a id="acfe71affe8442beb0f471d587b1f53d8" name="acfe71affe8442beb0f471d587b1f53d8"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#acfe71affe8442beb0f471d587b1f53d8">&#9670;&#160;</a></span>SetLoginItem()</h2>
 
@@ -3362,7 +3282,7 @@ template&lt;class R = void, class... Args&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00059">59</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00060">60</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -3572,7 +3492,7 @@ template&lt;class R = void, class... Args&gt; </div>
 
 <p>Where downloaded updates wait to be installed (made if needed). </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_2linux_2update_8cpp_source.html#l00347">347</a> of file <a class="el" href="platform_2linux_2update_8cpp_source.html">update.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_2linux_2update_8cpp_source.html#l00348">348</a> of file <a class="el" href="platform_2linux_2update_8cpp_source.html">update.cpp</a>.</p>
 
 </div>
 </div>
@@ -3594,7 +3514,7 @@ template&lt;class R = void, class... Args&gt; </div>
 <p>The release download that installs a new version over this copy of Spanly (e.g. Spanly-mac.dmg); empty where this copy can't be updated in place (run from a disk image, a .zip, a build folder): its download page is offered instead.</p>
 <p>Only the copy the setup installed (<span class="tt">Program Files\Spanly</span>): another one (the .zip's, a build) would be left as it is by the setup. </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_2linux_2update_8cpp_source.html#l00356">356</a> of file <a class="el" href="platform_2linux_2update_8cpp_source.html">update.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_2linux_2update_8cpp_source.html#l00357">357</a> of file <a class="el" href="platform_2linux_2update_8cpp_source.html">update.cpp</a>.</p>
 
 </div>
 </div>
@@ -3616,7 +3536,7 @@ template&lt;class R = void, class... Args&gt; </div>
 <p>The observers keep the events, for as long as the app runs. </p>
 <p>The events live in the main window's handlers, as long as the window. </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00258">258</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00257">257</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -3641,7 +3561,7 @@ template&lt;class R = void, class... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00426">426</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00412">412</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
@@ -3666,7 +3586,7 @@ template&lt;class R = void, class... Args&gt; </div>
 </div><div class="memdoc">
 <p>The "Spanly Microphone" virtual device (an audio driver installed once, with admin rights). </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00286">286</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00318">318</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
@@ -3692,7 +3612,7 @@ template&lt;class R = void, class... Args&gt; </div>
 
 <p>What displays refresh at where nothing says otherwise, Hz. </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00091">91</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00101">101</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>

@@ -131,6 +131,7 @@ Inheritance diagram for spanly::platform::anonymous_namespace{capture.cpp}::Dxgi
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
+<tr class="memitem:ae3c67fdb96603cb45e7e9994160bb343" id="r_ae3c67fdb96603cb45e7e9994160bb343"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae3c67fdb96603cb45e7e9994160bb343">DxgiCapture</a> (std::shared_ptr&lt; const std::atomic&lt; bool &gt; &gt; cpu_encoding)</td></tr>
 <tr class="memitem:a8e88c62c752327d4d8aff284487a7c64" id="r_a8e88c62c752327d4d8aff284487a7c64"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a8e88c62c752327d4d8aff284487a7c64">~DxgiCapture</a> () override</td></tr>
 <tr class="memitem:a2015beb31fc4ef0c6976834becc3de3c" id="r_a2015beb31fc4ef0c6976834becc3de3c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2015beb31fc4ef0c6976834becc3de3c">Start</a> (<a class="el" href="namespacespanly_1_1platform.html#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a> id, int width, int height, int fps, bool audio, std::function&lt; void(const std::string &amp;)&gt; done) override</td></tr>
 <tr class="memitem:aadc1ee2547a0a96ed3553ae880c44aae" id="r_aadc1ee2547a0a96ed3553ae880c44aae"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aadc1ee2547a0a96ed3553ae880c44aae">Resize</a> (int width, int height) override</td></tr>
@@ -145,8 +146,6 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
 Additional Inherited Members</h2></td></tr>
-<tr class="inherit_header pub_static_methods_classspanly_1_1platform_1_1Capture"><td colspan="2">Static Public Member Functions inherited from <a class="el" href="classspanly_1_1platform_1_1Capture.html">spanly::platform::Capture</a></td></tr>
-<tr class="memitem:a2d608cf131247009f6bd12947f215520 pub_static_methods_classspanly_1_1platform_1_1Capture" id="r_a2d608cf131247009f6bd12947f215520"><td class="memItemLeft">static std::unique_ptr&lt; <a class="el" href="classspanly_1_1platform_1_1Capture.html">Capture</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1Capture.html#a2d608cf131247009f6bd12947f215520">Create</a> ()</td></tr>
 <tr class="inherit_header pub_attribs_classspanly_1_1platform_1_1Capture"><td colspan="2">Public Attributes inherited from <a class="el" href="classspanly_1_1platform_1_1Capture.html">spanly::platform::Capture</a></td></tr>
 <tr class="memitem:a5f1ac100b830c6ac6b363c988f0dfbf7 pub_attribs_classspanly_1_1platform_1_1Capture" id="r_a5f1ac100b830c6ac6b363c988f0dfbf7"><td class="memItemLeft">std::function&lt; void(const <a class="el" href="structspanly_1_1platform_1_1Frame.html">Frame</a> &amp;)&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1Capture.html#a5f1ac100b830c6ac6b363c988f0dfbf7">on_frame</a></td></tr>
 <tr class="memitem:ad64c9e3aceaad976dfdfac4f28f98d76 pub_attribs_classspanly_1_1platform_1_1Capture" id="r_ad64c9e3aceaad976dfdfac4f28f98d76"><td class="memItemLeft">std::function&lt; void(<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>)&gt;&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1Capture.html#ad64c9e3aceaad976dfdfac4f28f98d76">on_audio</a></td></tr>
@@ -154,8 +153,35 @@ Additional Inherited Members</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00335">335</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00340">340</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="ae3c67fdb96603cb45e7e9994160bb343" name="ae3c67fdb96603cb45e7e9994160bb343"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae3c67fdb96603cb45e7e9994160bb343">&#9670;&#160;</a></span>DxgiCapture()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">spanly::platform::anonymous_namespace{capture.cpp}::DxgiCapture::DxgiCapture </td>
+          <td>(</td>
+          <td class="paramtype">std::shared_ptr&lt; const std::atomic&lt; bool &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em>cpu_encoding</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel explicit">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00342">342</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a8e88c62c752327d4d8aff284487a7c64" name="a8e88c62c752327d4d8aff284487a7c64"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8e88c62c752327d4d8aff284487a7c64">&#9670;&#160;</a></span>~DxgiCapture()</h2>
 
@@ -179,7 +205,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00337">337</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00344">344</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
 
 </div>
 </div>
@@ -210,7 +236,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Capture.html#a2a4e0c592aaf9feb27a1fe00e330fbf4">spanly::platform::Capture</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00369">369</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00376">376</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
 
 </div>
 </div>
@@ -245,7 +271,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Capture.html#accbc77a5f495e0eb322173c1a5d187d6">spanly::platform::Capture</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00357">357</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00364">364</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
 
 </div>
 </div>
@@ -276,7 +302,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Capture.html#ad74ebde8cad5c343abd807556c3d0dfd">spanly::platform::Capture</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00362">362</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00369">369</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
 
 </div>
 </div>
@@ -330,7 +356,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Capture.html#ae4d6226f03de2d7b9570b47678f1ca22">spanly::platform::Capture</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00339">339</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00346">346</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
 
 </div>
 </div>
@@ -361,7 +387,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1Capture.html#a1d2ca0669caecf0493f17add878c313c">spanly::platform::Capture</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00364">364</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="windows_2capture_8cpp_source.html#l00371">371</a> of file <a class="el" href="windows_2capture_8cpp_source.html">capture.cpp</a>.</p>
 
 </div>
 </div>

@@ -1,8 +1,6 @@
 var namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03 =
 [
     [ "Adapter", "structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1Adapter.html", "structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1Adapter" ],
-    [ "DpiScaleGet", "structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1DpiScaleGet.html", "structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1DpiScaleGet" ],
-    [ "DpiScaleSet", "structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1DpiScaleSet.html", "structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1DpiScaleSet" ],
     [ "MacVirtualDisplay", "classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1MacVirtualDisplay.html", "classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1MacVirtualDisplay" ],
     [ "Monitor", "structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1Monitor.html", "structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1Monitor" ],
     [ "PortalDisplay", "classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1PortalDisplay.html", "classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1PortalDisplay" ],
@@ -18,13 +16,7 @@ var namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03 =
     [ "ReloadVdd", "namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#a55a9a291eafc273b23877835752864d0", null ],
     [ "SetAttached", "namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#adb392f8599b2757d99b597c8164b36a9", null ],
     [ "SetResolution", "namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#ab423ea19dcb88b5a4b1734303dfaf211", null ],
-    [ "SetScale", "namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#a7ab529c1dbe216451d79f0a8ba7af071", null ],
-    [ "SourceOf", "namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#a5c0ddd5edc4c1236e4020fed6ac7c15f", null ],
     [ "VddSettingsFile", "namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#abcf5cc41df30d3f7f6416d888b372887", null ],
     [ "VirtualAdapter", "namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#ab310bdcd29f52fe81ced68bc1c189f53", null ],
-    [ "g_main", "namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#ac4f84daadb549880f33d39729ac6123f", null ],
-    [ "kGetDpiScale", "namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#a4d171c89bd06c269af4c9d6bb02746ac", null ],
-    [ "kLowDpi", "namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#a11376aa3fa495bcba371437226c19852", null ],
-    [ "kScales", "namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#ada41c4382d4a4f7e5c4a2eaad98a2f3b", null ],
-    [ "kSetDpiScale", "namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#af7f225a02209a471c3099c96d5633c3d", null ]
+    [ "kLowDpi", "namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#a11376aa3fa495bcba371437226c19852", null ]
 ];

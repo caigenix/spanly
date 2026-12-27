@@ -23,6 +23,7 @@ var classspanly_1_1Controller =
     [ "RestartCapture", "classspanly_1_1Controller.html#a259b82eb01eea48c5074fea6fce4bfdc", null ],
     [ "RouteAppSound", "classspanly_1_1Controller.html#a20a7c207d97293c6ec5bc0901cf9a8d5", null ],
     [ "Sessions", "classspanly_1_1Controller.html#aabf153ae871910bf59d79f03040196d5", null ],
+    [ "SetCpuEncoding", "classspanly_1_1Controller.html#a395bdd0bed7ceb895d490fb0ac5aaeac", null ],
     [ "SetDisplayAwake", "classspanly_1_1Controller.html#a537f9ad1709b0030dcec76c2e71c79c3", null ],
     [ "SetDisplayOptions", "classspanly_1_1Controller.html#a29b342be68b994dcab0115d18d80fd16", null ],
     [ "SetMode", "classspanly_1_1Controller.html#a77db3fa13efb0982bb9eab48c024f54a", null ],

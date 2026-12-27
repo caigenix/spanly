@@ -140,7 +140,7 @@ Variables</h2></td></tr>
 <tr class="memitem:a387ad0f9649a1a9510578df6ac8b3ed7" id="r_a387ad0f9649a1a9510578df6ac8b3ed7"><td class="memItemLeft">constexpr double&#160;</td><td class="memItemRight"><a class="el" href="#a387ad0f9649a1a9510578df6ac8b3ed7">kPixelsPerClick</a> = 60</td></tr>
 <tr class="memitem:ad59bb0581436a552d2f06352169cd9bb" id="r_ad59bb0581436a552d2f06352169cd9bb"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="#ad59bb0581436a552d2f06352169cd9bb">kSpareKeys</a> = 10</td></tr>
 <tr class="memdesc:ad59bb0581436a552d2f06352169cd9bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Keys without symbols kept for characters the layout can't type.  <br /></td></tr>
-<tr class="memitem:a585b4dac18cd2104f08dc60c9daaf155" id="r_a585b4dac18cd2104f08dc60c9daaf155"><td class="memItemLeft">constexpr unsigned&#160;</td><td class="memItemRight"><a class="el" href="#a585b4dac18cd2104f08dc60c9daaf155">kButtons</a> [] = {1, 3, 2, 8, 9}</td></tr>
+<tr class="memitem:a58b1106c29ce03fc960cfd5dea1e0981" id="r_a58b1106c29ce03fc960cfd5dea1e0981"><td class="memItemLeft">constexpr std::array&#160;</td><td class="memItemRight"><a class="el" href="#a58b1106c29ce03fc960cfd5dea1e0981">kButtons</a> = {1U, 3U, 2U, 8U, 9U}</td></tr>
 <tr class="memitem:a5bd8a1b597117285a5474d139bced6a4" id="r_a5bd8a1b597117285a5474d139bced6a4"><td class="memItemLeft">constexpr unsigned&#160;</td><td class="memItemRight"><a class="el" href="#a5bd8a1b597117285a5474d139bced6a4">kWheelUp</a> = 4</td></tr>
 <tr class="memitem:a075d96317f71222145e3c108c6646988" id="r_a075d96317f71222145e3c108c6646988"><td class="memItemLeft">constexpr unsigned&#160;</td><td class="memItemRight"><a class="el" href="#a075d96317f71222145e3c108c6646988">kWheelDown</a> = 5</td></tr>
 <tr class="memitem:aeafc24c61064e7ad2b4efbd749da706f" id="r_aeafc24c61064e7ad2b4efbd749da706f"><td class="memItemLeft">constexpr unsigned&#160;</td><td class="memItemRight"><a class="el" href="#aeafc24c61064e7ad2b4efbd749da706f">kWheelLeft</a> = 6</td></tr>
@@ -171,7 +171,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="x11_8cpp_source.html#l00070">70</a> of file <a class="el" href="x11_8cpp_source.html">x11.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="x11_8cpp_source.html#l00072">72</a> of file <a class="el" href="x11_8cpp_source.html">x11.cpp</a>.</p>
 
 </div>
 </div>
@@ -192,13 +192,13 @@ Variables</h2></td></tr>
 
 <p>X's button for one of evdev's; 0 for others. </p>
 
-<p class="definition">Definition at line <a class="el" href="x11_8cpp_source.html#l00049">49</a> of file <a class="el" href="x11_8cpp_source.html">x11.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="x11_8cpp_source.html#l00051">51</a> of file <a class="el" href="x11_8cpp_source.html">x11.cpp</a>.</p>
 
 </div>
 </div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
-<a id="a585b4dac18cd2104f08dc60c9daaf155" name="a585b4dac18cd2104f08dc60c9daaf155"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a585b4dac18cd2104f08dc60c9daaf155">&#9670;&#160;</a></span>kButtons</h2>
+<a id="a58b1106c29ce03fc960cfd5dea1e0981" name="a58b1106c29ce03fc960cfd5dea1e0981"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a58b1106c29ce03fc960cfd5dea1e0981">&#9670;&#160;</a></span>kButtons</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -207,7 +207,7 @@ Variables</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">unsigned spanly::platform::x11::anonymous_namespace{x11.cpp}::kButtons[] = {1, 3, 2, 8, 9}</td>
+          <td class="memname">std::array spanly::platform::x11::anonymous_namespace{x11.cpp}::kButtons = {1U, 3U, 2U, 8U, 9U}</td>
         </tr>
       </table>
   </td>
@@ -325,14 +325,22 @@ Variables</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">unsigned spanly::platform::x11::anonymous_namespace{x11.cpp}::kWheelDown = 5</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="x11_8cpp_source.html#l00045">45</a> of file <a class="el" href="x11_8cpp_source.html">x11.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="x11_8cpp_source.html#l00046">46</a> of file <a class="el" href="x11_8cpp_source.html">x11.cpp</a>.</p>
 
 </div>
 </div>
@@ -341,14 +349,22 @@ Variables</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">unsigned spanly::platform::x11::anonymous_namespace{x11.cpp}::kWheelLeft = 6</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="x11_8cpp_source.html#l00045">45</a> of file <a class="el" href="x11_8cpp_source.html">x11.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="x11_8cpp_source.html#l00047">47</a> of file <a class="el" href="x11_8cpp_source.html">x11.cpp</a>.</p>
 
 </div>
 </div>
@@ -357,14 +373,22 @@ Variables</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">unsigned spanly::platform::x11::anonymous_namespace{x11.cpp}::kWheelRight = 7</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="x11_8cpp_source.html#l00046">46</a> of file <a class="el" href="x11_8cpp_source.html">x11.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="x11_8cpp_source.html#l00048">48</a> of file <a class="el" href="x11_8cpp_source.html">x11.cpp</a>.</p>
 
 </div>
 </div>

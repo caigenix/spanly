@@ -129,12 +129,33 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:ade714916b5dc561b429020a2e48f81ca"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classspanly_1_1platform_1_1PcmPlayer.html#a85dca33bc5ada9aef00c1f1c81e4fb11">platform::PcmPlayer::Create</a>  <br /></td></tr>
 <tr class="memitem:a6f6e544cbeb944b1ce0b91d217bf93d7" id="r_a6f6e544cbeb944b1ce0b91d217bf93d7"><td class="memItemLeft">std::function&lt; std::unique_ptr&lt; <a class="el" href="classspanly_1_1platform_1_1VideoWindow.html">platform::VideoWindow</a> &gt;(const std::string &amp;title, <a class="el" href="structspanly_1_1platform_1_1VideoWindow_1_1Input.html">platform::VideoWindow::Input</a> input)&gt;&#160;</td><td class="memItemRight"><a class="el" href="#a6f6e544cbeb944b1ce0b91d217bf93d7">video_window</a></td></tr>
 <tr class="memdesc:a6f6e544cbeb944b1ce0b91d217bf93d7"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classspanly_1_1platform_1_1VideoWindow.html#a2b0587dedc6051732dfe4b90a563592a">platform::VideoWindow::Create</a>  <br /></td></tr>
+<tr class="memitem:a30b9a1ac569037771f93b164f3dec3cc" id="r_a30b9a1ac569037771f93b164f3dec3cc"><td class="memItemLeft">std::function&lt; void(bool on)&gt;&#160;</td><td class="memItemRight"><a class="el" href="#a30b9a1ac569037771f93b164f3dec3cc">cpu_encoding</a></td></tr>
+<tr class="memdesc:a30b9a1ac569037771f93b164f3dec3cc"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classspanly_1_1platform_1_1Desktop.html#a293c96e72f77c069e6a3500afd5c331a">platform::Desktop::SetCpuEncoding</a>  <br /></td></tr>
+<tr class="memitem:a0cc3f8041b9dc212c4a0b5399a2eb2ae" id="r_a0cc3f8041b9dc212c4a0b5399a2eb2ae"><td class="memItemLeft">std::function&lt; void(bool on)&gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0cc3f8041b9dc212c4a0b5399a2eb2ae">speakers</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>What the controller and its sessions make while they run: the system's (<a class="el" href="classspanly_1_1App.html">App</a>), or a test's. </p>
 
-<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00044">44</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00045">45</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a30b9a1ac569037771f93b164f3dec3cc" name="a30b9a1ac569037771f93b164f3dec3cc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a30b9a1ac569037771f93b164f3dec3cc">&#9670;&#160;</a></span>cpu_encoding</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::function&lt;void(bool on)&gt; spanly::Controller::Backend::cpu_encoding</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p><a class="el" href="classspanly_1_1platform_1_1Desktop.html#a293c96e72f77c069e6a3500afd5c331a">platform::Desktop::SetCpuEncoding</a> </p>
+
+<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00056">56</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
+
+</div>
+</div>
 <a id="ade714916b5dc561b429020a2e48f81ca" name="ade714916b5dc561b429020a2e48f81ca"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ade714916b5dc561b429020a2e48f81ca">&#9670;&#160;</a></span>player</h2>
 
@@ -149,7 +170,7 @@ Public Attributes</h2></td></tr>
 
 <p><a class="el" href="classspanly_1_1platform_1_1PcmPlayer.html#a85dca33bc5ada9aef00c1f1c81e4fb11">platform::PcmPlayer::Create</a> </p>
 
-<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00049">49</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00050">50</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
 
 </div>
 </div>
@@ -165,7 +186,24 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00045">45</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00046">46</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a0cc3f8041b9dc212c4a0b5399a2eb2ae" name="a0cc3f8041b9dc212c4a0b5399a2eb2ae"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0cc3f8041b9dc212c4a0b5399a2eb2ae">&#9670;&#160;</a></span>speakers</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::function&lt;void(bool on)&gt; spanly::Controller::Backend::speakers</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The computer's own sound: off for "Device Only" (<a class="el" href="namespacespanly_1_1platform.html#aa58ff863c5bc620db66b276bd8b1580d">platform::MuteSpeakers</a>), and on again (<a class="el" href="namespacespanly_1_1platform.html#a646e530ffa6099c52230436cbbf298eb">platform::RestoreSpeakers</a>). </p>
+
+<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00059">59</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
 
 </div>
 </div>
@@ -183,7 +221,7 @@ Public Attributes</h2></td></tr>
 
 <p><a class="el" href="classspanly_1_1platform_1_1VideoWindow.html#a2b0587dedc6051732dfe4b90a563592a">platform::VideoWindow::Create</a> </p>
 
-<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00053">53</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="controller_8hpp_source.html#l00054">54</a> of file <a class="el" href="controller_8hpp_source.html">controller.hpp</a>.</p>
 
 </div>
 </div>

@@ -5,5 +5,6 @@ var structspanly_1_1Viewer_1_1Parts =
     [ "hosts", "structspanly_1_1Viewer_1_1Parts.html#a614e63f9e62d4e2b56c04e3bee1dc630", null ],
     [ "id", "structspanly_1_1Viewer_1_1Parts.html#ab96c492e90eecebf43bc323370066cec", null ],
     [ "name", "structspanly_1_1Viewer_1_1Parts.html#aa5fdf74c9c44ac86bdd2a494843ba41e", null ],
-    [ "settings", "structspanly_1_1Viewer_1_1Parts.html#a75e35e5011bdb95ab53ba5709155e957", null ]
+    [ "settings", "structspanly_1_1Viewer_1_1Parts.html#a75e35e5011bdb95ab53ba5709155e957", null ],
+    [ "text", "structspanly_1_1Viewer_1_1Parts.html#ac2b4dfc1916f30a6baef0608cba0354c", null ]
 ];

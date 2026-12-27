@@ -1,7 +1,7 @@
 var usb_8cpp =
 [
     [ "spanly::anonymous_namespace{usb.cpp}::DisplayName", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#a82ec416085403bd7d6960104efb4db6f", null ],
-    [ "spanly::anonymous_namespace{usb.cpp}::ExplainUnreachable", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#a2af20099f81f4b045fc8a6a0408b95f8", null ],
+    [ "spanly::anonymous_namespace{usb.cpp}::ExplainUnreachable", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#ab37a1282a8f428253375ef2818253149", null ],
     [ "spanly::anonymous_namespace{usb.cpp}::IsAccessory", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#acc4444af949a9fcf208276e3f3fbafd5", null ],
     [ "spanly::anonymous_namespace{usb.cpp}::LooksLikeAndroid", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#adb0b5e4e43624a222d6e83245e3ab402", null ],
     [ "spanly::anonymous_namespace{usb.cpp}::Lower", "namespacespanly_1_1anonymous__namespace_02usb_8cpp_03.html#add56243e3209ac66a42d331bb69e1089", null ],

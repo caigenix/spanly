@@ -146,10 +146,6 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a2bfe49b4a25c141b26acb3fa3efa0e50" id="r_a2bfe49b4a25c141b26acb3fa3efa0e50"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a2bfe49b4a25c141b26acb3fa3efa0e50">RequestKeyframe</a> ()=0</td></tr>
 <tr class="memitem:a81c3e24a211a0350d8e58cb707a160a1" id="r_a81c3e24a211a0350d8e58cb707a160a1"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a81c3e24a211a0350d8e58cb707a160a1">SetBitrate</a> (int bits_per_second)=0</td></tr>
 </table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
-Static Public Member Functions</h2></td></tr>
-<tr class="memitem:ace381f28c8adb5dc84482998e803e900" id="r_ace381f28c8adb5dc84482998e803e900"><td class="memItemLeft">static std::unique_ptr&lt; <a class="el" href="classspanly_1_1platform_1_1Encoder.html">Encoder</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ace381f28c8adb5dc84482998e803e900">Create</a> (int width, int height, int fps, int bitrate, <a class="el" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">Codec</a> codec, <a class="el" href="namespacespanly_1_1platform.html#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a> display)</td></tr>
-</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a34c5b1299a0786977ca214c87f1d3a7d" id="r_a34c5b1299a0786977ca214c87f1d3a7d"><td class="memItemLeft">std::function&lt; void(<a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>, bool, <a class="el" href="namespacespanly.html#a33c3a537bdb492d98a6b8c649b098c9b">ByteView</a>, Clock::time_point)&gt;&#160;</td><td class="memItemRight"><a class="el" href="#a34c5b1299a0786977ca214c87f1d3a7d">on_frame</a></td></tr>
@@ -163,7 +159,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00161">161</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00167">167</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a75fbdabbdc7b623d117e003018479f6f" name="a75fbdabbdc7b623d117e003018479f6f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a75fbdabbdc7b623d117e003018479f6f">&#9670;&#160;</a></span>~Encoder()</h2>
@@ -215,58 +211,6 @@ Static Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Implemented in <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1CpuEncoder.html#adeb5742845c1af370eb7fe4d0d2370b4">spanly::platform::anonymous_namespace{encoder.cpp}::CpuEncoder</a>, <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1GstEncoder.html#a6c3589f580673c5ac9878e0722066e13">spanly::platform::anonymous_namespace{encoder.cpp}::GstEncoder</a>, <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1LazyEncoder.html#ad80245fc96505181e47e4c7f359be311">spanly::platform::anonymous_namespace{encoder.cpp}::LazyEncoder</a>, <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1MacEncoder.html#a1cbc8f79cf0c13720337f8f846a911ae">spanly::platform::anonymous_namespace{encoder.cpp}::MacEncoder</a>, <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03_1_1WinEncoder.html#a45216e8bd9d321cab4b6f35a39ab483c">spanly::platform::anonymous_namespace{encoder.cpp}::WinEncoder</a>, and <a class="el" href="classspanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03_1_1HwEncoder.html#a613790245fcdb843e8c0f37c199897c3">spanly::platform::win::anonymous_namespace{encoder_hw.cpp}::HwEncoder</a>.</p>
-
-</div>
-</div>
-<a id="ace381f28c8adb5dc84482998e803e900" name="ace381f28c8adb5dc84482998e803e900"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ace381f28c8adb5dc84482998e803e900">&#9670;&#160;</a></span>Create()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::unique_ptr&lt; <a class="el" href="classspanly_1_1platform_1_1Encoder.html">Encoder</a> &gt; spanly::platform::Encoder::Create </td>
-          <td>(</td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>width</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>height</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>fps</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>bitrate</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="namespacespanly_1_1platform.html#ad485422a2cebd2b3b47d27e8913465b2">Codec</a></td>          <td class="paramname"><span class="paramname"><em>codec</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="namespacespanly_1_1platform.html#a887945e83644cdcb4b5771e4766ecdea">DisplayId</a></td>          <td class="paramname"><span class="paramname"><em>display</em></span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<p>Hardware encoder tuned for latency, for the pictures of <span class="tt">display</span>; null if this codec/size isn't available there. </p>
-
-<p class="definition">Definition at line <a class="el" href="linux_2encoder_8cpp_source.html#l00304">304</a> of file <a class="el" href="linux_2encoder_8cpp_source.html">encoder.cpp</a>.</p>
 
 </div>
 </div>
@@ -429,7 +373,7 @@ Static Public Attributes</h2></td></tr>
 
 <p>A keyframe at least this often; most come on request. </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00164">164</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00170">170</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
@@ -446,7 +390,7 @@ Static Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>This codec can't go on after all (Windows: the pictures didn't come on a GPU with an HEVC encoder): make another encoder, in H.264. Once, on the capture thread. </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00186">186</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00187">187</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
@@ -463,7 +407,7 @@ Static Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>(Annex-B access unit, keyframe, Annex-B parameter sets on keyframes (else empty), capture time). Both lie in the encoder's memory, which it uses again for the next picture: they are valid during the call. </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00176">176</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00177">177</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
@@ -480,15 +424,12 @@ Static Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>Instead, where the encoder hands a picture over slice by slice: each part as soon as it's encoded (whole NAL units, keyframe, parameter sets with a keyframe's first part, capture time, part number from 0, last part). </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00182">182</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00183">183</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
-<hr/>The documentation for this class was generated from the following files:<ul>
+<hr/>The documentation for this class was generated from the following file:<ul>
 <li>src/platform/<a class="el" href="platform_8hpp_source.html">platform.hpp</a></li>
-<li>src/platform/linux/<a class="el" href="linux_2encoder_8cpp_source.html">encoder.cpp</a></li>
-<li>src/platform/mac/<a class="el" href="mac_2encoder_8cpp_source.html">encoder.cpp</a></li>
-<li>src/platform/windows/<a class="el" href="windows_2encoder_8cpp_source.html">encoder.cpp</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

@@ -128,7 +128,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a82ec416085403bd7d6960104efb4db6f" id="r_a82ec416085403bd7d6960104efb4db6f"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a82ec416085403bd7d6960104efb4db6f">DisplayName</a> (libusb_device_handle *h, const libusb_device_descriptor &amp;d)</td></tr>
 <tr class="memitem:adb0b5e4e43624a222d6e83245e3ab402" id="r_adb0b5e4e43624a222d6e83245e3ab402"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#adb0b5e4e43624a222d6e83245e3ab402">LooksLikeAndroid</a> (libusb_device *dev, const libusb_device_descriptor &amp;d)</td></tr>
 <tr class="memdesc:adb0b5e4e43624a222d6e83245e3ab402"><td class="mdescLeft">&#160;</td><td class="mdescRight">A known Android vendor, or an adb / MTP / PTP interface.  <br /></td></tr>
-<tr class="memitem:a2af20099f81f4b045fc8a6a0408b95f8" id="r_a2af20099f81f4b045fc8a6a0408b95f8"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2af20099f81f4b045fc8a6a0408b95f8">ExplainUnreachable</a> (const libusb_device_descriptor &amp;d)</td></tr>
+<tr class="memitem:ab37a1282a8f428253375ef2818253149" id="r_ab37a1282a8f428253375ef2818253149"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab37a1282a8f428253375ef2818253149">ExplainUnreachable</a> (const libusb_device_descriptor &amp;d, <a class="el" href="classspanly_1_1SaidOnce.html">SaidOnce</a> &amp;told)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -176,12 +176,12 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00076">76</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00082">82</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a2af20099f81f4b045fc8a6a0408b95f8" name="a2af20099f81f4b045fc8a6a0408b95f8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2af20099f81f4b045fc8a6a0408b95f8">&#9670;&#160;</a></span>ExplainUnreachable()</h2>
+<a id="ab37a1282a8f428253375ef2818253149" name="ab37a1282a8f428253375ef2818253149"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab37a1282a8f428253375ef2818253149">&#9670;&#160;</a></span>ExplainUnreachable()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -189,14 +189,18 @@ Variables</h2></td></tr>
         <tr>
           <td class="memname">void spanly::anonymous_namespace{usb.cpp}::ExplainUnreachable </td>
           <td>(</td>
-          <td class="paramtype">const libusb_device_descriptor &amp;</td>          <td class="paramname"><span class="paramname"><em>d</em></span></td><td>)</td>
+          <td class="paramtype">const libusb_device_descriptor &amp;</td>          <td class="paramname"><span class="paramname"><em>d</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype"><a class="el" href="classspanly_1_1SaidOnce.html">SaidOnce</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>told</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Why an Android device can't be opened, said once per kind of device. On Windows the cause is known: libusb only reaches devices through a WinUSB-style driver, and a device in its normal mode has one only for its USB debugging (adb) interface. </p>
+<p>Why an Android device can't be opened, said once per kind of device (<span class="tt">told</span>). On Windows the cause is known: libusb only reaches devices through a WinUSB-style driver, and a device in its normal mode has one only for its USB debugging (adb) interface. </p>
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00110">110</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00117">117</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -215,7 +219,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00051">51</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00057">57</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -240,7 +244,7 @@ Variables</h2></td></tr>
 
 <p>A known Android vendor, or an adb / MTP / PTP interface. </p>
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00086">86</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00093">93</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -259,7 +263,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00069">69</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00075">75</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -282,7 +286,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00056">56</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00062">62</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -309,7 +313,7 @@ Variables</h2></td></tr>
 
 <p>An adb interface's class, subclass and protocol; PTP and MTP's class. </p>
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00037">37</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00038">38</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -318,14 +322,22 @@ Variables</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">uint8_t spanly::anonymous_namespace{usb.cpp}::kAdbProtocol = 0x01</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00037">37</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00040">40</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -334,14 +346,22 @@ Variables</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">uint8_t spanly::anonymous_namespace{usb.cpp}::kAdbSubClass = 0x42</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00037">37</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00039">39</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -417,7 +437,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00043">43</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00049">49</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -467,7 +487,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00042">42</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00046">46</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -515,7 +535,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00038">38</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00041">41</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -524,14 +544,22 @@ Variables</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">uint16_t spanly::anonymous_namespace{usb.cpp}::kLastAccessory = 0x2D05</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00034">34</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00035">35</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -557,7 +585,7 @@ Variables</h2></td></tr>
 
 <p>Before one without accessory mode is asked again. </p>
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00049">49</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00055">55</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -581,7 +609,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00045">45</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00051">51</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -590,14 +618,22 @@ Variables</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">uint8_t spanly::anonymous_namespace{usb.cpp}::kSendString = 52</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00042">42</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00047">47</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -606,14 +642,22 @@ Variables</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">uint8_t spanly::anonymous_namespace{usb.cpp}::kStart = 53</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00042">42</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00048">48</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -639,7 +683,7 @@ Variables</h2></td></tr>
 
 <p>How long a device takes to come back as an accessory. </p>
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00047">47</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00053">53</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -665,7 +709,7 @@ Variables</h2></td></tr>
 
 <p>Android Open Accessory's requests to the device (USB control transfers). </p>
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00041">41</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00044">44</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>
@@ -674,14 +718,22 @@ Variables</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">uint8_t spanly::anonymous_namespace{usb.cpp}::kVendorOut = 0x40</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00041">41</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="usb_8cpp_source.html#l00045">45</a> of file <a class="el" href="usb_8cpp_source.html">usb.cpp</a>.</p>
 
 </div>
 </div>

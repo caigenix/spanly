@@ -119,22 +119,28 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('nv12_8hpp.html
   <div class="headertitle"><div class="title">nv12.hpp File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;cstdint&gt;</code><br />
+<div class="textblock"><code>#include &lt;array&gt;</code><br />
+<code>#include &lt;cstdint&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
 <code>#include &quot;<a class="el" href="protocol_8hpp_source.html">core/protocol/protocol.hpp</a>&quot;</code><br />
 </div>
 <p><a href="nv12_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:spanly_3A_3ANv12Rows" id="r_spanly_3A_3ANv12Rows"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structspanly_1_1Nv12Rows.html">spanly::Nv12Rows</a></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:spanly" id="r_spanly"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html">spanly</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a6c0c2f26b8587a6dd11b323f634f6cd0" id="r_a6c0c2f26b8587a6dd11b323f634f6cd0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a6c0c2f26b8587a6dd11b323f634f6cd0">spanly::BgraToNv12</a> (const uint8_t *src, int sw, int sh, int pitch, int w, int h, <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;out)</td></tr>
+<tr class="memitem:a73c3c86c4ca66276bce934a5c6b178a9" id="r_a73c3c86c4ca66276bce934a5c6b178a9"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a73c3c86c4ca66276bce934a5c6b178a9">spanly::BgraToNv12</a> (const uint8_t *src, int sw, int sh, int pitch, int w, int h, <a class="el" href="structspanly_1_1Nv12Rows.html">Nv12Rows</a> &amp;rows, <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;out)</td></tr>
 <tr class="memitem:ab6c58d73ed9fdcc43845c8ce8a2afca2" id="r_ab6c58d73ed9fdcc43845c8ce8a2afca2"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#ab6c58d73ed9fdcc43845c8ce8a2afca2">spanly::BgraToNv12UsesSimd</a> ()</td></tr>
 <tr class="memdesc:ab6c58d73ed9fdcc43845c8ce8a2afca2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether BgraToNv12 uses SIMD on this CPU (checked once).  <br /></td></tr>
-<tr class="memitem:aa11096c15983fd2bdb450ecf71b232d6" id="r_aa11096c15983fd2bdb450ecf71b232d6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#aa11096c15983fd2bdb450ecf71b232d6">spanly::BgraToNv12Plain</a> (const uint8_t *src, int sw, int sh, int pitch, int w, int h, <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;out)</td></tr>
-<tr class="memdesc:aa11096c15983fd2bdb450ecf71b232d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same without SIMD: what BgraToNv12 must match byte for byte (tests).  <br /></td></tr>
+<tr class="memitem:a232cbf4206e4ca20b060c16595613cf9" id="r_a232cbf4206e4ca20b060c16595613cf9"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly.html#a232cbf4206e4ca20b060c16595613cf9">spanly::BgraToNv12Plain</a> (const uint8_t *src, int sw, int sh, int pitch, int w, int h, <a class="el" href="structspanly_1_1Nv12Rows.html">Nv12Rows</a> &amp;rows, <a class="el" href="namespacespanly.html#a02279663a8a445fb2fff9d9793d25864">Bytes</a> &amp;out)</td></tr>
+<tr class="memdesc:a232cbf4206e4ca20b060c16595613cf9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same without SIMD: what BgraToNv12 must match byte for byte (tests).  <br /></td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

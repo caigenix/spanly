@@ -1,5 +1,8 @@
 var annotated_dup =
 [
+    [ "anonymous_namespace{properties.cpp}", "namespaceanonymous__namespace_02properties_8cpp_03.html", [
+      [ "Reply", "structanonymous__namespace_02properties_8cpp_03_1_1Reply.html", "structanonymous__namespace_02properties_8cpp_03_1_1Reply" ]
+    ] ],
     [ "spanly", "namespacespanly.html", [
       [ "anonymous_namespace{log.cpp}", "namespacespanly_1_1anonymous__namespace_02log_8cpp_03.html", [
         [ "Sink", "structspanly_1_1anonymous__namespace_02log_8cpp_03_1_1Sink.html", "structspanly_1_1anonymous__namespace_02log_8cpp_03_1_1Sink" ]
@@ -66,8 +69,6 @@ var annotated_dup =
         ] ],
         [ "anonymous_namespace{display.cpp}", "namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html", [
           [ "Adapter", "structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1Adapter.html", "structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1Adapter" ],
-          [ "DpiScaleGet", "structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1DpiScaleGet.html", "structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1DpiScaleGet" ],
-          [ "DpiScaleSet", "structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1DpiScaleSet.html", "structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1DpiScaleSet" ],
           [ "MacVirtualDisplay", "classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1MacVirtualDisplay.html", "classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1MacVirtualDisplay" ],
           [ "Monitor", "structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1Monitor.html", "structspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1Monitor" ],
           [ "PortalDisplay", "classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1PortalDisplay.html", "classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1PortalDisplay" ],
@@ -128,10 +129,11 @@ var annotated_dup =
           [ "PortalSession", "classspanly_1_1platform_1_1portal_1_1PortalSession.html", "classspanly_1_1platform_1_1portal_1_1PortalSession" ]
         ] ],
         [ "screen", "namespacespanly_1_1platform_1_1screen.html", [
-          [ "anonymous_namespace{screen.cpp}", "namespacespanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03.html", [
-            [ "Registry", "structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry.html", "structspanly_1_1platform_1_1screen_1_1anonymous__namespace_02screen_8cpp_03_1_1Registry" ]
-          ] ],
-          [ "Session", "classspanly_1_1platform_1_1screen_1_1Session.html", "classspanly_1_1platform_1_1screen_1_1Session" ]
+          [ "Session", "classspanly_1_1platform_1_1screen_1_1Session.html", "classspanly_1_1platform_1_1screen_1_1Session" ],
+          [ "Screens", "classspanly_1_1platform_1_1screen_1_1Screens.html", "classspanly_1_1platform_1_1screen_1_1Screens" ]
+        ] ],
+        [ "va", "namespacespanly_1_1platform_1_1va.html", [
+          [ "SharedDisplay", "classspanly_1_1platform_1_1va_1_1SharedDisplay.html", "classspanly_1_1platform_1_1va_1_1SharedDisplay" ]
         ] ],
         [ "win", "namespacespanly_1_1platform_1_1win.html", [
           [ "anonymous_namespace{encoder_hw.cpp}", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02encoder__hw_8cpp_03.html", [
@@ -139,6 +141,10 @@ var annotated_dup =
           ] ],
           [ "anonymous_namespace{system.cpp}", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02system_8cpp_03.html", [
             [ "MainState", "structspanly_1_1platform_1_1win_1_1anonymous__namespace_02system_8cpp_03_1_1MainState.html", "structspanly_1_1platform_1_1win_1_1anonymous__namespace_02system_8cpp_03_1_1MainState" ]
+          ] ],
+          [ "anonymous_namespace{text_scale.cpp}", "namespacespanly_1_1platform_1_1win_1_1anonymous__namespace_02text__scale_8cpp_03.html", [
+            [ "DpiScaleGet", "structspanly_1_1platform_1_1win_1_1anonymous__namespace_02text__scale_8cpp_03_1_1DpiScaleGet.html", "structspanly_1_1platform_1_1win_1_1anonymous__namespace_02text__scale_8cpp_03_1_1DpiScaleGet" ],
+            [ "DpiScaleSet", "structspanly_1_1platform_1_1win_1_1anonymous__namespace_02text__scale_8cpp_03_1_1DpiScaleSet.html", "structspanly_1_1platform_1_1win_1_1anonymous__namespace_02text__scale_8cpp_03_1_1DpiScaleSet" ]
           ] ],
           [ "ComScope", "classspanly_1_1platform_1_1win_1_1ComScope.html", "classspanly_1_1platform_1_1win_1_1ComScope" ],
           [ "GpuConverter", "classspanly_1_1platform_1_1win_1_1GpuConverter.html", "classspanly_1_1platform_1_1win_1_1GpuConverter" ],
@@ -164,8 +170,12 @@ var annotated_dup =
         [ "AppSound", "classspanly_1_1platform_1_1AppSound.html", "classspanly_1_1platform_1_1AppSound" ],
         [ "Capture", "classspanly_1_1platform_1_1Capture.html", "classspanly_1_1platform_1_1Capture" ],
         [ "ClassBuilder", "classspanly_1_1platform_1_1ClassBuilder.html", "classspanly_1_1platform_1_1ClassBuilder" ],
+        [ "Desktop", "classspanly_1_1platform_1_1Desktop.html", "classspanly_1_1platform_1_1Desktop" ],
+        [ "Displays", "classspanly_1_1platform_1_1Displays.html", "classspanly_1_1platform_1_1Displays" ],
         [ "Encoder", "classspanly_1_1platform_1_1Encoder.html", "classspanly_1_1platform_1_1Encoder" ],
         [ "Frame", "structspanly_1_1platform_1_1Frame.html", "structspanly_1_1platform_1_1Frame" ],
+        [ "LinuxDesktop", "classspanly_1_1platform_1_1LinuxDesktop.html", "classspanly_1_1platform_1_1LinuxDesktop" ],
+        [ "MacDesktop", "classspanly_1_1platform_1_1MacDesktop.html", "classspanly_1_1platform_1_1MacDesktop" ],
         [ "MenuItem", "structspanly_1_1platform_1_1MenuItem.html", "structspanly_1_1platform_1_1MenuItem" ],
         [ "PcmPlayer", "classspanly_1_1platform_1_1PcmPlayer.html", "classspanly_1_1platform_1_1PcmPlayer" ],
         [ "Point", "structspanly_1_1platform_1_1Point.html", "structspanly_1_1platform_1_1Point" ],
@@ -180,7 +190,8 @@ var annotated_dup =
         [ "Tray", "classspanly_1_1platform_1_1Tray.html", "classspanly_1_1platform_1_1Tray" ],
         [ "VideoWindow", "classspanly_1_1platform_1_1VideoWindow.html", "classspanly_1_1platform_1_1VideoWindow" ],
         [ "ViewerWindow", "classspanly_1_1platform_1_1ViewerWindow.html", "classspanly_1_1platform_1_1ViewerWindow" ],
-        [ "VirtualDisplay", "classspanly_1_1platform_1_1VirtualDisplay.html", "classspanly_1_1platform_1_1VirtualDisplay" ]
+        [ "VirtualDisplay", "classspanly_1_1platform_1_1VirtualDisplay.html", "classspanly_1_1platform_1_1VirtualDisplay" ],
+        [ "WinDesktop", "classspanly_1_1platform_1_1WinDesktop.html", "classspanly_1_1platform_1_1WinDesktop" ]
       ] ],
       [ "update", "namespacespanly_1_1update.html", [
         [ "anonymous_namespace{update.cpp}", "namespacespanly_1_1update_1_1anonymous__namespace_02update_8cpp_03.html", [
@@ -212,6 +223,7 @@ var annotated_dup =
       [ "InputEvent", "structspanly_1_1InputEvent.html", "structspanly_1_1InputEvent" ],
       [ "InputQueue", "classspanly_1_1InputQueue.html", "classspanly_1_1InputQueue" ],
       [ "KeyEvent", "structspanly_1_1KeyEvent.html", "structspanly_1_1KeyEvent" ],
+      [ "Language", "classspanly_1_1Language.html", "classspanly_1_1Language" ],
       [ "Link", "classspanly_1_1Link.html", "classspanly_1_1Link" ],
       [ "Menu", "classspanly_1_1Menu.html", "classspanly_1_1Menu" ],
       [ "MenuItem", "structspanly_1_1MenuItem.html", "structspanly_1_1MenuItem" ],
@@ -219,6 +231,7 @@ var annotated_dup =
       [ "MouseEvent", "structspanly_1_1MouseEvent.html", "structspanly_1_1MouseEvent" ],
       [ "NalUnits", "classspanly_1_1NalUnits.html", "classspanly_1_1NalUnits" ],
       [ "NearbyHost", "structspanly_1_1NearbyHost.html", "structspanly_1_1NearbyHost" ],
+      [ "Nv12Rows", "structspanly_1_1Nv12Rows.html", "structspanly_1_1Nv12Rows" ],
       [ "Options", "structspanly_1_1Options.html", "structspanly_1_1Options" ],
       [ "PairedDevice", "structspanly_1_1PairedDevice.html", "structspanly_1_1PairedDevice" ],
       [ "PairedDevices", "classspanly_1_1PairedDevices.html", "classspanly_1_1PairedDevices" ],
@@ -229,6 +242,7 @@ var annotated_dup =
       [ "RecordOpener", "classspanly_1_1RecordOpener.html", "classspanly_1_1RecordOpener" ],
       [ "RecordSealer", "classspanly_1_1RecordSealer.html", "classspanly_1_1RecordSealer" ],
       [ "Ring", "classspanly_1_1Ring.html", "classspanly_1_1Ring" ],
+      [ "SaidOnce", "classspanly_1_1SaidOnce.html", "classspanly_1_1SaidOnce" ],
       [ "ScrollEvent", "structspanly_1_1ScrollEvent.html", "structspanly_1_1ScrollEvent" ],
       [ "SendCost", "structspanly_1_1SendCost.html", "structspanly_1_1SendCost" ],
       [ "SendQueue", "classspanly_1_1SendQueue.html", "classspanly_1_1SendQueue" ],
@@ -249,6 +263,7 @@ var annotated_dup =
       [ "UdpEndpoint", "classspanly_1_1UdpEndpoint.html", "classspanly_1_1UdpEndpoint" ],
       [ "UdpPacketizer", "classspanly_1_1UdpPacketizer.html", "classspanly_1_1UdpPacketizer" ],
       [ "UdpPeer", "classspanly_1_1UdpPeer.html", "classspanly_1_1UdpPeer" ],
+      [ "UnpairedLog", "classspanly_1_1UnpairedLog.html", "classspanly_1_1UnpairedLog" ],
       [ "Updater", "classspanly_1_1Updater.html", "classspanly_1_1Updater" ],
       [ "UsbDevice", "structspanly_1_1UsbDevice.html", "structspanly_1_1UsbDevice" ],
       [ "UsbLink", "classspanly_1_1UsbLink.html", "classspanly_1_1UsbLink" ],
@@ -261,5 +276,6 @@ var annotated_dup =
       [ "ViewerSession", "classspanly_1_1ViewerSession.html", "classspanly_1_1ViewerSession" ],
       [ "WheelEvent", "structspanly_1_1WheelEvent.html", "structspanly_1_1WheelEvent" ],
       [ "ZoomEvent", "structspanly_1_1ZoomEvent.html", "structspanly_1_1ZoomEvent" ]
-    ] ]
+    ] ],
+    [ "Driver", "structDriver.html", "structDriver" ]
 ];

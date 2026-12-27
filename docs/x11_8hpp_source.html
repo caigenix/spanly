@@ -137,13 +137,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('x11_8hpp_sourc
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span> </div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacespanly_1_1platform_1_1x11.html">spanly::platform::x11</a> {</div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span></div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>std::unique_ptr&lt;screen::Session&gt; <a class="code hl_function" href="namespacespanly_1_1platform_1_1x11.html#a4e61e72ebf7e30f4bc8a40443253e7bd">OpenMain</a>();</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>}  <span class="comment">// namespace spanly::platform::x11</span></div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span> </div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="preprocessor">#endif  </span><span class="comment">// PLATFORM_LINUX_X11_HPP_</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>std::unique_ptr&lt;screen::Session&gt; <a class="code hl_function" href="namespacespanly_1_1platform_1_1x11.html#af50605ea58a27c6b7a42cf80f23b4f16">OpenMain</a>(</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    <span class="keyword">const</span> std::shared_ptr&lt;screen::Screens&gt;&amp; screens);</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>}  <span class="comment">// namespace spanly::platform::x11</span></div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span> </div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="preprocessor">#endif  </span><span class="comment">// PLATFORM_LINUX_X11_HPP_</span></div>
 <div class="ttc" id="anamespacespanly_1_1platform_1_1x11_html"><div class="ttname"><a href="namespacespanly_1_1platform_1_1x11.html">spanly::platform::x11</a></div><div class="ttdef"><b>Definition</b> <a href="x11_8cpp_source.html#l00030">x11.cpp:30</a></div></div>
-<div class="ttc" id="anamespacespanly_1_1platform_1_1x11_html_a4e61e72ebf7e30f4bc8a40443253e7bd"><div class="ttname"><a href="namespacespanly_1_1platform_1_1x11.html#a4e61e72ebf7e30f4bc8a40443253e7bd">spanly::platform::x11::OpenMain</a></div><div class="ttdeci">std::unique_ptr&lt; screen::Session &gt; OpenMain()</div><div class="ttdef"><b>Definition</b> <a href="x11_8cpp_source.html#l00323">x11.cpp:323</a></div></div>
+<div class="ttc" id="anamespacespanly_1_1platform_1_1x11_html_af50605ea58a27c6b7a42cf80f23b4f16"><div class="ttname"><a href="namespacespanly_1_1platform_1_1x11.html#af50605ea58a27c6b7a42cf80f23b4f16">spanly::platform::x11::OpenMain</a></div><div class="ttdeci">std::unique_ptr&lt; screen::Session &gt; OpenMain(const std::shared_ptr&lt; screen::Screens &gt; &amp;screens)</div><div class="ttdef"><b>Definition</b> <a href="x11_8cpp_source.html#l00344">x11.cpp:344</a></div></div>
 <div class="ttc" id="ascreen_8hpp_html"><div class="ttname"><a href="screen_8hpp.html">screen.hpp</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->

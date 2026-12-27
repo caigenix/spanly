@@ -121,6 +121,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('fec_8cpp.html'
 <div class="contents">
 <div class="textblock"><code>#include &quot;<a class="el" href="fec_8hpp_source.html">core/link/fec.hpp</a>&quot;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;array&gt;</code><br />
 <code>#include &lt;cmath&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
 </div>
@@ -164,8 +165,8 @@ Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
-<tr class="memitem:a0b4d87860ac08cdc92e571aec3b3d76d" id="r_a0b4d87860ac08cdc92e571aec3b3d76d"><td class="memItemLeft">constexpr unsigned&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a0b4d87860ac08cdc92e571aec3b3d76d">spanly::fec::anonymous_namespace{fec.cpp}::kElements</a> = 256</td></tr>
-<tr class="memitem:a7514c00bb9ebdf6cef19213d01d9ae07" id="r_a7514c00bb9ebdf6cef19213d01d9ae07"><td class="memItemLeft">constexpr unsigned&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a7514c00bb9ebdf6cef19213d01d9ae07">spanly::fec::anonymous_namespace{fec.cpp}::kPowers</a> = <a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a0b4d87860ac08cdc92e571aec3b3d76d">kElements</a> - 1</td></tr>
+<tr class="memitem:adeab3817bd56f3bfb22f85136c661a31" id="r_adeab3817bd56f3bfb22f85136c661a31"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#adeab3817bd56f3bfb22f85136c661a31">spanly::fec::anonymous_namespace{fec.cpp}::kElements</a> = 256</td></tr>
+<tr class="memitem:a5851366c1087b5a9187c16ad3c0a712e" id="r_a5851366c1087b5a9187c16ad3c0a712e"><td class="memItemLeft">constexpr size_t&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a5851366c1087b5a9187c16ad3c0a712e">spanly::fec::anonymous_namespace{fec.cpp}::kPowers</a> = <a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#adeab3817bd56f3bfb22f85136c661a31">kElements</a> - 1</td></tr>
 <tr class="memitem:ab2f40e1d5480134469b170f1e4bc3227" id="r_ab2f40e1d5480134469b170f1e4bc3227"><td class="memItemLeft">constexpr unsigned&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#ab2f40e1d5480134469b170f1e4bc3227">spanly::fec::anonymous_namespace{fec.cpp}::kPolynomial</a> = 0x11D</td></tr>
 <tr class="memitem:a168d2e4c384fe69328742f9baf636974" id="r_a168d2e4c384fe69328742f9baf636974"><td class="memItemLeft">constexpr unsigned&#160;</td><td class="memItemRight"><a class="el" href="namespacespanly_1_1fec_1_1anonymous__namespace_02fec_8cpp_03.html#a168d2e4c384fe69328742f9baf636974">spanly::fec::anonymous_namespace{fec.cpp}::kHalves</a> = 16</td></tr>
 <tr class="memdesc:a168d2e4c384fe69328742f9baf636974"><td class="mdescLeft">&#160;</td><td class="mdescRight">The values of half a byte, and the bits that hold its low half.  <br /></td></tr>

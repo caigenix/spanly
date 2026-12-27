@@ -6,6 +6,7 @@ var dir_7a28b23fbf41965e0daf488b4f1ef717 =
     [ "display.cpp", "linux_2display_8cpp.html", "linux_2display_8cpp" ],
     [ "encoder.cpp", "linux_2encoder_8cpp.html", "linux_2encoder_8cpp" ],
     [ "gtk_window.hpp", "gtk__window_8hpp.html", "gtk__window_8hpp" ],
+    [ "linux_desktop.hpp", "linux__desktop_8hpp.html", "linux__desktop_8hpp" ],
     [ "pointer.cpp", "linux_2pointer_8cpp.html", "linux_2pointer_8cpp" ],
     [ "portal.cpp", "portal_8cpp.html", "portal_8cpp" ],
     [ "portal.hpp", "portal_8hpp.html", "portal_8hpp" ],

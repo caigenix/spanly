@@ -4,6 +4,7 @@ var namespacespanly_1_1net =
     [ "Interface", "structspanly_1_1net_1_1Interface.html", "structspanly_1_1net_1_1Interface" ],
     [ "Address", "structspanly_1_1net_1_1Address.html", "structspanly_1_1net_1_1Address" ],
     [ "Handle", "namespacespanly_1_1net.html#a3d7cef53b1e532053c26472eee7bae87", null ],
+    [ "IoSize", "namespacespanly_1_1net.html#a0a31429d11b990f80fa729b61b4373f6", null ],
     [ "ReadChunk", "namespacespanly_1_1net.html#a80baf7cb155950d28acffa493ee0b201", null ],
     [ "Socklen", "namespacespanly_1_1net.html#a25db4645c156a563be71eed6867c8917", null ],
     [ "Accept", "namespacespanly_1_1net.html#abd3bba0405e972c89539eadcc2c4b36f", null ],

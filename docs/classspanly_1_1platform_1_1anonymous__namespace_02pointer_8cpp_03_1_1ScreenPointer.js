@@ -1,5 +1,6 @@
 var classspanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03_1_1ScreenPointer =
 [
+    [ "ScreenPointer", "classspanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03_1_1ScreenPointer.html#a4935a68cb053b253424c37512d5c1259", null ],
     [ "Key", "classspanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03_1_1ScreenPointer.html#aeb8589d3ad07401c65c22b766b889a8f", null ],
     [ "Mouse", "classspanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03_1_1ScreenPointer.html#a47c811c4b66bfb48303e91b536608bb0", null ],
     [ "Pen", "classspanly_1_1platform_1_1anonymous__namespace_02pointer_8cpp_03_1_1ScreenPointer.html#a251e32cab98531ad2eb2470cb1e8a5fd", null ],

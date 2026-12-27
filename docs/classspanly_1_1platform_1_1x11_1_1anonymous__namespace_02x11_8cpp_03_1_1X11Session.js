@@ -1,6 +1,6 @@
 var classspanly_1_1platform_1_1x11_1_1anonymous__namespace_02x11_8cpp_03_1_1X11Session =
 [
-    [ "X11Session", "classspanly_1_1platform_1_1x11_1_1anonymous__namespace_02x11_8cpp_03_1_1X11Session.html#a69ff6e87d3bd6564297097ac87a4f854", null ],
+    [ "X11Session", "classspanly_1_1platform_1_1x11_1_1anonymous__namespace_02x11_8cpp_03_1_1X11Session.html#a4fad70c82f713102fc5154d438b46b49", null ],
     [ "~X11Session", "classspanly_1_1platform_1_1x11_1_1anonymous__namespace_02x11_8cpp_03_1_1X11Session.html#a7fc14db914df227b90f0dad2787aa5d2", null ],
     [ "X11Session", "classspanly_1_1platform_1_1x11_1_1anonymous__namespace_02x11_8cpp_03_1_1X11Session.html#aaeac2591e0f6726da560ce7455d636bc", null ],
     [ "Bounds", "classspanly_1_1platform_1_1x11_1_1anonymous__namespace_02x11_8cpp_03_1_1X11Session.html#a18774fd4b266f2b5fdff71ee37fe127b", null ],

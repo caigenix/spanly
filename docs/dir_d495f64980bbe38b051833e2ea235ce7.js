@@ -13,6 +13,7 @@ var dir_d495f64980bbe38b051833e2ea235ce7 =
     [ "events.cpp", "events_8cpp.html", "events_8cpp" ],
     [ "input.cpp", "mac_2input_8cpp.html", "mac_2input_8cpp" ],
     [ "input.hpp", "mac_2input_8hpp.html", "mac_2input_8hpp" ],
+    [ "mac_desktop.hpp", "mac__desktop_8hpp.html", "mac__desktop_8hpp" ],
     [ "objc.hpp", "objc_8hpp.html", "objc_8hpp" ],
     [ "pointer.cpp", "mac_2pointer_8cpp.html", "mac_2pointer_8cpp" ],
     [ "system.cpp", "mac_2system_8cpp.html", "mac_2system_8cpp" ],
