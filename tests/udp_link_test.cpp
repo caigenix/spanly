@@ -56,7 +56,12 @@ class Device {
     Bytes host_id(16, 0xC0);
     link_ = std::make_shared<TcpLink>(std::move(host), lookup, "test", host_id,
                                       TestUdp());
-    link_->on_keyframe_request = [this] { ++keyframe_requests; };
+    // Slow, as on a busy computer: a link that says UDP_READY before it has
+    // asked fails every time, not once in a while.
+    link_->on_keyframe_request = [this] {
+      std::this_thread::sleep_for(30ms);
+      ++keyframe_requests;
+    };
     link_->on_touch = [this](TouchAction /*action*/, float x, float /*y*/) {
       std::scoped_lock l(touches_m_);
       touches_.push_back(static_cast<int>(x));
