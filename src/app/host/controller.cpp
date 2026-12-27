@@ -13,9 +13,11 @@
 #include "core/log.hpp"
 #include "spanly/version.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-namespace {
+namespace
+{
 
 /// How often it looks where the cursor is, whether it runs on battery, and
 /// logs --stats; and how soon streams start again once the power changes.
@@ -40,24 +42,31 @@ Controller::Controller(Parts parts)
       wifi_(std::move(parts.wifi)),
       beacon_(std::move(parts.beacon)),
       backend_(std::move(parts.backend)),
-      streams_(std::move(parts.streams)) {}
+      streams_(std::move(parts.streams))
+{}
 
 Controller::~Controller() = default;
 
-void Controller::Start() {
+void Controller::Start()
+{
   Log("Spanly {} starting", kVersion);
-  if (!platform::AccessibilityAllowed()) {
+  if (!platform::AccessibilityAllowed())
+  {
     Log("touch input disabled until Spanly has Accessibility permission "
         "(System Settings > Privacy & Security > Accessibility)");
   }
   pointer_->restore_cursor =
       opts_.restore_cursor.value_or(settings_.restore_cursor());
-  if (usb_) {
+  if (usb_)
+  {
     Wire(usb_);
     // Only now: a device that is already waiting answers at once.
     usb_->Start();
   }
-  if (mux_) StartMux();
+  if (mux_)
+  {
+    StartMux();
+  }
   wifi_->on_connection = [this](const std::shared_ptr<TcpLink>& l) { Wire(l); };
   wifi_->on_pairing = [this](net::Socket s, const std::string& peer) {
     PairByCode(std::move(s), peer);
@@ -68,17 +77,26 @@ void Controller::Start() {
   Every(kCursorSeconds, [this] {
     auto here = displays_.Cursor();
     for (auto& s : sessions_)
+    {
       s->UpdateCursorVisibility(here, pointer_->TouchActive());
+    }
   });
   Every(1, [this] {
-    for (auto& s : sessions_) s->AdaptBitrate();
+    for (auto& s : sessions_)
+    {
+      s->AdaptBitrate();
+    }
     RouteAppSound();
   });
-  if (opts_.stats) {
+  if (opts_.stats)
+  {
     Every(kStatsSeconds, [this] {
-      for (auto& s : sessions_) {
+      for (auto& s : sessions_)
+      {
         if (auto line = s->stats().Report(kStatsSeconds))
+        {
           Log("{}: {}", s->Name(), *line);
+        }
       }
     });
   }
@@ -86,9 +104,11 @@ void Controller::Start() {
       .display_power = [this](bool awake) { SetDisplayAwake(awake); },
       .screens_changed =
           [this] {
-            for (auto& s : sessions_) {
+            for (auto& s : sessions_)
+            {
               if (opts_.display_name || s->VirtualDisplayId() ||
-                  (s->Mirroring() && s->Streaming())) {
+                  (s->Mirroring() && s->Streaming()))
+              {
                 s->ScheduleRestart();
               }
             }
@@ -103,11 +123,15 @@ void Controller::Start() {
       extend ? "a virtual display appears" : "it mirrors the main screen");
 }
 
-void Controller::Every(double seconds, std::function<void()> fn) {
+void Controller::Every(double seconds, std::function<void()> fn)
+{
   auto tick = std::make_shared<std::function<void()>>();
   auto next = [seconds, weak = std::weak_ptr(tick)] {
     platform::RunAfter(seconds, [weak] {
-      if (auto t = weak.lock()) (*t)();
+      if (auto t = weak.lock())
+      {
+        (*t)();
+      }
     });
   };
   *tick = [next, fn = std::move(fn)] {
@@ -118,20 +142,27 @@ void Controller::Every(double seconds, std::function<void()> fn) {
   next();
 }
 
-std::string Controller::ChosenSerial() const {
+std::string Controller::ChosenSerial() const
+{
   return settings_.device_serial().value_or("");
 }
 
-std::vector<UsbDevice> Controller::UsbDevices() const {
+std::vector<UsbDevice> Controller::UsbDevices() const
+{
   return usb_ ? usb_->Devices() : std::vector<UsbDevice>{};
 }
 
 std::vector<std::pair<std::string, std::string>> Controller::StreamStatus()
-    const {
+    const
+{
   std::vector<std::pair<std::string, std::string>> out;
-  for (const auto& s : sessions_) {
+  for (const auto& s : sessions_)
+  {
     auto [w, h] = s->Size();
-    if (!s->Streaming() || w == 0) continue;
+    if (!s->Streaming() || w == 0)
+    {
+      continue;
+    }
     const char* via = s->OnUsb() ? "USB" : "Wi-Fi";
     out.emplace_back(
         s->Name(),
@@ -143,25 +174,36 @@ std::vector<std::pair<std::string, std::string>> Controller::StreamStatus()
 }
 
 std::optional<std::string> Controller::AccessoryName(
-    const std::shared_ptr<Link>& link) const {
+    const std::shared_ptr<Link>& link) const
+{
   auto t = usb_ && link == usb_ ? usb_->Device() : std::nullopt;
   return t ? std::optional(t->name) : std::nullopt;
 }
 
-void Controller::ApplySettings(bool recreate_display) {
+void Controller::ApplySettings(bool recreate_display)
+{
   pointer_->restore_cursor =
       opts_.restore_cursor.value_or(settings_.restore_cursor());
-  if (recreate_display) {
-    for (auto& s : sessions_) s->RecreateDisplay();
+  if (recreate_display)
+  {
+    for (auto& s : sessions_)
+    {
+      s->RecreateDisplay();
+    }
     return;
   }
-  for (auto& s : sessions_) s->PlaceDisplay(Position(), VirtualDisplays());
+  for (auto& s : sessions_)
+  {
+    s->PlaceDisplay(Position(), VirtualDisplays());
+  }
 }
 
-void Controller::SetMode(const std::shared_ptr<DeviceSession>& s, Mode m) {
+void Controller::SetMode(const std::shared_ptr<DeviceSession>& s, Mode m)
+{
   bool changed = settings_.ModeFor(s->Id()) != m;
   settings_.SetModeFor(s->Id(), m);
-  if (changed) {
+  if (changed)
+  {
     Log("{} now {}", s->Name(),
         m == Mode::kMirror ? "mirrors the main screen" : "extends the desktop");
     s->RecreateDisplay();
@@ -171,19 +213,27 @@ void Controller::SetMode(const std::shared_ptr<DeviceSession>& s, Mode m) {
 }
 
 void Controller::SetDisplayOptions(const std::shared_ptr<DeviceSession>& s,
-                                   Quality q, int text_size, int fps) {
+                                   Quality q, int text_size, int fps)
+{
   bool resolution = settings_.QualityFor(s->Id()) != q;
   bool text = settings_.TextSizeFor(s->Id()) != text_size;
   bool rate = settings_.FrameRateFor(s->Id()) != fps;
   settings_.SetQualityFor(s->Id(), q);
   settings_.SetTextSizeFor(s->Id(), text_size);
   settings_.SetFrameRateFor(s->Id(), fps);
-  if (resolution) {
+  if (resolution)
+  {
     Log("{}: resolution {}", s->Name(), Word(q));
     s->RecreateDisplay();  // its text size and frame rate come with it
-  } else {
-    if (text) s->ApplyTextSize();
-    if (rate) {
+  }
+  else
+  {
+    if (text)
+    {
+      s->ApplyTextSize();
+    }
+    if (rate)
+    {
       Log("{}: {} fps", s->Name(), s->CurrentFps());
       s->ApplyFrameRate();
     }
@@ -191,37 +241,60 @@ void Controller::SetDisplayOptions(const std::shared_ptr<DeviceSession>& s,
   s->SendDisplayOptions();
 }
 
-void Controller::SetNativeTouch(bool on) {
+void Controller::SetNativeTouch(bool on)
+{
   settings_.set_native_touch(on);
-  for (const auto& s : sessions_) s->SendMode();
+  for (const auto& s : sessions_)
+  {
+    s->SendMode();
+  }
 }
 
-void Controller::SetCpuEncoding(bool on) {
-  if (on == settings_.cpu_encoding()) return;
+void Controller::SetCpuEncoding(bool on)
+{
+  if (on == settings_.cpu_encoding())
+  {
+    return;
+  }
   settings_.set_cpu_encoding(on);
   backend_.cpu_encoding(on);
   RestartCapture();  // the display stays
 }
 
-void Controller::RestartCapture() {
-  for (auto& s : sessions_) s->RestartCapture();
+void Controller::RestartCapture()
+{
+  for (auto& s : sessions_)
+  {
+    s->RestartCapture();
+  }
 }
 
 /// On battery, Automatic frame rates drop to --battery-fps (30), and come back
 /// on power.
-void Controller::CheckPower() {
+void Controller::CheckPower()
+{
   bool now = platform::OnBattery();
-  if (now == on_battery_) return;
+  if (now == on_battery_)
+  {
+    return;
+  }
   on_battery_ = now;
-  if (opts_.battery_fps <= 0 || opts_.fps) return;
+  if (opts_.battery_fps <= 0 || opts_.fps)
+  {
+    return;
+  }
   Log("{}", now ? "on battery" : "on power");
-  for (auto& s : sessions_) {
+  for (auto& s : sessions_)
+  {
     if (s->Streaming() && settings_.FrameRateFor(s->Id()) == 0)
+    {
       s->ScheduleRestart(kRestartSeconds);
+    }
   }
 }
 
-void Controller::ChooseDevice(const UsbDevice& t) {
+void Controller::ChooseDevice(const UsbDevice& t)
+{
   settings_.SetDevice(t.serial, t.name);
   Log("using {} ({}) as the second screen", t.name, t.serial);
 }
@@ -230,38 +303,57 @@ void Controller::ChooseDevice(const UsbDevice& t) {
 
 /// Route a connection's messages to the device it belongs to. Callbacks arrive
 /// on the link's thread.
-void Controller::Wire(const std::shared_ptr<Link>& link) {
+void Controller::Wire(const std::shared_ptr<Link>& link)
+{
   std::weak_ptr<Link> weak = link;
   link->on_hello = [this, weak](const Hello& h) {
     platform::RunOnMain([this, weak, h] {
-      if (auto l = weak.lock()) OnHello(h, l);
+      if (auto l = weak.lock())
+      {
+        OnHello(h, l);
+      }
     });
   };
   // Kept until the main thread has seen it: only the link's own threads hold it
   // otherwise, and they may end first (the device's display then stayed).
   link->on_disconnect = [this, weak] {
-    if (auto l = weak.lock()) platform::RunOnMain([this, l] { Closed(l); });
+    if (auto l = weak.lock())
+    {
+      platform::RunOnMain([this, l] { Closed(l); });
+    }
   };
   link->on_keyframe_request = [weak] {
     auto l = weak.lock();
-    if (auto s = l ? l->Session() : nullptr) s->RequestKeyframe();
+    if (auto s = l ? l->Session() : nullptr)
+    {
+      s->RequestKeyframe();
+    }
   };
   link->on_ack = [weak](uint32_t frame_id) {
     auto l = weak.lock();
-    if (auto s = l ? l->Session() : nullptr) s->Acked(frame_id);
+    if (auto s = l ? l->Session() : nullptr)
+    {
+      s->Acked(frame_id);
+    }
   };
   WireInput(link);
   link->on_mic_audio = [this, weak](ByteView pcm) {
     auto l = weak.lock();
     auto s = l ? l->Session() : nullptr;
     std::scoped_lock lock(mic_lock_);
-    if (s && s == mic_session_.lock() && mic_player_) mic_player_->Play(pcm);
+    if (s && s == mic_session_.lock() && mic_player_)
+    {
+      mic_player_->Play(pcm);
+    }
   };
   WireShare(link);
   link->on_set_mode = [this, weak](Mode mode) {
     platform::RunOnMain([this, weak, mode] {
       auto l = weak.lock();
-      if (auto s = l ? l->Session() : nullptr) SetMode(s, mode);
+      if (auto s = l ? l->Session() : nullptr)
+      {
+        SetMode(s, mode);
+      }
     });
   };
   link->on_set_display_options = [this, weak](Quality resolution, int text,
@@ -269,7 +361,10 @@ void Controller::Wire(const std::shared_ptr<Link>& link) {
     platform::RunOnMain([this, weak, resolution, text, fps] {
       auto l = weak.lock();
       auto s = l ? l->Session() : nullptr;
-      if (!s) return;
+      if (!s)
+      {
+        return;
+      }
       auto offered = [](const auto& list, int v) {
         return std::ranges::find(list, v) == std::end(list) ? 0 : v;
       };
@@ -281,33 +376,56 @@ void Controller::Wire(const std::shared_ptr<Link>& link) {
   link->on_viewing = [weak](bool viewing) {
     platform::RunOnMain([weak, viewing] {
       auto l = weak.lock();
-      if (!l) return;
+      if (!l)
+      {
+        return;
+      }
       auto s = l->Session();
       // Before HELLO (its user is still asked) there is no session yet.
-      if (!s) l->viewing_before_hello = viewing;
-      if (s) s->SetViewing(viewing);
+      if (!s)
+      {
+        l->viewing_before_hello = viewing;
+      }
+      if (s)
+      {
+        s->SetViewing(viewing);
+      }
     });
   };
 }
 
-void Controller::OnHello(const Hello& h, const std::shared_ptr<Link>& l) {
+void Controller::OnHello(const Hello& h, const std::shared_ptr<Link>& l)
+{
   // Over Wi-Fi the device proved who it is: that is its ID, whatever its HELLO
   // says.
   // An iPad or iPhone on the cable streams once trusted (asked the first time).
   if (auto cable = std::dynamic_pointer_cast<PlainLink>(l);
-      cable && !TrustCable(h, cable)) {
+      cable && !TrustCable(h, cable))
+  {
     return;
   }
   std::string device_id = l->DeviceId();
-  if (device_id.empty()) device_id = h.id;
-  if (device_id.empty()) device_id = DeviceSession::kAnonymousDevice;
-  if (l->kind() == Link::Kind::kWifi) paired_.Used(device_id, h.name);
+  if (device_id.empty())
+  {
+    device_id = h.id;
+  }
+  if (device_id.empty())
+  {
+    device_id = DeviceSession::kAnonymousDevice;
+  }
+  if (l->kind() == Link::Kind::kWifi)
+  {
+    paired_.Used(device_id, h.name);
+  }
   auto it = std::ranges::find_if(sessions_,
                                  [&](auto& s) { return s->Id() == device_id; });
   std::shared_ptr<DeviceSession> s;
-  if (it != sessions_.end()) {
+  if (it != sessions_.end())
+  {
     s = *it;
-  } else {
+  }
+  else
+  {
     s = std::make_shared<DeviceSession>(
         device_id, DeviceSession::Parts{.opts = opts_,
                                         .settings = settings_,
@@ -320,27 +438,43 @@ void Controller::OnHello(const Hello& h, const std::shared_ptr<Link>& l) {
   l->SetSession(s);
   s->Activate(l);
   if (auto v = std::exchange(l->viewing_before_hello, std::nullopt))
+  {
     s->SetViewing(*v);
+  }
   // Who this computer is, for devices that tell computers apart by ID (before
   // PAIR, which it names).
-  if ((h.caps & kCanIdentity) != 0) SendNamed(*l, Msg::kIdentity, computer_id_);
-  if (l == usb_) RememberDevice(h);
+  if ((h.caps & kCanIdentity) != 0)
+  {
+    SendNamed(*l, Msg::kIdentity, computer_id_);
+  }
+  if (l == usb_)
+  {
+    RememberDevice(h);
+  }
   s->OnHello(h);
   s->SendMode();
   s->SendDisplayOptions();
 }
 
 /// A message that ends with this computer's name.
-void Controller::SendNamed(Link& l, Msg type, ByteView head) const {
+void Controller::SendNamed(Link& l, Msg type, ByteView head) const
+{
   l.Send(type, head,
          {reinterpret_cast<const uint8_t*>(name_.data()), name_.size()});
 }
 
-void Controller::Closed(const std::shared_ptr<Link>& l) {
+void Controller::Closed(const std::shared_ptr<Link>& l)
+{
   auto s = l->Session();
-  if (!s) return;
-  l->SetSession(nullptr);              // a reconnect binds again with its HELLO
-  if (s->link()->Connected()) return;  // already moved to another link
+  if (!s)
+  {
+    return;
+  }
+  l->SetSession(nullptr);  // a reconnect binds again with its HELLO
+  if (s->link()->Connected())
+  {
+    return;  // already moved to another link
+  }
   // Keys or buttons held when it went would otherwise stay down.
   pointer_->ReleaseAll();
   s->SetViewing(true);
@@ -348,34 +482,51 @@ void Controller::Closed(const std::shared_ptr<Link>& l) {
     std::unique_lock lock(share_lock_);
     bool shown = s == share_session_.lock();
     lock.unlock();
-    if (shown) HideDeviceScreen();
+    if (shown)
+    {
+      HideDeviceScreen();
+    }
   }
   UpdateSpeakers();
   UpdateMicrophone();
   s->ScheduleTeardown();
 }
 
-void Controller::Remove(const std::shared_ptr<DeviceSession>& s) {
+void Controller::Remove(const std::shared_ptr<DeviceSession>& s)
+{
   std::erase(sessions_, s);
   // The next device now plays the sound.
-  if (settings_.sound() != Sound::kMac) {
-    if (auto p = Primary()) p->RestartCapture();
+  if (settings_.sound() != Sound::kMac)
+  {
+    if (auto p = Primary())
+    {
+      p->RestartCapture();
+    }
   }
   UpdateSpeakers();
   UpdateMicrophone();
 }
 
-std::shared_ptr<DeviceSession> Controller::Primary() const {
+std::shared_ptr<DeviceSession> Controller::Primary() const
+{
   auto it = std::ranges::find_if(
       sessions_, [](const auto& s) { return s->link()->Connected(); });
-  if (it != sessions_.end()) return *it;
+  if (it != sessions_.end())
+  {
+    return *it;
+  }
   return sessions_.empty() ? nullptr : sessions_.front();
 }
 
-std::vector<platform::DisplayId> Controller::VirtualDisplays() const {
+std::vector<platform::DisplayId> Controller::VirtualDisplays() const
+{
   std::vector<platform::DisplayId> ids;
-  for (const auto& s : sessions_) {
-    if (auto id = s->VirtualDisplayId()) ids.push_back(*id);
+  for (const auto& s : sessions_)
+  {
+    if (auto id = s->VirtualDisplayId())
+    {
+      ids.push_back(*id);
+    }
   }
   return ids;
 }
@@ -384,58 +535,85 @@ std::vector<platform::DisplayId> Controller::VirtualDisplays() const {
 /// screen?" or the Device menu; Spanly touches no other), and it asked its own
 /// user before saying HELLO: that pairs it. Its Wi-Fi secret (a new one if it
 /// was paired another way) lets it connect wirelessly later, unasked.
-void Controller::RememberDevice(const Hello& h) {
+void Controller::RememberDevice(const Hello& h)
+{
   auto t = usb_ ? usb_->Device() : std::nullopt;
-  if (!t || t->serial.empty() || t->serial != ChosenSerial()) return;
-  if (h.id.empty()) {
+  if (!t || t->serial.empty() || t->serial != ChosenSerial())
+  {
+    return;
+  }
+  if (h.id.empty())
+  {
     Log("{} didn't say its ID: update Spanly on it to pair it", t->name);
     return;
   }
   bool known = paired_.PairedOnCable(h.id, t->serial);
   std::string name = h.name.empty() ? t->name : h.name;
   Bytes secret = paired_.Pair(h.id, name, t->serial, false);
-  if (!known) Log("paired with {} over USB", name);
+  if (!known)
+  {
+    Log("paired with {} over USB", name);
+  }
   SendNamed(*usb_, Msg::kPair, secret);
   if (settings_.device_name() != t->name)
+  {
     settings_.SetDevice(t->serial, t->name);
+  }
 }
 
-void Controller::SetWifi(bool enabled) {
+void Controller::SetWifi(bool enabled)
+{
   settings_.set_wifi(enabled);
   wifi_->SetEnabled(enabled);
-  if (enabled) {
+  if (enabled)
+  {
     // For devices Bonjour doesn't reach (e.g. on the device's hotspot)
     beacon_->Start();
     Log("accepting paired devices over Wi-Fi on port {}",
         TcpListener::kWifiPort);
-  } else {
+  }
+  else
+  {
     beacon_->Stop();
   }
 }
 
-void Controller::SetDisplayAwake(bool on) {
-  if (on == display_on_) return;
+void Controller::SetDisplayAwake(bool on)
+{
+  if (on == display_on_)
+  {
+    return;
+  }
   display_on_ = on;
   Log("{}", on ? "display awake -> waking devices"
                : "display asleep -> sleeping devices");
-  for (auto& s : sessions_) s->SetDisplayAwake(on);
+  for (auto& s : sessions_)
+  {
+    s->SetDisplayAwake(on);
+  }
 }
 
 /// "Device Only" sound mutes the computer while it streams to a device.
-void Controller::UpdateSpeakers() {
+void Controller::UpdateSpeakers()
+{
   bool streaming =
       std::ranges::any_of(sessions_, [](auto& s) { return s->Streaming(); });
   backend_.speakers(settings_.sound() != Sound::kDevice || !streaming);
 }
 
-void Controller::RouteAppSound() {
+void Controller::RouteAppSound()
+{
   bool on = settings_.sound() == Sound::kAuto &&
             platform::Supports(platform::Feature::kAppSound);
-  for (auto& s : sessions_) {
+  for (auto& s : sessions_)
+  {
     auto display = s->VirtualDisplayId();
-    if (on && display && s->Streaming() && !s->Mirroring()) {
+    if (on && display && s->Streaming() && !s->Mirroring())
+    {
       s->FollowApps(platform::AppsOnDisplay(*display));
-    } else {
+    }
+    else
+    {
       s->FollowApps(std::nullopt);
     }
   }
@@ -443,22 +621,36 @@ void Controller::RouteAppSound() {
 
 /// The first device's microphone as "Spanly Microphone", to match the setting
 /// and the connections.
-void Controller::UpdateMicrophone() {
+void Controller::UpdateMicrophone()
+{
   std::shared_ptr<DeviceSession> target;
-  if (settings_.device_microphone() && platform::MicrophoneInstalled()) {
+  if (settings_.device_microphone() && platform::MicrophoneInstalled())
+  {
     auto p = Primary();
-    if (p && p->link()->Connected()) target = p;
+    if (p && p->link()->Connected())
+    {
+      target = p;
+    }
   }
   std::scoped_lock l(mic_lock_);
   auto current = mic_session_.lock();
   if (target == current && (target != nullptr) == (mic_player_ != nullptr))
+  {
     return;
-  if (current) current->link()->Send(Msg::kMicStop);
+  }
+  if (current)
+  {
+    current->link()->Send(Msg::kMicStop);
+  }
   mic_session_.reset();
   mic_player_.reset();
-  if (!target) return;
+  if (!target)
+  {
+    return;
+  }
   mic_player_ = backend_.player(1, platform::kMicrophoneUid);
-  if (!mic_player_) {
+  if (!mic_player_)
+  {
     Log("could not open Spanly Microphone");
     return;
   }

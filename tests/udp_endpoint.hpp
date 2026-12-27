@@ -8,9 +8,11 @@
 
 #include "core/link/udp_video.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-inline UdpEndpoint& TestUdp() {
+inline UdpEndpoint& TestUdp()
+{
   // One per process: see above.
   static UdpEndpoint& endpoint = UdpEndpoint::Open(true);
   return endpoint;

@@ -16,14 +16,18 @@
 #include "platform/platform.hpp"
 #include "platform/windows/win.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
-namespace {
+namespace
+{
 
-class WinTray : public Tray {
+class WinTray : public Tray
+{
  public:
   explicit WinTray(std::function<std::vector<MenuItem>()> build)
-      : build_(std::move(build)) {
+      : build_(std::move(build))
+  {
     icon_.cbSize = sizeof icon_;
     icon_.hWnd = win::MainWindow();
     icon_.uID = 1;
@@ -33,13 +37,17 @@ class WinTray : public Tray {
     wcscpy_s(icon_.szTip, L"Spanly");
     Shell_NotifyIconW(NIM_ADD, &icon_);
     win::OnMessage(win::kTrayMessage, [this](WPARAM, LPARAM l) {
-      if (LOWORD(l) == WM_LBUTTONUP || LOWORD(l) == WM_RBUTTONUP) Show();
+      if (LOWORD(l) == WM_LBUTTONUP || LOWORD(l) == WM_RBUTTONUP)
+      {
+        Show();
+      }
     });
   }
 
   ~WinTray() override { Shell_NotifyIconW(NIM_DELETE, &icon_); }
 
-  void SetState(TrayState state) override {
+  void SetState(TrayState state) override
+  {
     icon_.hIcon = state == TrayState::kWarning ? LoadIconW(nullptr, IDI_WARNING)
                                                : win::AppIcon(true);
     const wchar_t* tip =
@@ -49,7 +57,8 @@ class WinTray : public Tray {
   }
 
  private:
-  void Show() {
+  void Show()
+  {
     actions_.clear();
     HMENU menu = CreatePopupMenu();
     Fill(menu, build_());
@@ -62,23 +71,28 @@ class WinTray : public Tray {
                        win::MainWindow(), nullptr));
     PostMessageW(win::MainWindow(), WM_NULL, 0, 0);
     DestroyMenu(menu);
-    if (id > 0 && id <= actions_.size() && actions_[id - 1]) {
+    if (id > 0 && id <= actions_.size() && actions_[id - 1])
+    {
       auto action = actions_[id - 1];
       action();
     }
   }
 
-  void Fill(HMENU menu, const std::vector<MenuItem>& items) {
-    for (const auto& it : items) {
+  void Fill(HMENU menu, const std::vector<MenuItem>& items)
+  {
+    for (const auto& it : items)
+    {
       std::wstring title = win::Wide(it.title);
-      switch (it.kind) {
+      switch (it.kind)
+      {
         case MenuItem::Kind::kSeparator:
           AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
           break;
         case MenuItem::Kind::kLabel:
           AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, title.c_str());
           break;
-        case MenuItem::Kind::kSubmenu: {
+        case MenuItem::Kind::kSubmenu:
+        {
           HMENU sub = CreatePopupMenu();
           Fill(sub, it.children);
           AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(sub),
@@ -103,8 +117,8 @@ class WinTray : public Tray {
 
 }  // namespace
 
-std::unique_ptr<Tray> Tray::Create(
-    std::function<std::vector<MenuItem>()> build) {
+std::unique_ptr<Tray> Tray::Create(std::function<std::vector<MenuItem>()> build)
+{
   return std::make_unique<WinTray>(std::move(build));
 }
 

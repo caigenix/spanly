@@ -14,9 +14,11 @@
 #include "core/link/link.hpp"
 #include "core/protocol/protocol.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-class Stats {
+class Stats
+{
  public:
   /// A frame sent: `send`, how long that took the encoder's thread, of which
   /// `cost` says how much went to UDP datagrams.

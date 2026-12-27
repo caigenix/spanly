@@ -21,21 +21,25 @@
 #include "core/protocol/protocol.hpp"
 #include "platform/tray.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
 using DisplayId = uint32_t;
 
-struct Point {
+struct Point
+{
   double x = 0;
   double y = 0;
 };
 
-struct Rect {
+struct Rect
+{
   double x = 0;
   double y = 0;
   double w = 0;
   double h = 0;
-  bool Contains(Point p) const {
+  bool Contains(Point p) const
+  {
     return p.x >= x && p.x < x + w && p.y >= y && p.y < y + h;
   }
 };
@@ -53,7 +57,8 @@ struct Rect {
 /// kHighFrameRate: virtual displays refresh faster than 60 Hz (the Mac).
 /// kExtend: a virtual display for each device (extend mode); without it every
 /// device mirrors the main screen (Linux on X11).
-enum class Feature {
+enum class Feature
+{
   kSound,
   kMicrophone,
   kDeviceWindow,
@@ -81,7 +86,8 @@ void RunAfter(double seconds, std::function<void()> fn);  // on the main thread
 
 /// The displays there are, and the cursor on them (Desktop, or a test's). Main
 /// thread.
-class Displays {
+class Displays
+{
  public:
   virtual ~Displays() = default;
   /// The main one; 0 where the system shares none.
@@ -95,14 +101,22 @@ class Displays {
 
 /// Where a device's display goes beside the main one. kKeep: it stays where it
 /// is, for the user to arrange.
-enum class Placement : uint8_t { kRight, kLeft, kAbove, kBelow, kKeep };
+enum class Placement : uint8_t
+{
+  kRight,
+  kLeft,
+  kAbove,
+  kBelow,
+  kKeep
+};
 
 /// What displays refresh at where nothing says otherwise, Hz.
 constexpr int kStandardRefresh = 60;
 
 /// A display that exists only while Spanly needs it, sized to the device. A
 /// fixed serial number per device lets the OS remember where it was arranged.
-class VirtualDisplay {
+class VirtualDisplay
+{
  public:
   virtual ~VirtualDisplay() = default;
   virtual DisplayId Id() const = 0;
@@ -128,14 +142,16 @@ class VirtualDisplay {
 
 /// A captured picture: a GPU image owned by the platform (CVPixelBuffer on
 /// macOS).
-struct Frame {
+struct Frame
+{
   std::shared_ptr<void> image;
   int width = 0;
   int height = 0;
   Clock::time_point captured;
 };
 
-class Capture {
+class Capture
+{
  public:
   virtual ~Capture() = default;
 
@@ -162,9 +178,14 @@ class Capture {
 };
 
 /// As SIZE and SHARE_SIZE number them.
-enum class Codec : uint32_t { kH264 = 0, kHevc = 1 };
+enum class Codec : uint32_t
+{
+  kH264 = 0,
+  kHevc = 1
+};
 
-class Encoder {
+class Encoder
+{
  public:
   /// A keyframe at least this often; most come on request.
   static constexpr int kKeyframeSeconds = 10;
@@ -201,7 +222,8 @@ class Encoder {
 /// Input from the device: touch gestures as mouse, scroll and keyboard events;
 /// a pen as the system's pen where it has one; and the device's own mouse and
 /// keyboard as a mouse and keyboard.
-class Pointer {
+class Pointer
+{
  public:
   /// TouchActive() for this long after the last touch.
   static constexpr std::chrono::milliseconds kTouchLinger{600};
@@ -245,7 +267,8 @@ class Store;
 /// has what those share while they run (on Linux the screens the user agreed to
 /// share, on Windows the choice of encoder). App has the one there is, which
 /// outlives what it makes. Main thread.
-class Desktop : public Displays {
+class Desktop : public Displays
+{
  public:
   /// `store` keeps the user's agreement to share the screen, where the system
   /// asks for one (Linux); it outlives the desktop.
@@ -280,7 +303,8 @@ void RestoreSpeakers(Store& store);
 /// Plays 48 kHz 16-bit PCM from the device (its own sound, or its microphone
 /// into the virtual microphone device). Keeps at most ~150 ms queued so it
 /// never drifts behind.
-class PcmPlayer {
+class PcmPlayer
+{
  public:
   /// `device_uid`: play into that device instead of the default output. Null if
   /// unavailable.
@@ -291,7 +315,8 @@ class PcmPlayer {
 };
 
 /// An app with its frontmost window on a display.
-struct App {
+struct App
+{
   int pid = 0;
   std::string name;
 };
@@ -301,7 +326,8 @@ std::vector<App> AppsOnDisplay(DisplayId display);
 /// The sound of some apps, taken off the computer's speakers to be played on a
 /// device instead (macOS 14.2+: a Core Audio tap that mutes them while it
 /// reads). Null where unsupported (Supports(Feature::kAppSound)).
-class AppSound {
+class AppSound
+{
  public:
   static std::unique_ptr<AppSound> Create();
   virtual ~AppSound() = default;
@@ -324,9 +350,11 @@ void InstallMicrophone();  // asks for the administrator password
 /// A window showing the device's screen (H.264 from the device), turning mouse
 /// and keyboard input into taps, swipes and typing there. Main thread, except
 /// config/frame (any thread).
-class VideoWindow {
+class VideoWindow
+{
  public:
-  struct Input {
+  struct Input
+  {
     std::function<void(TouchAction action, float x, float y)> pointer;
     std::function<void(float x, float y, float dx, float dy)> scroll;
     // A REMOTE_KEY payload (remote_key.hpp).
@@ -371,7 +399,8 @@ void OpenFile(const std::string& path);
 
 // MARK: System events
 
-struct SystemEvents {
+struct SystemEvents
+{
   std::function<void(bool awake)> display_power;  // the screens slept or woke
   // Displays added, removed or rearranged.
   std::function<void()> screens_changed;
@@ -450,7 +479,8 @@ std::string ConfigDirectory();
 
 /// Persistent settings (key -> value), shared with earlier versions of the app
 /// where possible.
-class Store {
+class Store
+{
  public:
   /// The one there is (main makes it).
   static std::unique_ptr<Store> Create();

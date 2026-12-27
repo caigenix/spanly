@@ -14,12 +14,14 @@
 #include "core/protocol/hid.hpp"
 #include "core/protocol/protocol.hpp"
 
-namespace spanly::mac {
+namespace spanly::mac
+{
 
 /// Keys by HID usage, as the Mac's own keyboard would send them. macOS keeps
 /// no modifier state for posted events, so this does: every key, click and
 /// wheel it posts carries the modifiers held.
-class Keyboard {
+class Keyboard
+{
  public:
   void Key(uint16_t usage, bool pressed);
   /// Types text as it is, whatever the keyboard layout (an on-screen keyboard).
@@ -36,7 +38,8 @@ class Keyboard {
 /// A pen as a graphics tablet: proximity events when it comes into range and
 /// leaves (drawing apps look for them before they read pressure), then
 /// tablet-point mouse events with pressure, tilt and the barrel button.
-class Pen {
+class Pen
+{
  public:
   /// Posts `e` at `p`; `clicks`: the click count for a press; `flags`: the
   /// modifiers held.

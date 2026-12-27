@@ -16,9 +16,11 @@
 #include "platform/linux/va.hpp"
 #include "platform/platform.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
-class LinuxDesktop : public Desktop {
+class LinuxDesktop : public Desktop
+{
  public:
   explicit LinuxDesktop(Store& store) : store_(store) {}
 

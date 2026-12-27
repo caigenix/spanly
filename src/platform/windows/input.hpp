@@ -17,19 +17,23 @@
 #include "core/protocol/hid.hpp"
 #include "core/protocol/protocol.hpp"
 
-namespace spanly::platform::win {
+namespace spanly::platform::win
+{
 
 /// The synthetic pointer API (Windows 10 1809), found in user32 at run time:
 /// the SDK declares it only for NTDDI_WIN10_RS5 builds, and Spanly still starts
 /// on older Windows 10. Its types are spelled out as winuser.h has them.
-struct PointerTypeInfo {
+struct PointerTypeInfo
+{
   POINTER_INPUT_TYPE type;
-  union {
+  union
+  {
     POINTER_TOUCH_INFO touch;
     POINTER_PEN_INFO pen;
   };
 };
-struct SyntheticApi {
+struct SyntheticApi
+{
   // Function pointer types, not casts.
   using CreateDevice = HANDLE(WINAPI*)(POINTER_INPUT_TYPE, ULONG,  // NOLINT
                                        int);
@@ -45,7 +49,8 @@ struct SyntheticApi {
 
 /// A pen with pressure, tilt, barrel button and eraser: Windows Ink, drawing
 /// apps and handwriting see a real pen.
-class SyntheticPen {
+class SyntheticPen
+{
  public:
   SyntheticPen();
   ~SyntheticPen();
@@ -71,7 +76,8 @@ class SyntheticPen {
 
 /// Up to ten fingers as real touches: Windows' own pinch, pan, edge swipes and
 /// touch keyboard work.
-class SyntheticTouch {
+class SyntheticTouch
+{
  public:
   SyntheticTouch();
   ~SyntheticTouch();
@@ -81,16 +87,24 @@ class SyntheticTouch {
   /// The fingers that changed; `at` gives each one's screen pixel. Every finger
   /// still touching goes out in each frame, as Windows wants.
   template <class Where>
-  void Post(std::span<const Finger> changed, Where at) {
-    if (!device_) return;
+  void Post(std::span<const Finger> changed, Where at)
+  {
+    if (!device_)
+    {
+      return;
+    }
     HoldStill();
-    for (const Finger& f : changed) Change(f, at(f));
+    for (const Finger& f : changed)
+    {
+      Change(f, at(f));
+    }
     Send();
   }
   void CancelAll();
 
  private:
-  struct Contact {
+  struct Contact
+  {
     uint8_t id = 0;  // the finger's
     POINT at{};
     uint32_t flags = 0;
@@ -109,7 +123,8 @@ class SyntheticTouch {
 
 /// Keys by HID usage (scan codes, so the PC's own layout applies), and text as
 /// it is. Windows keeps the modifier state itself.
-class Keyboard {
+class Keyboard
+{
  public:
   void Key(uint16_t usage, bool pressed);
   static void Text(const std::string& utf8);

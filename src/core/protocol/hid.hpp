@@ -15,14 +15,16 @@
 #include <cstdint>
 #include <optional>
 
-namespace spanly::hid {
+namespace spanly::hid
+{
 
 /// In Key, where a system has no such key: this on the Mac (0 is A there), 0
 /// elsewhere.
 constexpr uint16_t kNoMac = 0xFFFF;
 
 /// One key in every system's terms.
-struct Key {
+struct Key
+{
   uint16_t usage;    // USB HID usage, keyboard page
   uint16_t mac;      // macOS virtual key code (kVK_*), or kNoMac
   uint16_t windows;  // Windows scan code (0xE0xx extended), or 0
@@ -39,32 +41,44 @@ constexpr uint16_t kRightControl = 0xE4;
 constexpr uint16_t kRightShift = 0xE5;
 constexpr uint16_t kRightAlt = 0xE6;
 constexpr uint16_t kRightGui = 0xE7;
-constexpr bool IsModifier(uint16_t usage) {
+constexpr bool IsModifier(uint16_t usage)
+{
   return usage >= kLeftControl && usage <= kRightGui;
 }
 
 /// The keys down now, a bit each.
-class KeySet {
+class KeySet
+{
  public:
   /// Whether that changed anything.
   bool Add(uint16_t usage) { return Set(usage, true); }
   bool Remove(uint16_t usage) { return Set(usage, false); }
-  bool Contains(uint16_t usage) const {
+  bool Contains(uint16_t usage) const
+  {
     return usage < kUsages && down_[usage];
   }
   /// Each one; `f` may remove them.
   template <class F>
-  void ForEach(F f) const {
-    for (size_t usage = 0; usage < kUsages; ++usage) {
-      if (down_[usage]) f(static_cast<uint16_t>(usage));
+  void ForEach(F f) const
+  {
+    for (size_t usage = 0; usage < kUsages; ++usage)
+    {
+      if (down_[usage])
+      {
+        f(static_cast<uint16_t>(usage));
+      }
     }
   }
 
  private:
   static constexpr size_t kUsages = 256;  // the page has no keys past 0xE7
 
-  bool Set(uint16_t usage, bool down) {
-    if (usage >= kUsages || down_[usage] == down) return false;
+  bool Set(uint16_t usage, bool down)
+  {
+    if (usage >= kUsages || down_[usage] == down)
+    {
+      return false;
+    }
     down_[usage] = down;
     return true;
   }

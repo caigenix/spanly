@@ -17,17 +17,20 @@
 
 #include "core/protocol/protocol.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 class DeviceSession;
 
 /// The messages without a type of their own (docs/PROTOCOL.md, "Input").
-struct TouchEvent {
+struct TouchEvent
+{
   TouchAction action = TouchAction::kDown;
   float x = 0;
   float y = 0;
 };
-struct ScrollEvent {
+struct ScrollEvent
+{
   ScrollKind kind = ScrollKind::kFingers;
   ScrollPhase phase = ScrollPhase::kBegan;
   bool last = false;
@@ -36,12 +39,14 @@ struct ScrollEvent {
   float dx = 0;
   float dy = 0;
 };
-struct ZoomEvent {
+struct ZoomEvent
+{
   ZoomStep step = ZoomStep::kIn;
   float x = 0;
   float y = 0;
 };
-struct WheelEvent {
+struct WheelEvent
+{
   float x = 0;
   float y = 0;
   float dx = 0;
@@ -49,27 +54,31 @@ struct WheelEvent {
 };
 using TouchesEvent = InplaceVector<Finger, kMaxTouches>;
 
-struct InputEvent {
+struct InputEvent
+{
   std::shared_ptr<DeviceSession> session;  // of the device it came from
   std::variant<TouchEvent, ScrollEvent, ZoomEvent, PenEvent, MouseEvent,
                WheelEvent, KeyEvent, TouchesEvent>
       what;
 };
 
-class InputQueue {
+class InputQueue
+{
  public:
   using Batch = std::vector<InputEvent>;
 
   /// Any thread. True if nothing was waiting: the main thread has to be told
   /// (once for all that comes until it takes them).
-  bool Push(InputEvent event) {
+  bool Push(InputEvent event)
+  {
     std::scoped_lock l(m_);
     queued_.push_back(std::move(event));
     return queued_.size() == 1;
   }
   /// Everything waiting, in order, into `batch` (empty), whose memory the queue
   /// goes on with.
-  void Take(Batch& batch) {
+  void Take(Batch& batch)
+  {
     std::scoped_lock l(m_);
     queued_.swap(batch);
   }

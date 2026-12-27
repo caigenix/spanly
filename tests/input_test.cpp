@@ -23,12 +23,18 @@
 #include "core/protocol/remote_key.hpp"
 #include "tests/bytes.hpp"
 
-namespace spanly {
-namespace {
+namespace spanly
+{
+namespace
+{
 
-uint8_t Type(Msg m) { return static_cast<uint8_t>(m); }
+uint8_t Type(Msg m)
+{
+  return static_cast<uint8_t>(m);
+}
 
-TEST(InputTest, PenCarriesPressureTiltAndEraser) {
+TEST(InputTest, PenCarriesPressureTiltAndEraser)
+{
   PenEvent e{PenEvent::Action::kMove,
              PenEvent::kEraser,
              0.25F,
@@ -52,7 +58,8 @@ TEST(InputTest, PenCarriesPressureTiltAndEraser) {
   EXPECT_FLOAT_EQ(back->tilt_y, 45.F);
 }
 
-TEST(InputTest, MouseAndWheel) {
+TEST(InputTest, MouseAndWheel)
+{
   MouseEvent m{MouseEvent::Action::kDown, MouseEvent::Button::kBack, 0.5F, 1.F};
   auto p = m.Encode();
   ASSERT_TRUE(Plausible(Type(Msg::kMouse), p.size()));
@@ -67,7 +74,8 @@ TEST(InputTest, MouseAndWheel) {
   EXPECT_FALSE(Plausible(Type(Msg::kWheel), 12));
 }
 
-TEST(InputTest, TouchesCarryEveryFinger) {
+TEST(InputTest, TouchesCarryEveryFinger)
+{
   std::vector<Finger> fingers = {{3, Finger::Action::kDown, 0.1F, 0.2F},
                                  {7, Finger::Action::kMove, 0.3F, 0.4F}};
   auto p = EncodeTouches(fingers);
@@ -85,7 +93,8 @@ TEST(InputTest, TouchesCarryEveryFinger) {
   EXPECT_EQ(ParseTouches(p).size(), 2U);
 }
 
-TEST(InputTest, KeysAsHidUsagesAndText) {
+TEST(InputTest, KeysAsHidUsagesAndText)
+{
   KeyEvent k{KeyEvent::Kind::kHid, true, 0x04, {}};  // A, down
   auto p = k.Encode();
   EXPECT_EQ(ToBytes(p), (Bytes{3, 1, 0x00, 0x04}));
@@ -101,9 +110,11 @@ TEST(InputTest, KeysAsHidUsagesAndText) {
 }
 
 /// A link fed the bytes a device sent.
-class FedLink : public Link {
+class FedLink : public Link
+{
  public:
-  void Feed(const Bytes& wire) {
+  void Feed(const Bytes& wire)
+  {
     reader_.Push(wire);
     Drain(reader_);
   }
@@ -112,9 +123,11 @@ class FedLink : public Link {
   Reader reader_;
 };
 
-Bytes Floats(std::initializer_list<float> values) {
+Bytes Floats(std::initializer_list<float> values)
+{
   Bytes p;
-  for (float f : values) {
+  for (float f : values)
+  {
     uint32_t bits = 0;
     std::memcpy(&bits, &f, sizeof bits);
     PutU32(p, bits);
@@ -125,7 +138,8 @@ Bytes Floats(std::initializer_list<float> values) {
 // Each system turns positions and deltas into whole pixels and wheel steps: a
 // NaN or a huge value there overflows an integer, and a NaN kept as a wheel's
 // remainder would spoil every later turn.
-TEST(InputTest, InputFloatsAreFiniteAndBounded) {
+TEST(InputTest, InputFloatsAreFiniteAndBounded)
+{
   constexpr float kNan = std::numeric_limits<float>::quiet_NaN();
   constexpr float kInf = std::numeric_limits<float>::infinity();
   Bytes mouse{0, 0};  // move, left
@@ -180,14 +194,16 @@ TEST(InputTest, InputFloatsAreFiniteAndBounded) {
 }
 
 /// `first`, then as many zeros as make `size` bytes.
-Bytes Padded(Bytes first, size_t size) {
+Bytes Padded(Bytes first, size_t size)
+{
   first.resize(size);
   return first;
 }
 
 // What a field with a fixed set of choices says over the network is looked at
 // before it becomes an enum: a message with any other number does nothing.
-TEST(InputTest, ChoicesThatDontExistAreIgnored) {
+TEST(InputTest, ChoicesThatDontExistAreIgnored)
+{
   FedLink link;
   int heard = 0;
   size_t fingers = 0;
@@ -202,7 +218,8 @@ TEST(InputTest, ChoicesThatDontExistAreIgnored) {
   link.on_share_status = [&](ShareState, bool) { ++heard; };
   link.on_set_mode = [&](Mode) { ++heard; };
   link.on_set_display_options = [&](Quality, int, int) { ++heard; };
-  struct Case {
+  struct Case
+  {
     Msg type;
     size_t length;
     Bytes known;
@@ -222,7 +239,8 @@ TEST(InputTest, ChoicesThatDontExistAreIgnored) {
       {Msg::kSetMode, 1, {1}, {2}},
       {Msg::kSetDisplayOptions, kSetDisplayOptionsLength, {2}, {0xFF}},
   });
-  for (const Case& c : cases) {
+  for (const Case& c : cases)
+  {
     heard = 0;
     link.Feed(Encode(c.type, Padded(c.unknown, c.length)));
     EXPECT_EQ(heard, 0) << int{Type(c.type)};
@@ -237,7 +255,8 @@ TEST(InputTest, ChoicesThatDontExistAreIgnored) {
 }
 
 // Both apps go by these numbers (PROTOCOL.md).
-TEST(InputTest, ChoicesKeepTheirNumbers) {
+TEST(InputTest, ChoicesKeepTheirNumbers)
+{
   Bytes sent;
   auto say = [&sent](auto... choices) {
     FixedBytes<8> p;
@@ -280,7 +299,8 @@ TEST(InputTest, ChoicesKeepTheirNumbers) {
   EXPECT_EQ(sent, (Bytes{0, 1, 2}));
 }
 
-TEST(InputTest, ViewerSideHeaderChecks) {
+TEST(InputTest, ViewerSideHeaderChecks)
+{
   EXPECT_TRUE(PlausibleToViewer(Type(Msg::kDisplayOptions), 5));
   EXPECT_FALSE(PlausibleToViewer(Type(Msg::kDisplayOptions), 4));
   EXPECT_TRUE(PlausibleToViewer(Type(Msg::kFrame), 6));
@@ -293,7 +313,8 @@ TEST(InputTest, ViewerSideHeaderChecks) {
 // A HELLO's screen shapes a display of the device's own, and SHARE_SIZE a
 // window: as ints and pixels, a size no screen has would overflow (a width
 // read as a u32 above 2^31 is negative), so neither reaches the session.
-TEST(InputTest, ScreenSizesAreOnesADeviceCanHave) {
+TEST(InputTest, ScreenSizesAreOnesADeviceCanHave)
+{
   FedLink link;
   std::vector<std::vector<int>> hellos;
   std::vector<std::vector<int>> shares;
@@ -315,7 +336,10 @@ TEST(InputTest, ScreenSizesAreOnesADeviceCanHave) {
                                                    {16384, 16384, 16384}}));
   auto share = [&](uint32_t w, uint32_t h) {
     Bytes p;
-    for (uint32_t v : {w, h, 0U}) PutU32(p, v);
+    for (uint32_t v : {w, h, 0U})
+    {
+      PutU32(p, v);
+    }
     link.Feed(Encode(Msg::kShareSize, p));
   };
   share(1080, 2400);
@@ -325,7 +349,8 @@ TEST(InputTest, ScreenSizesAreOnesADeviceCanHave) {
   EXPECT_EQ(shares, (std::vector<std::vector<int>>{{1080, 2400}}));
 }
 
-TEST(HidTest, MapsEachSystemsKeyCodes) {
+TEST(HidTest, MapsEachSystemsKeyCodes)
+{
   auto a = hid::ByUsage(0x04);
   ASSERT_TRUE(a.has_value());
   EXPECT_EQ(a->mac, 0x00);                            // kVK_ANSI_A
@@ -339,13 +364,19 @@ TEST(HidTest, MapsEachSystemsKeyCodes) {
   EXPECT_FALSE(hid::IsModifier(0x2C));
   // Every key maps back to itself from each system it exists on (the first
   // of two that share a code: non-US # is backslash's key).
-  for (uint16_t usage = 0; usage < 0x100; ++usage) {
+  for (uint16_t usage = 0; usage < 0x100; ++usage)
+  {
     auto k = hid::ByUsage(usage);
-    if (!k || usage == 0x32) continue;
-    if (k->mac != 0xFFFF && usage != 0x90) {
+    if (!k || usage == 0x32)
+    {
+      continue;
+    }
+    if (k->mac != 0xFFFF && usage != 0x90)
+    {
       EXPECT_EQ(hid::ByMac(k->mac)->usage, usage) << usage;
     }
-    if (k->windows != 0) {
+    if (k->windows != 0)
+    {
       EXPECT_EQ(hid::ByWindows(k->windows)->usage, usage);
     }
     EXPECT_EQ(hid::ByEvdev(k->evdev)->usage, usage) << usage;
@@ -353,18 +384,23 @@ TEST(HidTest, MapsEachSystemsKeyCodes) {
 }
 
 /// The {} placeholders in a text: a translation must keep every one.
-size_t Placeholders(std::string_view s) {
+size_t Placeholders(std::string_view s)
+{
   size_t n = 0;
   for (size_t at = s.find('{'); at != std::string_view::npos;
-       at = s.find('{', at + 1)) {
+       at = s.find('{', at + 1))
+  {
     ++n;
   }
   return n;
 }
 
-TEST(I18nTest, TranslationsKeepTheirPlaceholders) {
-  for (const Catalog& c : Catalogs()) {
-    for (size_t i = 0; i < c.count; ++i) {
+TEST(I18nTest, TranslationsKeepTheirPlaceholders)
+{
+  for (const Catalog& c : Catalogs())
+  {
+    for (size_t i = 0; i < c.count; ++i)
+    {
       const Translation& t = c.entries[i];
       EXPECT_FALSE(t.text.empty()) << c.language << ": " << t.english;
       EXPECT_EQ(Placeholders(t.text), Placeholders(t.english))
@@ -377,7 +413,8 @@ TEST(I18nTest, TranslationsKeepTheirPlaceholders) {
       EXPECT_NO_THROW(
           (void)std::vformat(t.text, std::make_format_args(a, b, d)))
           << c.language << ": " << t.text;
-      for (size_t j = 0; j < i; ++j) {
+      for (size_t j = 0; j < i; ++j)
+      {
         EXPECT_FALSE(c.entries[j].english == t.english &&
                      c.entries[j].context == t.context)
             << c.language << ": " << t.english;
@@ -386,10 +423,13 @@ TEST(I18nTest, TranslationsKeepTheirPlaceholders) {
   }
 }
 
-TEST(I18nTest, EachContextHasItsOwnTranslation) {
-  for (const Catalog& c : Catalogs()) {
+TEST(I18nTest, EachContextHasItsOwnTranslation)
+{
+  for (const Catalog& c : Catalogs())
+  {
     const Language language(&c);
-    for (size_t i = 0; i < c.count; ++i) {
+    for (size_t i = 0; i < c.count; ++i)
+    {
       const Translation& t = c.entries[i];
       EXPECT_EQ(language.TrC(t.context, t.english), t.text)
           << c.language << ": " << t.context << " " << t.english;
@@ -400,10 +440,12 @@ TEST(I18nTest, EachContextHasItsOwnTranslation) {
   }
 }
 
-TEST(I18nTest, PicksTheBestLanguage) {
+TEST(I18nTest, PicksTheBestLanguage)
+{
   EXPECT_EQ(BestCatalog({}), nullptr);
   EXPECT_EQ(BestCatalog({"en-US", "de-DE"}), nullptr);  // English first
-  for (const Catalog& c : Catalogs()) {
+  for (const Catalog& c : Catalogs())
+  {
     std::string tag(c.language);
     EXPECT_EQ(BestCatalog({tag}), &c);
     EXPECT_EQ(BestCatalog({"xx", tag}), &c);  // skips what it doesn't have
@@ -412,17 +454,21 @@ TEST(I18nTest, PicksTheBestLanguage) {
     return std::ranges::any_of(
         Catalogs(), [&](const Catalog& c) { return c.language == code; });
   };
-  if (has("zh-Hant")) {
+  if (has("zh-Hant"))
+  {
     EXPECT_STREQ(BestCatalog({"zh-TW"})->language, "zh-Hant");
     EXPECT_STREQ(BestCatalog({"zh_HK.UTF-8"})->language, "zh-Hant");
   }
-  if (has("zh-Hans")) {
+  if (has("zh-Hans"))
+  {
     EXPECT_STREQ(BestCatalog({"zh-CN"})->language, "zh-Hans");
   }
-  if (has("de")) {
+  if (has("de"))
+  {
     EXPECT_STREQ(BestCatalog({"de_AT.UTF-8"})->language, "de");
   }
-  if (has("pt-BR")) {
+  if (has("pt-BR"))
+  {
     EXPECT_STREQ(BestCatalog({"pt-PT"})->language, "pt-BR");
   }
   // Untranslated texts show as they are.

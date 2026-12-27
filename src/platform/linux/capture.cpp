@@ -27,15 +27,19 @@
 #include "platform/linux/va.hpp"
 #include "platform/platform.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
-namespace {
+namespace
+{
 
-class GstCapture : public Capture {
+class GstCapture : public Capture
+{
  public:
   GstCapture(std::shared_ptr<const screen::Screens> screens,
              std::shared_ptr<va::SharedDisplay> va)
-      : screens_(std::move(screens)), va_(std::move(va)) {
+      : screens_(std::move(screens)), va_(std::move(va))
+  {
     gst_init(nullptr, nullptr);
   }
   GstCapture(const GstCapture&) = delete;
@@ -43,10 +47,14 @@ class GstCapture : public Capture {
   ~GstCapture() override { Teardown(); }
 
   void Start(DisplayId id, int width, int height, int fps, bool audio,
-             std::function<void(const std::string&)> done) override {
+             std::function<void(const std::string&)> done) override
+  {
     Teardown();
     std::string error = Launch(id, width, height, fps);
-    if (error.empty() && audio) StartAudio();
+    if (error.empty() && audio)
+    {
+      StartAudio();
+    }
     done(error);
   }
 
@@ -54,24 +62,31 @@ class GstCapture : public Capture {
 
   /// The portal draws the cursor into its stream; ximagesrc draws it when
   /// asked.
-  void SetShowsCursor(bool show) override {
-    if (!cursor_source_ || show == shows_cursor_) return;
+  void SetShowsCursor(bool show) override
+  {
+    if (!cursor_source_ || show == shows_cursor_)
+    {
+      return;
+    }
     g_object_set(cursor_source_, "show-pointer", show ? TRUE : FALSE, nullptr);
     shows_cursor_ = show;
   }
 
-  void Stop(std::function<void()> done) override {
+  void Stop(std::function<void()> done) override
+  {
     Teardown();
     done();
   }
 
-  void ResendLast() override {
+  void ResendLast() override
+  {
     std::optional<Frame> f;
     {
       std::scoped_lock l(m_);
       f = last_;
     }
-    if (f && on_frame) {
+    if (f && on_frame)
+    {
       f->captured = Clock::now();
       on_frame(*f);
     }
@@ -79,9 +94,13 @@ class GstCapture : public Capture {
 
  private:
   /// The video pipeline; "" when it started.
-  std::string Launch(DisplayId id, int width, int height, int fps) {
+  std::string Launch(DisplayId id, int width, int height, int fps)
+  {
     auto* s = screens_->Find(id);
-    if (!s) return "no screen to capture for this display";
+    if (!s)
+    {
+      return "no screen to capture for this display";
+    }
     gpu_ = va::Available();
     resizes_ = s->VirtualMonitor();
     context_saved_ = false;
@@ -109,16 +128,26 @@ class GstCapture : public Capture {
     GError* error = nullptr;
     pipeline_ = gst_parse_launch(desc.c_str(), &error);
     std::string problem = error ? error->message : "GStreamer pipeline";
-    if (error) g_error_free(error);
-    if (!pipeline_) {
+    if (error)
+    {
+      g_error_free(error);
+    }
+    if (!pipeline_)
+    {
       return std::format("{} (install {})", problem, s->SourcePackage());
     }
     GstElement* src = gst_bin_get_by_name(GST_BIN(pipeline_), "src");
-    if (!pattern) s->SetUpSource(src);
-    if (g_object_class_find_property(G_OBJECT_GET_CLASS(src), "show-pointer")) {
+    if (!pattern)
+    {
+      s->SetUpSource(src);
+    }
+    if (g_object_class_find_property(G_OBJECT_GET_CLASS(src), "show-pointer"))
+    {
       cursor_source_ = src;  // keeps the reference
       shows_cursor_ = true;  // ximagesrc's default
-    } else {
+    }
+    else
+    {
       gst_object_unref(src);
     }
     SetSize(width, height);
@@ -134,27 +163,39 @@ class GstCapture : public Capture {
     bus_watch_ = gst_bus_add_watch(
         bus,
         [](GstBus*, GstMessage* m, gpointer self) -> gboolean {
-          if (GST_MESSAGE_TYPE(m) == GST_MESSAGE_ERROR) {
+          if (GST_MESSAGE_TYPE(m) == GST_MESSAGE_ERROR)
+          {
             GError* e = nullptr;
             gst_message_parse_error(m, &e, nullptr);
             Log("capture stopped: {}", e ? e->message : "?");
-            if (e) g_error_free(e);
+            if (e)
+            {
+              g_error_free(e);
+            }
             auto* c = static_cast<GstCapture*>(self);
-            if (c->on_stop) c->on_stop(false);
+            if (c->on_stop)
+            {
+              c->on_stop(false);
+            }
           }
           return TRUE;
         },
         this);
     gst_object_unref(bus);
     if (gst_element_set_state(pipeline_, GST_STATE_PLAYING) ==
-        GST_STATE_CHANGE_FAILURE) {
+        GST_STATE_CHANGE_FAILURE)
+    {
       return "could not start the capture pipeline";
     }
     return "";
   }
 
-  void SetSize(int width, int height) {
-    if (!pipeline_) return;
+  void SetSize(int width, int height)
+  {
+    if (!pipeline_)
+    {
+      return;
+    }
     // A virtual monitor takes the size asked for; the main screen (mirror) has
     // its own, and the scaler after it makes it fit.
     std::string want =
@@ -171,8 +212,8 @@ class GstCapture : public Capture {
                   "video/x-raw,format={{ BGRx, BGRA, RGBx, RGBA, NV12 "
                   "}},width={},height={}",
                   width, height);
-    for (auto [name, text] :
-         {std::pair{"want", &want}, std::pair{"raw", &raw}}) {
+    for (auto [name, text] : {std::pair{"want", &want}, std::pair{"raw", &raw}})
+    {
       GstElement* filter = gst_bin_get_by_name(GST_BIN(pipeline_), name);
       GstCaps* caps = gst_caps_from_string(text->c_str());
       g_object_set(filter, "caps", caps, nullptr);
@@ -181,24 +222,34 @@ class GstCapture : public Capture {
     }
   }
 
-  void Sample(GstSample* s) {
-    if (!s) return;
-    if (gpu_ && !context_saved_) {  // the encoder must use the same VA display
+  void Sample(GstSample* s)
+  {
+    if (!s)
+    {
+      return;
+    }
+    if (gpu_ && !context_saved_)  // the encoder must use the same VA display
+    {
       GstElement* post = gst_bin_get_by_name(GST_BIN(pipeline_), "post");
       if (GstContext* ctx =
               post ? gst_element_get_context(post, "gst.va.display.handle")
-                   : nullptr) {
+                   : nullptr)
+      {
         va_->Set(ctx);
         gst_context_unref(ctx);
         context_saved_ = true;
       }
-      if (post) gst_object_unref(post);
+      if (post)
+      {
+        gst_object_unref(post);
+      }
     }
     GstCaps* caps = gst_sample_get_caps(s);
     GstStructure* st = caps ? gst_caps_get_structure(caps, 0) : nullptr;
     int w = 0;
     int h = 0;
-    if (st) {
+    if (st)
+    {
       gst_structure_get_int(st, "width", &w);
       gst_structure_get_int(st, "height", &h);
     }
@@ -210,13 +261,17 @@ class GstCapture : public Capture {
       std::scoped_lock l(m_);
       last_ = f;
     }
-    if (on_frame) on_frame(f);
+    if (on_frame)
+    {
+      on_frame(f);
+    }
   }
 
   /// Everything the computer plays, as 10 ms of 48 kHz 16-bit stereo at a time.
   /// It follows the default output when that changes (PipeWire moves the
   /// stream).
-  void StartAudio() {
+  void StartAudio()
+  {
     GError* error = nullptr;
     audio_ = gst_parse_launch(
         "pulsesrc device=@DEFAULT_MONITOR@ client-name=Spanly "
@@ -225,37 +280,54 @@ class GstCapture : public Capture {
         "audio/x-raw,format=S16LE,layout=interleaved,rate=48000,channels=2 ! "
         "appsink name=sink sync=false max-buffers=10 drop=true",
         &error);
-    if (!audio_) {
+    if (!audio_)
+    {
       Log("sound capture: {} (install gstreamer1.0-pulseaudio)",
           error ? error->message : "?");
-      if (error) g_error_free(error);
+      if (error)
+      {
+        g_error_free(error);
+      }
       return;
     }
-    if (error) g_error_free(error);
+    if (error)
+    {
+      g_error_free(error);
+    }
     GstElement* sink = gst_bin_get_by_name(GST_BIN(audio_), "sink");
     GstAppSinkCallbacks callbacks{};
     callbacks.new_sample = [](GstAppSink* sink, gpointer self) {
       GstSample* s = gst_app_sink_pull_sample(sink);
       GstBuffer* b = s ? gst_sample_get_buffer(s) : nullptr;
       GstMapInfo map;
-      if (b && gst_buffer_map(b, &map, GST_MAP_READ)) {
+      if (b && gst_buffer_map(b, &map, GST_MAP_READ))
+      {
         auto* c = static_cast<GstCapture*>(self);
-        if (c->on_audio && map.size > 0) c->on_audio({map.data, map.size});
+        if (c->on_audio && map.size > 0)
+        {
+          c->on_audio({map.data, map.size});
+        }
         gst_buffer_unmap(b, &map);
       }
-      if (s) gst_sample_unref(s);
+      if (s)
+      {
+        gst_sample_unref(s);
+      }
       return GST_FLOW_OK;
     };
     gst_app_sink_set_callbacks(GST_APP_SINK(sink), &callbacks, this, nullptr);
     gst_object_unref(sink);
     if (gst_element_set_state(audio_, GST_STATE_PLAYING) ==
-        GST_STATE_CHANGE_FAILURE) {
+        GST_STATE_CHANGE_FAILURE)
+    {
       Log("sound capture failed");
     }
   }
 
-  void Teardown() {
-    if (audio_) {
+  void Teardown()
+  {
+    if (audio_)
+    {
       gst_element_set_state(audio_, GST_STATE_NULL);
       gst_object_unref(audio_);
       audio_ = nullptr;
@@ -263,13 +335,23 @@ class GstCapture : public Capture {
     StopVideo();
   }
 
-  void StopVideo() {
+  void StopVideo()
+  {
     // Its callback must not outlive this object.
-    if (bus_watch_) g_source_remove(bus_watch_);
+    if (bus_watch_)
+    {
+      g_source_remove(bus_watch_);
+    }
     bus_watch_ = 0;
-    if (cursor_source_) gst_object_unref(cursor_source_);
+    if (cursor_source_)
+    {
+      gst_object_unref(cursor_source_);
+    }
     cursor_source_ = nullptr;
-    if (!pipeline_) return;
+    if (!pipeline_)
+    {
+      return;
+    }
     gst_element_set_state(pipeline_, GST_STATE_NULL);
     gst_object_unref(pipeline_);
     pipeline_ = nullptr;
@@ -294,7 +376,8 @@ class GstCapture : public Capture {
 
 }  // namespace
 
-std::unique_ptr<Capture> LinuxDesktop::MakeCapture() {
+std::unique_ptr<Capture> LinuxDesktop::MakeCapture()
+{
   return std::make_unique<GstCapture>(screens_, va_);
 }
 

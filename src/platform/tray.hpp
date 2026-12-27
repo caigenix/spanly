@@ -12,12 +12,20 @@
 #include <utility>
 #include <vector>
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
 /// One entry in the menu, rebuilt each time it opens (the platform draws it).
 // NOLINTNEXTLINE(misc-no-recursion): copying a menu copies its submenus
-struct MenuItem {
-  enum class Kind { kAction, kLabel, kSeparator, kSubmenu };
+struct MenuItem
+{
+  enum class Kind
+  {
+    kAction,
+    kLabel,
+    kSeparator,
+    kSubmenu
+  };
   Kind kind = Kind::kAction;
   std::string title;
   bool checked = false;
@@ -28,7 +36,8 @@ struct MenuItem {
   std::vector<MenuItem> children;
 
   static MenuItem Item(std::string title, std::function<void()> action,
-                       bool checked = false, bool enabled = true) {
+                       bool checked = false, bool enabled = true)
+  {
     return {Kind::kAction,
             std::move(title),
             checked,
@@ -38,21 +47,30 @@ struct MenuItem {
             std::move(action),
             {}};
   }
-  static MenuItem Label(std::string title, bool bold = false) {
+  static MenuItem Label(std::string title, bool bold = false)
+  {
     return {Kind::kLabel, std::move(title), false, false, bold, {}, {}, {}};
   }
-  static MenuItem Separator() {
+  static MenuItem Separator()
+  {
     return {Kind::kSeparator, {}, false, true, false, {}, {}, {}};
   }
-  static MenuItem Submenu(std::string title, std::vector<MenuItem> children) {
+  static MenuItem Submenu(std::string title, std::vector<MenuItem> children)
+  {
     return {Kind::kSubmenu,     std::move(title), false, true, false, {}, {},
             std::move(children)};
   }
 };
 
-enum class TrayState { kIdle, kStreaming, kWarning };
+enum class TrayState
+{
+  kIdle,
+  kStreaming,
+  kWarning
+};
 
-class Tray {
+class Tray
+{
  public:
   /// `build` makes the menu each time it opens (main thread).
   static std::unique_ptr<Tray> Create(

@@ -19,9 +19,11 @@
 #include "platform/windows/input.hpp"
 #include "platform/windows/win_desktop.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
-namespace {
+namespace
+{
 
 // Wheel units per pixel of finger movement (WHEEL_DELTA = one notch)
 constexpr float kWheelPerPixel = 2.0F;
@@ -32,13 +34,16 @@ constexpr double kFarEdge = 65535;
 constexpr size_t kMaxInputs = 8;
 using Inputs = InplaceVector<INPUT, kMaxInputs>;
 
-class WinPointer : public Pointer {
+class WinPointer : public Pointer
+{
  public:
-  void Touch(TouchAction action, float x, float y) override {
+  void Touch(TouchAction action, float x, float y) override
+  {
     last_touch_ = Clock::now();
     Inputs in;
     in.push_back(MoveTo(x, y));
-    switch (action) {
+    switch (action)
+    {
       case TouchAction::kDown:
         down_ = true;
         in.push_back(Mouse(MOUSEEVENTF_LEFTDOWN));
@@ -46,7 +51,10 @@ class WinPointer : public Pointer {
       case TouchAction::kMove:
         break;
       case TouchAction::kUp:
-        if (down_) in.push_back(Mouse(MOUSEEVENTF_LEFTUP));
+        if (down_)
+        {
+          in.push_back(Mouse(MOUSEEVENTF_LEFTUP));
+        }
         down_ = false;
         break;
       case TouchAction::kLongPress:
@@ -57,13 +65,18 @@ class WinPointer : public Pointer {
     Send(in);
   }
 
-  void Pen(const PenEvent& e) override {
-    if (pen_.Ready()) return pen_.Post(e, Pixel(e.x, e.y));
+  void Pen(const PenEvent& e) override
+  {
+    if (pen_.Ready())
+    {
+      return pen_.Post(e, Pixel(e.x, e.y));
+    }
     // Before Windows 10 1809: a precise mouse (the barrel button: the right).
     bool right = (e.buttons & PenEvent::kBarrel) != 0;
     Inputs in;
     in.push_back(MoveTo(e.x, e.y));
-    switch (e.action) {
+    switch (e.action)
+    {
       case PenEvent::Action::kDown:
         pen_down_ = right ? MOUSEEVENTF_RIGHTUP : MOUSEEVENTF_LEFTUP;
         in.push_back(
@@ -71,7 +84,10 @@ class WinPointer : public Pointer {
         break;
       case PenEvent::Action::kUp:
       case PenEvent::Action::kOut:
-        if (pen_down_) in.push_back(Mouse(pen_down_));
+        if (pen_down_)
+        {
+          in.push_back(Mouse(pen_down_));
+        }
         pen_down_ = 0;
         break;
       case PenEvent::Action::kHover:
@@ -81,17 +97,20 @@ class WinPointer : public Pointer {
     Send(in);
   }
 
-  void Touches(std::span<const Finger> fingers) override {
+  void Touches(std::span<const Finger> fingers) override
+  {
     last_touch_ = Clock::now();
     touch_.Post(fingers, [this](const Finger& f) { return Pixel(f.x, f.y); });
   }
 
   /// The device's own mouse: the cursor stays where it is put.
-  void Mouse(const MouseEvent& m) override {
+  void Mouse(const MouseEvent& m) override
+  {
     Inputs in;
     in.push_back(MoveTo(m.x, m.y));
     unsigned bit = ButtonBit(m.button);
-    switch (m.action) {
+    switch (m.action)
+    {
       case MouseEvent::Action::kMove:
         break;
       case MouseEvent::Action::kDown:
@@ -99,7 +118,10 @@ class WinPointer : public Pointer {
         in.push_back(ButtonInput(m.button, true));
         break;
       case MouseEvent::Action::kUp:  // unless it was never pressed here
-        if ((buttons_ & bit) != 0) in.push_back(ButtonInput(m.button, false));
+        if ((buttons_ & bit) != 0)
+        {
+          in.push_back(ButtonInput(m.button, false));
+        }
         buttons_ &= ~bit;
         break;
     }
@@ -108,7 +130,8 @@ class WinPointer : public Pointer {
 
   /// WHEEL_DELTA units a notch; dy > 0 (away from the user) scrolls up, as
   /// Windows' own wheel does.
-  void Wheel(float x, float y, float dx, float dy) override {
+  void Wheel(float x, float y, float dx, float dy) override
+  {
     float fy = dy * WHEEL_DELTA + wheel_rest_y_;
     float fx = dx * WHEEL_DELTA + wheel_rest_x_;
     auto v = static_cast<int>(std::trunc(fy));
@@ -117,49 +140,79 @@ class WinPointer : public Pointer {
     wheel_rest_x_ = fx - static_cast<float>(h);
     Inputs in;
     in.push_back(MoveTo(x, y));
-    if (v) in.push_back(Mouse(MOUSEEVENTF_WHEEL, v));
-    if (h) in.push_back(Mouse(MOUSEEVENTF_HWHEEL, h));
+    if (v)
+    {
+      in.push_back(Mouse(MOUSEEVENTF_WHEEL, v));
+    }
+    if (h)
+    {
+      in.push_back(Mouse(MOUSEEVENTF_HWHEEL, h));
+    }
     Send(in);
   }
 
-  void Key(uint16_t usage, bool pressed) override {
+  void Key(uint16_t usage, bool pressed) override
+  {
     keyboard_.Key(usage, pressed);
   }
 
   void Text(const std::string& utf8) override { win::Keyboard::Text(utf8); }
 
-  void ReleaseAll() override {
+  void ReleaseAll() override
+  {
     keyboard_.ReleaseAll();
     pen_.Leave();
     touch_.CancelAll();
     Inputs in;
-    if (down_) in.push_back(Mouse(MOUSEEVENTF_LEFTUP));
-    if (pen_down_) in.push_back(Mouse(pen_down_));
+    if (down_)
+    {
+      in.push_back(Mouse(MOUSEEVENTF_LEFTUP));
+    }
+    if (pen_down_)
+    {
+      in.push_back(Mouse(pen_down_));
+    }
     for (MouseEvent::Button b : kEveryMouseButton)
-      if (buttons_ & ButtonBit(b)) in.push_back(ButtonInput(b, false));
+    {
+      if (buttons_ & ButtonBit(b))
+      {
+        in.push_back(ButtonInput(b, false));
+      }
+    }
     down_ = false;
     pen_down_ = 0;
     buttons_ = 0;
-    if (!in.empty()) Send(in);
+    if (!in.empty())
+    {
+      Send(in);
+    }
   }
 
   /// Content follows the fingers: fingers down = wheel up, fingers right =
   /// wheel left.
   void Scroll(ScrollKind, ScrollPhase, bool, float x, float y, float dx,
-              float dy) override {
+              float dy) override
+  {
     last_touch_ = Clock::now();
     Rect b = DisplayBounds(display);
     auto v = static_cast<int>(dy * static_cast<float>(b.h) * kWheelPerPixel);
     auto h = -static_cast<int>(dx * static_cast<float>(b.w) * kWheelPerPixel);
     Inputs in;
     in.push_back(MoveTo(x, y));
-    if (v) in.push_back(Mouse(MOUSEEVENTF_WHEEL, v));
-    if (h) in.push_back(Mouse(MOUSEEVENTF_HWHEEL, h));
+    if (v)
+    {
+      in.push_back(Mouse(MOUSEEVENTF_WHEEL, v));
+    }
+    if (h)
+    {
+      in.push_back(Mouse(MOUSEEVENTF_HWHEEL, h));
+    }
     Send(in);
   }
 
   /// Ctrl + plus / minus.
-  void Zoom(ZoomStep step, float, float) override {
+  void Zoom(ZoomStep step, float, float) override
+  {
     WORD k = step == ZoomStep::kIn ? VK_OEM_PLUS : VK_OEM_MINUS;
     Inputs in;
     in.push_back(KeyInput(VK_CONTROL, false));
@@ -169,12 +222,14 @@ class WinPointer : public Pointer {
     Send(in);
   }
 
-  bool TouchActive() const override {
+  bool TouchActive() const override
+  {
     return Clock::now() - last_touch_ < kTouchLinger;
   }
 
  private:
-  static INPUT Mouse(DWORD flags, int data = 0, LONG dx = 0, LONG dy = 0) {
+  static INPUT Mouse(DWORD flags, int data = 0, LONG dx = 0, LONG dy = 0)
+  {
     INPUT i{};
     i.type = INPUT_MOUSE;
     i.mi.dx = dx;
@@ -185,8 +240,10 @@ class WinPointer : public Pointer {
   }
 
   /// A mouse button going down or up.
-  static INPUT ButtonInput(MouseEvent::Button button, bool down) {
-    switch (button) {
+  static INPUT ButtonInput(MouseEvent::Button button, bool down)
+  {
+    switch (button)
+    {
       case MouseEvent::Button::kLeft:
         return Mouse(down ? MOUSEEVENTF_LEFTDOWN : MOUSEEVENTF_LEFTUP);
       case MouseEvent::Button::kRight:
@@ -201,7 +258,8 @@ class WinPointer : public Pointer {
     return Mouse(0);
   }
 
-  static INPUT KeyInput(WORD vk, bool up) {
+  static INPUT KeyInput(WORD vk, bool up)
+  {
     INPUT i{};
     i.type = INPUT_KEYBOARD;
     i.ki.wVk = vk;
@@ -209,13 +267,15 @@ class WinPointer : public Pointer {
     return i;
   }
 
-  static void Send(Inputs& in) {
+  static void Send(Inputs& in)
+  {
     SendInput(static_cast<UINT>(in.size()), in.data(), sizeof(INPUT));
   }
 
   /// A point on the monitor in screen pixels (Spanly is per-monitor DPI
   /// aware, so these are the monitor's own).
-  POINT Pixel(float x, float y) const {
+  POINT Pixel(float x, float y) const
+  {
     Rect b = DisplayBounds(display);
     return {static_cast<LONG>(std::lround(b.x + x * b.w)),
             static_cast<LONG>(std::lround(b.y + y * b.h))};
@@ -223,7 +283,8 @@ class WinPointer : public Pointer {
 
   /// Absolute coordinates (across the whole virtual desktop) for a
   /// point on the monitor.
-  INPUT MoveTo(float x, float y) const {
+  INPUT MoveTo(float x, float y) const
+  {
     Rect b = DisplayBounds(display);
     double px = b.x + x * b.w;
     double py = b.y + y * b.h;
@@ -250,7 +311,8 @@ class WinPointer : public Pointer {
 
 }  // namespace
 
-std::unique_ptr<Pointer> WinDesktop::MakePointer() {
+std::unique_ptr<Pointer> WinDesktop::MakePointer()
+{
   return std::make_unique<WinPointer>();
 }
 

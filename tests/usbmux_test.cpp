@@ -24,72 +24,98 @@
 #include "core/link/plain_link.hpp"
 #include "core/protocol/protocol.hpp"
 
-namespace spanly {
+namespace spanly
+{
 using std::chrono_literals::operator""ms;
 using std::chrono_literals::operator""s;
 
-namespace {
+namespace
+{
 
 /// usbmuxd, and the Spanly app on every device plugged into it: each
 /// connection says Listen (it gets the events) or Connect (it is then the
 /// app's own).
-class FakeUsbmuxd {
+class FakeUsbmuxd
+{
  public:
-  FakeUsbmuxd() : listener_(net::ListenTcp(0, true)) {
+  FakeUsbmuxd() : listener_(net::ListenTcp(0, true))
+  {
     server_ = std::thread([this] {
-      while (running_) {
+      while (running_)
+      {
         net::Socket s = net::Accept(listener_, 100);
-        if (s.Valid()) Serve(std::move(s));
+        if (s.Valid())
+        {
+          Serve(std::move(s));
+        }
       }
     });
   }
-  ~FakeUsbmuxd() {
+  ~FakeUsbmuxd()
+  {
     running_ = false;
     server_.join();
   }
   FakeUsbmuxd(const FakeUsbmuxd&) = delete;
   FakeUsbmuxd& operator=(const FakeUsbmuxd&) = delete;
 
-  net::Socket Open() const {
+  net::Socket Open() const
+  {
     return net::ConnectLoopback(net::LocalPort(listener_));
   }
 
   /// Tells the listener, once there is one, that a device came or went.
-  bool Tell(const std::string& type, int64_t id, const std::string& serial) {
+  bool Tell(const std::string& type, int64_t id, const std::string& serial)
+  {
     std::unique_lock l(m_);
     if (!changed_.wait_for(l, 5s, [this] { return events_.Valid(); }))
+    {
       return false;
+    }
     std::string event = usbmux::Plist(
         {{"MessageType", type}, {"SerialNumber", serial}}, {{"DeviceID", id}});
     return net::SendAll(events_, usbmux::Packet(event, 0));
   }
 
   /// The app's end of the next connection made to it; invalid if none comes.
-  net::Socket App() {
+  net::Socket App()
+  {
     std::unique_lock l(m_);
     if (!changed_.wait_for(l, 10s, [this] { return !apps_.empty(); }))
+    {
       return {};
+    }
     net::Socket s = std::move(apps_.front());
     apps_.pop_front();
     return s;
   }
 
  private:
-  void Serve(net::Socket s) {
+  void Serve(net::Socket s)
+  {
     net::SetReceiveTimeout(s, 5000);
     std::string request;
     std::array<uint8_t, 1024> buf{};
-    while (!request.contains("</plist>")) {
+    while (!request.contains("</plist>"))
+    {
       int64_t n = net::Receive(s, buf.data(), buf.size());
-      if (n <= 0) return;
+      if (n <= 0)
+      {
+        return;
+      }
       request.append(buf.data(), buf.data() + n);
     }
     if (!net::SendAll(s, usbmux::Packet(usbmux::Plist({}, {{"Number", 0}}), 1)))
+    {
       return;
+    }
     std::scoped_lock l(m_);
-    if (usbmux::String(request, "MessageType") == "Listen") {
+    if (usbmux::String(request, "MessageType") == "Listen")
+    {
       events_ = std::move(s);
-    } else {
+    }
+    else
+    {
       apps_.push_back(std::move(s));
     }
     changed_.notify_all();
@@ -105,16 +131,20 @@ class FakeUsbmuxd {
 };
 
 /// The computer let go of the app's connection, within a few seconds.
-bool Ended(const net::Socket& app) {
+bool Ended(const net::Socket& app)
+{
   net::SetReceiveTimeout(app, 5000);
   std::array<uint8_t, 1024> buf{};
   int64_t n = 1;
   for (auto end = Clock::now() + 5s; n > 0 && Clock::now() < end;)
+  {
     n = net::Receive(app, buf.data(), buf.size());
+  }
   return n == 0;
 }
 
-TEST(UsbMuxTest, PacketHeaderIsLittleEndian) {
+TEST(UsbMuxTest, PacketHeaderIsLittleEndian)
+{
   Bytes p = usbmux::Packet("<x/>", 7);
   ASSERT_EQ(p.size(), 20U);
   EXPECT_EQ(p[0], 20);  // whole length, header included
@@ -124,7 +154,8 @@ TEST(UsbMuxTest, PacketHeaderIsLittleEndian) {
   EXPECT_EQ(p[16], '<');
 }
 
-TEST(UsbMuxTest, WritesAndReadsPlists) {
+TEST(UsbMuxTest, WritesAndReadsPlists)
+{
   std::string plist = usbmux::Plist({{"MessageType", "Connect"}},
                                     {{"DeviceID", 42}, {"PortNumber", 12906}});
   EXPECT_NE(plist.find("<key>MessageType</key><string>Connect</string>"),
@@ -137,7 +168,8 @@ TEST(UsbMuxTest, WritesAndReadsPlists) {
             "a&lt;b&amp;c");  // kept escaped, as written
 }
 
-TEST(UsbMuxTest, ReadsAnAttachedEvent) {
+TEST(UsbMuxTest, ReadsAnAttachedEvent)
+{
   // As usbmuxd sends it: the device's properties nested in a dictionary.
   std::string event =
       "<plist version=\"1.0\"><dict><key>DeviceID</key><integer>3</integer>"
@@ -153,7 +185,8 @@ TEST(UsbMuxTest, ReadsAnAttachedEvent) {
 
 // The event can come before the link notices that its connection ended: closing
 // it then must not stop the watcher, which would miss every device after that.
-TEST(UsbMuxTest, UnpluggedWhileConnectedThenPluggedInAgain) {
+TEST(UsbMuxTest, UnpluggedWhileConnectedThenPluggedInAgain)
+{
   FakeUsbmuxd usbmuxd;
   std::atomic<int> hellos = 0;
   std::atomic<int> disconnects = 0;
@@ -169,17 +202,21 @@ TEST(UsbMuxTest, UnpluggedWhileConnectedThenPluggedInAgain) {
   hello.h = 1668;
   hello.dpi = 264;
   // usbmuxd gives a device a new ID each time it is plugged in.
-  for (int id = 1; id <= 2; ++id) {
+  for (int id = 1; id <= 2; ++id)
+  {
     ASSERT_TRUE(usbmuxd.Tell("Attached", id, "ipad"));
     net::Socket app = usbmuxd.App();
-    if (!app.Valid()) {
+    if (!app.Valid())
+    {
       // Its watcher may be stuck, and waiting for that would never end.
       [[maybe_unused]] const UsbMux* stuck = mux.release();
       FAIL() << "not connected to again after being unplugged";
     }
     ASSERT_TRUE(net::SendAll(app, Encode(Msg::kHello, hello.Encode())));
     for (auto end = Clock::now() + 5s; hellos < id && Clock::now() < end;)
+    {
       std::this_thread::sleep_for(5ms);
+    }
     ASSERT_EQ(hellos.load(), id);
     EXPECT_EQ(disconnects.load(), id - 1);
     ASSERT_TRUE(usbmuxd.Tell("Detached", id, "ipad"));

@@ -22,10 +22,12 @@
 #include "core/protocol/flow.hpp"
 #include "core/protocol/protocol.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 /// One beacon: who sent it, and whether it is open to pairing (SPB3).
-struct Heard {
+struct Heard
+{
   std::string id;  // hex of its 16-byte ID
   std::string name;
   bool pairable = false;
@@ -39,14 +41,16 @@ std::optional<Heard> ParseBeacon(ByteView packet);
 /// as ConnectTcp takes it.
 std::string AddressText(const net::Address& a);
 
-struct NearbyHost {
+struct NearbyHost
+{
   std::string id;
   std::string name;
   std::string address;    // where its beacon came from, to connect to
   bool pairable = false;  // open to pairing by code now
 };
 
-class Discovery {
+class Discovery
+{
  public:
   /// `own_id`: this computer's ID (hex), whose own beacon is left out.
   Discovery(std::string own_id, uint16_t port);
@@ -62,7 +66,8 @@ class Discovery {
   void Hear(ByteView packet, const std::string& address, bool ipv6);
 
  private:
-  struct Seen {
+  struct Seen
+  {
     std::string name;
     // the last address of each kind
     std::string v4;

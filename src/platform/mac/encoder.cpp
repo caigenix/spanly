@@ -21,9 +21,11 @@
 #include "platform/mac/mac_desktop.hpp"
 #include "platform/platform.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
-namespace {
+namespace
+{
 
 constexpr std::array<uint8_t, 4> kStartCode{0, 0, 0, 1};
 // VideoToolbox puts each NAL unit's length in front of it instead.
@@ -32,21 +34,36 @@ constexpr size_t kLengthSize = sizeof(uint32_t);
 /// Scales a frame to the encoder's size on the GPU: needed briefly when the
 /// stream changes size (e.g. the device moved to Wi-Fi) while frames of the old
 /// size are still arriving.
-class Scaler {
+class Scaler
+{
  public:
   Scaler() = default;
   Scaler(const Scaler&) = delete;
   Scaler& operator=(const Scaler&) = delete;
-  ~Scaler() {
+  ~Scaler()
+  {
     if (session_)
+    {
       VTPixelTransferSessionInvalidate(session_), CFRelease(session_);
-    if (pool_) CVPixelBufferPoolRelease(pool_);
+    }
+    if (pool_)
+    {
+      CVPixelBufferPoolRelease(pool_);
+    }
   }
 
-  CVPixelBufferRef Scale(CVPixelBufferRef in, int w, int h) {
-    if (!session_) VTPixelTransferSessionCreate(nullptr, &session_);
-    if (!pool_ || w != w_ || h != h_) {
-      if (pool_) CVPixelBufferPoolRelease(pool_);
+  CVPixelBufferRef Scale(CVPixelBufferRef in, int w, int h)
+  {
+    if (!session_)
+    {
+      VTPixelTransferSessionCreate(nullptr, &session_);
+    }
+    if (!pool_ || w != w_ || h != h_)
+    {
+      if (pool_)
+      {
+        CVPixelBufferPoolRelease(pool_);
+      }
       pool_ = nullptr;
       int format = kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange;
       CFNumberRef f = CFNumberCreate(nullptr, kCFNumberIntType, &format);
@@ -64,17 +81,22 @@ class Scaler {
           &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
       CVPixelBufferPoolCreate(nullptr, nullptr, attrs, &pool_);
       const std::array<CFTypeRef, 5> owned = {f, cw, ch, io, attrs};
-      for (CFTypeRef o : owned) CFRelease(o);
+      for (CFTypeRef o : owned)
+      {
+        CFRelease(o);
+      }
       w_ = w;
       h_ = h;
     }
     CVPixelBufferRef out = nullptr;
     if (!session_ || !pool_ ||
         CVPixelBufferPoolCreatePixelBuffer(nullptr, pool_, &out) !=
-            kCVReturnSuccess) {
+            kCVReturnSuccess)
+    {
       return nullptr;
     }
-    if (VTPixelTransferSessionTransferImage(session_, in, out) != noErr) {
+    if (VTPixelTransferSessionTransferImage(session_, in, out) != noErr)
+    {
       CVPixelBufferRelease(out);
       return nullptr;
     }
@@ -88,13 +110,16 @@ class Scaler {
   int h_ = 0;
 };
 
-class MacEncoder : public Encoder {
+class MacEncoder : public Encoder
+{
  public:
   MacEncoder(VTCompressionSessionRef s, Codec codec, int w, int h)
-      : session_(s), codec_(codec), w_(w), h_(h) {}
+      : session_(s), codec_(codec), w_(w), h_(h)
+  {}
   MacEncoder(const MacEncoder&) = delete;
   MacEncoder& operator=(const MacEncoder&) = delete;
-  ~MacEncoder() override {
+  ~MacEncoder() override
+  {
     VTCompressionSessionInvalidate(session_);
     CFRelease(session_);
   }
@@ -104,23 +129,30 @@ class MacEncoder : public Encoder {
   int Height() const override { return h_; }
   void RequestKeyframe() override { force_key_ = true; }
 
-  void SetBitrate(int bps) override {
+  void SetBitrate(int bps) override
+  {
     CFNumberRef n = CFNumberCreate(nullptr, kCFNumberIntType, &bps);
     VTSessionSetProperty(session_, kVTCompressionPropertyKey_AverageBitRate, n);
     CFRelease(n);
   }
 
-  void Encode(const Frame& frame) override {
+  void Encode(const Frame& frame) override
+  {
     auto* pb = static_cast<CVPixelBufferRef>(frame.image.get());
     CVPixelBufferRef scaled = nullptr;
-    if (frame.width != w_ || frame.height != h_) {
+    if (frame.width != w_ || frame.height != h_)
+    {
       std::scoped_lock l(scaler_lock_);
       scaled = scaler_.Scale(pb, w_, h_);
-      if (!scaled) return;
+      if (!scaled)
+      {
+        return;
+      }
       pb = scaled;
     }
     CFDictionaryRef props = nullptr;
-    if (force_key_.exchange(false)) {
+    if (force_key_.exchange(false))
+    {
       std::array<const void*, 1> keys = {kVTEncodeFrameOptionKey_ForceKeyFrame};
       std::array<const void*, 1> values = {kCFBooleanTrue};
       props = CFDictionaryCreate(nullptr, keys.data(), values.data(), 1,
@@ -132,18 +164,29 @@ class MacEncoder : public Encoder {
         session_, pb, CMClockGetTime(CMClockGetHostTimeClock()), kCMTimeInvalid,
         props, nullptr,
         ^(OSStatus status, VTEncodeInfoFlags, CMSampleBufferRef sb) {
-          if (status == noErr && sb) Emit(sb, captured);
+          if (status == noErr && sb)
+          {
+            Emit(sb, captured);
+          }
         });
-    if (props) CFRelease(props);
-    if (scaled) CVPixelBufferRelease(scaled);
+    if (props)
+    {
+      CFRelease(props);
+    }
+    if (scaled)
+    {
+      CVPixelBufferRelease(scaled);
+    }
   }
 
  private:
   /// VideoToolbox's thread: one picture after another.
-  void Emit(CMSampleBufferRef sb, Clock::time_point captured) {
+  void Emit(CMSampleBufferRef sb, Clock::time_point captured)
+  {
     bool key = true;
     if (CFArrayRef atts = CMSampleBufferGetSampleAttachmentsArray(sb, false);
-        atts && CFArrayGetCount(atts) > 0) {
+        atts && CFArrayGetCount(atts) > 0)
+    {
       const auto* a =
           static_cast<CFDictionaryRef>(CFArrayGetValueAtIndex(atts, 0));
       const auto* not_sync = static_cast<CFBooleanRef>(
@@ -152,23 +195,31 @@ class MacEncoder : public Encoder {
     }
     config_.Clear();
     if (CMFormatDescriptionRef fmt = CMSampleBufferGetFormatDescription(sb);
-        key && fmt) {
+        key && fmt)
+    {
       // H.264: SPS, PPS. HEVC: VPS, SPS, PPS.
       auto get = codec_ == Codec::kHevc
                      ? CMVideoFormatDescriptionGetHEVCParameterSetAtIndex
                      : CMVideoFormatDescriptionGetH264ParameterSetAtIndex;
       size_t count = 0;
       get(fmt, 0, nullptr, nullptr, &count, nullptr);
-      for (size_t i = 0; i < count; ++i) {
+      for (size_t i = 0; i < count; ++i)
+      {
         const uint8_t* p = nullptr;
         size_t n = 0;
-        if (get(fmt, i, &p, &n, nullptr, nullptr) != noErr || !p) continue;
+        if (get(fmt, i, &p, &n, nullptr, nullptr) != noErr || !p)
+        {
+          continue;
+        }
         config_.Append(kStartCode);
         config_.Append({p, n});
       }
     }
     CMBlockBufferRef bb = CMSampleBufferGetDataBuffer(sb);
-    if (!bb) return;
+    if (!bb)
+    {
+      return;
+    }
     // Lengths (4 bytes, big-endian) to start codes, in place: as long.
     static_assert(kStartCode.size() == kLengthSize);
     size_t total = CMBlockBufferGetDataLength(bb);
@@ -176,13 +227,20 @@ class MacEncoder : public Encoder {
     uint8_t* data = picture_.Extend(total);
     CMBlockBufferCopyDataBytes(bb, 0, total, data);
     size_t end = 0;  // of the whole units
-    while (end + kLengthSize <= total) {
+    while (end + kLengthSize <= total)
+    {
       size_t next = end + kLengthSize + LoadBig<uint32_t>(data + end);
-      if (next > total) break;
+      if (next > total)
+      {
+        break;
+      }
       std::ranges::copy(kStartCode, data + end);
       end = next;
     }
-    if (on_frame) on_frame({data, end}, key, config_, captured);
+    if (on_frame)
+    {
+      on_frame({data, end}, key, config_, captured);
+    }
   }
 
   VTCompressionSessionRef session_;
@@ -197,10 +255,13 @@ class MacEncoder : public Encoder {
   Buffer config_;
 };
 
-void SetNumber(VTCompressionSessionRef s, CFStringRef key, int value) {
+void SetNumber(VTCompressionSessionRef s, CFStringRef key, int value)
+{
   CFNumberRef n = CFNumberCreate(nullptr, kCFNumberIntType, &value);
   if (VTSessionSetProperty(s, key, n) != noErr)
+  {
     Log("encoder: could not set a property");
+  }
   CFRelease(n);
 }
 
@@ -208,7 +269,8 @@ void SetNumber(VTCompressionSessionRef s, CFStringRef key, int value) {
 
 std::unique_ptr<Encoder> MacDesktop::MakeEncoder(int width, int height, int fps,
                                                  int bitrate, Codec codec,
-                                                 DisplayId) {
+                                                 DisplayId)
+{
   std::array<const void*, 1> keys = {
       kVTVideoEncoderSpecification_EnableLowLatencyRateControl};
   std::array<const void*, 1> values = {kCFBooleanTrue};
@@ -221,7 +283,8 @@ std::unique_ptr<Encoder> MacDesktop::MakeEncoder(int width, int height, int fps,
       codec == Codec::kHevc ? kCMVideoCodecType_HEVC : kCMVideoCodecType_H264,
       spec, nullptr, nullptr, nullptr, nullptr, &s);
   CFRelease(spec);
-  if (status != noErr || !s) {
+  if (status != noErr || !s)
+  {
     Log("VTCompressionSessionCreate ({}) failed: {}",
         codec == Codec::kHevc ? "hevc" : "h264", status);
     return nullptr;

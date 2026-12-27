@@ -28,11 +28,14 @@
 #include "platform/windows/win.hpp"
 #include "platform/windows/win_desktop.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
-namespace {
+namespace
+{
 
-struct Monitor {
+struct Monitor
+{
   DisplayId id;
   std::wstring device;
   std::string description;
@@ -40,28 +43,38 @@ struct Monitor {
   bool primary;
 };
 
-DisplayId IdFor(const std::wstring& device) {
+DisplayId IdFor(const std::wstring& device)
+{
   // FNV-1a
   constexpr uint32_t kOffset = 2166136261U;
   constexpr uint32_t kPrime = 16777619U;
   uint32_t hash = kOffset;
-  for (wchar_t c : device) hash = (hash ^ static_cast<uint32_t>(c)) * kPrime;
+  for (wchar_t c : device)
+  {
+    hash = (hash ^ static_cast<uint32_t>(c)) * kPrime;
+  }
   return hash;
 }
 
-std::vector<Monitor> Monitors() {
+std::vector<Monitor> Monitors()
+{
   std::vector<Monitor> list;
   EnumDisplayMonitors(
       nullptr, nullptr,
       [](HMONITOR m, HDC, LPRECT, LPARAM out) -> BOOL {
         MONITORINFOEXW info{};
         info.cbSize = sizeof info;
-        if (!GetMonitorInfoW(m, &info)) return TRUE;
+        if (!GetMonitorInfoW(m, &info))
+        {
+          return TRUE;
+        }
         DISPLAY_DEVICEW dd{};
         dd.cb = sizeof dd;
         std::string description;
         if (EnumDisplayDevicesW(info.szDevice, 0, &dd, 0))
+        {
           description = win::Utf8(dd.DeviceString);
+        }
         reinterpret_cast<std::vector<Monitor>*>(out)->push_back(
             {IdFor(info.szDevice), info.szDevice, description, info.rcMonitor,
              (info.dwFlags & MONITORINFOF_PRIMARY) != 0});
@@ -71,14 +84,20 @@ std::vector<Monitor> Monitors() {
   return list;
 }
 
-std::optional<Monitor> FindMonitor(DisplayId id) {
-  for (auto& m : Monitors()) {
-    if (m.id == id) return m;
+std::optional<Monitor> FindMonitor(DisplayId id)
+{
+  for (auto& m : Monitors())
+  {
+    if (m.id == id)
+    {
+      return m;
+    }
   }
   return std::nullopt;
 }
 
-bool SetResolution(const std::wstring& device, int w, int h) {
+bool SetResolution(const std::wstring& device, int w, int h)
+{
   DEVMODEW mode{};
   mode.dmSize = sizeof mode;
   mode.dmPelsWidth = static_cast<DWORD>(w);
@@ -86,18 +105,22 @@ bool SetResolution(const std::wstring& device, int w, int h) {
   mode.dmFields = DM_PELSWIDTH | DM_PELSHEIGHT;
   LONG r = ChangeDisplaySettingsExW(device.c_str(), &mode, nullptr, 0, nullptr);
   if (r != DISP_CHANGE_SUCCESSFUL)
+  {
     Log("could not set the virtual monitor to {}x{} ({})", w, h, r);
+  }
   return r == DISP_CHANGE_SUCCESSFUL;
 }
 
-std::string Lower(std::string s) {
+std::string Lower(std::string s)
+{
   std::ranges::transform(s, s.begin(), [](unsigned char c) {
     return static_cast<char>(std::tolower(c));
   });
   return s;
 }
 
-bool IsVirtualName(const std::string& name) {
+bool IsVirtualName(const std::string& name)
+{
   std::string d = Lower(name);
   return d.find("virtual") != std::string::npos ||
          d.find("vdd") != std::string::npos ||
@@ -105,25 +128,37 @@ bool IsVirtualName(const std::string& name) {
 }
 
 /// The virtual display adapter, on the desktop or not.
-struct Adapter {
+struct Adapter
+{
   std::wstring device;  // \\.\DISPLAY3
   std::string description;
   bool attached;
 };
 
-std::optional<Adapter> VirtualAdapter() {
-  for (DWORD i = 0;; ++i) {
+std::optional<Adapter> VirtualAdapter()
+{
+  for (DWORD i = 0;; ++i)
+  {
     DISPLAY_DEVICEW a{};
     a.cb = sizeof a;
-    if (!EnumDisplayDevicesW(nullptr, i, &a, 0)) break;
-    if ((a.StateFlags & DISPLAY_DEVICE_PRIMARY_DEVICE) != 0) continue;
+    if (!EnumDisplayDevicesW(nullptr, i, &a, 0))
+    {
+      break;
+    }
+    if ((a.StateFlags & DISPLAY_DEVICE_PRIMARY_DEVICE) != 0)
+    {
+      continue;
+    }
     DISPLAY_DEVICEW monitor{};
     monitor.cb = sizeof monitor;
     std::string monitor_name;
     if (EnumDisplayDevicesW(a.DeviceName, 0, &monitor, 0))
+    {
       monitor_name = win::Utf8(monitor.DeviceString);
+    }
     std::string adapter_name = win::Utf8(a.DeviceString);
-    if (IsVirtualName(adapter_name) || IsVirtualName(monitor_name)) {
+    if (IsVirtualName(adapter_name) || IsVirtualName(monitor_name))
+    {
       return Adapter{a.DeviceName, adapter_name,
                      (a.StateFlags & DISPLAY_DEVICE_ATTACHED_TO_DESKTOP) != 0};
     }
@@ -131,12 +166,15 @@ std::optional<Adapter> VirtualAdapter() {
   return std::nullopt;
 }
 
-bool HasMode(const std::wstring& device, int w, int h) {
+bool HasMode(const std::wstring& device, int w, int h)
+{
   DEVMODEW mode{};
   mode.dmSize = sizeof mode;
-  for (DWORD i = 0; EnumDisplaySettingsW(device.c_str(), i, &mode); ++i) {
+  for (DWORD i = 0; EnumDisplaySettingsW(device.c_str(), i, &mode); ++i)
+  {
     if (static_cast<int>(mode.dmPelsWidth) == w &&
-        static_cast<int>(mode.dmPelsHeight) == h) {
+        static_cast<int>(mode.dmPelsHeight) == h)
+    {
       return true;
     }
   }
@@ -145,10 +183,15 @@ bool HasMode(const std::wstring& device, int w, int h) {
 
 /// Puts the monitor on the desktop (to the right of the others) at w x h, or
 /// takes it off (w = h = 0, as Settings' "Disconnect this display" does).
-bool SetAttached(const std::wstring& device, int w, int h) {
+bool SetAttached(const std::wstring& device, int w, int h)
+{
   RECT all{};
-  for (auto& m : Monitors()) {
-    if (m.device != device) UnionRect(&all, &all, &m.rect);
+  for (auto& m : Monitors())
+  {
+    if (m.device != device)
+    {
+      UnionRect(&all, &all, &m.rect);
+    }
   }
   DEVMODEW mode{};
   mode.dmSize = sizeof mode;
@@ -159,8 +202,11 @@ bool SetAttached(const std::wstring& device, int w, int h) {
   LONG r = ChangeDisplaySettingsExW(device.c_str(), &mode, nullptr,
                                     CDS_UPDATEREGISTRY | CDS_NORESET, nullptr);
   if (r == DISP_CHANGE_SUCCESSFUL)
+  {
     r = ChangeDisplaySettingsExW(nullptr, nullptr, nullptr, 0, nullptr);
-  if (r != DISP_CHANGE_SUCCESSFUL) {
+  }
+  if (r != DISP_CHANGE_SUCCESSFUL)
+  {
     Log("could not {} the virtual monitor ({})", w > 0 ? "attach" : "detach",
         r);
   }
@@ -169,13 +215,14 @@ bool SetAttached(const std::wstring& device, int w, int h) {
 
 /// The Virtual Display Driver's settings file, from where the driver looks
 /// (`HKLM\SOFTWARE\MikeTheTech\VirtualDisplayDriver`, `VDDPATH`).
-std::wstring VddSettingsFile() {
+std::wstring VddSettingsFile()
+{
   std::array<wchar_t, MAX_PATH> dir{};
   DWORD size = sizeof dir;
   if (RegGetValueW(HKEY_LOCAL_MACHINE,
                    L"SOFTWARE\\MikeTheTech\\VirtualDisplayDriver", L"VDDPATH",
-                   RRF_RT_REG_SZ, nullptr, dir.data(),
-                   &size) != ERROR_SUCCESS) {
+                   RRF_RT_REG_SZ, nullptr, dir.data(), &size) != ERROR_SUCCESS)
+  {
     return L"C:\\VirtualDisplayDriver\\vdd_settings.xml";  // its default
   }
   return std::wstring(dir.data()) + L"\\vdd_settings.xml";
@@ -183,13 +230,20 @@ std::wstring VddSettingsFile() {
 
 /// Tells the driver, through its pipe (open to every user), to read its
 /// settings again: it restarts its monitor with the modes listed there.
-bool ReloadVdd() {
+bool ReloadVdd()
+{
   const wchar_t* pipe = L"\\\\.\\pipe\\MTTVirtualDisplayPipe";
   constexpr DWORD kLongest = 2000;  // ms
-  if (!WaitNamedPipeW(pipe, kLongest)) return false;
+  if (!WaitNamedPipeW(pipe, kLongest))
+  {
+    return false;
+  }
   HANDLE h = CreateFileW(pipe, GENERIC_READ | GENERIC_WRITE, 0, nullptr,
                          OPEN_EXISTING, 0, nullptr);
-  if (h == INVALID_HANDLE_VALUE) return false;
+  if (h == INVALID_HANDLE_VALUE)
+  {
+    return false;
+  }
   DWORD mode = PIPE_READMODE_MESSAGE;
   SetNamedPipeHandleState(h, &mode, nullptr, nullptr);
   constexpr auto kCommand = std::to_array(L"RELOAD_DRIVER");
@@ -201,12 +255,14 @@ bool ReloadVdd() {
 
 /// Lists each size among the driver's resolutions (each device's own, as it
 /// first connects) and has it reload them. False if it can't.
-bool AddVddResolutions(const std::vector<std::pair<int, int>>& sizes) {
+bool AddVddResolutions(const std::vector<std::pair<int, int>>& sizes)
+{
   std::wstring path = VddSettingsFile();
   std::string xml;
   {
     std::ifstream in(path, std::ios::binary);
-    if (!in) {
+    if (!in)
+    {
       Log("can't read the Virtual Display Driver's settings");
       return false;
     }
@@ -215,13 +271,20 @@ bool AddVddResolutions(const std::vector<std::pair<int, int>>& sizes) {
     xml = s.str();
   }
   bool added = false;
-  for (auto [w, h] : sizes) {
+  for (auto [w, h] : sizes)
+  {
     std::regex listed("<width>\\s*" + std::to_string(w) +
                       "\\s*</width>\\s*<height>\\s*" + std::to_string(h) +
                       "\\s*</height>");
-    if (std::regex_search(xml, listed)) continue;
+    if (std::regex_search(xml, listed))
+    {
+      continue;
+    }
     size_t end = xml.find("</resolutions>");
-    if (end == std::string::npos) return false;
+    if (end == std::string::npos)
+    {
+      return false;
+    }
     std::string entry = "    <resolution>\r\n            <width>" +
                         std::to_string(w) + "</width>\r\n            <height>" +
                         std::to_string(h) +
@@ -231,9 +294,11 @@ bool AddVddResolutions(const std::vector<std::pair<int, int>>& sizes) {
     Log("adding {}x{} to the virtual monitor's resolutions", w, h);
     added = true;
   }
-  if (added) {
+  if (added)
+  {
     std::ofstream out(path, std::ios::binary | std::ios::trunc);
-    if (!(out << xml)) {
+    if (!(out << xml))
+    {
       Log("can't change the Virtual Display Driver's settings");
       return false;
     }
@@ -243,51 +308,79 @@ bool AddVddResolutions(const std::vector<std::pair<int, int>>& sizes) {
 
 /// The monitor's pixels for a device: all of its own (hi_dpi, "Retina"), or
 /// half each way ("Standard": larger things, fewer pixels to send).
-std::pair<int, int> PixelsFor(int w, int h, bool hi_dpi) {
-  if (hi_dpi) return {w, h};
+std::pair<int, int> PixelsFor(int w, int h, bool hi_dpi)
+{
+  if (hi_dpi)
+  {
+    return {w, h};
+  }
   return {(w / 2) & ~1, (h / 2) & ~1};
 }
 
-class WinVirtualDisplay : public VirtualDisplay {
+class WinVirtualDisplay : public VirtualDisplay
+{
  public:
   WinVirtualDisplay(Monitor m, int w, int h, bool hi_dpi)
-      : m_(std::move(m)), w_(w), h_(h), hi_dpi_(hi_dpi) {}
-  ~WinVirtualDisplay() override {
+      : m_(std::move(m)), w_(w), h_(h), hi_dpi_(hi_dpi)
+  {}
+  ~WinVirtualDisplay() override
+  {
     // Off the desktop until a device extends it again.
-    if (SetAttached(m_.device, 0, 0)) Log("virtual monitor detached");
+    if (SetAttached(m_.device, 0, 0))
+    {
+      Log("virtual monitor detached");
+    }
   }
   DisplayId Id() const override { return m_.id; }
   int DeviceW() const override { return w_; }
   int DeviceH() const override { return h_; }
   bool HiDpi() const override { return hi_dpi_; }
-  bool Resize(int w, int h) override {
+  bool Resize(int w, int h) override
+  {
     auto [pw, ph] = PixelsFor(w, h, hi_dpi_);
-    if (!SetResolution(m_.device, pw, ph)) return false;
+    if (!SetResolution(m_.device, pw, ph))
+    {
+      return false;
+    }
     w_ = w;
     h_ = h;
-    if (text_size_ > 0) win::SetScale(m_.device, text_size_);
+    if (text_size_ > 0)
+    {
+      win::SetScale(m_.device, text_size_);
+    }
     return true;
   }
   void SelectMode() override {}
-  void SetTextSize(int percent) override {
+  void SetTextSize(int percent) override
+  {
     text_size_ = percent;
     win::SetScale(m_.device, percent);
   }
 
-  void Place(Placement position,
-             const std::vector<DisplayId>& others) override {
+  void Place(Placement position, const std::vector<DisplayId>& others) override
+  {
     auto me = FindMonitor(m_.id);
-    if (!me) return;
+    if (!me)
+    {
+      return;
+    }
     RECT taken{};
-    for (auto& m : Monitors()) {
+    for (auto& m : Monitors())
+    {
       bool other = m.primary || std::ranges::find(others, m.id) != others.end();
-      if (m.id == m_.id || !other) continue;
+      if (m.id == m_.id || !other)
+      {
+        continue;
+      }
       UnionRect(&taken, &taken, &m.rect);
     }
     LONG w = me->rect.right - me->rect.left;
     LONG h = me->rect.bottom - me->rect.top;
     auto origin = win::Beside(taken, position, w, h);
-    if (!origin) return;
+    if (!origin)
+    {
+      return;
+    }
     DEVMODEW mode{};
     mode.dmSize = sizeof mode;
     mode.dmPosition.x = origin->x;
@@ -312,10 +405,13 @@ class WinVirtualDisplay : public VirtualDisplay {
 std::unique_ptr<VirtualDisplay> WinDesktop::MakeDisplay(int device_w,
                                                         int device_h, int,
                                                         bool hi_dpi, uint32_t,
-                                                        int) {
+                                                        int)
+{
   auto adapter = VirtualAdapter();
-  if (!adapter) {
-    if (!std::exchange(told_no_monitor_, true)) {
+  if (!adapter)
+  {
+    if (!std::exchange(told_no_monitor_, true))
+    {
       Log("no virtual monitor found: install Spanly with its setup program "
           "(it adds the Virtual Display Driver), or use Mirror");
     }
@@ -326,27 +422,34 @@ std::unique_ptr<VirtualDisplay> WinDesktop::MakeDisplay(int device_w,
   // the first time, after which the driver restarts its monitor (its device
   // name can change).
   if ((!HasMode(adapter->device, w, h) || !HasMode(adapter->device, h, w)) &&
-      AddVddResolutions({{w, h}, {h, w}})) {
+      AddVddResolutions({{w, h}, {h, w}}))
+  {
     constexpr int kLooks = 40;  // for 10 s
     constexpr auto kBetween = std::chrono::milliseconds(250);
-    for (int i = 0; i < kLooks; ++i) {
+    for (int i = 0; i < kLooks; ++i)
+    {
       std::this_thread::sleep_for(kBetween);
       auto again = VirtualAdapter();
-      if (again && HasMode(again->device, w, h)) {
+      if (again && HasMode(again->device, w, h))
+      {
         adapter = again;
         break;
       }
     }
   }
-  if (adapter->attached) {
+  if (adapter->attached)
+  {
     SetResolution(adapter->device, w, h);
-  } else {
+  }
+  else
+  {
     SetAttached(adapter->device, w, h);
   }
   auto list = Monitors();
   auto it = std::ranges::find_if(
       list, [&](const Monitor& m) { return m.device == adapter->device; });
-  if (it == list.end()) {
+  if (it == list.end())
+  {
     Log("the virtual monitor didn't come onto the desktop: use Mirror");
     return nullptr;
   }
@@ -354,66 +457,94 @@ std::unique_ptr<VirtualDisplay> WinDesktop::MakeDisplay(int device_w,
   return std::make_unique<WinVirtualDisplay>(*it, device_w, device_h, hi_dpi);
 }
 
-namespace win {
+namespace win
+{
 
-void DetachVirtualMonitor() {
+void DetachVirtualMonitor()
+{
   auto adapter = VirtualAdapter();
   if (adapter && adapter->attached && SetAttached(adapter->device, 0, 0))
+  {
     Log("virtual monitor detached (no device is using it)");
+  }
 }
 
 }  // namespace win
 
-std::unique_ptr<Desktop> Desktop::Create(Store&) {
+std::unique_ptr<Desktop> Desktop::Create(Store&)
+{
   return std::make_unique<WinDesktop>();
 }
 
-DisplayId WinDesktop::Main() {
-  for (auto& m : Monitors()) {
-    if (m.primary) return m.id;
+DisplayId WinDesktop::Main()
+{
+  for (auto& m : Monitors())
+  {
+    if (m.primary)
+    {
+      return m.id;
+    }
   }
   return 0;
 }
 
-std::optional<std::pair<int, int>> WinDesktop::Pixels(DisplayId id) const {
+std::optional<std::pair<int, int>> WinDesktop::Pixels(DisplayId id) const
+{
   auto m = FindMonitor(id);
-  if (!m) return std::nullopt;
+  if (!m)
+  {
+    return std::nullopt;
+  }
   DEVMODEW mode{};
   mode.dmSize = sizeof mode;
   if (!EnumDisplaySettingsW(m->device.c_str(), ENUM_CURRENT_SETTINGS, &mode))
+  {
     return std::nullopt;
+  }
   return std::pair{static_cast<int>(mode.dmPelsWidth),
                    static_cast<int>(mode.dmPelsHeight)};
 }
 
-Rect DisplayBounds(DisplayId id) {
+Rect DisplayBounds(DisplayId id)
+{
   auto m = FindMonitor(id);
-  if (!m) return {};
+  if (!m)
+  {
+    return {};
+  }
   return {static_cast<double>(m->rect.left), static_cast<double>(m->rect.top),
           static_cast<double>(m->rect.right - m->rect.left),
           static_cast<double>(m->rect.bottom - m->rect.top)};
 }
 
-Rect WinDesktop::Bounds(DisplayId id) const { return DisplayBounds(id); }
+Rect WinDesktop::Bounds(DisplayId id) const
+{
+  return DisplayBounds(id);
+}
 
-std::optional<DisplayId> WinDesktop::Named(const std::string& fragment) const {
-  for (auto& m : Monitors()) {
+std::optional<DisplayId> WinDesktop::Named(const std::string& fragment) const
+{
+  for (auto& m : Monitors())
+  {
     if (Lower(m.description).find(Lower(fragment)) != std::string::npos ||
-        Lower(win::Utf8(m.device)).find(Lower(fragment)) != std::string::npos) {
+        Lower(win::Utf8(m.device)).find(Lower(fragment)) != std::string::npos)
+    {
       return m.id;
     }
   }
   return std::nullopt;
 }
 
-Point WinDesktop::Cursor() const {
+Point WinDesktop::Cursor() const
+{
   POINT p{};
   GetCursorPos(&p);
   return {static_cast<double>(p.x), static_cast<double>(p.y)};
 }
 
 /// The monitor's device name for capture (`\\.\DISPLAY2`), or empty.
-std::wstring DisplayDevice(DisplayId id) {
+std::wstring DisplayDevice(DisplayId id)
+{
   auto m = FindMonitor(id);
   return m ? m->device : std::wstring();
 }

@@ -13,24 +13,29 @@
 #include <random>
 #include <vector>
 
-namespace spanly {
-namespace {
+namespace spanly
+{
+namespace
+{
 
-std::vector<uint8_t> Noise(int h, int pitch, uint32_t seed) {
+std::vector<uint8_t> Noise(int h, int pitch, uint32_t seed)
+{
   std::vector<uint8_t> px(static_cast<size_t>(pitch) * static_cast<size_t>(h));
   std::mt19937 rng(seed);
   std::ranges::generate(px, [&] { return static_cast<uint8_t>(rng()); });
   return px;
 }
 
-struct Case {
+struct Case
+{
   int sw;
   int sh;
   int w;
   int h;
 };
 
-TEST(Nv12Test, SimdMatchesPlain) {
+TEST(Nv12Test, SimdMatchesPlain)
+{
   // Same size (widths with and without a 16-pixel tail), scaled down and up.
   const auto cases = std::to_array<Case>({{64, 32, 64, 32},
                                           {70, 18, 70, 18},
@@ -39,7 +44,8 @@ TEST(Nv12Test, SimdMatchesPlain) {
                                           {1920, 1080, 1280, 720},
                                           {100, 60, 160, 96}});
   uint32_t seed = 1;
-  for (const auto& c : cases) {
+  for (const auto& c : cases)
+  {
     int pitch = c.sw * 4 + 12;  // rows padded, as GPU readbacks are
     auto src = Noise(c.sh, pitch, seed++);
     Bytes simd;
@@ -53,9 +59,11 @@ TEST(Nv12Test, SimdMatchesPlain) {
   }
 }
 
-TEST(Nv12Test, Colours) {
+TEST(Nv12Test, Colours)
+{
   // BT.601 limited range: Y, U, V of solid colours (B, G, R, A).
-  struct Colour {
+  struct Colour
+  {
     std::array<uint8_t, 4> bgra;
     uint8_t y;
     uint8_t u;
@@ -67,12 +75,18 @@ TEST(Nv12Test, Colours) {
                              {{0, 0, 255, 255}, 82, 90, 240},
                              {{0, 255, 0, 255}, 144, 54, 34},
                              {{255, 0, 0, 255}, 41, 240, 110}});
-  for (const auto& c : colours) {
+  for (const auto& c : colours)
+  {
     const int w = 32;
     const int h = 4;
     std::vector<uint8_t> src(static_cast<size_t>(w) * h * 4);
     for (size_t i = 0; i < src.size(); i += 4)
-      for (size_t k = 0; k < 4; ++k) src[i + k] = c.bgra[k];
+    {
+      for (size_t k = 0; k < 4; ++k)
+      {
+        src[i + k] = c.bgra[k];
+      }
+    }
     Bytes out;
     Nv12Rows rows;
     BgraToNv12(src.data(), w, h, w * 4, w, h, rows, out);

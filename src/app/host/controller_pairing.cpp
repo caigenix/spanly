@@ -19,29 +19,44 @@
 #include "core/log.hpp"
 #include "core/security/code_pairing.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-void Controller::ForgetDevice(const std::string& id) {
-  if (auto d = paired_.Forget(id)) Unpair(*d);
+void Controller::ForgetDevice(const std::string& id)
+{
+  if (auto d = paired_.Forget(id))
+  {
+    Unpair(*d);
+  }
 }
 
-void Controller::ForgetAllDevices() {
-  for (const auto& d : paired_.ForgetAll()) Unpair(d);
+void Controller::ForgetAllDevices()
+{
+  for (const auto& d : paired_.ForgetAll())
+  {
+    Unpair(d);
+  }
 }
 
 /// Its Wi-Fi connections end; if it is the device chosen for the cable, Spanly
 /// lets go of it there too, until it is chosen again (which pairs it again).
-void Controller::Unpair(const PairedDevice& d) {
+void Controller::Unpair(const PairedDevice& d)
+{
   Log("forgot {}", d.name);
   wifi_->CloseDevice(d.id);
   CloseCable(d.id);
-  if (!d.usb_serial.empty() && d.usb_serial == ChosenSerial()) {
+  if (!d.usb_serial.empty() && d.usb_serial == ChosenSerial())
+  {
     settings_.ClearDevice();
-    if (usb_) usb_->Disconnect();
+    if (usb_)
+    {
+      usb_->Disconnect();
+    }
   }
 }
 
-namespace {
+namespace
+{
 
 /// How long both users have to compare the codes.
 constexpr std::chrono::seconds kAskFor{120};
@@ -49,19 +64,30 @@ constexpr std::chrono::seconds kAskFor{120};
 constexpr std::chrono::seconds kAnswerSlack{10};
 
 /// The answer, or false if none came in time.
-bool Answer(std::future<bool>& f, std::chrono::seconds wait) {
-  try {
+bool Answer(std::future<bool>& f, std::chrono::seconds wait)
+{
+  try
+  {
     return f.wait_for(wait) == std::future_status::ready && f.get();
-  } catch (const std::future_error&) {
+  }
+  catch (const std::future_error&)
+  {
     return false;  // the question went away unanswered
   }
 }
 
 }  // namespace
 
-void Controller::OpenPairing() {
-  if (pairable_) return;
-  if (!settings_.wifi()) SetWifi(true);
+void Controller::OpenPairing()
+{
+  if (pairable_)
+  {
+    return;
+  }
+  if (!settings_.wifi())
+  {
+    SetWifi(true);
+  }
   pairable_ = true;
   beacon_->SetPairable(true);
   Log("open to pairing by code");
@@ -77,23 +103,40 @@ void Controller::OpenPairing() {
           "this computer while this message is open.",
           name_),
       text_.Tr("Stop Pairing"), "", close);
-  if (close_open_message_ == close) close_open_message_.reset();
-  if (code_question_) return ShowCode();  // a device asked: its code now
+  if (close_open_message_ == close)
+  {
+    close_open_message_.reset();
+  }
+  if (code_question_)
+  {
+    return ShowCode();  // a device asked: its code now
+  }
   // The user stopped: a device still on its way gets no.
   ClosePairing();
 }
 
-void Controller::ClosePairing() {
-  if (close_open_message_ && *close_open_message_) (*close_open_message_)();
-  if (!pairable_.exchange(false)) return;
+void Controller::ClosePairing()
+{
+  if (close_open_message_ && *close_open_message_)
+  {
+    (*close_open_message_)();
+  }
+  if (!pairable_.exchange(false))
+  {
+    return;
+  }
   beacon_->SetPairable(false);
   Log("closed to pairing by code");
 }
 
 /// The device's code, to compare with the one on its screen.
-void Controller::ShowCode() {
+void Controller::ShowCode()
+{
   auto q = std::exchange(code_question_, std::nullopt);
-  if (!q) return;
+  if (!q)
+  {
+    return;
+  }
   auto close = std::make_shared<std::function<void()>>();
   close_code_ = close;
   bool yes = platform::Confirm(
@@ -103,38 +146,57 @@ void Controller::ShowCode() {
           "Pair here and on the device.",
           q->code.substr(0, 3), q->code.substr(3), q->name),
       text_.Tr("Pair"), text_.Tr("Cancel"), close);
-  if (close_code_ == close) close_code_.reset();
+  if (close_code_ == close)
+  {
+    close_code_.reset();
+  }
   q->answer->set_value(yes);
 }
 
 /// The device's user said no (or nobody answered): the question goes away.
-void Controller::TakeBackCode() {
+void Controller::TakeBackCode()
+{
   if (auto q = std::exchange(code_question_, std::nullopt))
+  {
     q->answer->set_value(false);
-  if (close_code_ && *close_code_) (*close_code_)();
+  }
+  if (close_code_ && *close_code_)
+  {
+    (*close_code_)();
+  }
 }
 
-void Controller::PairByCode(net::Socket s, const std::string& peer) {
+void Controller::PairByCode(net::Socket s, const std::string& peer)
+{
   // Open only while the user has "Pair a Device" open, and for one at a time.
-  if (!pairable_ || pairing_busy_.exchange(true)) return;
-  struct Done {
+  if (!pairable_ || pairing_busy_.exchange(true))
+  {
+    return;
+  }
+  struct Done
+  {
     Controller* c;
     explicit Done(Controller* owner) : c(owner) {}
     Done(const Done&) = delete;
     Done& operator=(const Done&) = delete;
-    ~Done() {
+    ~Done()
+    {
       c->pairing_busy_ = false;
       // Over unless the "Pair a Device" message is still up (the device left
       // before its code showed: another may try).
       platform::RunOnMain([c = c] {
-        if (!c->close_open_message_) c->ClosePairing();
+        if (!c->close_open_message_)
+        {
+          c->ClosePairing();
+        }
       });
     }
   } done{this};
 
   pairing::Host side(s, {computer_id_, name_});
   auto agreement = side.Start();
-  if (!agreement) {
+  if (!agreement)
+  {
     Log("pairing with {}: it left before both had a code", peer);
     return;
   }
@@ -146,10 +208,16 @@ void Controller::PairByCode(net::Socket s, const std::string& peer) {
   platform::RunOnMain(
       [this, q = CodeQuestion{name, agreement->code, std::move(asked)}] {
         code_question_ = q;
-        if (close_open_message_) {
+        if (close_open_message_)
+        {
           // OpenPairing shows the code once its message is gone.
-          if (*close_open_message_) (*close_open_message_)();
-        } else {
+          if (*close_open_message_)
+          {
+            (*close_open_message_)();
+          }
+        }
+        else
+        {
           TakeBackCode();  // the user stopped pairing meanwhile
         }
       });
@@ -163,20 +231,32 @@ void Controller::PairByCode(net::Socket s, const std::string& peer) {
   std::future<bool> viewer_said = viewer.get_future();
   std::thread reader([this, &side, &viewer] {
     bool yes = side.ViewerAnswer();
-    if (!yes) platform::RunOnMain([this] { TakeBackCode(); });
+    if (!yes)
+    {
+      platform::RunOnMain([this] { TakeBackCode(); });
+    }
     viewer.set_value(yes);
   });
   bool here = Answer(user, kAskFor);
-  if (!here) platform::RunOnMain([this] { TakeBackCode(); });
+  if (!here)
+  {
+    platform::RunOnMain([this] { TakeBackCode(); });
+  }
   bool both = here && Answer(viewer_said, kAskFor);
   std::optional<Bytes> secret;
-  if (both) secret = paired_.Pair(id, name, "", true);
+  if (both)
+  {
+    secret = paired_.Pair(id, name, "", true);
+  }
   side.Finish(secret);
   s.Shutdown();  // the reader has its answer, or gives up now
   reader.join();
-  if (both) {
+  if (both)
+  {
     Log("paired with {} by code", name);
-  } else {
+  }
+  else
+  {
     Log("{} wasn't paired", name);
   }
 }

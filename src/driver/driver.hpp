@@ -14,7 +14,8 @@
 #include <atomic>
 #include <type_traits>
 
-enum {
+enum
+{
   kObjectPlugIn = kAudioObjectPlugInObject,  // 1
   kObjectDevice = 2,
   kObjectStreamInput = 3,
@@ -37,7 +38,8 @@ constexpr UInt32 kRingFrames = 16384;
 /// The plug-in, all of its state in one object. CoreAudio's reference to a
 /// driver points to a pointer to its calls: here the first member, so that each
 /// call finds the driver it is for in the reference it is given (Self).
-struct Driver {
+struct Driver
+{
   AudioServerPlugInDriverInterface* calls;
   std::atomic<UInt32> references{0};
   AudioServerPlugInHostRef host = nullptr;  // from Initialize on
@@ -52,7 +54,10 @@ struct Driver {
 };
 static_assert(std::is_standard_layout_v<Driver>);  // so calls is at its address
 
-inline Driver& Self(void* driver) { return *static_cast<Driver*>(driver); }
+inline Driver& Self(void* driver)
+{
+  return *static_cast<Driver*>(driver);
+}
 
 // properties.cpp
 Boolean SsHasProperty(AudioServerPlugInDriverRef, AudioObjectID, pid_t,

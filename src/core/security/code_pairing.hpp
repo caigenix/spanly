@@ -20,21 +20,24 @@
 #include "core/link/net.hpp"
 #include "core/security/crypto.hpp"
 
-namespace spanly::pairing {
+namespace spanly::pairing
+{
 
 /// A device's first bytes when it asks to pair (then no encryption until the
 /// secret).
 constexpr std::string_view kMagic = "SPP1";
 
 /// One side: its 16-byte ID and its name.
-struct Peer {
+struct Peer
+{
   Bytes id;
   std::string name;
 };
 
 /// What both sides agreed on: the code to show, the key the secret goes under,
 /// and who the device is.
-struct Agreement {
+struct Agreement
+{
   std::string code;
   crypto::Key key{};
   Peer peer;
@@ -50,7 +53,8 @@ std::string Code(ByteView viewer_key, ByteView host_key, ByteView viewer_nonce,
 
 /// The host's side on a connection whose "SPP1" has been read. Blocking; the
 /// socket's receive timeout bounds each wait.
-class Host {
+class Host
+{
  public:
   Host(const net::Socket& socket, Peer self);
 
@@ -72,7 +76,8 @@ class Host {
 
 /// The viewer's side: it connects to the host's port 27184 and sends "SPP1"
 /// itself. Blocking; the socket's receive timeout bounds each wait.
-class Viewer {
+class Viewer
+{
  public:
   Viewer(const net::Socket& socket, Peer self);
 

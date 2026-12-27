@@ -27,7 +27,8 @@
 #include "core/protocol/protocol.hpp"
 #include "platform/platform.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 class Stream;
 // In stream.cpp: what Streams and its streams share (the backend, the captures
@@ -37,7 +38,8 @@ struct CaptureRoute;
 
 /// What a stream captures and how it encodes it: two devices that would differ
 /// in none of these share one.
-struct StreamSettings {
+struct StreamSettings
+{
   platform::DisplayId display = 0;
   int width = 0;
   int height = 0;
@@ -49,7 +51,8 @@ struct StreamSettings {
 
 /// A device a stream streams to (DeviceSession), called on the thread each
 /// says.
-class StreamMember {
+class StreamMember
+{
  public:
   virtual ~StreamMember() = default;
   /// Capture thread: it wants pictures now (watching, on a connected link).
@@ -76,10 +79,12 @@ class StreamMember {
 
 /// The streams running now (Controller): finds the one a device can share, or
 /// makes it one. Main thread.
-class Streams {
+class Streams
+{
  public:
   /// What streams are made of: the system's, or a test's.
-  struct Backend {
+  struct Backend
+  {
     std::function<std::unique_ptr<platform::Capture>()> capture;
     std::function<std::unique_ptr<platform::Encoder>(
         int width, int height, int fps, int bitrate, platform::Codec codec,
@@ -120,7 +125,8 @@ class Streams {
   std::vector<std::weak_ptr<Stream>> streams_;
 };
 
-class Stream : public std::enable_shared_from_this<Stream> {
+class Stream : public std::enable_shared_from_this<Stream>
+{
  public:
   Stream(const Stream&) = delete;
   Stream& operator=(const Stream&) = delete;
@@ -147,7 +153,8 @@ class Stream : public std::enable_shared_from_this<Stream> {
 
  private:
   friend class Streams;
-  struct Entry {
+  struct Entry
+  {
     std::weak_ptr<StreamMember> member;
     const StreamMember* id = nullptr;
     bool sound = false;

@@ -26,43 +26,72 @@
 
 #include "core/log.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 std::optional<HostAddress> ParseAddress(std::string_view text,
-                                        uint16_t default_port) {
+                                        uint16_t default_port)
+{
   auto is_space = [](char c) { return c == ' ' || c == '\t'; };
-  while (!text.empty() && is_space(text.front())) text.remove_prefix(1);
-  while (!text.empty() && is_space(text.back())) text.remove_suffix(1);
-  if (text.empty()) return std::nullopt;
+  while (!text.empty() && is_space(text.front()))
+  {
+    text.remove_prefix(1);
+  }
+  while (!text.empty() && is_space(text.back()))
+  {
+    text.remove_suffix(1);
+  }
+  if (text.empty())
+  {
+    return std::nullopt;
+  }
   std::string_view host = text;
   std::string_view port;
   bool has_port = false;
-  if (text.front() == '[') {  // [v6]:port
+  if (text.front() == '[')  // [v6]:port
+  {
     size_t close = text.find(']');
-    if (close == std::string_view::npos) return std::nullopt;
+    if (close == std::string_view::npos)
+    {
+      return std::nullopt;
+    }
     host = text.substr(1, close - 1);
     std::string_view rest = text.substr(close + 1);
-    if (!rest.empty()) {
-      if (rest.front() != ':') return std::nullopt;
+    if (!rest.empty())
+    {
+      if (rest.front() != ':')
+      {
+        return std::nullopt;
+      }
       port = rest.substr(1);
       has_port = true;
     }
-  } else if (std::ranges::count(text, ':') == 1) {  // name or v4, with port
+  }
+  else if (std::ranges::count(text, ':') == 1)  // name or v4, with port
+  {
     size_t colon = text.find(':');
     host = text.substr(0, colon);
     port = text.substr(colon + 1);
     has_port = true;
   }  // several colons: a bare IPv6 address
-  if (host.empty() || std::ranges::any_of(host, is_space)) return std::nullopt;
-  if (has_port && port.empty()) return std::nullopt;
+  if (host.empty() || std::ranges::any_of(host, is_space))
+  {
+    return std::nullopt;
+  }
+  if (has_port && port.empty())
+  {
+    return std::nullopt;
+  }
   HostAddress out{std::string(host), default_port};
-  if (has_port) {
+  if (has_port)
+  {
     unsigned value = 0;
     auto [end, error] =
         std::from_chars(port.data(), port.data() + port.size(), value);
     constexpr unsigned kMaxPort = std::numeric_limits<uint16_t>::max();
     if (error != std::errc() || end != port.data() + port.size() ||
-        value == 0 || value > kMaxPort) {
+        value == 0 || value > kMaxPort)
+    {
       return std::nullopt;
     }
     out.port = static_cast<uint16_t>(value);
@@ -70,44 +99,66 @@ std::optional<HostAddress> ParseAddress(std::string_view text,
   return out;
 }
 
-namespace {
+namespace
+{
 
 #ifdef _WIN32
-bool SetBlocking(net::Handle h, bool blocking) {
+bool SetBlocking(net::Handle h, bool blocking)
+{
   u_long mode = blocking ? 0 : 1;
   return ioctlsocket(static_cast<SOCKET>(h), FIONBIO, &mode) == 0;
 }
-bool ConnectPending() { return WSAGetLastError() == WSAEWOULDBLOCK; }
+bool ConnectPending()
+{
+  return WSAGetLastError() == WSAEWOULDBLOCK;
+}
 /// What connect takes an address's length as.
 using AddressLength = int;
-int PollWrite(net::Handle h, int timeout_ms) {
+int PollWrite(net::Handle h, int timeout_ms)
+{
   WSAPOLLFD p{static_cast<SOCKET>(h), POLLWRNORM, 0};
   return WSAPoll(&p, 1, timeout_ms);
 }
 #else
-bool SetBlocking(net::Handle h, bool blocking) {
+bool SetBlocking(net::Handle h, bool blocking)
+{
   int flags = fcntl(h, F_GETFL, 0);
-  if (flags < 0) return false;
+  if (flags < 0)
+  {
+    return false;
+  }
   flags = blocking ? flags & ~O_NONBLOCK : flags | O_NONBLOCK;
   return fcntl(h, F_SETFL, flags) == 0;
 }
-bool ConnectPending() { return errno == EINPROGRESS; }
+bool ConnectPending()
+{
+  return errno == EINPROGRESS;
+}
 /// What connect takes an address's length as.
 using AddressLength = socklen_t;
-int PollWrite(net::Handle h, int timeout_ms) {
+int PollWrite(net::Handle h, int timeout_ms)
+{
   pollfd p{h, POLLOUT, 0};
   return ::poll(&p, 1, timeout_ms);
 }
 #endif
 
 /// One connection attempt, given up after `timeout_ms`.
-net::Socket TryConnect(const addrinfo* a, int timeout_ms) {
+net::Socket TryConnect(const addrinfo* a, int timeout_ms)
+{
   net::Socket s(static_cast<net::Handle>(
       ::socket(a->ai_family, a->ai_socktype, a->ai_protocol)));
-  if (!s.Valid() || !SetBlocking(s.handle(), false)) return {};
+  if (!s.Valid() || !SetBlocking(s.handle(), false))
+  {
+    return {};
+  }
   if (::connect(s.handle(), a->ai_addr,
-                static_cast<AddressLength>(a->ai_addrlen)) != 0) {
-    if (!ConnectPending() || PollWrite(s.handle(), timeout_ms) <= 0) return {};
+                static_cast<AddressLength>(a->ai_addrlen)) != 0)
+  {
+    if (!ConnectPending() || PollWrite(s.handle(), timeout_ms) <= 0)
+    {
+      return {};
+    }
     int error = 0;
 #ifdef _WIN32
     int len = sizeof error;
@@ -116,17 +167,22 @@ net::Socket TryConnect(const addrinfo* a, int timeout_ms) {
 #endif
     if (getsockopt(s.handle(), SOL_SOCKET, SO_ERROR,
                    reinterpret_cast<char*>(&error), &len) != 0 ||
-        error != 0) {
+        error != 0)
+    {
       return {};
     }
   }
-  if (!SetBlocking(s.handle(), true)) return {};
+  if (!SetBlocking(s.handle(), true))
+  {
+    return {};
+  }
   return s;
 }
 
 }  // namespace
 
-net::Socket ConnectTcp(const std::string& host, uint16_t port, int timeout_ms) {
+net::Socket ConnectTcp(const std::string& host, uint16_t port, int timeout_ms)
+{
   net::Init();
   addrinfo hints{};
   hints.ai_family = AF_UNSPEC;
@@ -135,15 +191,22 @@ net::Socket ConnectTcp(const std::string& host, uint16_t port, int timeout_ms) {
   addrinfo* list = nullptr;
   std::string service = std::to_string(port);
   if (getaddrinfo(host.c_str(), service.c_str(), &hints, &list) != 0 || !list)
+  {
     return {};
+  }
   // The time is shared out among the addresses (often an IPv6 and an IPv4).
   int count = 0;
-  for (const addrinfo* a = list; a; a = a->ai_next) ++count;
+  for (const addrinfo* a = list; a; a = a->ai_next)
+  {
+    ++count;
+  }
   constexpr int kMinEachMs = 500;
   int each = std::max(kMinEachMs, timeout_ms / std::max(count, 1));
   net::Socket s;
   for (const addrinfo* a = list; a && !s.Valid(); a = a->ai_next)
+  {
     s = TryConnect(a, each);
+  }
   freeaddrinfo(list);
   return s;
 }
@@ -153,31 +216,44 @@ net::Socket ConnectTcp(const std::string& host, uint16_t port, int timeout_ms) {
 ViewerLink::ViewerLink(net::Socket socket, Bytes own_id, SecretLookup secret)
     : socket_(std::move(socket)),
       own_id_(std::move(own_id)),
-      secret_(std::move(secret)) {
+      secret_(std::move(secret))
+{
   net::SetNoDelay(socket_);
 }
 
 ViewerLink::~ViewerLink() = default;
 
-std::optional<std::string> ViewerLink::Handshake() {
+std::optional<std::string> ViewerLink::Handshake()
+{
   constexpr int kAnswerMs = 5000;
   net::SetReceiveTimeout(socket_, kAnswerMs);
   auto client_nonce = crypto::Random<crypto::kNonceSize>();
   FixedBytes<crypto::kMagic.size() + crypto::kIdSize + crypto::kNonceSize>
       first;
-  for (char c : crypto::kMagic) first.U8(static_cast<uint8_t>(c));
+  for (char c : crypto::kMagic)
+  {
+    first.U8(static_cast<uint8_t>(c));
+  }
   first.Raw(own_id_).Raw(client_nonce);
-  if (!net::SendAll(socket_, first)) return std::nullopt;
+  if (!net::SendAll(socket_, first))
+  {
+    return std::nullopt;
+  }
   // The host's ID and nonce; a host that doesn't know us closes instead.
   std::array<uint8_t, crypto::kIdSize> id{};
   crypto::SessionNonce server_nonce{};
   if (!net::ReceiveAll(socket_, id) || !net::ReceiveAll(socket_, server_nonce))
+  {
     return std::nullopt;
+  }
   std::string host_id = ToHex(id);
   // Not trusted yet: only the first record, opened with keys from that host's
   // secret, shows it was really that host.
   std::optional<Bytes> secret = secret_ ? secret_(host_id) : std::nullopt;
-  if (!secret) return std::nullopt;
+  if (!secret)
+  {
+    return std::nullopt;
+  }
   crypto::Keys keys = crypto::ClientKeys(*secret, client_nonce, server_nonce);
   {
     std::scoped_lock l(m_);
@@ -187,10 +263,14 @@ std::optional<std::string> ViewerLink::Handshake() {
   return host_id;
 }
 
-void ViewerLink::Start() {
+void ViewerLink::Start()
+{
   {
     std::scoped_lock l(m_);
-    if (started_ || !sealer_) return;
+    if (started_ || !sealer_)
+    {
+      return;
+    }
     started_ = true;
   }
   last_receive_ = Clock::now().time_since_epoch().count();
@@ -199,64 +279,103 @@ void ViewerLink::Start() {
   std::thread([self] { self->WriteLoop(); }).detach();
 }
 
-bool ViewerLink::Closed() const {
+bool ViewerLink::Closed() const
+{
   std::scoped_lock l(m_);
   return closed_;
 }
 
-void ViewerLink::Send(Msg type, ByteView payload) {
+void ViewerLink::Send(Msg type, ByteView payload)
+{
   queue_.Push(type, payload);  // dropped once closed
 }
 
-void ViewerLink::Close(const std::string& reason) {
+void ViewerLink::Close(const std::string& reason)
+{
   {
     std::scoped_lock l(m_);
-    if (closed_) return;
+    if (closed_)
+    {
+      return;
+    }
     closed_ = true;
   }
   queue_.Close();      // wakes the writer
   socket_.Shutdown();  // wakes the reader
   Log("viewer: connection closed ({})", reason);
-  if (on_closed) on_closed(reason);
+  if (on_closed)
+  {
+    on_closed(reason);
+  }
 }
 
-void ViewerLink::ReadLoop() {
+void ViewerLink::ReadLoop()
+{
   constexpr int kWaitMs = 1000;
-  if (!receive_key_) return Close("no keys");  // Start() follows Handshake()
+  if (!receive_key_)
+  {
+    return Close("no keys");  // Start() follows Handshake()
+  }
   const crypto::Key& key = *receive_key_;
   net::SetReceiveTimeout(socket_, kWaitMs);
   ViewerReader reader;
   Bytes raw;
   net::ReadChunk chunk{};
-  while (!Closed()) {
+  while (!Closed())
+  {
     int64_t n = net::Receive(socket_, chunk.data(), chunk.size());
-    if (Closed()) return;
-    if (n == 0) return Close("the host ended it");
-    if (n < 0) {  // receive timeout: still a heartbeat every 0.5 s?
+    if (Closed())
+    {
+      return;
+    }
+    if (n == 0)
+    {
+      return Close("the host ended it");
+    }
+    if (n < 0)  // receive timeout: still a heartbeat every 0.5 s?
+    {
       auto silent =
           Clock::now().time_since_epoch().count() - last_receive_.load();
-      if (Clock::duration(silent) > kSilence) return Close("no heartbeat");
+      if (Clock::duration(silent) > kSilence)
+      {
+        return Close("no heartbeat");
+      }
       continue;
     }
     last_receive_ = Clock::now().time_since_epoch().count();
     raw.insert(raw.end(), chunk.begin(), chunk.begin() + n);
     // Records: length u32 + AES-256-GCM(ciphertext || tag).
     size_t off = 0;
-    while (raw.size() - off >= 4) {
+    while (raw.size() - off >= 4)
+    {
       size_t len = U32At(raw, off);
-      if (len > kMaxRecord) return Close("a record too long");
-      if (raw.size() - off - 4 < len) break;
+      if (len > kMaxRecord)
+      {
+        return Close("a record too long");
+      }
+      if (raw.size() - off - 4 < len)
+      {
+        break;
+      }
       auto plain = crypto::Open(ByteView(raw.data() + off + 4, len), key,
                                 receive_counter_++);
-      if (!plain) return Close("failed authentication");
+      if (!plain)
+      {
+        return Close("failed authentication");
+      }
       reader.Push(*plain);
       off += 4 + len;
     }
     raw.erase(raw.begin(), raw.begin() + static_cast<ptrdiff_t>(off));
-    while (auto m = reader.Next()) {
-      if (on_message) on_message(*m);
+    while (auto m = reader.Next())
+    {
+      if (on_message)
+      {
+        on_message(*m);
+      }
     }
-    if (reader.skipped > 0) {
+    if (reader.skipped > 0)
+    {
       Log("viewer: skipped {} bytes the host sent", reader.skipped);
       reader.skipped = 0;
     }
@@ -264,21 +383,35 @@ void ViewerLink::ReadLoop() {
 }
 
 /// Everything queued goes out together, each message in its own record.
-void ViewerLink::WriteLoop() {
+void ViewerLink::WriteLoop()
+{
   Buffer batch;
   Buffer wire;
-  while (true) {
+  while (true)
+  {
     SendQueue::Taken taken = queue_.Take(batch, kHeartbeatEvery);
-    if (taken == SendQueue::Taken::kClosed) return;
+    if (taken == SendQueue::Taken::kClosed)
+    {
+      return;
+    }
     // Nothing to say: a heartbeat every 0.5 s, so the host knows we're here.
-    if (taken == SendQueue::Taken::kTimeout) EncodeTo(batch, Msg::kNop);
+    if (taken == SendQueue::Taken::kTimeout)
+    {
+      EncodeTo(batch, Msg::kNop);
+    }
     {
       std::scoped_lock l(m_);
-      if (closed_ || !sealer_) return;  // Start() needs a sealer
+      if (closed_ || !sealer_)
+      {
+        return;  // Start() needs a sealer
+      }
       wire.Clear();
       sealer_->SealMessages(wire, batch);
     }
-    if (!net::SendAll(socket_, wire)) return Close("write failed");
+    if (!net::SendAll(socket_, wire))
+    {
+      return Close("write failed");
+    }
   }
 }
 

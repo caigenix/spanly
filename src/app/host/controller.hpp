@@ -36,13 +36,16 @@
 #include "core/link/usbmux.hpp"
 #include "core/security/paired.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-class Controller : public SessionHost {
+class Controller : public SessionHost
+{
  public:
   /// What the controller and its sessions make while they run: the system's
   /// (App), or a test's.
-  struct Backend {
+  struct Backend
+  {
     DeviceSession::Backend session;
     /// platform::PcmPlayer::Create
     std::function<std::unique_ptr<platform::PcmPlayer>(
@@ -62,7 +65,8 @@ class Controller : public SessionHost {
   /// What it works with, made by App. What is only referred to outlives it;
   /// the rest is its own, so that the threads of the links end before what
   /// they call.
-  struct Parts {
+  struct Parts
+  {
     const Options& opts;
     Settings& settings;
     PairedDevices& paired;
@@ -85,13 +89,15 @@ class Controller : public SessionHost {
   ~Controller() override;
   void Start();
 
-  const std::vector<std::shared_ptr<DeviceSession>>& Sessions() const {
+  const std::vector<std::shared_ptr<DeviceSession>>& Sessions() const
+  {
     return sessions_;
   }
 
   // SessionHost
   std::shared_ptr<DeviceSession> Primary() const override;
-  platform::Placement Position() const override {
+  platform::Placement Position() const override
+  {
     return opts_.position.value_or(settings_.position());
   }
   bool OnBattery() const override { return on_battery_; }
@@ -201,7 +207,8 @@ class Controller : public SessionHost {
 
   // Pairing by code. A device's code waits in code_question_ while the "Pair a
   // Device" message is being closed.
-  struct CodeQuestion {
+  struct CodeQuestion
+  {
     std::string name;
     std::string code;
     std::shared_ptr<std::promise<bool>> answer;

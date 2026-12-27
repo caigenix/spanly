@@ -36,6 +36,23 @@ What stays as it is: a class makes its own small helpers itself when they need n
 `platform::Supports`, `crypto::…`) are called directly, and the build picks the system's
 (`src/platform/<os>`); the log is one for the whole process.
 
+## Braces
+
+Allman style: an opening brace goes on a line of its own, under what it belongs to, and so does `else`.
+
+```cpp
+if (!link)
+{
+  return;
+}
+```
+
+- **Every body has braces**, also one of a single statement.
+- **A lambda's brace stays on its line**: a lambda is part of an expression. So do the braces of a value
+  (`Point p{1, 2};`) and of a short function inside its class (`size_t size() const { return size_; }`).
+- `clang-format -i` does all of it (`.clang-format`). The rest of the layout is the Google guide's: two
+  spaces, 80 columns.
+
 ## No globals
 
 State belongs to an object that somebody made and handed over. There is none at namespace scope, none in

@@ -38,7 +38,8 @@ extern "C" OSStatus AudioHardwareCreateProcessTap(void* description,
 extern "C" OSStatus AudioHardwareDestroyProcessTap(AudioObjectID tap)
     __attribute__((weak_import));
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
 using mac::Cls;
 using mac::NsString;
@@ -47,7 +48,8 @@ using mac::Pool;
 using mac::Ref;
 using mac::Send;
 
-namespace {
+namespace
+{
 
 constexpr size_t kPcmFrameBytes = kAudioChannels * sizeof(int16_t);
 constexpr int kPermissionNotAsked = 2;
@@ -58,18 +60,21 @@ constexpr int64_t kMutedWhenTapped = 2;  // CATapMutedWhenTapped
 constexpr OSStatus kNoMoreInput = 1;     // the converter's input, for now
 
 /// A Core Foundation object as the Objective-C one it is toll-free bridged to.
-Obj Ns(CFTypeRef cf) {
+Obj Ns(CFTypeRef cf)
+{
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
   return static_cast<Obj>(const_cast<void*>(cf));
 }
 
-AudioObjectPropertyAddress Global(AudioObjectPropertySelector selector) {
+AudioObjectPropertyAddress Global(AudioObjectPropertySelector selector)
+{
   return {selector, kAudioObjectPropertyScopeGlobal,
           kAudioObjectPropertyElementMain};
 }
 
 template <class T>
-bool Get(AudioObjectID object, AudioObjectPropertySelector selector, T* out) {
+bool Get(AudioObjectID object, AudioObjectPropertySelector selector, T* out)
+{
   auto a = Global(selector);
   UInt32 size = sizeof(T);
   return AudioObjectGetPropertyData(object, &a, 0, nullptr, &size,
@@ -85,46 +90,60 @@ using ResponsibleFn = pid_t (*)(pid_t);
 /// asked yet (TCC, private).
 using PreflightFn = int (*)(CFStringRef, CFDictionaryRef);
 
-pid_t Parent(pid_t pid) {
+pid_t Parent(pid_t pid)
+{
   proc_bsdshortinfo info{};
   if (proc_pidinfo(pid, PROC_PIDT_SHORTBSDINFO, 0, &info, sizeof info) !=
-      sizeof info) {
+      sizeof info)
+  {
     return 0;
   }
   return static_cast<pid_t>(info.pbsi_ppid);
 }
 
 bool BelongsTo(pid_t pid, const std::set<pid_t>& apps,
-               ResponsibleFn responsible) {
+               ResponsibleFn responsible)
+{
   if (apps.contains(pid) || (responsible && apps.contains(responsible(pid))))
+  {
     return true;
-  for (int up = 0; up < kMaxGenerations && pid > 1; ++up) {
+  }
+  for (int up = 0; up < kMaxGenerations && pid > 1; ++up)
+  {
     pid = Parent(pid);
-    if (apps.contains(pid)) return true;
+    if (apps.contains(pid))
+    {
+      return true;
+    }
   }
   return false;
 }
 
 /// Core Audio's objects for the processes that play these apps' sound.
 std::vector<AudioObjectID> SoundProcesses(const std::set<pid_t>& apps,
-                                          ResponsibleFn responsible) {
+                                          ResponsibleFn responsible)
+{
   auto a = Global(kAudioHardwarePropertyProcessObjectList);
   UInt32 size = 0;
   if (AudioObjectGetPropertyDataSize(kAudioObjectSystemObject, &a, 0, nullptr,
-                                     &size) != noErr) {
+                                     &size) != noErr)
+  {
     return {};
   }
   std::vector<AudioObjectID> all(size / sizeof(AudioObjectID));
   if (AudioObjectGetPropertyData(kAudioObjectSystemObject, &a, 0, nullptr,
-                                 &size, all.data()) != noErr) {
+                                 &size, all.data()) != noErr)
+  {
     return {};
   }
   all.resize(size / sizeof(AudioObjectID));
   std::vector<AudioObjectID> found;
-  for (AudioObjectID object : all) {
+  for (AudioObjectID object : all)
+  {
     pid_t pid = -1;
     if (Get(object, kAudioProcessPropertyPID, &pid) && pid != getpid() &&
-        BelongsTo(pid, apps, responsible)) {
+        BelongsTo(pid, apps, responsible))
+    {
       found.push_back(object);
     }
   }
@@ -132,24 +151,31 @@ std::vector<AudioObjectID> SoundProcesses(const std::set<pid_t>& apps,
   return found;
 }
 
-std::string DefaultOutputUid() {
+std::string DefaultOutputUid()
+{
   AudioObjectID device = kAudioObjectUnknown;
   if (!Get(kAudioObjectSystemObject, kAudioHardwarePropertyDefaultOutputDevice,
-           &device)) {
+           &device))
+  {
     return {};
   }
   CFStringRef uid = nullptr;
-  if (!Get(device, kAudioDevicePropertyDeviceUID, &uid) || !uid) return {};
+  if (!Get(device, kAudioDevicePropertyDeviceUID, &uid) || !uid)
+  {
+    return {};
+  }
   std::string s = mac::ToString(Ns(uid));
   CFRelease(uid);
   return s;
 }
 
 /// An NSArray of NSNumbers (toll-free bridged), owned.
-CFArrayRef CreateNumbers(const std::vector<AudioObjectID>& ids) {
+CFArrayRef CreateNumbers(const std::vector<AudioObjectID>& ids)
+{
   CFMutableArrayRef array =
       CFArrayCreateMutable(nullptr, 0, &kCFTypeArrayCallBacks);
-  for (AudioObjectID id : ids) {
+  for (AudioObjectID id : ids)
+  {
     auto v = static_cast<SInt32>(id);
     CFNumberRef n = CFNumberCreate(nullptr, kCFNumberSInt32Type, &v);
     CFArrayAppendValue(array, n);
@@ -159,11 +185,13 @@ CFArrayRef CreateNumbers(const std::vector<AudioObjectID>& ids) {
 }
 
 CFMutableDictionaryRef CreateDictionary(
-    std::initializer_list<std::pair<const char*, CFTypeRef>> entries) {
+    std::initializer_list<std::pair<const char*, CFTypeRef>> entries)
+{
   CFMutableDictionaryRef d =
       CFDictionaryCreateMutable(nullptr, 0, &kCFTypeDictionaryKeyCallBacks,
                                 &kCFTypeDictionaryValueCallBacks);
-  for (const auto& [key, value] : entries) {
+  for (const auto& [key, value] : entries)
+  {
     CFStringRef k =
         CFStringCreateWithCString(nullptr, key, kCFStringEncodingUTF8);
     CFDictionarySetValue(d, k, value);
@@ -172,17 +200,20 @@ CFMutableDictionaryRef CreateDictionary(
   return d;
 }
 
-CFStringRef CreateString(const std::string& s) {
+CFStringRef CreateString(const std::string& s)
+{
   return CFStringCreateWithCString(nullptr, s.c_str(), kCFStringEncodingUTF8);
 }
 
 /// Unknown (no TCC) means try, which asks.
-int AudioCapturePermission(PreflightFn preflight) {
+int AudioCapturePermission(PreflightFn preflight)
+{
   return preflight ? preflight(CFSTR("kTCCServiceAudioCapture"), nullptr)
                    : kPermissionNotAsked;
 }
 
-class MacAppSound : public AppSound {
+class MacAppSound : public AppSound
+{
  public:
   MacAppSound()
       : queue_(
@@ -193,24 +224,35 @@ class MacAppSound : public AppSound {
                     RTLD_LAZY)),
         preflight_(tcc_ ? reinterpret_cast<PreflightFn>(
                               dlsym(tcc_, "TCCAccessPreflight"))
-                        : nullptr) {}
+                        : nullptr)
+  {}
 
   MacAppSound(const MacAppSound&) = delete;
   MacAppSound& operator=(const MacAppSound&) = delete;
-  ~MacAppSound() override {
+  ~MacAppSound() override
+  {
     Stop();
     dispatch_sync_f(queue_, nullptr, [](void*) {});  // the last sound goes out
     dispatch_release(queue_);
-    if (tcc_) dlclose(tcc_);
+    if (tcc_)
+    {
+      dlclose(tcc_);
+    }
   }
 
-  void SetApps(const std::vector<int>& pids) override {
+  void SetApps(const std::vector<int>& pids) override
+  {
     std::set<pid_t> apps(pids.begin(), pids.end());
     auto processes = apps.empty() ? std::vector<AudioObjectID>{}
                                   : SoundProcesses(apps, responsible_);
-    if (processes.empty()) return Stop();
-    if (AudioCapturePermission(preflight_) == kPermissionDenied) {
-      if (!told_denied_) {
+    if (processes.empty())
+    {
+      return Stop();
+    }
+    if (AudioCapturePermission(preflight_) == kPermissionDenied)
+    {
+      if (!told_denied_)
+      {
         told_denied_ = true;
         Log("sound stays on the computer: allow Spanly under System Audio "
             "Recording Only (System Settings > Privacy & Security > Screen & "
@@ -220,12 +262,24 @@ class MacAppSound : public AppSound {
     }
     told_denied_ = false;
     std::string output = DefaultOutputUid();
-    if (tap_ != kAudioObjectUnknown && output != output_) Stop();  // headphones
-    if (tap_ == kAudioObjectUnknown) {
-      if (!Start(processes, output)) Stop();
-    } else if (processes != processes_ && !Retarget(processes)) {
+    if (tap_ != kAudioObjectUnknown && output != output_)
+    {
+      Stop();  // headphones
+    }
+    if (tap_ == kAudioObjectUnknown)
+    {
+      if (!Start(processes, output))
+      {
+        Stop();
+      }
+    }
+    else if (processes != processes_ && !Retarget(processes))
+    {
       Stop();
-      if (!Start(processes, output)) Stop();
+      if (!Start(processes, output))
+      {
+        Stop();
+      }
     }
   }
 
@@ -234,26 +288,32 @@ class MacAppSound : public AppSound {
   // a lock, to on_audio's: slots that go round.
   static constexpr UInt32 kSlotFrames = 16384;
   static constexpr size_t kSlots = 8;
-  struct Slot {
+  struct Slot
+  {
     MacAppSound* self = nullptr;
     std::atomic<bool> taken{false};
     size_t size = 0;
     std::array<uint8_t, kSlotFrames * kPcmFrameBytes> pcm{};
   };
 
-  struct Input {
+  struct Input
+  {
     const AudioBufferList* list;
     UInt32 frames;
     bool used;
   };
 
   /// A stereo tap of these processes that mutes them while it is read.
-  static Ref Description(const std::vector<AudioObjectID>& processes) {
+  static Ref Description(const std::vector<AudioObjectID>& processes)
+  {
     CFArrayRef numbers = CreateNumbers(processes);
     Ref d(Send(Send(Cls("CATapDescription"), "alloc"),
                "initStereoMixdownOfProcesses:", Ns(numbers)));
     CFRelease(numbers);
-    if (!d.get()) return d;
+    if (!d.get())
+    {
+      return d;
+    }
     Send<void>(d.get(), "setName:", NsString("Spanly"));
     Send<void>(d.get(), "setPrivate:", YES);
     Send<void>(d.get(), "setMuteBehavior:", kMutedWhenTapped);
@@ -261,23 +321,33 @@ class MacAppSound : public AppSound {
   }
 
   bool Start(const std::vector<AudioObjectID>& processes,
-             const std::string& output) {
+             const std::string& output)
+  {
     Pool pool;
     Ref description = Description(processes);
-    if (!description.get()) return false;
+    if (!description.get())
+    {
+      return false;
+    }
     if (OSStatus s = AudioHardwareCreateProcessTap(description.get(), &tap_);
-        s != noErr) {
+        s != noErr)
+    {
       Log("could not take apps' sound (tap error {})", s);
       return false;
     }
     CFStringRef tap_uid = nullptr;
     if (!Get(tap_, kAudioTapPropertyUID, &tap_uid) || !tap_uid ||
         !Get(tap_, kAudioTapPropertyFormat, &format_) ||
-        format_.mBytesPerFrame == 0 || format_.mSampleRate <= 0) {
-      if (tap_uid) CFRelease(tap_uid);
+        format_.mBytesPerFrame == 0 || format_.mSampleRate <= 0)
+    {
+      if (tap_uid)
+      {
+        CFRelease(tap_uid);
+      }
       return false;
     }
-    if (!MakeDevice(tap_uid, output)) {
+    if (!MakeDevice(tap_uid, output))
+    {
       CFRelease(tap_uid);
       return false;
     }
@@ -292,9 +362,13 @@ class MacAppSound : public AppSound {
     pcm.mBitsPerChannel = std::numeric_limits<uint16_t>::digits;
     pcm.mBytesPerFrame = pcm.mBytesPerPacket = kPcmFrameBytes;
     pcm.mFramesPerPacket = 1;
-    if (AudioConverterNew(&format_, &pcm, &converter_) != noErr) return false;
+    if (AudioConverterNew(&format_, &pcm, &converter_) != noErr)
+    {
+      return false;
+    }
     if (AudioDeviceCreateIOProcID(device_, IoProc, this, &proc_) != noErr ||
-        AudioDeviceStart(device_, proc_) != noErr) {
+        AudioDeviceStart(device_, proc_) != noErr)
+    {
       return false;
     }
     processes_ = processes;
@@ -303,7 +377,8 @@ class MacAppSound : public AppSound {
   }
 
   /// A private aggregate device reading the tap, clocked by the speakers.
-  bool MakeDevice(CFStringRef tap_uid, const std::string& output) {
+  bool MakeDevice(CFStringRef tap_uid, const std::string& output)
+  {
     CFUUIDRef uuid = CFUUIDCreate(nullptr);
     CFStringRef device_uid = CFUUIDCreateString(nullptr, uuid);
     CFRelease(uuid);
@@ -328,7 +403,8 @@ class MacAppSound : public AppSound {
         {kAudioAggregateDeviceSubDeviceListKey, subs},
         {kAudioAggregateDeviceTapListKey, taps},
     });
-    if (!output.empty()) {
+    if (!output.empty())
+    {
       CFDictionarySetValue(description,
                            CFSTR(kAudioAggregateDeviceMainSubDeviceKey),
                            output_uid);
@@ -341,7 +417,8 @@ class MacAppSound : public AppSound {
     CFRelease(taps);
     CFRelease(tap);
     CFRelease(device_uid);
-    if (s != noErr) {
+    if (s != noErr)
+    {
       Log("could not take apps' sound (device error {})", s);
       device_ = kAudioObjectUnknown;
       return false;
@@ -350,38 +427,54 @@ class MacAppSound : public AppSound {
   }
 
   /// The same tap (its UUID is its UID) for other apps, without stopping it.
-  bool Retarget(const std::vector<AudioObjectID>& processes) {
+  bool Retarget(const std::vector<AudioObjectID>& processes)
+  {
     Pool pool;
     CFStringRef uid = nullptr;
-    if (!Get(tap_, kAudioTapPropertyUID, &uid) || !uid) return false;
+    if (!Get(tap_, kAudioTapPropertyUID, &uid) || !uid)
+    {
+      return false;
+    }
     Obj uuid =
         Send(Send(Cls("NSUUID"), "alloc"), "initWithUUIDString:", Ns(uid));
     CFRelease(uid);
-    if (!uuid) return false;
+    if (!uuid)
+    {
+      return false;
+    }
     Ref description = Description(processes);
     Send<void>(description.get(), "setUUID:", uuid);
     mac::Release(uuid);
     Obj d = description.get();
     auto a = Global(kAudioTapPropertyDescription);
-    if (!d ||
-        AudioObjectSetPropertyData(tap_, &a, 0, nullptr, sizeof(Obj),
-                                   static_cast<const void*>(&d)) != noErr) {
+    if (!d || AudioObjectSetPropertyData(tap_, &a, 0, nullptr, sizeof(Obj),
+                                         static_cast<const void*>(&d)) != noErr)
+    {
       return false;
     }
     processes_ = processes;
     return true;
   }
 
-  void Stop() {
-    if (device_ != kAudioObjectUnknown) {
-      if (proc_) {
+  void Stop()
+  {
+    if (device_ != kAudioObjectUnknown)
+    {
+      if (proc_)
+      {
         AudioDeviceStop(device_, proc_);
         AudioDeviceDestroyIOProcID(device_, proc_);
       }
       AudioHardwareDestroyAggregateDevice(device_);
     }
-    if (tap_ != kAudioObjectUnknown) AudioHardwareDestroyProcessTap(tap_);
-    if (converter_) AudioConverterDispose(converter_);
+    if (tap_ != kAudioObjectUnknown)
+    {
+      AudioHardwareDestroyProcessTap(tap_);
+    }
+    if (converter_)
+    {
+      AudioConverterDispose(converter_);
+    }
     device_ = tap_ = kAudioObjectUnknown;
     proc_ = nullptr;
     converter_ = nullptr;
@@ -391,16 +484,24 @@ class MacAppSound : public AppSound {
 
   static OSStatus IoProc(AudioObjectID, const AudioTimeStamp*,
                          const AudioBufferList* in, const AudioTimeStamp*,
-                         AudioBufferList*, const AudioTimeStamp*, void* self) {
+                         AudioBufferList*, const AudioTimeStamp*, void* self)
+  {
     static_cast<MacAppSound*>(self)->Convert(in);
     return noErr;
   }
 
   /// The tap's format (the speakers' rate, float) to the device's.
-  void Convert(const AudioBufferList* in) {
-    if (!in || in->mNumberBuffers == 0) return;
+  void Convert(const AudioBufferList* in)
+  {
+    if (!in || in->mNumberBuffers == 0)
+    {
+      return;
+    }
     UInt32 frames = in->mBuffers[0].mDataByteSize / format_.mBytesPerFrame;
-    if (frames == 0) return;
+    if (frames == 0)
+    {
+      return;
+    }
     constexpr UInt32 kSpare = 32;  // frames the converter may hold back
     auto room =
         static_cast<UInt32>(frames * double{kAudioRate} / format_.mSampleRate) +
@@ -408,7 +509,8 @@ class MacAppSound : public AppSound {
     Slot& slot = slots_[next_slot_];
     // Far behind (or a buffer no speakers ask for): drop it.
     if (room > kSlotFrames || !on_audio ||
-        slot.taken.load(std::memory_order_acquire)) {
+        slot.taken.load(std::memory_order_acquire))
+    {
       return;
     }
     AudioBufferList out{
@@ -417,7 +519,10 @@ class MacAppSound : public AppSound {
     UInt32 made = room;
     OSStatus s = AudioConverterFillComplexBuffer(converter_, Supply, &input,
                                                  &made, &out, nullptr);
-    if ((s != noErr && s != kNoMoreInput) || made == 0) return;
+    if ((s != noErr && s != kNoMoreInput) || made == 0)
+    {
+      return;
+    }
     slot.self = this;
     slot.size = made * kPcmFrameBytes;
     slot.taken.store(true, std::memory_order_relaxed);
@@ -431,15 +536,20 @@ class MacAppSound : public AppSound {
 
   static OSStatus Supply(AudioConverterRef, UInt32* packets,
                          AudioBufferList* data, AudioStreamPacketDescription**,
-                         void* context) {
+                         void* context)
+  {
     auto* input = static_cast<Input*>(context);
-    if (input->used) {
+    if (input->used)
+    {
       *packets = 0;
       return kNoMoreInput;
     }
     input->used = true;
     UInt32 n = std::min(data->mNumberBuffers, input->list->mNumberBuffers);
-    for (UInt32 i = 0; i < n; ++i) data->mBuffers[i] = input->list->mBuffers[i];
+    for (UInt32 i = 0; i < n; ++i)
+    {
+      data->mBuffers[i] = input->list->mBuffers[i];
+    }
     *packets = input->frames;
     return noErr;
   }
@@ -463,14 +573,19 @@ class MacAppSound : public AppSound {
 
 }  // namespace
 
-bool AppSoundAvailable() {
+bool AppSoundAvailable()
+{
   return &AudioHardwareCreateProcessTap != nullptr &&
          &AudioHardwareDestroyProcessTap != nullptr &&
          Cls("CATapDescription") != nullptr;
 }
 
-std::unique_ptr<AppSound> AppSound::Create() {
-  if (!AppSoundAvailable()) return nullptr;
+std::unique_ptr<AppSound> AppSound::Create()
+{
+  if (!AppSoundAvailable())
+  {
+    return nullptr;
+  }
   return std::make_unique<MacAppSound>();
 }
 

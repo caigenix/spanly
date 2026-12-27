@@ -15,15 +15,19 @@
 
 #include "app/words.hpp"
 
-namespace spanly {
-namespace {
+namespace spanly
+{
+namespace
+{
 
-struct Parsed {
+struct Parsed
+{
   std::optional<Options> options;
   int exit_code = -1;  // not set
 };
 
-Parsed Parse(std::initializer_list<std::string> args) {
+Parsed Parse(std::initializer_list<std::string> args)
+{
   std::vector<std::string> all{"spanly"};
   all.insert(all.end(), args);
   std::vector<char*> argv;
@@ -38,7 +42,8 @@ Parsed Parse(std::initializer_list<std::string> args) {
   return p;
 }
 
-TEST(OptionsTest, TakesTheWordsForItsChoices) {
+TEST(OptionsTest, TakesTheWordsForItsChoices)
+{
   auto none = Parse({});
   ASSERT_TRUE(none.options.has_value());
   EXPECT_EQ(none.options->codec, platform::Codec::kHevc);
@@ -50,7 +55,8 @@ TEST(OptionsTest, TakesTheWordsForItsChoices) {
   EXPECT_TRUE(both.options->stats);
 }
 
-TEST(OptionsTest, SaysSoWhenAWordIsNoneOfThem) {
+TEST(OptionsTest, SaysSoWhenAWordIsNoneOfThem)
+{
   auto position = Parse({"--position", "lfet"});
   EXPECT_FALSE(position.options.has_value());
   EXPECT_EQ(position.exit_code, 2);
@@ -60,13 +66,18 @@ TEST(OptionsTest, SaysSoWhenAWordIsNoneOfThem) {
 }
 
 template <class E>
-void ExpectEveryWordReadsBack() {
-  for (E choice : kEvery<E>) EXPECT_EQ(FromWord<E>(Word(choice)), choice);
+void ExpectEveryWordReadsBack()
+{
+  for (E choice : kEvery<E>)
+  {
+    EXPECT_EQ(FromWord<E>(Word(choice)), choice);
+  }
   EXPECT_FALSE(FromWord<E>("").has_value());
   EXPECT_FALSE(FromWord<E>("none of them").has_value());
 }
 
-TEST(WordsTest, EveryChoiceReadsBack) {
+TEST(WordsTest, EveryChoiceReadsBack)
+{
   ExpectEveryWordReadsBack<Mode>();
   ExpectEveryWordReadsBack<Quality>();
   ExpectEveryWordReadsBack<Sound>();

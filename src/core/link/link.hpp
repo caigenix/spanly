@@ -18,21 +18,29 @@
 
 #include "core/protocol/protocol.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 class DeviceSession;
 
 /// What a send cost the calling thread, for --stats. Video over UDP goes out
 /// there and then; everything else is only queued for the link's writer.
-struct SendCost {
+struct SendCost
+{
   uint32_t datagrams = 0;
   uint32_t refused = 0;  // datagrams the system dropped (its queue was full)
   std::chrono::nanoseconds in_system{};  // in the system's send calls
 };
 
-class Link : public std::enable_shared_from_this<Link> {
+class Link : public std::enable_shared_from_this<Link>
+{
  public:
-  enum class Kind { kNone, kUsb, kWifi };
+  enum class Kind
+  {
+    kNone,
+    kUsb,
+    kWifi
+  };
 
   virtual ~Link() = default;
   virtual Kind kind() const { return Kind::kNone; }
@@ -41,7 +49,8 @@ class Link : public std::enable_shared_from_this<Link> {
   /// Queue a message for the device (dropped if the link isn't open). Its
   /// payload is `head` followed by `body`, so a header can go in front of a
   /// frame without copying the frame.
-  SendCost Send(Msg type, ByteView head = {}, ByteView body = {}) {
+  SendCost Send(Msg type, ByteView head = {}, ByteView body = {})
+  {
     return Transmit(type, head, body);
   }
   /// The paired device this connection proved to be (hex ID), where it must
@@ -91,8 +100,8 @@ class Link : public std::enable_shared_from_this<Link> {
 
  protected:
   /// What Send does on this kind of link.
-  virtual SendCost Transmit(Msg /*type*/, ByteView /*head*/,
-                            ByteView /*body*/) {
+  virtual SendCost Transmit(Msg /*type*/, ByteView /*head*/, ByteView /*body*/)
+  {
     return {};
   }
   /// Dispatch every complete message in `reader` to the callbacks.

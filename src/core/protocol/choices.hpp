@@ -11,18 +11,22 @@
 
 #include <cstdint>
 
-namespace spanly {
+namespace spanly
+{
 
 /// TOUCH and REMOTE_POINTER actions. A long press is a right click on the
 /// computer.
-enum class TouchAction : uint8_t {
+enum class TouchAction : uint8_t
+{
   kDown = 0,
   kMove = 1,
   kUp = 2,
   kLongPress = 3
 };
-constexpr bool Known(TouchAction a) {
-  switch (a) {
+constexpr bool Known(TouchAction a)
+{
+  switch (a)
+  {
     case TouchAction::kDown:
     case TouchAction::kMove:
     case TouchAction::kUp:
@@ -33,9 +37,15 @@ constexpr bool Known(TouchAction a) {
 }
 
 /// SCROLL's kind: the fingers, or the momentum after they lift.
-enum class ScrollKind : uint8_t { kFingers = 0, kMomentum = 1 };
-constexpr bool Known(ScrollKind k) {
-  switch (k) {
+enum class ScrollKind : uint8_t
+{
+  kFingers = 0,
+  kMomentum = 1
+};
+constexpr bool Known(ScrollKind k)
+{
+  switch (k)
+  {
     case ScrollKind::kFingers:
     case ScrollKind::kMomentum:
       return true;
@@ -44,9 +54,16 @@ constexpr bool Known(ScrollKind k) {
 }
 
 /// SCROLL's phase, numbered as macOS does.
-enum class ScrollPhase : uint8_t { kBegan = 1, kChanged = 2, kEnded = 4 };
-constexpr bool Known(ScrollPhase p) {
-  switch (p) {
+enum class ScrollPhase : uint8_t
+{
+  kBegan = 1,
+  kChanged = 2,
+  kEnded = 4
+};
+constexpr bool Known(ScrollPhase p)
+{
+  switch (p)
+  {
     case ScrollPhase::kBegan:
     case ScrollPhase::kChanged:
     case ScrollPhase::kEnded:
@@ -56,9 +73,15 @@ constexpr bool Known(ScrollPhase p) {
 }
 
 /// ZOOM: one step of a pinch, closer or further away.
-enum class ZoomStep : int8_t { kOut = -1, kIn = 1 };
-constexpr bool Known(ZoomStep s) {
-  switch (s) {
+enum class ZoomStep : int8_t
+{
+  kOut = -1,
+  kIn = 1
+};
+constexpr bool Known(ZoomStep s)
+{
+  switch (s)
+  {
     case ZoomStep::kOut:
     case ZoomStep::kIn:
       return true;
@@ -67,9 +90,16 @@ constexpr bool Known(ZoomStep s) {
 }
 
 /// SHARE_STATUS: the device's screen isn't shown any more, is, or won't be.
-enum class ShareState : uint8_t { kStopped = 0, kOn = 1, kDeclined = 2 };
-constexpr bool Known(ShareState s) {
-  switch (s) {
+enum class ShareState : uint8_t
+{
+  kStopped = 0,
+  kOn = 1,
+  kDeclined = 2
+};
+constexpr bool Known(ShareState s)
+{
+  switch (s)
+  {
     case ShareState::kStopped:
     case ShareState::kOn:
     case ShareState::kDeclined:
@@ -79,9 +109,15 @@ constexpr bool Known(ShareState s) {
 }
 
 /// MODE and SET_MODE: a display of its own, or the computer's main one.
-enum class Mode : uint8_t { kExtend = 0, kMirror = 1 };
-constexpr bool Known(Mode m) {
-  switch (m) {
+enum class Mode : uint8_t
+{
+  kExtend = 0,
+  kMirror = 1
+};
+constexpr bool Known(Mode m)
+{
+  switch (m)
+  {
     case Mode::kExtend:
     case Mode::kMirror:
       return true;
@@ -90,9 +126,16 @@ constexpr bool Known(Mode m) {
 }
 
 /// DISPLAY_OPTIONS' resolution: automatic, sharpest or lightest.
-enum class Quality : uint8_t { kAuto = 0, kRetina = 1, kStandard = 2 };
-constexpr bool Known(Quality q) {
-  switch (q) {
+enum class Quality : uint8_t
+{
+  kAuto = 0,
+  kRetina = 1,
+  kStandard = 2
+};
+constexpr bool Known(Quality q)
+{
+  switch (q)
+  {
     case Quality::kAuto:
     case Quality::kRetina:
     case Quality::kStandard:

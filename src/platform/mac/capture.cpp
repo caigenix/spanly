@@ -30,7 +30,8 @@
 // NOLINTNEXTLINE(readability-identifier-naming)
 extern "C" id SCStreamFrameInfoStatus;
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
 using mac::BlockObject;
 using mac::ClassBuilder;
@@ -44,7 +45,8 @@ using mac::Ref;
 using mac::Send;
 using mac::ToString;
 
-namespace {
+namespace
+{
 
 // SCStreamOutputType
 constexpr int64_t kScreenOutput = 0;
@@ -55,7 +57,8 @@ constexpr int kFrameComplete = 0;   // SCFrameStatusComplete
 /// ScreenCaptureKit audio (32-bit float, usually one buffer per channel) as 48
 /// kHz 16-bit interleaved stereo in `out`, whose memory is used again; false
 /// if it can't be read. Raw PCM is ~1.5 Mbit/s and adds no encoding delay.
-bool InterleavedInt16(CMSampleBufferRef sb, std::vector<int16_t>& out) {
+bool InterleavedInt16(CMSampleBufferRef sb, std::vector<int16_t>& out)
+{
   constexpr UInt32 kFloatBits = 32;
   constexpr float kLoudest = std::numeric_limits<int16_t>::max();
   constexpr size_t kMaxBuffers = 8;  // channels, each in a buffer of its own
@@ -63,7 +66,8 @@ bool InterleavedInt16(CMSampleBufferRef sb, std::vector<int16_t>& out) {
   const AudioStreamBasicDescription* asbd =
       fmt ? CMAudioFormatDescriptionGetStreamBasicDescription(fmt) : nullptr;
   if (!asbd || (asbd->mFormatFlags & kAudioFormatFlagIsFloat) == 0 ||
-      asbd->mBitsPerChannel != kFloatBits) {
+      asbd->mBitsPerChannel != kFloatBits)
+  {
     return false;
   }
   size_t size = 0;
@@ -73,13 +77,17 @@ bool InterleavedInt16(CMSampleBufferRef sb, std::vector<int16_t>& out) {
       std::array<std::byte,
                  sizeof(AudioBufferList) + (kMaxBuffers * sizeof(AudioBuffer))>
           raw{};
-  if (size > raw.size()) return false;
+  if (size > raw.size())
+  {
+    return false;
+  }
   auto* list = reinterpret_cast<AudioBufferList*>(raw.data());
   CMBlockBufferRef block = nullptr;
   if (CMSampleBufferGetAudioBufferListWithRetainedBlockBuffer(
           sb, nullptr, list, size, nullptr, nullptr,
           kCMSampleBufferFlag_AudioBufferList_Assure16ByteAlignment,
-          &block) != noErr) {
+          &block) != noErr)
+  {
     return false;
   }
   auto frames = static_cast<size_t>(CMSampleBufferGetNumSamples(sb));
@@ -87,20 +95,29 @@ bool InterleavedInt16(CMSampleBufferRef sb, std::vector<int16_t>& out) {
   bool planar = (asbd->mFormatFlags & kAudioFormatFlagIsNonInterleaved) != 0;
   constexpr size_t kStereo = 2;
   out.assign(frames * kStereo, 0);
-  if (frames > 0 && channels > 0 && list->mNumberBuffers > 0) {
-    for (size_t c = 0; c < kStereo; ++c) {
+  if (frames > 0 && channels > 0 && list->mNumberBuffers > 0)
+  {
+    for (size_t c = 0; c < kStereo; ++c)
+    {
       size_t src = std::min(c, channels - 1);  // mono -> both speakers
       const auto* samples =
           static_cast<const float*>(list->mBuffers[planar ? src : 0].mData);
-      if (!samples) continue;
-      for (size_t f = 0; f < frames; ++f) {
+      if (!samples)
+      {
+        continue;
+      }
+      for (size_t f = 0; f < frames; ++f)
+      {
         float v = planar ? samples[f] : samples[f * channels + src];
         out[f * kStereo + c] =
             static_cast<int16_t>(std::clamp(v, -1.0F, 1.0F) * kLoudest);
       }
     }
   }
-  if (block) CFRelease(block);
+  if (block)
+  {
+    CFRelease(block);
+  }
   return true;
 }
 
@@ -109,14 +126,17 @@ class MacCapture;
 /// What the delegate points to: outlives the capture (a stream winding down may
 /// still call back), and forgets it when it is destroyed. A few bytes per
 /// capture, never freed.
-struct Anchor {
+struct Anchor
+{
   std::mutex m;
   MacCapture* capture = nullptr;
 };
 
-class MacCapture : public Capture {
+class MacCapture : public Capture
+{
  public:
-  MacCapture() {
+  MacCapture()
+  {
     auto* attr = dispatch_queue_attr_make_with_qos_class(
         DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INTERACTIVE, 0);
     video_ = dispatch_queue_create("spanly.capture", attr);
@@ -128,16 +148,19 @@ class MacCapture : public Capture {
 
   MacCapture(const MacCapture&) = delete;
   MacCapture& operator=(const MacCapture&) = delete;
-  ~MacCapture() override {
+  ~MacCapture() override
+  {
     std::scoped_lock l(anchor_->m);
     anchor_->capture = nullptr;
   }
 
   void Start(DisplayId display, int width, int height, int fps, bool audio,
-             std::function<void(const std::string&)> done) override {
+             std::function<void(const std::string&)> done) override
+  {
     Pool pool;
     void (^handler)(Obj, Obj) = ^(Obj content, Obj error) {
-      if (!content) {
+      if (!content)
+      {
         done(error ? ToString(Send(error, "localizedDescription"))
                    : "no shareable content");
         return;
@@ -150,9 +173,13 @@ class MacCapture : public Capture {
                NO, YES, BlockObject(handler));
   }
 
-  void Resize(int width, int height) override {
+  void Resize(int width, int height) override
+  {
     std::scoped_lock l(m_);
-    if (!stream_) return;
+    if (!stream_)
+    {
+      return;
+    }
     Send<void>(config_.get(), "setWidth:", static_cast<size_t>(width));
     Send<void>(config_.get(), "setHeight:", static_cast<size_t>(height));
     Send<void>(stream_.get(),
@@ -160,9 +187,13 @@ class MacCapture : public Capture {
                nullptr);
   }
 
-  void SetShowsCursor(bool show) override {
+  void SetShowsCursor(bool show) override
+  {
     std::scoped_lock l(m_);
-    if (!stream_ || show == showing_cursor_) return;
+    if (!stream_ || show == showing_cursor_)
+    {
+      return;
+    }
     showing_cursor_ = show;
     Send<void>(config_.get(), "setShowsCursor:", static_cast<BOOL>(show));
     Send<void>(stream_.get(),
@@ -170,7 +201,8 @@ class MacCapture : public Capture {
                nullptr);
   }
 
-  void Stop(std::function<void()> done) override {
+  void Stop(std::function<void()> done) override
+  {
     Ref stream;
     {
       std::scoped_lock l(m_);
@@ -178,7 +210,10 @@ class MacCapture : public Capture {
       stream_ = Ref();
       last_.reset();
     }
-    if (!stream) return done();
+    if (!stream)
+    {
+      return done();
+    }
     void (^handler)(Obj) = ^(Obj) {
       done();
     };  // NOLINT(readability/braces): ends a block literal
@@ -186,14 +221,16 @@ class MacCapture : public Capture {
                "stopCaptureWithCompletionHandler:", BlockObject(handler));
   }
 
-  void ResendLast() override {
+  void ResendLast() override
+  {
     dispatch_async(video_, ^{
       std::optional<Frame> f;
       {
         std::scoped_lock l(m_);
         f = last_;
       }
-      if (f && on_frame) {
+      if (f && on_frame)
+      {
         f->captured = Clock::now();
         on_frame(*f);
       }
@@ -205,16 +242,24 @@ class MacCapture : public Capture {
              bool audio,
              // The blocks below keep a copy.
              // NOLINTNEXTLINE(performance-unnecessary-value-param)
-             std::function<void(const std::string&)> done) {
+             std::function<void(const std::string&)> done)
+  {
     Pool pool;
     Obj displays = Send(content, "displays");
     Obj display = nullptr;
     for (uint64_t i = 0, n = Send<uint64_t>(displays, "count");
-         i < n && !display; ++i) {
+         i < n && !display; ++i)
+    {
       Obj d = Send(displays, "objectAtIndex:", i);
-      if (Send<uint32_t>(d, "displayID") == display_id) display = d;
+      if (Send<uint32_t>(d, "displayID") == display_id)
+      {
+        display = d;
+      }
     }
-    if (!display) return done("display not shareable");
+    if (!display)
+    {
+      return done("display not shareable");
+    }
     Ref filter(Send(Send(Cls("SCContentFilter"), "alloc"),
                     "initWithDisplay:excludingWindows:", display,
                     Send(Cls("NSArray"), "array")));
@@ -228,7 +273,8 @@ class MacCapture : public Capture {
     Send<void>(config.get(), "setQueueDepth:", kQueueDepth);
     // SetShowsCursor() turns it on when useful.
     Send<void>(config.get(), "setShowsCursor:", NO);
-    if (audio) {
+    if (audio)
+    {
       Send<void>(config.get(), "setCapturesAudio:", YES);
       Send<void>(config.get(), "setSampleRate:", int64_t{kAudioRate});
       Send<void>(config.get(), "setChannelCount:", int64_t{kAudioChannels});
@@ -241,7 +287,8 @@ class MacCapture : public Capture {
     Send<BOOL>(stream.get(), "addStreamOutput:type:sampleHandlerQueue:error:",
                delegate_.get(), kScreenOutput, reinterpret_cast<Obj>(video_),
                &error);
-    if (audio) {
+    if (audio)
+    {
       Send<BOOL>(stream.get(), "addStreamOutput:type:sampleHandlerQueue:error:",
                  delegate_.get(), kAudioOutput, reinterpret_cast<Obj>(audio_),
                  &error);
@@ -259,28 +306,41 @@ class MacCapture : public Capture {
                "startCaptureWithCompletionHandler:", BlockObject(started));
   }
 
-  void Output(CMSampleBufferRef sb, int64_t type) {
-    if (!CMSampleBufferIsValid(sb)) return;
-    if (type == kAudioOutput) {
-      if (InterleavedInt16(sb, pcm_) && on_audio) {
+  void Output(CMSampleBufferRef sb, int64_t type)
+  {
+    if (!CMSampleBufferIsValid(sb))
+    {
+      return;
+    }
+    if (type == kAudioOutput)
+    {
+      if (InterleavedInt16(sb, pcm_) && on_audio)
+      {
         on_audio({reinterpret_cast<const uint8_t*>(pcm_.data()),
                   pcm_.size() * sizeof(int16_t)});
       }
       return;
     }
     CFArrayRef atts = CMSampleBufferGetSampleAttachmentsArray(sb, false);
-    if (!atts || CFArrayGetCount(atts) == 0) return;
+    if (!atts || CFArrayGetCount(atts) == 0)
+    {
+      return;
+    }
     const auto* info =
         static_cast<CFDictionaryRef>(CFArrayGetValueAtIndex(atts, 0));
     const auto* status = static_cast<CFNumberRef>(
         CFDictionaryGetValue(info, SCStreamFrameInfoStatus));
     int value = -1;
     if (!status || !CFNumberGetValue(status, kCFNumberIntType, &value) ||
-        value != kFrameComplete) {
+        value != kFrameComplete)
+    {
       return;
     }
     CVPixelBufferRef pb = CMSampleBufferGetImageBuffer(sb);
-    if (!pb) return;
+    if (!pb)
+    {
+      return;
+    }
     CFRetain(pb);
     Frame f{std::shared_ptr<void>(pb, [](void* p) { CFRelease(p); }),
             static_cast<int>(CVPixelBufferGetWidth(pb)),
@@ -289,10 +349,14 @@ class MacCapture : public Capture {
       std::scoped_lock l(m_);
       last_ = f;
     }
-    if (on_frame) on_frame(f);
+    if (on_frame)
+    {
+      on_frame(f);
+    }
   }
 
-  static Class DelegateClass() {
+  static Class DelegateClass()
+  {
     return ClassBuilder("SpanlyCaptureDelegate")
         .AddProtocol("SCStreamOutput")
         .AddProtocol("SCStreamDelegate")
@@ -302,7 +366,10 @@ class MacCapture : public Capture {
               auto* a = Owner<Anchor>(self);
               // The capture can't go away meanwhile.
               std::scoped_lock l(a->m);
-              if (a->capture) a->capture->Output(sb, type);
+              if (a->capture)
+              {
+                a->capture->Output(sb, type);
+              }
             },
             "v@:@^vq")
         .AddMethod(
@@ -318,7 +385,9 @@ class MacCapture : public Capture {
               auto* a = Owner<Anchor>(self);
               std::scoped_lock l(a->m);
               if (a->capture && a->capture->on_stop)
+              {
                 a->capture->on_stop(by_user);
+              }
             },
             "v@:@@")
         .Build();
@@ -338,7 +407,8 @@ class MacCapture : public Capture {
 
 }  // namespace
 
-std::unique_ptr<Capture> MacDesktop::MakeCapture() {
+std::unique_ptr<Capture> MacDesktop::MakeCapture()
+{
   return std::make_unique<MacCapture>();
 }
 

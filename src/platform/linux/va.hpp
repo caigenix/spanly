@@ -11,7 +11,8 @@
 
 #include <mutex>
 
-namespace spanly::platform::va {
+namespace spanly::platform::va
+{
 
 /// VA-API conversion and encoding are both installed (and SPANLY_NO_VA isn't
 /// set).
@@ -20,7 +21,8 @@ bool Available();
 const char* EncoderName(bool hevc = false);
 /// The capture's VA display, handed to the encoder so both use the same one.
 /// Any thread.
-class SharedDisplay {
+class SharedDisplay
+{
  public:
   SharedDisplay() = default;
   SharedDisplay(const SharedDisplay&) = delete;

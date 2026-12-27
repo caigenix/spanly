@@ -20,9 +20,11 @@
 #include "core/link/send_queue.hpp"
 #include "core/protocol/flow.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-class PlainLink : public Link {
+class PlainLink : public Link
+{
  public:
   /// `serial`: the device's USB serial (its UDID).
   PlainLink(net::Socket socket, std::string serial);
@@ -36,7 +38,8 @@ class PlainLink : public Link {
   bool Connected() const override;
   const std::string& Serial() const { return serial_; }
   /// The app said HELLO on it (its user agreed to connect).
-  bool SaidHello() const {
+  bool SaidHello() const
+  {
     std::scoped_lock l(m_);
     return hello_seen_;
   }

@@ -31,7 +31,8 @@
 #include "platform/mac/objc.hpp"
 #include "platform/platform.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
 using mac::BlockObject;
 using mac::Cls;
@@ -42,19 +43,25 @@ using mac::Ref;
 using mac::Send;
 using mac::ToString;
 
-namespace {
+namespace
+{
 
 constexpr const char* kDownload = "Spanly-mac.dmg";
 constexpr const char* kBundleId = "com.caigenix.spanly";
 constexpr const char* kAgent = "com.caigenix.spanly.agent";
 
-std::string AppBundle() {
+std::string AppBundle()
+{
   Pool pool;
   return ToString(Send(Send(Cls("NSBundle"), "mainBundle"), "bundlePath"));
 }
 
-std::string FromCf(CFStringRef s) {
-  if (!s) return {};
+std::string FromCf(CFStringRef s)
+{
+  if (!s)
+  {
+    return {};
+  }
   constexpr size_t kLongest = 256;  // of a name in a signature
   std::array<char, kLongest> buf{};
   return CFStringGetCString(s, buf.data(), buf.size(), kCFStringEncodingUTF8)
@@ -63,7 +70,8 @@ std::string FromCf(CFStringRef s) {
 }
 
 /// The team ID this copy is signed by, or empty (ad-hoc or self-signed).
-std::string OwnTeam() {
+std::string OwnTeam()
+{
   SecCodeRef self = nullptr;
   SecStaticCodeRef code = nullptr;
   CFDictionaryRef info = nullptr;
@@ -71,19 +79,30 @@ std::string OwnTeam() {
   if (SecCodeCopySelf(kSecCSDefaultFlags, &self) == errSecSuccess &&
       SecCodeCopyStaticCode(self, kSecCSDefaultFlags, &code) == errSecSuccess &&
       SecCodeCopySigningInformation(code, kSecCSSigningInformation, &info) ==
-          errSecSuccess) {
+          errSecSuccess)
+  {
     team = FromCf(static_cast<CFStringRef>(
         CFDictionaryGetValue(info, kSecCodeInfoTeamIdentifier)));
   }
-  if (info) CFRelease(info);
-  if (code) CFRelease(code);
-  if (self) CFRelease(self);
+  if (info)
+  {
+    CFRelease(info);
+  }
+  if (code)
+  {
+    CFRelease(code);
+  }
+  if (self)
+  {
+    CFRelease(self);
+  }
   return team;
 }
 
 /// Whether the app at `path` is Spanly, validly signed (everything in it too),
 /// by this copy's team when it has one.
-bool SignedLikeThisCopy(const std::string& path) {
+bool SignedLikeThisCopy(const std::string& path)
+{
   std::string team = OwnTeam();
   CFURLRef url = CFURLCreateFromFileSystemRepresentation(
       nullptr, reinterpret_cast<const UInt8*>(path.c_str()),
@@ -91,12 +110,14 @@ bool SignedLikeThisCopy(const std::string& path) {
   SecStaticCodeRef code = nullptr;
   OSStatus status = SecStaticCodeCreateWithPath(url, kSecCSDefaultFlags, &code);
   CFRelease(url);
-  if (status != errSecSuccess) {
+  if (status != errSecSuccess)
+  {
     Log("updates: {} has no signature ({})", path, status);
     return false;
   }
   std::string text = std::string("identifier \"") + kBundleId + "\"";
-  if (!team.empty()) {
+  if (!team.empty())
+  {
     text += " and anchor apple generic and certificate leaf[subject.OU] = \"" +
             team + "\"";
   }
@@ -110,17 +131,26 @@ bool SignedLikeThisCopy(const std::string& path) {
                                           kSecCSStrictValidate |
                                           kSecCSCheckNestedCode,
                                       requirement);
-  if (requirement) CFRelease(requirement);
+  if (requirement)
+  {
+    CFRelease(requirement);
+  }
   CFRelease(code);
   if (status != errSecSuccess)
+  {
     Log("updates: the new app's signature isn't {} ({})", text, status);
+  }
   return status == errSecSuccess;
 }
 
 /// POSIX shell quoting.
-std::string Quote(const std::string& s) {
+std::string Quote(const std::string& s)
+{
   std::string q = "'";
-  for (char c : s) q += c == '\'' ? std::string("'\\''") : std::string(1, c);
+  for (char c : s)
+  {
+    q += c == '\'' ? std::string("'\\''") : std::string(1, c);
+  }
   return q + "'";
 }
 
@@ -135,13 +165,18 @@ constexpr const char* kReplace =
 /// kReplace with the administrator password (main thread): false if it
 /// failed, `cancelled` if the user didn't give the password.
 bool ReplaceAsAdministrator(const std::string& new_app, const std::string& app,
-                            bool* cancelled) {
+                            bool* cancelled)
+{
   Pool pool;
   std::string command = "/bin/sh -c " + Quote(kReplace) + " sh " +
                         Quote(new_app) + " " + Quote(app);
   std::string escaped;
-  for (char c : command) {
-    if (c == '\\' || c == '"') escaped += '\\';
+  for (char c : command)
+  {
+    if (c == '\\' || c == '"')
+    {
+      escaped += '\\';
+    }
     escaped += c;
   }
   Ref script(Send(Send(Cls("NSAppleScript"), "alloc"), "initWithSource:",
@@ -149,7 +184,10 @@ bool ReplaceAsAdministrator(const std::string& new_app, const std::string& app,
                            "\" with administrator privileges")));
   Obj error = nullptr;
   Send(script.get(), "executeAndReturnError:", &error);
-  if (!error) return true;
+  if (!error)
+  {
+    return true;
+  }
   Obj number =
       Send(error, "objectForKey:", NsString("NSAppleScriptErrorNumber"));
   auto code = number ? Send<int64_t>(number, "longValue") : 0;
@@ -160,7 +198,8 @@ bool ReplaceAsAdministrator(const std::string& new_app, const std::string& app,
   return false;
 }
 
-void Detach(const std::string& mount) {
+void Detach(const std::string& mount)
+{
   RunProcess("/usr/bin/hdiutil", {"detach", mount, "-force"});
   rmdir(mount.c_str());
 }
@@ -169,7 +208,8 @@ void Detach(const std::string& mount) {
 /// quits. Started by the login item's agent (launchd names the job in
 /// XPC_SERVICE_NAME), the agent starts it again, so launchd goes on reopening
 /// it after a crash; otherwise it opens as an app does.
-void Relaunch(const std::string& app) {
+void Relaunch(const std::string& app)
+{
   // $0: this process; $1: "agent" or "app"; $2, $3: the agent's domain and
   // name; $4: the app.
   constexpr const char* kOpen =
@@ -181,19 +221,28 @@ void Relaunch(const std::string& app) {
       SpawnDetached("/bin/sh", {"-c", kOpen, std::to_string(getpid()),
                                 agent ? "agent" : "app",
                                 std::to_string(getuid()), kAgent, app});
-  if (!started) Log("updates: could not arrange for {} to open", app);
+  if (!started)
+  {
+    Log("updates: could not arrange for {} to open", app);
+  }
   Log("updates: installed; quitting for the new version");
   Quit();
 }
 
 }  // namespace
 
-std::optional<std::string> Fetch(const std::string& url, size_t max_bytes) {
+std::optional<std::string> Fetch(const std::string& url, size_t max_bytes)
+{
   if (!url.starts_with("https://") && !url.starts_with("file://"))
+  {
     return std::nullopt;
+  }
   Pool pool;
   Obj address = Send(Cls("NSURL"), "URLWithString:", NsString(url));
-  if (!address) return std::nullopt;
+  if (!address)
+  {
+    return std::nullopt;
+  }
   // Always what is there now.
   constexpr uint64_t kReloadIgnoringLocalCache = 1;  // NSURLRequestCachePolicy
   constexpr double kTimeout = 60;                    // seconds
@@ -209,14 +258,21 @@ std::optional<std::string> Fetch(const std::string& url, size_t max_bytes) {
         Send<BOOL>(response, "isKindOfClass:", Cls("NSHTTPURLResponse"));
     auto status = http ? Send<int64_t>(response, "statusCode") : kHttpOk;
     auto size = data ? Send<uint64_t>(data, "length") : 0;
-    if (error) {
+    if (error)
+    {
       Log("updates: {}: {}", url,
           ToString(Send(error, "localizedDescription")));
-    } else if (status != kHttpOk || size > max_bytes) {
+    }
+    else if (status != kHttpOk || size > max_bytes)
+    {
       Log("updates: {}: HTTP {}, {} bytes", url, status, size);
-    } else if (size == 0) {
+    }
+    else if (size == 0)
+    {
       result->emplace();
-    } else {
+    }
+    else
+    {
       result->emplace(
           static_cast<const char*>(Send<const void*>(data, "bytes")), size);
     }
@@ -231,16 +287,19 @@ std::optional<std::string> Fetch(const std::string& url, size_t max_bytes) {
   return *result;
 }
 
-void OpenLink(const std::string& url) {
+void OpenLink(const std::string& url)
+{
   Pool pool;
   Obj address = Send(Cls("NSURL"), "URLWithString:", NsString(url));
-  if (address) {
+  if (address)
+  {
     Send<BOOL>(Send(Cls("NSWorkspace"), "sharedWorkspace"),
                "openURL:", address);
   }
 }
 
-std::string UpdateDirectory() {
+std::string UpdateDirectory()
+{
   std::string dir = HomeDirectory() + "/Library/Caches/Spanly/Updates";
   std::error_code ec;
   std::filesystem::create_directories(dir, ec);
@@ -249,18 +308,21 @@ std::string UpdateDirectory() {
 
 /// Not where macOS runs a copy it hasn't let move yet (App Translocation), nor
 /// on a read-only disk (the disk image itself), nor outside an app bundle.
-std::string UpdateDownload() {
+std::string UpdateDownload()
+{
   std::string app = AppBundle();
-  struct statfs volume{};
+  struct statfs volume = {};
   if (!app.ends_with(".app") || app.contains("/AppTranslocation/") ||
-      statfs(app.c_str(), &volume) != 0 || (volume.f_flags & MNT_RDONLY) != 0) {
+      statfs(app.c_str(), &volume) != 0 || (volume.f_flags & MNT_RDONLY) != 0)
+  {
     return {};
   }
   return kDownload;
 }
 
 void InstallUpdate(const std::string& path,
-                   std::function<void(bool cancelled)> failed) {
+                   std::function<void(bool cancelled)> failed)
+{
   std::string app = AppBundle();
   // Mounting and checking take a few seconds: on a thread of their own.
   std::thread([path, app, failed = std::move(failed)] {
@@ -269,28 +331,35 @@ void InstallUpdate(const std::string& path,
     };
     std::string mount = std::filesystem::temp_directory_path().string() +
                         "/spanly-update.XXXXXX";
-    if (!mkdtemp(mount.data())) return fail(false);
+    if (!mkdtemp(mount.data()))
+    {
+      return fail(false);
+    }
     int status = -1;
     std::string out = RunProcess("/usr/bin/hdiutil",
                                  {"attach", path, "-nobrowse", "-noautoopen",
                                   "-readonly", "-mountpoint", mount},
                                  &status);
-    if (status != 0) {
+    if (status != 0)
+    {
       Log("updates: could not open {}: {}", path, out);
       rmdir(mount.c_str());
       return fail(false);
     }
     std::string new_app = mount + "/Spanly.app";
-    if (!SignedLikeThisCopy(new_app)) {
+    if (!SignedLikeThisCopy(new_app))
+    {
       Detach(mount);
       return fail(false);
     }
     std::string parent = std::filesystem::path(app).parent_path().string();
-    if (access(parent.c_str(), W_OK) == 0 && access(app.c_str(), W_OK) == 0) {
+    if (access(parent.c_str(), W_OK) == 0 && access(app.c_str(), W_OK) == 0)
+    {
       out =
           RunProcess("/bin/sh", {"-c", kReplace, "sh", new_app, app}, &status);
       Detach(mount);
-      if (status != 0) {
+      if (status != 0)
+      {
         Log("updates: could not replace {}: {}", app, out);
         return fail(false);
       }
@@ -302,9 +371,12 @@ void InstallUpdate(const std::string& path,
       bool cancelled = false;
       bool replaced = ReplaceAsAdministrator(new_app, app, &cancelled);
       Detach(mount);
-      if (replaced) {
+      if (replaced)
+      {
         Relaunch(app);
-      } else {
+      }
+      else
+      {
         failed(cancelled);
       }
     });

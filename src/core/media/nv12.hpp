@@ -12,11 +12,13 @@
 
 #include "core/protocol/protocol.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 /// The rows a conversion that scales gathers its pixels in: its caller keeps
 /// them for the next picture, whose conversion then allocates nothing.
-struct Nv12Rows {
+struct Nv12Rows
+{
   std::vector<uint32_t> columns;  // each output pixel's in the picture
   std::array<std::vector<uint32_t>, 2> pixels;
 };

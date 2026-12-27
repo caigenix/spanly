@@ -22,9 +22,11 @@
 #include "core/security/paired.hpp"
 #include "platform/platform.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-class App {
+class App
+{
  public:
   /// Before the event loop runs. `store` outlives it.
   App(Options opts, platform::Store& store);

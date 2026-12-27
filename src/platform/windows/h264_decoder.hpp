@@ -15,9 +15,11 @@
 
 #include "core/protocol/protocol.hpp"
 
-namespace spanly::platform::win {
+namespace spanly::platform::win
+{
 
-class H264Decoder {
+class H264Decoder
+{
  public:
   /// Each decoded picture: BGRA pixels, width, height.
   using Picture = std::function<void(std::vector<uint32_t>&, int, int)>;

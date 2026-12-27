@@ -10,47 +10,70 @@
 
 #include "app/host/controller.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-namespace {
+namespace
+{
 
-void Play(platform::Pointer& p, const TouchEvent& e) {
+void Play(platform::Pointer& p, const TouchEvent& e)
+{
   p.Touch(e.action, e.x, e.y);
 }
-void Play(platform::Pointer& p, const ScrollEvent& e) {
+void Play(platform::Pointer& p, const ScrollEvent& e)
+{
   p.Scroll(e.kind, e.phase, e.last, e.x, e.y, e.dx, e.dy);
 }
-void Play(platform::Pointer& p, const ZoomEvent& e) {
+void Play(platform::Pointer& p, const ZoomEvent& e)
+{
   p.Zoom(e.step, e.x, e.y);
 }
-void Play(platform::Pointer& p, const PenEvent& e) { p.Pen(e); }
-void Play(platform::Pointer& p, const MouseEvent& e) { p.Mouse(e); }
-void Play(platform::Pointer& p, const WheelEvent& e) {
+void Play(platform::Pointer& p, const PenEvent& e)
+{
+  p.Pen(e);
+}
+void Play(platform::Pointer& p, const MouseEvent& e)
+{
+  p.Mouse(e);
+}
+void Play(platform::Pointer& p, const WheelEvent& e)
+{
   p.Wheel(e.x, e.y, e.dx, e.dy);
 }
-void Play(platform::Pointer& p, const KeyEvent& e) {
-  switch (e.kind) {
+void Play(platform::Pointer& p, const KeyEvent& e)
+{
+  switch (e.kind)
+  {
     case KeyEvent::Kind::kHid:
       return p.Key(e.usage, e.pressed);
     case KeyEvent::Kind::kText:
-      if (!e.text.empty()) p.Text(e.text);
+      if (!e.text.empty())
+      {
+        p.Text(e.text);
+      }
       return;
     case KeyEvent::Kind::kAndroidKey:  // for hosts that are touch screens
     case KeyEvent::Kind::kGlobal:
       return;
   }
 }
-void Play(platform::Pointer& p, const TouchesEvent& e) { p.Touches(e); }
+void Play(platform::Pointer& p, const TouchesEvent& e)
+{
+  p.Touches(e);
+}
 
 }  // namespace
 
 /// Link threads.
-void Controller::WireInput(const std::shared_ptr<Link>& link) {
+void Controller::WireInput(const std::shared_ptr<Link>& link)
+{
   auto input = [this, weak = std::weak_ptr<Link>(link)](auto event) {
     auto l = weak.lock();
     auto s = l ? l->Session() : nullptr;
     if (s && input_.Push({std::move(s), std::move(event)}))
+    {
       platform::RunOnMain([this] { PlayInput(); });
+    }
   };
   link->on_touch = [input](TouchAction action, float x, float y) {
     input(TouchEvent{action, x, y});
@@ -76,12 +99,15 @@ void Controller::WireInput(const std::shared_ptr<Link>& link) {
 }
 
 /// Main thread.
-void Controller::PlayInput() {
+void Controller::PlayInput()
+{
   // Its own while it runs: playing one may let the system call back here.
   InputQueue::Batch batch = std::move(played_);
   input_.Take(batch);
-  if (platform::AccessibilityAllowed()) {
-    for (const InputEvent& e : batch) {
+  if (platform::AccessibilityAllowed())
+  {
+    for (const InputEvent& e : batch)
+    {
       pointer_->display = e.session->display_id();
       std::visit([this](const auto& what) { Play(*pointer_, what); }, e.what);
     }

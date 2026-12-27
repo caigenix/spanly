@@ -15,16 +15,23 @@
 
 #include "core/protocol/protocol.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 /// A link with nothing to send says so this often: a heartbeat.
 constexpr std::chrono::milliseconds kHeartbeatEvery{500};
 /// A link that heard nothing for this long is taken for dead.
 constexpr std::chrono::seconds kSilence{4};
 
-class SendQueue {
+class SendQueue
+{
  public:
-  enum class Taken { kBatch, kTimeout, kClosed };
+  enum class Taken
+  {
+    kBatch,
+    kTimeout,
+    kClosed
+  };
 
   /// Appends one message, its payload `head` followed by `body`; dropped once
   /// closed.

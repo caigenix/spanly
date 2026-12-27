@@ -10,9 +10,11 @@
 
 #include "platform/platform.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-struct Options {
+struct Options
+{
   static constexpr int kBatteryFps = 30;
   static constexpr double kLingerSeconds = 10;
 

@@ -16,21 +16,25 @@
 #include <string>
 #endif
 
-namespace spanly {
-namespace {
+namespace spanly
+{
+namespace
+{
 
 /// One per process: the log is one file, which any function writes to on any
 /// thread; handing it to each would put it in every signature.
 /// Never destroyed: threads that outlive main (the links, the UDP receiver)
 /// may log while exit() runs the static destructors, and on macOS locking a
 /// destroyed mutex throws.
-struct Sink {
+struct Sink
+{
   std::mutex lock;
   FILE* file = nullptr;
   bool to_stderr = true;
 };
 
-Sink& Out() {
+Sink& Out()
+{
   // One per process: see above.
   static auto& sink = *new Sink;
   return sink;
@@ -38,12 +42,19 @@ Sink& Out() {
 
 }  // namespace
 
-void SetLogFile(const std::string& path) {
+void SetLogFile(const std::string& path)
+{
   Sink& out = Out();
   std::scoped_lock l(out.lock);
-  if (out.file) (void)std::fclose(out.file);
+  if (out.file)
+  {
+    (void)std::fclose(out.file);
+  }
 #ifdef _WIN32
-  if (fopen_s(&out.file, path.c_str(), "a") != 0) out.file = nullptr;
+  if (fopen_s(&out.file, path.c_str(), "a") != 0)
+  {
+    out.file = nullptr;
+  }
 #else
   // Only this user may read it (it names devices and networks).
   constexpr mode_t kOnlyOwner = S_IRUSR | S_IWUSR;
@@ -54,13 +65,15 @@ void SetLogFile(const std::string& path) {
 }
 
 // cppcheck-suppress unusedFunction ; the fuzz targets call it
-void SetLogToStderr(bool on) {
+void SetLogToStderr(bool on)
+{
   Sink& out = Out();
   std::scoped_lock l(out.lock);
   out.to_stderr = on;
 }
 
-void LogLine(const std::string& message) {
+void LogLine(const std::string& message)
+{
   std::time_t now =
       std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
   std::tm t{};
@@ -74,8 +87,11 @@ void LogLine(const std::string& message) {
   Sink& out = Out();
   std::scoped_lock l(out.lock);
   if (out.to_stderr)
+  {
     (void)std::fprintf(stderr, "[%s] %s\n", stamp.data(), message.c_str());
-  if (out.file) {
+  }
+  if (out.file)
+  {
     (void)std::fprintf(out.file, "[%s] %s\n", stamp.data(), message.c_str());
     (void)std::fflush(out.file);
   }

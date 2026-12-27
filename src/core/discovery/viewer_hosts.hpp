@@ -19,9 +19,11 @@
 
 #include "core/protocol/protocol.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-struct ViewerHost {
+struct ViewerHost
+{
   std::string id;  // hex of the host's 16-byte ID
   std::string name;
   Bytes secret;           // 32 bytes, from pairing by code
@@ -29,7 +31,8 @@ struct ViewerHost {
   std::string address;    // entered by the user (host[:port]); "" if none
 };
 
-class ViewerHosts {
+class ViewerHosts
+{
  public:
   static constexpr size_t kMax = 8;
 

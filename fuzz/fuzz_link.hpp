@@ -12,11 +12,14 @@
 #include "core/link/link.hpp"
 #include "core/log.hpp"
 
-namespace spanly::fuzz {
+namespace spanly::fuzz
+{
 
-class FuzzLink : public Link {
+class FuzzLink : public Link
+{
  public:
-  FuzzLink() {
+  FuzzLink()
+  {
     SetLogToStderr(false);
     on_hello = [this](const Hello& h) {
       sink_ += static_cast<size_t>(static_cast<uint32_t>(h.w)) +
@@ -52,7 +55,9 @@ class FuzzLink : public Link {
     };
     on_touches = [this](std::span<const Finger> fingers) {
       for (const Finger& f : fingers)
+      {
         Take(0U + f.id + std::to_underlying(f.action), f.x, f.y);
+      }
     };
     on_set_mode = [this](Mode m) { sink_ += std::to_underlying(m); };
     on_set_display_options = [this](Quality r, int t, int f) {
@@ -76,7 +81,8 @@ class FuzzLink : public Link {
   void DrainAll(Reader& reader) { Drain(reader); }
 
  private:
-  void Take(unsigned a, float x, float y) {
+  void Take(unsigned a, float x, float y)
+  {
     uint32_t bits = 0;
     std::memcpy(&bits, &x, sizeof bits);
     sink_ += a + bits;

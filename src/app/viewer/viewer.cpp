@@ -15,11 +15,13 @@
 #include "core/log.hpp"
 #include "core/security/code_pairing.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
 using std::chrono_literals::operator""s;
 
-namespace {
+namespace
+{
 
 constexpr uint16_t kPort = 27184;   // hosts' Wi-Fi port and beacon
 constexpr auto kGiveUpAfter = 30s;  // reconnecting a lost connection
@@ -33,9 +35,13 @@ constexpr auto kAskForMs =
     static_cast<int>(std::chrono::milliseconds(kAskFor).count());
 
 /// As the user would type it back: the port only when it isn't the usual one.
-std::string AddressText(const HostAddress& a) {
+std::string AddressText(const HostAddress& a)
+{
   bool v6 = a.host.contains(':');
-  if (a.port == kPort) return a.host;
+  if (a.port == kPort)
+  {
+    return a.host;
+  }
   return (v6 ? "[" + a.host + "]" : a.host) + ":" + std::to_string(a.port);
 }
 
@@ -50,43 +56,69 @@ Viewer::Viewer(Parts parts)
       hosts_(std::move(parts.hosts)),
       discovery_(std::move(parts.discovery)),
       backend_(std::move(parts.backend)),
-      full_screen_(settings_.viewer_full_screen()) {}
+      full_screen_(settings_.viewer_full_screen())
+{}
 
-void Viewer::Tell(const std::string& title, const std::string& message) const {
+void Viewer::Tell(const std::string& title, const std::string& message) const
+{
   platform::Confirm(title, message, text_.Tr("OK"), "");
 }
 
-Viewer::~Viewer() {
+Viewer::~Viewer()
+{
   *alive_ = false;
-  try {
-    if (session_) session_->Stop();
+  try
+  {
+    if (session_)
+    {
+      session_->Stop();
+    }
     // Nothing more to do while going away.
-    // NOLINTNEXTLINE(bugprone-empty-catch)
-  } catch (...) {
   }
+  // NOLINTNEXTLINE(bugprone-empty-catch)
+  catch (...)
+  {}
 }
 
-void Viewer::Start() { discovery_->Start(); }
+void Viewer::Start()
+{
+  discovery_->Start();
+}
 
-std::string Viewer::DisplayName(const std::string& host_id) const {
-  if (auto h = hosts_->Find(host_id)) return h->name;
+std::string Viewer::DisplayName(const std::string& host_id) const
+{
+  if (auto h = hosts_->Find(host_id))
+  {
+    return h->name;
+  }
   auto nearby = discovery_->Nearby();
   auto n = std::ranges::find(nearby, host_id, &NearbyHost::id);
   return n != nearby.end() ? n->name : text_.Tr("Other computer");
 }
 
-std::optional<HostAddress> Viewer::AddressOf(const ViewerHost& h) const {
+std::optional<HostAddress> Viewer::AddressOf(const ViewerHost& h) const
+{
   auto nearby = discovery_->Nearby();
   auto n = std::ranges::find(nearby, h.id, &NearbyHost::id);
-  if (n != nearby.end()) return HostAddress{n->address, kPort};
-  if (h.address.empty()) return std::nullopt;
+  if (n != nearby.end())
+  {
+    return HostAddress{n->address, kPort};
+  }
+  if (h.address.empty())
+  {
+    return std::nullopt;
+  }
   return ParseAddress(h.address, kPort);
 }
 
 // MARK: Connecting
 
-void Viewer::Connect(const Target& t) {
-  if (connecting_) return;
+void Viewer::Connect(const Target& t)
+{
+  if (connecting_)
+  {
+    return;
+  }
   connecting_ = true;
   Log("viewer: connecting to {} port {}", t.address.host, t.address.port);
   // The thread owns what it uses: the menu may be gone by the time it ends.
@@ -95,43 +127,66 @@ void Viewer::Connect(const Target& t) {
     std::optional<std::string> id;
     std::optional<Failure> why;
     net::Socket s = ConnectTcp(t.address.host, t.address.port, kConnectMs);
-    if (!s.Valid()) {
+    if (!s.Valid())
+    {
       why = Failure::kUnreachable;
-    } else {
+    }
+    else
+    {
       link = std::make_shared<ViewerLink>(
           std::move(s), own,
           [hosts](const std::string& host) { return hosts->SecretFor(host); });
       id = link->Handshake();
-      if (!id) {
+      if (!id)
+      {
         why = Failure::kNotPaired;
-      } else if (!t.host_id.empty() && *id != t.host_id) {
+      }
+      else if (!t.host_id.empty() && *id != t.host_id)
+      {
         why = Failure::kOtherComputer;
       }
     }
     platform::RunOnMain([this, t, link, id, why, alive] {
-      if (!*alive) return;
+      if (!*alive)
+      {
+        return;
+      }
       connecting_ = false;
-      if (!why) return Connected(t, link, *id);
-      if (link) link->Close(Reason(*why));
+      if (!why)
+      {
+        return Connected(t, link, *id);
+      }
+      if (link)
+      {
+        link->Close(Reason(*why));
+      }
       Failed(t, *why);
     });
   }).detach();
 }
 
 void Viewer::Connected(const Target& t, const std::shared_ptr<ViewerLink>& link,
-                       const std::string& host_id) {
+                       const std::string& host_id)
+{
   hosts_->Used(host_id, "");
-  if (t.typed) hosts_->Remember(host_id, AddressText(t.address));
+  if (t.typed)
+  {
+    hosts_->Remember(host_id, AddressText(t.address));
+  }
   Target known = t;
   known.host_id = host_id;
-  if (session_ && session_->HostId() == host_id) {  // back after a drop
+  if (session_ && session_->HostId() == host_id)  // back after a drop
+  {
     Log("viewer: reconnected to {}", session_->HostName());
     target_ = known;
     lost_at_ = {};
     session_->Attach(link);
     return;
   }
-  if (session_) StopShowing();
+  if (session_)
+  {
+    StopShowing();
+  }
   std::string name = DisplayName(host_id);
   ViewerSession::Events events{
       .lost = [this](const std::string& reason) { Lost(reason); },
@@ -144,7 +199,8 @@ void Viewer::Connected(const Target& t, const std::shared_ptr<ViewerLink>& link,
   };
   auto session = std::make_shared<ViewerSession>(
       host_id, name, own_hex_, own_name_, text_, std::move(events), backend_);
-  if (!session->Open(full_screen_)) {
+  if (!session->Open(full_screen_))
+  {
     link->Close("no window");
     Tell(text_.Tr("Can't show another computer's screen here"),
          text_.Tr(
@@ -159,8 +215,10 @@ void Viewer::Connected(const Target& t, const std::shared_ptr<ViewerLink>& link,
   session_->Attach(link);
 }
 
-const char* Viewer::Reason(Failure why) {
-  switch (why) {
+const char* Viewer::Reason(Failure why)
+{
+  switch (why)
+  {
     case Failure::kUnreachable:
       return "unreachable";
     case Failure::kNotPaired:
@@ -171,18 +229,24 @@ const char* Viewer::Reason(Failure why) {
   return "";
 }
 
-void Viewer::Failed(const Target& t, Failure why) {
+void Viewer::Failed(const Target& t, Failure why)
+{
   Log("viewer: couldn't connect to {}: {}", t.address.host, Reason(why));
   // A session that lost its connection keeps trying for a while.
-  if (session_ && lost_at_ != Clock::time_point{}) {
+  if (session_ && lost_at_ != Clock::time_point{})
+  {
     platform::RunAfter(2, [this, alive = alive_] {
-      if (*alive) Retry();
+      if (*alive)
+      {
+        Retry();
+      }
     });
     return;
   }
   std::string name =
       t.host_id.empty() ? AddressText(t.address) : DisplayName(t.host_id);
-  switch (why) {
+  switch (why)
+  {
     case Failure::kUnreachable:
       return Tell(
           text_.Trf("Couldn't reach {}", name),
@@ -203,18 +267,33 @@ void Viewer::Failed(const Target& t, Failure why) {
   }
 }
 
-void Viewer::Lost(const std::string& reason) {
-  if (!session_) return;
+void Viewer::Lost(const std::string& reason)
+{
+  if (!session_)
+  {
+    return;
+  }
   Log("viewer: lost {} ({}); reconnecting", session_->HostName(), reason);
-  if (lost_at_ == Clock::time_point{}) lost_at_ = Clock::now();
+  if (lost_at_ == Clock::time_point{})
+  {
+    lost_at_ = Clock::now();
+  }
   platform::RunAfter(1, [this, alive = alive_] {
-    if (*alive) Retry();
+    if (*alive)
+    {
+      Retry();
+    }
   });
 }
 
-void Viewer::Retry() {
-  if (!session_ || !target_ || session_->Connected()) return;
-  if (Clock::now() - lost_at_ > kGiveUpAfter) {
+void Viewer::Retry()
+{
+  if (!session_ || !target_ || session_->Connected())
+  {
+    return;
+  }
+  if (Clock::now() - lost_at_ > kGiveUpAfter)
+  {
     std::string name = session_->HostName();
     Log("viewer: gave up reconnecting to {}", name);
     StopShowing();
@@ -224,14 +303,20 @@ void Viewer::Retry() {
   }
   Target t = *target_;
   // Its beacon says where it is now (its address may have changed).
-  if (auto h = hosts_->Find(t.host_id); h && !t.typed) {
-    if (auto a = AddressOf(*h)) t.address = *a;
+  if (auto h = hosts_->Find(t.host_id); h && !t.typed)
+  {
+    if (auto a = AddressOf(*h))
+    {
+      t.address = *a;
+    }
   }
   Connect(t);
 }
 
-void Viewer::StopShowing() {
-  if (session_) {
+void Viewer::StopShowing()
+{
+  if (session_)
+  {
     Log("viewer: stopped showing {}", session_->HostName());
     session_->Stop();
   }
@@ -240,27 +325,37 @@ void Viewer::StopShowing() {
   lost_at_ = {};
 }
 
-void Viewer::SetFullScreen(bool on) {
+void Viewer::SetFullScreen(bool on)
+{
   full_screen_ = on;
   settings_.set_viewer_full_screen(on);
-  if (session_) session_->SetFullScreen(on);
+  if (session_)
+  {
+    session_->SetFullScreen(on);
+  }
 }
 
 // MARK: Pairing
 
-void Viewer::Pair(const NearbyHost& host) {
-  if (pairing_.exchange(true)) return;
+void Viewer::Pair(const NearbyHost& host)
+{
+  if (pairing_.exchange(true))
+  {
+    return;
+  }
   std::thread([this, host, text = text_, hosts = hosts_, alive = alive_,
                self = pairing::Peer{own_id_, own_name_}] {
     net::Socket s = ConnectTcp(host.address, kPort, kPairConnectMs);
     std::optional<pairing::Agreement> agreement;
     std::optional<Bytes> secret;
     bool yes = false;
-    if (s.Valid()) {
+    if (s.Valid())
+    {
       net::SetReceiveTimeout(s, kPairStepMs);
       pairing::Viewer side(s, self);
       agreement = side.Start();
-      if (agreement) {
+      if (agreement)
+      {
         auto answer = std::make_shared<std::promise<bool>>();
         std::future<bool> said = answer->get_future();
         std::string code = agreement->code;
@@ -280,9 +375,13 @@ void Viewer::Pair(const NearbyHost& host) {
       }
     }
     platform::RunOnMain([this, host, hosts, alive, agreement, secret, yes] {
-      if (!*alive) return;
+      if (!*alive)
+      {
+        return;
+      }
       pairing_ = false;
-      if (!agreement) {
+      if (!agreement)
+      {
         Log("viewer: pairing with {} didn't start", host.name);
         Tell(text_.Trf("Couldn't pair with {}", host.name),
              text_.Tr("Keep “Pair a Device over Wi-Fi…” open on the other "
@@ -290,9 +389,11 @@ void Viewer::Pair(const NearbyHost& host) {
         return;
       }
       std::string id = ToHex(agreement->peer.id);
-      if (!secret || secret->size() != kSecretSize) {
+      if (!secret || secret->size() != kSecretSize)
+      {
         Log("viewer: {} wasn't paired", agreement->peer.name);
-        if (yes) {
+        if (yes)
+        {
           Tell(text_.Trf("{} wasn't paired", agreement->peer.name),
                text_.Tr("Pairing needs both computers to agree."));
         }
@@ -305,7 +406,8 @@ void Viewer::Pair(const NearbyHost& host) {
   }).detach();
 }
 
-void Viewer::ConnectByAddress() {
+void Viewer::ConnectByAddress()
+{
   auto hosts = hosts_->List();
   auto h = std::ranges::find_if(
       hosts, [](const ViewerHost& one) { return !one.address.empty(); });
@@ -318,9 +420,13 @@ void Viewer::ConnectByAddress() {
           ":port if it isn't 27184.\n\nThis computer must be paired with it "
           "already."),
       last, text_.Tr("Connect"), text_.Tr("Cancel"));
-  if (!text) return;
+  if (!text)
+  {
+    return;
+  }
   auto address = ParseAddress(*text, kPort);
-  if (!address) {
+  if (!address)
+  {
     Tell(text_.Tr("That isn't an address"),
          text_.Tr("Type a name or an IP address, with :port if needed."));
     return;
@@ -328,14 +434,19 @@ void Viewer::ConnectByAddress() {
   Connect({"", *address, true});
 }
 
-void Viewer::Forget(const ViewerHost& host) {
+void Viewer::Forget(const ViewerHost& host)
+{
   if (!platform::Confirm(text_.Trf("Forget {}?", host.name),
                          text_.Tr("To show its screen here again, pair with it "
                                   "again."),
-                         text_.Tr("Forget"), text_.Tr("Cancel"))) {
+                         text_.Tr("Forget"), text_.Tr("Cancel")))
+  {
     return;
   }
-  if (session_ && session_->HostId() == host.id) StopShowing();
+  if (session_ && session_->HostId() == host.id)
+  {
+    StopShowing();
+  }
   hosts_->Forget(host.id);
   Log("viewer: forgot {}", host.name);
 }

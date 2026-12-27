@@ -14,7 +14,8 @@
 #include "platform/mac/objc.hpp"
 #include "platform/viewer.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
 using mac::Cls;
 using mac::Make;
@@ -25,7 +26,8 @@ using mac::Ref;
 using mac::Send;
 using mac::ToString;
 
-bool DecodesHevc() {
+bool DecodesHevc()
+{
   return VTIsHardwareDecodeSupported(kCMVideoCodecType_HEVC) != 0;
 }
 
@@ -33,7 +35,8 @@ std::optional<std::string> AskText(const std::string& title,
                                    const std::string& message,
                                    const std::string& initial,
                                    const std::string& ok,
-                                   const std::string& cancel) {
+                                   const std::string& cancel)
+{
   Pool pool;
   Send<void>(Send(Cls("NSApplication"), "sharedApplication"),
              "activateIgnoringOtherApps:", YES);
@@ -55,7 +58,9 @@ std::optional<std::string> AskText(const std::string& title,
   Send<void>(alert.get(), "setAccessoryView:", field);
   Send<void>(Send(alert.get(), "window"), "setInitialFirstResponder:", field);
   if (Send<int64_t>(alert.get(), "runModal") != mac::kFirstButton)
+  {
     return std::nullopt;
+  }
   return ToString(Send(field, "stringValue"));
 }
 

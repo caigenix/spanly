@@ -11,9 +11,11 @@
 #include "platform/viewer.hpp"
 #include "platform/windows/win.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
-namespace {
+namespace
+{
 
 constexpr WORD kEdit = 100;
 // Predefined window classes in a dialog template.
@@ -43,7 +45,8 @@ constexpr int16_t kOkLeft = kCancelLeft - kButtonGap - kButtonWidth;
 constexpr WORD kFontPoints = 9;
 constexpr WORD kItems = 4;
 
-struct Question {
+struct Question
+{
   std::wstring title;
   std::wstring message;
   std::wstring text;
@@ -52,26 +55,38 @@ struct Question {
 };
 
 /// The template in a buffer: WORD-sized fields, DWORD-aligned items.
-class Template {
+class Template
+{
  public:
-  void Word(WORD w) {
+  void Word(WORD w)
+  {
     bytes_.push_back(LOBYTE(w));
     bytes_.push_back(HIBYTE(w));
   }
-  void Text(const std::wstring& s) {
-    for (wchar_t c : s) Word(static_cast<WORD>(c));
+  void Text(const std::wstring& s)
+  {
+    for (wchar_t c : s)
+    {
+      Word(static_cast<WORD>(c));
+    }
     Word(0);
   }
-  void Align() {
-    while (bytes_.size() % sizeof(DWORD) != 0) bytes_.push_back(0);
+  void Align()
+  {
+    while (bytes_.size() % sizeof(DWORD) != 0)
+    {
+      bytes_.push_back(0);
+    }
   }
   template <class T>
-  void Raw(const T& v) {
+  void Raw(const T& v)
+  {
     const auto* p = reinterpret_cast<const uint8_t*>(&v);
     bytes_.insert(bytes_.end(), p, p + sizeof v);
   }
   void Item(DWORD style, int16_t x, int16_t y, int16_t cx, int16_t cy, WORD id,
-            WORD cls, const std::wstring& text) {
+            WORD cls, const std::wstring& text)
+  {
     Align();
     DLGITEMTEMPLATE item{style | WS_CHILD | WS_VISIBLE, 0, x, y, cx, cy, id};
     Raw(item);
@@ -80,7 +95,8 @@ class Template {
     Text(text);
     Word(0);  // no creation data
   }
-  const DLGTEMPLATE* Data() const {
+  const DLGTEMPLATE* Data() const
+  {
     return reinterpret_cast<const DLGTEMPLATE*>(bytes_.data());
   }
 
@@ -88,9 +104,12 @@ class Template {
   std::vector<uint8_t> bytes_;
 };
 
-INT_PTR CALLBACK Proc(HWND dialog, UINT msg, WPARAM w, LPARAM l) {
-  switch (msg) {
-    case WM_INITDIALOG: {
+INT_PTR CALLBACK Proc(HWND dialog, UINT msg, WPARAM w, LPARAM l)
+{
+  switch (msg)
+  {
+    case WM_INITDIALOG:
+    {
       auto* q = reinterpret_cast<Question*>(l);
       SetWindowLongPtrW(dialog, DWLP_USER, l);
       SetDlgItemTextW(dialog, kEdit, q->text.c_str());
@@ -98,7 +117,8 @@ INT_PTR CALLBACK Proc(HWND dialog, UINT msg, WPARAM w, LPARAM l) {
       return TRUE;  // the text box (first tab stop) gets the focus
     }
     case WM_COMMAND:
-      if (LOWORD(w) == IDOK) {
+      if (LOWORD(w) == IDOK)
+      {
         auto* q =
             reinterpret_cast<Question*>(GetWindowLongPtrW(dialog, DWLP_USER));
         HWND edit = GetDlgItem(dialog, kEdit);
@@ -110,7 +130,8 @@ INT_PTR CALLBACK Proc(HWND dialog, UINT msg, WPARAM w, LPARAM l) {
         EndDialog(dialog, IDOK);
         return TRUE;
       }
-      if (LOWORD(w) == IDCANCEL) {
+      if (LOWORD(w) == IDCANCEL)
+      {
         EndDialog(dialog, IDCANCEL);
         return TRUE;
       }
@@ -127,7 +148,8 @@ std::optional<std::string> AskText(const std::string& title,
                                    const std::string& message,
                                    const std::string& initial,
                                    const std::string& ok,
-                                   const std::string& cancel) {
+                                   const std::string& cancel)
+{
   Question q{win::Wide(title), win::Wide(message), win::Wide(initial),
              win::Wide(ok), win::Wide(cancel)};
   Template t;
@@ -156,7 +178,10 @@ std::optional<std::string> AskText(const std::string& title,
   INT_PTR answer =
       DialogBoxIndirectParamW(GetModuleHandleW(nullptr), t.Data(), nullptr,
                               Proc, reinterpret_cast<LPARAM>(&q));
-  if (answer != IDOK) return std::nullopt;
+  if (answer != IDOK)
+  {
+    return std::nullopt;
+  }
   return win::Utf8(q.text);
 }
 

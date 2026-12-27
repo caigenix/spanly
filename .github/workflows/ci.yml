@@ -376,6 +376,8 @@ jobs:
           echo "::error::Couldn't push the documentation to gh-pages"
           exit 1
 
+  # Lines that hold only a brace don't count: with Allman braces they say nothing about how much is in
+  # a file. ([}{], as find takes {} for the file's name.)
   file-length:
     runs-on: ubuntu-latest
     steps:
@@ -383,7 +385,7 @@ jobs:
       - name: No source file over 500 lines
         run: |
           long=$(find src tests fuzz bench scripts -type f \( -name '*.cpp' -o -name '*.hpp' -o -name '*.sh' -o -name '*.py' \) \
-                 -exec awk 'END { if (NR > 500) print FILENAME ": " NR " lines" }' {} \;)
+                 -exec awk '!/^[ \t]*[}{][ \t;),]*$/ { n++ } END { if (n > 500) print FILENAME ": " n " lines" }' {} \;)
           if [ -n "$long" ]; then echo "$long"; exit 1; fi
 
   # What clang-tidy doesn't see of AGENTS.md's "No globals": statics inside functions, and the Windows

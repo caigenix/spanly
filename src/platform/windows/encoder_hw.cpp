@@ -33,12 +33,18 @@
 #include "platform/windows/d3d.hpp"
 #include "platform/windows/win.hpp"
 
-namespace spanly::platform::win {
+namespace spanly::platform::win
+{
 
-namespace {
+namespace
+{
 
-bool SetCodec(ICodecAPI* codec, const GUID& api, UINT32 value) {
-  if (!codec) return false;
+bool SetCodec(ICodecAPI* codec, const GUID& api, UINT32 value)
+{
+  if (!codec)
+  {
+    return false;
+  }
   VARIANT v;
   VariantInit(&v);
   v.vt = VT_UI4;
@@ -50,15 +56,18 @@ bool SetCodec(ICodecAPI* codec, const GUID& api, UINT32 value) {
 /// picture slightly bigger, and lets its part go out sooner.
 constexpr int kSlices = 4;
 
-const GUID& Subtype(Codec codec) {
+const GUID& Subtype(Codec codec)
+{
   return codec == Codec::kHevc ? MFVideoFormat_HEVC : MFVideoFormat_H264;
 }
 
-const char* Name(Codec codec) {
+const char* Name(Codec codec)
+{
   return codec == Codec::kHevc ? "HEVC" : "H.264";
 }
 
-ComPtr<IMFActivate> FindEncoder(const LUID& adapter, Codec codec) {
+ComPtr<IMFActivate> FindEncoder(const LUID& adapter, Codec codec)
+{
   MFStartup(MF_VERSION, MFSTARTUP_FULL);
   MFT_REGISTER_TYPE_INFO in{MFMediaType_Video, MFVideoFormat_NV12};
   MFT_REGISTER_TYPE_INFO out{MFMediaType_Video, Subtype(codec)};
@@ -72,18 +81,26 @@ ComPtr<IMFActivate> FindEncoder(const LUID& adapter, Codec codec) {
            MFT_ENUM_FLAG_HARDWARE | MFT_ENUM_FLAG_SORTANDFILTER, &in, &out,
            filter.Get(), &list, &count);
   ComPtr<IMFActivate> first;
-  if (count > 0) first = list[0];
-  for (UINT32 i = 0; i < count; ++i) list[i]->Release();
+  if (count > 0)
+  {
+    first = list[0];
+  }
+  for (UINT32 i = 0; i < count; ++i)
+  {
+    list[i]->Release();
+  }
   CoTaskMemFree(list);
   return first;
 }
 
-LUID AdapterOf(ID3D11Device* device) {
+LUID AdapterOf(ID3D11Device* device)
+{
   ComPtr<IDXGIDevice> dxgi;
   ComPtr<IDXGIAdapter> adapter;
   DXGI_ADAPTER_DESC desc{};
   if (SUCCEEDED(device->QueryInterface(IID_PPV_ARGS(&dxgi))) &&
-      SUCCEEDED(dxgi->GetAdapter(&adapter))) {
+      SUCCEEDED(dxgi->GetAdapter(&adapter)))
+  {
     adapter->GetDesc(&desc);
   }
   return desc.AdapterLuid;
@@ -91,43 +108,58 @@ LUID AdapterOf(ID3D11Device* device) {
 
 /// The adapter that owns the monitor `device` (`\\.\DISPLAYn`): the one capture
 /// uses for it.
-ComPtr<IDXGIAdapter1> AdapterFor(const std::wstring& device) {
+ComPtr<IDXGIAdapter1> AdapterFor(const std::wstring& device)
+{
   ComPtr<IDXGIFactory1> factory;
   if (device.empty() || FAILED(CreateDXGIFactory1(IID_PPV_ARGS(&factory))))
+  {
     return nullptr;
+  }
   ComPtr<IDXGIAdapter1> adapter;
   for (UINT a = 0; factory->EnumAdapters1(a, &adapter) != DXGI_ERROR_NOT_FOUND;
-       ++a) {
+       ++a)
+  {
     ComPtr<IDXGIOutput> output;
     for (UINT o = 0; adapter->EnumOutputs(o, &output) != DXGI_ERROR_NOT_FOUND;
-         ++o) {
+         ++o)
+    {
       DXGI_OUTPUT_DESC desc{};
       if (SUCCEEDED(output->GetDesc(&desc)) && device == desc.DeviceName)
+      {
         return adapter;
+      }
     }
   }
   return nullptr;
 }
 
-class HwEncoder : public Encoder {
+class HwEncoder : public Encoder
+{
  public:
   HwEncoder(int w, int h, int fps, int bitrate, Codec codec)
-      : w_(w), h_(h), fps_(fps), codec_type_(codec), bitrate_(bitrate) {}
+      : w_(w), h_(h), fps_(fps), codec_type_(codec), bitrate_(bitrate)
+  {}
 
   /// In order: no more pictures in; the encoder finishes the work it has
   /// queued (an asynchronous encoder runs it on its own threads, which crash
   /// if it is released with work still pending, as NVIDIA's does); then it is
   /// shut down and released before the device manager it uses.
-  ~HwEncoder() override {
+  ~HwEncoder() override
+  {
     {
       std::scoped_lock l(m_);
       stop_ = true;
     }
     wake_.notify_all();
-    if (feeder_.joinable()) feeder_.join();
-    if (transform_ && thread_.joinable()) {
+    if (feeder_.joinable())
+    {
+      feeder_.join();
+    }
+    if (transform_ && thread_.joinable())
+    {
       transform_->ProcessMessage(MFT_MESSAGE_NOTIFY_END_OF_STREAM, 0);
-      if (SUCCEEDED(transform_->ProcessMessage(MFT_MESSAGE_COMMAND_DRAIN, 0))) {
+      if (SUCCEEDED(transform_->ProcessMessage(MFT_MESSAGE_COMMAND_DRAIN, 0)))
+      {
         std::unique_lock l(m_);
         constexpr auto kLongest = std::chrono::seconds(2);
         drained_cv_.wait_for(l, kLongest, [&] { return drained_; });
@@ -135,25 +167,36 @@ class HwEncoder : public Encoder {
       transform_->ProcessMessage(MFT_MESSAGE_NOTIFY_END_STREAMING, 0);
     }
     if (ComPtr<IMFShutdown> s; transform_ && SUCCEEDED(transform_.As(&s)))
+    {
       s->Shutdown();  // ends GetEvent
-    if (thread_.joinable()) thread_.join();
+    }
+    if (thread_.joinable())
+    {
+      thread_.join();
+    }
     events_.Reset();
     codec_.Reset();
     transform_.Reset();
     manager_.Reset();
   }
 
-  bool Open(ID3D11Device* device) {
+  bool Open(ID3D11Device* device)
+  {
     auto activate = FindEncoder(AdapterOf(device), codec_type_);
     if (!activate ||
-        FAILED(activate->ActivateObject(IID_PPV_ARGS(&transform_)))) {
+        FAILED(activate->ActivateObject(IID_PPV_ARGS(&transform_))))
+    {
       return false;
     }
     ComPtr<IMFAttributes> attrs;
     transform_->GetAttributes(&attrs);
-    if (attrs) attrs->SetUINT32(MF_TRANSFORM_ASYNC_UNLOCK, TRUE);
+    if (attrs)
+    {
+      attrs->SetUINT32(MF_TRANSFORM_ASYNC_UNLOCK, TRUE);
+    }
     if (ComPtr<ID3D10Multithread> mt;
-        SUCCEEDED(device->QueryInterface(IID_PPV_ARGS(&mt)))) {
+        SUCCEEDED(device->QueryInterface(IID_PPV_ARGS(&mt))))
+    {
       // The encoder uses the device on its own threads.
       mt->SetMultithreadProtected(TRUE);
     }
@@ -162,7 +205,8 @@ class HwEncoder : public Encoder {
         FAILED(manager_->ResetDevice(device, token)) ||
         FAILED(transform_->ProcessMessage(
             MFT_MESSAGE_SET_D3D_MANAGER,
-            reinterpret_cast<ULONG_PTR>(manager_.Get())))) {
+            reinterpret_cast<ULONG_PTR>(manager_.Get()))))
+    {
       return false;
     }
     UINT64 size =
@@ -190,7 +234,8 @@ class HwEncoder : public Encoder {
     i->SetUINT64(MF_MT_FRAME_RATE, rate);
     i->SetUINT32(MF_MT_INTERLACE_MODE, MFVideoInterlace_Progressive);
     if (FAILED(transform_->SetOutputType(0, o.Get(), 0)) ||
-        FAILED(transform_->SetInputType(0, i.Get(), 0))) {
+        FAILED(transform_->SetInputType(0, i.Get(), 0)))
+    {
       return false;
     }
     transform_.As(&codec_);
@@ -210,7 +255,10 @@ class HwEncoder : public Encoder {
         (info.dwFlags & (MFT_OUTPUT_STREAM_PROVIDES_SAMPLES |
                          MFT_OUTPUT_STREAM_CAN_PROVIDE_SAMPLES)) != 0;
     out_size_ = std::max<DWORD>(info.cbSize, static_cast<DWORD>(w_ * h_));
-    if (FAILED(transform_.As(&events_))) return false;
+    if (FAILED(transform_.As(&events_)))
+    {
+      return false;
+    }
     transform_->ProcessMessage(MFT_MESSAGE_NOTIFY_BEGIN_STREAMING, 0);
     transform_->ProcessMessage(MFT_MESSAGE_NOTIFY_START_OF_STREAM, 0);
     thread_ = std::thread([this] { Run(); });
@@ -226,9 +274,13 @@ class HwEncoder : public Encoder {
 
   /// Keeps only the newest picture: the encoder asks for input when it is ready
   /// for one.
-  void Encode(const Frame& frame) override {
+  void Encode(const Frame& frame) override
+  {
     auto* f = static_cast<WinFrame*>(frame.image.get());
-    if (!f->texture || frame.width != w_ || frame.height != h_) return;
+    if (!f->texture || frame.width != w_ || frame.height != h_)
+    {
+      return;
+    }
     {
       std::scoped_lock l(m_);
       pending_ = frame;
@@ -239,9 +291,11 @@ class HwEncoder : public Encoder {
  private:
   /// H.264 slices of whole macroblock rows, each handed over as soon as it is
   /// encoded, where the encoder can (most can't: they hand over pictures).
-  void UseSlices() {
+  void UseSlices()
+  {
     if (codec_type_ != Codec::kH264 || !codec_ ||
-        codec_->IsSupported(&CODECAPI_AVEncSliceGenerationMode) != S_OK) {
+        codec_->IsSupported(&CODECAPI_AVEncSliceGenerationMode) != S_OK)
+    {
       return;
     }
     constexpr int kMacroblock = 16;  // pixels, each way
@@ -256,28 +310,41 @@ class HwEncoder : public Encoder {
                        static_cast<UINT32>(rows_per_slice_)) &&
               SetCodec(codec_.Get(), CODECAPI_AVEncSliceGenerationMode,
                        kSliceBySlice);
-    if (slices_) Log("H.264 encoder: each slice goes out as soon as it's done");
+    if (slices_)
+    {
+      Log("H.264 encoder: each slice goes out as soon as it's done");
+    }
   }
 
   /// The encoder's events. Never waits for a picture here: the encoder often
   /// asks for the next input before it reports the last one's output, and
   /// that output must go out now, not when the screen next changes.
-  void Run() {
+  void Run()
+  {
     win::ComScope com;
-    while (true) {
+    while (true)
+    {
       ComPtr<IMFMediaEvent> event;
-      if (FAILED(events_->GetEvent(0, &event))) break;  // shut down
+      if (FAILED(events_->GetEvent(0, &event)))
+      {
+        break;  // shut down
+      }
       MediaEventType type = MEUnknown;
       event->GetType(&type);
-      if (type == METransformNeedInput) {
+      if (type == METransformNeedInput)
+      {
         {
           std::scoped_lock l(m_);
           ++wanted_;
         }
         wake_.notify_all();
       }
-      if (type == METransformHaveOutput) Drain();
-      if (type == METransformDrainComplete) {
+      if (type == METransformHaveOutput)
+      {
+        Drain();
+      }
+      if (type == METransformDrainComplete)
+      {
         {
           std::scoped_lock l(m_);
           drained_ = true;
@@ -288,15 +355,20 @@ class HwEncoder : public Encoder {
   }
 
   /// Gives the encoder each new picture once it has asked for one.
-  void FeedLoop() {
+  void FeedLoop()
+  {
     win::ComScope com;
-    while (true) {
+    while (true)
+    {
       Frame frame;
       {
         std::unique_lock l(m_);
         wake_.wait(
             l, [&] { return stop_ || (wanted_ > 0 && pending_.has_value()); });
-        if (stop_) return;
+        if (stop_)
+        {
+          return;
+        }
         frame = *pending_;
         pending_.reset();
         --wanted_;
@@ -306,20 +378,25 @@ class HwEncoder : public Encoder {
     }
   }
 
-  void Feed(const Frame& frame) {
-    if (int b = bitrate_; b != applied_bitrate_) {
+  void Feed(const Frame& frame)
+  {
+    if (int b = bitrate_; b != applied_bitrate_)
+    {
       SetCodec(codec_.Get(), CODECAPI_AVEncCommonMeanBitRate,
                static_cast<UINT32>(b));
       applied_bitrate_ = b;
     }
     if (force_key_.exchange(false))
+    {
       SetCodec(codec_.Get(), CODECAPI_AVEncVideoForceKeyFrame, 1);
+    }
     auto* f = static_cast<WinFrame*>(frame.image.get());
     ComPtr<IMFMediaBuffer> buffer;
     ComPtr<IMFSample> sample;
     if (FAILED(MFCreateDXGISurfaceBuffer(
             __uuidof(ID3D11Texture2D), f->texture.Get(), 0, FALSE, &buffer)) ||
-        FAILED(MFCreateSample(&sample))) {
+        FAILED(MFCreateSample(&sample)))
+    {
       return;
     }
     sample->AddBuffer(buffer.Get());
@@ -329,10 +406,12 @@ class HwEncoder : public Encoder {
     transform_->ProcessInput(0, sample.Get(), 0);
   }
 
-  void Drain() {
+  void Drain()
+  {
     MFT_OUTPUT_DATA_BUFFER db{};
     ComPtr<IMFSample> own;
-    if (!provides_samples_) {
+    if (!provides_samples_)
+    {
       ComPtr<IMFMediaBuffer> buffer;
       MFCreateSample(&own);
       MFCreateMemoryBuffer(out_size_, &buffer);
@@ -341,14 +420,23 @@ class HwEncoder : public Encoder {
     }
     DWORD status = 0;
     HRESULT hr = transform_->ProcessOutput(0, 1, &db, &status);
-    if (db.pEvents) db.pEvents->Release();
+    if (db.pEvents)
+    {
+      db.pEvents->Release();
+    }
     ComPtr<IMFSample> out;
     out.Attach(provides_samples_ ? db.pSample : own.Detach());
-    if (FAILED(hr) || !out) return;
+    if (FAILED(hr) || !out)
+    {
+      return;
+    }
     UINT32 clean = 0;
     out->GetUINT32(MFSampleExtension_CleanPoint, &clean);
     ComPtr<IMFMediaBuffer> contiguous;
-    if (FAILED(out->ConvertToContiguousBuffer(&contiguous))) return;
+    if (FAILED(out->ConvertToContiguousBuffer(&contiguous)))
+    {
+      return;
+    }
     BYTE* p = nullptr;
     DWORD len = 0;
     contiguous->Lock(&p, nullptr, &len);
@@ -357,9 +445,16 @@ class HwEncoder : public Encoder {
     bool key = clean != 0;
     // Encoders that keep the parameter sets out of the stream give them with
     // the output type instead.
-    if (!key) split_.config.Clear();
-    if (key && split_.config.empty()) AddSequenceHeader(split_.config);
-    if (slices_) {
+    if (!key)
+    {
+      split_.config.Clear();
+    }
+    if (key && split_.config.empty())
+    {
+      AddSequenceHeader(split_.config);
+    }
+    if (slices_)
+    {
       SendSlices(key);
       return;
     }
@@ -368,57 +463,79 @@ class HwEncoder : public Encoder {
     {
       std::scoped_lock l(m_);
       closing = stop_;  // the last ones out while closing go nowhere
-      if (!captured_.empty()) {
+      if (!captured_.empty())
+      {
         captured = captured_.Front();
         captured_.Pop();
       }
     }
     if (on_frame && !closing && !split_.picture.empty())
+    {
       on_frame(split_.picture, key, split_.config, captured);
+    }
   }
 
   /// One or more slices of a picture (split_), as the encoder hands them over:
   /// the first starts at macroblock 0, the last reaches the bottom row.
-  void SendSlices(bool key) {
+  void SendSlices(bool key)
+  {
     auto starts = H264SliceStarts(split_.picture);
-    if (!starts) return;
+    if (!starts)
+    {
+      return;
+    }
     bool closing = false;
     Clock::time_point captured = Clock::now();
     {
       std::scoped_lock l(m_);
       closing = stop_;
-      if (starts->first == 0 && !captured_.empty()) {
+      if (starts->first == 0 && !captured_.empty())
+      {
         captured = captured_.Front();
         captured_.Pop();
       }
     }
-    if (closing || !on_part) return;
-    if (starts->first == 0) {
+    if (closing || !on_part)
+    {
+      return;
+    }
+    if (starts->first == 0)
+    {
       // The last picture never reached its bottom row: end it as it is.
-      if (part_ > 0) on_part({}, part_key_, {}, part_captured_, part_, true);
+      if (part_ > 0)
+      {
+        on_part({}, part_key_, {}, part_captured_, part_, true);
+      }
       part_ = 0;
       part_key_ = key;
       part_captured_ = captured;
-    } else if (part_ == 0) {
+    }
+    else if (part_ == 0)
+    {
       return;  // the rest of a picture whose start went nowhere
     }
     bool last = static_cast<int>(starts->last) / mb_width_ + rows_per_slice_ >=
                 mb_rows_;
     ByteView config;  // with a keyframe's first part
-    if (part_ == 0 && part_key_) config = split_.config;
+    if (part_ == 0 && part_key_)
+    {
+      config = split_.config;
+    }
     on_part(split_.picture, part_key_, config, part_captured_, part_, last);
     part_ = last ? 0 : static_cast<uint8_t>(part_ + 1);
   }
 
   /// The output type's parameter sets (MF_MT_MPEG_SEQUENCE_HEADER, Annex-B),
   /// if the encoder gives them there.
-  void AddSequenceHeader(Buffer& config) const {
+  void AddSequenceHeader(Buffer& config) const
+  {
     ComPtr<IMFMediaType> type;
     UINT8* blob = nullptr;
     UINT32 size = 0;
     if (FAILED(transform_->GetOutputCurrentType(0, &type)) ||
         FAILED(
-            type->GetAllocatedBlob(MF_MT_MPEG_SEQUENCE_HEADER, &blob, &size))) {
+            type->GetAllocatedBlob(MF_MT_MPEG_SEQUENCE_HEADER, &blob, &size)))
+    {
       return;
     }
     config.Append({blob, size});
@@ -465,13 +582,15 @@ class HwEncoder : public Encoder {
 
 }  // namespace
 
-bool HardwareEncoderAvailable(IDXGIAdapter* adapter, Codec codec) {
+bool HardwareEncoderAvailable(IDXGIAdapter* adapter, Codec codec)
+{
   DXGI_ADAPTER_DESC desc{};
   return adapter && SUCCEEDED(adapter->GetDesc(&desc)) &&
          FindEncoder(desc.AdapterLuid, codec) != nullptr;
 }
 
-bool HevcEncoderFor(DisplayId display) {
+bool HevcEncoderFor(DisplayId display)
+{
   auto adapter = AdapterFor(DisplayDevice(display));
   return adapter && HardwareEncoderAvailable(adapter.Get(), Codec::kH264) &&
          HardwareEncoderAvailable(adapter.Get(), Codec::kHevc);
@@ -480,10 +599,13 @@ bool HevcEncoderFor(DisplayId display) {
 /// A hardware encoder on the frame's GPU, or null (the caller then uses the
 /// software one for H.264).
 std::unique_ptr<Encoder> MakeHardwareEncoder(ID3D11Device* device, int w, int h,
-                                             int fps, int bitrate,
-                                             Codec codec) {
+                                             int fps, int bitrate, Codec codec)
+{
   auto e = std::make_unique<HwEncoder>(w, h, fps, bitrate, codec);
-  if (!e->Open(device)) return nullptr;
+  if (!e->Open(device))
+  {
+    return nullptr;
+  }
   Log("{} encoder: hardware (Media Foundation)", Name(codec));
   return e;
 }

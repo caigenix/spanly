@@ -7,7 +7,8 @@
 
 #include <string>
 
-namespace spanly::platform::win {
+namespace spanly::platform::win
+{
 
 /// Sets the scale of a monitor's device (`\\.\DISPLAY3`) to `percent`, or
 /// (0) back to the one Windows recommends for it.

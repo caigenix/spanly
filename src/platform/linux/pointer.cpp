@@ -17,39 +17,57 @@
 #include "platform/linux/screen.hpp"
 #include "platform/platform.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
-namespace {
+namespace
+{
 
 constexpr int kKeyLeftCtrl = 29;
 constexpr int kKeyEqual = 13;
 constexpr int kKeyMinus = 12;
 
 /// The X keysym that types `c`: Latin-1 as itself, the rest as Unicode.
-int Keysym(uint32_t c) {
+int Keysym(uint32_t c)
+{
   constexpr int kReturn = 0xFF0D;
   constexpr int kTab = 0xFF09;
   constexpr uint32_t kUnicode = 0x01000000;
   constexpr uint32_t kLastAscii = '~';
   constexpr uint32_t kFirstLatin = 0xA0;
   constexpr uint32_t kLastLatin = 0xFF;
-  if (c == '\n' || c == '\r') return kReturn;
-  if (c == '\t') return kTab;
+  if (c == '\n' || c == '\r')
+  {
+    return kReturn;
+  }
+  if (c == '\t')
+  {
+    return kTab;
+  }
   if ((c >= ' ' && c <= kLastAscii) || (c >= kFirstLatin && c <= kLastLatin))
+  {
     return static_cast<int>(c);
+  }
   return static_cast<int>(kUnicode | c);
 }
 
-class ScreenPointer : public Pointer {
+class ScreenPointer : public Pointer
+{
  public:
   explicit ScreenPointer(std::shared_ptr<const screen::Screens> screens)
-      : screens_(std::move(screens)) {}
-  void Touch(TouchAction action, float x, float y) override {
+      : screens_(std::move(screens))
+  {}
+  void Touch(TouchAction action, float x, float y) override
+  {
     auto* s = Session();
-    if (!s) return;
+    if (!s)
+    {
+      return;
+    }
     last_touch_ = Clock::now();
     MoveTo(*s, x, y);
-    switch (action) {
+    switch (action)
+    {
       case TouchAction::kDown:
         down_ = true;
         s->Button(screen::kButtonLeft, true);
@@ -57,7 +75,10 @@ class ScreenPointer : public Pointer {
       case TouchAction::kMove:
         break;
       case TouchAction::kUp:
-        if (down_) s->Button(screen::kButtonLeft, false);
+        if (down_)
+        {
+          s->Button(screen::kButtonLeft, false);
+        }
         down_ = false;
         break;
       case TouchAction::kLongPress:
@@ -67,13 +88,18 @@ class ScreenPointer : public Pointer {
     }
   }
 
-  void Pen(const PenEvent& e) override {
+  void Pen(const PenEvent& e) override
+  {
     // A precise mouse: hover moves, touching presses (the barrel button: the
     // right one).
     auto* s = Session();
-    if (!s) return;
+    if (!s)
+    {
+      return;
+    }
     MoveTo(*s, e.x, e.y);
-    switch (e.action) {
+    switch (e.action)
+    {
       case PenEvent::Action::kDown:
         pen_button_ = (e.buttons & PenEvent::kBarrel) != 0
                           ? screen::kButtonRight
@@ -82,7 +108,10 @@ class ScreenPointer : public Pointer {
         break;
       case PenEvent::Action::kUp:
       case PenEvent::Action::kOut:
-        if (pen_button_ != 0) s->Button(pen_button_, false);
+        if (pen_button_ != 0)
+        {
+          s->Button(pen_button_, false);
+        }
         pen_button_ = 0;
         break;
       case PenEvent::Action::kHover:
@@ -91,13 +120,18 @@ class ScreenPointer : public Pointer {
     }
   }
 
-  void Mouse(const MouseEvent& m) override {
+  void Mouse(const MouseEvent& m) override
+  {
     auto* s = Session();
-    if (!s) return;
+    if (!s)
+    {
+      return;
+    }
     MoveTo(*s, m.x, m.y);
     int button = screen::kMouseButtons[std::to_underlying(m.button)];
     unsigned bit = ButtonBit(m.button);
-    switch (m.action) {
+    switch (m.action)
+    {
       case MouseEvent::Action::kMove:
         break;
       case MouseEvent::Action::kDown:
@@ -105,53 +139,86 @@ class ScreenPointer : public Pointer {
         s->Button(button, true);
         break;
       case MouseEvent::Action::kUp:
-        if ((buttons_ & bit) != 0) s->Button(button, false);
+        if ((buttons_ & bit) != 0)
+        {
+          s->Button(button, false);
+        }
         buttons_ &= ~bit;
         break;
     }
   }
 
   /// A wheel turned away from the user scrolls up.
-  void Wheel(float x, float y, float dx, float dy) override {
+  void Wheel(float x, float y, float dx, float dy) override
+  {
     auto* s = Session();
-    if (!s) return;
+    if (!s)
+    {
+      return;
+    }
     MoveTo(*s, x, y);
     s->Wheel(dx, -static_cast<double>(dy));
   }
 
-  void Key(uint16_t usage, bool pressed) override {
+  void Key(uint16_t usage, bool pressed) override
+  {
     auto* s = Session();
     auto key = hid::ByUsage(usage);
-    if (!s || !key || key->evdev == 0) return;
-    if (pressed) {
+    if (!s || !key || key->evdev == 0)
+    {
+      return;
+    }
+    if (pressed)
+    {
       keys_.Add(usage);
-    } else if (!keys_.Remove(usage)) {
+    }
+    else if (!keys_.Remove(usage))
+    {
       return;
     }
     s->SendKey(key->evdev, pressed);
   }
 
-  void Text(const std::string& utf8) override {
+  void Text(const std::string& utf8) override
+  {
     auto* s = Session();
-    if (!s) return;
-    for (std::string_view left = utf8; !left.empty();) {
+    if (!s)
+    {
+      return;
+    }
+    for (std::string_view left = utf8; !left.empty();)
+    {
       int keysym = Keysym(NextCodePoint(left));
       s->SendKeysym(keysym, true);
       s->SendKeysym(keysym, false);
     }
   }
 
-  void ReleaseAll() override {
-    if (auto* s = Session()) {
+  void ReleaseAll() override
+  {
+    if (auto* s = Session())
+    {
       keys_.ForEach([s](uint16_t usage) {
-        if (auto key = hid::ByUsage(usage)) s->SendKey(key->evdev, false);
+        if (auto key = hid::ByUsage(usage))
+        {
+          s->SendKey(key->evdev, false);
+        }
       });
-      for (MouseEvent::Button b : kEveryMouseButton) {
+      for (MouseEvent::Button b : kEveryMouseButton)
+      {
         if ((buttons_ & ButtonBit(b)) != 0)
+        {
           s->Button(screen::kMouseButtons[std::to_underlying(b)], false);
+        }
       }
-      if (pen_button_ != 0) s->Button(pen_button_, false);
-      if (down_) s->Button(screen::kButtonLeft, false);
+      if (pen_button_ != 0)
+      {
+        s->Button(pen_button_, false);
+      }
+      if (down_)
+      {
+        s->Button(screen::kButtonLeft, false);
+      }
     }
     keys_ = {};
     buttons_ = 0;
@@ -161,18 +228,26 @@ class ScreenPointer : public Pointer {
 
   /// Content follows the fingers: dragged down, it scrolls up.
   void Scroll(ScrollKind, ScrollPhase, bool, float x, float y, float dx,
-              float dy) override {
+              float dy) override
+  {
     auto* s = Session();
-    if (!s) return;
+    if (!s)
+    {
+      return;
+    }
     last_touch_ = Clock::now();
     MoveTo(*s, x, y);
     s->Swipe(-static_cast<double>(dx) * s->Width(),
              -static_cast<double>(dy) * s->Height());
   }
 
-  void Zoom(ZoomStep step, float, float) override {
+  void Zoom(ZoomStep step, float, float) override
+  {
     auto* s = Session();
-    if (!s) return;
+    if (!s)
+    {
+      return;
+    }
     int key = step == ZoomStep::kIn ? kKeyEqual : kKeyMinus;
     s->SendKey(kKeyLeftCtrl, true);
     s->SendKey(key, true);
@@ -180,13 +255,15 @@ class ScreenPointer : public Pointer {
     s->SendKey(kKeyLeftCtrl, false);
   }
 
-  bool TouchActive() const override {
+  bool TouchActive() const override
+  {
     return Clock::now() - last_touch_ < kTouchLinger;
   }
 
  private:
   screen::Session* Session() const { return screens_->Find(display); }
-  static void MoveTo(screen::Session& s, float x, float y) {
+  static void MoveTo(screen::Session& s, float x, float y)
+  {
     s.PointerTo(static_cast<double>(x) * s.Width(),
                 static_cast<double>(y) * s.Height());
   }
@@ -201,7 +278,8 @@ class ScreenPointer : public Pointer {
 
 }  // namespace
 
-std::unique_ptr<Pointer> LinuxDesktop::MakePointer() {
+std::unique_ptr<Pointer> LinuxDesktop::MakePointer()
+{
   return std::make_unique<ScreenPointer>(screens_);
 }
 
