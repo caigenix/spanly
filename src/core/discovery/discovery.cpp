@@ -43,10 +43,7 @@ std::optional<Heard> ParseBeacon(ByteView packet)
   h.id = ToHex(packet.subspan(kBeaconMagic.size(), kIdSize));
   h.name.assign(reinterpret_cast<const char*>(packet.data() + kBeaconHead),
                 packet.size() - kBeaconHead);
-  // It goes in the log and the menu, on one line.
-  std::ranges::replace_if(
-      h.name,
-      [](char c) { return static_cast<uint8_t>(c) < ' ' || c == '\x7F'; }, ' ');
+  OneLine(h.name);  // it goes in the log and the menu
   h.pairable = magic == kPairingBeaconMagic;
   return h;
 }
