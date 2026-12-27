@@ -48,7 +48,7 @@ class MacTray : public Tray
     Send<void>(menu_.get(), "setDelegate:", target_.get());
     Send<void>(item_.get(), "setMenu:", menu_.get());
     // No subclass exists yet while constructing.
-    MacTray::SetState(TrayState::kIdle);
+    MacTray::SetState(TrayState::kIdle, "");
   }
 
   MacTray(const MacTray&) = delete;
@@ -59,13 +59,27 @@ class MacTray : public Tray
                "removeStatusItem:", item_.get());
   }
 
-  void SetState(TrayState state) override
+  void SetState(TrayState state, const std::string& tip) override
   {
-    if (state == state_ && has_icon_)
+    bool first = !has_icon_;
+    if (state == state_ && tip == tip_ && !first)
     {
       return;
     }
     Pool pool;
+    Obj button = Send(item_.get(), "button");
+    if (tip != tip_ || first)
+    {
+      tip_ = tip;
+      std::string text = tip.empty() ? "Spanly" : "Spanly\n" + tip;
+      Send<void>(button, "setToolTip:", NsString(text));
+      // What VoiceOver reads for the icon, not just "Spanly".
+      Send<void>(button, "setAccessibilityLabel:", NsString(text));
+    }
+    if (state == state_ && !first)
+    {
+      return;
+    }
     state_ = state;
     has_icon_ = true;
     const char* symbol =
@@ -76,7 +90,7 @@ class MacTray : public Tray
                      "imageWithSystemSymbolName:accessibilityDescription:",
                      NsString(symbol), NsString("Spanly"));
     Send<void>(image, "setTemplate:", YES);
-    Send<void>(Send(item_.get(), "button"), "setImage:", image);
+    Send<void>(button, "setImage:", image);
   }
 
  private:
@@ -167,6 +181,7 @@ class MacTray : public Tray
   Ref item_;
   Ref menu_;
   TrayState state_ = TrayState::kIdle;
+  std::string tip_;  // the tooltip's text, under "Spanly"
   bool has_icon_ = false;
 };
 

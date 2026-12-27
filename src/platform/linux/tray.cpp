@@ -136,7 +136,7 @@ class SniTray : public Tray
 
   /// Called every couple of seconds: also refreshes the menu, which the host
   /// only reads when told it changed (some hosts never ask before showing it).
-  void SetState(TrayState state) override
+  void SetState(TrayState state, const std::string& tip) override
   {
     if (!bus_)
     {
@@ -146,9 +146,13 @@ class SniTray : public Tray
     {
       state_ = state;
       Emit(kItemPath, "org.kde.StatusNotifierItem", "NewIcon", nullptr);
-      Emit(kItemPath, "org.kde.StatusNotifierItem", "NewToolTip", nullptr);
       Emit(kItemPath, "org.kde.StatusNotifierItem", "NewStatus",
            g_variant_new("(s)", Status()));
+    }
+    if (tip != tip_)
+    {
+      tip_ = tip;
+      Emit(kItemPath, "org.kde.StatusNotifierItem", "NewToolTip", nullptr);
     }
     Rebuild();
   }
@@ -164,13 +168,6 @@ class SniTray : public Tray
   {
     return state_ == TrayState::kWarning ? "NeedsAttention" : "Active";
   }
-  const char* Tip() const
-  {
-    return state_ == TrayState::kStreaming ? "Streaming to your device"
-           : state_ == TrayState::kWarning ? "Spanly needs attention"
-                                           : "Connect an Android device";
-  }
-
   void Emit(const char* path, const char* iface, const char* signal,
             GVariant* args)
   {
@@ -266,7 +263,7 @@ class SniTray : public Tray
       return g_variant_new(
           "(s@a(iiay)ss)", "",
           g_variant_new_array(G_VARIANT_TYPE("(iiay)"), nullptr, 0), "Spanly",
-          t->Tip());
+          t->tip_.c_str());
     }
     return nullptr;
   }
@@ -553,6 +550,7 @@ class SniTray : public Tray
   bool registered_ = false;
   bool warned_ = false;
   TrayState state_ = TrayState::kIdle;
+  std::string tip_;  // the tooltip's text, under "Spanly"
   std::vector<Entry> entries_{1};
   std::vector<std::function<void()>> actions_{1};
   std::string signature_ = "none";

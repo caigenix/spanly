@@ -48,6 +48,9 @@ class Menu
   std::vector<platform::MenuItem> TouchItems();
   std::vector<platform::MenuItem> PairedItems();
   void Tick();
+  /// The menu's first line, for the icon's tooltip: what is streaming,
+  /// stopped or awaited, or the permissions it needs.
+  std::string TrayTip(bool permissions) const;
 
   const Options& opts_;
   Settings& settings_;

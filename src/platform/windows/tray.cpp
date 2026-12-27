@@ -10,6 +10,7 @@
 // clang-format on
 
 #include <memory>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -46,13 +47,12 @@ class WinTray : public Tray
 
   ~WinTray() override { Shell_NotifyIconW(NIM_DELETE, &icon_); }
 
-  void SetState(TrayState state) override
+  void SetState(TrayState state, const std::string& tip) override
   {
     icon_.hIcon = state == TrayState::kWarning ? LoadIconW(nullptr, IDI_WARNING)
                                                : win::AppIcon(true);
-    const wchar_t* tip =
-        state == TrayState::kStreaming ? L"Spanly: streaming" : L"Spanly";
-    wcscpy_s(icon_.szTip, tip);
+    // Cut to what szTip holds, rather than failing on a long one.
+    wcsncpy_s(icon_.szTip, win::Wide("Spanly\n" + tip).c_str(), _TRUNCATE);
     Shell_NotifyIconW(NIM_MODIFY, &icon_);
   }
 

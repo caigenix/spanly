@@ -76,7 +76,10 @@ class Tray
   static std::unique_ptr<Tray> Create(
       std::function<std::vector<MenuItem>()> build);
   virtual ~Tray() = default;
-  virtual void SetState(TrayState state) = 0;
+  /// `tip` is what the menu's first line says (“Streaming to …”), in the
+  /// user's language: the icon's tooltip, and what screen readers read for it
+  /// after “Spanly”.
+  virtual void SetState(TrayState state, const std::string& tip) = 0;
 };
 
 }  // namespace spanly::platform
