@@ -5,9 +5,11 @@
 
 #include <CoreGraphics/CoreGraphics.h>
 
-namespace spanly::mac {
+namespace spanly::mac
+{
 
-Obj NewBlankCursor() {
+Obj NewBlankCursor()
+{
   Pool pool;
   Obj image =
       Send(Send(Cls("NSImage"), "alloc"), "initWithSize:", CGSizeMake(1, 1));

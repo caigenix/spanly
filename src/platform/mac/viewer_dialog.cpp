@@ -10,10 +10,12 @@
 #include <optional>
 #include <string>
 
+#include "platform/mac/appkit.hpp"
 #include "platform/mac/objc.hpp"
 #include "platform/viewer.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
 using mac::Cls;
 using mac::Make;
@@ -24,7 +26,8 @@ using mac::Ref;
 using mac::Send;
 using mac::ToString;
 
-bool DecodesHevc() {
+bool DecodesHevc()
+{
   return VTIsHardwareDecodeSupported(kCMVideoCodecType_HEVC) != 0;
 }
 
@@ -32,7 +35,8 @@ std::optional<std::string> AskText(const std::string& title,
                                    const std::string& message,
                                    const std::string& initial,
                                    const std::string& ok,
-                                   const std::string& cancel) {
+                                   const std::string& cancel)
+{
   Pool pool;
   Send<void>(Send(Cls("NSApplication"), "sharedApplication"),
              "activateIgnoringOtherApps:", YES);
@@ -41,16 +45,22 @@ std::optional<std::string> AskText(const std::string& title,
   Send<void>(alert.get(), "setInformativeText:", NsString(message));
   Send(alert.get(), "addButtonWithTitle:", NsString(ok));
   Send(alert.get(), "addButtonWithTitle:", NsString(cancel));
-  Obj field = Send(Send(Send(Cls("NSTextField"), "alloc"),
-                        "initWithFrame:", CGRectMake(0, 0, 300, 24)),
-                   "autorelease");
+  // points
+  constexpr double kFieldWidth = 300;
+  constexpr double kFieldHeight = 24;
+  Obj field =
+      Send(Send(Send(Cls("NSTextField"), "alloc"),
+                "initWithFrame:", CGRectMake(0, 0, kFieldWidth, kFieldHeight)),
+           "autorelease");
   Send<void>(field, "setStringValue:", NsString(initial));
   // What VoiceOver reads for the text box: the dialog's title.
   Send<void>(field, "setAccessibilityLabel:", NsString(title));
   Send<void>(alert.get(), "setAccessoryView:", field);
   Send<void>(Send(alert.get(), "window"), "setInitialFirstResponder:", field);
-  // NSAlertFirstButtonReturn.
-  if (Send<int64_t>(alert.get(), "runModal") != 1000) return std::nullopt;
+  if (Send<int64_t>(alert.get(), "runModal") != mac::kFirstButton)
+  {
+    return std::nullopt;
+  }
   return ToString(Send(field, "stringValue"));
 }
 

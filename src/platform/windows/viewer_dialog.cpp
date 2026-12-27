@@ -11,48 +11,92 @@
 #include "platform/viewer.hpp"
 #include "platform/windows/win.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
-namespace {
+namespace
+{
 
 constexpr WORD kEdit = 100;
 // Predefined window classes in a dialog template.
-constexpr WORD kButton = 0x0080, kEditClass = 0x0081, kStatic = 0x0082;
+constexpr WORD kButton = 0x0080;
+constexpr WORD kEditClass = 0x0081;
+constexpr WORD kStatic = 0x0082;
 
-struct Question {
-  std::wstring title, message, text, ok, cancel;
+// In a dialog template: what follows is a predefined class; an item nobody
+// asks for.
+constexpr WORD kPredefined = 0xFFFF;
+constexpr WORD kNoId = 0xFFFF;
+
+// The layout, in dialog units (a quarter of a character wide, an eighth high):
+// the message, the text box under it, the buttons under that on the right.
+constexpr int16_t kMargin = 7;
+constexpr int16_t kContentWidth = 266;
+constexpr int16_t kMessageHeight = 56;
+constexpr int16_t kEditTop = 68;
+constexpr int16_t kButtonTop = 90;
+constexpr int16_t kLineHeight = 14;
+constexpr int16_t kButtonWidth = 50;
+constexpr int16_t kButtonGap = 4;
+constexpr int16_t kDialogWidth = kContentWidth + 2 * kMargin;
+constexpr int16_t kDialogHeight = 112;
+constexpr int16_t kCancelLeft = kDialogWidth - kMargin - kButtonWidth;
+constexpr int16_t kOkLeft = kCancelLeft - kButtonGap - kButtonWidth;
+constexpr WORD kFontPoints = 9;
+constexpr WORD kItems = 4;
+
+struct Question
+{
+  std::wstring title;
+  std::wstring message;
+  std::wstring text;
+  std::wstring ok;
+  std::wstring cancel;
 };
 
 /// The template in a buffer: WORD-sized fields, DWORD-aligned items.
-class Template {
+class Template
+{
  public:
-  void Word(WORD w) {
-    bytes_.push_back(static_cast<uint8_t>(w & 0xFF));
-    bytes_.push_back(static_cast<uint8_t>(w >> 8));
+  void Word(WORD w)
+  {
+    bytes_.push_back(LOBYTE(w));
+    bytes_.push_back(HIBYTE(w));
   }
-  void Text(const std::wstring& s) {
-    for (wchar_t c : s) Word(static_cast<WORD>(c));
+  void Text(const std::wstring& s)
+  {
+    for (wchar_t c : s)
+    {
+      Word(static_cast<WORD>(c));
+    }
     Word(0);
   }
-  void Align() {
-    while (bytes_.size() % 4 != 0) bytes_.push_back(0);
+  void Align()
+  {
+    while (bytes_.size() % sizeof(DWORD) != 0)
+    {
+      bytes_.push_back(0);
+    }
   }
   template <class T>
-  void Raw(const T& v) {
+  void Raw(const T& v)
+  {
     const auto* p = reinterpret_cast<const uint8_t*>(&v);
     bytes_.insert(bytes_.end(), p, p + sizeof v);
   }
   void Item(DWORD style, int16_t x, int16_t y, int16_t cx, int16_t cy, WORD id,
-            WORD cls, const std::wstring& text) {
+            WORD cls, const std::wstring& text)
+  {
     Align();
     DLGITEMTEMPLATE item{style | WS_CHILD | WS_VISIBLE, 0, x, y, cx, cy, id};
     Raw(item);
-    Word(0xFFFF);
+    Word(kPredefined);
     Word(cls);
     Text(text);
     Word(0);  // no creation data
   }
-  const DLGTEMPLATE* Data() const {
+  const DLGTEMPLATE* Data() const
+  {
     return reinterpret_cast<const DLGTEMPLATE*>(bytes_.data());
   }
 
@@ -60,9 +104,12 @@ class Template {
   std::vector<uint8_t> bytes_;
 };
 
-INT_PTR CALLBACK Proc(HWND dialog, UINT msg, WPARAM w, LPARAM l) {
-  switch (msg) {
-    case WM_INITDIALOG: {
+INT_PTR CALLBACK Proc(HWND dialog, UINT msg, WPARAM w, LPARAM l)
+{
+  switch (msg)
+  {
+    case WM_INITDIALOG:
+    {
       auto* q = reinterpret_cast<Question*>(l);
       SetWindowLongPtrW(dialog, DWLP_USER, l);
       SetDlgItemTextW(dialog, kEdit, q->text.c_str());
@@ -70,7 +117,8 @@ INT_PTR CALLBACK Proc(HWND dialog, UINT msg, WPARAM w, LPARAM l) {
       return TRUE;  // the text box (first tab stop) gets the focus
     }
     case WM_COMMAND:
-      if (LOWORD(w) == IDOK) {
+      if (LOWORD(w) == IDOK)
+      {
         auto* q =
             reinterpret_cast<Question*>(GetWindowLongPtrW(dialog, DWLP_USER));
         HWND edit = GetDlgItem(dialog, kEdit);
@@ -82,7 +130,8 @@ INT_PTR CALLBACK Proc(HWND dialog, UINT msg, WPARAM w, LPARAM l) {
         EndDialog(dialog, IDOK);
         return TRUE;
       }
-      if (LOWORD(w) == IDCANCEL) {
+      if (LOWORD(w) == IDCANCEL)
+      {
         EndDialog(dialog, IDCANCEL);
         return TRUE;
       }
@@ -99,34 +148,40 @@ std::optional<std::string> AskText(const std::string& title,
                                    const std::string& message,
                                    const std::string& initial,
                                    const std::string& ok,
-                                   const std::string& cancel) {
+                                   const std::string& cancel)
+{
   Question q{win::Wide(title), win::Wide(message), win::Wide(initial),
              win::Wide(ok), win::Wide(cancel)};
   Template t;
   DLGTEMPLATE head{DS_MODALFRAME | DS_CENTER | DS_SETFONT | WS_POPUP |
                        WS_CAPTION | WS_SYSMENU,
                    0,
-                   4,
+                   kItems,
                    0,
                    0,
-                   280,
-                   112};
+                   kDialogWidth,
+                   kDialogHeight};
   t.Raw(head);
   t.Word(0);  // no menu
   t.Word(0);  // the standard dialog class
   t.Text(q.title);
-  t.Word(9);  // the font, in points
+  t.Word(kFontPoints);
   t.Text(L"Segoe UI");
-  t.Item(0, 7, 7, 266, 56, 0xFFFF, kStatic, q.message);
-  t.Item(ES_AUTOHSCROLL | WS_BORDER | WS_TABSTOP, 7, 68, 266, 14, kEdit,
-         kEditClass, L"");
-  t.Item(BS_DEFPUSHBUTTON | WS_TABSTOP, 169, 90, 50, 14, IDOK, kButton, q.ok);
-  t.Item(BS_PUSHBUTTON | WS_TABSTOP, 223, 90, 50, 14, IDCANCEL, kButton,
-         q.cancel);
+  t.Item(0, kMargin, kMargin, kContentWidth, kMessageHeight, kNoId, kStatic,
+         q.message);
+  t.Item(ES_AUTOHSCROLL | WS_BORDER | WS_TABSTOP, kMargin, kEditTop,
+         kContentWidth, kLineHeight, kEdit, kEditClass, L"");
+  t.Item(BS_DEFPUSHBUTTON | WS_TABSTOP, kOkLeft, kButtonTop, kButtonWidth,
+         kLineHeight, IDOK, kButton, q.ok);
+  t.Item(BS_PUSHBUTTON | WS_TABSTOP, kCancelLeft, kButtonTop, kButtonWidth,
+         kLineHeight, IDCANCEL, kButton, q.cancel);
   INT_PTR answer =
       DialogBoxIndirectParamW(GetModuleHandleW(nullptr), t.Data(), nullptr,
                               Proc, reinterpret_cast<LPARAM>(&q));
-  if (answer != IDOK) return std::nullopt;
+  if (answer != IDOK)
+  {
+    return std::nullopt;
+  }
   return win::Utf8(q.text);
 }
 

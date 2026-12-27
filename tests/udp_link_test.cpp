@@ -8,6 +8,7 @@
 // over both paths: each delivered once, in order, whichever brings it first.
 #include <gtest/gtest.h>
 
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cstring>
@@ -19,47 +20,66 @@
 #include <utility>
 #include <vector>
 
+#include "core/big_endian.hpp"
 #include "core/link/tcp_client.hpp"
 #include "core/link/tcp_link.hpp"
 #include "core/security/records.hpp"
+#include "tests/bytes.hpp"
+#include "tests/udp_endpoint.hpp"
 
-namespace spanly {
+namespace spanly
+{
 using std::chrono_literals::operator""ms;
 using std::chrono_literals::operator""s;
 
-namespace {
+namespace
+{
 
-Bytes Secret() {
+Bytes Secret()
+{
   Bytes key(32, 7);  // not {32, 7}: that would be two bytes
   return key;
 }
-Bytes DeviceIdBytes() {
+Bytes DeviceIdBytes()
+{
   Bytes id(16, 0x5A);
   return id;
 }
 
 /// The device the test plays: its TCP connection, keys and UDP socket.
-class Device {
+class Device
+{
  public:
-  Device() {
+  Device()
+  {
     net::Socket listener = net::ListenTcp(0, true);
     tcp_ = net::ConnectLoopback(net::LocalPort(listener));
     net::Socket host = net::Accept(listener, 2000);
     auto lookup = [](const std::string& id) -> std::optional<Bytes> {
-      if (id == ToHex(DeviceIdBytes())) return Secret();
+      if (id == ToHex(DeviceIdBytes()))
+      {
+        return Secret();
+      }
       return std::nullopt;
     };
     Bytes host_id(16, 0xC0);
-    link_ = std::make_shared<TcpLink>(std::move(host), lookup, "test", host_id);
-    link_->on_keyframe_request = [this] { ++keyframe_requests; };
-    link_->on_touch = [this](uint8_t /*action*/, float x, float /*y*/) {
+    link_ = std::make_shared<TcpLink>(std::move(host), lookup, "test", host_id,
+                                      TestUdp());
+    // Slow, as on a busy computer: a link that says UDP_READY before it has
+    // asked fails every time, not once in a while.
+    link_->on_keyframe_request = [this] {
+      std::this_thread::sleep_for(30ms);
+      ++keyframe_requests;
+    };
+    link_->on_touch = [this](TouchAction /*action*/, float x, float /*y*/) {
       std::scoped_lock l(touches_m_);
       touches_.push_back(static_cast<int>(x));
     };
     link_->Start();
     net::SetReceiveTimeout(tcp_, 5000);
   }
-  ~Device() {
+  ~Device()
+  {
     link_->Close("test over");
     tcp_.Close();
   }
@@ -67,20 +87,29 @@ class Device {
   Device& operator=(const Device&) = delete;
 
   /// The handshake, then HELLO saying it takes video over UDP.
-  bool Join() {
-    Bytes nonce = crypto::Random(crypto::kNonceSize);
+  bool Join()
+  {
+    auto nonce = crypto::Random<crypto::kNonceSize>();
     Bytes first(crypto::kMagic.begin(), crypto::kMagic.end());
     Bytes id = DeviceIdBytes();
     first.insert(first.end(), id.begin(), id.end());
     first.insert(first.end(), nonce.begin(), nonce.end());
-    if (!net::SendAll(tcp_, first)) return false;
+    if (!net::SendAll(tcp_, first))
+    {
+      return false;
+    }
     Bytes reply(crypto::kIdSize + crypto::kNonceSize);
-    for (size_t got = 0; got < reply.size();) {
+    for (size_t got = 0; got < reply.size();)
+    {
       int64_t n = net::Receive(tcp_, reply.data() + got, reply.size() - got);
-      if (n <= 0) return false;
+      if (n <= 0)
+      {
+        return false;
+      }
       got += static_cast<size_t>(n);
     }
-    ByteView server_nonce = ByteView(reply).subspan(crypto::kIdSize);
+    auto server_nonce =
+        ByteView(reply).subspan(crypto::kIdSize).first<crypto::kNonceSize>();
     crypto::Keys keys = crypto::ClientKeys(Secret(), nonce, server_nonce);
     sealer_.emplace(keys.send);
     receive_key_ = keys.receive;
@@ -94,27 +123,41 @@ class Device {
     return Send(Msg::kHello, h.Encode());
   }
 
-  bool Send(Msg type, ByteView payload = {}) {
+  bool Send(Msg type, ByteView payload = {})
+  {
     return net::SendAll(tcp_, sealer_->Seal(Encode(type, payload)));
   }
 
   /// The next message of `type` over TCP (skipping the rest), within 5 s.
-  std::optional<Message> Next(Msg type) {
-    for (auto end = Clock::now() + 5s; Clock::now() < end;) {
-      while (auto m = reader_.Next()) {
-        if (m->type == static_cast<uint8_t>(type)) return m;
+  std::optional<KeptMessage> Next(Msg type)
+  {
+    for (auto end = Clock::now() + 5s; Clock::now() < end;)
+    {
+      while (auto m = reader_.Next())
+      {
+        if (m->type == type)
+        {
+          return Keep(*m);
+        }
       }
-      uint8_t buf[4096];
-      int64_t n = net::Receive(tcp_, buf, sizeof buf);
-      if (n <= 0) return std::nullopt;
-      raw_.insert(raw_.end(), buf, buf + n);
+      std::array<uint8_t, 4096> buf{};
+      int64_t n = net::Receive(tcp_, buf.data(), buf.size());
+      if (n <= 0)
+      {
+        return std::nullopt;
+      }
+      raw_.insert(raw_.end(), buf.data(), buf.data() + n);
       size_t off = 0;
       while (raw_.size() - off >= 4 &&
-             raw_.size() - off - 4 >= U32At(raw_, off)) {
+             raw_.size() - off - 4 >= U32At(raw_, off))
+      {
         size_t len = U32At(raw_, off);
         auto plain = crypto::Open(ByteView(raw_.data() + off + 4, len),
                                   receive_key_, counter_++);
-        if (!plain) return std::nullopt;
+        if (!plain)
+        {
+          return std::nullopt;
+        }
         reader_.Push(*plain);
         off += 4 + len;
       }
@@ -124,32 +167,41 @@ class Device {
   }
 
   /// Registers over UDP (+ "I hear you"), as the app does.
-  void Register(const Bytes& token, bool heard) const {
+  void Register(const Bytes& token, bool heard) const
+  {
     Bytes r{'S', 'P', 'U', '1'};
     r.insert(r.end(), token.begin(), token.end());
-    if (heard) r.push_back(1);
+    if (heard)
+    {
+      r.push_back(1);
+    }
     net::SendTo(udp_, net::LoopbackAddress(kUdpVideoPort), r);
   }
 
   /// The next datagram from the host, opened: its plaintext (empty for a
   /// ping), or none within 2 s.
-  std::optional<Bytes> NextDatagram() const {
-    uint8_t buf[2048];
+  std::optional<Bytes> NextDatagram() const
+  {
+    std::array<uint8_t, 2048> buf{};
     net::Address from;
-    int64_t n = net::ReceiveFrom(udp_, buf, sizeof buf, from, 2000);
-    if (n < 8 + static_cast<int64_t>(crypto::kTagSize)) return std::nullopt;
-    uint64_t seq = 0;
-    for (int i = 0; i < 8; ++i) seq = (seq << 8U) | buf[i];
-    return crypto::Open(ByteView(buf + 8, static_cast<size_t>(n) - 8), udp_key_,
-                        seq);
+    int64_t n = net::ReceiveFrom(udp_, buf.data(), buf.size(), from, 2000);
+    if (n < 8 + static_cast<int64_t>(crypto::kTagSize))
+    {
+      return std::nullopt;
+    }
+    auto seq = LoadBig<uint64_t>(buf.data());
+    return crypto::Open(ByteView(buf.data() + 8, static_cast<size_t>(n) - 8),
+                        udp_key_, seq);
   }
 
   /// Input number `first` and the ones after it, in one datagram.
-  void SendInput(uint32_t first, const std::vector<Bytes>& touches) {
+  void SendInput(uint32_t first, const std::vector<Bytes>& touches)
+  {
     Bytes plain;
     PutU32(plain, first);
     plain.push_back(static_cast<uint8_t>(touches.size()));
-    for (const Bytes& t : touches) {
+    for (const Bytes& t : touches)
+    {
       plain.push_back(static_cast<uint8_t>(Msg::kTouch));
       plain.push_back(0);
       plain.push_back(static_cast<uint8_t>(t.size()));
@@ -157,7 +209,8 @@ class Device {
     }
     uint64_t seq = input_seq_++;
     Bytes d(8);
-    for (unsigned b = 0; b < 8; ++b) {
+    for (unsigned b = 0; b < 8; ++b)
+    {
       d[b] = static_cast<uint8_t>(seq >> (56U - 8U * b));
     }
     Bytes sealed = crypto::Seal(plain, input_key_, seq);
@@ -166,11 +219,16 @@ class Device {
   }
 
   /// The x of every touch delivered so far, once `n` have come (or 5 s).
-  std::vector<int> Touches(size_t n) {
-    for (auto end = Clock::now() + 5s; Clock::now() < end;) {
+  std::vector<int> Touches(size_t n)
+  {
+    for (auto end = Clock::now() + 5s; Clock::now() < end;)
+    {
       {
         std::scoped_lock l(touches_m_);
-        if (touches_.size() >= n) break;
+        if (touches_.size() >= n)
+        {
+          break;
+        }
       }
       std::this_thread::sleep_for(5ms);
     }
@@ -187,7 +245,9 @@ class Device {
   net::Socket tcp_;
   net::Socket udp_ = net::BindUdp(0);
   std::optional<RecordSealer> sealer_;
-  crypto::Key receive_key_{}, udp_key_{}, input_key_{};
+  crypto::Key receive_key_{};
+  crypto::Key udp_key_{};
+  crypto::Key input_key_{};
   uint64_t counter_ = 0;
   uint64_t input_seq_ = 1;
   std::mutex touches_m_;
@@ -197,14 +257,16 @@ class Device {
 };
 
 /// A frame's head: flags (bit 0 keyframe) and its ID.
-Bytes FrameHead(bool key, uint32_t id) {
+Bytes FrameHead(bool key, uint32_t id)
+{
   Bytes head{static_cast<uint8_t>(key ? 1 : 0)};
   PutU32(head, id);
   return head;
 }
 
 /// A touch at (x, 0).
-Bytes Touch(float x) {
+Bytes Touch(float x)
+{
   Bytes t{1};
   uint32_t bits = 0;
   std::memcpy(&bits, &x, sizeof bits);
@@ -215,8 +277,12 @@ Bytes Touch(float x) {
 
 }  // namespace
 
-TEST(UdpLinkTest, StartsOnUdpAndFallsBackToTcpWhenItGoesQuiet) {
-  if (!UdpEndpoint::Shared().Available()) GTEST_SKIP() << "UDP port taken";
+TEST(UdpLinkTest, StartsOnUdpAndFallsBackToTcpWhenItGoesQuiet)
+{
+  if (!TestUdp().Available())
+  {
+    GTEST_SKIP() << "UDP port taken";
+  }
   Device t;
   ASSERT_TRUE(t.Join());
   auto offer = t.Next(Msg::kUdpOffer);
@@ -248,7 +314,8 @@ TEST(UdpLinkTest, StartsOnUdpAndFallsBackToTcpWhenItGoesQuiet) {
   // UDP went quiet for the device: back to TCP, from a keyframe.
   ASSERT_TRUE(t.Send(Msg::kUdpLost));
   for (auto end = Clock::now() + 5s;
-       t.keyframe_requests.load() < 3 && Clock::now() < end;) {
+       t.keyframe_requests.load() < 3 && Clock::now() < end;)
+  {
     std::this_thread::sleep_for(10ms);
   }
   EXPECT_EQ(t.keyframe_requests.load(), 3);
@@ -258,8 +325,12 @@ TEST(UdpLinkTest, StartsOnUdpAndFallsBackToTcpWhenItGoesQuiet) {
   EXPECT_EQ(U32At(frame->payload, 1), 4U);
 }
 
-TEST(UdpLinkTest, UsesTcpWhenUdpNeverGetsThrough) {
-  if (!UdpEndpoint::Shared().Available()) GTEST_SKIP() << "UDP port taken";
+TEST(UdpLinkTest, UsesTcpWhenUdpNeverGetsThrough)
+{
+  if (!TestUdp().Available())
+  {
+    GTEST_SKIP() << "UDP port taken";
+  }
   Device t;
   ASSERT_TRUE(t.Join());
   ASSERT_TRUE(t.Next(Msg::kUdpOffer).has_value());
@@ -274,8 +345,12 @@ TEST(UdpLinkTest, UsesTcpWhenUdpNeverGetsThrough) {
   EXPECT_EQ(U32At(frame->payload, 1), 3U);
 }
 
-TEST(UdpLinkTest, TakesEachInputOnceFromWhicheverPathBringsItFirst) {
-  if (!UdpEndpoint::Shared().Available()) GTEST_SKIP() << "UDP port taken";
+TEST(UdpLinkTest, TakesEachInputOnceFromWhicheverPathBringsItFirst)
+{
+  if (!TestUdp().Available())
+  {
+    GTEST_SKIP() << "UDP port taken";
+  }
   Device t;
   ASSERT_TRUE(t.Join());
   auto offer = t.Next(Msg::kUdpOffer);

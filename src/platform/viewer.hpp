@@ -17,22 +17,34 @@
 
 #include "core/protocol/protocol.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
 /// The screen a window is on, as the other computer should make its display.
-struct ScreenInfo {
-  int width = 1920, height = 1080;  // pixels
-  int dpi = 96;
-  int refresh = 60;  // Hz
+struct ScreenInfo
+{
+  // Where the system can't say: a usual monitor.
+  static constexpr int kUsualWidth = 1920;
+  static constexpr int kUsualHeight = 1080;
+  static constexpr int kUsualDpi = 96;
+
+  // pixels
+  int width = kUsualWidth;
+  int height = kUsualHeight;
+  int dpi = kUsualDpi;
+  int refresh = Hello::kUsualRefresh;  // Hz
 };
 
-class ViewerWindow {
+class ViewerWindow
+{
  public:
   /// What the window hears from the user. Main thread, except `shown`.
-  struct Input {
-    /// MOUSE: action 0 move, 1 button down, 2 button up; button 0 left, 1
-    /// right, 2 middle, 3 back, 4 forward; x, y: fractions of the picture.
-    std::function<void(uint8_t action, uint8_t button, float x, float y)> mouse;
+  struct Input
+  {
+    /// MOUSE: x, y: fractions of the picture.
+    std::function<void(MouseEvent::Action action, MouseEvent::Button button,
+                       float x, float y)>
+        mouse;
     /// WHEEL, in notches: dy > 0 shows what is above (a wheel turned away from
     /// the user, with classic scrolling), dx > 0 what is to the right.
     std::function<void(float x, float y, float dx, float dy)> wheel;
@@ -64,14 +76,15 @@ class ViewerWindow {
   /// The screen the window is on (or will open on).
   virtual ScreenInfo Screen() const = 0;
 
-  // Any thread, in the order the messages came: SIZE, CONFIG, FRAME.
+  // Any thread, in the order the messages came: SIZE, CONFIG, FRAME. Each
+  // copies what it still needs once it returns.
   /// A new stream: its size, and HEVC (else H.264). The pictures wait for the
   /// parameter sets that follow.
   virtual void SetVideo(int width, int height, bool hevc) = 0;
-  virtual void Config(const Bytes& annex_b) = 0;
+  virtual void Config(ByteView annex_b) = 0;
   /// One access unit; Input::shown gets `frame_id` once it is on its way to the
   /// screen (decoded, or given to the system's decoder).
-  virtual void ShowFrame(const Bytes& annex_b, uint32_t frame_id) = 0;
+  virtual void ShowFrame(ByteView annex_b, uint32_t frame_id) = 0;
   /// Drop the picture (the other computer stopped sharing).
   virtual void Clear() = 0;
 };

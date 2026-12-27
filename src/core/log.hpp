@@ -7,13 +7,15 @@
 #include <string>
 #include <utility>
 
-namespace spanly {
+namespace spanly
+{
 
 /// Write "[HH:MM:SS] message" to stderr and the log file (see SetLogFile).
 void LogLine(const std::string& message);
 
 template <class... Args>
-void Log(std::format_string<Args...> fmt, Args&&... args) {
+void Log(std::format_string<Args...> fmt, Args&&... args)
+{
   LogLine(std::format(fmt, std::forward<Args>(args)...));
 }
 

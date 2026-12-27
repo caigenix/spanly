@@ -23,18 +23,23 @@
 #include "core/link/tcp_client.hpp"
 #include "core/link/tcp_link.hpp"
 #include "core/security/code_pairing.hpp"
+#include "tests/udp_endpoint.hpp"
 
-namespace spanly {
+namespace spanly
+{
 using std::chrono_literals::operator""s;
 
-namespace {
+namespace
+{
 
-Bytes Filled(size_t n, uint8_t value) {
+Bytes Filled(size_t n, uint8_t value)
+{
   Bytes b(n, value);  // not {n, value}: that would be two bytes
   return b;
 }
 
-Bytes Beacon(const char* magic, const Bytes& id, const std::string& name) {
+Bytes Beacon(const char* magic, const Bytes& id, const std::string& name)
+{
   Bytes p(magic, magic + 4);
   p.insert(p.end(), id.begin(), id.end());
   p.insert(p.end(), name.begin(), name.end());
@@ -43,7 +48,8 @@ Bytes Beacon(const char* magic, const Bytes& id, const std::string& name) {
 
 }  // namespace
 
-TEST(ParseAddressTest, TakesNamesAddressesAndPorts) {
+TEST(ParseAddressTest, TakesNamesAddressesAndPorts)
+{
   auto a = ParseAddress("  studio.local ", 27184);
   ASSERT_TRUE(a);
   EXPECT_EQ(a->host, "studio.local");
@@ -61,12 +67,14 @@ TEST(ParseAddressTest, TakesNamesAddressesAndPorts) {
   EXPECT_EQ(a->host, "fd7a:115c::1");
   EXPECT_EQ(a->port, 27184);
   for (const char* bad : {"", "   ", "host:", "host:0", "host:99999",
-                          "host:12ab", "two words", "[::1", "[::1]x"}) {
+                          "host:12ab", "two words", "[::1", "[::1]x"})
+  {
     EXPECT_FALSE(ParseAddress(bad, 27184)) << bad;
   }
 }
 
-TEST(ConnectTcpTest, ReachesAListenerAndGivesUpOnNone) {
+TEST(ConnectTcpTest, ReachesAListenerAndGivesUpOnNone)
+{
   net::Socket listener = net::ListenTcp(0, true);
   uint16_t port = net::LocalPort(listener);
   net::Socket s = ConnectTcp("127.0.0.1", port, 2000);
@@ -75,8 +83,11 @@ TEST(ConnectTcpTest, ReachesAListenerAndGivesUpOnNone) {
   EXPECT_FALSE(ConnectTcp("127.0.0.1", port, 500).Valid());
 }
 
-TEST(DiscoveryTest, ListsHostsNearbyAndThoseOpenToPairing) {
-  Bytes own = Filled(16, 9), studio = Filled(16, 1), desk = Filled(16, 2);
+TEST(DiscoveryTest, ListsHostsNearbyAndThoseOpenToPairing)
+{
+  Bytes own = Filled(16, 9);
+  Bytes studio = Filled(16, 1);
+  Bytes desk = Filled(16, 2);
   Discovery d(ToHex(own), 0);  // not started: the test plays the network
   d.Hear(Beacon("SPB2", studio, "Studio"), "192.168.1.5", false);
   d.Hear(Beacon("SPB2", studio, "Studio"), "fe80::5%en0", true);
@@ -95,9 +106,11 @@ TEST(DiscoveryTest, ListsHostsNearbyAndThoseOpenToPairing) {
   EXPECT_EQ(nearby[1].address, "192.168.1.5");  // IPv4 first
 }
 
-TEST(DiscoveryTest, RemembersAtMost64Hosts) {
+TEST(DiscoveryTest, RemembersAtMost64Hosts)
+{
   Discovery d(ToHex(Filled(16, 9)), 0);
-  for (uint32_t i = 0; i < 10000; ++i) {
+  for (uint32_t i = 0; i < 10000; ++i)
+  {
     Bytes id = Filled(16, 1);
     id[0] = static_cast<uint8_t>(i >> 8U);
     id[1] = static_cast<uint8_t>(i);
@@ -106,7 +119,8 @@ TEST(DiscoveryTest, RemembersAtMost64Hosts) {
   EXPECT_EQ(d.Nearby().size(), 64U);
 }
 
-TEST(DiscoveryTest, ANameStaysOnOneLine) {
+TEST(DiscoveryTest, ANameStaysOnOneLine)
+{
   auto h =
       ParseBeacon(Beacon("SPB2", Filled(16, 1), "Desk\nin the\x7F\toffice"));
   ASSERT_TRUE(h);
@@ -116,10 +130,12 @@ TEST(DiscoveryTest, ANameStaysOnOneLine) {
   EXPECT_EQ(h->name, "โต๊ะ é");
 }
 
-TEST(ViewerHostsTest, PairsRemembersAndForgets) {
+TEST(ViewerHostsTest, PairsRemembersAndForgets)
+{
   std::string saved;
   ViewerHosts hosts("", [&](const std::string& s) { saved = s; });
-  std::string a = ToHex(Filled(16, 1)), b = ToHex(Filled(16, 2));
+  std::string a = ToHex(Filled(16, 1));
+  std::string b = ToHex(Filled(16, 2));
   hosts.Pair(a, "Studio", Filled(32, 7));
   hosts.Remember(a, "100.64.0.2");
   hosts.Pair(b, "Desk", Filled(32, 8));
@@ -136,12 +152,15 @@ TEST(ViewerHostsTest, PairsRemembersAndForgets) {
   hosts.Forget(a);
   EXPECT_FALSE(hosts.Find(a));
   for (uint8_t i = 10; i < 20; ++i)
+  {
     hosts.Pair(ToHex(Filled(16, i)), "Host", Filled(32, i));
+  }
   EXPECT_EQ(hosts.List().size(), ViewerHosts::kMax);
   EXPECT_TRUE(hosts.Find(ToHex(Filled(16, 19))));  // the newest stays
 }
 
-TEST(ViewerHostsTest, SavedListSurvivesOddNamesAndSkipsBadLines) {
+TEST(ViewerHostsTest, SavedListSurvivesOddNamesAndSkipsBadLines)
+{
   std::string a = ToHex(Filled(16, 1));
   std::string text = ViewerHosts::Encode(
       {{a, "Tab\there\nand there", Filled(32, 7), 5, "[fd7a::1]:4000"}});
@@ -153,16 +172,20 @@ TEST(ViewerHostsTest, SavedListSurvivesOddNamesAndSkipsBadLines) {
   EXPECT_EQ(list[0].last_used, 5);
 }
 
-namespace {
+namespace
+{
 
 /// Pairing by code over loopback: this computer as the viewer against the
 /// host's own side. The host's user agrees; the viewer's says `viewer_yes`.
-struct Paired {
-  std::optional<pairing::Agreement> viewer, host;
+struct Paired
+{
+  std::optional<pairing::Agreement> viewer;
+  std::optional<pairing::Agreement> host;
   std::optional<Bytes> secret;
 };
 
-Paired PairOverLoopback(bool viewer_yes, const Bytes& secret) {
+Paired PairOverLoopback(bool viewer_yes, const Bytes& secret)
+{
   net::Socket listener = net::ListenTcp(0, true);
   net::Socket viewer = net::ConnectLoopback(net::LocalPort(listener));
   net::Socket host = net::Accept(listener, 2000);
@@ -170,9 +193,13 @@ Paired PairOverLoopback(bool viewer_yes, const Bytes& secret) {
   net::SetReceiveTimeout(host, 5000);
   auto host_side = std::async(std::launch::async, [&] {
     Bytes magic(4);  // the listener reads it before handing the socket on
-    for (size_t got = 0; got < magic.size();) {
+    for (size_t got = 0; got < magic.size();)
+    {
       int64_t n = net::Receive(host, magic.data() + got, magic.size() - got);
-      if (n <= 0) return std::optional<pairing::Agreement>();
+      if (n <= 0)
+      {
+        return std::optional<pairing::Agreement>();
+      }
       got += static_cast<size_t>(n);
     }
     EXPECT_EQ(std::string(magic.begin(), magic.end()), pairing::kMagic);
@@ -192,7 +219,8 @@ Paired PairOverLoopback(bool viewer_yes, const Bytes& secret) {
 
 }  // namespace
 
-TEST(ViewerPairingTest, BothSeeTheSameCodeAndTheSecretArrives) {
+TEST(ViewerPairingTest, BothSeeTheSameCodeAndTheSecretArrives)
+{
   Bytes secret = Filled(32, 0x42);
   Paired p = PairOverLoopback(true, secret);
   ASSERT_TRUE(p.viewer && p.host);
@@ -205,46 +233,59 @@ TEST(ViewerPairingTest, BothSeeTheSameCodeAndTheSecretArrives) {
   EXPECT_EQ(p.secret, secret);
 }
 
-TEST(ViewerPairingTest, NoSecretWhenTheViewerSaysNo) {
+TEST(ViewerPairingTest, NoSecretWhenTheViewerSaysNo)
+{
   Paired p = PairOverLoopback(false, Filled(32, 0x42));
   ASSERT_TRUE(p.viewer && p.host);
   EXPECT_FALSE(p.secret);
 }
 
-namespace {
+namespace
+{
 
 /// What each side heard, from the links' own threads.
-struct Events {
+struct Events
+{
   std::mutex m;
   std::condition_variable changed;
   std::optional<Hello> hello;
   std::vector<uint32_t> acks;
-  std::vector<uint8_t> viewer_got;  // message types the viewer received
+  std::vector<Msg> viewer_got;  // message types the viewer received
 
   template <class Done>
-  bool Wait(Done done) {
+  bool Wait(Done done)
+  {
     std::unique_lock l(m);
     return changed.wait_for(l, 5s, done);
   }
   template <class Update>
-  void Apply(Update u) {
+  void Apply(Update u)
+  {
     std::scoped_lock l(m);
     u();
     changed.notify_all();
   }
 };
 
-struct Pair {
+struct Pair
+{
   std::shared_ptr<TcpLink> host;
   std::shared_ptr<ViewerLink> viewer;
 };
 
-Bytes ViewerId() { return Filled(16, 0x11); }
-Bytes HostId() { return Filled(16, 0x22); }
+Bytes ViewerId()
+{
+  return Filled(16, 0x11);
+}
+Bytes HostId()
+{
+  return Filled(16, 0x22);
+}
 
 /// A host that knows `host_knows` and a viewer that knows `viewer_knows`.
 Pair Connect(Events& heard, const std::optional<Bytes>& host_knows,
-             const std::optional<Bytes>& viewer_knows) {
+             const std::optional<Bytes>& viewer_knows)
+{
   net::Socket listener = net::ListenTcp(0, true);
   net::Socket viewer = net::ConnectLoopback(net::LocalPort(listener));
   net::Socket host = net::Accept(listener, 2000);
@@ -252,8 +293,8 @@ Pair Connect(Events& heard, const std::optional<Bytes>& host_knows,
     return id == ToHex(ViewerId()) ? host_knows : std::nullopt;
   };
   Pair p;
-  p.host =
-      std::make_shared<TcpLink>(std::move(host), host_lookup, "test", HostId());
+  p.host = std::make_shared<TcpLink>(std::move(host), host_lookup, "test",
+                                     HostId(), TestUdp());
   p.host->on_hello = [&heard](const Hello& h) {
     heard.Apply([&] { heard.hello = h; });
   };
@@ -273,7 +314,8 @@ Pair Connect(Events& heard, const std::optional<Bytes>& host_knows,
 
 }  // namespace
 
-TEST(ViewerLinkTest, SaysHelloAndStreams) {
+TEST(ViewerLinkTest, SaysHelloAndStreams)
+{
   Events heard;
   Bytes secret = Filled(32, 5);
   Pair p = Connect(heard, secret, secret);
@@ -296,11 +338,13 @@ TEST(ViewerLinkTest, SaysHelloAndStreams) {
   EXPECT_EQ(heard.hello->id, ToHex(ViewerId()));
   EXPECT_EQ(heard.hello->name, "Laptop");
   Bytes size;
-  for (uint32_t v : {2560U, 1440U, 1U}) PutU32(size, v);
+  for (uint32_t v : {2560U, 1440U, 1U})
+  {
+    PutU32(size, v);
+  }
   p.host->Send(Msg::kSize, size);
   ASSERT_TRUE(heard.Wait([&] {
-    return std::ranges::find(heard.viewer_got,
-                             static_cast<uint8_t>(Msg::kSize)) !=
+    return std::ranges::find(heard.viewer_got, Msg::kSize) !=
            heard.viewer_got.end();
   }));
   Bytes ack;
@@ -312,21 +356,24 @@ TEST(ViewerLinkTest, SaysHelloAndStreams) {
   p.host->Close("test over");
 }
 
-TEST(ViewerLinkTest, AHostThatDoesNotKnowTheViewerSaysNothing) {
+TEST(ViewerLinkTest, AHostThatDoesNotKnowTheViewerSaysNothing)
+{
   Events heard;
   Pair p = Connect(heard, std::nullopt, Filled(32, 5));
   EXPECT_FALSE(p.viewer->Handshake());
   p.host->Close("test over");
 }
 
-TEST(ViewerLinkTest, AHostTheViewerIsNotPairedWithIsLeft) {
+TEST(ViewerLinkTest, AHostTheViewerIsNotPairedWithIsLeft)
+{
   Events heard;
   Pair p = Connect(heard, Filled(32, 5), std::nullopt);
   EXPECT_FALSE(p.viewer->Handshake());
   p.host->Close("test over");
 }
 
-TEST(ViewerLinkTest, AWrongSecretGetsNowhere) {
+TEST(ViewerLinkTest, AWrongSecretGetsNowhere)
+{
   Events heard;
   Pair p = Connect(heard, Filled(32, 5), Filled(32, 6));
   std::promise<std::string> closed;

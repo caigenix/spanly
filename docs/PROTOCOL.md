@@ -38,6 +38,9 @@ A reader accepts a header only if the marker matches **and** the length is plaus
 after a reconnect, when stale bytes from an earlier session can still be in the USB pipe. A reader
 that had to skip bytes asks for a fresh start (the device re-sends HELLO).
 
+Where a field below lists its choices (an action, a mode, a state), the computer ignores a message
+that holds any other number, and leaves a finger with one out of TOUCHES.
+
 Over USB, a transfer whose size is a multiple of the endpoint's packet size gets a trailing NOP
 message instead of a zero-length packet.
 
@@ -159,7 +162,10 @@ secret under the host's ID (up to 8 hosts, the least recently used forgotten fir
     answers, the device gets heartbeats only; "Don't allow" sends **DENIED**.
 
   Then the host pairs the device (by the ID in its HELLO) and sends **PAIR** with that device's
-  secret. A paired device gets PAIR again (the same secret) at each HELLO on the cable.
+  secret. A device paired on the cable gets PAIR again (the same secret) at each HELLO there. A
+  computer knows it by its ID and its USB serial number together: a device it paired another way
+  (by code, or as another USB device) is asked about on the cable as a new one is, and PAIR brings
+  it a new secret.
 - **Over Wi-Fi**, with no cable: pairing by code (below). Both users compare a 6-digit code and
   agree on their own screen; then the host sends the device a new secret of its own. A computer is
   open to it while its menu's *Paired Devices › Pair a Device over Wi-Fi…* message is up; an
@@ -391,8 +397,8 @@ The connection carries the messages above unencrypted, as the USB accessory does
 2. The device asks its user "Connect to …?" before saying HELLO to a computer it isn't paired with
    (as on Android). Until then it answers heartbeats only.
 3. The computer asks its own user "Use … as a second screen?" the first time an iPad or iPhone it
-   isn't paired with says HELLO; "Don't allow" sends **DENIED**, and that device is left alone
-   until it is unplugged. Then the computer pairs it and sends **PAIR**, as over the USB
+   hasn't paired on the cable says HELLO; "Don't allow" sends **DENIED**, and that device is left
+   alone until it is unplugged. Then the computer pairs it and sends **PAIR**, as over the USB
    accessory, and the device can use Wi-Fi from then on.
 
 ## Connecting by address

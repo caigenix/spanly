@@ -1,0 +1,5 @@
+# The platform's code uses the project's checks (../../.clang-tidy) without one: the C APIs it calls
+# (GLib, GTK, Core Foundation) have yes or no types of their own that are numbers, so a check that
+# bools and numbers don't mix would only ask for casts there.
+InheritParentConfig: true
+Checks: -readability-implicit-bool-conversion

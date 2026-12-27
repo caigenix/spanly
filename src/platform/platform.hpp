@@ -8,27 +8,38 @@
 // video encoding, input injection, settings storage and permissions.
 // src/platform/<os>/ implements it.
 
+#include <chrono>
 #include <functional>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
 
 #include "core/protocol/flow.hpp"
 #include "core/protocol/protocol.hpp"
+#include "platform/tray.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
 using DisplayId = uint32_t;
 
-struct Point {
-  double x = 0, y = 0;
+struct Point
+{
+  double x = 0;
+  double y = 0;
 };
 
-struct Rect {
-  double x = 0, y = 0, w = 0, h = 0;
-  bool Contains(Point p) const {
+struct Rect
+{
+  double x = 0;
+  double y = 0;
+  double w = 0;
+  double h = 0;
+  bool Contains(Point p) const
+  {
     return p.x >= x && p.x < x + w && p.y >= y && p.y < y + h;
   }
 };
@@ -37,7 +48,8 @@ struct Rect {
 /// kAppSound: "Automatic" sound, each app's sound where its window is.
 /// kTextSize: a text size (scale) of Spanly's choosing for its displays
 /// (VirtualDisplay::SetTextSize).
-/// kEncoderChoice: encoding on the CPU instead of the GPU (SetCpuEncoding).
+/// kEncoderChoice: encoding on the CPU instead of the GPU
+/// (Desktop::SetCpuEncoding).
 /// kNativeTouch: touches played as the system's own (Pointer::Touches), not as
 /// mouse gestures (Windows).
 /// kPenPressure: pen pressure and tilt reach apps (not on Linux: the desktop
@@ -45,7 +57,8 @@ struct Rect {
 /// kHighFrameRate: virtual displays refresh faster than 60 Hz (the Mac).
 /// kExtend: a virtual display for each device (extend mode); without it every
 /// device mirrors the main screen (Linux on X11).
-enum class Feature {
+enum class Feature
+{
   kSound,
   kMicrophone,
   kDeviceWindow,
@@ -59,9 +72,6 @@ enum class Feature {
   kExtend
 };
 bool Supports(Feature f);
-/// Encode on the CPU (software encoder) even where the GPU could: from the
-/// next capture started. Where Supports(Feature::kEncoderChoice); else ignored.
-void SetCpuEncoding(bool on);
 
 // MARK: Main thread
 
@@ -74,27 +84,46 @@ void RunAfter(double seconds, std::function<void()> fn);  // on the main thread
 
 // MARK: Displays
 
-DisplayId MainDisplay();
-/// The display's current mode in pixels.
-std::optional<std::pair<int, int>> DisplayPixels(DisplayId id);
-Rect DisplayBounds(DisplayId id);  // in points, global coordinates
-std::optional<DisplayId> DisplayNamed(const std::string& fragment);
-Point CursorLocation();
+/// The displays there are, and the cursor on them (Desktop, or a test's). Main
+/// thread.
+class Displays
+{
+ public:
+  virtual ~Displays() = default;
+  /// The main one; 0 where the system shares none.
+  virtual DisplayId Main() = 0;
+  /// The display's current mode in pixels.
+  virtual std::optional<std::pair<int, int>> Pixels(DisplayId id) const = 0;
+  virtual Rect Bounds(DisplayId id) const = 0;  // in points, global coordinates
+  virtual std::optional<DisplayId> Named(const std::string& fragment) const = 0;
+  virtual Point Cursor() const = 0;
+};
+
+/// Where a device's display goes beside the main one. kKeep: it stays where it
+/// is, for the user to arrange.
+enum class Placement : uint8_t
+{
+  kRight,
+  kLeft,
+  kAbove,
+  kBelow,
+  kKeep
+};
+
+/// What displays refresh at where nothing says otherwise, Hz.
+constexpr int kStandardRefresh = 60;
 
 /// A display that exists only while Spanly needs it, sized to the device. A
 /// fixed serial number per device lets the OS remember where it was arranged.
-class VirtualDisplay {
+class VirtualDisplay
+{
  public:
-  /// `refresh`: in Hz, where Supports(Feature::kHighFrameRate) (else 60).
-  static std::unique_ptr<VirtualDisplay> Create(int device_w, int device_h,
-                                                int dpi, bool hi_dpi,
-                                                uint32_t serial, int refresh);
   virtual ~VirtualDisplay() = default;
   virtual DisplayId Id() const = 0;
   virtual int DeviceW() const = 0;
   virtual int DeviceH() const = 0;
   virtual bool HiDpi() const = 0;
-  virtual int Refresh() const { return 60; }
+  virtual int Refresh() const { return kStandardRefresh; }
   /// Reshape in place (the device turned), keeping its windows.
   virtual bool Resize(int device_w, int device_h) = 0;
   /// Pick the mode matching the device (the OS may choose another generated
@@ -102,7 +131,7 @@ class VirtualDisplay {
   virtual void SelectMode() = 0;
   /// Move it next to the main display, beyond `others` (the other devices'
   /// displays).
-  virtual void Place(const std::string& position,
+  virtual void Place(Placement position,
                      const std::vector<DisplayId>& others) = 0;
   /// Its text size in percent (100, 125, ...; 0: the system's own choice),
   /// where Supports(Feature::kTextSize).
@@ -113,20 +142,22 @@ class VirtualDisplay {
 
 /// A captured picture: a GPU image owned by the platform (CVPixelBuffer on
 /// macOS).
-struct Frame {
+struct Frame
+{
   std::shared_ptr<void> image;
-  int width = 0, height = 0;
+  int width = 0;
+  int height = 0;
   Clock::time_point captured;
 };
 
-class Capture {
+class Capture
+{
  public:
-  static std::unique_ptr<Capture> Create();
   virtual ~Capture() = default;
 
   std::function<void(const Frame&)> on_frame;  // capture thread
-  // 48 kHz 16-bit stereo PCM, audio thread.
-  std::function<void(const Bytes&)> on_audio;
+  // 48 kHz 16-bit stereo PCM, audio thread; valid during the call.
+  std::function<void(ByteView)> on_audio;
   /// Capture ended by itself: `by_user` when the user stopped it (macOS's
   /// screen-sharing menu), otherwise the system did (e.g. the display went
   /// away).
@@ -146,26 +177,30 @@ class Capture {
   virtual void ResendLast() = 0;
 };
 
-enum class Codec : uint32_t { kH264 = 0, kHevc = 1 };
+/// As SIZE and SHARE_SIZE number them.
+enum class Codec : uint32_t
+{
+  kH264 = 0,
+  kHevc = 1
+};
 
-class Encoder {
+class Encoder
+{
  public:
-  /// Hardware encoder tuned for latency, for the pictures of `display`; null
-  /// if this codec/size isn't available there.
-  static std::unique_ptr<Encoder> Create(int width, int height, int fps,
-                                         int bitrate, Codec codec,
-                                         DisplayId display);
+  /// A keyframe at least this often; most come on request.
+  static constexpr int kKeyframeSeconds = 10;
+
   virtual ~Encoder() = default;
 
-  /// (Annex-B access unit, keyframe, Annex-B parameter sets on keyframes,
-  /// capture time)
-  std::function<void(Bytes, bool, std::optional<Bytes>, Clock::time_point)>
-      on_frame;
+  /// (Annex-B access unit, keyframe, Annex-B parameter sets on keyframes (else
+  /// empty), capture time). Both lie in the encoder's memory, which it uses
+  /// again for the next picture: they are valid during the call.
+  std::function<void(ByteView, bool, ByteView, Clock::time_point)> on_frame;
   /// Instead, where the encoder hands a picture over slice by slice: each part
   /// as soon as it's encoded (whole NAL units, keyframe, parameter sets with a
   /// keyframe's first part, capture time, part number from 0, last part).
-  std::function<void(Bytes, bool, std::optional<Bytes>, Clock::time_point,
-                     uint8_t, bool)>
+  std::function<void(ByteView, bool, ByteView, Clock::time_point, uint8_t,
+                     bool)>
       on_part;
   /// This codec can't go on after all (Windows: the pictures didn't come on a
   /// GPU with an HEVC encoder): make another encoder, in H.264. Once, on the
@@ -187,17 +222,20 @@ class Encoder {
 /// Input from the device: touch gestures as mouse, scroll and keyboard events;
 /// a pen as the system's pen where it has one; and the device's own mouse and
 /// keyboard as a mouse and keyboard.
-class Pointer {
+class Pointer
+{
  public:
-  static std::unique_ptr<Pointer> Create();
+  /// TouchActive() for this long after the last touch.
+  static constexpr std::chrono::milliseconds kTouchLinger{600};
+
   virtual ~Pointer() = default;
   DisplayId display = 0;       // positions are fractions (0-1) of this display
   bool restore_cursor = true;  // put the cursor back where it was after a touch
 
-  virtual void Touch(uint8_t action, float x, float y) = 0;
-  virtual void Scroll(uint8_t kind, uint8_t phase, bool last, float x, float y,
-                      float dx, float dy) = 0;
-  virtual void Zoom(int8_t direction, float x, float y) = 0;
+  virtual void Touch(TouchAction action, float x, float y) = 0;
+  virtual void Scroll(ScrollKind kind, ScrollPhase phase, bool last, float x,
+                      float y, float dx, float dy) = 0;
+  virtual void Zoom(ZoomStep step, float x, float y) = 0;
   /// Pressure and tilt where Supports(Feature::kPenPressure); elsewhere a
   /// precise mouse (the barrel button: the right button).
   virtual void Pen(const PenEvent& e) = 0;
@@ -212,7 +250,7 @@ class Pointer {
   /// Type `utf8` as it is, whatever the keyboard layout.
   virtual void Text(const std::string& utf8) = 0;
   /// Every finger as it is, where Supports(Feature::kNativeTouch).
-  virtual void Touches(const std::vector<Finger>& /*fingers*/) {}
+  virtual void Touches(std::span<const Finger> /*fingers*/) {}
   /// Let go of every key, button and finger still held (the device left).
   virtual void ReleaseAll() = 0;
   /// A touch gesture is using the cursor (so the stream leaves it out of the
@@ -221,29 +259,64 @@ class Pointer {
   virtual bool TouchActive() const = 0;
 };
 
+// MARK: The desktop
+
+class Store;
+
+/// This computer's desktop: makes what captures, encodes and controls it, and
+/// has what those share while they run (on Linux the screens the user agreed to
+/// share, on Windows the choice of encoder). App has the one there is, which
+/// outlives what it makes. Main thread.
+class Desktop : public Displays
+{
+ public:
+  /// `store` keeps the user's agreement to share the screen, where the system
+  /// asks for one (Linux); it outlives the desktop.
+  static std::unique_ptr<Desktop> Create(Store& store);
+
+  /// `refresh`: in Hz, where Supports(Feature::kHighFrameRate) (else 60).
+  virtual std::unique_ptr<VirtualDisplay> MakeDisplay(int device_w,
+                                                      int device_h, int dpi,
+                                                      bool hi_dpi,
+                                                      uint32_t serial,
+                                                      int refresh) = 0;
+  virtual std::unique_ptr<Capture> MakeCapture() = 0;
+  /// Hardware encoder tuned for latency, for the pictures of `display`; null
+  /// if this codec/size isn't available there.
+  virtual std::unique_ptr<Encoder> MakeEncoder(int width, int height, int fps,
+                                               int bitrate, Codec codec,
+                                               DisplayId display) = 0;
+  virtual std::unique_ptr<Pointer> MakePointer() = 0;
+  /// Encode on the CPU (software encoder) even where the GPU could: from the
+  /// next capture started. Where Supports(Feature::kEncoderChoice).
+  virtual void SetCpuEncoding(bool /*on*/) {}
+};
+
 // MARK: Sound
 
 /// "Device Only" sound: mute the computer's own output (the captured sound
-/// still reaches the device), remembering that we did; restore undoes it (also
-/// after a crash, on next launch).
-void MuteSpeakers();
-void RestoreSpeakers();
+/// still reaches the device), remembering in `store` that we did; restore
+/// undoes it (also after a crash, on next launch).
+void MuteSpeakers(Store& store);
+void RestoreSpeakers(Store& store);
 
 /// Plays 48 kHz 16-bit PCM from the device (its own sound, or its microphone
 /// into the virtual microphone device). Keeps at most ~150 ms queued so it
 /// never drifts behind.
-class PcmPlayer {
+class PcmPlayer
+{
  public:
   /// `device_uid`: play into that device instead of the default output. Null if
   /// unavailable.
   static std::unique_ptr<PcmPlayer> Create(int channels,
                                            const std::string& device_uid = {});
   virtual ~PcmPlayer() = default;
-  virtual void Play(const Bytes& pcm) = 0;
+  virtual void Play(ByteView pcm) = 0;
 };
 
 /// An app with its frontmost window on a display.
-struct App {
+struct App
+{
   int pid = 0;
   std::string name;
 };
@@ -253,12 +326,13 @@ std::vector<App> AppsOnDisplay(DisplayId display);
 /// The sound of some apps, taken off the computer's speakers to be played on a
 /// device instead (macOS 14.2+: a Core Audio tap that mutes them while it
 /// reads). Null where unsupported (Supports(Feature::kAppSound)).
-class AppSound {
+class AppSound
+{
  public:
   static std::unique_ptr<AppSound> Create();
   virtual ~AppSound() = default;
-  // 48 kHz 16-bit stereo PCM, on a thread of its own.
-  std::function<void(const Bytes&)> on_audio;
+  // 48 kHz 16-bit stereo PCM, on a thread of its own; valid during the call.
+  std::function<void(ByteView)> on_audio;
   /// Take the sound of these apps (by process ID, with their helper processes,
   /// e.g. a browser's audio service); none: everything plays on the computer
   /// again.
@@ -276,14 +350,15 @@ void InstallMicrophone();  // asks for the administrator password
 /// A window showing the device's screen (H.264 from the device), turning mouse
 /// and keyboard input into taps, swipes and typing there. Main thread, except
 /// config/frame (any thread).
-class VideoWindow {
+class VideoWindow
+{
  public:
-  struct Input {
-    // 0 down, 1 move, 2 up, 3 long press.
-    std::function<void(uint8_t action, float x, float y)> pointer;
+  struct Input
+  {
+    std::function<void(TouchAction action, float x, float y)> pointer;
     std::function<void(float x, float y, float dx, float dy)> scroll;
-    // REMOTE_KEY payload: kind + data.
-    std::function<void(const Bytes& key)> key;
+    // A REMOTE_KEY payload (remote_key.hpp).
+    std::function<void(ByteView key)> key;
     std::function<void()> closed;
   };
   static std::unique_ptr<VideoWindow> Create(const std::string& title,
@@ -295,8 +370,9 @@ class VideoWindow {
   /// Shown with the title while the device can't be controlled from here (its
   /// accessibility service is off); empty once it can.
   virtual void SetControlHint(const std::string& hint) = 0;
-  virtual void Config(const Bytes& annex_b) = 0;     // SPS + PPS
-  virtual void ShowFrame(const Bytes& annex_b) = 0;  // one access unit
+  // Each copies what it still needs once it returns.
+  virtual void Config(ByteView annex_b) = 0;     // SPS + PPS
+  virtual void ShowFrame(ByteView annex_b) = 0;  // one access unit
 };
 
 /// spanly:// links (e.g. from Shortcuts, or `spanly spanly://show-device`):
@@ -307,53 +383,7 @@ void OnOpenUrl(std::function<void(const std::string&)> handler);
 /// this process is the one running.
 bool HandOffToRunningApp(const std::string& url);
 
-// MARK: Menu bar / tray
-
-/// One entry in the menu, rebuilt each time it opens (the platform draws it).
-struct MenuItem {
-  enum class Kind { kAction, kLabel, kSeparator, kSubmenu };
-  Kind kind = Kind::kAction;
-  std::string title;
-  bool checked = false;
-  bool enabled = true;
-  bool bold = false;
-  std::string key;  // keyboard shortcut, e.g. "q"
-  std::function<void()> action;
-  std::vector<MenuItem> children;
-
-  static MenuItem Item(std::string title, std::function<void()> action,
-                       bool checked = false, bool enabled = true) {
-    return {Kind::kAction,
-            std::move(title),
-            checked,
-            enabled,
-            false,
-            {},
-            std::move(action),
-            {}};
-  }
-  static MenuItem Label(std::string title, bool bold = false) {
-    return {Kind::kLabel, std::move(title), false, false, bold, {}, {}, {}};
-  }
-  static MenuItem Separator() {
-    return {Kind::kSeparator, {}, false, true, false, {}, {}, {}};
-  }
-  static MenuItem Submenu(std::string title, std::vector<MenuItem> children) {
-    return {Kind::kSubmenu,     std::move(title), false, true, false, {}, {},
-            std::move(children)};
-  }
-};
-
-enum class TrayState { kIdle, kStreaming, kWarning };
-
-class Tray {
- public:
-  /// `build` makes the menu each time it opens (main thread).
-  static std::unique_ptr<Tray> Create(
-      std::function<std::vector<MenuItem>()> build);
-  virtual ~Tray() = default;
-  virtual void SetState(TrayState state) = 0;
-};
+// MARK: Questions (the menu bar or tray icon is in tray.hpp)
 
 /// A modal question; true for the first button.
 bool Ask(const std::string& title, const std::string& message,
@@ -369,7 +399,8 @@ void OpenFile(const std::string& path);
 
 // MARK: System events
 
-struct SystemEvents {
+struct SystemEvents
+{
   std::function<void(bool awake)> display_power;  // the screens slept or woke
   // Displays added, removed or rearranged.
   std::function<void()> screens_changed;
@@ -407,6 +438,7 @@ std::string HomeDirectory();
 
 // MARK: Updates (app/updater.hpp)
 
+constexpr int kHttpOk = 200;
 /// What an https:// (or file://) URL holds, following redirects; none if it
 /// couldn't be fetched, wasn't there, or is over `max_bytes`. Blocks: not on
 /// the main thread.
@@ -447,9 +479,11 @@ std::string ConfigDirectory();
 
 /// Persistent settings (key -> value), shared with earlier versions of the app
 /// where possible.
-class Store {
+class Store
+{
  public:
-  static Store& Shared();
+  /// The one there is (main makes it).
+  static std::unique_ptr<Store> Create();
   virtual ~Store() = default;
   virtual std::optional<std::string> String(const std::string& key) = 0;
   virtual std::optional<Bytes> Data(const std::string& key) = 0;

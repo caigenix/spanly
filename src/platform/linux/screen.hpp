@@ -10,19 +10,33 @@
 
 #include <gst/gst.h>
 
+#include <array>
 #include <cstdint>
+#include <iterator>
+#include <map>
+#include <mutex>
 #include <optional>
 #include <string>
 
 #include "platform/platform.hpp"
 
-namespace spanly::platform::screen {
+namespace spanly::platform::screen
+{
+
+/// evdev's mouse buttons (BTN_LEFT and on), and all in MouseEvent::Button's
+/// order: left, right, middle, back (BTN_SIDE), forward (BTN_EXTRA).
+constexpr int kButtonLeft = 0x110;
+constexpr int kButtonRight = 0x111;
+constexpr std::array kMouseButtons = {kButtonLeft, kButtonRight, 0x112, 0x113,
+                                      0x114};
+static_assert(kMouseButtons.size() == kEveryMouseButton.size());
 
 /// X11 rather than Wayland: chosen once per run, from the session's
 /// environment.
 bool OnX11();
 
-class Session {
+class Session
+{
  public:
   virtual ~Session() = default;
 
@@ -32,7 +46,8 @@ class Session {
   virtual int Height() const = 0;
   /// Where it is, in CursorPosition's coordinates (a portal stream is a space
   /// of its own: 0, 0).
-  virtual Rect Bounds() const {
+  virtual Rect Bounds() const
+  {
     return {0, 0, static_cast<double>(Width()), static_cast<double>(Height())};
   }
   /// The computer's own cursor, where it is known (not on Wayland).
@@ -65,10 +80,20 @@ class Session {
   virtual void SendKeysym(int keysym, bool pressed) = 0;
 };
 
-/// The session that made display `id`, if any.
-Session* SessionFor(uint32_t display_id);
-void RegisterSession(Session* s);
-void UnregisterSession(Session* s);
+/// The sessions open now, by display id. Each adds itself once it is open, and
+/// removes itself as it goes.
+class Screens
+{
+ public:
+  /// The session that made display `id`, if any.
+  Session* Find(uint32_t display_id) const;
+  void Add(Session& s);
+  void Remove(const Session& s);
+
+ private:
+  mutable std::mutex m_;
+  std::map<uint32_t, Session*> sessions_;
+};
 
 }  // namespace spanly::platform::screen
 

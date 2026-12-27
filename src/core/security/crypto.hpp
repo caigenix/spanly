@@ -18,43 +18,72 @@
 
 #include "core/protocol/protocol.hpp"
 
-namespace spanly::crypto {
+namespace spanly::crypto
+{
 
-using Key = std::array<uint8_t, 32>;
+constexpr size_t kKeySize = 32;
+using Key = std::array<uint8_t, kKeySize>;
+/// A SHA-256 hash.
+constexpr size_t kDigestSize = 32;
+using Digest = std::array<uint8_t, kDigestSize>;
 
 // The device's first bytes on a Wi-Fi connection, followed by its ID and nonce;
 // the host answers with its own ID and nonce.
 constexpr std::string_view kMagic = "SPW3";
-constexpr size_t kIdSize = 16;
+using spanly::kIdSize;
 constexpr size_t kNonceSize = 16;
 constexpr size_t kTagSize = 16;
+/// Each side's random nonce in a handshake.
+using SessionNonce = std::array<uint8_t, kNonceSize>;
+using SessionNonceView = std::span<const uint8_t, kNonceSize>;
+/// A P-256 public key as X.509 SubjectPublicKeyInfo, and an ECDH secret.
+constexpr size_t kPublicKeySize = 91;
+using PublicKeyBytes = std::array<uint8_t, kPublicKeySize>;
+constexpr size_t kSharedSecretSize = 32;
+using SharedSecret = std::array<uint8_t, kSharedSecretSize>;
 
-struct Keys {
+struct Keys
+{
   Key send;
   Key receive;
 };
 
 void RandomBytes(uint8_t* out, size_t n);
-Bytes Random(size_t n);
+/// `kSize` random bytes, on the stack: a nonce, a token.
+template <size_t kSize>
+std::array<uint8_t, kSize> Random()
+{
+  std::array<uint8_t, kSize> bytes{};
+  RandomBytes(bytes.data(), bytes.size());
+  return bytes;
+}
 
 Key Hkdf(ByteView secret, ByteView salt, std::string_view info);
 
 /// Session keys for the host (server) side.
-Keys ServerKeys(ByteView secret, ByteView client_nonce, ByteView server_nonce);
+Keys ServerKeys(ByteView secret, SessionNonceView client_nonce,
+                SessionNonceView server_nonce);
 /// The same session's keys for the viewer (client) side: send and receive
 /// swapped.
-Keys ClientKeys(ByteView secret, ByteView client_nonce, ByteView server_nonce);
+Keys ClientKeys(ByteView secret, SessionNonceView client_nonce,
+                SessionNonceView server_nonce);
 
 /// The key for video datagrams (host to device) of one Wi-Fi session.
-Key UdpKey(ByteView secret, ByteView client_nonce, ByteView server_nonce);
+Key UdpKey(ByteView secret, SessionNonceView client_nonce,
+           SessionNonceView server_nonce);
 /// The key for input datagrams (device to host) of the same session.
-Key UdpInputKey(ByteView secret, ByteView client_nonce, ByteView server_nonce);
+Key UdpInputKey(ByteView secret, SessionNonceView client_nonce,
+                SessionNonceView server_nonce);
+/// The key two devices pairing by code agree on.
+Key PairingKey(ByteView shared, SessionNonceView viewer_nonce,
+               SessionNonceView host_nonce);
 
 /// AES-256-GCM with one key, set up once: what the per-frame and per-record
 /// paths use, since Seal and Open below set the key up again (mbedtls
 /// allocates for it) and return new memory on every call. One thread at a
 /// time.
-class Aead {
+class Aead
+{
  public:
   explicit Aead(const Key& key);
   Aead(const Aead&) = delete;
@@ -83,9 +112,9 @@ std::optional<Bytes> Open(ByteView record, const Key& key, uint64_t counter);
 
 /// SHA-256 of `parts`, each preceded by its length as a big-endian u16, so the
 /// parts can't run into each other (pairing by code).
-Bytes LengthPrefixedSha256(std::initializer_list<ByteView> parts);
+Digest LengthPrefixedSha256(std::initializer_list<ByteView> parts);
 
-Bytes Sha256(ByteView data);
+Digest Sha256(ByteView data);
 
 /// Whether `signature` (DER, as OpenSSL writes it) is an ECDSA signature of
 /// `message`'s SHA-256 by the P-256 key `public_key` (X.509
@@ -93,7 +122,8 @@ Bytes Sha256(ByteView data);
 bool VerifySignature(ByteView public_key, ByteView message, ByteView signature);
 
 /// A P-256 key pair, for agreeing on a key with a device being paired by code.
-class EcKey {
+class EcKey
+{
  public:
   /// A new random key pair.
   EcKey();
@@ -106,13 +136,13 @@ class EcKey {
   /// The key pair with this private scalar (32 bytes, big-endian); for tests.
   static std::optional<EcKey> FromPrivate(ByteView scalar);
 
-  /// The public key as X.509 SubjectPublicKeyInfo (91 bytes), the form Java's
+  /// The public key as X.509 SubjectPublicKeyInfo, the form Java's
   /// PublicKey.getEncoded() gives and X509EncodedKeySpec reads.
-  Bytes PublicKey() const;
+  PublicKeyBytes PublicKey() const;
   /// ECDH with another P-256 public key in that form: the shared x-coordinate
   /// (32 bytes), as Java's KeyAgreement gives it. None if `peer` isn't a valid
   /// P-256 key.
-  std::optional<Bytes> Agree(ByteView peer) const;
+  std::optional<SharedSecret> Agree(ByteView peer) const;
 
  private:
   struct State;

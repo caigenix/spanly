@@ -15,16 +15,18 @@
 
 #include "core/protocol/protocol.hpp"
 
-namespace spanly::platform::win {
+namespace spanly::platform::win
+{
 
-class H264Decoder {
+class H264Decoder
+{
  public:
   /// Each decoded picture: BGRA pixels, width, height.
   using Picture = std::function<void(std::vector<uint32_t>&, int, int)>;
 
   bool Open();
   /// Decode one access unit; `picture` gets each decoded frame.
-  void Decode(const Bytes& au, const Picture& picture);
+  void Decode(ByteView au, const Picture& picture);
 
  private:
   bool SelectOutput();
@@ -33,7 +35,9 @@ class H264Decoder {
 
   Microsoft::WRL::ComPtr<IMFTransform> mft_;
   LONGLONG time_ = 0;
-  int width_ = 0, height_ = 0, plane_rows_ = 0;
+  int width_ = 0;
+  int height_ = 0;
+  int plane_rows_ = 0;
   std::vector<uint32_t> bgra_;
 };
 

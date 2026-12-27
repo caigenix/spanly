@@ -11,40 +11,48 @@
 #include "app/i18n.hpp"
 #include "core/log.hpp"
 
-namespace spanly {
+namespace spanly
+{
 
-void Controller::ShowDeviceScreen() {
+void Controller::ShowDeviceScreen()
+{
   auto s = Primary();
-  if (!s || !s->link()->Connected()) return;
-  if (window_) return window_->Show();
+  if (!s || !s->link()->Connected())
+  {
+    return;
+  }
+  if (window_)
+  {
+    return window_->Show();
+  }
   std::weak_ptr<DeviceSession> weak = s;
-  auto send = [weak](Msg type, const Bytes& payload) {
-    if (auto s = weak.lock()) s->link()->Send(type, payload);
+  auto send = [weak](Msg type, ByteView payload) {
+    if (auto shown = weak.lock())
+    {
+      shown->link()->Send(type, payload);
+    }
   };
   platform::VideoWindow::Input input{
       .pointer =
-          [send](uint8_t action, float x, float y) {
-            Bytes p{action};
-            PutU32(p, std::bit_cast<uint32_t>(x));
-            PutU32(p, std::bit_cast<uint32_t>(y));
-            send(Msg::kRemotePointer, p);
+          [send](TouchAction action, float x, float y) {
+            send(Msg::kRemotePointer,
+                 FixedBytes<kRemotePointerLength>().U8(action).F32(x).F32(y));
           },
       .scroll =
           [send](float x, float y, float dx, float dy) {
-            Bytes p;
-            for (float v : {x, y, dx, dy})
-              PutU32(p, std::bit_cast<uint32_t>(v));
-            send(Msg::kRemoteScroll, p);
+            FixedBytes<kRemoteScrollLength> p;
+            send(Msg::kRemoteScroll, p.F32(x).F32(y).F32(dx).F32(dy));
           },
-      .key = [send](const Bytes& k) { send(Msg::kRemoteKey, k); },
+      .key = [send](ByteView k) { send(Msg::kRemoteKey, k); },
       .closed =
           [this, send] {
             send(Msg::kShareStop, {});
             platform::RunOnMain([this] { HideDeviceScreen(); });
           },
   };
-  window_ = platform::VideoWindow::Create(s->Name(), std::move(input));
-  if (!window_) {
+  window_ = backend_.video_window(s->Name(), std::move(input));
+  if (!window_)
+  {
     Log("showing the device's screen isn't available on this system yet");
     return;
   }
@@ -57,11 +65,18 @@ void Controller::ShowDeviceScreen() {
   Log("asked the device to share its screen");
 }
 
-void Controller::HideDeviceScreen() {
-  if (!window_) return;
+void Controller::HideDeviceScreen()
+{
+  if (!window_)
+  {
+    return;
+  }
   {
     std::scoped_lock l(share_lock_);
-    if (auto s = share_session_.lock()) s->link()->Send(Msg::kShareStop);
+    if (auto s = share_session_.lock())
+    {
+      s->link()->Send(Msg::kShareStop);
+    }
     share_session_.reset();
     share_sound_.reset();
   }
@@ -71,66 +86,112 @@ void Controller::HideDeviceScreen() {
 }
 
 /// spanly://show-device and spanly://hide-device (e.g. from Shortcuts).
-void Controller::OpenUrl(const std::string& url) {
-  if (url.ends_with("show-device")) ShowDeviceScreen();
-  if (url.ends_with("hide-device")) HideDeviceScreen();
+void Controller::OpenUrl(const std::string& url)
+{
+  if (url.ends_with("show-device"))
+  {
+    ShowDeviceScreen();
+  }
+  if (url.ends_with("hide-device"))
+  {
+    HideDeviceScreen();
+  }
 }
 
 /// Only the device being shown reaches the window. Link threads.
-void Controller::WireShare(const std::shared_ptr<Link>& l) {
-  std::weak_ptr<Link> weak = l;
+void Controller::WireShare(const std::shared_ptr<Link>& link)
+{
+  std::weak_ptr<Link> weak = link;
   auto shown = [this, weak] {
     auto l = weak.lock();
     auto s = l ? l->Session() : nullptr;
     std::scoped_lock lock(share_lock_);
     return s && s == share_session_.lock();
   };
-  l->on_share_size = [this, shown](int w, int h) {
-    if (!shown()) return;
+  link->on_share_size = [this, shown](int w, int h) {
+    if (!shown())
+    {
+      return;
+    }
     platform::RunOnMain([this, w, h] {
-      if (!window_) return;
+      if (!window_)
+      {
+        return;
+      }
       window_->SetVideoSize(w, h);
       window_->Show();
     });
   };
   // The window decodes on its own queue; it outlives these calls (closed on the
-  // main thread only after the device stops sending).
-  l->on_share_config = [this, shown](const Bytes& d) {
-    if (shown()) {
-      platform::RunOnMain([this, d] {
-        if (window_) window_->Config(d);
+  // main thread only after the device stops sending). Each picture goes by the
+  // main thread, behind the size it belongs to, so it is copied for the trip.
+  link->on_share_config = [this, shown](ByteView view) {
+    if (shown())
+    {
+      platform::RunOnMain([this, d = Bytes(view.begin(), view.end())] {
+        if (window_)
+        {
+          window_->Config(d);
+        }
       });
     }
   };
-  l->on_share_frame = [this, shown](const Bytes& d) {
-    if (shown()) {
-      platform::RunOnMain([this, d] {
-        if (window_) window_->ShowFrame(d);
+  link->on_share_frame = [this, shown](ByteView view) {
+    if (shown())
+    {
+      platform::RunOnMain([this, d = Bytes(view.begin(), view.end())] {
+        if (window_)
+        {
+          window_->ShowFrame(d);
+        }
       });
     }
   };
-  l->on_share_audio = [this, shown](const Bytes& pcm) {
-    if (!shown()) return;
+  link->on_share_audio = [this, shown](ByteView pcm) {
+    if (!shown())
+    {
+      return;
+    }
     std::scoped_lock lock(share_lock_);
-    if (!share_sound_) share_sound_ = platform::PcmPlayer::Create(2);
-    if (share_sound_) share_sound_->Play(pcm);
+    if (!share_sound_)
+    {
+      share_sound_ = backend_.player(2, {});
+    }
+    if (share_sound_)
+    {
+      share_sound_->Play(pcm);
+    }
   };
-  l->on_share_status = [this, shown](uint8_t state, bool control) {
-    if (!shown()) return;
+  link->on_share_status = [this, shown](ShareState state, bool control) {
+    if (!shown())
+    {
+      return;
+    }
     platform::RunOnMain([this, state, control] {
-      if (!window_) return;
-      // The device asks about control right after its screen-capture consent
-      // (Google Play wants its disclosure before Accessibility settings), and
-      // again each time its screen is shown while control is off.
-      if (state == 1) {
-        return window_->SetControlHint(
-            control ? std::string()
-                    : Tr("View only: to control it from here, tap Agree when "
-                         "the device asks, then turn on “Spanly: remote "
-                         "control”"));
+      if (!window_)
+      {
+        return;
       }
-      if (state == 2) Log("the device declined to share its screen");
-      HideDeviceScreen();
+      switch (state)
+      {
+        case ShareState::kOn:
+          // The device asks about control right after its screen-capture
+          // consent (Google Play wants its disclosure before Accessibility
+          // settings), and again each time its screen is shown while control
+          // is off.
+          return window_->SetControlHint(
+              control
+                  ? std::string()
+                  : text_.Tr(
+                        "View only: to control it from here, tap Agree when "
+                        "the device asks, then turn on “Spanly: remote "
+                        "control”"));
+        case ShareState::kDeclined:
+          Log("the device declined to share its screen");
+          return HideDeviceScreen();
+        case ShareState::kStopped:
+          return HideDeviceScreen();
+      }
     });
   };
 }

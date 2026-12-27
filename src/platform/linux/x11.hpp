@@ -14,12 +14,14 @@
 
 #include "platform/linux/screen.hpp"
 
-namespace spanly::platform::x11 {
+namespace spanly::platform::x11
+{
 
-/// The primary monitor (else the first), registered as a screen session; null
+/// The primary monitor (else the first), added to `screens`; null
 /// if the X server can't be reached or has no XTEST. Main thread, as are all
 /// its calls.
-std::unique_ptr<screen::Session> OpenMain();
+std::unique_ptr<screen::Session> OpenMain(
+    const std::shared_ptr<screen::Screens>& screens);
 
 }  // namespace spanly::platform::x11
 

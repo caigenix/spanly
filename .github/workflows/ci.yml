@@ -138,8 +138,9 @@ jobs:
         run: cmake --preset macos-release
       - name: clang-tidy (the code built on the Mac)
         run: |
+          tidy=(clang-tidy -p out/build/macos-release --quiet --extra-arg=-isysroot"$(xcrun --show-sdk-path)")
           git ls-files 'src/core/*.cpp' 'src/app/*.cpp' 'src/platform/mac/*.cpp' 'src/platform/posix/*.cpp' 'tests/*.cpp' |
-            xargs -P 4 -n 4 clang-tidy -p out/build/macos-release --quiet --extra-arg=-isysroot"$(xcrun --show-sdk-path)" 2>&1 | tee tidy.log
+            xargs -P 4 -n 4 "${tidy[@]}" 2>&1 | tee tidy.log
           ! grep -E "(warning|error):" tidy.log
 
   # Microsoft's code analysis on the Windows code (the other jobs can't see it).
@@ -375,6 +376,8 @@ jobs:
           echo "::error::Couldn't push the documentation to gh-pages"
           exit 1
 
+  # Lines that hold only a brace don't count: with Allman braces they say nothing about how much is in
+  # a file. ([}{], as find takes {} for the file's name.)
   file-length:
     runs-on: ubuntu-latest
     steps:
@@ -382,8 +385,17 @@ jobs:
       - name: No source file over 500 lines
         run: |
           long=$(find src tests fuzz bench scripts -type f \( -name '*.cpp' -o -name '*.hpp' -o -name '*.sh' -o -name '*.py' \) \
-                 -exec awk 'END { if (NR > 500) print FILENAME ": " NR " lines" }' {} \;)
+                 -exec awk '!/^[ \t]*[}{][ \t;),]*$/ { n++ } END { if (n > 500) print FILENAME ": " n " lines" }' {} \;)
           if [ -n "$long" ]; then echo "$long"; exit 1; fi
+
+  # What clang-tidy doesn't see of AGENTS.md's "No globals": statics inside functions, and the Windows
+  # and driver code.
+  globals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: No mutable globals, no using-directives
+        run: python3 scripts/check-globals.py
 
   # Only actions published by GitHub (actions/*, github/*) or by the company behind the tool
   # (mozilla-actions/* for sccache, azure/* for Microsoft's signing), and our own: this

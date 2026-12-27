@@ -4,16 +4,17 @@
 #include "core/protocol/hid.hpp"
 
 #include <algorithm>
+#include <array>
 #include <iterator>
 
-namespace spanly::hid {
+namespace spanly::hid
+{
 
-namespace {
-
-constexpr uint16_t kNoMac = 0xFFFF;
+namespace
+{
 
 // usage, macOS kVK_*, Windows scan code, Linux KEY_*
-constexpr Key kKeys[] = {
+constexpr auto kKeys = std::to_array<Key>({
     {0x04, 0x00, 0x1E, 30},      // A
     {0x05, 0x0B, 0x30, 48},      // B
     {0x06, 0x08, 0x2E, 46},      // C
@@ -144,33 +145,51 @@ constexpr Key kKeys[] = {
     {kRightShift, 0x3C, 0x36, 54},
     {kRightAlt, 0x3D, 0xE038, 100},
     {kRightGui, 0x36, 0xE05C, 126},
-};
+});
 
 template <typename F>
-std::optional<Key> Find(F matches) {
-  const auto* it = std::find_if(std::begin(kKeys), std::end(kKeys), matches);
-  if (it == std::end(kKeys)) return std::nullopt;
-  return *it;
+std::optional<Key> Find(F matches)
+{
+  const auto at = static_cast<size_t>(std::ranges::distance(
+      kKeys.begin(), std::ranges::find_if(kKeys, matches)));
+  if (at == kKeys.size())
+  {
+    return std::nullopt;
+  }
+  return kKeys[at];
 }
 
 }  // namespace
 
-std::optional<Key> ByUsage(uint16_t usage) {
+std::optional<Key> ByUsage(uint16_t usage)
+{
   return Find([usage](const Key& k) { return k.usage == usage; });
 }
 
-std::optional<Key> ByMac(uint16_t mac_key_code) {
-  if (mac_key_code == kNoMac) return std::nullopt;
+std::optional<Key> ByMac(uint16_t mac_key_code)
+{
+  if (mac_key_code == kNoMac)
+  {
+    return std::nullopt;
+  }
   return Find([mac_key_code](const Key& k) { return k.mac == mac_key_code; });
 }
 
-std::optional<Key> ByWindows(uint16_t scan_code) {
-  if (scan_code == 0) return std::nullopt;
+std::optional<Key> ByWindows(uint16_t scan_code)
+{
+  if (scan_code == 0)
+  {
+    return std::nullopt;
+  }
   return Find([scan_code](const Key& k) { return k.windows == scan_code; });
 }
 
-std::optional<Key> ByEvdev(uint16_t code) {
-  if (code == 0) return std::nullopt;
+std::optional<Key> ByEvdev(uint16_t code)
+{
+  if (code == 0)
+  {
+    return std::nullopt;
+  }
   return Find([code](const Key& k) { return k.evdev == code; });
 }
 

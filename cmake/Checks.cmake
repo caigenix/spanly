@@ -35,9 +35,11 @@ endif()
 
 # MSVC's code analysis (/analyze, the windows-analyze preset): its warnings (C6xxx, C26xxx) fail
 # the build like any other. Headers included with <...> (Windows SDK, dependencies) are skipped.
+# Fixed buffers go on the stack (AGENTS.md): a function may take 64 KB of it, a sixteenth of the
+# smallest stack Spanly's threads have there, before it warns (C6262; 16 KB by default).
 option(SPANLY_MSVC_ANALYZE "Run MSVC code analysis while compiling" OFF)
 if(MSVC AND SPANLY_MSVC_ANALYZE)
-  target_compile_options(spanly_core PUBLIC /analyze /analyze:external- /external:anglebrackets /external:W0)
+  target_compile_options(spanly_core PUBLIC /analyze /analyze:stacksize65536 /analyze:external- /external:anglebrackets /external:W0)
 endif()
 
 # Cppcheck, a second static analyzer, on the code this build compiles (its compile_commands.json),

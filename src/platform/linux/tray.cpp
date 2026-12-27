@@ -19,9 +19,11 @@
 #include "platform/linux/desktop.hpp"
 #include "platform/platform.hpp"
 
-namespace spanly::platform {
+namespace spanly::platform
+{
 
-namespace {
+namespace
+{
 
 constexpr const char* kItemPath = "/StatusNotifierItem";
 constexpr const char* kMenuPath = "/MenuBar";
@@ -67,19 +69,24 @@ constexpr const char* kMenuXml =
 </interface></node>)xml";
 
 /// One menu entry as dbusmenu sees it; its id is its index (0 is the root).
-struct Entry {
+struct Entry
+{
   MenuItem::Kind kind = MenuItem::Kind::kSubmenu;
   std::string label;
-  bool enabled = true, checked = false;
+  bool enabled = true;
+  bool checked = false;
   std::vector<int> children;
 };
 
-class SniTray : public Tray {
+class SniTray : public Tray
+{
  public:
   explicit SniTray(std::function<std::vector<MenuItem>()> build)
-      : build_(std::move(build)) {
+      : build_(std::move(build))
+  {
     bus_ = desktop::SessionBus();
-    if (!bus_) {
+    if (!bus_)
+    {
       Log("no session bus: no tray icon (settings: {}/settings, or see --help)",
           ConfigDirectory());
       return;
@@ -112,8 +119,12 @@ class SniTray : public Tray {
   SniTray(const SniTray&) = delete;
   SniTray& operator=(const SniTray&) = delete;
 
-  ~SniTray() override {
-    if (!bus_) return;
+  ~SniTray() override
+  {
+    if (!bus_)
+    {
+      return;
+    }
     g_bus_unwatch_name(watch_id_);
     g_bus_unown_name(own_id_);
     g_dbus_connection_unregister_object(bus_, item_id_);
@@ -125,53 +136,65 @@ class SniTray : public Tray {
 
   /// Called every couple of seconds: also refreshes the menu, which the host
   /// only reads when told it changed (some hosts never ask before showing it).
-  void SetState(TrayState state) override {
-    if (!bus_) return;
-    if (state != state_) {
+  void SetState(TrayState state, const std::string& tip) override
+  {
+    if (!bus_)
+    {
+      return;
+    }
+    if (state != state_)
+    {
       state_ = state;
       Emit(kItemPath, "org.kde.StatusNotifierItem", "NewIcon", nullptr);
-      Emit(kItemPath, "org.kde.StatusNotifierItem", "NewToolTip", nullptr);
       Emit(kItemPath, "org.kde.StatusNotifierItem", "NewStatus",
            g_variant_new("(s)", Status()));
+    }
+    if (tip != tip_)
+    {
+      tip_ = tip;
+      Emit(kItemPath, "org.kde.StatusNotifierItem", "NewToolTip", nullptr);
     }
     Rebuild();
   }
 
  private:
-  const char* Icon() const {
+  const char* Icon() const
+  {
     return state_ == TrayState::kWarning     ? "dialog-warning-symbolic"
            : state_ == TrayState::kStreaming ? "screen-shared-symbolic"
                                              : "video-display-symbolic";
   }
-  const char* Status() const {
+  const char* Status() const
+  {
     return state_ == TrayState::kWarning ? "NeedsAttention" : "Active";
   }
-  const char* Tip() const {
-    return state_ == TrayState::kStreaming ? "Streaming to your device"
-           : state_ == TrayState::kWarning ? "Spanly needs attention"
-                                           : "Connect an Android device";
-  }
-
   void Emit(const char* path, const char* iface, const char* signal,
-            GVariant* args) {
+            GVariant* args)
+  {
     g_dbus_connection_emit_signal(bus_, nullptr, path, iface, signal, args,
                                   nullptr);
   }
 
   static void WatcherAppeared(GDBusConnection* bus, const gchar*, const gchar*,
-                              gpointer self) {
+                              gpointer self)
+  {
     auto* t = static_cast<SniTray*>(self);
     g_dbus_connection_call(
         bus, kWatcher, "/StatusNotifierWatcher", kWatcher,
         "RegisterStatusNotifierItem", g_variant_new("(s)", t->name_.c_str()),
         nullptr, G_DBUS_CALL_FLAGS_NONE, -1, nullptr, nullptr, nullptr);
-    if (!t->registered_) Log("tray icon added");
+    if (!t->registered_)
+    {
+      Log("tray icon added");
+    }
     t->registered_ = true;
   }
 
-  static void WatcherVanished(GDBusConnection*, const gchar*, gpointer self) {
+  static void WatcherVanished(GDBusConnection*, const gchar*, gpointer self)
+  {
     auto* t = static_cast<SniTray*>(self);
-    if (t->registered_ || !t->warned_) {
+    if (t->registered_ || !t->warned_)
+    {
       Log("no tray on this desktop (on GNOME, turn on the AppIndicator "
           "extension); settings: {}/settings",
           ConfigDirectory());
@@ -186,29 +209,61 @@ class SniTray : public Tray {
   // cppcheck-suppress-begin constParameterCallback
   static GVariant* ItemProperty(GDBusConnection*, const gchar*, const gchar*,
                                 const gchar*, const gchar* name, GError**,
-                                gpointer self) {
+                                gpointer self)
+  {
     // cppcheck-suppress-end constParameterCallback
     const auto* t = static_cast<const SniTray*>(self);
     std::string_view n = name;
-    if (n == "Category") return g_variant_new_string("Hardware");
-    if (n == "Id") return g_variant_new_string("spanly");
-    if (n == "Title") return g_variant_new_string("Spanly");
-    if (n == "Status") return g_variant_new_string(t->Status());
-    if (n == "WindowId") return g_variant_new_int32(0);
-    if (n == "IconName") return g_variant_new_string(t->Icon());
+    if (n == "Category")
+    {
+      return g_variant_new_string("Hardware");
+    }
+    if (n == "Id")
+    {
+      return g_variant_new_string("spanly");
+    }
+    if (n == "Title")
+    {
+      return g_variant_new_string("Spanly");
+    }
+    if (n == "Status")
+    {
+      return g_variant_new_string(t->Status());
+    }
+    if (n == "WindowId")
+    {
+      return g_variant_new_int32(0);
+    }
+    if (n == "IconName")
+    {
+      return g_variant_new_string(t->Icon());
+    }
     if (n == "AttentionIconName")
+    {
       return g_variant_new_string("dialog-warning-symbolic");
+    }
     if (n == "IconThemePath" || n == "OverlayIconName")
+    {
       return g_variant_new_string("");
+    }
     if (n == "IconPixmap")
+    {
       return g_variant_new_array(G_VARIANT_TYPE("(iiay)"), nullptr, 0);
-    if (n == "ItemIsMenu") return g_variant_new_boolean(TRUE);
-    if (n == "Menu") return g_variant_new_object_path(kMenuPath);
-    if (n == "ToolTip") {
+    }
+    if (n == "ItemIsMenu")
+    {
+      return g_variant_new_boolean(TRUE);
+    }
+    if (n == "Menu")
+    {
+      return g_variant_new_object_path(kMenuPath);
+    }
+    if (n == "ToolTip")
+    {
       return g_variant_new(
           "(s@a(iiay)ss)", "",
           g_variant_new_array(G_VARIANT_TYPE("(iiay)"), nullptr, 0), "Spanly",
-          t->Tip());
+          t->tip_.c_str());
     }
     return nullptr;
   }
@@ -216,7 +271,8 @@ class SniTray : public Tray {
   /// Clicks open the menu by themselves (ItemIsMenu); nothing else to do.
   static void ItemCall(GDBusConnection*, const gchar*, const gchar*,
                        const gchar*, const gchar*, GVariant*,
-                       GDBusMethodInvocation* invocation, gpointer) {
+                       GDBusMethodInvocation* invocation, gpointer)
+  {
     g_dbus_method_invocation_return_value(invocation, nullptr);
   }
 
@@ -224,13 +280,17 @@ class SniTray : public Tray {
 
   /// Make the menu again and tell the host if it changed. Labels and state are
   /// compared too.
-  void Rebuild() {
+  void Rebuild()
+  {
     std::vector<Entry> entries(1);
     std::vector<std::function<void()>> actions(1);
     std::string signature;
+    // A menu holds its submenus: as deep as Spanly makes them.
+    // NOLINTNEXTLINE(misc-no-recursion)
     auto add = [&](auto&& self, const std::vector<MenuItem>& items,
                    int parent) -> void {
-      for (const auto& i : items) {
+      for (const auto& i : items)
+      {
         int id = static_cast<int>(entries.size());
         entries.push_back({i.kind, i.title, i.enabled, i.checked, {}});
         actions.push_back(i.action);
@@ -238,12 +298,18 @@ class SniTray : public Tray {
         signature +=
             std::format("{}:{}:{}:{}:{}|", parent, static_cast<int>(i.kind),
                         i.title, i.enabled, i.checked);
-        if (i.kind == MenuItem::Kind::kSubmenu) self(self, i.children, id);
+        if (i.kind == MenuItem::Kind::kSubmenu)
+        {
+          self(self, i.children, id);
+        }
       }
     };
     add(add, build_(), 0);
     actions_ = std::move(actions);
-    if (signature == signature_) return;
+    if (signature == signature_)
+    {
+      return;
+    }
     signature_ = std::move(signature);
     entries_ = std::move(entries);
     ++revision_;
@@ -251,33 +317,44 @@ class SniTray : public Tray {
          g_variant_new("(ui)", revision_, 0));
   }
 
-  GVariant* Properties(int id) const {
+  GVariant* Properties(int id) const
+  {
     GVariantBuilder b;
     g_variant_builder_init(&b, G_VARIANT_TYPE_VARDICT);
     const Entry& e = entries_[static_cast<size_t>(id)];
-    if (id == 0) {
+    if (id == 0)
+    {
       g_variant_builder_add(&b, "{sv}", "children-display",
                             g_variant_new_string("submenu"));
-    } else if (e.kind == MenuItem::Kind::kSeparator) {
+    }
+    else if (e.kind == MenuItem::Kind::kSeparator)
+    {
       g_variant_builder_add(&b, "{sv}", "type",
                             g_variant_new_string("separator"));
-    } else {
+    }
+    else
+    {
       std::string label;  // '_' marks a mnemonic in dbusmenu
       for (char c : e.label)
+      {
         label += c == '_' ? std::string("__") : std::string(1, c);
+      }
       g_variant_builder_add(&b, "{sv}", "label",
                             g_variant_new_string(label.c_str()));
-      if (!e.enabled) {
+      if (!e.enabled)
+      {
         g_variant_builder_add(&b, "{sv}", "enabled",
                               g_variant_new_boolean(FALSE));
       }
-      if (e.checked) {
+      if (e.checked)
+      {
         g_variant_builder_add(&b, "{sv}", "toggle-type",
                               g_variant_new_string("checkmark"));
         g_variant_builder_add(&b, "{sv}", "toggle-state",
                               g_variant_new_int32(1));
       }
-      if (e.kind == MenuItem::Kind::kSubmenu) {
+      if (e.kind == MenuItem::Kind::kSubmenu)
+      {
         g_variant_builder_add(&b, "{sv}", "children-display",
                               g_variant_new_string("submenu"));
       }
@@ -285,23 +362,31 @@ class SniTray : public Tray {
     return g_variant_builder_end(&b);
   }
 
-  GVariant* Layout(int id, int depth) const {
+  // NOLINTNEXTLINE(misc-no-recursion): as deep as the menu
+  GVariant* Layout(int id, int depth) const
+  {
     GVariantBuilder children;
     g_variant_builder_init(&children, G_VARIANT_TYPE("av"));
-    if (depth != 0) {
+    if (depth != 0)
+    {
       for (int c : entries_[static_cast<size_t>(id)].children)
+      {
         g_variant_builder_add(&children, "v", Layout(c, depth - 1));
+      }
     }
     return g_variant_new("(i@a{sv}av)", id, Properties(id), &children);
   }
 
-  bool Valid(int id) const {
+  bool Valid(int id) const
+  {
     return id >= 0 && static_cast<size_t>(id) < entries_.size();
   }
 
-  void Clicked(int id) {
+  void Clicked(int id)
+  {
     if (id <= 0 || static_cast<size_t>(id) >= actions_.size() ||
-        !actions_[static_cast<size_t>(id)]) {
+        !actions_[static_cast<size_t>(id)])
+    {
       return;
     }
     // After the D-Bus reply: the action may ask a question or rebuild the menu.
@@ -313,43 +398,68 @@ class SniTray : public Tray {
 
   static GVariant* MenuProperty(GDBusConnection*, const gchar*, const gchar*,
                                 const gchar*, const gchar* name, GError**,
-                                gpointer) {
+                                gpointer)
+  {
     std::string_view n = name;
-    if (n == "Version") return g_variant_new_uint32(3);
-    if (n == "TextDirection") return g_variant_new_string("ltr");
-    if (n == "Status") return g_variant_new_string("normal");
-    if (n == "IconThemePath") return g_variant_new_strv(nullptr, 0);
+    if (n == "Version")
+    {
+      return g_variant_new_uint32(3);
+    }
+    if (n == "TextDirection")
+    {
+      return g_variant_new_string("ltr");
+    }
+    if (n == "Status")
+    {
+      return g_variant_new_string("normal");
+    }
+    if (n == "IconThemePath")
+    {
+      return g_variant_new_strv(nullptr, 0);
+    }
     return nullptr;
   }
 
   static void MenuCall(GDBusConnection*, const gchar*, const gchar*,
                        const gchar*, const gchar* method, GVariant* params,
-                       GDBusMethodInvocation* invocation, gpointer self) {
+                       GDBusMethodInvocation* invocation, gpointer self)
+  {
     auto* t = static_cast<SniTray*>(self);
     std::string_view m = method;
-    if (m == "GetLayout") {
-      gint32 parent = 0, depth = -1;
+    if (m == "GetLayout")
+    {
+      gint32 parent = 0;
+      gint32 depth = -1;
       g_variant_get(params, "(ii^a&s)", &parent, &depth, nullptr);
-      if (!t->Valid(parent)) parent = 0;
+      if (!t->Valid(parent))
+      {
+        parent = 0;
+      }
       return g_dbus_method_invocation_return_value(
           invocation, g_variant_new("(u@(ia{sv}av))", t->revision_,
                                     t->Layout(parent, depth)));
     }
-    if (m == "GetGroupProperties") {
+    if (m == "GetGroupProperties")
+    {
       GVariantIter* ids = nullptr;
       g_variant_get(params, "(aias)", &ids, nullptr);
       GVariantBuilder b;
       g_variant_builder_init(&b, G_VARIANT_TYPE("a(ia{sv})"));
       gint32 id = 0;
       bool any = false;
-      while (g_variant_iter_next(ids, "i", &id)) {
+      while (g_variant_iter_next(ids, "i", &id))
+      {
         any = true;
         if (t->Valid(id))
+        {
           g_variant_builder_add(&b, "(i@a{sv})", id, t->Properties(id));
+        }
       }
       g_variant_iter_free(ids);
-      if (!any) {  // all of them
-        for (size_t i = 0; i < t->entries_.size(); ++i) {
+      if (!any)  // all of them
+      {
+        for (size_t i = 0; i < t->entries_.size(); ++i)
+        {
           g_variant_builder_add(&b, "(i@a{sv})", static_cast<gint32>(i),
                                 t->Properties(static_cast<int>(i)));
         }
@@ -357,7 +467,8 @@ class SniTray : public Tray {
       return g_dbus_method_invocation_return_value(
           invocation, g_variant_new("(a(ia{sv}))", &b));
     }
-    if (m == "GetProperty") {
+    if (m == "GetProperty")
+    {
       gint32 id = 0;
       const gchar* name = nullptr;
       g_variant_get(params, "(i&s)", &id, &name);
@@ -365,40 +476,54 @@ class SniTray : public Tray {
       // A reference of our own.
       GVariant* value = g_variant_lookup_value(props, name, nullptr);
       g_variant_unref(g_variant_ref_sink(props));
-      if (!value) value = g_variant_ref_sink(g_variant_new_string(""));
+      if (!value)
+      {
+        value = g_variant_ref_sink(g_variant_new_string(""));
+      }
       // "(v)" takes a reference of its own, so ours is still ours to drop.
       g_dbus_method_invocation_return_value(invocation,
                                             g_variant_new("(v)", value));
       g_variant_unref(value);
       return;
     }
-    if (m == "Event") {
+    if (m == "Event")
+    {
       gint32 id = 0;
       const gchar* event = nullptr;
       g_variant_get(params, "(i&svu)", &id, &event, nullptr, nullptr);
-      if (std::string_view(event) == "clicked") t->Clicked(id);
+      if (std::string_view(event) == "clicked")
+      {
+        t->Clicked(id);
+      }
       return g_dbus_method_invocation_return_value(invocation, nullptr);
     }
-    if (m == "EventGroup") {
+    if (m == "EventGroup")
+    {
       GVariantIter* events = nullptr;
       g_variant_get(params, "(a(isvu))", &events);
       gint32 id = 0;
       const gchar* event = nullptr;
-      while (g_variant_iter_next(events, "(i&svu)", &id, &event, nullptr,
-                                 nullptr)) {
-        if (std::string_view(event) == "clicked") t->Clicked(id);
+      while (
+          g_variant_iter_next(events, "(i&svu)", &id, &event, nullptr, nullptr))
+      {
+        if (std::string_view(event) == "clicked")
+        {
+          t->Clicked(id);
+        }
       }
       g_variant_iter_free(events);
       return g_dbus_method_invocation_return_value(
           invocation, g_variant_new("(@ai)", Empty("ai")));
     }
-    if (m == "AboutToShow") {
+    if (m == "AboutToShow")
+    {
       uint32_t before = t->revision_;
       t->Rebuild();
       return g_dbus_method_invocation_return_value(
           invocation, g_variant_new("(b)", t->revision_ != before));
     }
-    if (m == "AboutToShowGroup") {
+    if (m == "AboutToShowGroup")
+    {
       t->Rebuild();
       return g_dbus_method_invocation_return_value(
           invocation, g_variant_new("(@ai@ai)", Empty("ai"), Empty("ai")));
@@ -407,7 +532,8 @@ class SniTray : public Tray {
         invocation, "org.freedesktop.DBus.Error.UnknownMethod", method);
   }
 
-  static GVariant* Empty(const char* type) {
+  static GVariant* Empty(const char* type)
+  {
     return g_variant_new_array(g_variant_type_element(G_VARIANT_TYPE(type)),
                                nullptr, 0);
   }
@@ -416,10 +542,15 @@ class SniTray : public Tray {
   GDBusConnection* bus_ = nullptr;  // a reference of its own
   GDBusNodeInfo* item_ = nullptr;
   GDBusNodeInfo* menu_ = nullptr;
-  guint item_id_ = 0, menu_id_ = 0, own_id_ = 0, watch_id_ = 0;
+  guint item_id_ = 0;
+  guint menu_id_ = 0;
+  guint own_id_ = 0;
+  guint watch_id_ = 0;
   std::string name_;
-  bool registered_ = false, warned_ = false;
+  bool registered_ = false;
+  bool warned_ = false;
   TrayState state_ = TrayState::kIdle;
+  std::string tip_;  // the tooltip's text, under "Spanly"
   std::vector<Entry> entries_{1};
   std::vector<std::function<void()>> actions_{1};
   std::string signature_ = "none";
@@ -428,34 +559,42 @@ class SniTray : public Tray {
 
 }  // namespace
 
-std::unique_ptr<Tray> Tray::Create(
-    std::function<std::vector<MenuItem>()> build) {
+std::unique_ptr<Tray> Tray::Create(std::function<std::vector<MenuItem>()> build)
+{
   return std::make_unique<SniTray>(std::move(build));
 }
 
-namespace {
+namespace
+{
 
 /// A GTK message box; it runs the main loop while it waits, so streaming
 /// carries on.
 bool Question(const std::string& title, const std::string& message,
               const std::string& ok, const std::string& cancel,
-              const std::shared_ptr<std::function<void()>>& close) {
+              const std::shared_ptr<std::function<void()>>& close)
+{
   GtkWidget* d =
       gtk_message_dialog_new(nullptr, GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION,
                              GTK_BUTTONS_NONE, "%s", title.c_str());
   gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(d), "%s",
                                            message.c_str());
   if (!cancel.empty())
+  {
     gtk_dialog_add_button(GTK_DIALOG(d), cancel.c_str(), GTK_RESPONSE_CANCEL);
+  }
   gtk_dialog_add_button(GTK_DIALOG(d), ok.c_str(), GTK_RESPONSE_OK);
   gtk_dialog_set_default_response(GTK_DIALOG(d), GTK_RESPONSE_OK);
   gtk_window_set_title(GTK_WINDOW(d), "Spanly");
   gtk_window_set_keep_above(GTK_WINDOW(d), TRUE);
-  if (close) {
+  if (close)
+  {
     *close = [d] { gtk_dialog_response(GTK_DIALOG(d), GTK_RESPONSE_CANCEL); };
   }
   int response = gtk_dialog_run(GTK_DIALOG(d));
-  if (close) *close = nullptr;
+  if (close)
+  {
+    *close = nullptr;
+  }
   gtk_widget_destroy(d);
   return response == GTK_RESPONSE_OK;
 }
@@ -463,8 +602,10 @@ bool Question(const std::string& title, const std::string& message,
 }  // namespace
 
 bool Ask(const std::string& title, const std::string& message,
-         const std::string& ok, const std::string& cancel) {
-  if (!desktop::GtkReady()) {
+         const std::string& ok, const std::string& cancel)
+{
+  if (!desktop::GtkReady())
+  {
     Log("{} -> {}", title, ok);  // no display to ask on: go ahead
     return true;
   }
@@ -473,8 +614,10 @@ bool Ask(const std::string& title, const std::string& message,
 
 bool Confirm(const std::string& title, const std::string& message,
              const std::string& ok, const std::string& cancel,
-             const std::shared_ptr<std::function<void()>>& close) {
-  if (!desktop::GtkReady()) {
+             const std::shared_ptr<std::function<void()>>& close)
+{
+  if (!desktop::GtkReady())
+  {
     Log("{} -> no (no display to ask on)", title);
     return false;
   }
