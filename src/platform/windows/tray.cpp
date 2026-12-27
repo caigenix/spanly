@@ -78,11 +78,23 @@ class WinTray : public Tray
     }
   }
 
+  /// A menu's text: '&' marks the next letter as the item's key, so a name's
+  /// own (“Tom & Ann's tablet”) is doubled to show as itself.
+  static std::wstring MenuText(const std::string& title)
+  {
+    std::wstring text;
+    for (wchar_t c : win::Wide(title))
+    {
+      text += c == L'&' ? std::wstring(L"&&") : std::wstring(1, c);
+    }
+    return text;
+  }
+
   void Fill(HMENU menu, const std::vector<MenuItem>& items)
   {
     for (const auto& it : items)
     {
-      std::wstring title = win::Wide(it.title);
+      std::wstring title = MenuText(it.title);
       switch (it.kind)
       {
         case MenuItem::Kind::kSeparator:
