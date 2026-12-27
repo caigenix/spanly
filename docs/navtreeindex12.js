@@ -223,8 +223,9 @@ var NAVTREEINDEX12 =
 "namespacespanly_1_1anonymous__namespace_02nv12_8cpp_03.html#af23503609224604ee3fabebf8d5a8548":[10,0,1,12,13],
 "namespacespanly_1_1anonymous__namespace_02options_8cpp_03.html":[10,0,1,13],
 "namespacespanly_1_1anonymous__namespace_02options_8cpp_03.html#a8dc9e152f6e08b7b41348ca3e6834e76":[10,0,1,13,1],
+"namespacespanly_1_1anonymous__namespace_02options_8cpp_03.html#aa13b787c09c41450994b4d9ac7e69c73":[10,0,1,13,2],
 "namespacespanly_1_1anonymous__namespace_02options_8cpp_03.html#ae0ce20f17004e37a9dd682fe46ca5f72":[10,0,1,13,0],
-"namespacespanly_1_1anonymous__namespace_02options_8cpp_03.html#af3ce43a563b933e6109958253a337e89":[10,0,1,13,2],
+"namespacespanly_1_1anonymous__namespace_02options_8cpp_03.html#af3ce43a563b933e6109958253a337e89":[10,0,1,13,3],
 "namespacespanly_1_1anonymous__namespace_02paired_8cpp_03.html":[10,0,1,14],
 "namespacespanly_1_1anonymous__namespace_02paired_8cpp_03.html#a2ddf040b7727a5d2386175d8be028b29":[10,0,1,14,1],
 "namespacespanly_1_1anonymous__namespace_02paired_8cpp_03.html#a4621615d6c4f85f128fa80b1609ef802":[10,0,1,14,2],
@@ -248,6 +249,5 @@ var NAVTREEINDEX12 =
 "namespacespanly_1_1anonymous__namespace_02session__hello_8cpp_03.html#ae3f46d009937e8a3a9d1cd54bb4676ab":[10,0,1,17,1],
 "namespacespanly_1_1anonymous__namespace_02session__hello_8cpp_03.html#ae5814f20626358f91f0293e668b8a51e":[10,0,1,17,4],
 "namespacespanly_1_1anonymous__namespace_02session__tuning_8cpp_03.html":[10,0,1,18],
-"namespacespanly_1_1anonymous__namespace_02session__tuning_8cpp_03.html#a1a90db7619b00b20877c69fb1d61a755":[10,0,1,18,1],
-"namespacespanly_1_1anonymous__namespace_02session__tuning_8cpp_03.html#a2e1cacf6a339c0e39671ef51fce27b3d":[10,0,1,18,0]
+"namespacespanly_1_1anonymous__namespace_02session__tuning_8cpp_03.html#a1a90db7619b00b20877c69fb1d61a755":[10,0,1,18,1]
 };

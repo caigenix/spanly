@@ -1,5 +1,6 @@
 var NAVTREEINDEX17 =
 {
+"structspanly_1_1Catalog.html#a2a3d22668e80a21303d0da536125e1a3":[10,0,1,48,0],
 "structspanly_1_1Catalog.html#a2a3d22668e80a21303d0da536125e1a3":[12,0,1,16,0],
 "structspanly_1_1Catalog.html#a383ddcdb025ac45800302dd3deb0ad42":[10,0,1,48,1],
 "structspanly_1_1Catalog.html#a383ddcdb025ac45800302dd3deb0ad42":[12,0,1,16,1],
@@ -248,6 +249,5 @@ var NAVTREEINDEX17 =
 "structspanly_1_1MouseEvent.html#ace67fb04f303ef7e7e26f86dcf8256e9":[10,0,1,69,5],
 "structspanly_1_1MouseEvent.html#ace67fb04f303ef7e7e26f86dcf8256e9":[12,0,1,37,5],
 "structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389ee":[10,0,1,69,1],
-"structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389ee":[12,0,1,37,1],
-"structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389eea1aa843cfb007a05d484edf751fdc905d":[10,0,1,69,1,3]
+"structspanly_1_1MouseEvent.html#ad4093ec113e1e3a7e15b078b1da389ee":[12,0,1,37,1]
 };

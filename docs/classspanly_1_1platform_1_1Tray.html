@@ -136,7 +136,7 @@ Inheritance diagram for spanly::platform::Tray:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a8b198b023fea48f3e0f4d4f8ead0d5d4" id="r_a8b198b023fea48f3e0f4d4f8ead0d5d4"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="#a8b198b023fea48f3e0f4d4f8ead0d5d4">~Tray</a> ()=default</td></tr>
-<tr class="memitem:ac71d8a49167c9b788f5eeb845399c40b" id="r_ac71d8a49167c9b788f5eeb845399c40b"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#ac71d8a49167c9b788f5eeb845399c40b">SetState</a> (<a class="el" href="namespacespanly_1_1platform.html#ac43bb1676fd671eeb599f2df12889c68">TrayState</a> state)=0</td></tr>
+<tr class="memitem:a3e58feefdef8cdd8de54c718500a125c" id="r_a3e58feefdef8cdd8de54c718500a125c"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a3e58feefdef8cdd8de54c718500a125c">SetState</a> (<a class="el" href="namespacespanly_1_1platform.html#ac43bb1676fd671eeb599f2df12889c68">TrayState</a> state, const std::string &amp;tip)=0</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
@@ -198,12 +198,12 @@ Static Public Member Functions</h2></td></tr>
 
 <p><span class="tt">build</span> makes the menu each time it opens (main thread). </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2tray_8cpp_source.html#l00564">564</a> of file <a class="el" href="linux_2tray_8cpp_source.html">tray.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2tray_8cpp_source.html#l00562">562</a> of file <a class="el" href="linux_2tray_8cpp_source.html">tray.cpp</a>.</p>
 
 </div>
 </div>
-<a id="ac71d8a49167c9b788f5eeb845399c40b" name="ac71d8a49167c9b788f5eeb845399c40b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac71d8a49167c9b788f5eeb845399c40b">&#9670;&#160;</a></span>SetState()</h2>
+<a id="a3e58feefdef8cdd8de54c718500a125c" name="a3e58feefdef8cdd8de54c718500a125c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3e58feefdef8cdd8de54c718500a125c">&#9670;&#160;</a></span>SetState()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -214,8 +214,12 @@ Static Public Member Functions</h2></td></tr>
         <tr>
           <td class="memname">virtual void spanly::platform::Tray::SetState </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="namespacespanly_1_1platform.html#ac43bb1676fd671eeb599f2df12889c68">TrayState</a></td>          <td class="paramname"><span class="paramname"><em>state</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="namespacespanly_1_1platform.html#ac43bb1676fd671eeb599f2df12889c68">TrayState</a></td>          <td class="paramname"><span class="paramname"><em>state</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>tip</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -224,8 +228,9 @@ Static Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p><span class="tt">tip</span> is what the menu's first line says (“Streaming to …”), in the user's language: the icon's tooltip, and what screen readers read for it after “Spanly”. </p>
 
-<p>Implemented in <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02tray_8cpp_03_1_1MacTray.html#a4d5d312035d1b6625f6ad62417d35357">spanly::platform::anonymous_namespace{tray.cpp}::MacTray</a>, <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02tray_8cpp_03_1_1SniTray.html#a4d884f202eafe3cc7ed6ebfd2c48cddb">spanly::platform::anonymous_namespace{tray.cpp}::SniTray</a>, and <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02tray_8cpp_03_1_1WinTray.html#ad8e83110d1e6add2c350f6bb72e48513">spanly::platform::anonymous_namespace{tray.cpp}::WinTray</a>.</p>
+<p>Implemented in <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02tray_8cpp_03_1_1MacTray.html#af724bf33e23d23ca1e0a671e8209cdc4">spanly::platform::anonymous_namespace{tray.cpp}::MacTray</a>, <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02tray_8cpp_03_1_1SniTray.html#aa28688ff5f075c2d1c4a36707fa61fff">spanly::platform::anonymous_namespace{tray.cpp}::SniTray</a>, and <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02tray_8cpp_03_1_1WinTray.html#acfb3838b196680c63a6b1b6b6c5ad203">spanly::platform::anonymous_namespace{tray.cpp}::WinTray</a>.</p>
 
 </div>
 </div>

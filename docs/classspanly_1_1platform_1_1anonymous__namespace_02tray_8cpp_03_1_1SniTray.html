@@ -135,8 +135,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a429df6010cb5a117d632ad04b24e7bc3" id="r_a429df6010cb5a117d632ad04b24e7bc3"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a429df6010cb5a117d632ad04b24e7bc3">SniTray</a> (const SniTray &amp;)=delete</td></tr>
 <tr class="memitem:aaeafe6083213fd57fba20916b3daedfe" id="r_aaeafe6083213fd57fba20916b3daedfe"><td class="memItemLeft"><a class="el" href="#a2fa2dfe8025f5255333a29ca9b102422">SniTray</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#aaeafe6083213fd57fba20916b3daedfe">operator=</a> (const <a class="el" href="#a2fa2dfe8025f5255333a29ca9b102422">SniTray</a> &amp;)=delete</td></tr>
 <tr class="memitem:a65e70edc94935fdb883754a8480781cc" id="r_a65e70edc94935fdb883754a8480781cc"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a65e70edc94935fdb883754a8480781cc">~SniTray</a> () override</td></tr>
-<tr class="memitem:a4d884f202eafe3cc7ed6ebfd2c48cddb" id="r_a4d884f202eafe3cc7ed6ebfd2c48cddb"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4d884f202eafe3cc7ed6ebfd2c48cddb">SetState</a> (<a class="el" href="namespacespanly_1_1platform.html#ac43bb1676fd671eeb599f2df12889c68">TrayState</a> state) override</td></tr>
-<tr class="memdesc:a4d884f202eafe3cc7ed6ebfd2c48cddb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called every couple of seconds: also refreshes the menu, which the host only reads when told it changed (some hosts never ask before showing it).  <br /></td></tr>
+<tr class="memitem:aa28688ff5f075c2d1c4a36707fa61fff" id="r_aa28688ff5f075c2d1c4a36707fa61fff"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa28688ff5f075c2d1c4a36707fa61fff">SetState</a> (<a class="el" href="namespacespanly_1_1platform.html#ac43bb1676fd671eeb599f2df12889c68">TrayState</a> state, const std::string &amp;tip) override</td></tr>
+<tr class="memdesc:aa28688ff5f075c2d1c4a36707fa61fff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called every couple of seconds: also refreshes the menu, which the host only reads when told it changed (some hosts never ask before showing it).  <br /></td></tr>
 <tr class="inherit_header pub_methods_classspanly_1_1platform_1_1Tray"><td colspan="2">Public Member Functions inherited from <a class="el" href="classspanly_1_1platform_1_1Tray.html">spanly::platform::Tray</a></td></tr>
 <tr class="memitem:a8b198b023fea48f3e0f4d4f8ead0d5d4 pub_methods_classspanly_1_1platform_1_1Tray" id="r_a8b198b023fea48f3e0f4d4f8ead0d5d4"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="classspanly_1_1platform_1_1Tray.html#a8b198b023fea48f3e0f4d4f8ead0d5d4">~Tray</a> ()=default</td></tr>
 </table><table class="memberdecls">
@@ -255,8 +255,8 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="a4d884f202eafe3cc7ed6ebfd2c48cddb" name="a4d884f202eafe3cc7ed6ebfd2c48cddb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4d884f202eafe3cc7ed6ebfd2c48cddb">&#9670;&#160;</a></span>SetState()</h2>
+<a id="aa28688ff5f075c2d1c4a36707fa61fff" name="aa28688ff5f075c2d1c4a36707fa61fff"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa28688ff5f075c2d1c4a36707fa61fff">&#9670;&#160;</a></span>SetState()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -267,8 +267,12 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="memname">void spanly::platform::anonymous_namespace{tray.cpp}::SniTray::SetState </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="namespacespanly_1_1platform.html#ac43bb1676fd671eeb599f2df12889c68">TrayState</a></td>          <td class="paramname"><span class="paramname"><em>state</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="namespacespanly_1_1platform.html#ac43bb1676fd671eeb599f2df12889c68">TrayState</a></td>          <td class="paramname"><span class="paramname"><em>state</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>tip</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -280,7 +284,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Called every couple of seconds: also refreshes the menu, which the host only reads when told it changed (some hosts never ask before showing it). </p>
 
-<p>Implements <a class="el" href="classspanly_1_1platform_1_1Tray.html#ac71d8a49167c9b788f5eeb845399c40b">spanly::platform::Tray</a>.</p>
+<p>Implements <a class="el" href="classspanly_1_1platform_1_1Tray.html#a3e58feefdef8cdd8de54c718500a125c">spanly::platform::Tray</a>.</p>
 
 <p class="definition">Definition at line <a class="el" href="linux_2tray_8cpp_source.html#l00139">139</a> of file <a class="el" href="linux_2tray_8cpp_source.html">tray.cpp</a>.</p>
 

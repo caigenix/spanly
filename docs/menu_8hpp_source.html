@@ -168,21 +168,22 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('menu_8hpp_sour
 <div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>  std::vector&lt;platform::MenuItem&gt; TouchItems();</div>
 <div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>  std::vector&lt;platform::MenuItem&gt; PairedItems();</div>
 <div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>  <span class="keywordtype">void</span> Tick();</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span> </div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structspanly_1_1Options.html">Options</a>&amp; opts_;</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>  <a class="code hl_class" href="classspanly_1_1Settings.html">Settings</a>&amp; settings_;</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>  <a class="code hl_class" href="classspanly_1_1Controller.html">Controller</a>&amp; c_;</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>  <a class="code hl_class" href="classspanly_1_1Updater.html">Updater</a>&amp; updater_;</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>  <a class="code hl_class" href="classspanly_1_1Viewer.html">Viewer</a>&amp; viewer_;</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>  <span class="keyword">const</span> <a class="code hl_class" href="classspanly_1_1Language.html">Language</a> text_;</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>  std::unique_ptr&lt;platform::Tray&gt; tray_;</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>  std::set&lt;std::string&gt; offered_;  <span class="comment">// devices already offered this session</span></div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>};</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>  std::string TrayTip(<span class="keywordtype">bool</span> permissions) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span> </div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structspanly_1_1Options.html">Options</a>&amp; opts_;</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>  <a class="code hl_class" href="classspanly_1_1Settings.html">Settings</a>&amp; settings_;</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>  <a class="code hl_class" href="classspanly_1_1Controller.html">Controller</a>&amp; c_;</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>  <a class="code hl_class" href="classspanly_1_1Updater.html">Updater</a>&amp; updater_;</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>  <a class="code hl_class" href="classspanly_1_1Viewer.html">Viewer</a>&amp; viewer_;</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>  <span class="keyword">const</span> <a class="code hl_class" href="classspanly_1_1Language.html">Language</a> text_;</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>  std::unique_ptr&lt;platform::Tray&gt; tray_;</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>  std::set&lt;std::string&gt; offered_;  <span class="comment">// devices already offered this session</span></div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>};</div>
 </div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span> </div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>}  <span class="comment">// namespace spanly</span></div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span> </div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span><span class="preprocessor">#endif  </span><span class="comment">// APP_MENU_HPP_</span></div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span> </div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>}  <span class="comment">// namespace spanly</span></div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span> </div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span><span class="preprocessor">#endif  </span><span class="comment">// APP_MENU_HPP_</span></div>
 <div class="ttc" id="aclassspanly_1_1Controller_html"><div class="ttname"><a href="classspanly_1_1Controller.html">spanly::Controller</a></div><div class="ttdef"><b>Definition</b> <a href="controller_8hpp_source.html#l00042">controller.hpp:43</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Language_html"><div class="ttname"><a href="classspanly_1_1Language.html">spanly::Language</a></div><div class="ttdef"><b>Definition</b> <a href="i18n_8hpp_source.html#l00053">i18n.hpp:54</a></div></div>
 <div class="ttc" id="aclassspanly_1_1Menu_html_a702c551d42efb0c066dddd34f95b32bc"><div class="ttname"><a href="classspanly_1_1Menu.html#a702c551d42efb0c066dddd34f95b32bc">spanly::Menu::MakeTray</a></div><div class="ttdeci">std::function&lt; std::unique_ptr&lt; platform::Tray &gt;( std::function&lt; std::vector&lt; platform::MenuItem &gt;()&gt; build)&gt; MakeTray</div><div class="ttdoc">Makes the tray icon that shows the menu: platform::Tray::Create.</div><div class="ttdef"><b>Definition</b> <a href="#l00031">menu.hpp:31</a></div></div>
