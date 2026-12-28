@@ -1,5 +1,8 @@
 var NAVTREEINDEX19 =
 {
+"structspanly_1_1Viewer_1_1Parts.html#aa5fdf74c9c44ac86bdd2a494843ba41e":[10,0,1,109,0,4],
+"structspanly_1_1Viewer_1_1Parts.html#aa5fdf74c9c44ac86bdd2a494843ba41e":[12,0,1,77,0,4],
+"structspanly_1_1Viewer_1_1Parts.html#ab96c492e90eecebf43bc323370066cec":[10,0,1,109,0,3],
 "structspanly_1_1Viewer_1_1Parts.html#ab96c492e90eecebf43bc323370066cec":[12,0,1,77,0,3],
 "structspanly_1_1Viewer_1_1Parts.html#ac2b4dfc1916f30a6baef0608cba0354c":[10,0,1,109,0,6],
 "structspanly_1_1Viewer_1_1Parts.html#ac2b4dfc1916f30a6baef0608cba0354c":[12,0,1,77,0,6],
@@ -246,8 +249,5 @@ var NAVTREEINDEX19 =
 "structspanly_1_1platform_1_1ScreenInfo.html#ac6ff06a44ee4b8e1bd4c29619667e6ee":[10,0,1,38,42,2],
 "structspanly_1_1platform_1_1ScreenInfo.html#ac6ff06a44ee4b8e1bd4c29619667e6ee":[12,0,1,8,37,2],
 "structspanly_1_1platform_1_1SystemEvents.html":[10,0,1,38,44],
-"structspanly_1_1platform_1_1SystemEvents.html":[12,0,1,8,39],
-"structspanly_1_1platform_1_1SystemEvents.html#a969185f00c678ffe7235af69142da555":[10,0,1,38,44,2],
-"structspanly_1_1platform_1_1SystemEvents.html#a969185f00c678ffe7235af69142da555":[12,0,1,8,39,2],
-"structspanly_1_1platform_1_1SystemEvents.html#ab2e7b2f109457d6ca37399c7c706de13":[10,0,1,38,44,0]
+"structspanly_1_1platform_1_1SystemEvents.html":[12,0,1,8,39]
 };

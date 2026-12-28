@@ -42,6 +42,9 @@ var NAVTREEINDEX14 =
 "namespacespanly_1_1platform.html#a35ce309a1d1941b86060692a8494d29aa0a619e07b7c49897c940677681f0b1fb":[10,0,1,38,64,0],
 "namespacespanly_1_1platform.html#a35ce309a1d1941b86060692a8494d29aa28965de1a813e8117576f64ecd40f576":[10,0,1,38,64,7],
 "namespacespanly_1_1platform.html#a35ce309a1d1941b86060692a8494d29aa2b9b896bb0e19355f6b6f543d24724be":[10,0,1,38,64,1],
+"namespacespanly_1_1platform.html#a35ce309a1d1941b86060692a8494d29aa357b890c4d34738b750f99e32175d0c1":[10,0,1,38,64,11],
+"namespacespanly_1_1platform.html#a35ce309a1d1941b86060692a8494d29aa3c5e5dcd5cad35569c9e3baa8b01655e":[10,0,1,38,64,12],
+"namespacespanly_1_1platform.html#a35ce309a1d1941b86060692a8494d29aa840a8a9b18d02fac286ac80ec96dff28":[10,0,1,38,64,13],
 "namespacespanly_1_1platform.html#a35ce309a1d1941b86060692a8494d29aa8ec71b23ed745066118a7e3463bbc023":[10,0,1,38,64,8],
 "namespacespanly_1_1platform.html#a35ce309a1d1941b86060692a8494d29aac8d55ac5ab153cf37fd81e6d3eb1eb78":[10,0,1,38,64,4],
 "namespacespanly_1_1platform.html#a35ce309a1d1941b86060692a8494d29aacb378b7e0dcd28ae0c3dbc09f0d9a887":[10,0,1,38,64,5],
@@ -246,8 +249,5 @@ var NAVTREEINDEX14 =
 "namespacespanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03.html#adb392f8599b2757d99b597c8164b36a9":[10,0,1,38,4,14],
 "namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html":[10,0,1,38,5],
 "namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a07410ca27689886c10c8916987f51ed7":[10,0,1,38,5,17],
-"namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a0c0f0a80476ce8a6725e84fad8a40b10":[10,0,1,38,5,7],
-"namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a161660b06144527980159199a4d36833":[10,0,1,38,5,14],
-"namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a26bdd0edd27c97a6b68984e68dcc2754":[10,0,1,38,5,8],
-"namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a5e6a0e2e72b87e98822970d0b09aac3c":[10,0,1,38,5,12]
+"namespacespanly_1_1platform_1_1anonymous__namespace_02encoder_8cpp_03.html#a0c0f0a80476ce8a6725e84fad8a40b10":[10,0,1,38,5,7]
 };

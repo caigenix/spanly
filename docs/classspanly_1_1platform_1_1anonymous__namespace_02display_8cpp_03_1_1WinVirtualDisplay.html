@@ -137,6 +137,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ab37ab5546a840f7853cb729c533ec13f" id="r_ab37ab5546a840f7853cb729c533ec13f"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#ab37ab5546a840f7853cb729c533ec13f">DeviceW</a> () const override</td></tr>
 <tr class="memitem:ae3210fbae63f56eaeff9db1a2f723042" id="r_ae3210fbae63f56eaeff9db1a2f723042"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#ae3210fbae63f56eaeff9db1a2f723042">DeviceH</a> () const override</td></tr>
 <tr class="memitem:aed8c536040ce3e9c1bd81fbf12d78d7d" id="r_aed8c536040ce3e9c1bd81fbf12d78d7d"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#aed8c536040ce3e9c1bd81fbf12d78d7d">HiDpi</a> () const override</td></tr>
+<tr class="memdesc:aed8c536040ce3e9c1bd81fbf12d78d7d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Always false without Supports(Feature::kHiDpi).  <br /></td></tr>
 <tr class="memitem:a39c8c1e08a05a8330dc3686f83daba2f" id="r_a39c8c1e08a05a8330dc3686f83daba2f"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a39c8c1e08a05a8330dc3686f83daba2f">Resize</a> (int w, int h) override</td></tr>
 <tr class="memdesc:a39c8c1e08a05a8330dc3686f83daba2f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reshape in place (the device turned), keeping its windows.  <br /></td></tr>
 <tr class="memitem:a4218846258beda8cf31f782acbc2d979" id="r_a4218846258beda8cf31f782acbc2d979"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4218846258beda8cf31f782acbc2d979">SelectMode</a> () override</td></tr>
@@ -300,6 +301,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Always false without Supports(Feature::kHiDpi). </p>
+
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html#aa11c52f044a4da455a9efe1237a173e5">spanly::platform::VirtualDisplay</a>.</p>
 
 <p class="definition">Definition at line <a class="el" href="windows_2display_8cpp_source.html#l00337">337</a> of file <a class="el" href="windows_2display_8cpp_source.html">display.cpp</a>.</p>
@@ -361,7 +364,7 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Move it next to the main display, beyond <span class="tt">others</span> (the other devices' displays). </p>
+<p>Move it next to the main display, beyond <span class="tt">others</span> (the other devices' displays), where Supports(Feature::kPlacement). </p>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html#a12c180c1d2c9ef05e3ef97ee1f5527a9">spanly::platform::VirtualDisplay</a>.</p>
 

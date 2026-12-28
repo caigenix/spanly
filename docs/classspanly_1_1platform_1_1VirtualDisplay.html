@@ -140,6 +140,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:af8a5a55c88b3af627a165cc64857d8a9" id="r_af8a5a55c88b3af627a165cc64857d8a9"><td class="memItemLeft">virtual int&#160;</td><td class="memItemRight"><a class="el" href="#af8a5a55c88b3af627a165cc64857d8a9">DeviceW</a> () const =0</td></tr>
 <tr class="memitem:a603b9c9480d78412ad8e0def32326414" id="r_a603b9c9480d78412ad8e0def32326414"><td class="memItemLeft">virtual int&#160;</td><td class="memItemRight"><a class="el" href="#a603b9c9480d78412ad8e0def32326414">DeviceH</a> () const =0</td></tr>
 <tr class="memitem:aa11c52f044a4da455a9efe1237a173e5" id="r_aa11c52f044a4da455a9efe1237a173e5"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="#aa11c52f044a4da455a9efe1237a173e5">HiDpi</a> () const =0</td></tr>
+<tr class="memdesc:aa11c52f044a4da455a9efe1237a173e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Always false without Supports(Feature::kHiDpi).  <br /></td></tr>
 <tr class="memitem:adb6243a82cbcdb39207756ccde914f8a" id="r_adb6243a82cbcdb39207756ccde914f8a"><td class="memItemLeft">virtual int&#160;</td><td class="memItemRight"><a class="el" href="#adb6243a82cbcdb39207756ccde914f8a">Refresh</a> () const</td></tr>
 <tr class="memitem:a8fc3b973d2ec6cbbf7883936bafd5a86" id="r_a8fc3b973d2ec6cbbf7883936bafd5a86"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="#a8fc3b973d2ec6cbbf7883936bafd5a86">Resize</a> (int device_w, int device_h)=0</td></tr>
 <tr class="memdesc:a8fc3b973d2ec6cbbf7883936bafd5a86"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reshape in place (the device turned), keeping its windows.  <br /></td></tr>
@@ -150,7 +151,7 @@ Public Member Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A display that exists only while Spanly needs it, sized to the device. A fixed serial number per device lets the OS remember where it was arranged. </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00118">118</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00128">128</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a33e3ea154653d3227212909b471d86d3" name="a33e3ea154653d3227212909b471d86d3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a33e3ea154653d3227212909b471d86d3">&#9670;&#160;</a></span>~VirtualDisplay()</h2>
@@ -255,6 +256,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Always false without Supports(Feature::kHiDpi). </p>
+
 <p>Implemented in <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1MacVirtualDisplay.html#a7d4d33c93101aeb710ffe32a878b6c37">spanly::platform::anonymous_namespace{display.cpp}::MacVirtualDisplay</a>, <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1PortalDisplay.html#ac2230082872cd64462189f573fb17e4e">spanly::platform::anonymous_namespace{display.cpp}::PortalDisplay</a>, and <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1WinVirtualDisplay.html#aed8c536040ce3e9c1bd81fbf12d78d7d">spanly::platform::anonymous_namespace{display.cpp}::WinVirtualDisplay</a>.</p>
 
 </div>
@@ -312,7 +315,7 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Move it next to the main display, beyond <span class="tt">others</span> (the other devices' displays). </p>
+<p>Move it next to the main display, beyond <span class="tt">others</span> (the other devices' displays), where Supports(Feature::kPlacement). </p>
 
 <p>Implemented in <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1MacVirtualDisplay.html#a9734996b2d0bb34f3ef3526e74538113">spanly::platform::anonymous_namespace{display.cpp}::MacVirtualDisplay</a>, <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1PortalDisplay.html#ac502aab3130c6b5545df214e56597c23">spanly::platform::anonymous_namespace{display.cpp}::PortalDisplay</a>, and <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1WinVirtualDisplay.html#ad5a18accc47124c26db53a27e3de4558">spanly::platform::anonymous_namespace{display.cpp}::WinVirtualDisplay</a>.</p>
 
@@ -343,7 +346,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1MacVirtualDisplay.html#a66e5bd6fffbb934c2c674e4a1967cca8">spanly::platform::anonymous_namespace{display.cpp}::MacVirtualDisplay</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00126">126</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00137">137</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
@@ -434,7 +437,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classspanly_1_1platform_1_1anonymous__namespace_02display_8cpp_03_1_1WinVirtualDisplay.html#a7c6190470701df27914609e72117d38a">spanly::platform::anonymous_namespace{display.cpp}::WinVirtualDisplay</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00138">138</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00149">149</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>

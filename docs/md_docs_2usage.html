@@ -196,27 +196,31 @@ The menu</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Mode  </td><td class="markdownTableBodyNone">extend or mirror, for each connected device (a device can also choose on its own screen); with none connected, the mode new devices start in  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">Resolution, Position  </td><td class="markdownTableBodyNone">Automatic, Retina or Standard (on Windows: Full or Half), for each device; where the display sits (a computer showing this one gets its own screen's size)  </td></tr>
+<td class="markdownTableBodyNone">Resolution  </td><td class="markdownTableBodyNone">Automatic, Retina or Standard (on Windows: Full or Half; on Linux: Automatic or Full, which isn't scaled down over Wi-Fi), for each device (a computer showing this one gets its own screen's size)  </td></tr>
 <tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Position (Mac, Windows)  </td><td class="markdownTableBodyNone">where the display sits beside the main one; on Linux, arrange it in the desktop's display settings  </td></tr>
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">Text Size (Windows)  </td><td class="markdownTableBodyNone">Automatic, or 100% to 200%, for each device that extends the desktop  </td></tr>
-<tr class="markdownTableRowOdd">
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Frame Rate  </td><td class="markdownTableBodyNone">Automatic (60, 30 on battery), 30, 60, 90 or 120, for each device, up to its screen's rate  </td></tr>
-<tr class="markdownTableRowEven">
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">Touch Input (Windows)  </td><td class="markdownTableBodyNone">Windows Touch (touches as Windows' own) or Mouse Gestures (scrolling with momentum, as on the Mac)  </td></tr>
-<tr class="markdownTableRowOdd">
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Allow Wi-Fi Connection  </td><td class="markdownTableBodyNone">on by default  </td></tr>
-<tr class="markdownTableRowEven">
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">Paired Devices  </td><td class="markdownTableBodyNone">the devices paired with this computer, each with <em>Forget This Device…</em>; <em>Pair a Device over Wi-Fi…</em> (with no cable: both screens show a code to compare); <em>Forget All Devices…</em>  </td></tr>
-<tr class="markdownTableRowOdd">
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Show Another Computer's Screen  </td><td class="markdownTableBodyNone">this computer as the screen of another one running Spanly: the computers around, <em>Pair with …</em>, <em>Connect by Address…</em>, <em>Full Screen</em>, <em>Forget</em> (a paired computer); while one is shown, <em>Stop Showing …</em>, <em>Full Screen</em>, and the other computer's extend or mirror and Resolution when it offers them  </td></tr>
-<tr class="markdownTableRowEven">
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">Sound  </td><td class="markdownTableBodyNone">Computer Only, Computer and <em>device</em>, <em>device</em> Only (mutes the computer while connected), or Automatic: each app's sound plays where its frontmost window is, on the Mac or on the device (by app, not by tab: a browser's sound follows its front window; when mirroring, both play everything)  </td></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">Use <em>device</em> as Microphone  </td><td class="markdownTableBodyNone">the device's mic as <b>Spanly Microphone</b> (<em>Install Spanly Microphone…</em> adds a small audio driver the first time)  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">Encoder (Windows)  </td><td class="markdownTableBodyNone">Automatic (the graphics card when it can) or Processor (CPU), which is always H.264  </td></tr>
+<td class="markdownTableBodyNone">Use <em>device</em> as Microphone  </td><td class="markdownTableBodyNone">the device's mic as <b>Spanly Microphone</b> (<em>Install Spanly Microphone…</em> adds a small audio driver the first time)  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">Return Pointer After Touch, Open at Login  </td><td class="markdownTableBodyNone"></td></tr>
+<td class="markdownTableBodyNone">Encoder (Windows)  </td><td class="markdownTableBodyNone">Automatic (the graphics card when it can) or Processor (CPU), which is always H.264  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Return Pointer After Touch (Mac)  </td><td class="markdownTableBodyNone">the pointer goes back where it was after a touch on the device  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Open at Login  </td><td class="markdownTableBodyNone"></td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Check for Updates…, Check for Updates Automatically  </td><td class="markdownTableBodyNone">see <a class="el" href="md_docs_2authentication.html#updates" title="Updates">Updates</a>; <em>Install Spanly …</em> (or <em>Download Spanly …</em>) when a new version is out  </td></tr>
 <tr class="markdownTableRowOdd">
@@ -233,7 +237,7 @@ From anywhere</h1>
 <p>A device paired with this computer can connect from another network too: in its ⋮ menu (or on its waiting screen), <em>Connect by address…</em> takes this computer's name or address on a VPN such as <a href="https://tailscale.com">Tailscale</a>, or the address of a router that forwards TCP port 27184 (and UDP 27185, for smoother video) to it. Only paired devices get in, and everything is encrypted as on Wi-Fi. The device remembers the address and tries it whenever the computer isn't on its network.</p>
 <h1 class="doxsection"><a class="anchor" id="command-line"></a>
 Command line</h1>
-<p>Options override the settings for one run (<span class="tt"><a class="el" href="namespacespanly.html">spanly</a> --help</span>), for example <span class="tt">--stats</span> to log frame rate, latency, bitrate and what sending each frame took the encoder (over Wi-Fi's UDP, also the time in the system's <span class="tt">sendto</span> and the datagrams it refused), <span class="tt">--standard</span> / <span class="tt">--hidpi</span>, <span class="tt">--position left</span>, <span class="tt">--bitrate 20</span>, <span class="tt">--fps 120</span> (every device), <span class="tt">--no-usb</span>. <span class="tt"><a class="el" href="namespacespanly.html">spanly</a> --version</span> prints the version. <span class="tt"><a class="el" href="namespacespanly.html">spanly</a> <a class="el" href="namespacespanly.html">spanly</a>://show-device</span> (or <span class="tt">hide-device</span>) passes the link to the running copy.</p>
+<p>Options override the settings for one run (<span class="tt"><a class="el" href="namespacespanly.html">spanly</a> --help</span>), for example <span class="tt">--stats</span> to log frame rate, latency, bitrate and what sending each frame took the encoder (over Wi-Fi's UDP, also the time in the system's <span class="tt">sendto</span> and the datagrams it refused), <span class="tt">--standard</span> / <span class="tt">--hidpi</span>, <span class="tt">--position left</span> (these three do nothing on Linux), <span class="tt">--bitrate 20</span>, <span class="tt">--fps 120</span> (every device), <span class="tt">--no-usb</span>. <span class="tt"><a class="el" href="namespacespanly.html">spanly</a> --version</span> prints the version. <span class="tt"><a class="el" href="namespacespanly.html">spanly</a> <a class="el" href="namespacespanly.html">spanly</a>://show-device</span> (or <span class="tt">hide-device</span>) passes the link to the running copy.</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Environment variable  </th><th class="markdownTableHeadNone"></th></tr>

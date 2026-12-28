@@ -239,7 +239,7 @@ Device → computer</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">35  </td><td class="markdownTableBodyNone">SET_MODE  </td><td class="markdownTableBodyNone">1  </td><td class="markdownTableBodyNone">mode u8 (0 = extend, 1 = mirror): the device's own choice; the host answers with MODE  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">39  </td><td class="markdownTableBodyNone">SET_DISPLAY_OPTIONS  </td><td class="markdownTableBodyNone">4  </td><td class="markdownTableBodyNone">resolution u8 + text size u16 + frame rate u8, as in DISPLAY_OPTIONS: the device's own choice; the host answers with DISPLAY_OPTIONS  </td></tr>
+<td class="markdownTableBodyNone">39  </td><td class="markdownTableBodyNone">SET_DISPLAY_OPTIONS  </td><td class="markdownTableBodyNone">4  </td><td class="markdownTableBodyNone">resolution u8 + text size u16 + frame rate u8, as in DISPLAY_OPTIONS: the device's own choice; the host answers with DISPLAY_OPTIONS (a Linux host has no lightest resolution: it answers automatic)  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">36  </td><td class="markdownTableBodyNone">KEY  </td><td class="markdownTableBodyNone">2–258  </td><td class="markdownTableBodyNone">kind u8 + data: 0 UTF-8 text to type; 1 Android key code u16 and 2 global action u8 (1 back, 2 home, 3 recents), for a host that is a touch screen; 3 a keyboard key: pressed u8 (1 down, 0 up) + USB HID usage u16 (keyboard page 0x07), for computers (see <em>Input</em>)  </td></tr>
 <tr class="markdownTableRowOdd">

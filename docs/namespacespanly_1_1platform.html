@@ -211,6 +211,10 @@ Enumerations</h2></td></tr>
 &#160;&#160;<a class="el" href="#a35ce309a1d1941b86060692a8494d29aa8ec71b23ed745066118a7e3463bbc023">kPenPressure</a>
 , <a class="el" href="#a35ce309a1d1941b86060692a8494d29aae7745081858c7f274da40ea94b37c21b">kHighFrameRate</a>
 , <a class="el" href="#a35ce309a1d1941b86060692a8494d29aaf695a9d8bad6541829c7898b5d18deb9">kExtend</a>
+, <a class="el" href="#a35ce309a1d1941b86060692a8494d29aa357b890c4d34738b750f99e32175d0c1">kHiDpi</a>
+, <br />
+&#160;&#160;<a class="el" href="#a35ce309a1d1941b86060692a8494d29aa3c5e5dcd5cad35569c9e3baa8b01655e">kPlacement</a>
+, <a class="el" href="#a35ce309a1d1941b86060692a8494d29aa840a8a9b18d02fac286ac80ec96dff28">kReturnPointer</a>
 <br />
  }</td></tr>
 <tr class="memitem:a4df6c5cabc9c848776c77032d92c0051" id="r_a4df6c5cabc9c848776c77032d92c0051"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a4df6c5cabc9c848776c77032d92c0051">Placement</a> : uint8_t { <br />
@@ -673,7 +677,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="ad485422a2cebd2b3b47d27e8913465b2adb4decead9d2363cb4d2ee806d3539d3" name="ad485422a2cebd2b3b47d27e8913465b2adb4decead9d2363cb4d2ee806d3539d3"></a>kHevc&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00181">181</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00192">192</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
@@ -696,7 +700,7 @@ Variables</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>What this platform can do beyond streaming (the menu leaves out the rest). kAppSound: "Automatic" sound, each app's sound where its window is. kTextSize: a text size (scale) of Spanly's choosing for its displays (<a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html#a6c905862cd4d2b229787eca6a34ad8ed">VirtualDisplay::SetTextSize</a>). kEncoderChoice: encoding on the CPU instead of the GPU (<a class="el" href="classspanly_1_1platform_1_1Desktop.html#a293c96e72f77c069e6a3500afd5c331a">Desktop::SetCpuEncoding</a>). kNativeTouch: touches played as the system's own (<a class="el" href="classspanly_1_1platform_1_1Pointer.html#a02f4fe583211ba375b7041ae89b52aad" title="Every finger as it is, where Supports(Feature::kNativeTouch).">Pointer::Touches</a>), not as mouse gestures (Windows). kPenPressure: pen pressure and tilt reach apps (not on Linux: the desktop portal has no pen). kHighFrameRate: virtual displays refresh faster than 60 Hz (the Mac). kExtend: a virtual display for each device (extend mode); without it every device mirrors the main screen (Linux on X11). </p>
+<p>What this platform can do beyond streaming (the menu leaves out the rest). kAppSound: "Automatic" sound, each app's sound where its window is. kTextSize: a text size (scale) of Spanly's choosing for its displays (<a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html#a6c905862cd4d2b229787eca6a34ad8ed">VirtualDisplay::SetTextSize</a>). kEncoderChoice: encoding on the CPU instead of the GPU (<a class="el" href="classspanly_1_1platform_1_1Desktop.html#a293c96e72f77c069e6a3500afd5c331a">Desktop::SetCpuEncoding</a>). kNativeTouch: touches played as the system's own (<a class="el" href="classspanly_1_1platform_1_1Pointer.html#a02f4fe583211ba375b7041ae89b52aad" title="Every finger as it is, where Supports(Feature::kNativeTouch).">Pointer::Touches</a>), not as mouse gestures (Windows). kPenPressure: pen pressure and tilt reach apps (not on Linux: the desktop portal has no pen). kHighFrameRate: virtual displays refresh faster than 60 Hz (the Mac). kExtend: a virtual display for each device (extend mode); without it every device mirrors the main screen (Linux on X11). kHiDpi: a virtual display is HiDPI or standard, half the pixels each way, as asked for (<a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html#aa11c52f044a4da455a9efe1237a173e5" title="Always false without Supports(Feature::kHiDpi).">VirtualDisplay::HiDpi</a>); without it there is one kind, with all the device's pixels (Linux). kPlacement: Spanly puts virtual displays beside the main one (<a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html#a12c180c1d2c9ef05e3ef97ee1f5527a9">VirtualDisplay::Place</a>); on Linux the desktop's own settings do. kReturnPointer: the cursor goes back where it was after a touch (<a class="el" href="classspanly_1_1platform_1_1Pointer.html#a9e9af90ce985bf9e05b6ca0e026aaef3">Pointer::restore_cursor</a>; the Mac). </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a35ce309a1d1941b86060692a8494d29aa0a619e07b7c49897c940677681f0b1fb" name="a35ce309a1d1941b86060692a8494d29aa0a619e07b7c49897c940677681f0b1fb"></a>kSound&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a35ce309a1d1941b86060692a8494d29aa2b9b896bb0e19355f6b6f543d24724be" name="a35ce309a1d1941b86060692a8494d29aa2b9b896bb0e19355f6b6f543d24724be"></a>kMicrophone&#160;</td><td class="fielddoc"></td></tr>
@@ -709,9 +713,12 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a35ce309a1d1941b86060692a8494d29aa8ec71b23ed745066118a7e3463bbc023" name="a35ce309a1d1941b86060692a8494d29aa8ec71b23ed745066118a7e3463bbc023"></a>kPenPressure&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a35ce309a1d1941b86060692a8494d29aae7745081858c7f274da40ea94b37c21b" name="a35ce309a1d1941b86060692a8494d29aae7745081858c7f274da40ea94b37c21b"></a>kHighFrameRate&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a35ce309a1d1941b86060692a8494d29aaf695a9d8bad6541829c7898b5d18deb9" name="a35ce309a1d1941b86060692a8494d29aaf695a9d8bad6541829c7898b5d18deb9"></a>kExtend&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a35ce309a1d1941b86060692a8494d29aa357b890c4d34738b750f99e32175d0c1" name="a35ce309a1d1941b86060692a8494d29aa357b890c4d34738b750f99e32175d0c1"></a>kHiDpi&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a35ce309a1d1941b86060692a8494d29aa3c5e5dcd5cad35569c9e3baa8b01655e" name="a35ce309a1d1941b86060692a8494d29aa3c5e5dcd5cad35569c9e3baa8b01655e"></a>kPlacement&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a35ce309a1d1941b86060692a8494d29aa840a8a9b18d02fac286ac80ec96dff28" name="a35ce309a1d1941b86060692a8494d29aa840a8a9b18d02fac286ac80ec96dff28"></a>kReturnPointer&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00060">60</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00067">67</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
@@ -743,7 +750,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a4df6c5cabc9c848776c77032d92c0051afae526507e17bfc6f0d14e125189063a" name="a4df6c5cabc9c848776c77032d92c0051afae526507e17bfc6f0d14e125189063a"></a>kKeep&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00104">104</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00114">114</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
@@ -792,7 +799,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00172">172</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00175">175</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -1345,7 +1352,7 @@ template&lt;class Block&gt; </div>
 
 <p>The computer's name as the user sees it (also the Wi-Fi service name). </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00178">178</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00181">181</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -1365,7 +1372,7 @@ template&lt;class Block&gt; </div>
 </div><div class="memdoc">
 <p>Where settings live on Windows and Linux (macOS keeps them in the app's preferences). </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00185">185</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00188">188</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -1537,7 +1544,7 @@ template&lt;class Block&gt; </div>
 <p>The first copy locks a file in Application Support until it exits (the system lets go of it even after a crash). macOS sends a second launch from Finder, and spanly:// links, to the running copy itself, but not a copy that launchd starts for the login item (registering it starts one at once) or one run from a terminal: that copy passes its link on and exits.</p>
 <p>When Spanly is already running for this user, hand it <span class="tt">url</span> (a spanly:// link, or empty) and return true: this process then exits. Otherwise false: this process is the one running. </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00506">506</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00509">509</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -1745,7 +1752,7 @@ template&lt;class T&gt; </div>
 <p>Where nothing else restarts Spanly (Windows), every Spanly starts this way: it runs Spanly as a child, again after each crash, and returns the exit code once it ends otherwise. Nothing in that child, or where the system restarts Spanly: Spanly then runs as usual.</p>
 <p>Every Spanly starts this way: this process starts Spanly again, as its child with the same command line, and again after a crash, until there are too many. It has no window, and ends when Spanly ends any other way (a quit, or a hand-off to a running copy). (Windows' own application restart only happens after its crash dialog, so it isn't relied on.) </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00420">420</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00423">423</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -1764,7 +1771,7 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00222">222</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00225">225</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -1784,7 +1791,7 @@ template&lt;class T&gt; </div>
 </div><div class="memdoc">
 <p>Opening at login, for this user, and started again if it crashes (Windows: the Run key, and KeepRunning; macOS: a launchd agent with KeepAlive; Linux: a systemd user service with Restart=on-failure, or XDG autostart without systemd). Quitting from the menu stays quit. </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00415">415</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00418">418</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -2280,7 +2287,7 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00376">376</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00379">379</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -2304,7 +2311,7 @@ template&lt;class T&gt; </div>
 <p>spanly:// links arrive as a "get URL" Apple event, or from a second copy (see HandOffToRunningApp). The Apple event manager doesn't keep its handler, so the one made here is kept until the process ends, and <span class="tt">handler</span> with it.</p>
 <p>spanly:// links (e.g. from Shortcuts, or <span class="tt"><a class="el" href="namespacespanly.html">spanly</a> <a class="el" href="namespacespanly.html">spanly</a>://show-device</span>): called with the whole URL. </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00554">554</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00557">557</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -2323,7 +2330,7 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00230">230</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00233">233</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -2478,7 +2485,7 @@ template&lt;class T&gt; </div>
 <p>As gettext reads them: LANGUAGE (a list), else the first of LC_ALL, LC_MESSAGES and LANG that is set.</p>
 <p>The user's languages for apps, most preferred first (BCP 47 tags, or the locale names Linux uses). </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00192">192</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00195">195</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -2497,7 +2504,7 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00150">150</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00153">153</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -2516,7 +2523,7 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00176">176</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00179">179</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -2535,7 +2542,7 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00171">171</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00174">174</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -2604,7 +2611,7 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00160">160</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00163">163</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -2624,7 +2631,7 @@ template&lt;class T&gt; </div>
 </div><div class="memdoc">
 <p>Run the event loop; <span class="tt">start</span> runs on the main thread once it is up. Returns when quit() is called. </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00131">131</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00134">134</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -2643,7 +2650,7 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00155">155</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00158">158</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -2691,7 +2698,7 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00167">167</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00170">170</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -3239,7 +3246,7 @@ template&lt;class R = void, class... Args&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00425">425</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00428">428</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -3536,7 +3543,7 @@ template&lt;class R = void, class... Args&gt; </div>
 <p>The observers keep the events, for as long as the app runs. </p>
 <p>The events live in the main window's handlers, as long as the window. </p>
 
-<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00339">339</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="linux_2system_8cpp_source.html#l00342">342</a> of file <a class="el" href="linux_2system_8cpp_source.html">system.cpp</a>.</p>
 
 </div>
 </div>
@@ -3561,7 +3568,7 @@ template&lt;class R = void, class... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00441">441</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00454">454</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
@@ -3586,7 +3593,7 @@ template&lt;class R = void, class... Args&gt; </div>
 </div><div class="memdoc">
 <p>The "Spanly Microphone" virtual device (an audio driver installed once, with admin rights). </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00344">344</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00357">357</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
@@ -3612,7 +3619,7 @@ template&lt;class R = void, class... Args&gt; </div>
 
 <p>What displays refresh at where nothing says otherwise, Hz. </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00114">114</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00124">124</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>

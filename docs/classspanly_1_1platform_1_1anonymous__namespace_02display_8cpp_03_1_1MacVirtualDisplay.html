@@ -136,6 +136,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a45e357d8cc88d639c643e1605be3bdc1" id="r_a45e357d8cc88d639c643e1605be3bdc1"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a45e357d8cc88d639c643e1605be3bdc1">DeviceW</a> () const override</td></tr>
 <tr class="memitem:afa30decc2be538aa4667a427fe1977b3" id="r_afa30decc2be538aa4667a427fe1977b3"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#afa30decc2be538aa4667a427fe1977b3">DeviceH</a> () const override</td></tr>
 <tr class="memitem:a7d4d33c93101aeb710ffe32a878b6c37" id="r_a7d4d33c93101aeb710ffe32a878b6c37"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a7d4d33c93101aeb710ffe32a878b6c37">HiDpi</a> () const override</td></tr>
+<tr class="memdesc:a7d4d33c93101aeb710ffe32a878b6c37"><td class="mdescLeft">&#160;</td><td class="mdescRight">Always false without Supports(Feature::kHiDpi).  <br /></td></tr>
 <tr class="memitem:a66e5bd6fffbb934c2c674e4a1967cca8" id="r_a66e5bd6fffbb934c2c674e4a1967cca8"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a66e5bd6fffbb934c2c674e4a1967cca8">Refresh</a> () const override</td></tr>
 <tr class="memitem:ab65b7ec10777e3286e7ffde0cc6959a3" id="r_ab65b7ec10777e3286e7ffde0cc6959a3"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ab65b7ec10777e3286e7ffde0cc6959a3">Resize</a> (int w, int h) override</td></tr>
 <tr class="memdesc:ab65b7ec10777e3286e7ffde0cc6959a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reshape in place (the device turned), keeping its windows.  <br /></td></tr>
@@ -339,6 +340,8 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Always false without Supports(Feature::kHiDpi). </p>
+
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html#aa11c52f044a4da455a9efe1237a173e5">spanly::platform::VirtualDisplay</a>.</p>
 
 <p class="definition">Definition at line <a class="el" href="mac_2display_8cpp_source.html#l00131">131</a> of file <a class="el" href="mac_2display_8cpp_source.html">display.cpp</a>.</p>
@@ -400,7 +403,7 @@ Static Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Move it next to the main display, beyond <span class="tt">others</span> (the other devices' displays). </p>
+<p>Move it next to the main display, beyond <span class="tt">others</span> (the other devices' displays), where Supports(Feature::kPlacement). </p>
 
 <p>Implements <a class="el" href="classspanly_1_1platform_1_1VirtualDisplay.html#a12c180c1d2c9ef05e3ef97ee1f5527a9">spanly::platform::VirtualDisplay</a>.</p>
 

@@ -142,7 +142,7 @@ Windows (beta)</h1>
 Linux (beta)</h1>
 <ul>
 <li><b>Wayland</b> (GNOME, KDE Plasma): needs the xdg-desktop-portal <b>RemoteDesktop</b> and <b>ScreenCast</b> portals. The desktop asks once to allow the screen and input; Spanly remembers the answer. Extend mode needs virtual monitors (GNOME 46+, KDE Plasma 6); otherwise use Mirror.</li>
-<li><b>X11</b> (Cinnamon, Xfce, MATE, i3 and the like, and GNOME or KDE Plasma on X11): Spanly mirrors the main monitor (the primary one, as set in the display settings), capturing it with GStreamer's <span class="tt">ximagesrc</span> and sending input through XTEST. X11 has no virtual monitors, so there is no Extend mode, and the menu leaves out Mode and Position. Nothing asks first: on X11 any app may read the screen and send input.</li>
+<li><b>X11</b> (Cinnamon, Xfce, MATE, i3 and the like, and GNOME or KDE Plasma on X11): Spanly mirrors the main monitor (the primary one, as set in the display settings), capturing it with GStreamer's <span class="tt">ximagesrc</span> and sending input through XTEST. X11 has no virtual monitors, so there is no Extend mode, and the menu leaves out Mode. Nothing asks first: on X11 any app may read the screen and send input.</li>
 </ul>
 <p><b>Ubuntu 24.04 or later</b>: download <span class="tt">spanly-linux-x86_64.deb</span> from the releases page and install it with apt, which brings what it needs (GStreamer plugins, PipeWire tools, and x264 for computers without a hardware encoder), the app menu entry and <span class="tt"><a class="el" href="namespacespanly.html">spanly</a>://</span> links, and the udev rule for USB:</p>
 <div class="fragment"><div class="line">sudo apt install ./spanly-linux-x86_64.deb       # sudo apt remove spanly to remove it</div>
