@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798401019332,
+  "lastUpdate": 1798429985717,
   "repoUrl": "https://github.com/caigenix/spanly",
   "entries": {
     "Spanly core": [
@@ -11310,6 +11310,276 @@ window.BENCHMARK_DATA = {
             "value": 2831153.689795911,
             "unit": "ns/iter",
             "extra": "iterations: 5\ncpu: 2830697.036734721 ns\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "blackb1rd.mov@gmail.com",
+            "name": "Prachya Saechua",
+            "username": "blackb1rd"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "1e189abb6b24346aa46852dc56b604787eda6bb1",
+          "message": "The menu offers only settings that work on Linux and Windows (#38)\n\n* The menu offers only settings that work on Linux and Windows\n\nThree settings in the tray menu did nothing, or not what they said:\n\n- Position is left out on Linux: a portal's monitor goes where the\n  desktop's own settings put it.\n- Return Pointer After Touch is left out on Linux and Windows: only the\n  Mac does it.\n- Resolution on Linux is Automatic or Full (sharpest). A device that asks\n  for the lightest gets Automatic, and is told so.\n\nWith Full chosen, a device that turned or changed links got a new display\non Linux instead of the one it had, because Spanly asked for a HiDPI\ndisplay and a portal's never is one. It now keeps its display.\n\nplatform::Supports() has a feature for each: kHiDpi, kPlacement and\nkReturnPointer.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n* The host tests' device goes before what its thread fills\n\nThe fixture destroyed the list of messages the device got before the\ndevice itself, whose reader thread could still be adding to it: a race\nthat ThreadSanitizer found in CI once the device was sent one message\nmore. With a slow reader it shows every time in the old order, and never\nin this one.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T10:48:57+07:00",
+          "tree_id": "03c385ed313809640c5a5964852e5b54db4dc2e5",
+          "url": "https://github.com/caigenix/spanly/commit/1e189abb6b24346aa46852dc56b604787eda6bb1"
+        },
+        "date": 1798429985717,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "EncodeMessage/1920",
+            "value": 41.59389118525503,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 41.59072768786977 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/83000",
+            "value": 1121.9370581696903,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 1121.7649071672636 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeMessage/1048576",
+            "value": 21734.946742646192,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 21732.487509625753 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeIntoBuffer/1920",
+            "value": 17.271308601408514,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 17.269963816651376 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeIntoBuffer/83000",
+            "value": 1099.784753560032,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 1099.718581157864 ns\nthreads: 1"
+          },
+          {
+            "name": "EncodeIntoBuffer/1048576",
+            "value": 21453.53545946624,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 21452.419670316176 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1920",
+            "value": 116.42047795043818,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 116.41252079386854 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/83000",
+            "value": 11253.865978074598,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 11252.931785057997 ns\nthreads: 1"
+          },
+          {
+            "name": "ReadMessages/1048576",
+            "value": 232564.13645417467,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 232553.93824701235 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1920",
+            "value": 5834.084783696065,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5833.910935155452 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/83000",
+            "value": 242906.24117647312,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 242894.14359861572 ns\nthreads: 1"
+          },
+          {
+            "name": "SealPayload/1048576",
+            "value": 3069240.8938053595,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3068906.597345111 ns\nthreads: 1"
+          },
+          {
+            "name": "SealInPlace/1920",
+            "value": 5699.817618775264,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5699.580108405922 ns\nthreads: 1"
+          },
+          {
+            "name": "SealInPlace/83000",
+            "value": 244672.56488282923,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 244647.57047918756 ns\nthreads: 1"
+          },
+          {
+            "name": "SealInPlace/1048576",
+            "value": 3118207.484581491,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3117674.3127753125 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1920",
+            "value": 5580.211826760564,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5579.68873912448 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/83000",
+            "value": 232816.5116514677,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 232799.08240459175 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenPayload/1048576",
+            "value": 2904482.744680836,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2903965.404255328 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenRecords/19",
+            "value": 1561.5363900245752,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 1561.3761814368484 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenRecords/1920",
+            "value": 44193.699274238694,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 44190.942993610755 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenRecords/83000",
+            "value": 1872008.3835615877,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 1871893.865753403 ns\nthreads: 1"
+          },
+          {
+            "name": "OpenRecords/1048576",
+            "value": 23963744.13793061,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 23961056.724138238 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1920",
+            "value": 5822.083616190509,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5822.004470926653 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/83000",
+            "value": 249795.19572193184,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 249781.32834224775 ns\nthreads: 1"
+          },
+          {
+            "name": "SealRecord/1048576",
+            "value": 3138631.6457398282,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3138442.6278026616 ns\nthreads: 1"
+          },
+          {
+            "name": "ParityMulAdd/1150/0",
+            "value": 352.8859659537272,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 352.86867073892415 ns\nthreads: 1"
+          },
+          {
+            "name": "ParityMulAdd/1150/1",
+            "value": 42.09741550547419,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 42.096220574720874 ns\nthreads: 1"
+          },
+          {
+            "name": "ParityMulAdd/1150/2",
+            "value": 26.372639565302443,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 26.370825248762674 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/83000/15",
+            "value": 313443.53483145725,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 313430.59505618026 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/1048576/15",
+            "value": 4049262.3693182208,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 4049200.7329545706 ns\nthreads: 1"
+          },
+          {
+            "name": "PacketizeForUdp/1048576/50",
+            "value": 5775342.14634156,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 5774653.42276427 ns\nthreads: 1"
+          },
+          {
+            "name": "QueueAndSealForTcp/83000",
+            "value": 256950.3962825286,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 256930.10260223475 ns\nthreads: 1"
+          },
+          {
+            "name": "QueueAndSealForTcp/1048576",
+            "value": 3162769.2522522565,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3162602.0000000247 ns\nthreads: 1"
+          },
+          {
+            "name": "SendOverLoopbackUdp/83000",
+            "value": 695711.5143428507,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 695691.5736897311 ns\nthreads: 1"
+          },
+          {
+            "name": "SendOverLoopbackUdp/1048576",
+            "value": 9039320.16883248,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 9038767.675325397 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/83000",
+            "value": 2599.610195670609,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2599.470554526682 ns\nthreads: 1"
+          },
+          {
+            "name": "FindNalUnits/1048576",
+            "value": 32566.171728534224,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 32565.04691601047 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/83000",
+            "value": 3161.463192066867,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 3161.2104219807334 ns\nthreads: 1"
+          },
+          {
+            "name": "SplitKeyframe/1048576",
+            "value": 52805.533651659454,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 52801.74359557263 ns\nthreads: 1"
+          },
+          {
+            "name": "BgraToNv12/simd",
+            "value": 2611744.06488558,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2611378.7480915496 ns\nthreads: 1"
+          },
+          {
+            "name": "BgraToNv12/plain",
+            "value": 2912811.853061194,
+            "unit": "ns/iter",
+            "extra": "iterations: 5\ncpu: 2912205.78367348 ns\nthreads: 1"
           }
         ]
       }
