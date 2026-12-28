@@ -368,8 +368,13 @@ void Controller::Wire(const std::shared_ptr<Link>& link)
       auto offered = [](const auto& list, int v) {
         return std::ranges::find(list, v) == std::end(list) ? 0 : v;
       };
-      settings_.set_quality(resolution);  // and for the next new device
-      SetDisplayOptions(s, resolution, offered(kTextSizes, text),
+      // Lightest is half the pixels: automatic where displays have them all.
+      const Quality q = resolution == Quality::kStandard &&
+                                !platform::Supports(platform::Feature::kHiDpi)
+                            ? Quality::kAuto
+                            : resolution;
+      settings_.set_quality(q);  // and for the next new device
+      SetDisplayOptions(s, q, offered(kTextSizes, text),
                         offered(kFrameRates, fps));
     });
   };

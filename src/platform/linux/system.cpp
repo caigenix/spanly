@@ -96,6 +96,9 @@ bool Supports(Feature f)
     case Feature::kEncoderChoice:
     case Feature::kNativeTouch:
     case Feature::kHighFrameRate:
+    case Feature::kReturnPointer:
+    case Feature::kHiDpi:        // a portal's monitor has the size asked for
+    case Feature::kPlacement:    // the desktop arranges its monitors
     case Feature::kPenPressure:  // the desktop portal has no pen
       return false;              // the others: not yet
   }

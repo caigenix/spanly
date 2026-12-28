@@ -27,6 +27,12 @@ constexpr int kMaxFrameRate = 120;
 
 bool DeviceSession::WantHiDpi() const
 {
+  // One kind of display: asking for another would replace it at every HELLO
+  // (the device turned, or came back over another link).
+  if (!platform::Supports(platform::Feature::kHiDpi))
+  {
+    return false;
+  }
   if (opts_.hi_dpi)
   {
     return *opts_.hi_dpi;

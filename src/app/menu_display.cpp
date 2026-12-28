@@ -29,6 +29,12 @@ ChoiceList<Quality> Resolutions(const Language& text)
 {
   // TRANSLATORS: a choice under Resolution (Text Size has its own Automatic).
   std::string automatic = text.TrC("resolution", "Automatic");
+  // All the pixels either way; Automatic sends fewer over Wi-Fi.
+  if (!platform::Supports(platform::Feature::kHiDpi))
+  {
+    return {{Quality::kAuto, automatic},
+            {Quality::kRetina, text.Tr("Full (sharpest)")}};
+  }
 #ifdef _WIN32
   // Windows scales by text size instead: Standard is half the pixels each way.
   return {{Quality::kAuto, automatic},

@@ -94,7 +94,7 @@ message instead of a zero-length packet.
 | 28 | STANDBY | 16 | device ID: this Wi-Fi connection is kept idle while the device is on USB (see below) |
 | 23 | SHARE_STATUS | 2 | state u8 (0 stopped, 1 sharing, 2 declined), control u8 (1 = the device's control service is on) |
 | 35 | SET_MODE | 1 | mode u8 (0 = extend, 1 = mirror): the device's own choice; the host answers with MODE |
-| 39 | SET_DISPLAY_OPTIONS | 4 | resolution u8 + text size u16 + frame rate u8, as in DISPLAY_OPTIONS: the device's own choice; the host answers with DISPLAY_OPTIONS |
+| 39 | SET_DISPLAY_OPTIONS | 4 | resolution u8 + text size u16 + frame rate u8, as in DISPLAY_OPTIONS: the device's own choice; the host answers with DISPLAY_OPTIONS (a Linux host has no lightest resolution: it answers automatic) |
 | 36 | KEY | 2–258 | kind u8 + data: 0 UTF-8 text to type; 1 Android key code u16 and 2 global action u8 (1 back, 2 home, 3 recents), for a host that is a touch screen; 3 a keyboard key: pressed u8 (1 down, 0 up) + USB HID usage u16 (keyboard page 0x07), for computers (see *Input*) |
 | 40 | MOUSE | 10 | a mouse or touchpad on the device: action u8 (0 move, 1 button down, 2 button up), button u8 (0 left, 1 right, 2 middle, 3 back, 4 forward), x f32, y f32 |
 | 41 | WHEEL | 16 | x f32, y f32, dx f32, dy f32: a mouse wheel or touchpad scroll, in notches (fractions for touchpads); dy > 0 = wheel turned away from the user, dx > 0 = to the right |

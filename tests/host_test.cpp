@@ -98,6 +98,7 @@ class MemoryStore : public platform::Store
 struct Made
 {
   int displays = 0;  // there now
+  int displays_ever = 0;
   int display_w = 0;
   int display_h = 0;
   bool speakers = true;   // the computer's own sound is on
@@ -136,6 +137,7 @@ class FakeDisplay : public platform::VirtualDisplay
   FakeDisplay(Made& made, int w, int h) : made_(made), w_(w), h_(h)
   {
     ++made_.displays;
+    ++made_.displays_ever;
     made_.display_w = w;
     made_.display_h = h;
   }
@@ -146,7 +148,14 @@ class FakeDisplay : public platform::VirtualDisplay
   int DeviceW() const override { return w_; }
   int DeviceH() const override { return h_; }
   bool HiDpi() const override { return false; }
-  bool Resize(int /*device_w*/, int /*device_h*/) override { return false; }
+  bool Resize(int device_w, int device_h) override
+  {
+    w_ = device_w;
+    h_ = device_h;
+    made_.display_w = w_;
+    made_.display_h = h_;
+    return true;
+  }
   void SelectMode() override {}
   void Place(platform::Placement /*position*/,
              const std::vector<platform::DisplayId>& /*others*/) override
@@ -326,11 +335,17 @@ class HostTest : public ::testing::Test
     };
     ASSERT_TRUE(device_->Handshake());
     device_->Start();
+    SayHello(2560, 1440);
+  }
+
+  /// HELLO, also when the device turned.
+  void SayHello(int width, int height)
+  {
     Hello h;
-    h.w = 2560;
-    h.h = 1440;
+    h.w = width;
+    h.h = height;
     h.dpi = 109;
-    h.caps = 4 | 8;  // IDENTITY and MODE
+    h.caps = 4 | 8 | kCanDisplayOptions;  // IDENTITY and MODE too
     h.id = ToHex(DeviceId());
     h.name = "Tablet";
     device_->Send(Msg::kHello, h.Encode());
@@ -360,9 +375,10 @@ class HostTest : public ::testing::Test
   FakeDisplays displays_;
   FakePointer* pointer_ = nullptr;  // the controller's
   std::unique_ptr<Controller> controller_;
-  std::shared_ptr<ViewerLink> device_;
   std::mutex got_m_;
   std::vector<KeptMessage> got_;  // guarded by got_m_
+  // Last, so it goes first: its reader thread fills got_ until it ends.
+  std::shared_ptr<ViewerLink> device_;
 };
 
 TEST_F(HostTest, APairedDeviceGetsADisplayOfItsOwnAndItsPicture)
@@ -435,6 +451,56 @@ TEST_F(HostTest, TheDeviceChoosesItsMode)
   device_->Send(Msg::kSetMode, Bytes{1});
   EXPECT_TRUE(fake::RunMainUntil(
       [&] { return settings_.ModeFor(id) == Mode::kMirror; }, 10s));
+}
+
+TEST_F(HostTest, ADeviceThatTurnsKeepsItsDisplayWhateverItsResolution)
+{
+  for (Quality q : {Quality::kAuto, Quality::kRetina})
+  {
+    settings_.SetQualityFor(ToHex(DeviceId()), q);
+    if (!device_)
+    {
+      controller_->Start();
+      Join();
+      if (IsSkipped())
+      {
+        return;
+      }
+      ASSERT_TRUE(Next(Msg::kFrame).has_value());
+    }
+    const int w = made_.display_w;
+    const int h = made_.display_h;
+    SayHello(h, w);
+    EXPECT_TRUE(fake::RunMainUntil([&] { return made_.display_w == h; }, 10s));
+    EXPECT_EQ(made_.display_h, w);
+    EXPECT_EQ(made_.displays_ever, 1);
+  }
+}
+
+TEST_F(HostTest, TheLightestResolutionIsAutomaticWhereThereIsNone)
+{
+  const std::string id = ToHex(DeviceId());
+  settings_.SetQualityFor(id, Quality::kRetina);
+  controller_->Start();
+  Join();
+  if (IsSkipped())
+  {
+    return;
+  }
+  ASSERT_TRUE(Next(Msg::kFrame).has_value());
+  device_->Send(Msg::kSetDisplayOptions,
+                Bytes{std::to_underlying(Quality::kStandard), 0, 0, 0});
+  // The device hears what it got.
+  auto told = [this] {
+    std::scoped_lock l(got_m_);
+    return std::ranges::any_of(got_, [](const KeptMessage& m) {
+      return m.type == Msg::kDisplayOptions &&
+             m.payload[0] == std::to_underlying(Quality::kAuto);
+    });
+  };
+  EXPECT_TRUE(fake::RunMainUntil(told, 10s));
+  EXPECT_EQ(settings_.QualityFor(id), Quality::kAuto);
+  EXPECT_EQ(settings_.quality(), Quality::kAuto);
 }
 
 TEST_F(HostTest, ADeviceThatLeavesTakesItsDisplayWithIt)

@@ -247,7 +247,7 @@ std::vector<MenuItem> Menu::Build()
   {
     m.push_back(MenuItem::Submenu(text_.Tr("Touch Input"), TouchItems()));
   }
-  if (extend)
+  if (extend && platform::Supports(platform::Feature::kPlacement))
   {
     m.push_back(MenuItem::Submenu(
         text_.Tr("Position"),
@@ -301,13 +301,16 @@ std::vector<MenuItem> Menu::Build()
              {true, text_.Tr("Processor (CPU)")}},
             s.cpu_encoding(), [this](bool cpu) { c_.SetCpuEncoding(cpu); })));
   }
-  m.push_back(MenuItem::Item(
-      text_.Tr("Return Pointer After Touch"),
-      [this] {
-        settings_.set_restore_cursor(!settings_.restore_cursor());
-        c_.ApplySettings(false);
-      },
-      s.restore_cursor()));
+  if (platform::Supports(platform::Feature::kReturnPointer))
+  {
+    m.push_back(MenuItem::Item(
+        text_.Tr("Return Pointer After Touch"),
+        [this] {
+          settings_.set_restore_cursor(!settings_.restore_cursor());
+          c_.ApplySettings(false);
+        },
+        s.restore_cursor()));
+  }
 
   m.push_back(MenuItem::Separator());
   m.push_back(MenuItem::Item(

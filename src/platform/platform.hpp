@@ -57,6 +57,13 @@ struct Rect
 /// kHighFrameRate: virtual displays refresh faster than 60 Hz (the Mac).
 /// kExtend: a virtual display for each device (extend mode); without it every
 /// device mirrors the main screen (Linux on X11).
+/// kHiDpi: a virtual display is HiDPI or standard, half the pixels each way, as
+/// asked for (VirtualDisplay::HiDpi); without it there is one kind, with all
+/// the device's pixels (Linux).
+/// kPlacement: Spanly puts virtual displays beside the main one
+/// (VirtualDisplay::Place); on Linux the desktop's own settings do.
+/// kReturnPointer: the cursor goes back where it was after a touch
+/// (Pointer::restore_cursor; the Mac).
 enum class Feature
 {
   kSound,
@@ -69,7 +76,10 @@ enum class Feature
   kNativeTouch,
   kPenPressure,
   kHighFrameRate,
-  kExtend
+  kExtend,
+  kHiDpi,
+  kPlacement,
+  kReturnPointer
 };
 bool Supports(Feature f);
 
@@ -122,6 +132,7 @@ class VirtualDisplay
   virtual DisplayId Id() const = 0;
   virtual int DeviceW() const = 0;
   virtual int DeviceH() const = 0;
+  /// Always false without Supports(Feature::kHiDpi).
   virtual bool HiDpi() const = 0;
   virtual int Refresh() const { return kStandardRefresh; }
   /// Reshape in place (the device turned), keeping its windows.
@@ -130,7 +141,7 @@ class VirtualDisplay
   /// one).
   virtual void SelectMode() = 0;
   /// Move it next to the main display, beyond `others` (the other devices'
-  /// displays).
+  /// displays), where Supports(Feature::kPlacement).
   virtual void Place(Placement position,
                      const std::vector<DisplayId>& others) = 0;
   /// Its text size in percent (100, 125, ...; 0: the system's own choice),
@@ -229,8 +240,10 @@ class Pointer
   static constexpr std::chrono::milliseconds kTouchLinger{600};
 
   virtual ~Pointer() = default;
-  DisplayId display = 0;       // positions are fractions (0-1) of this display
-  bool restore_cursor = true;  // put the cursor back where it was after a touch
+  DisplayId display = 0;  // positions are fractions (0-1) of this display
+  // Put the cursor back where it was after a touch, where
+  // Supports(Feature::kReturnPointer).
+  bool restore_cursor = true;
 
   virtual void Touch(TouchAction action, float x, float y) = 0;
   virtual void Scroll(ScrollKind kind, ScrollPhase phase, bool last, float x,
