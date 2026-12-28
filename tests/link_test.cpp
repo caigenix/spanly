@@ -369,20 +369,12 @@ TEST(TcpLinkTest, WifiLinkWaits5SecondsForTheFirstRecord)
   EXPECT_TRUE(closed());
 }
 
-/// How many of `sockets` the host has closed.
-size_t ClosedByHost(const std::vector<net::Socket>& sockets)
+/// Whether the host closes `s` within `ms`, having sent nothing on it.
+bool ClosedByHost(const net::Socket& s, int ms)
 {
-  size_t closed = 0;
-  for (const auto& s : sockets)
-  {
-    net::SetReceiveTimeout(s, 1);
-    uint8_t byte = 0;
-    if (net::Receive(s, &byte, 1) == 0)
-    {
-      ++closed;
-    }
-  }
-  return closed;
+  net::SetReceiveTimeout(s, ms);
+  uint8_t byte = 0;
+  return net::Receive(s, &byte, 1) == 0;
 }
 
 TEST(UnpairedLogTest, SaysItOfEachDeviceOnceAMinute)
@@ -435,27 +427,38 @@ TEST(TcpListenerTest, KeepsAtMost64ConnectionsBeforeTheirFirstRecord)
   }
   ASSERT_TRUE(connected());
 
-  // Connections that say nothing: 64 are kept, the rest closed at once.
-  constexpr size_t kMore = 10;
-  std::vector<net::Socket> silent;
-  for (size_t i = 0; i < TcpListener::kMaxUnproven + kMore; ++i)
+  // All places but one go to devices that stop after the handshake. Its answer
+  // says that the listener has taken the connection: connecting faster than it
+  // takes them fills the system's queue, which then leaves some waiting for a
+  // second, and the first ones time out meanwhile.
+  std::vector<net::Socket> unproven;
+  for (int i = 1; i < TcpListener::kMaxUnproven; ++i)
   {
-    silent.push_back(net::ConnectLoopback(port));
-    // The system queues only a few until the listener takes them.
-    if (i % 4 == 3)
-    {
-      std::this_thread::sleep_for(std::chrono::milliseconds(5));
-    }
+    const net::Socket& s = unproven.emplace_back(net::ConnectLoopback(port));
+    net::SetReceiveTimeout(s, 5000);
+    ASSERT_TRUE(Handshake(s, Secret(7)).has_value()) << "connection " << i;
   }
-  std::this_thread::sleep_for(std::chrono::milliseconds(200));
-  EXPECT_EQ(ClosedByHost(silent), kMore);
+  // The last place goes to one that says nothing, and the rest are closed at
+  // once: sooner than for their silence, which takes 3 seconds.
+  net::Socket silent = net::ConnectLoopback(port);
+  for (int i = 0; i < 10; ++i)
+  {
+    EXPECT_TRUE(ClosedByHost(net::ConnectLoopback(port), 2000)) << i;
+  }
   EXPECT_TRUE(connected());  // the paired device is still served
 
-  // They time out and make room: a paired device gets in again.
-  std::this_thread::sleep_for(3s);
-  net::Socket again = net::ConnectLoopback(port);
-  net::SetReceiveTimeout(again, 5000);
-  EXPECT_TRUE(Handshake(again, Secret(7)).has_value());
+  // The silent one times out and makes room, a moment after it is closed: a
+  // paired device gets in again.
+  EXPECT_TRUE(ClosedByHost(silent, 5000));
+  bool in_again = false;
+  for (int i = 0; i < 50 && !in_again; ++i)
+  {
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    net::Socket again = net::ConnectLoopback(port);
+    net::SetReceiveTimeout(again, 5000);
+    in_again = Handshake(again, Secret(7)).has_value();
+  }
+  EXPECT_TRUE(in_again);
   listener->SetEnabled(false);
 }
 
